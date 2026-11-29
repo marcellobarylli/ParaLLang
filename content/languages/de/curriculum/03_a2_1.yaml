@@ -1,0 +1,183 @@
+# Round 144: the words of curriculum stage A2.1 (the skeleton is content/curriculum/03_a2_1.yaml). The Italian
+# original was authored by Claude from the functions of the A2 syllabi read for the round; no source page was opened
+# for a single entry. For the owner's review. The vocabulary shares one namespace with the earlier stages: an id
+# defined in an earlier file is reused here, never redefined, and no new entry repeats an earlier entry's form.
+# Round 240: the German version, authored by Claude from the Italian file; it awaits a native speaker's review. The
+# Perfekt puts its participle at the end of the clause (gestern habe ich eine Pizza gegessen), so the past entries are
+# the participles, which the matcher can find whatever stands between them and haben or sein.
+stage: a2_1
+version: curriculum-a2-1-de-v1
+grammar:
+  past_did: "Perfekt with haben: ich habe ... + the participle at the end of the clause (ich habe eine Pizza gegessen); participles in ge-...-t (gekauft, gemacht) and ge-...-en (gegessen, gesehen); after gestern or letzte Woche the verb stays second (gestern habe ich ...)."
+  past_went: "Perfekt with sein for verbs of movement and of staying (ich bin gefahren, gegangen, geblieben); the participle never agrees; separable verbs put ge- inside (abgefahren, angekommen, zurückgekommen); speech says ich war rather than ich bin gewesen; mit + the dative (mit einem Freund, mit meiner Schwester), allein."
+  weather: "es ist heiß, es ist kalt, die Sonne scheint, es regnet, es schneit, es ist windig, with es after the verb when the sentence starts with a time (heute ist es kalt); im Sommer, im Winter (im = in dem); wenn sends its verb to the end (wenn es regnet, bleibe ich zu Hause)."
+  restaurant: "ich möchte or ich hätte gern, with an infinitive at the end (ich möchte einen Tisch reservieren); the accusative after nehmen and möchte (einen Salat, den Fisch); als Vorspeise, als Hauptgericht, als Nachtisch; noch ein, noch eine; es fehlt, es fehlen."
+  health: "mir tut ... weh, with the dative mir and weh at the end (mir tut der Kopf weh, mir tun die Zähne weh); compounds in -schmerzen (Kopfschmerzen, Halsschmerzen); ich habe Fieber, ich bin erkältet; seit + the dative with the present (seit zwei Tagen); ich muss with an infinitive at the end, and the reflexive sich ausruhen (ich muss mich ausruhen)."
+  plans: "The modal verbs wollen, müssen and können: the modal second, the infinitive last (ich will ans Meer fahren, ich muss arbeiten); after weil the modal goes last (weil ich arbeiten muss); the present with a time word for the near future (nächste Woche fahre ich nach Berlin); vorhaben (ich habe vor, ... zu + infinitive); gleich."
+lessons:
+  past_did_yesterday:
+    ate: { say: [[gestern], [gegessen, getrunken]], examples: ["Gestern habe ich eine Pizza gegessen.", "Gestern Abend habe ich einen Tee getrunken."] }
+    worked: { say: [gearbeitet, gelernt], examples: ["Ich habe viel gearbeitet.", "Ich habe nicht gearbeitet, ich habe gelernt."] }
+    ask_did: { say: [was_hast_du_gemacht], examples: ["Was hast du gestern gemacht?", "Was haben Sie gestern Abend gemacht?"] }
+  past_did_bought:
+    bought: { say: [gekauft], examples: ["Ich habe eine Jacke gekauft.", "Ich habe Brot gekauft."] }
+    paid: { say: [bezahlt], examples: ["Ich habe zwanzig Euro bezahlt.", "Ich habe zehn Euro ausgegeben."] }
+    saw: { say: [gesehen], examples: ["Ich habe einen Film gesehen.", "Ich habe meine Schwester gesehen."] }
+  past_did_week:
+    last_week: { say: [letzte_woche], examples: ["Letzte Woche habe ich viel gearbeitet.", "Letzte Woche habe ich einen Freund gesehen."] }
+    made: { say: [gemacht], examples: ["Ich habe einen Kuchen gemacht.", "Ich habe einen Spaziergang gemacht."] }
+    met: { say: [getroffen, gesprochen], examples: ["Ich habe einen Freund getroffen.", "Ich habe mit meiner Mutter gesprochen."] }
+  past_went_where:
+    went: { say: [gefahren, gegangen, geflogen], examples: ["Gestern bin ich ans Meer gefahren.", "Ich bin nach Rom geflogen.", "Ich bin ins Kino gegangen."] }
+    stayed: { say: [ich_war, geblieben], examples: ["Ich war in München.", "Ich bin zu Hause geblieben."] }
+    ask_where: { say: [wo_warst_du], examples: ["Wo warst du?", "Wohin sind Sie gestern gefahren?"] }
+  past_went_when:
+    left: { say: [abgefahren], examples: ["Ich bin um acht Uhr abgefahren.", "Ich bin am Montag losgefahren."] }
+    arrived: { say: [angekommen], examples: ["Ich bin gestern Abend angekommen.", "Ich bin um zehn Uhr angekommen."] }
+    came_back: { say: [zurueckgekommen], examples: ["Ich bin am Sonntag zurückgekommen.", "Ich bin gestern zurückgekommen."] }
+  past_went_with:
+    with_whom: { say: [mit, allein], examples: ["Ich bin mit einem Freund gefahren.", "Ich bin allein gefahren."] }
+    ask_with: { say: [mit_wem], examples: ["Mit wem bist du gefahren?", "Mit wem waren Sie dort?"] }
+    how_was: { say: [es_hat_spass_gemacht, es_war_schoen], examples: ["Es hat mir viel Spaß gemacht.", "Es war wunderschön."] }
+  weather_today:
+    ask_weather: { say: [wie_ist_das_wetter], examples: ["Wie ist das Wetter?", "Wie ist das Wetter heute?"] }
+    hot_cold: { say: [es_ist_heiss, es_ist_kalt], examples: ["Heute ist es heiß.", "Es ist sehr kalt."] }
+    sun_rain: { say: [die_sonne_scheint, es_regnet, es_ist_windig, es_schneit], examples: ["Die Sonne scheint.", "Es regnet.", "Es ist windig."] }
+  weather_seasons:
+    ask_season: { say: [welche_jahreszeit], examples: ["Welche Jahreszeit magst du am liebsten?", "Was ist Ihre Lieblingsjahreszeit?"] }
+    favourite: { say: [sommer, winter, fruehling, herbst], examples: ["Am liebsten mag ich den Sommer.", "Ich mag den Frühling."] }
+    in_season: { say: [[sommer, winter, fruehling, herbst], [es_ist_heiss, es_ist_kalt, es_regnet, es_schneit, die_sonne_scheint, es_ist_windig]], examples: ["Im Winter ist es kalt.", "Im Sommer ist es sehr heiß.", "Im Herbst regnet es oft."] }
+  weather_rain:
+    was: { say: [es_war_kalt, es_hat_geregnet], examples: ["Gestern war es kalt.", "Gestern hat es geregnet."] }
+    when_rains: { say: [wenn_es_regnet], examples: ["Wenn es regnet, bleibe ich zu Hause.", "Wenn es regnet, lese ich ein Buch."] }
+    fine_weather: { say: [schoenes_wetter], examples: ["Wenn das Wetter schön ist, fahre ich ans Meer.", "Bei schönem Wetter gehe ich raus."] }
+  restaurant_book:
+    book: { say: [reservieren], examples: ["Ich möchte einen Tisch reservieren.", "Kann ich einen Tisch reservieren?"] }
+    how_many: { say: [personen], examples: ["Für zwei Personen.", "Wir sind zu viert."] }
+    for_when: { say: [fuer_heute_abend], examples: ["Für heute Abend, um acht Uhr.", "Für morgen Abend."] }
+  restaurant_order:
+    starter: { say: [als_vorspeise], examples: ["Als Vorspeise nehme ich die Suppe.", "Zur Vorspeise hätte ich gern einen Salat."] }
+    main: { say: [[als_hauptgericht], [fleisch, fisch, haehnchen]], examples: ["Als Hauptgericht nehme ich den Fisch.", "Als Hauptspeise hätte ich gern das Hähnchen."] }
+    dessert: { say: [nachtisch], examples: ["Als Nachtisch nehme ich den Apfelkuchen.", "Einen Nachtisch, bitte."] }
+  restaurant_wrong:
+    cold: { say: [kalt, salzig], examples: ["Die Suppe ist kalt.", "Das ist zu salzig."] }
+    missing: { say: [[es_fehlt], [gabel, messer, glas, brot]], examples: ["Es fehlt eine Gabel.", "Die Gläser fehlen.", "Das Brot fehlt."] }
+    another: { say: [noch_ein], examples: ["Kann ich noch eine Gabel haben?", "Noch ein Glas, bitte."] }
+  health_hurts:
+    not_well: { say: [mir_geht_es_nicht_gut], examples: ["Mir geht es nicht gut.", "Ich fühle mich schlecht."] }
+    hurts: { say: [tut_weh, kopf, bauch, hals, zahn, ruecken], examples: ["Mir tut der Kopf weh.", "Ich habe Halsschmerzen.", "Mir tun die Zähne weh."] }
+    since: { say: [seit_gestern], examples: ["Seit gestern.", "Mir tut der Kopf seit zwei Tagen weh."] }
+  health_cold:
+    cold_fever: { say: [ich_bin_erkaeltet, ich_habe_fieber, ich_habe_husten], examples: ["Ich bin erkältet.", "Ich habe Fieber.", "Ich habe Husten."] }
+    tired: { say: [ich_bin_muede], examples: ["Ich bin sehr müde.", "Ich bin todmüde."] }
+    must_rest: { say: [ich_muss_mich_ausruhen], examples: ["Ich muss mich ausruhen.", "Ich muss im Bett bleiben."] }
+  health_help:
+    need: { say: [[ich_brauche], [arzt, apotheke]], examples: ["Ich brauche einen Arzt.", "Ich brauche eine Apotheke.", "Ich brauche dringend eine Ärztin."] }
+    something_for: { say: [etwas_gegen], examples: ["Haben Sie etwas gegen Kopfschmerzen?", "Ich hätte gern etwas gegen Husten."] }
+    how_often: { say: [wie_oft], examples: ["Wie oft am Tag?", "Wie oft muss ich das nehmen?"] }
+  plans_want:
+    want: { say: [ich_will], examples: ["Ich will ans Meer fahren.", "Am Wochenende will ich schlafen."] }
+    ask_want: { say: [was_willst_du_machen], examples: ["Was willst du am Wochenende machen?", "Was haben Sie am Wochenende vor?"] }
+    can: { say: [ich_kann, ich_kann_nicht], examples: ["Am Samstag kann ich kommen.", "Am Sonntag kann ich nicht."] }
+  plans_must:
+    must: { say: [ich_muss], examples: ["Ich muss am Samstag arbeiten.", "Ich muss lernen."] }
+    cannot_because: { say: [[ich_kann_nicht], [ich_muss]], examples: ["Ich kann nicht, ich muss arbeiten.", "Ich kann leider nicht kommen, denn ich muss lernen.", "Ich kann nicht kommen, weil ich arbeiten muss."] }
+    ask_must: { say: [musst_du], examples: ["Musst du morgen arbeiten?", "Müssen Sie am Samstag arbeiten?"] }
+  plans_going:
+    going_to: { say: [ich_habe_vor], examples: ["Morgen habe ich vor, ans Meer zu fahren.", "Ich habe vor, zu Hause zu bleiben."] }
+    next_week: { say: [naechste_woche], examples: ["Nächste Woche fahre ich nach Berlin.", "Nächste Woche arbeite ich."] }
+    about_to: { say: [gleich], examples: ["Ich fahre gleich los.", "Ich gehe gleich."] }
+vocabulary:
+  # past_did
+  gestern: { t: "gestern", pos: adverb, en: ["yesterday"], forms: ["gestern", "gestern Abend", "gestern Morgen", "gestern früh", "gestern Mittag"], ex: ["Gestern habe ich gearbeitet.", "Yesterday I worked."], n: "A time word first, and the verb stays second: gestern habe ich ..." }
+  gegessen: { t: "gegessen", pos: verb, en: ["eaten", "ate"], ex: ["Ich habe ein Brötchen gegessen.", "I ate a roll."], n: "The Perfekt of most verbs: ich habe ... and the participle at the very end: ich habe eine Pizza gegessen." }
+  getrunken: { t: "getrunken", pos: verb, en: ["drunk", "drank"], ex: ["Ich habe einen Kaffee getrunken.", "I drank a coffee."] }
+  gearbeitet: { t: "gearbeitet", pos: verb, en: ["worked"], ex: ["Gestern habe ich bis acht Uhr gearbeitet.", "Yesterday I worked until eight."] }
+  gelernt: { t: "gelernt", pos: verb, en: ["studied", "learnt"], forms: ["gelernt", "studiert"], ex: ["Ich habe den ganzen Tag gelernt.", "I studied all day."], n: "Lernen is to study for school or an exam; studiert is said of a university: ich habe in Köln studiert." }
+  was_hast_du_gemacht: { t: "was hast du gemacht", pos: phrase, en: ["what did you do"], forms: ["was hast du gemacht", "was hast du gestern gemacht", "was hast du gestern Abend gemacht", "was hast du am Wochenende gemacht", "was hast du so gemacht", "was hast du", "was haben Sie gemacht", "was haben Sie gestern gemacht", "was haben Sie", "was habt ihr gemacht", "was habt ihr"], ex: ["Was hast du am Samstag gemacht?", "What did you do on Saturday?"], n: "Du to a friend, Sie to a stranger, ihr to several friends: was haben Sie gemacht?" }
+  gekauft: { t: "gekauft", pos: verb, en: ["bought"], ex: ["Ich habe einen Hut gekauft.", "I bought a hat."] }
+  bezahlt: { t: "bezahlt", pos: verb, en: ["paid"], forms: ["bezahlt", "gezahlt", "ausgegeben", "gekostet"], ex: ["Ich habe zehn Euro bezahlt.", "I paid ten euros."], n: "'Ausgegeben' is 'spent' (ausgeben is separable); 'das hat zehn Euro gekostet' is 'it cost ten euros'." }
+  gesehen: { t: "gesehen", pos: verb, en: ["seen", "saw"], ex: ["Ich habe einen guten Film gesehen.", "I saw a good film."] }
+  letzte_woche: { t: "letzte Woche", pos: phrase, en: ["last week"], forms: ["letzte Woche", "vorige Woche", "vergangene Woche", "in der letzten Woche"], ex: ["Letzte Woche habe ich viel gelernt.", "Last week I studied a lot."] }
+  gemacht: { t: "gemacht", pos: verb, en: ["done", "did", "made"], ex: ["Ich habe die Einkäufe gemacht.", "I did the shopping."] }
+  getroffen: { t: "getroffen", pos: verb, en: ["met"], forms: ["getroffen", "kennengelernt"], ex: ["Ich habe Marta auf dem Marktplatz getroffen.", "I met Marta in the market square."], n: "'Kennengelernt' is 'met for the first time', 'got to know'." }
+  gesprochen: { t: "gesprochen", pos: verb, en: ["spoken", "spoke", "talked"], forms: ["gesprochen", "geredet"], ex: ["Ich habe mit dem Arzt gesprochen.", "I spoke to the doctor."] }
+  # past_went
+  gefahren: { t: "gefahren", pos: verb, en: ["went", "gone", "driven", "travelled"], ex: ["Ich bin zum Supermarkt gefahren.", "I went to the supermarket."], n: "Verbs of movement take sein: ich bin gefahren. Fahren is to go by car, train or bicycle; on foot it is gehen, by air fliegen." }
+  gegangen: { t: "gegangen", pos: verb, en: ["went", "gone", "walked"], ex: ["Ich bin zu Fuß nach Hause gegangen.", "I walked home."] }
+  geflogen: { t: "geflogen", pos: verb, en: ["flew", "flown"], ex: ["Ich bin nach Wien geflogen.", "I flew to Vienna."] }
+  ich_war: { t: "ich war", pos: phrase, en: ["I was", "I have been"], forms: ["ich war", "war ich", "wir waren", "waren wir", "gewesen"], ex: ["Ich war in Venedig.", "I have been to Venice."], n: "The Präteritum of sein. Ich bin in Venedig gewesen says the same, but speech prefers ich war." }
+  geblieben: { t: "geblieben", pos: verb, en: ["stayed"], ex: ["Ich bin zu Hause geblieben.", "I stayed at home."], n: "Bleiben takes sein too: ich bin geblieben." }
+  wo_warst_du: { t: "wo warst du", pos: phrase, en: ["where were you", "where did you go"], forms: ["wo warst du", "wo waren Sie", "wo wart ihr", "wohin bist du gefahren", "wohin bist du gegangen", "wohin bist du", "wohin sind Sie gefahren", "wohin sind Sie", "wo bist du hingefahren", "wo sind Sie hingefahren", "wo bist du hin"], ex: ["Wo warst du gestern?", "Where were you yesterday?"] }
+  abgefahren: { t: "abgefahren", pos: verb, en: ["left", "set off", "departed"], forms: ["abgefahren", "losgefahren", "losgegangen", "weggefahren", "abgereist"], ex: ["Ich bin um sieben Uhr losgefahren.", "I set off at seven."], n: "Separable verbs put ge- after the prefix: abfahren, ich bin abgefahren; losfahren, ich bin losgefahren." }
+  angekommen: { t: "angekommen", pos: verb, en: ["arrived"], ex: ["Ich bin um neun Uhr angekommen.", "I arrived at nine."], n: "Ankommen is separable: ich komme an, ich bin angekommen." }
+  zurueckgekommen: { t: "zurückgekommen", pos: verb, en: ["came back", "returned"], forms: ["zurückgekommen", "zurueckgekommen", "zurückgefahren", "zurueckgefahren", "wiedergekommen", "heimgekommen", "nach Hause gekommen"], ex: ["Ich bin am Samstag zurückgekommen.", "I came back on Saturday."] }
+  mit: { t: "mit", pos: preposition, en: ["with"], forms: ["mit", "mit einem", "mit einer", "mit meinem", "mit meiner", "mit meinen"], ex: ["Ich bin mit meinem Bruder gefahren.", "I went with my brother."], n: "Mit always takes the dative: mit einem Freund, mit meiner Schwester, mit meinen Eltern." }
+  allein: { t: "allein", pos: adverb, en: ["alone", "on my own"], forms: ["allein", "alleine", "ganz allein"], ex: ["Ich bin allein gefahren.", "I went on my own."] }
+  mit_wem: { t: "mit wem", pos: phrase, en: ["who with", "with whom"], ex: ["Mit wem bist du gefahren?", "Who did you go with?"], n: "Wem is the dative of wer, because mit takes the dative." }
+  es_hat_spass_gemacht: { t: "es hat Spaß gemacht", pos: phrase, en: ["it was fun", "I enjoyed myself", "I had fun"], forms: ["es hat Spaß gemacht", "Spaß gemacht", "amüsiert", "amuesiert"], ex: ["Es hat mir viel Spaß gemacht.", "I enjoyed it a lot."], n: "Spaß machen takes the dative: es hat mir Spaß gemacht. Ich habe mich gut amüsiert says it with a reflexive verb." }
+  es_war_schoen: { t: "es war schön", pos: phrase, en: ["it was lovely", "it was nice"], forms: ["es war schön", "es war sehr schön", "es war wunderschön", "es war toll", "es war super", "es war klasse", "das war schön", "das war toll", "es war schoen", "es war wunderschoen"], ex: ["Es war schön, danke.", "It was lovely, thank you."] }
+  # weather
+  wie_ist_das_wetter: { t: "wie ist das Wetter", pos: phrase, en: ["what is the weather like"], forms: ["wie ist das Wetter", "wie ist heute das Wetter", "wie ist das Wetter heute", "wie ist das Wetter bei euch", "was für ein Wetter", "wie ist es draußen", "wie ist es draussen"], ex: ["Wie ist das Wetter in Hamburg?", "What is the weather like in Hamburg?"] }
+  es_ist_heiss: { t: "es ist heiß", pos: phrase, en: ["it is hot", "it is warm"], forms: ["es ist heiß", "ist es heiß", "es ist sehr heiß", "ist es sehr heiß", "es ist warm", "ist es warm", "es ist sehr warm", "ist es sehr warm"], ex: ["Heute ist es heiß.", "It is hot today."], n: "When the sentence starts with heute, es follows the verb: heute ist es heiß." }
+  es_ist_kalt: { t: "es ist kalt", pos: phrase, en: ["it is cold"], forms: ["es ist kalt", "ist es kalt", "es ist sehr kalt", "ist es sehr kalt", "es ist kühl", "ist es kühl", "es ist kuehl", "ist es kuehl"], ex: ["Heute Abend ist es kalt.", "It is cold this evening."], n: "'Kühl' is 'cool'. 'Mir ist kalt' is 'I am cold'." }
+  die_sonne_scheint: { t: "die Sonne scheint", pos: phrase, en: ["it is sunny", "the sun is shining"], forms: ["die Sonne scheint", "scheint die Sonne", "es ist sonnig", "ist es sonnig", "sonnig"], ex: ["Heute scheint die Sonne.", "It is sunny today."] }
+  es_regnet: { t: "es regnet", pos: verb, en: ["it is raining", "it rains"], forms: ["es regnet", "regnet es"], ex: ["Es regnet seit gestern.", "It has been raining since yesterday."] }
+  es_ist_windig: { t: "es ist windig", pos: phrase, en: ["it is windy"], forms: ["es ist windig", "ist es windig", "windig"], ex: ["Heute ist es windig.", "It is windy today."] }
+  es_schneit: { t: "es schneit", pos: verb, en: ["it is snowing", "it snows"], forms: ["es schneit", "schneit es"], ex: ["In den Bergen schneit es.", "It is snowing in the mountains."] }
+  welche_jahreszeit: { t: "welche Jahreszeit", pos: phrase, en: ["which season"], forms: ["welche Jahreszeit", "Lieblingsjahreszeit"], ex: ["Welche Jahreszeit magst du?", "Which season do you like?"], n: "'Am liebsten' is 'best of all': welche Jahreszeit magst du am liebsten?" }
+  sommer: { t: "der Sommer", pos: noun, en: ["summer"], forms: ["der Sommer", "den Sommer", "im Sommer", "Sommer"], ex: ["Im Sommer fahre ich ans Meer.", "In summer I go to the sea."], n: "All four seasons are der, and 'in' them is im: im Sommer, im Winter." }
+  winter: { t: "der Winter", pos: noun, en: ["winter"], forms: ["der Winter", "den Winter", "im Winter"], ex: ["Im Winter schneit es.", "In winter it snows."] }
+  fruehling: { t: "der Frühling", pos: noun, en: ["spring"], forms: ["der Frühling", "den Frühling", "im Frühling", "Frühling", "Fruehling", "im Fruehling", "das Frühjahr", "im Frühjahr", "Frühjahr"], ex: ["Der Frühling ist schön.", "Spring is lovely."], n: "Das Frühjahr is another word for it." }
+  herbst: { t: "der Herbst", pos: noun, en: ["autumn", "fall"], forms: ["der Herbst", "den Herbst", "im Herbst", "Herbst"], ex: ["Im Herbst regnet es.", "In autumn it rains."] }
+  es_war_kalt: { t: "es war kalt", pos: phrase, en: ["it was cold"], forms: ["es war kalt", "war es kalt", "es war sehr kalt", "war es sehr kalt", "es war heiß", "war es heiß", "es war warm", "war es warm", "es war sonnig", "war es sonnig", "es war windig", "war es windig", "das Wetter war schön", "das Wetter war gut", "das Wetter war schlecht"], ex: ["Gestern war es kalt.", "It was cold yesterday."], n: "'Es war heiß' is 'it was hot'. The weather of the past takes war, the Präteritum of sein." }
+  es_hat_geregnet: { t: "es hat geregnet", pos: phrase, en: ["it rained"], forms: ["es hat geregnet", "hat es geregnet", "geregnet", "es regnete", "es hat geschneit", "hat es geschneit", "geschneit", "es schneite"], ex: ["Es hat den ganzen Tag geregnet.", "It rained all day."] }
+  wenn_es_regnet: { t: "wenn es regnet", pos: phrase, en: ["when it rains", "if it rains"], ex: ["Wenn es regnet, nehme ich den Bus.", "When it rains I take the bus."], n: "Wenn sends its verb to the end, and the main clause then starts with its verb: wenn es regnet, bleibe ich zu Hause." }
+  schoenes_wetter: { t: "schönes Wetter", pos: phrase, en: ["fine weather", "good weather"], forms: ["schönes Wetter", "schoenes Wetter", "bei schönem Wetter", "bei schoenem Wetter", "gutes Wetter", "bei gutem Wetter", "das Wetter ist schön", "das Wetter ist gut", "das Wetter schön ist", "das Wetter gut ist", "wenn es schön ist", "wenn die Sonne scheint"], ex: ["Heute ist schönes Wetter.", "The weather is fine today."] }
+  # restaurant
+  reservieren: { t: "reservieren", pos: verb, en: ["to book", "to reserve"], forms: ["reservieren", "einen Tisch reservieren", "reserviert", "eine Reservierung", "Reservierung"], ex: ["Ich möchte für morgen reservieren.", "I would like to book for tomorrow."], n: "With ich möchte the infinitive goes to the end: ich möchte einen Tisch reservieren." }
+  personen: { t: "Personen", pos: noun, en: ["people", "persons"], forms: ["Personen", "eine Person", "für eine Person", "zu zweit", "zu dritt", "zu viert", "zu fünft"], ex: ["Wir sind vier Personen.", "There are four of us."], n: "'Wir sind zu viert' is 'there are four of us'." }
+  fuer_heute_abend: { t: "für heute Abend", pos: phrase, en: ["for this evening", "for tonight"], forms: ["für heute Abend", "fuer heute Abend", "für morgen Abend", "fuer morgen Abend", "für morgen", "fuer morgen", "für heute", "fuer heute", "für heute Mittag", "fuer heute Mittag"], ex: ["Einen Tisch für heute Abend.", "A table for this evening."] }
+  als_vorspeise: { t: "als Vorspeise", pos: phrase, en: ["as a starter", "to start with"], forms: ["als Vorspeise", "zur Vorspeise", "die Vorspeise", "Vorspeise"], ex: ["Als Vorspeise nehme ich den Salat.", "As a starter I'll have the salad."], n: "A German meal has a Vorspeise and a Hauptgericht; there is no pasta course between them." }
+  als_hauptgericht: { t: "als Hauptgericht", pos: phrase, en: ["as a main course"], forms: ["als Hauptgericht", "zum Hauptgericht", "als Hauptspeise", "Hauptgericht", "Hauptspeise"], ex: ["Als Hauptgericht möchte ich das Fleisch.", "As a main course I would like the meat."] }
+  fleisch: { t: "das Fleisch", pos: noun, en: ["meat"], forms: ["das Fleisch", "Fleisch"], ex: ["Ich esse kein Fleisch.", "I don't eat meat."] }
+  fisch: { t: "der Fisch", pos: noun, en: ["fish"], forms: ["der Fisch", "den Fisch", "Fisch"], ex: ["Der Fisch ist gut.", "The fish is good."] }
+  haehnchen: { t: "das Hähnchen", pos: noun, en: ["chicken"], forms: ["das Hähnchen", "Hähnchen", "Haehnchen", "Hühnchen", "Huehnchen", "Huhn"], ex: ["Hähnchen mit Kartoffeln.", "Chicken with potatoes."] }
+  nachtisch: { t: "der Nachtisch", pos: noun, en: ["dessert", "pudding"], forms: ["der Nachtisch", "den Nachtisch", "einen Nachtisch", "als Nachtisch", "zum Nachtisch", "Nachtisch", "Nachspeise", "als Nachspeise"], ex: ["Ich nehme einen Nachtisch.", "I'll have a dessert."], n: "Dessert is said too, spelt as in English." }
+  kalt: { t: "kalt", pos: adjective, en: ["cold"], forms: ["kalt", "kalte", "kalter", "kaltes", "zu kalt", "ganz kalt"], ex: ["Die Nudeln sind kalt.", "The pasta is cold."] }
+  salzig: { t: "salzig", pos: adjective, en: ["salty"], forms: ["salzig", "zu salzig", "versalzen"], ex: ["Der Fisch ist zu salzig.", "The fish is too salty."], n: "'Versalzen' is 'oversalted'." }
+  es_fehlt: { t: "es fehlt", pos: verb, en: ["is missing", "there is no"], forms: ["es fehlt", "fehlt", "es fehlen", "fehlen"], ex: ["Es fehlt ein Messer.", "A knife is missing."], n: "'Es fehlen' when several things are missing: es fehlen zwei Gläser." }
+  gabel: { t: "die Gabel", pos: noun, en: ["fork"], forms: ["die Gabel", "Gabel", "Gabeln"], ex: ["Eine Gabel, bitte.", "A fork, please."] }
+  messer: { t: "das Messer", pos: noun, en: ["knife"], forms: ["das Messer", "Messer"], ex: ["Das Messer ist hier.", "The knife is here."] }
+  glas: { t: "das Glas", pos: noun, en: ["glass"], forms: ["das Glas", "Glas", "Gläser", "Glaeser"], ex: ["Ein Glas Wein.", "A glass of wine."] }
+  brot: { t: "das Brot", pos: noun, en: ["bread"], forms: ["das Brot", "Brot"], ex: ["Noch etwas Brot?", "A little more bread?"] }
+  noch_ein: { t: "noch ein", pos: phrase, en: ["another", "one more"], forms: ["noch ein", "noch eine", "noch einen", "ein anderes", "eine andere", "einen anderen", "ein neues", "eine neue", "einen neuen"], ex: ["Ich hätte gern noch einen Kaffee.", "I would like another coffee."], n: "Noch ein is one more of the same; ein anderes is a different one, for a dirty fork: eine andere Gabel." }
+  # health
+  mir_geht_es_nicht_gut: { t: "mir geht es nicht gut", pos: phrase, en: ["I don't feel well", "I am not well"], forms: ["mir geht es nicht gut", "mir geht's nicht gut", "mir gehts nicht gut", "es geht mir nicht gut", "mir geht es schlecht", "mir geht's schlecht", "es geht mir schlecht", "ich fühle mich nicht gut", "ich fühle mich schlecht", "ich fuehle mich nicht gut", "ich fuehle mich schlecht", "mir ist schlecht", "ich bin krank"], ex: ["Heute geht es mir nicht gut.", "I don't feel well today."], n: "Mir is the dative: 'it goes badly for me'. 'Mir ist schlecht' is 'I feel sick'; 'ich bin krank' is 'I am ill'." }
+  tut_weh: { t: "tut weh", pos: phrase, en: ["it hurts", "my ... hurts"], forms: ["tut weh", "tun weh", "tut mir weh", "tun mir weh", "es tut weh", "Schmerzen", "ich habe Schmerzen"], ex: ["Mir tut der Rücken weh.", "My back hurts."], n: "Mir tut der Kopf weh: the dative mir, and weh at the end; tun for more than one: mir tun die Füße weh." }
+  kopf: { t: "der Kopf", pos: noun, en: ["head"], forms: ["der Kopf", "den Kopf", "Kopf", "Kopfschmerzen", "Kopfweh"], ex: ["Ich habe Kopfschmerzen.", "I have a headache."], n: "German makes one word of the ache: Kopfschmerzen, Halsschmerzen, Zahnschmerzen." }
+  bauch: { t: "der Bauch", pos: noun, en: ["stomach", "belly"], forms: ["der Bauch", "Bauch", "Bauchschmerzen", "Bauchweh", "der Magen", "Magen", "Magenschmerzen"], ex: ["Mir tut der Bauch weh.", "My stomach hurts."], n: "Der Magen is the stomach itself." }
+  hals: { t: "der Hals", pos: noun, en: ["throat", "neck"], forms: ["der Hals", "Hals", "Halsschmerzen", "Halsweh"], ex: ["Ich habe Halsschmerzen.", "I have a sore throat."] }
+  zahn: { t: "der Zahn", pos: noun, en: ["tooth"], forms: ["der Zahn", "ein Zahn", "Zahn", "die Zähne", "Zähne", "Zaehne", "Zahnschmerzen", "Zahnweh"], ex: ["Ich habe Zahnschmerzen.", "I have toothache."] }
+  ruecken: { t: "der Rücken", pos: noun, en: ["back"], forms: ["der Rücken", "den Rücken", "Rücken", "Ruecken", "Rückenschmerzen", "Rueckenschmerzen"], ex: ["Ich habe Rückenschmerzen.", "I have backache."] }
+  seit_gestern: { t: "seit gestern", pos: phrase, en: ["since yesterday"], forms: ["seit gestern", "seit gestern Abend", "seit heute Morgen", "seit heute früh", "seit zwei Tagen", "seit drei Tagen", "seit ein paar Tagen", "seit einigen Tagen", "seit einer Woche", "seit Montag"], ex: ["Ich habe seit gestern Fieber.", "I have had a fever since yesterday."], n: "Seit takes the dative and the present tense, where English has 'have had': ich bin seit zwei Tagen krank." }
+  ich_bin_erkaeltet: { t: "ich bin erkältet", pos: phrase, en: ["I have a cold"], forms: ["ich bin erkältet", "ich bin erkaeltet", "erkältet", "erkaeltet", "ich habe eine Erkältung", "eine Erkältung", "Erkältung", "Erkaeltung", "ich habe Schnupfen", "Schnupfen"], ex: ["Ich bin seit Montag erkältet.", "I have had a cold since Monday."], n: "'Schnupfen' is a runny nose, a head cold." }
+  ich_habe_fieber: { t: "ich habe Fieber", pos: phrase, en: ["I have a fever", "I have a temperature"], forms: ["ich habe Fieber", "Fieber", "hohes Fieber"], ex: ["Ich habe hohes Fieber.", "I have a high fever."] }
+  ich_habe_husten: { t: "ich habe Husten", pos: phrase, en: ["I have a cough"], forms: ["ich habe Husten", "Husten", "ich huste"], ex: ["Ich habe seit einer Woche Husten.", "I have had a cough for a week."] }
+  ich_bin_muede: { t: "ich bin müde", pos: phrase, en: ["I am tired"], forms: ["ich bin müde", "ich bin muede", "ich bin sehr müde", "ich bin sehr muede", "müde", "muede", "todmüde", "todmuede", "ich bin erschöpft", "erschöpft", "erschoepft", "ich bin kaputt"], ex: ["Heute Abend bin ich müde.", "I am tired this evening."], n: "'Ich bin kaputt' is familiar: 'I am worn out'." }
+  ich_muss_mich_ausruhen: { t: "ich muss mich ausruhen", pos: phrase, en: ["I must rest", "I have to rest"], forms: ["ich muss mich ausruhen", "mich ausruhen", "ich muss im Bett bleiben", "im Bett bleiben", "ich muss mich hinlegen", "mich hinlegen", "ich muss mich erholen", "mich erholen", "ich muss mich schonen", "ich muss schlafen"], ex: ["Der Arzt sagt, ich muss mich ausruhen.", "The doctor says I must rest."], n: "Sich ausruhen is reflexive and separable: ich ruhe mich aus; with müssen it stays whole at the end." }
+  ich_brauche: { t: "ich brauche", pos: phrase, en: ["I need"], forms: ["ich brauche", "brauche ich", "wir brauchen"], ex: ["Ich brauche Hilfe.", "I need help."], n: "Brauchen takes the accusative: ich brauche einen Arzt." }
+  arzt: { t: "Arzt", pos: noun, en: ["doctor"], forms: ["Arzt", "der Arzt", "einen Arzt", "den Arzt", "zum Arzt", "Ärztin", "eine Ärztin", "zur Ärztin", "Aerztin", "Doktor"], ex: ["Ich muss zum Arzt.", "I have to go to the doctor."], n: "One goes zum Arzt (zu dem), to the doctor's. A woman is Ärztin." }
+  apotheke: { t: "die Apotheke", pos: noun, en: ["pharmacy", "chemist's"], forms: ["die Apotheke", "eine Apotheke", "zur Apotheke", "Apotheke"], ex: ["Wo ist die nächste Apotheke?", "Where is the nearest pharmacy?"] }
+  etwas_gegen: { t: "etwas gegen", pos: phrase, en: ["something for", "something against"], forms: ["etwas gegen", "was gegen", "ein Mittel gegen", "Mittel gegen", "etwas für", "etwas fuer"], ex: ["Haben Sie etwas gegen Fieber?", "Do you have something for a fever?"], n: "German asks for something against the ailment: etwas gegen Husten." }
+  wie_oft: { t: "wie oft", pos: phrase, en: ["how often", "how many times"], forms: ["wie oft", "wie oft am Tag", "wie oft pro Tag"], ex: ["Wie oft am Tag?", "How many times a day?"] }
+  # plans
+  ich_will: { t: "ich will", pos: verb, en: ["I want"], forms: ["ich will", "will ich", "wir wollen", "ich habe Lust", "ich hab Lust", "habe ich Lust"], ex: ["Ich will das Meer sehen.", "I want to see the sea."], n: "Plainer than ich möchte: for plans, not for ordering. The infinitive goes to the end. 'Ich habe Lust' is 'I feel like it'." }
+  was_willst_du_machen: { t: "was willst du machen", pos: phrase, en: ["what do you want to do"], forms: ["was willst du machen", "was willst du", "was wollen Sie", "was wollt ihr", "was möchtest du machen", "was moechtest du machen", "was möchten Sie machen", "was moechten Sie machen", "was hast du vor", "was hast du am Wochenende vor", "was hast du morgen vor", "was haben Sie vor", "was haben Sie am Wochenende vor", "was haben Sie morgen vor", "was habt ihr vor", "was machst du am Wochenende", "was machen Sie am Wochenende"], ex: ["Was willst du heute Abend machen?", "What do you want to do this evening?"], n: "'Was hast du vor?' is 'what are you planning?'." }
+  ich_kann: { t: "ich kann", pos: verb, en: ["I can"], forms: ["ich kann", "kann ich", "wir können", "können wir", "wir koennen", "koennen wir"], ex: ["Morgen kann ich kommen.", "I can come tomorrow."] }
+  ich_kann_nicht: { t: "ich kann nicht", pos: phrase, en: ["I can't", "I cannot"], forms: ["ich kann nicht", "kann ich nicht", "ich kann leider nicht", "kann ich leider nicht", "wir können nicht", "können wir nicht", "wir koennen nicht"], ex: ["Tut mir leid, ich kann nicht.", "I'm sorry, I can't."] }
+  ich_muss: { t: "ich muss", pos: verb, en: ["I must", "I have to"], forms: ["ich muss", "muss ich", "wir müssen", "müssen wir", "wir muessen", "muessen wir", "arbeiten muss", "lernen muss"], ex: ["Ich muss Brot kaufen.", "I have to buy bread."], n: "After weil the modal goes to the end: weil ich arbeiten muss." }
+  musst_du: { t: "musst du", pos: verb, en: ["you must", "do you have to"], forms: ["musst du", "du musst", "müssen Sie", "muessen Sie", "Sie müssen", "Sie muessen", "müsst ihr", "muesst ihr", "ihr müsst"], ex: ["Musst du am Sonntag arbeiten?", "Do you have to work on Sunday?"] }
+  ich_habe_vor: { t: "ich habe vor", pos: phrase, en: ["I am planning to", "I intend to", "I am going to"], forms: ["ich habe vor", "habe ich vor", "ich hab vor", "wir haben vor", "haben wir vor", "ich plane"], ex: ["Ich habe vor, am Samstag abzufahren.", "I am planning to leave on Saturday."], n: "Vorhaben is separable: ich habe vor, ... zu + an infinitive. Often the present is enough: morgen fahre ich ans Meer." }
+  naechste_woche: { t: "nächste Woche", pos: phrase, en: ["next week"], forms: ["nächste Woche", "naechste Woche", "in der nächsten Woche", "in der naechsten Woche", "kommende Woche"], ex: ["Nächste Woche arbeite ich.", "Next week I am working."], n: "The present with a time word is enough for a plan; the verb stays second: nächste Woche fahre ich." }
+  gleich: { t: "gleich", pos: adverb, en: ["in a moment", "right away", "about to"], forms: ["gleich", "jetzt gleich", "sofort", "ich will gerade", "ich wollte gerade", "ich bin gerade dabei"], ex: ["Ich gehe gleich ins Bett.", "I am about to go to bed."], n: "'Ich wollte gerade gehen' is 'I was just about to go'." }

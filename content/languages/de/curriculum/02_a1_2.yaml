@@ -1,0 +1,203 @@
+# Round 144: the words of curriculum stage A1.2 (the skeleton is content/curriculum/02_a1_2.yaml). The Italian
+# original was authored by Claude from the functions of the A1 syllabi read for the round; no source page was opened
+# for a single entry. For the owner's review. The vocabulary shares one namespace with the earlier stages: an id
+# defined in 01_a1_1.yaml is reused here, never redefined, and no new entry repeats an earlier entry's form.
+# Round 240: the German version, authored by Claude from the Italian file; it awaits a native speaker's review.
+# Separable verbs are listed with the particle apart (ich stehe auf, biegen Sie ab) and as the infinitive. Prepositions
+# are forms on their own, without the article, so that "neben der Bank" holds both the preposition and the place.
+# Matching folds ö to o and ß to ss, so Größe and große, größer and großer read alike: the adjective groß lists
+# neither, and the size and the comparative own them.
+stage: a1_2
+version: curriculum-a1-2-de-v1
+grammar:
+  family: "haben (ich habe, du hast, er hat); mein and dein for der and das words, meine and deine for die words (mein Bruder, meine Schwester); kein for 'no' (ich habe keine Kinder); an adjective after sein takes no ending (er ist groß, sie ist groß)."
+  places: "es gibt with the accusative (es gibt einen Bahnhof) and es gibt kein (es gibt keinen Bahnhof); der, die, das with places in town (der Bahnhof, die Bank, der Platz); neben, vor, hinter, zwischen with the dative to say where (neben der Bank, vor dem Bahnhof)."
+  directions: "The imperative for directions (geh, bieg ab; with Sie: gehen Sie, biegen Sie ab); separable verbs, the particle at the end (Biegen Sie links ab); gehen on foot and fahren by anything else; mit dem Zug, mit dem Bus, zu Fuß."
+  time: "Wie spät ist es? Es ist ... Uhr (es ist ein Uhr, es ist eins); halb drei is half past two, half way to three; Viertel nach and Viertel vor; um with hours; heute, morgen and the days of the week, with am (am Montag) and -s for every week (montags)."
+  routine: "The present of regular verbs and of a few that change their vowel (ich lese, du liest; ich schlafe, du schläfst); separable verbs (ich stehe um sieben auf); the verb second after a time (Um sieben stehe ich auf); immer, oft, manchmal, and nie, which needs no other negation."
+  shopping: "dieser, diese, dieses, and der da, die da, das da; colours that take an ending before a noun (ein rotes Hemd) and none after sein (das Hemd ist rot); es, ihn, sie as the object by the noun's gender (ich nehme ihn: den Hut)."
+lessons:
+  family_who:
+    siblings: { say: [bruder, schwester, sohn], examples: ["Ich habe einen Bruder.", "Ich habe zwei Schwestern.", "Ich habe keine Kinder."] }
+    parents: { say: [meine_mutter, mein_vater], examples: ["Meine Mutter heißt Anna.", "Mein Vater heißt Peter."] }
+    ask_family: { say: [hast_du_geschwister], examples: ["Hast du Geschwister?", "Haben Sie Kinder?"] }
+  family_describe:
+    ask_like: { say: [wie_ist], examples: ["Wie ist deine Schwester?", "Wie sind deine Brüder?"] }
+    looks: { say: [gross, klein, jung, alt], examples: ["Mein Bruder ist groß.", "Meine Mutter ist klein.", "Mein Vater ist alt."] }
+    character: { say: [nett, freundlich, lustig], examples: ["Sie ist sehr nett.", "Er ist freundlich und lustig."] }
+  family_friend:
+    my_friend: { say: [freund], examples: ["Ich habe einen Freund, er heißt Luca.", "Meine Freundin heißt Sara."] }
+    friend_lives: { say: [wohnt], examples: ["Er wohnt in Rom.", "Mein Freund lebt in London."] }
+    together: { say: [zusammen], examples: ["Wir lernen zusammen.", "Wir essen oft zusammen."] }
+  places_where:
+    looking_for: { say: [[ich_suche], [bahnhof, bank, apotheke, platz, supermarkt]], examples: ["Ich suche den Bahnhof.", "Ich suche eine Apotheke."] }
+    where_is: { say: [[wo_ist], [bahnhof, bank, apotheke, platz, supermarkt]], examples: ["Wo ist die Bank?", "Entschuldigung, wo ist der Bahnhof?"] }
+    near: { say: [in_der_naehe, nahe, weit], examples: ["Ist das in der Nähe?", "Ist das weit?"] }
+  places_there:
+    is_there: { say: [[es_gibt], [bahnhof, bank, apotheke, platz, supermarkt]], examples: ["Gibt es hier in der Nähe eine Bank?", "Gibt es einen Supermarkt?"] }
+    in_my_town: { say: [es_gibt], examples: ["In meiner Stadt gibt es einen großen Platz.", "Es gibt zwei Apotheken."] }
+    none: { say: [es_gibt_kein], examples: ["Es gibt keinen Bahnhof.", "Es gibt keine Supermärkte."] }
+  places_next_to:
+    next_to: { say: [neben], examples: ["Die Bank ist neben der Apotheke.", "Das Café ist neben dem Supermarkt."] }
+    front_behind: { say: [vor, hinter], examples: ["Die Apotheke ist vor dem Bahnhof.", "Es ist hinter der Bank."] }
+    between: { say: [zwischen], examples: ["Es ist zwischen der Bank und der Apotheke."] }
+  directions_ask:
+    lost: { say: [ich_habe_mich_verlaufen], examples: ["Ich habe mich verlaufen.", "Entschuldigung, ich habe mich verlaufen."] }
+    how_to_get: { say: [wie_komme_ich], examples: ["Wie komme ich zum Bahnhof?", "Entschuldigung, wie kommt man ins Zentrum?"] }
+    right_road: { say: [der_richtige_weg], examples: ["Ist das der richtige Weg?", "Ist das der Weg zum Bahnhof?"] }
+  directions_turn:
+    turn: { say: [[abbiegen], [links, rechts]], examples: ["Bieg links ab.", "Biegen Sie bitte rechts ab."] }
+    straight: { say: [geradeaus], examples: ["Geh immer geradeaus.", "Gehen Sie geradeaus."] }
+    which_street: { say: [die_erste], examples: ["Nimm die erste Straße rechts.", "Es ist die zweite Straße links."] }
+  directions_transport:
+    ticket: { say: [fahrkarte], examples: ["Eine Fahrkarte nach Berlin, bitte.", "Ich möchte zwei Fahrkarten nach München."] }
+    by_what: { say: [mit_dem_zug, mit_dem_bus, zu_fuss], examples: ["Ich fahre mit dem Zug.", "Ich gehe zu Fuß.", "Ich nehme den Bus."] }
+    how_long: { say: [wie_lange_dauert_es, wie_weit], examples: ["Wie lange dauert es mit dem Zug?", "Wie weit ist der Bahnhof?"] }
+  time_clock:
+    what_time: { say: [wie_spaet_ist_es], examples: ["Wie spät ist es?", "Entschuldigung, wie viel Uhr ist es?"] }
+    tell_time: { say: [uhr], examples: ["Es ist drei Uhr.", "Es ist zehn Uhr.", "Es ist eins."] }
+    half_quarter: { say: [halb, viertel], examples: ["Es ist halb drei.", "Es ist Viertel nach sechs."] }
+  time_days:
+    what_day: { say: [welcher_tag_ist_heute], examples: ["Welcher Tag ist heute?", "Welchen Tag haben wir heute?"] }
+    today_is: { say: [[heute], [montag, dienstag, mittwoch, donnerstag, freitag, samstag, sonntag]], examples: ["Heute ist Montag.", "Heute ist Samstag."] }
+    tomorrow: { say: [[morgen], [montag, dienstag, mittwoch, donnerstag, freitag, samstag, sonntag]], examples: ["Morgen ist Dienstag.", "Morgen ist Sonntag."] }
+  time_when:
+    at_what_time: { say: [um_wie_viel_uhr], examples: ["Um wie viel Uhr macht das auf?", "Wann fährt der Zug?"] }
+    at_hour: { say: [um_acht], examples: ["Ich komme um acht zurück.", "Um neun."] }
+    part_of_day: { say: [morgens, nachmittags, abends], examples: ["Morgens.", "Um acht Uhr abends.", "Am Nachmittag."] }
+  routine_day:
+    wake: { say: [ich_wache_auf, ich_stehe_auf], examples: ["Ich wache um sieben auf.", "Um acht stehe ich auf."] }
+    work: { say: [ich_arbeite, ich_studiere], examples: ["Ich arbeite in einem Büro.", "Ich studiere an der Uni."] }
+    evening: { say: [ich_esse_zu_abend, ich_gehe_ins_bett, ich_schlafe], examples: ["Ich esse um acht zu Abend.", "Ich gehe um zehn ins Bett.", "Ich schlafe acht Stunden."] }
+  routine_often:
+    always: { say: [immer, oft], examples: ["Ich trinke immer einen Kaffee.", "Ich gehe oft ins Kino."] }
+    never: { say: [nie], examples: ["Ich trinke nie Bier.", "Ich sehe nie fern."] }
+    sometimes: { say: [manchmal, jeden_tag], examples: ["Manchmal koche ich.", "Ich arbeite jeden Tag."] }
+  routine_free:
+    ask_free: { say: [freizeit, was_machst_du], examples: ["Was machst du in deiner Freizeit?", "Was machen Sie in Ihrer Freizeit?"] }
+    free_time: { say: [ich_lese, ich_sehe_fern, ich_hoere, ich_spiele, ich_gehe_aus], examples: ["Ich lese viel.", "Ich sehe fern oder ich höre Musik.", "Ich spiele Fußball."] }
+    weekend: { say: [am_wochenende], examples: ["Am Wochenende gehe ich mit Freunden aus.", "Am Wochenende schlafe ich viel."] }
+  shopping_ask:
+    looking_for: { say: [hemd, schuhe, jacke, hut], examples: ["Ich suche ein Hemd.", "Ich möchte ein Paar Schuhe."] }
+    colour: { say: [rot, blau, gruen, schwarz, weiss, gelb], examples: ["Ich möchte ein weißes Hemd.", "In Schwarz, bitte."] }
+    other_colour: { say: [andere_farbe, haben_sie], examples: ["Haben Sie eine andere Farbe?", "Gibt es das auch in Grün?"] }
+  shopping_try:
+    try_on: { say: [anprobieren], examples: ["Kann ich das anprobieren?", "Kann ich diese Jacke anprobieren?"] }
+    wrong_size: { say: [zu_gross, zu_klein], examples: ["Das ist zu groß.", "Sie ist zu klein."] }
+    take_it: { say: [ich_nehme_es], examples: ["Gut, ich nehme es.", "Ich nehme sie."] }
+  shopping_this:
+    this_that: { say: [dieser, der_da], examples: ["Ich möchte das hier.", "Den da, bitte."] }
+    size: { say: [groesse], examples: ["Welche Größe ist das?", "Ich habe Größe M."] }
+    bigger: { say: [groesser, kleiner], examples: ["Haben Sie das eine Nummer größer?", "Gibt es das eine Nummer kleiner?"] }
+vocabulary:
+  # family
+  bruder: { t: "Bruder", pos: noun, en: ["brother"], forms: ["Bruder", "Brüder", "Brueder", "Geschwister"], ex: ["Ich habe einen Bruder in Leipzig.", "I have a brother in Leipzig."], n: "der Bruder: einen Bruder. Geschwister is brothers and sisters together." }
+  schwester: { t: "Schwester", pos: noun, en: ["sister"], forms: ["Schwester", "Schwestern"], ex: ["Meine Schwester heißt Lena.", "My sister is called Lena."], n: "die Schwester: eine Schwester." }
+  sohn: { t: "Sohn", pos: noun, en: ["son", "child"], forms: ["Sohn", "Söhne", "Soehne", "Tochter", "Töchter", "Toechter", "Kinder", "ein Kind", "Kindern"], ex: ["Ich habe einen Sohn und eine Tochter.", "I have a son and a daughter."], n: "die Tochter is a daughter; das Kind, die Kinder, children. 'Keine Kinder': no children." }
+  meine_mutter: { t: "meine Mutter", pos: phrase, en: ["my mother"], forms: ["meine Mutter", "meine Mama", "meine Mutti", "unsere Mutter"], ex: ["Meine Mutter kommt aus Bremen.", "My mother is from Bremen."], n: "die Mutter, so meine: meine Mutter." }
+  mein_vater: { t: "mein Vater", pos: phrase, en: ["my father"], forms: ["mein Vater", "mein Papa", "mein Vati", "unser Vater"], ex: ["Mein Vater ist sechzig.", "My father is sixty."], n: "der Vater, so mein: mein Vater." }
+  hast_du_geschwister: { t: "hast du Geschwister", pos: phrase, en: ["do you have brothers or sisters", "do you have any siblings"], forms: ["hast du Geschwister", "haben Sie Geschwister", "habt ihr Geschwister", "hast du Kinder", "haben Sie Kinder", "habt ihr Kinder", "hast du Brüder", "hast du Schwestern", "hast du einen Bruder", "hast du eine Schwester", "haben Sie Brüder", "haben Sie Schwestern"], ex: ["Hast du Geschwister?", "Do you have brothers or sisters?"] }
+  wie_ist: { t: "wie ist", pos: phrase, en: ["what is he like", "what is she like", "what is it like"], forms: ["wie ist", "wie sind", "wie ist er", "wie ist sie"], ex: ["Wie ist dein Bruder?", "What is your brother like?"] }
+  gross: { t: "groß", pos: adjective, en: ["tall", "big"], forms: ["groß", "großes", "großen"], ex: ["Meine Schwester ist sehr groß.", "My sister is very tall."], n: "After sein, no ending: sie ist groß; before a noun: ein großer Mann, eine große Frau." }
+  klein: { t: "klein", pos: adjective, en: ["short", "small"], forms: ["klein", "kleine", "kleines", "kleinen"], ex: ["Mein Vater ist klein.", "My father is short."] }
+  jung: { t: "jung", pos: adjective, en: ["young"], forms: ["jung", "junge", "jungen"], ex: ["Meine Mutter ist noch jung.", "My mother is still young."] }
+  alt: { t: "alt", pos: adjective, en: ["old"], forms: ["alt", "alte", "alten", "ziemlich alt"], ex: ["Mein Großvater ist alt.", "My grandfather is old."], n: "Of a person, 'schon älter' is kinder than 'alt'." }
+  nett: { t: "nett", pos: adjective, en: ["nice", "likeable"], forms: ["nett", "sehr nett", "nette", "sympathisch"], ex: ["Dein Bruder ist nett.", "Your brother is nice."] }
+  freundlich: { t: "freundlich", pos: adjective, en: ["kind", "friendly"], forms: ["freundlich", "freundliche", "freundlicher", "lieb"], ex: ["Sie ist ein freundlicher Mensch.", "She is a kind person."] }
+  lustig: { t: "lustig", pos: adjective, en: ["funny", "fun"], forms: ["lustig", "lustige", "witzig"], ex: ["Meine Schwester ist lustig.", "My sister is funny."] }
+  freund: { t: "Freund", pos: noun, en: ["friend"], forms: ["Freund", "Freundin", "Freunde", "Freundinnen"], ex: ["Lukas ist ein Freund von mir.", "Lukas is a friend of mine."], n: "'Mein Freund' often means 'my boyfriend'; 'ein Freund von mir' is just a friend." }
+  wohnt: { t: "wohnt", pos: verb, en: ["he lives", "she lives"], forms: ["wohnt", "lebt"], ex: ["Meine Freundin wohnt in Dresden.", "My friend lives in Dresden."] }
+  zusammen: { t: "zusammen", pos: adverb, en: ["together"], forms: ["zusammen", "gemeinsam", "miteinander"], ex: ["Wir essen zusammen.", "We eat together."] }
+  # places
+  ich_suche: { t: "ich suche", pos: verb, en: ["I am looking for", "I look for"], forms: ["ich suche", "suche ich", "auf der Suche nach"], ex: ["Ich suche eine Bank.", "I am looking for a bank."], n: "suchen takes the accusative: ich suche den Bahnhof." }
+  bahnhof: { t: "Bahnhof", pos: noun, en: ["station", "railway station"], forms: ["Bahnhof", "Hauptbahnhof", "Bahnhöfe"], ex: ["Der Bahnhof ist weit.", "The station is far."], n: "der Bahnhof. The main station is der Hauptbahnhof, Hbf on signs." }
+  bank: { t: "die Bank", pos: noun, en: ["bank"], forms: ["die Bank", "eine Bank", "einer Bank", "der Bank", "zur Bank", "Banken", "Sparkasse"], ex: ["Die Bank öffnet um neun.", "The bank opens at nine."], n: "die Bank. Listed with its article, since bank alone is English. Also a bench." }
+  apotheke: { t: "Apotheke", pos: noun, en: ["pharmacy", "chemist's"], forms: ["Apotheke", "Apotheken"], ex: ["Ich suche eine Apotheke.", "I am looking for a pharmacy."], n: "die Apotheke: look for the red A." }
+  platz: { t: "Platz", pos: noun, en: ["square"], forms: ["Platz", "Plätze", "Marktplatz"], ex: ["Der Platz ist sehr schön.", "The square is very beautiful."], n: "der Platz; also a seat or room: ist hier noch Platz?" }
+  supermarkt: { t: "Supermarkt", pos: noun, en: ["supermarket"], forms: ["Supermarkt", "Supermärkte", "Supermaerkte"], ex: ["Der Supermarkt ist offen.", "The supermarket is open."], n: "der Supermarkt." }
+  wo_ist: { t: "wo ist", pos: phrase, en: ["where is"], forms: ["wo ist", "wo sind", "wo finde ich", "wo gibt es"], ex: ["Wo ist die Apotheke?", "Where is the pharmacy?"], n: "With a plural: wo sind die Schuhe?" }
+  in_der_naehe: { t: "in der Nähe", pos: phrase, en: ["near here", "nearby"], forms: ["in der Nähe", "in der Naehe", "hier in der Nähe", "hier in der Naehe", "nicht weit von hier"], ex: ["Gibt es ein Café in der Nähe?", "Is there a café near here?"] }
+  es_gibt: { t: "es gibt", pos: phrase, en: ["there is", "there are", "is there"], forms: ["es gibt", "gibt es", "gibt's", "gibts"], ex: ["Es gibt eine Apotheke am Platz.", "There is a pharmacy in the square."], n: "One form for one thing or several, with the accusative: es gibt einen Bahnhof." }
+  es_gibt_kein: { t: "es gibt kein", pos: phrase, en: ["there is no", "there isn't"], forms: ["es gibt kein", "es gibt keine", "es gibt keinen", "gibt es kein", "gibt es keine", "gibt es keinen", "gibt keine", "gibt keinen", "gibt kein"], ex: ["Hier gibt es keine Bank.", "There is no bank here."], n: "kein takes the noun's ending: keinen Bahnhof, keine Bank, kein Kino." }
+  neben: { t: "neben", pos: preposition, en: ["next to", "beside"], forms: ["neben", "direkt neben", "gleich neben", "nebenan"], ex: ["Die Bank ist neben dem Café.", "The bank is next to the café."], n: "With the dative: neben dem Bahnhof, neben der Bank." }
+  vor: { t: "vor", pos: preposition, en: ["in front of"], forms: ["vor", "gegenüber", "gegenueber"], ex: ["Ich bin vor dem Bahnhof.", "I am in front of the station."], n: "With the dative: vor dem Bahnhof. 'Gegenüber' is opposite." }
+  hinter: { t: "hinter", pos: preposition, en: ["behind"], forms: ["hinter", "dahinter"], ex: ["Der Supermarkt ist hinter dem Platz.", "The supermarket is behind the square."] }
+  zwischen: { t: "zwischen", pos: preposition, en: ["between"], ex: ["Das Café ist zwischen der Bank und dem Bahnhof.", "The café is between the bank and the station."] }
+  # directions
+  ich_habe_mich_verlaufen: { t: "ich habe mich verlaufen", pos: phrase, en: ["I am lost", "I got lost"], forms: ["ich habe mich verlaufen", "ich hab mich verlaufen", "verlaufen", "ich habe mich verfahren", "ich finde den Weg nicht"], ex: ["Entschuldigung, ich habe mich verlaufen.", "Excuse me, I am lost."], n: "On foot, verlaufen; in a car, verfahren." }
+  wie_komme_ich: { t: "wie komme ich", pos: phrase, en: ["how do I get", "how do I get to"], forms: ["wie komme ich", "wie kommt man", "wie kommen wir", "wie gehe ich", "wie fahre ich"], ex: ["Wie komme ich zum Platz?", "How do I get to the square?"], n: "zum for der and das places, zur for die places: zum Bahnhof, zur Bank." }
+  der_richtige_weg: { t: "der richtige Weg", pos: phrase, en: ["the right way", "the right road"], forms: ["der richtige Weg", "richtige Weg", "richtigen Weg", "der Weg", "den Weg", "die richtige Straße", "richtige Straße"], ex: ["Ist das der Weg zum Zentrum?", "Is this the way to the centre?"] }
+  abbiegen: { t: "abbiegen", pos: verb, en: ["turn", "to turn"], forms: ["abbiegen", "biegen Sie", "bieg", "biegst", "biegt"], ex: ["Bieg nach der Bank rechts ab.", "Turn right after the bank."], n: "Separable: biegen Sie links ab. 'Bieg' to a friend, 'biegen Sie' to a stranger." }
+  links: { t: "links", pos: adverb, en: ["left", "on the left", "to the left"], forms: ["links", "nach links", "links ab"], ex: ["Die Apotheke ist links.", "The pharmacy is on the left."] }
+  rechts: { t: "rechts", pos: adverb, en: ["right", "on the right", "to the right"], forms: ["rechts", "nach rechts", "rechts ab"], ex: ["Das Café ist rechts.", "The café is on the right."] }
+  geradeaus: { t: "geradeaus", pos: adverb, en: ["straight on", "straight ahead"], forms: ["geradeaus", "immer geradeaus", "gerade aus"], ex: ["Geh immer geradeaus bis zum Platz.", "Go straight on as far as the square."] }
+  die_erste: { t: "die erste", pos: phrase, en: ["the first", "the first one"], forms: ["die erste", "die zweite", "die dritte", "die erste Straße", "die zweite Straße", "die dritte Straße", "erste Straße", "zweite Straße", "dritte Straße", "die nächste Straße", "die naechste Straße"], ex: ["Nehmen Sie die erste links.", "Take the first on the left."], n: "die erste, die zweite, die dritte: German says 'the first street right', with no 'on the'." }
+  fahrkarte: { t: "Fahrkarte", pos: noun, en: ["ticket"], forms: ["Fahrkarte", "Fahrkarten", "Fahrschein", "ein Ticket", "zwei Tickets"], ex: ["Eine Fahrkarte nach Hamburg.", "A ticket to Hamburg."], n: "die Fahrkarte; people also say das Ticket." }
+  mit_dem_zug: { t: "mit dem Zug", pos: phrase, en: ["by train"], forms: ["mit dem Zug", "mit der Bahn", "Zug", "Bahn"], ex: ["Ich fahre mit dem Zug nach Köln.", "I am going to Cologne by train."], n: "By anything with wheels, fahren: ich fahre mit dem Zug." }
+  mit_dem_bus: { t: "mit dem Bus", pos: phrase, en: ["by bus"], forms: ["mit dem Bus", "den Bus", "der Bus", "Busse", "mit dem Fernbus"], ex: ["Ich fahre mit dem Bus zur Arbeit.", "I go to work by bus."] }
+  zu_fuss: { t: "zu Fuß", pos: phrase, en: ["on foot"], forms: ["zu Fuß", "ich laufe"], ex: ["Ich gehe zu Fuß ins Zentrum.", "I am going to the centre on foot."], n: "On foot, gehen or, in speech, laufen." }
+  wie_lange_dauert_es: { t: "wie lange dauert es", pos: phrase, en: ["how long does it take"], forms: ["wie lange dauert es", "wie lange dauert", "wie lange braucht man", "wie lange fährt man", "wie lange"], ex: ["Wie lange dauert es zu Fuß?", "How long does it take on foot?"] }
+  wie_weit: { t: "wie weit", pos: phrase, en: ["how far is it", "how far is"], forms: ["wie weit", "wie weit ist es", "wie weit ist"], ex: ["Wie weit ist das Zentrum?", "How far is the centre?"] }
+  # time
+  wie_spaet_ist_es: { t: "wie spät ist es", pos: phrase, en: ["what time is it"], forms: ["wie spät ist es", "wie spaet ist es", "wie spät", "wie spaet", "wie viel Uhr ist es", "wieviel Uhr ist es"], ex: ["Entschuldigung, wie spät ist es?", "Excuse me, what time is it?"] }
+  uhr: { t: "Uhr", pos: noun, en: ["o'clock"], forms: ["Uhr", "es ist eins", "Mitternacht"], ex: ["Es ist vier Uhr.", "It is four o'clock."], n: "Es ist ein Uhr, or es ist eins. Also a clock or a watch: die Uhr." }
+  halb: { t: "halb", pos: adverb, en: ["half past", "half"], ex: ["Es ist halb acht.", "It is half past seven."], n: "Halb looks ahead to the next hour: halb acht is 7:30, half way to eight." }
+  viertel: { t: "Viertel nach", pos: phrase, en: ["a quarter past", "a quarter to"], forms: ["Viertel nach", "Viertel vor", "Viertel", "dreiviertel"], ex: ["Es ist Viertel nach neun.", "It is a quarter past nine."], n: "Viertel vor is a quarter to: Viertel vor zehn, 9:45." }
+  welcher_tag_ist_heute: { t: "welcher Tag ist heute", pos: phrase, en: ["what day is it"], forms: ["welcher Tag ist heute", "welcher Tag ist", "welcher Tag", "welchen Tag haben wir", "was ist heute für ein Tag", "was für ein Tag ist heute"], ex: ["Welcher Tag ist heute?", "What day is it today?"] }
+  montag: { t: "Montag", pos: noun, en: ["Monday"], forms: ["Montag", "montags"], ex: ["Heute ist Montag.", "Today is Monday."], n: "am Montag, on Monday; montags, on Mondays." }
+  dienstag: { t: "Dienstag", pos: noun, en: ["Tuesday"], forms: ["Dienstag", "dienstags"], ex: ["Am Dienstag arbeite ich.", "On Tuesday I work."] }
+  mittwoch: { t: "Mittwoch", pos: noun, en: ["Wednesday"], forms: ["Mittwoch", "mittwochs"], ex: ["Morgen ist Mittwoch.", "Tomorrow is Wednesday."] }
+  donnerstag: { t: "Donnerstag", pos: noun, en: ["Thursday"], forms: ["Donnerstag", "donnerstags"], ex: ["Donnerstags lerne ich.", "On Thursdays I study."] }
+  freitag: { t: "Freitag", pos: noun, en: ["Friday"], forms: ["Freitag", "freitags"], ex: ["Am Freitag gehe ich aus.", "On Friday I am going out."] }
+  samstag: { t: "Samstag", pos: noun, en: ["Saturday"], forms: ["Samstag", "samstags", "Sonnabend", "sonnabends"], ex: ["Am Samstag schlafe ich.", "On Saturday I sleep."], n: "In the north, also Sonnabend." }
+  sonntag: { t: "Sonntag", pos: noun, en: ["Sunday"], forms: ["Sonntag", "sonntags"], ex: ["Sonntags arbeite ich nicht.", "On Sundays I don't work."], n: "On Sundays the shops are shut." }
+  heute: { t: "heute", pos: adverb, en: ["today"], ex: ["Heute ist Freitag.", "Today is Friday."] }
+  morgen: { t: "morgen", pos: adverb, en: ["tomorrow"], forms: ["morgen", "morgen früh"], ex: ["Morgen ist Samstag.", "Tomorrow is Saturday."], n: "Small m: morgen, tomorrow; der Morgen, the morning. Morgen früh is tomorrow morning." }
+  um_wie_viel_uhr: { t: "um wie viel Uhr", pos: phrase, en: ["at what time", "what time", "when"], forms: ["um wie viel Uhr", "um wieviel Uhr", "wann", "ab wann", "bis wann"], ex: ["Um wie viel Uhr schließt die Bank?", "What time does the bank close?"], n: "The verb comes second: Wann fährt der Zug?" }
+  um_acht: { t: "um acht", pos: phrase, en: ["at eight", "at ... o'clock"], forms: ["um eins", "um ein Uhr", "um zwei", "um drei", "um vier", "um fünf", "um fuenf", "um sechs", "um sieben", "um acht", "um acht Uhr", "um neun", "um zehn", "um elf", "um zwölf", "um zwoelf", "um halb", "um Viertel", "um Viertel nach", "um Viertel vor", "um Mitternacht", "um 1", "um 2", "um 3", "um 4", "um 5", "um 6", "um 7", "um 8", "um 9", "um 10", "um 11", "um 12"], ex: ["Der Zug fährt um sechs.", "The train leaves at six."], n: "'At' with an hour is um: um zwei, um acht Uhr, um halb neun." }
+  morgens: { t: "morgens", pos: adverb, en: ["in the morning"], forms: ["morgens", "am Morgen", "heute Morgen", "vormittags", "am Vormittag", "in der Früh"], ex: ["Ich arbeite morgens.", "I work in the morning."] }
+  nachmittags: { t: "nachmittags", pos: adverb, en: ["in the afternoon"], forms: ["nachmittags", "am Nachmittag", "heute Nachmittag"], ex: ["Ich lerne nachmittags.", "I study in the afternoon."] }
+  abends: { t: "abends", pos: adverb, en: ["in the evening"], forms: ["abends", "am Abend", "heute Abend"], ex: ["Ich gehe abends aus.", "I go out in the evening."] }
+  # routine
+  ich_wache_auf: { t: "ich wache auf", pos: phrase, en: ["I wake up"], forms: ["ich wache auf", "ich wache", "wache ich auf", "aufwachen"], ex: ["Ich wache um sechs auf.", "I wake up at six."], n: "Separable: aufwachen, ich wache um sechs auf." }
+  ich_stehe_auf: { t: "ich stehe auf", pos: phrase, en: ["I get up"], forms: ["ich stehe auf", "ich stehe", "stehe ich auf", "aufstehen"], ex: ["Ich stehe um sieben auf.", "I get up at seven."], n: "Separable: aufstehen. After a time the verb is still second: Um sieben stehe ich auf." }
+  ich_arbeite: { t: "ich arbeite", pos: verb, en: ["I work"], forms: ["ich arbeite", "arbeite ich"], ex: ["Ich arbeite in einer Bank.", "I work in a bank."] }
+  ich_studiere: { t: "ich studiere", pos: verb, en: ["I study"], forms: ["ich studiere", "studiere ich"], ex: ["Ich studiere Medizin.", "I study medicine."], n: "studieren at a university; lernen for learning in general: ich lerne Deutsch." }
+  ich_esse_zu_abend: { t: "ich esse zu Abend", pos: phrase, en: ["I have dinner"], forms: ["ich esse zu Abend", "esse ich zu Abend", "zu Abend", "Abendessen", "Abendbrot"], ex: ["Ich esse um acht zu Abend.", "I have dinner at eight."], n: "Many Germans eat a cold supper, das Abendbrot." }
+  ich_gehe_ins_bett: { t: "ich gehe ins Bett", pos: phrase, en: ["I go to bed"], forms: ["ich gehe ins Bett", "gehe ich ins Bett", "ins Bett", "ich gehe schlafen", "gehe ich schlafen"], ex: ["Ich gehe um zehn ins Bett.", "I go to bed at ten."] }
+  ich_schlafe: { t: "ich schlafe", pos: verb, en: ["I sleep"], forms: ["ich schlafe", "schlafe ich"], ex: ["Ich schlafe sieben Stunden.", "I sleep for seven hours."], n: "du schläfst, er schläft: the vowel changes." }
+  immer: { t: "immer", pos: adverb, en: ["always"], ex: ["Ich esse immer zu Hause.", "I always eat at home."] }
+  oft: { t: "oft", pos: adverb, en: ["often"], forms: ["oft", "häufig", "haeufig"], ex: ["Ich lese oft.", "I read often."] }
+  nie: { t: "nie", pos: adverb, en: ["never"], forms: ["nie", "niemals"], ex: ["Ich schlafe nie am Nachmittag.", "I never sleep in the afternoon."], n: "No other negation: ich trinke nie Bier." }
+  manchmal: { t: "manchmal", pos: adverb, en: ["sometimes"], forms: ["manchmal", "ab und zu", "hin und wieder"], ex: ["Manchmal gehe ich zu Fuß.", "Sometimes I walk."] }
+  jeden_tag: { t: "jeden Tag", pos: phrase, en: ["every day"], forms: ["jeden Tag", "täglich", "taeglich"], ex: ["Ich lerne jeden Tag.", "I study every day."] }
+  freizeit: { t: "Freizeit", pos: noun, en: ["free time", "spare time"], forms: ["Freizeit", "in der Freizeit", "in deiner Freizeit", "in Ihrer Freizeit", "in meiner Freizeit"], ex: ["In meiner Freizeit lese ich.", "In my free time I read."] }
+  was_machst_du: { t: "was machst du", pos: phrase, en: ["what do you do", "what are you doing"], forms: ["was machst du", "was machen Sie", "was macht ihr", "was tust du"], ex: ["Was machst du morgen?", "What are you doing tomorrow?"] }
+  ich_lese: { t: "ich lese", pos: verb, en: ["I read"], forms: ["ich lese", "lese ich"], ex: ["Ich lese ein Buch.", "I am reading a book."], n: "du liest, er liest." }
+  ich_sehe_fern: { t: "ich sehe fern", pos: phrase, en: ["I watch television", "I watch"], forms: ["ich sehe fern", "sehe ich fern", "fernsehen", "ich schaue", "ich schaue fern", "ich gucke"], ex: ["Abends sehe ich fern.", "In the evening I watch television."], n: "Separable: fernsehen. A film is angesehen or, in speech, geschaut: ich schaue einen Film." }
+  ich_hoere: { t: "ich höre", pos: verb, en: ["I listen to", "I hear"], forms: ["ich höre", "ich hoere", "höre ich"], ex: ["Ich höre Radio.", "I listen to the radio."] }
+  ich_spiele: { t: "ich spiele", pos: verb, en: ["I play"], forms: ["ich spiele", "spiele ich"], ex: ["Ich spiele Tennis.", "I play tennis."], n: "No article with a sport or a game: ich spiele Fußball, ich spiele Karten." }
+  ich_gehe_aus: { t: "ich gehe aus", pos: phrase, en: ["I go out"], forms: ["ich gehe aus", "gehe ich aus", "ausgehen"], ex: ["Freitags gehe ich aus.", "On Fridays I go out."], n: "Separable: ausgehen, ich gehe heute aus." }
+  am_wochenende: { t: "am Wochenende", pos: phrase, en: ["at the weekend", "the weekend"], forms: ["am Wochenende", "Wochenende", "übers Wochenende"], ex: ["Am Wochenende arbeite ich nicht.", "At the weekend I don't work."] }
+  # shopping
+  hemd: { t: "Hemd", pos: noun, en: ["shirt"], forms: ["Hemd", "Hemden"], ex: ["Ein weißes Hemd.", "A white shirt."], n: "das Hemd." }
+  schuhe: { t: "Schuhe", pos: noun, en: ["shoes"], forms: ["Schuhe", "Schuh"], ex: ["Die Schuhe sind schwarz.", "The shoes are black."], n: "der Schuh, die Schuhe; a pair, ein Paar Schuhe." }
+  jacke: { t: "Jacke", pos: noun, en: ["jacket"], forms: ["Jacke", "Jacken"], ex: ["Diese Jacke ist schön.", "This jacket is nice."], n: "die Jacke." }
+  hut: { t: "Hut", pos: noun, en: ["hat"], forms: ["Hut", "Hüte", "Huete", "Mütze", "Muetze"], ex: ["Ein grüner Hut.", "A green hat."], n: "der Hut; a woolly hat is die Mütze." }
+  rot: { t: "rot", pos: adjective, en: ["red"], forms: ["rot", "rote", "roten", "rotes", "roter"], ex: ["Eine rote Jacke.", "A red jacket."] }
+  blau: { t: "blau", pos: adjective, en: ["blue"], forms: ["blau", "blaue", "blauen", "blaues", "blauer", "hellblau", "dunkelblau"], ex: ["Ein blaues Hemd.", "A blue shirt."], n: "Of a person, blau also means drunk." }
+  gruen: { t: "grün", pos: adjective, en: ["green"], forms: ["grün", "gruen", "grüne", "gruene", "grünen", "grünes", "grüner"], ex: ["Ein grüner Hut.", "A green hat."] }
+  schwarz: { t: "schwarz", pos: adjective, en: ["black"], forms: ["schwarz", "schwarze", "schwarzen", "schwarzes", "schwarzer"], ex: ["Die schwarzen Schuhe.", "The black shoes."] }
+  weiss: { t: "weiß", pos: adjective, en: ["white"], forms: ["weiß", "weiße", "weißen", "weißes", "weißer"], ex: ["Ein weißes Hemd.", "A white shirt."], n: "Also 'I know': ich weiß. The sentence tells you which." }
+  gelb: { t: "gelb", pos: adjective, en: ["yellow"], forms: ["gelb", "gelbe", "gelben", "gelbes", "gelber"], ex: ["Ein gelber Hut.", "A yellow hat."] }
+  haben_sie: { t: "haben Sie", pos: verb, en: ["do you have", "have you got"], forms: ["haben Sie", "habt ihr", "hast du", "gibt es das"], ex: ["Haben Sie ein grünes Hemd?", "Do you have a green shirt?"], n: "In a shop, Sie: haben Sie das in Blau?" }
+  andere_farbe: { t: "eine andere Farbe", pos: phrase, en: ["another colour"], forms: ["eine andere Farbe", "andere Farbe", "anderen Farbe", "andere Farben", "anderen Farben"], ex: ["Gibt es das in einer anderen Farbe?", "Does it come in another colour?"] }
+  anprobieren: { t: "anprobieren", pos: verb, en: ["try on", "can I try it on"], forms: ["anprobieren", "probiere ich an", "kann ich das anprobieren", "kann ich es anprobieren", "darf ich das anprobieren"], ex: ["Kann ich die Jacke anprobieren?", "Can I try the jacket on?"], n: "Separable: ich probiere die Jacke an; with kann, anprobieren at the end." }
+  zu_gross: { t: "zu groß", pos: phrase, en: ["too big"], forms: ["zu groß", "viel zu groß", "zu breit"], ex: ["Die Jacke ist zu groß.", "The jacket is too big."] }
+  zu_klein: { t: "zu klein", pos: phrase, en: ["too small"], forms: ["zu klein", "viel zu klein", "zu eng", "zu kurz"], ex: ["Der Hut ist zu klein.", "The hat is too small."] }
+  ich_nehme_es: { t: "ich nehme es", pos: phrase, en: ["I'll take it"], forms: ["ich nehme es", "ich nehme ihn", "ich nehme sie", "ich nehme das", "ich nehm's", "nehme ich", "ich kaufe es", "ich kaufe ihn", "ich kaufe sie", "ich kaufe das"], ex: ["Es ist schön, ich nehme es.", "It is nice, I'll take it."], n: "By the noun's gender: das Hemd, ich nehme es; der Hut, ich nehme ihn; die Jacke, ich nehme sie." }
+  dieser: { t: "dieser", pos: adjective, en: ["this", "this one"], forms: ["dieser", "diese", "dieses", "diesen", "das hier", "den hier", "die hier", "der hier"], ex: ["Mir gefällt dieser.", "I like this one."], n: "Speech prefers der hier, das hier: 'this one here'." }
+  der_da: { t: "der da", pos: pronoun, en: ["that one"], forms: ["der da", "die da", "das da", "den da", "der dort", "das dort", "jener", "jene", "jenes"], ex: ["Ich nehme lieber den da.", "I'd rather have that one."], n: "Jener is written German; in speech, der da." }
+  groesse: { t: "Größe", pos: noun, en: ["size"], forms: ["Größe", "Groesse", "Kleidergröße", "Schuhgröße"], ex: ["Welche Größe haben Sie?", "What size do you take?"], n: "die Größe. Typed without ö, Größe reads like große: the sentence tells you which." }
+  groesser: { t: "größer", pos: adjective, en: ["bigger", "larger"], forms: ["größer", "groesser", "eine Nummer größer", "eine Nummer groesser"], ex: ["Ich möchte eine Nummer größer.", "I would like a size bigger."], n: "In a shop: eine Nummer größer, one size up." }
+  kleiner: { t: "kleiner", pos: adjective, en: ["smaller"], forms: ["kleiner", "eine Nummer kleiner"], ex: ["Haben Sie das eine Nummer kleiner?", "Do you have it a size smaller?"] }
