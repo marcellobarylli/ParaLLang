@@ -1,10 +1,11 @@
 // Round 129: beginner mode's practice. After a corrected answer the player may say or type the corrected sentence.
 // The app compares the two itself: nothing is sent, so it costs no time and no heart, and cannot hold the player back.
 
-/** A sentence as it is compared: no case, no accents, no punctuation, single spaces. */
+/** A sentence as it is compared: no case, no accents, no punctuation, single spaces; ß as ss (round 240). */
 export const foldSentence = (text) => String(text ?? '')
   .normalize('NFD').replace(/\p{M}+/gu, '')
   .toLowerCase()
+  .replace(/ß/gu, 'ss')
   .replace(/[^\p{L}\p{N}\s]+/gu, ' ')
   .replace(/\s+/g, ' ')
   .trim();

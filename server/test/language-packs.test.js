@@ -68,14 +68,14 @@ async function submit(runtime, learnerId, encounter, message) {
 }
 
 test('both packs load, Italian is the default, and an unknown code lists the packs', () => {
-  assert.deepEqual(availableLanguages(), ['es', 'fr', 'it', 'ja', 'zh']); // round 223: Japanese and Chinese
+  assert.deepEqual(availableLanguages(), ['de', 'es', 'fr', 'it', 'ja', 'zh']); // round 223: Japanese and Chinese; round 240: German
   assert.equal(resolveTargetLanguage({}), 'it');
   assert.equal(resolveTargetLanguage({ TARGET_LANGUAGE: ' es ' }), 'es');
   assert.equal(loadGameContent().language.code, 'it');
   assert.equal(loadGameContent({ language: 'es' }).language.name, 'Spanish');
   assert.deepEqual(italian.language, { code: 'it', name: 'Italian', tag: 'it-IT' });
   assert.equal(loadGameContent({ language: 'fr' }).language.name, 'French');
-  assert.throws(() => loadGameContent({ language: 'de' }), /Unknown target language: de\. Available: es, fr, it/);
+  assert.throws(() => loadGameContent({ language: 'pt' }), /Unknown target language: pt\. Available: de, es, fr, it/);
 });
 
 test('Italian matching prefers the longest phrase and ignores accents and elision', () => {

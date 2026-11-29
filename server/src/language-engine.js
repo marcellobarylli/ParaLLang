@@ -5,8 +5,9 @@ const DAY_MS = 86_400_000;
 const APOSTROPHES = /[\u2019\u2018\u02BC\u0060\u00B4\u2032]/gu;
 export function foldApostrophes(text) { return String(text ?? '').replace(APOSTROPHES, "'"); }
 // Round 181: French writes œ and æ as one letter that no Unicode normalization takes apart (cœur, sœur, ex æquo), and
-// a player types oe. Both fold to the two letters, in lower case (call it after lower-casing).
-export function foldLigatures(text) { return String(text ?? '').replace(/œ/gu, 'oe').replace(/æ/gu, 'ae'); }
+// a player types oe. Both fold to the two letters, in lower case (call it after lower-casing). Round 240: German ß
+// (ẞ lower-cased) folds to ss, as a player without a German keyboard types it (Straße, strasse).
+export function foldLigatures(text) { return String(text ?? '').replace(/œ/gu, 'oe').replace(/æ/gu, 'ae').replace(/ß/gu, 'ss'); }
 
 // Round 054 (critique 1.3): the grader-evidence presence check compares texts folded alike: apostrophes, NFC, every
 // whitespace run (no-break space included) to one space, case.
@@ -18,7 +19,7 @@ export function normalizeAnswer(value, { stripAccents = false } = {}) {
   let normalized = foldApostrophes(value)
     .normalize('NFKC')
     .toLocaleLowerCase('en')
-    .replace(/[.,!?;¿¡:"'()“”‘’«»‹›]+/gu, ' ') // round 181: French guillemets
+    .replace(/[.,!?;¿¡:"'()“”‘’«»‹›„‚]+/gu, ' ') // round 181: French guillemets; round 240: German low quotes
     .replace(/\s+/gu, ' ')
     .trim();
   if (stripAccents) normalized = foldLigatures(normalized.normalize('NFD').replace(/\p{M}/gu, '').normalize('NFC'));
@@ -85,7 +86,7 @@ export function matchCanonicalVocabulary(text, vocabulary) {
   const startOf = [];
   const endOf = [];
   for (const cluster of source.matchAll(/\P{M}\p{M}*|\p{M}+/gsu)) {
-    const piece = foldLigatures(foldApostrophes(cluster[0].normalize('NFD').replace(/\p{M}/gu, '').toLowerCase())); // œ is two folded units
+    const piece = foldLigatures(foldApostrophes(cluster[0].normalize('NFD').replace(/\p{M}/gu, '').toLowerCase())); // œ and ß are two folded units
     for (let i = 0; i < piece.length; i += 1) {
       startOf.push(cluster.index);
       endOf.push(cluster.index + cluster[0].length);

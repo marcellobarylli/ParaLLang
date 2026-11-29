@@ -72,11 +72,11 @@ test('rōmaji and pinyin are matched without their marks, and in the other commo
   assert.equal(coffee.excerpt, 'Kōhī', 'the excerpt is the source text');
 });
 
-test('the hosted server plays five languages, Italian first', () => {
-  assert.deepEqual(resolveTargetLanguages({ TARGET_LANGUAGE: 'it', TARGET_LANGUAGES: 'it,fr,es,ja,zh' }), ['it', 'fr', 'es', 'ja', 'zh']);
+test('the hosted server plays six languages, Italian first', () => { // round 240: German
+  assert.deepEqual(resolveTargetLanguages({ TARGET_LANGUAGE: 'it', TARGET_LANGUAGES: 'it,fr,es,ja,zh,de' }), ['it', 'fr', 'es', 'ja', 'zh', 'de']);
   assert.equal(saveDirForLanguage('/saves', 'ja'), '/saves/ja');
   assert.equal(saveDirForLanguage('/saves', 'zh'), '/saves/zh');
   for (const file of ['Dockerfile', 'render.yaml']) {
-    assert.match(readFileSync(resolve(import.meta.dirname, '..', '..', file), 'utf8'), /it,fr,es,ja,zh/, file);
+    assert.match(readFileSync(resolve(import.meta.dirname, '..', '..', file), 'utf8'), /it,fr,es,ja,zh,de/, file);
   }
 });

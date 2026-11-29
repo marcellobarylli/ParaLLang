@@ -14,6 +14,7 @@ test('a sentence is compared without case, accents or punctuation', () => {
   expect(sameSentence('', WANTED)).toBe(false);
   expect(sameSentence('?!', '?!')).toBe(false);
   expect(sameSentence(null, undefined)).toBe(false);
+  expect(sameSentence('Die Strasse ist schon.', 'Die Straße ist schön.')).toBe(true); // round 240: ß typed as ss
 });
 
 test('the words to look at are the wanted ones the attempt does not have in place', () => {

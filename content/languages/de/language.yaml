@@ -1,0 +1,5 @@
+# Round 240: German.
+code: de
+name: German
+tag: de-DE
+default_encounter: imp_coffee_greeting
