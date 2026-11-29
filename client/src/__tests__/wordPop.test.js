@@ -1,6 +1,6 @@
 // Round 228: Word Pop, the waiting game, as a game alone (no canvas, no clock).
 import { expect, test } from 'vitest';
-import { RECENCY, WORD_POP, aim, byRecency, boxAt, boxFor, hold, lineOf, moveHeld, newPop, release, spellbookWords, stepPop } from '../wordPop.js';
+import { RECENCY, TUNE, WORD_POP, aim, byRecency, boxAt, boxFor, hold, lineOf, moveHeld, newPop, release, spellbookWords, stepPop } from '../wordPop.js';
 
 const WORDS = [
   { id: 'a', target: 'ciao', meaning: 'hello', meanings: ['hello', 'hi'] },
@@ -69,7 +69,7 @@ test('a held box stays below the line and inside the field; a throw is capped', 
   expect(game.options[0].y).toBe(lineOf(game) + game.options[0].h / 2);
   expect(game.options[0].x).toBe(game.options[0].w / 2);
   release(game, 0, 9000, -9000);
-  expect(Math.hypot(game.options[0].vx, game.options[0].vy)).toBeCloseTo(WORD_POP.maxThrow, 5);
+  expect(Math.hypot(game.options[0].vx, game.options[0].vy)).toBeCloseTo(TUNE.maxThrow.value, 5);
   expect(boxAt(game, game.options[1].x, game.options[1].y)).toBe(1);
   expect(boxAt(game, 5, 5)).toBe(-1);
 });
@@ -171,4 +171,19 @@ test('the newest words are drawn most, for the word and for the wrong answers; t
   expect(count(asked, oldest)).toBeGreaterThan(0);
   expect(RECENCY.floor).toBeGreaterThan(0);
   expect(byRecency(deck.slice(0, 3), deck, () => 0.5).map((word) => word.id)).toEqual(['w0', 'w1', 'w2']);
+});
+
+test('the tuning: clamped to its ranges and steps; the throw is scaled and capped by it; the word follows it at once', async () => {
+  const { tuneOf, tuneLine } = await import('../wordPop.js');
+  expect(tuneOf(null)).toEqual(Object.fromEntries(Object.entries(TUNE).map(([key, spec]) => [key, spec.value])));
+  expect(tuneOf({ throwScale: 9, friction: -1, wordSpeed: 'fast', bounce: 0.871 })).toMatchObject({ throwScale: 1.5, friction: 0, wordSpeed: TUNE.wordSpeed.value, bounce: 0.88 });
+  expect(tuneLine({ throwScale: 0.3 })).toMatch(/^throwScale=0\.3 maxThrow=1400 friction=0\.55 /);
+  const game = newPop({ words: WORDS, width: 390, height: 420, random: seeded(), tune: { throwScale: 0.4, maxThrow: 3000 } });
+  hold(game, 0);
+  release(game, 0, 0, -1000);
+  expect(game.options[0].vy).toBeCloseTo(-400, 5);
+  stepPop(game, { dt: 1 / 60, tune: { wordSpeed: 120, wordMax: 300 } });
+  expect(Math.abs(game.prompt.vx)).toBe(120);
+  stepPop(game, { dt: 1 / 60, tune: { wordSpeed: 0 } });
+  expect(game.prompt.vx).toBe(0);
 });

@@ -66,6 +66,8 @@ async function throwAt(page, { right = true, wall = null } = {}) {
 if (RUN === 'encounter') {
 const first = await openGame({ out: OUT, provider: (content) => new PassingProvider(content), display: { breathing: true, strict: true }, delays: { [DIALOGUE]: 40000 } }); // strict: the scripted grader answers no light turn
 await first.run(async ({ page, check, shot, arrived, tap }) => {
+  // Round 230: the scripted thumb is aimed for round 228's throw (the thumb's own speed, at most 2600 px/s).
+  await page.addInitScript(() => localStorage.setItem('parallang.wordPopTune', JSON.stringify({ throwScale: 1, maxThrow: 2600 })));
   await first.toPortia();
   const alpha = await page.locator('.app-shell').evaluate((node) => getComputedStyle(node).getPropertyValue('--panel-alpha').trim());
   await first.say(ANSWER);
@@ -137,6 +139,7 @@ await first.run(async ({ page, check, shot, arrived, tap }) => {
 if (RUN === 'road') {
   const road = await openGame({ out: OUT, provider: (content) => new RoadProvider(content), serviceOptions: { seedSource: () => 4242 }, display: { breathing: true, strict: true }, delays: { [DIALOGUE]: 2500 } });
   await road.run(async ({ page, check, shot, runtime, tap }) => {
+    await page.addInitScript(() => localStorage.setItem('parallang.wordPopTune', JSON.stringify({ throwScale: 1, maxThrow: 2600 })));
     await road.open(); // a new game asks the learner's level first (round 216)
     await page.locator('.title-level input[type=radio]').first().check({ timeout: 60000 });
     await tap(page.getByRole('button', { name: 'The Journey 2: Journathan Returns (again)' }));

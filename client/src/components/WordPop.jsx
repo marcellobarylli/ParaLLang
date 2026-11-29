@@ -166,12 +166,14 @@ function draw(context, game) {
   context.restore();
 }
 
-export default function WordPop({ ready, name = 'them', load, onDone, onEmpty, frames = null, random = Math.random }) {
+export default function WordPop({ ready, name = 'them', load, onDone, onEmpty, tune = null, status: statusText = null, frames = null, random = Math.random }) {
   const rootRef = useRef(null);
   const canvasRef = useRef(null);
   const gameRef = useRef(null);
   const readyRef = useRef(ready);
   readyRef.current = ready;
+  const tuneRef = useRef(tune); // round 230: the developer's tuning, applied as it is moved
+  tuneRef.current = tune;
   const doneRef = useRef(onDone);
   doneRef.current = onDone;
   const emptyRef = useRef(onEmpty);
@@ -209,7 +211,7 @@ export default function WordPop({ ready, name = 'them', load, onDone, onEmpty, f
       measure();
       const dt = last === null ? 0 : (now - last) / 1000;
       last = now;
-      stepPop(game, { dt, ready: readyRef.current, random, width: size.width, height: size.height });
+      stepPop(game, { dt, ready: readyRef.current, random, width: size.width, height: size.height, tune: tuneRef.current });
       if (grip.index >= 0 && !game.options[grip.index]?.held) grip.index = -1; // popped, or the round changed
       if (context) draw(context, game);
       const summary = { popped: game.popped, banks: game.banks, options: game.phase === 'play' ? game.options.map((option) => option.text) : [], prompt: game.prompt?.text ?? null, started: true };
@@ -224,7 +226,7 @@ export default function WordPop({ ready, name = 'them', load, onDone, onEmpty, f
     };
     const start = (words) => {
       if (!alive) return;
-      const game = newPop({ words, width: size.width, height: size.height, random });
+      const game = newPop({ words, width: size.width, height: size.height, random, tune: tuneRef.current });
       if (!game) { emptyRef.current?.(); return; }
       gameRef.current = game;
       root.wordPopGame = game; // for the browser checks (client/scripts/word-pop-check.mjs), which aim at it
@@ -280,9 +282,9 @@ export default function WordPop({ ready, name = 'them', load, onDone, onEmpty, f
     };
   }, []);
 
-  const status = !hud.started
+  const status = statusText ?? (!hud.started
     ? 'Opening the Spellbook…'
-    : ready ? `${name} has answered. Pop this one to read it.` : `Waiting for ${name}. Flick the right translation at the word.`;
+    : ready ? `${name} has answered. Pop this one to read it.` : `Waiting for ${name}. Flick the right translation at the word.`);
   return (
     <div ref={rootRef} className={`wait-game word-pop${shown ? ' shown' : ''}`} role="group" aria-label="Word Pop">
       <canvas ref={canvasRef} className="wait-game-field" aria-hidden="true" />

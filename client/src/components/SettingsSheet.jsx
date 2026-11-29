@@ -75,7 +75,7 @@ export function jumpTargets(curriculum, streamlined = true) {
   return targets;
 }
 
-export default function SettingsSheet({ settings, onSave, onClose, dev = false, onDev = null, curriculum = null, onJump = null, jumping = false, panelOpacity = PANEL_OPACITY.default, onPanelOpacity, tiltLook = false, onTiltLook, beginner = true, onBeginner, light = true, onLight, follow = true, onFollow = null, waitMode = WAIT_MODES[0].id, onWaitMode = null, glitch = false, onGlitch = null, streamlined = true, onStreamlined, immersion = IMMERSION.default, onImmersion, immersionAuto = false, onImmersionAuto = null, languageName = null, music = true, onMusic, musicSupported = true, voices = true, onVoices, narrator = true, onNarrator = null, narratorVoice = NARRATOR_VOICES[0].id, onNarratorVoice = null, speechSupport = { speak: true, listen: true }, volume = null, onVolume = null, site = SITE, savedAt = null, onExportCopy = null, onImportCopy = null, saveStore = null }) {
+export default function SettingsSheet({ settings, onSave, onClose, dev = false, onDev = null, onWordPopTuning = null, curriculum = null, onJump = null, jumping = false, panelOpacity = PANEL_OPACITY.default, onPanelOpacity, tiltLook = false, onTiltLook, beginner = true, onBeginner, light = true, onLight, follow = true, onFollow = null, waitMode = WAIT_MODES[0].id, onWaitMode = null, glitch = false, onGlitch = null, streamlined = true, onStreamlined, immersion = IMMERSION.default, onImmersion, immersionAuto = false, onImmersionAuto = null, languageName = null, music = true, onMusic, musicSupported = true, voices = true, onVoices, narrator = true, onNarrator = null, narratorVoice = NARRATOR_VOICES[0].id, onNarratorVoice = null, speechSupport = { speak: true, listen: true }, volume = null, onVolume = null, site = SITE, savedAt = null, onExportCopy = null, onImportCopy = null, saveStore = null }) {
   const immersionPercent = Math.round(clampImmersion(immersion) * 100);
   const [serverUrl, setServerUrl] = useState(settings.serverUrl);
   const [token, setToken] = useState(settings.token);
@@ -324,6 +324,13 @@ export default function SettingsSheet({ settings, onSave, onClose, dev = false, 
               <span>Developer mode</span>
             </label>
             <small>Tools for trying the game out. They change your save.</small>
+            {/* Round 230: Word Pop's speeds, tried and tuned in a window of their own. */}
+            {dev && onWordPopTuning && (
+              <>
+                <div className="button-row"><button type="button" className="secondary-button" onClick={onWordPopTuning}>Word Pop tuning</button></div>
+                <small>A practice Word Pop under sliders for the throw, the table and the word's speed. They apply at once and to every Word Pop in this browser; the window shows the line to report.</small>
+              </>
+            )}
             {dev && onJump && (targets.length > 0 ? (
               <>
                 <label htmlFor="settings-jump">Jump to</label>

@@ -2,7 +2,7 @@
 // thrown here with the screen reader's buttons; the thumb's flick is played in client/scripts/wait-game-check.mjs.
 import React from 'react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import WordPop from '../WordPop.jsx';
 
 beforeEach(() => { vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null); });
@@ -100,4 +100,29 @@ test('the store asks the server for the words (ahead, when it can), and falls ba
   getWaitWords.mockRejectedValueOnce(new Error('404'));
   store.setState({ spellbook: { cards: [{ vocabularyId: 'a', target: 'ciao', meanings: ['hello'] }, { vocabularyId: 'b', target: 'gatto', meanings: null }] } });
   expect(await store.getState().loadWaitWords()).toEqual([{ id: 'a', target: 'ciao', meaning: 'hello', meanings: ['hello'] }]);
+});
+
+test('the developer\'s tuning window: a practice game under sliders that are kept and shown as a line to report', async () => {
+  const { default: WordPopTuning } = await import('../WordPopTuning.jsx');
+  const { createGameStore } = await import('../../stores/gameStore.js');
+  const { DUNGEON } = await import('../../dungeon.js');
+  const { TUNE_KEY } = await import('../../wordPop.js');
+  const values = new Map();
+  const storage = { getItem: (key) => values.get(key) ?? null, setItem: (key, value) => { values.set(key, value); } };
+  const store = createGameStore({ storage, dungeon: DUNGEON, api: {} });
+  const onClose = vi.fn();
+  const view = () => render(<WordPopTuning tune={store.getState().wordPopTune} onTune={store.getState().setWordPopTune} load={async () => []} onClose={onClose} frames={handFrames()} />);
+  const first = view();
+  expect(screen.getByRole('dialog', { name: 'Word Pop tuning' })).toBeTruthy();
+  expect(screen.getByRole('group', { name: 'Word Pop' })).toBeTruthy(); // the practice game, on words of its own
+  act(() => { fireEvent.change(screen.getByLabelText('Throw (× thumb)'), { target: { value: '0.3' } }); });
+  expect(store.getState().wordPopTune.throwScale).toBe(0.3);
+  expect(JSON.parse(values.get(TUNE_KEY)).throwScale).toBe(0.3);
+  first.unmount();
+  view();
+  expect(screen.getByText(/^throwScale=0\.3 /)).toBeTruthy();
+  act(() => screen.getByRole('button', { name: 'Defaults' }).click());
+  expect(store.getState().wordPopTune.throwScale).toBe(0.5);
+  act(() => screen.getByRole('button', { name: 'Close' }).click());
+  expect(onClose).toHaveBeenCalledOnce();
 });

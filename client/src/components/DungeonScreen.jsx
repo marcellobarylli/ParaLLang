@@ -9,6 +9,7 @@ import SheetHandle from './SheetHandle.jsx';
 import BreathGame, { BreathIntro } from './BreathGame.jsx';
 import WaitGame from './WaitGame.jsx';
 import WordPop from './WordPop.jsx';
+import WordPopTuning from './WordPopTuning.jsx';
 import { browserSpeech } from '../speech.js';
 import { updateIfNewer } from '../viewport.js';
 import { BUILD_ID } from '../build.js';
@@ -588,7 +589,7 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
       {breath === 'telling' && toldRef.current && <BreathIntro entry={toldRef.current} onBegin={() => setBreath('breathing')} />}
       {breath === 'breathing' && <BreathGame ready={!isLoading} onDone={() => setBreath(null)} />}
       {breath === 'invaders' && <WaitGame ready={!isLoading} name={name} onDone={() => setBreath(null)} />}
-      {breath === 'pop' && <WordPop ready={!isLoading} name={name} load={state.loadWaitWords} onDone={() => setBreath(null)} onEmpty={meditate} />}
+      {breath === 'pop' && <WordPop ready={!isLoading} name={name} load={state.loadWaitWords} tune={state.wordPopTune} onDone={() => setBreath(null)} onEmpty={meditate} />}
     </section>
   );
 }
@@ -894,11 +895,12 @@ export default function DungeonScreen({ useStore, speech = browserSpeech(), ambi
       {menuOpen && <GameMenu state={state} onClose={() => setMenuOpen(false)} onMap={openMapNow} mapLabel={mapName} leave={leave[0]} onLeave={leave[1]} />}
 
       {state.slotsOpen && <SaveSlots slots={state.saveSlots} languages={state.languages} onSwitch={state.switchSlot} onDelete={state.deleteSlot} onClose={state.closeSlots} />}
+      {state.wordPopTuning && <WordPopTuning tune={state.wordPopTune} onTune={state.setWordPopTune} load={state.loadWaitWords} onClose={() => state.setWordPopTuning(false)} />}
       {state.settingsOpen && <SettingsSheet settings={state.settings} onSave={state.saveSettings} onClose={state.closeSettings} panelOpacity={state.display?.panelOpacity} onPanelOpacity={state.setPanelOpacity} tiltLook={state.display?.tiltLook === true} onTiltLook={state.setTiltLook}
         beginner={state.display?.beginner !== false} onBeginner={state.setBeginner}
         light={state.display?.light === true} onLight={state.setLight}
         follow={state.display?.follow !== false} onFollow={state.setFollow} waitMode={state.display?.breathing === false ? 'none' : waitModeOf(state.display?.waitMode)} onWaitMode={state.setWaitMode} glitch={state.display?.glitch === true} onGlitch={state.setGlitch}
-        dev={state.display?.dev === true} onDev={state.setDev} curriculum={state.curriculum} onJump={state.devJump} jumping={state.devJumping}
+        dev={state.display?.dev === true} onDev={state.setDev} onWordPopTuning={() => { state.closeSettings?.(); state.setWordPopTuning?.(true); }} curriculum={state.curriculum} onJump={state.devJump} jumping={state.devJumping}
         streamlined={state.display?.streamlined !== false} onStreamlined={state.setStreamlined}
         immersion={state.display?.immersion} onImmersion={state.setImmersion} immersionAuto={state.display?.immersionAuto !== false} onImmersionAuto={state.setImmersionAuto} languageName={state.language?.name}
         music={musicWanted} onMusic={(on) => { state.setMusic(on); if (on) ambience.start(); }} musicSupported={ambience.supported}

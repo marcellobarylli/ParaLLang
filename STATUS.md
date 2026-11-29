@@ -34,6 +34,15 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-11-29: round 230, Word Pop tuning (developer)
+
+Word Pop's throw is halved (the box leaves at half the thumb's speed, at most 1400 px/s). With developer mode on,
+Settings, Developer has **Word Pop tuning**: a practice Word Pop under seven sliders (throw ×, throw cap, friction,
+bounce, the word's speed, its increase per pop, its fastest), applied at once, kept in this browser, and shown as one
+line to report back (Copy). Seen in headless Chromium at phone size, **not on a phone**. **Merged to `main` and
+deployed.** Open: the owner's setting, to be made the default. [Architecture](docs/rounds/230/architecture.md),
+[findings](docs/rounds/230/findings.md).
+
 ## Addendum 2026-11-29: round 229, the hub's conversation is written while it is read
 
 On the road, the conversation of the site the hub shows starts being written as soon as the hub is on the screen,
@@ -2254,6 +2263,7 @@ Newest first.
 
 | Round | Date | Topic | Design record | Findings | Commits |
 |---|---|---|---|---|---|
+| 230 | 11-29 | Word Pop's throw halved; developer mode's Word Pop tuning window (seven sliders, a practice game, a line to report); deployed | [230](docs/rounds/230/architecture.md) | [findings](docs/rounds/230/findings.md) | round 230 build, merged to `main` |
 | 229 | 11-29 | The road's hub starts its conversation as soon as it is up; Talk opens it at once; deployed | [229](docs/rounds/229/architecture.md) | [findings](docs/rounds/229/findings.md) | round 229 build, merged to `main` |
 | 228 | 11-29 | Word Pop, the default "While you wait": a Spellbook word drifting as in pong, translations flicked at it air-hockey style, a bank shot off a wall; ends at a pop; the walk keeps the meditation; `GET /api/spellbook/pairs`, newest first; the panel's own see-through; deployed | [228](docs/rounds/228/architecture.md) | [findings](docs/rounds/228/findings.md) | round 228 build and amendment, merged to `main` |
 | 222 | 11-28 | No character speaks faster than normal (the road's voices 0.8 to 1; a cap of 1 in the client); deployed | [222](docs/rounds/222/architecture.md) | [findings](docs/rounds/222/findings.md) | round 222 build, merged to `main` |
