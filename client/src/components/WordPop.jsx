@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { WORD_POP, aim, boxAt, hold, lineOf, moveHeld, newPop, release, stepPop } from '../wordPop.js';
+import { WORD_POP, aim, boxAt, hold, lineOf, moveHeld, newPop, release, spinOf, stepPop, windUp } from '../wordPop.js';
 import { browserFrames } from './WaitGame.jsx';
 
 // Round 228: Word Pop (wordPop.js), drawn over the conversation panel while a reply is on its way; the panel keeps
@@ -37,7 +37,49 @@ function box(context, item, { fill, stroke, ink, scale = 1, alpha = 1, glow = 0,
   context.font = `700 ${item.font}px ${FONT}`;
   context.textAlign = 'center';
   context.textBaseline = 'middle';
-  context.fillText(item.text, 0, 1);
+  const lines = item.lines?.length ? item.lines : [item.text]; // round 237: a long text wraps
+  const step = item.font * 1.2;
+  lines.forEach((text, i) => context.fillText(text, 0, 1 + (i - (lines.length - 1) / 2) * step));
+  context.restore();
+}
+
+/** Round 237: a spinning box's swirl, two arcs turning round it as fast as it spins (and winding up while held). */
+function swirl(context, option, alpha) {
+  const strength = Math.min(1, Math.abs(option.spin) / WORD_POP.maxSpin);
+  if (strength < 0.05) return;
+  context.save();
+  context.globalAlpha = alpha * (0.35 + 0.65 * strength);
+  context.translate(option.x, option.y);
+  context.strokeStyle = '#e6a3c4';
+  context.lineWidth = 2 + 2 * strength;
+  context.shadowColor = '#e6a3c4';
+  context.shadowBlur = 8 * strength;
+  const rx = option.w / 2 + 7;
+  const ry = option.h / 2 + 7;
+  const sweep = 0.5 + 1.1 * strength;
+  for (const at of [option.swirl, option.swirl + Math.PI]) {
+    context.beginPath();
+    context.ellipse(0, 0, rx, ry, 0, at, at + sweep * Math.sign(option.spin), option.spin < 0);
+    context.stroke();
+  }
+  context.restore();
+}
+
+/** The block across the middle (round 237): a slab of stone the boxes rebound off. */
+function slab(context, block) {
+  context.save();
+  roundRect(context, block.x - block.w / 2, block.y - block.h / 2, block.w, block.h, 4);
+  context.fillStyle = '#3b3a35';
+  context.fill();
+  context.lineWidth = 1.5;
+  context.strokeStyle = '#8d8a7e';
+  context.stroke();
+  context.clip();
+  context.strokeStyle = 'rgb(0 0 0 / .28)';
+  context.lineWidth = 1;
+  for (let x = block.x - block.w / 2 - block.h; x < block.x + block.w / 2; x += 7) {
+    context.beginPath(); context.moveTo(x, block.y + block.h / 2); context.lineTo(x + block.h, block.y - block.h / 2); context.stroke();
+  }
   context.restore();
 }
 
@@ -74,6 +116,7 @@ function draw(context, game) {
     context.fillStyle = glow;
     context.fillRect(0, 0, width, height);
   }
+  if (game.block) slab(context, game.block);
   // The word at the top, drifting.
   if (game.prompt) {
     const enter = ease(game.prompt.age / 0.35);
@@ -85,11 +128,12 @@ function draw(context, game) {
       context.save();
       context.globalAlpha = 0.16 * (1 - i / option.trail.length);
       roundRect(context, spot.x - option.w / 2, spot.y - option.h / 2, option.w, option.h, 7);
-      context.fillStyle = '#9ad8e6';
+      context.fillStyle = option.spin ? '#e6a3c4' : '#9ad8e6';
       context.fill();
       context.restore();
     });
     const enter = option.leaving ? 1 - ease(option.age / 0.3) : ease(option.age / 0.32);
+    swirl(context, option, enter);
     box(context, option, {
       fill: option.held ? '#26302f' : '#232524', stroke: option.held ? '#f6dc8c' : option.inside ? '#6c6e69' : '#b9bbb4', ink: '#ecece4',
       scale: (option.held ? 1.08 : 1) * (option.leaving ? 1 : 0.7 + 0.3 * enter), alpha: (option.inside ? 0.4 : 1) * enter, glow: option.held ? 8 : 0,
@@ -102,6 +146,7 @@ function draw(context, game) {
     const burst = ease(effect.age / 0.22);
     box(context, effect, { fill: effect.age < 0.06 ? '#fff6d8' : '#3a3420', stroke: '#f6dc8c', ink: effect.age < 0.06 ? '#3a3420' : '#fff6d8', scale: 1 + (bank ? 0.6 : 0.4) * burst, alpha: Math.max(0, 1 - effect.age / 0.3), glow: 22 });
     const radius = Math.max(effect.w, effect.h) / 2;
+    const tier = effect.tier ?? (bank ? 1 : 0);
     const ring = (delay, colour, reach, width) => {
       const r = ease((effect.age - delay) / 0.5);
       if (r <= 0 || r >= 1) return;
@@ -115,36 +160,41 @@ function draw(context, game) {
     ring(0, '#f6dc8c', 70, 5);
     ring(0.07, '#ecece4', 40, 2);
     if (bank) { ring(0.08, '#9ad8e6', 120, 5); ring(0.18, '#e6a3c4', 170, 3); }
+    if (effect.double) { ring(0.26, '#b5e7bb', 220, 4); ring(0.34, '#f6dc8c', 260, 2); } // round 237: a double bank, rings beyond rings
     // The pair rises from where it popped (the translation is the reward); a bank shot says so above it. Both are
     // kept inside the field.
     const inside = (text, size) => { const half = ([...text].length * 0.6 * size) / 2 + 6; return Math.min(width - half, Math.max(half, effect.x)); };
     const pair = `${effect.text} = ${effect.answer}`;
+    const fit = (text, most) => Math.min(most, (width - 24) / (Math.max(1, [...text].length) * 0.6 * 1.1)); // kept on the field, its wobble and outline too
+    const pairFont = fit(pair, 14);
     context.save();
     context.globalAlpha = Math.max(0, 1 - Math.max(0, t - 0.45) / 0.55);
-    context.font = `700 14px ${FONT}`;
+    context.font = `700 ${pairFont}px ${FONT}`;
     context.textAlign = 'center';
     context.lineWidth = 4;
     context.strokeStyle = '#1a1c1b';
     const pairY = effect.y + effect.h / 2 + (bank ? 62 : 26) - 14 * ease(t);
-    context.strokeText(pair, inside(pair, 14), pairY);
+    context.strokeText(pair, inside(pair, pairFont), pairY);
     context.fillStyle = '#ecece4';
-    context.fillText(pair, inside(pair, 14), pairY);
+    context.fillText(pair, inside(pair, pairFont), pairY);
     context.restore();
     if (bank) {
-      const label = 'Bank shot!';
+      const label = effect.label ?? 'BANK SHOT!'; // round 237: BANK SHOT!, DOUBLE BANK!, CURVEBALL! and their combinations
+      const labelFont = fit(label, 24 + 2 * (tier - 1));
       const grow = ease(effect.age / 0.25);
       context.save();
       context.globalAlpha = Math.max(0, 1 - Math.max(0, t - 0.55) / 0.45);
-      context.translate(inside(label, 24), effect.y + effect.h / 2 + 30 - 10 * ease(t));
+      context.translate(inside(label, labelFont), effect.y + effect.h / 2 + 30 - 10 * ease(t));
+      if (effect.curve) context.rotate(0.06 * effect.turn * Math.sin(effect.age * 9) * (1 - t));
       context.scale(0.5 + 0.5 * grow + 0.08 * Math.sin(effect.age * 14) * (1 - t), 0.5 + 0.5 * grow + 0.08 * Math.sin(effect.age * 14) * (1 - t));
-      context.font = `700 24px ${FONT}`;
+      context.font = `700 ${labelFont}px ${FONT}`;
       context.textAlign = 'center';
       context.textBaseline = 'middle';
       context.lineWidth = 5;
       context.strokeStyle = '#1a1c1b';
       context.strokeText(label, 0, 0);
-      context.shadowColor = '#e4b847';
-      context.shadowBlur = 14;
+      context.shadowColor = effect.curve ? '#e6a3c4' : '#e4b847';
+      context.shadowBlur = 14 + 4 * (tier - 1);
       context.fillStyle = '#f6dc8c';
       context.fillText(label, 0, 0);
       context.restore();
@@ -179,7 +229,7 @@ export default function WordPop({ ready, name = 'them', load, onDone, onEmpty, s
   const seenRef = useRef(seen);
   seenRef.current = seen;
   const [shown, setShown] = useState(false);
-  const [hud, setHud] = useState({ popped: 0, banks: 0, options: [], started: false });
+  const [hud, setHud] = useState({ popped: 0, stars: 0, options: [], started: false });
 
   useEffect(() => {
     const root = rootRef.current;
@@ -204,7 +254,7 @@ export default function WordPop({ ready, name = 'them', load, onDone, onEmpty, s
     let frame = null;
     let leaving = null;
     let shownHud = '';
-    const grip = { index: -1, pointer: null, dx: 0, dy: 0, samples: [] };
+    const grip = { index: -1, pointer: null, dx: 0, dy: 0, samples: [], path: [] }; // path: the thumb's longer stretch, for its spin (round 237)
     const tick = (now) => {
       frame = null;
       const game = gameRef.current;
@@ -215,12 +265,12 @@ export default function WordPop({ ready, name = 'them', load, onDone, onEmpty, s
       if (grip.index >= 0 && !game.options[grip.index]?.held) grip.index = -1; // popped, or the round changed
       if (game.popIds.length) { const ids = game.popIds.splice(0); for (const id of ids) popRef.current?.(id); }
       if (context) draw(context, game);
-      const summary = { popped: game.popped, banks: game.banks, options: game.phase === 'play' ? game.options.map((option) => option.text) : [], prompt: game.prompt?.text ?? null, started: true };
+      const summary = { popped: game.popped, stars: game.stars, options: game.phase === 'play' ? game.options.map((option) => option.text) : [], prompt: game.prompt?.text ?? null, started: true };
       const key = JSON.stringify(summary);
       if (key !== shownHud) { shownHud = key; setHud(summary); }
       if (game.done) {
         setShown(false);
-        leaving = setTimeout(() => doneRef.current?.({ popped: game.popped, banks: game.banks }), FADE_MS);
+        leaving = setTimeout(() => doneRef.current?.({ popped: game.popped, banks: game.banks, doubles: game.doubles, curves: game.curves, stars: game.stars }), FADE_MS);
         return;
       }
       frame = clock.request(tick);
@@ -243,7 +293,7 @@ export default function WordPop({ ready, name = 'them', load, onDone, onEmpty, s
       const index = boxAt(game, x, y);
       if (index < 0 || !hold(game, index)) return;
       const option = game.options[index];
-      Object.assign(grip, { index, pointer: event.pointerId, dx: option.x - x, dy: option.y - y, samples: [{ t: event.timeStamp, x, y }] });
+      Object.assign(grip, { index, pointer: event.pointerId, dx: option.x - x, dy: option.y - y, samples: [{ t: event.timeStamp, x, y }], path: [{ t: event.timeStamp, x, y }] });
       try { root.setPointerCapture?.(event.pointerId); } catch { /* not a live pointer */ }
     };
     const move = (event) => {
@@ -253,6 +303,9 @@ export default function WordPop({ ready, name = 'them', load, onDone, onEmpty, s
       moveHeld(game, grip.index, x + grip.dx, y + grip.dy);
       grip.samples.push({ t: event.timeStamp, x, y });
       while (grip.samples.length > 2 && event.timeStamp - grip.samples[0].t > SAMPLE_MS) grip.samples.shift();
+      grip.path.push({ t: event.timeStamp, x, y });
+      while (grip.path.length > 2 && event.timeStamp - grip.path[0].t > WORD_POP.spinWindow) grip.path.shift();
+      windUp(game, grip.index, spinOf(grip.path)); // circling while held winds the spin up
     };
     const up = (event) => {
       const game = gameRef.current;
@@ -264,7 +317,7 @@ export default function WordPop({ ready, name = 'them', load, onDone, onEmpty, s
       const still = event.timeStamp - lastSample.t > 120; // held still before letting go: no throw
       const vx = span > 0.004 && !still ? (lastSample.x - first.x) / span : 0;
       const vy = span > 0.004 && !still ? (lastSample.y - first.y) / span : 0;
-      release(game, grip.index, vx, vy);
+      release(game, grip.index, vx, vy, { spin: still ? 0 : spinOf(grip.path) });
       grip.index = -1;
       grip.pointer = null;
     };
@@ -290,7 +343,7 @@ export default function WordPop({ ready, name = 'them', load, onDone, onEmpty, s
     <div ref={rootRef} className={`wait-game word-pop${shown ? ' shown' : ''}`} role="group" aria-label="Word Pop">
       <canvas ref={canvasRef} className="wait-game-field" aria-hidden="true" />
       <p className="wait-game-hud">
-        <span className="wait-game-score" aria-label={`${hud.popped} popped, ${hud.banks} bank shots`}>{hud.popped}{hud.banks > 0 ? ` ★${hud.banks}` : ''}</span>
+        <span className="wait-game-score" aria-label={`${hud.popped} popped, ${hud.stars} stars`}>{hud.popped}{hud.stars > 0 ? ` ★${hud.stars}` : ''}</span>
       </p>
       <p className="wait-game-status" role="status">{status}</p>
       {/* For a keyboard or a screen reader: each answer thrown straight at the word. */}

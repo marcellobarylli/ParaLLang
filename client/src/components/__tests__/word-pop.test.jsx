@@ -46,10 +46,10 @@ test('it opens the Spellbook, then a word and three answers; a wrong one leaves 
   act(() => wrong.click());
   act(() => frames.run(0.8));
   expect(promptText()).toBe(first); // it passed through
-  expect(screen.getByLabelText(/popped/).getAttribute('aria-label')).toBe('0 popped, 0 bank shots');
+  expect(screen.getByLabelText(/popped/).getAttribute('aria-label')).toBe('0 popped, 0 stars');
   throwRight();
   act(() => frames.run(0.5));
-  expect(screen.getByLabelText(/popped/).getAttribute('aria-label')).toMatch(/^1 popped, [01] bank shots$/); // a throw that misses comes back off the top wall: a bank shot
+  expect(screen.getByLabelText(/popped/).getAttribute('aria-label')).toMatch(/^1 popped, [0-2] stars$/); // a throw that misses comes back off the top wall: a bank shot (two walls: a double bank)
   act(() => frames.run(1));
   expect(screen.getAllByRole('button', { name: /^Throw / })).toHaveLength(3); // a new word
   expect(onDone).not.toHaveBeenCalled();

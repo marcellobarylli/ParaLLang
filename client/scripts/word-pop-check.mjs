@@ -6,11 +6,16 @@
 //      "While you wait" reads Word Pop and offers four choices.
 //   2. The road: Word Pop over the first conversation's wait, and nothing played over the walk on (round 231: the
 //      meditation only when it is the setting); the walk is told in the travel caption instead (round 234).
-// The thumb is scripted touches (CDP), aimed with the game's own state.
+//   3. Round 237, `curve`: the block across the middle, long translations wrapped, a box circled while held leaves
+//      spinning and curves, a box rebounds off the block, and a combination's name (DOUBLE BANK CURVEBALL!). The
+//      Spellbook's words are given by the check (long ones), in place of the server's.
+// The thumb is scripted touches (CDP), aimed with the game's own state. Runs 1 and 2 check round 228's flows and take
+// the block away first (its aim does not allow for it); run 3 checks the block.
 //
 //   npm run build -w client
 //   node client/scripts/word-pop-check.mjs [outDir] encounter
 //   node client/scripts/word-pop-check.mjs [outDir] road
+//   node client/scripts/word-pop-check.mjs [outDir] curve
 import { PassingProvider } from '../../server/test/helpers.js';
 import { RoadProvider } from '../../server/test/road-helpers.js';
 import { openGame } from './lib/play.mjs';
@@ -30,6 +35,7 @@ const state = (page) => page.evaluate(() => {
   const rect = root.getBoundingClientRect();
   return { left: rect.left, top: rect.top, width: game.width, height: game.height, phase: game.phase, round: game.round, popped: game.popped, banks: game.banks, done: game.done, prompt: game.prompt && { ...game.prompt }, options: game.options.map(({ text, right, x, y, w, h, vx, vy, through, bounces }) => ({ text, right, x, y, w, h, moving: Math.hypot(vx, vy) > 0, through, bounces })) };
 });
+const noBlock = (page) => page.evaluate(() => { const game = document.querySelector('.word-pop')?.wordPopGame; if (game) game.block = null; });
 const until = async (page, test, ms = 8000) => { const end = Date.now() + ms; let s = await state(page); while (!test(s) && Date.now() < end) { await sleep(40); s = await state(page); } return s; };
 
 /**
@@ -97,6 +103,7 @@ await first.run(async ({ page, check, shot, arrived, tap }) => {
   check(sheet.popping && sheet.panel === '1' && sheet.field === 'rgba(0, 0, 0, 0)', `the panel keeps the player's own see-through under the game (panel ${sheet.panel}, field ${sheet.field})`);
   check(sheet.text === '0', 'the text of the conversation fades under the game');
   let s = await until(page, (each) => each?.phase === 'play');
+  await noBlock(page);
   check(s?.options.length === 3 && s.options.filter((option) => option.right).length === 1, `a word at the top ("${s?.prompt.text}") and three answers, one right: ${s?.options.map((option) => option.text).join(' / ')}`);
   await sleep(500);
   await shot('01-playing');
@@ -171,6 +178,8 @@ if (RUN === 'road') {
     const answer = runtime.service.definition(runtime.service.encounters.get(learnerId)).encounter.objectives.map((objective) => objective.accepted_examples[0]).join(' ');
     await road.say(answer);
     await pop(page).waitFor({ timeout: 5000 });
+    await until(page, (each) => each?.phase === 'play');
+    await noBlock(page);
     check(await breathing(page).count() === 0, 'road: the conversation\'s wait is Word Pop');
     await sleep(600);
     await shot('road-01-word-pop');
@@ -192,5 +201,97 @@ if (RUN === 'road') {
     await page.getByLabel(/^Conversation with /).waitFor({ timeout: 30000 });
     check(true, 'road: the next conversation opens when the camera is there');
     await shot('road-03-next-conversation');
+  });
+}
+
+// 3. Round 237: the block, wrapping, spin and curveballs, combinations.
+if (RUN === 'curve') {
+  const LONG = [
+    { id: 'l1', target: 'mi piacerebbe un caffè', meaning: 'I would like a coffee', meanings: ['I would like a coffee'] },
+    { id: 'l2', target: 'dove si trova la stazione', meaning: 'where is the station', meanings: ['where is the station'] },
+    { id: 'l3', target: 'non ho capito niente', meaning: 'I did not understand anything', meanings: ['I did not understand anything'] },
+    { id: 'l4', target: 'buongiorno', meaning: 'good morning', meanings: ['good morning'] },
+    { id: 'l5', target: 'arrivederci a domani', meaning: 'see you tomorrow', meanings: ['see you tomorrow'] },
+  ];
+  const game = await openGame({ out: OUT, provider: (content) => new PassingProvider(content), display: { breathing: true, strict: true }, delays: { [DIALOGUE]: 70000 } });
+  await game.run(async ({ page, check, shot }) => {
+    await page.route('**/api/spellbook/pairs**', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ words: LONG }) }));
+    await game.toPortia();
+    await game.say(ANSWER);
+    await pop(page).waitFor({ timeout: 5000 });
+    let s = await until(page, (each) => each?.phase === 'play');
+    await sleep(500);
+    const layout = await page.evaluate(() => {
+      const g = document.querySelector('.word-pop').wordPopGame;
+      return { block: g.block && { ...g.block }, line: Math.round(g.height * 0.5), width: g.width, prompt: { ...g.prompt }, options: g.options.map(({ lines, w, h }) => ({ lines, w, h })) };
+    });
+    const widest = Math.floor(layout.width * 0.42);
+    check(layout.block && layout.block.y - layout.block.h / 2 > layout.prompt.y && layout.block.y + layout.block.h / 2 < layout.line, `a block (${layout.block?.w} px wide) across the middle, between the word and the line`);
+    check(layout.block.w + widest + 32 <= layout.width, `beside the block, at either wall, there is room for the widest box (${widest} px of ${layout.width})`);
+    check(layout.options.every((option) => option.w <= widest) && layout.options.some((option) => option.lines.length > 1), `long translations wrap within the widest box: ${layout.options.map((option) => option.lines.join(' / ')).join(' | ')}`);
+    await shot('curve-01-block-and-wrapping');
+    // A box circled quickly while held, then flicked up: it leaves spinning, and its path curves.
+    s = await until(page, (each) => each?.phase === 'play' && each.options.every((option) => !option.moving));
+    const wrong = s.options.find((option) => !option.right);
+    await page.evaluate(() => { const g = document.querySelector('.word-pop').wordPopGame; g.block.x = g.block.w / 2; g.block.vx = 0; });
+    const wound = await page.evaluate(async ({ x, y, left, top }) => {
+      const root = document.querySelector('.word-pop');
+      const g = root.wordPopGame;
+      const fire = (type, px, py) => root.dispatchEvent(new PointerEvent(type, { pointerId: 9, pointerType: 'touch', isPrimary: true, clientX: left + px, clientY: top + py, bubbles: true }));
+      const wait = () => { const end = performance.now() + 16; while (performance.now() < end); }; // a busy wait: the page's timers run late under WebGL, and the thumb's pace is the point here
+      const cx = Math.min(g.width - 90, Math.max(90, x));
+      const cy = g.height - 90;
+      fire('pointerdown', x, y);
+      let peak = 0;
+      for (let i = 1; i <= 36; i += 1) { wait(); const a = (i / 36) * 4 * Math.PI; fire('pointermove', cx + 28 * Math.sin(a), cy + 28 * (1 - Math.cos(a))); const held = g.options.find((each) => each.held); peak = Math.max(peak, Math.abs(held?.spin ?? 0)); }
+      for (let i = 1; i <= 5; i += 1) { wait(); fire('pointermove', cx, cy - i * 22); }
+      fire('pointerup', cx, cy - 110);
+      const box = g.options.reduce((a, b) => (Math.hypot(b.vx, b.vy) > Math.hypot(a.vx, a.vy) ? b : a)); // the one let go
+      return { peak, spin: box.spin, speed: Math.hypot(box.vx, box.vy), text: box.text };
+    }, { x: wrong.x, y: wrong.y, left: s.left, top: s.top });
+    check(wound.peak > 3, `circling the box while held winds up spin, shown as it winds (${wound.peak.toFixed(1)} rad/s at most)`);
+    check(Math.abs(wound.spin) > 3 && wound.speed > 100, `let go with a flick, it leaves spinning (${wound.spin.toFixed(1)} rad/s at ${Math.round(wound.speed)} px/s)`);
+    await sleep(120);
+    await shot('curve-02-spinning');
+    const bent = await page.evaluate(async (text) => { await new Promise((done) => setTimeout(done, 500)); const box = document.querySelector('.word-pop').wordPopGame.options.find((each) => each.text === text); return box?.curve ?? 0; }, wound.text);
+    check(bent > 0.2, `its path curves (${bent.toFixed(2)} rad turned by the spin)`);
+    // A box thrown at the block rebounds off it, and that counts as a rebound.
+    s = await until(page, (each) => each?.phase === 'play' && each.options.every((option) => !option.moving), 12000);
+    const off = await page.evaluate(async () => {
+      const g = document.querySelector('.word-pop').wordPopGame;
+      const box = g.options.find((each) => !each.right);
+      Object.assign(g.block, { x: box.x, vx: 0 });
+      Object.assign(box, { y: g.height - box.h / 2 - 4, held: false, bounces: 0, vx: 0, vy: -800, spin: 0, ghost: false }); // from below the line
+      let lowest = Infinity;
+      for (let i = 0; i < 40 && box.vy <= 0; i += 1) { await new Promise((done) => setTimeout(done, 16)); lowest = Math.min(lowest, box.y - box.h / 2); }
+      return { turned: box.vy > 0, top: lowest, under: g.block.y + g.block.h / 2, bounces: box.bounces };
+    });
+    check(off.turned && off.top >= off.under - 1 && off.bounces === 1, `a box thrown at the block rebounds off its underside, counted as a rebound (top ${Math.round(off.top)}, block's underside ${Math.round(off.under)})`);
+    await sleep(60);
+    await shot('curve-03-off-the-block');
+    // The combination's name: the right box, counted as off two walls and let past the block (staged), thrown with
+    // spin so its curve brings it onto the word (held still for the check).
+    s = await until(page, (each) => each?.phase === 'play' && each.options.every((option) => !option.moving), 12000);
+    let combo = null;
+    for (const [spin, offset] of [6, 8, 10].flatMap((each) => [-40, -60, -80, -100, -120].map((at) => [each, at]))) {
+      s = await until(page, (each) => each?.phase === 'play' && each.options.every((option) => !option.moving), 12000);
+      combo = await page.evaluate(async ({ spin, offset }) => {
+        const g = document.querySelector('.word-pop').wordPopGame;
+        const before = g.popped;
+        g.block.x = g.width - g.block.w / 2; g.block.vx = 0;
+        Object.assign(g.prompt, { x: g.width * 0.62, vx: 0 });
+        const box = g.options.find((each) => each.right);
+        Object.assign(box, { x: g.prompt.x + offset, y: g.height - box.h / 2 - 4, held: false, ghost: true, vx: 0, vy: -1100, spin, curve: 0, bounces: 2 }); // staged: past the block
+        for (let i = 0; i < 60 && g.popped === before; i += 1) await new Promise((done) => setTimeout(done, 16));
+        return g.popped > before ? { ...g.effects[g.effects.length - 1] } : null;
+      }, { spin, offset });
+      console.log(`  try ${spin} ${offset}: ${JSON.stringify(combo && { label: combo.label, bounces: combo.bounces, tier: combo.tier })}`);
+      if (combo?.label === 'DOUBLE BANK CURVEBALL!') break;
+    }
+    await sleep(200);
+    await shot('curve-04-double-bank-curveball');
+    check(combo?.label === 'DOUBLE BANK CURVEBALL!' && combo.tier === 3, `a double bank on a curved path pops as "${combo?.label}" (${combo?.tier} stars)`);
+    const stars = await page.locator('.wait-game-score').getAttribute('aria-label');
+    check(/★/.test(await page.locator('.wait-game-score').textContent()) && /stars$/.test(stars), `the score counts stars ("${stars}")`);
   });
 }
