@@ -204,5 +204,5 @@ vocabulary:
   weil: { t: "weil", pos: conjunction, en: ["because"], ex: ["Weil es gut ist.", "Because it is good."], n: "weil sends the verb to the end: weil es süß ist." }
   warum: { t: "warum", pos: adverb, en: ["why"], forms: ["warum", "wieso", "weshalb"], ex: ["Warum trinkst du lieber Tee?", "Why do you prefer tea?"], n: "Asks 'why?'; the answer starts with weil." }
   ich_auch: { t: "ich auch", pos: phrase, en: ["me too", "so do I"], ex: ["Ich liebe das Meer. Ich auch!", "I love the sea. Me too!"] }
-  ich_auch_nicht: { t: "ich auch nicht", pos: phrase, en: ["me neither", "nor do I"], forms: ["ich auch nicht", "mir auch nicht", "ich nicht"], ex: ["Ich mag das nicht. Ich auch nicht.", "I don't like it. Me neither."] }
+  ich_auch_nicht: { t: "ich auch nicht", pos: phrase, en: ["me neither", "nor do I"], forms: ["ich auch nicht", "mir auch nicht"], ex: ["Ich mag das nicht. Ich auch nicht.", "I don't like it. Me neither."] }
   mir_auch: { t: "mir auch", pos: phrase, en: ["me too", "I like it too"], ex: ["Das gefällt mir. Mir auch.", "I like it. Me too."], n: "The 'me too' that answers 'das gefällt mir' or 'mir geht es gut'." }

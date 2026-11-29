@@ -1,0 +1,236 @@
+# Round 240: German version authored by Claude; awaits a native speaker's review. The German avoids every form and
+# every word or 4-letter stem of the pack's objective targets (the answer check of server/test/answer-check.js and the
+# party stems of lore-fragments.test.js), so it does without the indefinite article, ist, das, ich, auf and nach, and
+# calls the world's branch der Ast (Zweig would begin with zwei).
+# Round 030 (backlog A9): fragments of The Journey, found after an encounter and kept in the Spellbook. Optional to
+# translate (parallang_obsidian/CHARACTERS.md, Journathan). Authored, not generated. No fragment contains an
+# objective target of the pack (server test), so the Spellbook may show them at any time. `title`, `found` and
+# `translation` are the same English text in every pack (tested). Pending a native speaker's review.
+# Round 032: `after_conversations` unlocks a fragment by party conversations with the found_after character.
+# Round 083: every fragment also passes the inscriptions' answer check (server/test/answer-check.js: no word or 4-letter
+# stem of any objective target's forms, bar a named allowlist); six target-language rewrites, English unchanged.
+# Round 109: the proem (after the Entrance tutorial, first in story order) and Journathan today, an ageing hero still
+# on his way (after Gerald's encounter, last), from the owner's Journathan notes (CHARACTERS.md).
+# Round 110: spores on the Dead Branch's roots (LORE.md: the consumer dreams of another language, creating a new
+# world from it), after the Butcher's Stall's first completion, after the Dead Branch in story order.
+fragments:
+  - id: journey_proem
+    title: The archway's telling
+    found_after: market_entrance_tutorial
+    found: "Painted on the inside of the archway, where you only see it after you have walked through."
+    text: >-
+      Singe, Muse, vom Mann der zahllosen Zungen, der zwanzig Winter lang von Ast zu Ast der Welt irrte. Wer kam
+      zuerst, der Held oder jenes Buch, welches von ihm erzählt? Selbst dieses Buch erinnert sich nicht.
+    translation: >-
+      Sing to me, Muse, of the man of countless tongues, who wandered twenty winters from branch to branch of the
+      world. Which came first, the hero or the book that tells of him? Not even the book remembers.
+    glossary:
+      - { word: "Singe, Muse", meaning: "sing, Muse" }
+      - { word: "zahllosen Zungen", meaning: "countless tongues" }
+      - { word: "Winter", meaning: "winters" }
+      - { word: "von Ast zu Ast", meaning: "from branch to branch" }
+      - { word: "irrte", meaning: "wandered (Präteritum of irren)" }
+      - { word: "Held", meaning: "hero" }
+      - { word: "erzählt", meaning: "tells (of him)" }
+      - { word: "selbst", meaning: "even (with nicht: not even)" }
+      - { word: "erinnert sich", meaning: "remembers" }
+  - id: journey_first_stitch
+    title: The first stitch
+    found_after: old_bookshop_bookworm
+    found: "Folded inside the battered copy of The Journey that Marginalia sold you, in a hand that changes language halfway through a word."
+    text: >-
+      Wo Journathan von Ast zu Ast wechselte, blieben Fäden hinter ihm zurück. Zwanzig Winter der Überfahrten:
+      zwanzig Winter der Fäden. Man sagt, die ältesten tragen bis heute das Gewebe der Welt. Womöglich stammte der
+      erste Stich von ihm.
+    translation: >-
+      Each time Journathan passed from one branch to another, a thread stayed behind him. Twenty winters of crossings:
+      twenty winters of threads. They say the oldest still hold up the weave of the world. Perhaps the first stitch
+      was his.
+    glossary:
+      - { word: "Ast", meaning: "branch" }
+      - { word: "Fäden", meaning: "threads" }
+      - { word: "Überfahrten", meaning: "crossings" }
+      - { word: "bis heute", meaning: "to this day" }
+      - { word: "Gewebe", meaning: "weave, fabric" }
+      - { word: "womöglich", meaning: "perhaps, possibly" }
+      - { word: "Stich", meaning: "stitch; also sting" }
+      - { word: "stammte von ihm", meaning: "came from him, was his" }
+  - id: journey_sirens
+    title: The Sirens
+    found_after: cracked_fountain_letharger
+    found: "Scratched into the rim of the fountain, under the plaque, at exactly the height of the corner of your eye."
+    text: >-
+      Die Sirenen sangen am Rand der Sicht, wo kein Auge je völlig hinreicht. Journathan ließ sich an den Mastbaum
+      binden: er wollte lauschen, doch nicht zu ihnen hinsteuern. Die Seeleute, Bienenwachs in den Ohren, ruderten und
+      hörten nichts. Der Gesang, so erzählt man, war stets der ewig gleiche Kehrreim.
+    translation: >-
+      The Sirens sang at the edges of sight, where the eye never quite reaches. Journathan had himself tied to the
+      ship's mast: he wanted to listen without steering towards them. The sailors, wax in their ears, rowed and
+      heard nothing. The song, they say, was always the same refrain, repeated forever.
+    glossary:
+      - { word: "am Rand der Sicht", meaning: "at the edges of sight" }
+      - { word: "ließ sich", meaning: "had himself (tied)" }
+      - { word: "Mastbaum", meaning: "mast" }
+      - { word: "lauschen", meaning: "to listen closely" }
+      - { word: "hinsteuern", meaning: "to steer towards" }
+      - { word: "Bienenwachs", meaning: "beeswax" }
+      - { word: "ruderten", meaning: "they rowed" }
+      - { word: "Kehrreim", meaning: "refrain" }
+      - { word: "ewig gleiche", meaning: "forever the same" }
+  - id: journey_shroud
+    title: The shroud
+    found_after: the_rift_errata
+    found: "Left behind when the Rift narrowed to a hairline: a loose thread, and the words that were stitched along it."
+    text: >-
+      Im Palast ihrer Insel webte Journathans Frau tagsüber am Leichentuch und löste es im Dunkeln. Die Freier
+      glaubten, die Königin wolle Zeit gewinnen. In Wahrheit hielt die Weberin die Äste der Welt getrennt, Stich um
+      Stich, bis er zurückkam.
+    translation: >-
+      On her island, Journathan's wife wove a shroud by day and unpicked it by night. The suitors believed she was
+      buying time. In truth she was holding the branches of the world apart, stitch by stitch, until he came
+      back.
+    glossary:
+      - { word: "webte", meaning: "she wove" }
+      - { word: "Leichentuch", meaning: "shroud" }
+      - { word: "löste es", meaning: "she unpicked it, undid it" }
+      - { word: "Freier", meaning: "suitors" }
+      - { word: "Zeit gewinnen", meaning: "to buy time" }
+      - { word: "getrennt", meaning: "apart, separated" }
+      - { word: "bis er zurückkam", meaning: "until he came back" }
+  - id: journey_dead_branch
+    title: The word for it
+    found_after: imp_coffee_greeting
+    after_conversations: 3
+    found: "On your third coffee break, Gerald recites a passage he swears he learned as a barista in the Dead Branch."
+    text: >-
+      Im Toten Ast trank Journathan Dunkles, Bitteres, gereicht in winzigen Bechern. Wer davon kostete, weinte. Der
+      Begriff dafür lebt nicht fort: er starb mit dem Ast, und heute kennt ihn selbst kein Wörterbuch.
+    translation: >-
+      In the Dead Branch, Journathan drank something dark and bitter, served in very small cups. Whoever tasted it
+      wept. The word for it no longer exists: it died with the branch, and today not even a dictionary remembers it.
+    glossary:
+      - { word: "Toten Ast", meaning: "Dead Branch" }
+      - { word: "trank", meaning: "he drank (Präteritum of trinken)" }
+      - { word: "Bitteres", meaning: "something bitter" }
+      - { word: "Bechern", meaning: "cups" }
+      - { word: "kostete", meaning: "tasted" }
+      - { word: "weinte", meaning: "wept" }
+      - { word: "Begriff", meaning: "word, term" }
+      - { word: "lebt nicht fort", meaning: "does not live on" }
+      - { word: "Wörterbuch", meaning: "dictionary" }
+  - id: journey_spores
+    title: Spores
+    found_after: butchers_stall_charcutier
+    found: "Folded around a jar of dried mushrooms at the back of Mortimer's stall, labelled NOT FOR SALE in several different hands."
+    text: >-
+      An den Wurzeln des Toten Astes wuchsen bleiche Pilze, welche die vergangene Welt fraßen, um Erde daraus zu
+      machen. Journathan sog ihre Sporen in die Lunge und träumte in fremder Zunge, die keine lebende Seele je sprach.
+      Beim Erwachen lag rings um ihn frisch geborenes Land, und es sprach jene Zunge bereits. Manche sagen, auch dieses
+      Buch entstand so.
+    translation: >-
+      On the roots of the Dead Branch grew pale mushrooms, which devoured the finished world to make soil of it.
+      Journathan breathed in their spores and dreamed in a tongue no living soul had ever spoken. When he woke, around him
+      stood a world just born, and it already spoke it. Some say this book was born the same way.
+    glossary:
+      - { word: "Wurzeln", meaning: "roots" }
+      - { word: "wuchsen", meaning: "grew" }
+      - { word: "bleiche Pilze", meaning: "pale mushrooms" }
+      - { word: "fraßen", meaning: "devoured" }
+      - { word: "sog", meaning: "breathed in, drew in" }
+      - { word: "Sporen", meaning: "spores" }
+      - { word: "träumte", meaning: "dreamed" }
+      - { word: "keine lebende Seele", meaning: "no living soul" }
+      - { word: "beim Erwachen", meaning: "on waking" }
+      - { word: "entstand so", meaning: "came into being the same way" }
+  - id: journey_forbidden_herd
+    title: The forbidden herd
+    found_after: butchers_stall_charcutier
+    after_conversations: 3
+    found: "On your third tasting, Mortimer lowers his voice and recites the one passage of The Journey he refuses to slice."
+    text: >-
+      An den Hängen der Sonneninsel weideten heilige Herden. Journathan befahl seinen Gefährten, die Tiere nicht
+      anzurühren. Doch der Hunger siegte über den Eid: die Gefährten brieten die Tiere, und am Spieß muhten die
+      Keulen. Seither fragt, wer Fleisch schneidet, um Erlaubnis.
+    translation: >-
+      On the island of the Sun grazed sacred herds. Journathan told his companions not to touch them. But hunger was
+      stronger than the oath: they roasted the beasts, and the meat lowed on the spit. Since then, whoever cuts meat
+      asks permission.
+    glossary:
+      - { word: "weideten", meaning: "grazed" }
+      - { word: "Herden", meaning: "herds" }
+      - { word: "anzurühren", meaning: "to touch" }
+      - { word: "Eid", meaning: "oath" }
+      - { word: "brieten", meaning: "they roasted (Präteritum of braten)" }
+      - { word: "muhten", meaning: "lowed, mooed" }
+      - { word: "Keulen", meaning: "legs, joints (of meat)" }
+      - { word: "Spieß", meaning: "spit (for roasting)" }
+      - { word: "Erlaubnis", meaning: "permission" }
+  - id: journey_lotus
+    title: The lotus
+    found_after: cracked_fountain_letharger
+    after_conversations: 3
+    found: "On your third slow walk, Flick stops (of course) and recites a passage of The Journey it insists is about someone else."
+    text: >-
+      An lauem Strand aßen manche von Journathans Seeleuten die Lotosblüte. Vergessen waren Kurs, Rückkehr, selbst
+      die Lust abzufahren. „Augenblick“, sagten die Männer, im Sand ausgestreckt, und danach: „Augenblick.“
+      Journathan musste die Weinenden zu den Booten schleifen.
+    translation: >-
+      On a lukewarm beach, some of Journathan's sailors ate the lotus flower. They forgot the course, the return, even
+      the wish to leave. "Just a moment," they said, lying on the sand, and then another moment. Journathan had to drag
+      them to the ships, and they wept.
+    glossary:
+      - { word: "lauem", meaning: "lukewarm" }
+      - { word: "Lotosblüte", meaning: "lotus flower" }
+      - { word: "Kurs", meaning: "course, heading" }
+      - { word: "Rückkehr", meaning: "return" }
+      - { word: "abzufahren", meaning: "to set off, to leave" }
+      - { word: "Augenblick", meaning: "moment, instant" }
+      - { word: "ausgestreckt", meaning: "stretched out, lying" }
+      - { word: "schleifen", meaning: "to drag" }
+      - { word: "Weinenden", meaning: "the weeping ones" }
+  - id: journey_old_dog
+    title: The old dog
+    found_after: old_bookshop_bookworm
+    after_conversations: 3
+    found: "On your third reading, Marginalia turns to a page she keeps folded down and reads it without looking."
+    text: >-
+      Journathan kehrte als Bettler verkleidet zu seiner Insel zurück, und die Seinen erkannten ihn nicht. Nur der
+      alte Jagdhund, der am Tor im Mist lag, hob die Ohren und wedelte. Die lange Zeit über harrte er seiner. Dann
+      schloss er zufrieden die Augen.
+    translation: >-
+      Journathan came back to his island dressed as a beggar, and his own people did not know him. Only an old dog,
+      lying on the dung heap before the door, raised its ears and moved its tail. It had waited for him all that time.
+      Then it closed its eyes, content.
+    glossary:
+      - { word: "Bettler", meaning: "beggar" }
+      - { word: "verkleidet", meaning: "disguised, dressed up" }
+      - { word: "die Seinen", meaning: "his own people" }
+      - { word: "erkannten", meaning: "they recognised" }
+      - { word: "Jagdhund", meaning: "hunting dog" }
+      - { word: "Mist", meaning: "dung heap, manure" }
+      - { word: "wedelte", meaning: "wagged (its tail)" }
+      - { word: "harrte seiner", meaning: "waited for him (old-fashioned)" }
+      - { word: "zufrieden", meaning: "content" }
+  - id: journey_still_on_his_way
+    title: Still on his way
+    found_after: imp_coffee_greeting
+    found: "Pinned under Gerald's tip jar, on the back of an unpaid bill signed with a flourish."
+    text: >-
+      Laut Buch kehrt er zu seiner Insel zurück; er beteuert, nie angekommen zu sein. Heute lebt er als alter Held
+      mit knarzenden Knien, technisch gesehen weiterhin unterwegs. Fragt man ihn, wohin er zieht, sagt er, der Weg
+      selbst sei sein Ziel. Dann seufzt er: Auch ihn ermüdet dieser Spruch.
+    translation: >-
+      The book has him come back to his island; he swears he never arrived. Today he is an old hero with creaking
+      knees, technically still on his way. Ask him where he is going and he says it is about the journey, not the
+      destination. Then he sighs: he is tired of hearing it too.
+    glossary:
+      - { word: "laut Buch", meaning: "according to the book" }
+      - { word: "beteuert", meaning: "he swears, insists" }
+      - { word: "nie angekommen", meaning: "never arrived" }
+      - { word: "knarzenden Knien", meaning: "creaking knees" }
+      - { word: "unterwegs", meaning: "on his way" }
+      - { word: "der Weg", meaning: "the way, the path; here the journey" }
+      - { word: "Ziel", meaning: "destination, goal" }
+      - { word: "seufzt", meaning: "he sighs" }
+      - { word: "ermüdet", meaning: "tires, wearies" }
+      - { word: "Spruch", meaning: "saying" }
