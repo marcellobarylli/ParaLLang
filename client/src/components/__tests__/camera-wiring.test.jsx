@@ -4,7 +4,7 @@
 // Round 119: the dungeon is a map. The view also gets the fog, a walk in either direction, and the site card's phase.
 import React from 'react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import DungeonScreen from '../DungeonScreen.jsx';
 import { createGameStore } from '../../stores/gameStore.js';
@@ -446,6 +446,41 @@ test('by default a new line of the character comes to the top of the panel; with
   } finally {
     Element.prototype.getBoundingClientRect = original;
   }
+});
+
+// Round 235 (the owner): a reply is read aloud only once the player has scrolled the text to its bottom; with nothing
+// below the view, at once. jsdom has no layout, so the panel's heights and scroll are set.
+test('a reply waits to be read aloud until the panel is scrolled to its bottom', async () => {
+  const speech = fakeSpeech();
+  const { store } = await openConversation(speech);
+  expect(speech.spoken).toHaveLength(1); // the opening line, at once
+  const panel = document.querySelector('.sheet-scroll');
+  let top = 0;
+  let height = 1000; // the text's height; the panel shows 400 px of it
+  Object.defineProperty(panel, 'scrollTop', { configurable: true, get: () => top, set: (value) => { top = Math.max(0, Math.min(value, height - 400)); } });
+  Object.defineProperty(panel, 'scrollHeight', { configurable: true, get: () => height });
+  Object.defineProperty(panel, 'clientHeight', { configurable: true, value: 400 });
+  const reply = (n) => {
+    const before = store.getState().encounter;
+    act(() => store.setState({ encounter: { ...before, transcript: [...before.transcript, { id: `player-${n}`, role: 'player', text: 'Ciao!' }, { id: `npc-${n}`, role: 'npc', narrative: 'A stamp falls.', protected: true, dialogue: { speaker: 'Portia', native: `Bene ${n}.`, words: [] } }] } }));
+  };
+  const scrollTo = (value) => act(() => {
+    fireEvent.touchStart(panel); // the player's own scroll (round 140)
+    panel.scrollTop = value;
+    fireEvent.scroll(panel);
+  });
+  reply(2);
+  expect(speech.spoken).toHaveLength(1); // the reply is below the view: not yet
+  scrollTo(300);
+  expect(speech.spoken).toHaveLength(1); // still 300 px above the bottom
+  scrollTo(600);
+  expect(speech.spoken.at(-1)).toEqual({ text: 'Bene 2.', tag: 'it-IT', voice: PORTIA }); // at the bottom: read
+  scrollTo(500);
+  scrollTo(600);
+  expect(speech.spoken).toHaveLength(2); // read once
+  height = 400; // a short text: the bottom is already in view
+  reply(3);
+  expect(speech.spoken.at(-1)).toEqual({ text: 'Bene 3.', tag: 'it-IT', voice: PORTIA });
 });
 
 // Round 129: beginner mode on the screen. The server's verdict is put into the store as the server sends it.

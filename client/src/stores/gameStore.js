@@ -923,8 +923,8 @@ export function createGameStore({ api: givenApi, storage: baseStorage = browserS
         } catch (error) { set({ error: error.message, isLoading: false }); }
       },
 
-      // Round 228: the words of Word Pop, the waiting game: the server's (the Spellbook less the answers of the line
-      // under way, topped up from the curriculum), else the meanings this page's Spellbook shows.
+      // Round 228: the words of Word Pop, the waiting game: the server's (round 234: the whole Spellbook, topped up
+      // from the curriculum only when it is too short to play), else the meanings this page's Spellbook shows.
       // They are asked for when a character's line arrives (`prefetchWaitWords`), so the game opens at once.
       loadWaitWords: async () => {
         const early = waitWordsAhead;

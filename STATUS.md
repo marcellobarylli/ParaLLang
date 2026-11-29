@@ -34,6 +34,26 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-11-29: round 235, a reply is read once the text is scrolled to its bottom
+
+After an answer (and after Word Pop) the panel brings the correction box to the top, and the character's reply is no
+longer read aloud at the same moment: it is read once the player has scrolled the text to its bottom. An opening line,
+or a reply with nothing below the view, is read at once as before. Coordinated with the Word Pop (234) and encounter
+questions (236) sessions. Tests pass; checked in headless Chromium at phone size with a speech recorder, **not on a
+phone**. **Merged to `main` and deployed** on the owner's word.
+[Architecture](docs/rounds/235/architecture.md), [findings](docs/rounds/235/findings.md).
+
+## Addendum 2026-11-29: round 234, Word Pop draws from the whole Spellbook; the walk is told again
+
+Word Pop dealt only "hello", "good morning" and "salve": the server left out every due card, a new card is due until
+it is reviewed, and with none left the route filled the game from the curriculum's first three words. The Spellbook
+is now only a pool (the owner): every card with its meanings, nothing held back (due cards, the answers of the line
+under way, the cap), ordered by round 232's stack; a Spellbook under three is still topped up. The walk between
+conversations, bare since round 231 under Word Pop, shows round 166's travel caption again (the narrator's passage,
+then "On the way to …") when nothing is played over it; under the meditation or Space Invaders it stays bare. Seen in
+headless Chromium at phone size, **not on a phone**. **Merged to `main` and deployed** on the owner's word.
+[Architecture](docs/rounds/234/architecture.md), [findings](docs/rounds/234/findings.md).
+
 ## Addendum 2026-11-29: round 233, the hub's start-ahead after a reopen
 
 The road's hub now starts its conversation ahead also when it came up while something held it back (on a reopened
@@ -2290,6 +2310,8 @@ Newest first.
 
 | Round | Date | Topic | Design record | Findings | Commits |
 |---|---|---|---|---|---|
+| 235 | 11-29 | A reply is read aloud only once the text is scrolled to its bottom (the correction box at the top stays quiet); an opening line at once; deployed | [235](docs/rounds/235/architecture.md) | [findings](docs/rounds/235/findings.md) | round 235 build, merged to `main` |
+| 234 | 11-29 | Word Pop draws from the whole Spellbook, no card held back, ordered by round 232's stack; the walk's travel caption is back when nothing is played over it; deployed | [234](docs/rounds/234/architecture.md) | [findings](docs/rounds/234/findings.md) | round 234 build, merged to `main` |
 | 233 | 11-29 | The hub's start-ahead tried again once a load that held it back has passed (a reopened game), one try per site; not reproduced; deployed | [233](docs/rounds/233/architecture.md) | [findings](docs/rounds/233/findings.md) | round 233 build, merged to `main` |
 | 232 | 11-29 | Word Pop's words as a stack: popped to the bottom, the least recent next, kept per save slot; the whole Spellbook; the flaky hub test fixed (round 231 deployed with it) | [232](docs/rounds/232/architecture.md) | [findings](docs/rounds/232/findings.md) | round 232 build, merged to `main` |
 | 231 | 11-29 | Round 230's tuning window removed, its throw kept; only a single rebound is a bank shot; nothing over the walk unless Meditation or Space Invaders is chosen; deployed | [231](docs/rounds/231/architecture.md) | [findings](docs/rounds/231/findings.md) | round 231 build, merged to `main` |

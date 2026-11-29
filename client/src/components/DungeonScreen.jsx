@@ -397,6 +397,10 @@ function PartyOffer({ state, encounter }) {
   );
 }
 
+// Round 235: whether a scrolling text shows its bottom (within a few pixels, for a fractional scroll position).
+export const BOTTOM_ROOM = 12;
+export const atBottom = (element) => element.scrollHeight - element.scrollTop - element.clientHeight <= BOTTOM_ROOM;
+
 // The dialogue sheet: a site's conversation, or (round 120, `party`) a conversation with a party member.
 // Round 126: the character's lines are read aloud in the voice of its sheet (`speech.speaker`): each new line when
 // it arrives, unless voices are off in Settings, and any line again from its 🔊. The voice stops when the player
@@ -454,11 +458,25 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
   const shownKeyRef = useRef(lineKey);
   if (!breath) shownKeyRef.current = lineKey;
   const shownKey = shownKeyRef.current;
+  // Round 235 (the owner): a reply in an open conversation is read aloud only once the player has scrolled the text
+  // to its bottom. After an answer the panel brings the correction to its top (below), and a voice starting then
+  // talks over the box being read. A line that opens a conversation, or a text with nothing below the view, is read
+  // at once.
+  const voicedRef = useRef({ id: null, line: null }); // the line read last, and its conversation
   useEffect(() => {
-    if (voicesOn && lastLine && speaker.supported) {
+    if (!voicesOn) { speaker.stop(); return undefined; }
+    if (!lastLine || !speaker.supported) return undefined;
+    const read = () => {
+      voicedRef.current = { id: encounter?.id, line: shownKey };
       const told = narrating && narratedLine(encounter, lastLine) ? narrativeParts(lastLine.narrative, lastLine.narrativeWords, language?.tag) : [];
       speaker.say([...told, { text: lastLine.dialogue.native, tag: language?.tag, voice: encounter?.character?.voice }], { after: true });
-    } else if (!voicesOn) speaker.stop();
+    };
+    const element = scrollRef.current;
+    const reply = voicedRef.current.id === encounter?.id && voicedRef.current.line !== shownKey;
+    if (!reply || !element || atBottom(element)) { read(); return undefined; }
+    const check = () => { if (atBottom(element)) { element.removeEventListener('scroll', check); read(); } };
+    element.addEventListener('scroll', check, { passive: true });
+    return () => element.removeEventListener('scroll', check);
   }, [voicesOn, shownKey, language?.tag]);
   useEffect(() => () => speaker.stop(), [speaker]);
   const resolved = encounter?.state === 'resolved';

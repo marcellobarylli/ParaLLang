@@ -1961,35 +1961,21 @@ export class LearningService {
     return this.spellbookSnapshot(envelope);
   }
 
-  // Round 228: the words of the waiting game Word Pop (client/src/wordPop.js), a word and its meaning each. They come
-  // from the Spellbook, read as it is outside an encounter (no due card, nor one whose form is in a due card), less
-  // round 017's protected answers: the words of the character's current line and of the objective open now. Newest
-  // first: the game draws the recent ones most (the owner). The wrong answers are other cards of the same list, so
-  // nothing is generated. Only a Spellbook with fewer than `least` (too few to play) is topped up from the curriculum
-  // (or the pack), first stage first.
-  async waitWords(learnerId, { least = 3, most = 500 } = {}) { // round 232: the whole Spellbook (to 500), for Word Pop's stack
+  // Round 228: the words of the waiting game Word Pop (client/src/wordPop.js), a word and its meaning each.
+  // Round 234 (the owner): the Spellbook is only a pool for the game. Every card is in it, newest first, with its
+  // meanings from the word list: no card is held back for being due or for being asked in the conversation under way.
+  // The order the game asks them in is its own (round 232's stack, kept in the browser). Only a Spellbook too short to
+  // play (fewer than `least`) is topped up from the curriculum (or the pack), first stage first.
+  async waitWords(learnerId, { least = 3 } = {}) {
     const envelope = await this.loadEnvelope(learnerId);
-    const encounter = this.encounters.get(learnerId);
-    const kept = new Set();
-    if (this.inEncounter(encounter)) {
-      const line = [...encounter.transcript].reverse().find((message) => message.role === 'npc');
-      for (const word of line?.dialogue?.words ?? []) kept.add(word.vocabularyId);
-      for (const objective of this.activeObjectives(encounter)) for (const id of objective.target_vocabulary_ids ?? []) kept.add(id);
-    }
-    // The pack's and the curriculum's entries have ids of their own: a word is also left out by its form.
-    const form = (text) => String(text ?? '').trim().toLowerCase();
-    const keptForms = new Set([...kept].flatMap((id) => { const entry = this.lookup.get(id); return entry ? [entry.target, ...(entry.surface_variants ?? [])] : []; }).map(form));
-    const out = (id, target) => kept.has(id) || keptForms.has(form(target));
     const pair = (id, target, meanings, fromSpellbook) => ({ id, target, meaning: meanings[0], meanings: [...meanings], fromSpellbook });
-    const snapshot = this.spellbookSnapshot(envelope, null);
-    const words = snapshot.cards.filter((card) => card.meanings?.length && !out(card.vocabularyId, card.target)).map((card) => pair(card.vocabularyId, card.target, card.meanings, true)).reverse().slice(0, most);
-    const due = new Set(snapshot.cards.filter((card) => card.withheld?.meaning).map((card) => card.vocabularyId));
-    const seen = new Set(snapshot.cards.map((card) => card.vocabularyId));
-    const pool = this.content.curriculum?.vocabulary.entries ?? this.content.vocabulary?.entries ?? [];
-    for (const entry of pool) {
+    const cards = this.spellbookSnapshot(envelope, null).cards;
+    const meaningsOf = (id) => this.lookup.get(id)?.accepted_translations ?? [];
+    const words = cards.filter((card) => meaningsOf(card.vocabularyId).length).map((card) => pair(card.vocabularyId, card.target, meaningsOf(card.vocabularyId), true)).reverse();
+    const owned = new Set(cards.map((card) => card.vocabularyId));
+    for (const entry of this.content.curriculum?.vocabulary.entries ?? this.content.vocabulary?.entries ?? []) {
       if (words.length >= least) break;
-      if (seen.has(entry.id) || out(entry.id, entry.target) || due.has(entry.id) || !entry.accepted_translations?.length) continue;
-      words.push(pair(entry.id, entry.target, entry.accepted_translations, false));
+      if (!owned.has(entry.id) && entry.accepted_translations?.length) words.push(pair(entry.id, entry.target, entry.accepted_translations, false));
     }
     return { words };
   }
