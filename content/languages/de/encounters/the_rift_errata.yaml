@@ -103,9 +103,9 @@ objectives:
       - "The player's own command to stop, together with now, in German; both parts are needed. The separable verb split around now (hör sofort auf, hör jetzt auf) passes."
       - "Agreeing to later or tomorrow does not pass; reject quotations and English-only commands."
     accepted_examples:
-      - "Es reicht, jetzt!"
-      - "Hör auf, sofort!"
-      - "Bleib stehen! Jetzt!"
+      - "Jetzt reicht's!"
+      - "Hör sofort auf!"
+      - "Bleib stehen! Sofort!"
     negative_examples:
       - text: "Hör morgen auf."
         reason: "It puts the stop off until tomorrow instead of now."
