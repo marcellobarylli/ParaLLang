@@ -1134,8 +1134,12 @@ export class LearningService {
     // Round 177: the taught objectives whose words the learner had met before this conversation (fixed now, so the
     // character's own lines in it do not change it).
     const known = this.knownObjectiveIds(envelope, definition);
+    // Round 236: the time of day and the weather of a road conversation are those of its start, for every line of it.
+    // The road's day turns in 45 minutes, and a turn that read the clock again moved dusk to night, or night to dawn,
+    // partway through a conversation.
+    const weather = this.sceneWeather(definition);
     const generated = (immersion === null && !known.length ? await this.prefetchedGreeting(learnerId, definition) : null)
-      ?? await this.narrate(this.greetingMessages(definition, locationId, ratioBonus, immersion, known), definition, this.ratioFor(0, definition, ratioBonus, immersion));
+      ?? await this.narrate(this.greetingMessages(definition, locationId, ratioBonus, immersion, known, weather), definition, this.ratioFor(0, definition, ratioBonus, immersion));
     const npcMessage = this.canonicalizeNarration(generated, definition);
     const stagedEnvelope = clone(envelope);
     this.discover(stagedEnvelope, npcMessage.dialogue.words.map((word) => word.vocabularyId), nowIso(this.clock), 'encounter_exposure');
@@ -1154,6 +1158,7 @@ export class LearningService {
       ...(ratioBonus ? { ratioBonus } : {}),
       ...(immersion !== null ? { immersion } : {}), // round 148
       ...(known.length ? { known } : {}), // round 177
+      ...(weather ? { weather } : {}), // round 236
       // Round 111: a session started while the companion's strain is pending has a hint fewer per objective.
       ...(strainedBy.length ? { strained: true, strainedBy } : {}),
     };
@@ -1164,7 +1169,7 @@ export class LearningService {
 
   // Round 076 (critique 1.6): the greeting's prompt, the same for a start and a prefetch. It depends on content only,
   // which is loaded once for the service's lifetime, so a prefetched greeting is the one the start would ask for.
-  greetingMessages(definition, locationId, ratioBonus = 0, immersion = null, known = []) {
+  greetingMessages(definition, locationId, ratioBonus = 0, immersion = null, known = [], weather = null) {
     return buildNarrationMessages({
       language: this.content.language,
       character: definition.character,
@@ -1174,7 +1179,7 @@ export class LearningService {
       vocabularyById: this.lookup,
       ...this.shareOf(0, definition, { ratioBonus, immersion }),
       ambientEntries: definition.ambientEntries,
-      ...this.sceneExtras(definition, known),
+      ...this.sceneExtras(definition, known, weather),
     });
   }
 
@@ -1194,7 +1199,13 @@ export class LearningService {
 
   // Round 144: what a road conversation adds to the narrator's turn data: the place it is in, and for a lesson the
   // note that its words are new and are to be modelled. Nothing for an authored encounter, whose prompts are pinned.
-  sceneExtras(definition, known = []) {
+  // Round 236: the weather sentence of a road conversation's scene now, or null off the road.
+  sceneWeather(definition) {
+    return definition.scene?.seed !== undefined ? weatherAt(new Date(this.clock()).getTime(), definition.scene.seed).sentence : null;
+  }
+
+  // Round 236: `weather` is the sentence the conversation started with; without one (an older session), the clock's.
+  sceneExtras(definition, known = [], weather = null) {
     // Round 155 (issue #3): what the character knows of the world: an authored character's region and what it has
     // noticed are on its sheet; a generated character of the road brings its own (road/encounters.js).
     const world = definition.world ?? (definition.character.world
@@ -1204,7 +1215,7 @@ export class LearningService {
       ...(world ? { world } : {}),
       ...(definition.scene?.place ? { placeName: definition.scene.place } : {}),
       // Round 146: the time of day and the weather on the road, as the player sees them (the same clock and seed).
-      ...(definition.scene?.seed !== undefined ? { weather: weatherAt(new Date(this.clock()).getTime(), definition.scene.seed).sentence } : {}),
+      ...(definition.scene?.seed !== undefined ? { weather: weather ?? this.sceneWeather(definition) } : {}),
       // Round 177: the note that the words are new, only while some taught objective's words are.
       ...(definition.teachingNote && definition.encounter.objectives.some((objective) => objective.recall_intent && !known.includes(objective.id)) ? { teachingNote: definition.teachingNote } : {}),
       ...(definition.road?.cefr ? { level: definition.road.cefr } : {}), // round 177: the conversation rules of the stage
@@ -1556,7 +1567,7 @@ export class LearningService {
           ...this.shareOf(nextTurns, definition, current),
           decision,
           ambientEntries: definition.ambientEntries,
-          ...this.sceneExtras(definition, current.known),
+          ...this.sceneExtras(definition, current.known, current.weather),
         }), definition, this.ratioFor(nextTurns, definition, current.ratioBonus ?? 0, current.immersion ?? null));
 
         const evidence = assessment.objective_results.flatMap((result) => result.vocabulary_evidence.map((item) => ({
@@ -1673,7 +1684,7 @@ export class LearningService {
       playerInput: message,
       ...this.shareOf(nextTurns, definition, current),
       ambientEntries: definition.ambientEntries,
-      ...this.sceneExtras(definition, current.known),
+      ...this.sceneExtras(definition, current.known, current.weather),
       light: { turn: nextTurns, min, max, ending: LIGHT_ENDING[nextTurns >= max ? 'now' : nextTurns >= min ? 'if_done' : 'go_on'] },
     }), lightTurnSchema, 'light_turn', definition.character.name);
     const { player } = generated;
@@ -1725,7 +1736,7 @@ export class LearningService {
       playerInput: message,
       ...this.shareOf(turn, definition, current),
       ambientEntries: definition.ambientEntries,
-      ...this.sceneExtras(definition, current.known),
+      ...this.sceneExtras(definition, current.known, current.weather),
       light: { turn, ...this.lightExchange(), ending: LIGHT_ENDING.go_on },
       postscript: true, // round 197: the world shows here
     }), lightTurnSchema, 'light_turn', definition.character.name);

@@ -73,10 +73,12 @@ test('the weather has words: a label for the screen and a sentence for the narra
   assert.equal(weatherOf({ phase: 0.3 }).mist, 0);
 });
 
-test('the narrator is told the time of day and the weather of the road, at the greeting and at each turn', async (t) => {
+// Round 236: each turn is told the weather the conversation started with, though the road's day has turned since.
+test('the narrator is told the time of day and the weather of the road at the greeting, and the same at each turn', async (t) => {
   const content = loadGameContent({ language: 'it' });
   const clock = new Date('2026-01-15T12:00:00.000Z');
-  const runtime = await createRuntime({ language: 'it', content, provider: new RoadProvider(content), clock: () => clock, serviceOptions: { seedSource: () => 4242 } });
+  let now = clock;
+  const runtime = await createRuntime({ language: 'it', content, provider: new RoadProvider(content), clock: () => now, serviceOptions: { seedSource: () => 4242 } });
   t.after(runtime.close);
   const { data: { learnerId } } = await api(runtime, '/api/learner', { method: 'POST', body: {} });
   await road(runtime, learnerId);
@@ -84,6 +86,8 @@ test('the narrator is told the time of day and the weather of the road, at the g
   const { sentence } = weatherAt(clock.getTime(), 4242);
   const greeting = runtime.provider.calls[0].messages.at(-1).content;
   assert.ok(greeting.includes(`in The Journey 2: Journathan Returns (again). ${sentence}`), greeting);
+  now = new Date(clock.getTime() + WEATHER.cycleMs / 3);
+  assert.notEqual(weatherAt(now.getTime(), 4242).sentence, sentence, 'the day has turned since the greeting');
   await runtime.service.submitDialogue(learnerId, { encounterId: started.data.encounter.id, version: 1, attemptId: 'a1', message: 'Buongiorno!' });
   const turn = JSON.parse(runtime.provider.calls.at(-1).messages.at(-1).content.split('TURN DATA: ').at(-1));
   assert.equal(turn.weather, sentence);

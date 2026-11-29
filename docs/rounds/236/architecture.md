@@ -6,8 +6,8 @@ transcripts: [`docs/playtests/2026-11-29-nonsense`](../../playtests/2026-11-29-n
 
 - **Artifact:** the curriculum's skeleton (`content/curriculum/0*.yaml`: rewritten asks and a new `setup` per
   objective); `server/src/road/curriculum.js` (the `setup` field); `server/src/road/encounters.js` (the intent's
-  set-up sentence); `prompts/system/conversation_shared.txt`; `server/scripts/playtest.js` (`--kind`, `--picks`);
-  `server/test/road.test.js`, `server/test/encounters.test.js` and the fixture `gerald-prompts-r236.json`.
+  set-up sentence); `prompts/system/conversation_shared.txt`; `server/scripts/playtest.js` (`--kind`, `--picks`); `server/src/learning-service.js` (`sceneWeather`, the encounter's `weather`);
+  `server/test/road.test.js`, `server/test/road-weather.test.js`, `server/test/encounters.test.js` and the fixture `gerald-prompts-r236.json`.
 
 ## Decisions
 
@@ -31,7 +31,12 @@ transcripts: [`docs/playtests/2026-11-29-nonsense`](../../playtests/2026-11-29-n
    statement, and asks about that.
 5. **The greeting sets up and ends on its invitation**; one that only says hello or a name is unfinished (seen:
    "Buon pomeriggio! Mi chiamo Jedediah.").
-6. **The playtest harness places any kind of conversation**: `--kind gate|checkpoint|review` and `--picks`.
+6. **A conversation keeps the weather of its start.** The road's day turns in 45 minutes and each turn read the clock
+   again, so a conversation of a few minutes went from dusk to night or night to dawn ("Sì, è mattina adesso!" after
+   nine in the evening), against the style rule that the weather never changes partway. The encounter keeps the
+   sentence it started with (`weather`) and every turn is told that one; an older session reads the clock as before.
+   The sky of the 3D road still turns.
+7. **The playtest harness places any kind of conversation**: `--kind gate|checkpoint|review` and `--picks`.
 
 ## Tests
 
