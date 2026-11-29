@@ -12,7 +12,7 @@ import { buildNarrationMessages } from '../src/llm/prompt-builder.js';
 import { FixtureProvider, fixedNow } from './helpers.js';
 
 const contentRoot = resolve(import.meta.dirname, '..', '..', 'content');
-const golden = JSON.parse(await readFile(resolve(import.meta.dirname, 'fixtures', 'gerald-prompts-r197.json'), 'utf8'));
+const golden = JSON.parse(await readFile(resolve(import.meta.dirname, 'fixtures', 'gerald-prompts-r234.json'), 'utf8'));
 
 const character = {
   id: 'charcutier_fixture', name: 'Bernard', species: 'Charcutier',
@@ -123,7 +123,9 @@ async function runtime(t, contentDir) {
 // Round 156 (issue #6): for the narrator: a storybook told to "you" that knows more than it says.
 // Round 177: for the conversation rules by level (an authored encounter speaks at A1), after the playtest of 2026-11-24.
 // Round 197: for the conversation after the greeting (follow-up questions, the bridge to an open objective, the closing).
-test("Gerald's narration prompts match the round 197 fixture and carry the style guide", () => {
+// Round 234: for questions about something on the table, the greeting that sets up and ends on its invitation, and an
+// objective with no bridge raised through its setup, after the playtest of nonsensical questions.
+test("Gerald's narration prompts match the round 234 fixture and carry the style guide", () => {
   for (const code of ['it', 'es']) {
     const c = loadGameContent({ language: code });
     const base = { language: c.language, character: c.character, styleGuide: c.styleGuide, locationName: 'The Coffee Cart', vocabularyById: c.vocabularyById };
@@ -153,7 +155,11 @@ test("Gerald's narration prompts match the round 197 fixture and carry the style
     assert.match(greeting[0].content, /- THE GREETING IS THE EXERCISE\. It asks for what the open objectives of the learning data need, as many of them as one answer can give, in a single invitation/);
     assert.match(greeting[0].content, /- EVERY REPLY AFTER THE GREETING IS A CONVERSATION[^\n]+the closing question is a follow-up: it asks for more about that same thing/);
     assert.match(greeting[0].content, /- Never an opening or general question in a reply \("How are you\?", "How is your (Italian|Spanish)\?"/);
-    assert.match(greeting[0].content, /An objective still open after the greeting is brought in only through that follow-up, one at a time: find the bridge/);
+    assert.match(greeting[0].content, /An objective still open after the greeting is brought in through that follow-up, one at a time: find the bridge/);
+    assert.match(greeting[0].content, /When there is no honest bridge, never force one and never ask out of nowhere[^\n]+as its setup in the learning data says/);
+    assert.match(greeting[0].content, /- EVERY QUESTION IS ABOUT SOMETHING ON THE TABLE[^\n]+If the player could fairly answer "what do you mean\?", the question is wrong\./);
+    assert.match(greeting[0].content, /it always ends on the invitation: a greeting that only says hello, or only gives a name, is unfinished/);
+    assert.doesNotMatch(greeting[0].content, /leave the objective for a later line/);
     assert.match(greeting[0].content, /end it as people end a good chat: react to what the player just said, bring back one thing they told Gerald earlier/);
     assert.doesNotMatch(greeting[0].content, /Ask in one go for everything|what they make of Gerald's trade|Never a question that yes or no would answer/);
     assert.match(greeting.at(-1).content, /end it with the one invitation the conversation rules ask for: the exercise/);

@@ -24,19 +24,19 @@ units:
         title: Giving an opinion
         objectives:
           - { id: i_think, ask: "Tell {name} what you think of the town, the food or the weather", cue: "{name} is collecting views on the district and has a column ruled for yours." }
-          - { id: ask_opinion, ask: "Ask {name} what they think" }
-          - { id: not_sure, ask: "Tell {name} that you are not sure, or that it depends" }
+          - { id: ask_opinion, ask: "Ask {name} what they think of something", setup: "a subject is on the table (the town, the food, the weather) and {name} has not said what {name} thinks of it" }
+          - { id: not_sure, ask: "Tell {name} that you are not sure, or that it depends", setup: "{name} asks the player's opinion on a question that has no easy answer" }
       - id: opinions_agree
         title: Agreeing and disagreeing
         objectives:
-          - { id: agree, ask: "Tell {name} that you agree, or that they are right" }
-          - { id: disagree, ask: "Tell {name} politely that you do not agree", cue: "{name} has just said, with great confidence, something that cannot possibly be right." }
-          - { id: partly, ask: "Tell {name} that they are right in part, or that it may be so" }
+          - { id: agree, ask: "Tell {name} that you agree, or that they are right", setup: "{name} states an opinion of {name}'s own" }
+          - { id: disagree, ask: "Tell {name} politely that you do not agree", cue: "{name} has just said, with great confidence, something that cannot possibly be right.", setup: "{name} states an opinion of {name}'s own, a doubtful one" }
+          - { id: partly, ask: "Tell {name} that they are right in part, or that it may be so", setup: "{name} states an opinion of {name}'s own that is half right" }
       - id: opinions_reason
         title: Reasons and examples
         objectives:
-          - { id: reason, ask: "Give {name} a reason for your opinion: because, or so" }
-          - { id: example, ask: "Give {name} an example" }
+          - { id: reason, ask: "Give {name} a reason for your opinion: because, or so", setup: "{name} asks the player's opinion on something, and why" }
+          - { id: example, ask: "Give {name} an example for an opinion of yours", setup: "{name} asks the player's opinion, then doubts it" }
           - { id: important, ask: "Tell {name} what, in your view, is the important thing", cue: "{name} has had the opinion and the example and would now like the moral." }
 
   - id: advice
@@ -53,20 +53,20 @@ units:
         title: Asking for advice
         objectives:
           - { id: problem, ask: "Tell {name} that you have a problem and do not know what to do", cue: "{name} has a sign up offering advice and, so far today, no takers." }
-          - { id: ask_advice, ask: "Ask {name} what you should do" }
-          - { id: in_my_place, ask: "Ask {name} what they would do in your place" }
+          - { id: ask_advice, ask: "Ask {name} what you should do about a problem of yours", setup: "{name} gives advice for a living and asks whether the player has a problem" }
+          - { id: in_my_place, ask: "Ask {name} what they would do in your place", setup: "{name} gives advice for a living and asks whether the player has a problem" }
       - id: advice_give
         title: Giving advice
         objectives:
-          - { id: should, ask: "Tell {name} what they should do", cue: "{name} has explained a difficulty at some length and has now stopped, expectantly." }
-          - { id: could, ask: "Suggest to {name} something else they could do" }
-          - { id: if_i_were_you, ask: "Tell {name} what you would do in their place, or what you advise" }
+          - { id: should, ask: "Tell {name} what they should do", cue: "{name} has explained a difficulty at some length and has now stopped, expectantly.", setup: "{name} tells the player a problem of {name}'s own" }
+          - { id: could, ask: "Suggest to {name} something they could do about a problem of theirs", setup: "{name} tells the player a problem of {name}'s own" }
+          - { id: if_i_were_you, ask: "Tell {name} what you would do in their place", setup: "{name} tells the player a problem of {name}'s own" }
       - id: advice_react
         title: Reacting to advice
         objectives:
-          - { id: good_advice, ask: "Tell {name} that it is good advice" }
-          - { id: will_try, ask: "Tell {name} that you will try" }
-          - { id: not_easy, ask: "Tell {name} that it is not so easy, or that you have already tried", cue: "{name} has given advice that would be excellent for somebody else entirely." }
+          - { id: good_advice, ask: "Tell {name} that it is good advice", setup: "{name} gives the player a piece of advice" }
+          - { id: will_try, ask: "Tell {name} that you will try", setup: "{name} gives the player a piece of advice" }
+          - { id: not_easy, ask: "Tell {name} that it is not so easy, or that you have already tried", cue: "{name} has given advice that would be excellent for somebody else entirely.", setup: "{name} gives the player a piece of advice that is easier said than done" }
 
   - id: stories
     title: Telling a story
@@ -82,20 +82,20 @@ units:
         title: Setting the scene
         objectives:
           - { id: once, ask: "Begin a story for {name}: one day, once, last year", cue: "{name} has put down everything else and folded both hands, which is how these things start." }
-          - { id: where_i_was, ask: "Set the scene: tell {name} where you were or what you were doing" }
-          - { id: while, ask: "Say what was going on while you did that" }
+          - { id: where_i_was, ask: "Begin a story: tell {name} where you were, or what you were doing, when something happened", setup: "{name} asks the player for a story of theirs" }
+          - { id: while, ask: "Say what was going on around you at a moment you remember, while you did something", setup: "{name} asks the player for a story of theirs" }
       - id: stories_events
         title: What happened
         objectives:
           - { id: suddenly, ask: "Tell {name} what suddenly happened", cue: "{name} is leaning forward, having rightly sensed that something is about to happen." }
-          - { id: lost_found, ask: "Tell {name} what you lost, found or forgot at that point" }
-          - { id: then, ask: "Tell {name} what happened next" }
+          - { id: lost_found, ask: "Tell {name} about a time you lost, found or forgot something", setup: "{name} asks the player for a story of theirs" }
+          - { id: then, ask: "Tell {name} what happened next, in a story of yours", setup: "{name} asks the player for a story and what came of it" }
       - id: stories_end
         title: How it ended
         objectives:
           - { id: in_the_end, ask: "Tell {name} how it ended", cue: "{name} has followed every word and will not be fobbed off without an ending." }
-          - { id: luckily, ask: "Say whether that was lucky or unlucky" }
-          - { id: what_kind, ask: "Tell {name} what kind of day it was: strange, funny, terrible" }
+          - { id: luckily, ask: "Say whether something that happened to you was lucky or unlucky", setup: "{name} asks the player for a story of theirs" }
+          - { id: what_kind, ask: "Tell {name} what kind of day you had: strange, funny, terrible", setup: "{name} asks about the player's day" }
 
   - id: problems
     title: Problems while travelling
@@ -111,20 +111,20 @@ units:
         title: A lost bag
         objectives:
           - { id: lost_bag, ask: "Tell {name} that you have lost your suitcase, your bag, your wallet or your passport", cue: "{name} presides over shelves of other people's belongings, none of them yours so far." }
-          - { id: inside, ask: "Tell {name} what was inside it" }
-          - { id: where_left, ask: "Tell {name} where you left it" }
+          - { id: inside, ask: "Tell {name} what was inside a bag you lost", setup: "{name} keeps lost property and asks the player what they lost" }
+          - { id: where_left, ask: "Tell {name} where you left something you lost", setup: "{name} keeps lost property and asks the player what they lost" }
       - id: problems_missed
         title: A missed train
         objectives:
           - { id: missed, ask: "Tell {name} that you have missed your train or your bus", cue: "{name} is watching the back of a departing train with professional sympathy." }
-          - { id: why, ask: "Explain to {name} what happened: something, or somebody, arrived late" }
-          - { id: next_one, ask: "Ask {name} when the next one leaves" }
+          - { id: why, ask: "Explain to {name} why you missed a train or a bus: something, or somebody, arrived late", setup: "{name} works at a station and sees the player arrive too late" }
+          - { id: next_one, ask: "Ask {name} when the next train or bus leaves", setup: "{name} works at a station and keeps a timetable" }
       - id: problems_bill
         title: A wrong bill
         objectives:
           - { id: mistake, ask: "Tell {name} that there is a mistake in the bill", cue: "{name} presents the bill with the air of someone who has added it up twice and got two answers." }
-          - { id: not_ordered, ask: "Explain to {name} that you did not order something that is on it" }
-          - { id: what_can, ask: "Ask {name} what can be done, or whether they can help you" }
+          - { id: not_ordered, ask: "Explain to {name} that you did not order something that is on your bill", setup: "{name} hands the player a bill with something odd on it" }
+          - { id: what_can, ask: "Ask {name} what can be done about a problem, or whether they can help you", setup: "{name} is in charge here, and the player has a problem with a bill, a room or a ticket" }
 
   - id: feelings
     title: Feelings
@@ -139,21 +139,21 @@ units:
       - id: feelings_how
         title: How you feel
         objectives:
-          - { id: happy, ask: "Tell {name} that you are happy today" }
+          - { id: happy, ask: "Tell {name} that you are happy today", setup: "{name} asks how the player feels today" }
           - { id: low, ask: "Tell {name} that you are worried, sad, tired or bored", cue: "{name} has asked how you are and seems prepared, this once, for a long answer." }
-          - { id: surprised, ask: "Tell {name} that something has surprised you" }
+          - { id: surprised, ask: "Tell {name} that something has surprised you", setup: "{name} asks what the player has seen on the road" }
       - id: feelings_ask
         title: What is wrong
         objectives:
-          - { id: whats_wrong, ask: "Ask {name} what is wrong", cue: "{name} is staring into a cup of something that went cold a good while ago." }
-          - { id: why_sad, ask: "Ask {name} why they are sad or worried" }
-          - { id: can_i_help, ask: "Ask {name} whether you can help" }
+          - { id: whats_wrong, ask: "Ask {name} what is wrong", cue: "{name} is staring into a cup of something that went cold a good while ago.", setup: "{name} looks sad or worried, and does not say why" }
+          - { id: why_sad, ask: "Ask {name} why they are sad or worried", setup: "{name} looks sad or worried, and does not say why" }
+          - { id: can_i_help, ask: "Ask {name} whether you can help", setup: "{name} is struggling with a task or a worry" }
       - id: feelings_comfort
         title: Comforting
         objectives:
-          - { id: understand, ask: "Tell {name} that you understand, or that you are very sorry" }
-          - { id: dont_worry, ask: "Tell {name} not to worry", cue: "{name} has finished explaining and looks no better for it." }
-          - { id: all_right, ask: "Tell {name} that everything will be all right" }
+          - { id: understand, ask: "Tell {name} that you understand, or that you are very sorry", setup: "{name} tells the player of a trouble of {name}'s own" }
+          - { id: dont_worry, ask: "Tell {name} not to worry", cue: "{name} has finished explaining and looks no better for it.", setup: "{name} tells the player of a worry of {name}'s own" }
+          - { id: all_right, ask: "Tell {name} that everything will be all right", setup: "{name} tells the player of a worry of {name}'s own" }
 
   - id: polite_requests
     title: Polite requests
@@ -168,18 +168,18 @@ units:
       - id: polite_requests_favour
         title: Asking a favour
         objectives:
-          - { id: could_you, ask: "Ask {name} politely whether they could help you, or do you a favour" }
-          - { id: would_you_mind, ask: "Ask {name} whether they would mind opening the window, or waiting a moment" }
-          - { id: lend, ask: "Ask {name} whether they would lend you something", cue: "{name} owns exactly the thing you need, and knows it." }
+          - { id: could_you, ask: "Ask {name} politely whether they could help you, or do you a favour", setup: "{name} is not busy, and the player could use a hand" }
+          - { id: would_you_mind, ask: "Ask {name} whether they would mind opening the window, or waiting a moment", setup: "{name} is by a window, or in a hurry to leave" }
+          - { id: lend, ask: "Ask {name} whether they would lend you something", cue: "{name} owns exactly the thing you need, and knows it.", setup: "{name} has things about {name} that the player could use: a pen, an umbrella, a map" }
       - id: polite_requests_wish
         title: What you would like
         objectives:
-          - { id: would_like, ask: "Tell {name} something that you would like to do" }
-          - { id: would_prefer, ask: "Tell {name} what you would prefer", cue: "{name} has offered you the choice of two things, neither of which you wanted." }
-          - { id: would_be, ask: "Tell {name} that something would be nice or better, or ask whether it would be possible" }
+          - { id: would_like, ask: "Tell {name} something that you would like to do", setup: "{name} asks what the player would like to do here" }
+          - { id: would_prefer, ask: "Tell {name} what you would prefer", cue: "{name} has offered you the choice of two things, neither of which you wanted.", setup: "{name} offers the player a choice of two things" }
+          - { id: would_be, ask: "Tell {name} that something would be nice or better, or ask whether it would be possible", setup: "{name} proposes something, and it could be better" }
       - id: polite_requests_refuse
         title: Turning a request down
         objectives:
-          - { id: afraid_not, ask: "Tell {name} gently that you are afraid you cannot", cue: "{name} has asked a favour that would take the rest of the afternoon and some of the evening." }
-          - { id: no_time, ask: "Give {name} a short reason: you have no time, you are in a hurry" }
-          - { id: later, ask: "Offer to do it later" }
+          - { id: afraid_not, ask: "Tell {name} gently that you are afraid you cannot", cue: "{name} has asked a favour that would take the rest of the afternoon and some of the evening.", setup: "{name} asks the player a favour" }
+          - { id: no_time, ask: "Give {name} a short reason: you have no time, you are in a hurry", setup: "{name} asks the player a favour" }
+          - { id: later, ask: "Offer to do it later", setup: "{name} asks the player a favour" }

@@ -121,12 +121,17 @@ export function buildRoadDefinition({ curriculum, language, seed, node, step, ac
   const objectives = source.map((objective, index) => {
     const forms = objective.target_vocabulary_ids.map((id) => `"${byId.get(id).target}"`).join(', ');
     const ask = fill(objective.ask, first);
-    const recall = `${first} gives the player a natural reason to do this: ${ask}. The player has met the words for it before. ${first} never says them (in dialogue or narration) before the player has, and does not tell the player what to say.`;
+    // Round 234: what the ask needs on the table first (the skeleton's setup, else its cue). An objective of a gate, a
+    // checkpoint or a review comes without the earlier ones of its lesson, and without this the character asked about
+    // nothing ("What number is it?").
+    const scene = objective.setup ?? objective.cue;
+    const setUp = scene ? ` Before asking for it, ${first} sets up what it needs, in ${first}'s own line or the narration: ${fill(scene, first).replace(/[.!?]+$/, '')}. The question then follows from that, so the player can answer it from what is in front of them.` : '';
+    const recall = `${first} gives the player a natural reason to do this: ${ask}.${setUp} The player has met the words for it before. ${first} never says them (in dialogue or narration) before the player has, and does not tell the player what to say.`;
     return {
       id: objective.id,
       prompt: fill(objective.prompt, first),
       intent: teaches
-        ? `${first} gives the player a natural reason to do this: ${ask}. The words for it (${forms}) are new to the player, so ${first} uses one or two of them in ${first}'s own lines first, as part of what ${first} is saying about ${first}'s own situation, and then leaves room for the player to use them back. Never as an instruction, never as what someone says or should say (no "everyone says X", no "I answer X", no quoted reply), and never in the very line that asks for them.`
+        ? `${first} gives the player a natural reason to do this: ${ask}.${setUp} The words for it (${forms}) are new to the player, so ${first} uses one or two of them in ${first}'s own lines first, as part of what ${first} is saying about ${first}'s own situation, and then leaves room for the player to use them back. Never as an instruction, never as what someone says or should say (no "everyone says X", no "I answer X", no quoted reply), and never in the very line that asks for them.`
         : recall,
       // Round 177: a taught objective whose words the learner had met when the conversation began is asked for as a
       // review's is: the character does not say the words first (learning-service.js, voiced).

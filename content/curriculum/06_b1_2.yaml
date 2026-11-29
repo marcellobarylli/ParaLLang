@@ -24,20 +24,20 @@ units:
         title: Hoping
         objectives:
           - { id: hope_that, ask: "Tell {name} what you hope will happen tomorrow", cue: "{name} is taking down hopes in a ledger and has reached the column for tomorrow." }
-          - { id: hope_to, ask: "Tell {name} something you hope to do yourself: come back, see them again" }
-          - { id: hope_so, ask: "Tell {name} that you hope so, or that you hope not" }
+          - { id: hope_to, ask: "Tell {name} something you hope to do yourself: come back, see them again", setup: "{name} asks what the player hopes for" }
+          - { id: hope_so, ask: "Tell {name} that you hope so, or that you hope not", setup: "{name} says that something may happen (good weather, a meeting) and asks whether the player thinks so" }
       - id: hopes_wish
         title: Wishing someone well
         objectives:
-          - { id: good_luck, ask: "Wish {name} good luck" }
-          - { id: good_journey, ask: "Wish {name} a good journey, a good day or a good holiday" }
-          - { id: get_well, ask: "Tell {name} to get well soon", cue: "{name} has a cold of the kind that is heard before it is seen." }
+          - { id: good_luck, ask: "Wish {name} good luck", setup: "{name} mentions something difficult that {name} must do soon" }
+          - { id: good_journey, ask: "Wish {name} a good journey, a good day or a good holiday", setup: "{name} is about to set off somewhere" }
+          - { id: get_well, ask: "Tell {name} to get well soon", cue: "{name} has a cold of the kind that is heard before it is seen.", setup: "{name} is unwell, and says so" }
       - id: hopes_want
         title: What you want to happen
         objectives:
-          - { id: hope_you_like, ask: "Tell {name} that you hope they like it", cue: "{name} is holding something you have just handed over and has not yet decided on an expression." }
-          - { id: want_you_to, ask: "Tell {name} that you want them to come, or do not want them to leave" }
-          - { id: important_that, ask: "Tell {name} that it is important, or necessary, that something happens" }
+          - { id: hope_you_like, ask: "Give {name} something, or show them something, and say that you hope they like it", cue: "{name} is holding something you have just handed over and has not yet decided on an expression.", setup: "{name} mentions a thing the player could give or show {name}: a present, a song, a picture" }
+          - { id: want_you_to, ask: "Tell {name} that you want them to come, or do not want them to leave", setup: "{name} talks of leaving, or of staying away" }
+          - { id: important_that, ask: "Tell {name} that it is important, or necessary, that something happens", setup: "{name} asks what matters most to the player" }
 
   - id: hypotheses
     title: If
@@ -53,20 +53,20 @@ units:
         title: If it happens
         objectives:
           - { id: if_weather, ask: "Tell {name} what you do if it rains, or if the weather is fine", cue: "{name} is drawing up a plan for every kind of weather and has reached the wet ones." }
-          - { id: if_time, ask: "Tell {name} what you will do if you have time, or if you can" }
-          - { id: if_you_want, ask: "Offer {name} something: if you want, if you like" }
+          - { id: if_time, ask: "Tell {name} what you will do if you have time, or if you can", setup: "{name} asks what the player will do in the next few days" }
+          - { id: if_you_want, ask: "Offer {name} something: if you want, if you like", setup: "{name} mentions needing something, or looks tired, cold or hungry" }
       - id: hypotheses_unreal
         title: If I could
         objectives:
-          - { id: if_could, ask: "Tell {name} what you would do if you could, or if you had more time" }
+          - { id: if_could, ask: "Tell {name} what you would do if you could, or if you had more time", setup: "{name} asks what the player would change in their life" }
           - { id: if_won, ask: "Tell {name} what you would do if you won the lottery, or were rich", cue: "{name} sells the tickets and likes to hear what the winnings are for before anybody has them." }
-          - { id: would_do, ask: "Tell {name} what you would buy, where you would go or what you would do" }
+          - { id: would_do, ask: "Tell {name} what you would buy, where you would go or what you would do if you were rich", setup: "{name} asks the player to imagine being rich" }
       - id: hypotheses_then
         title: What then
         objectives:
-          - { id: what_if, ask: "Ask {name} what happens if something goes wrong" }
-          - { id: in_that_case, ask: "Tell {name} what you will do in that case", cue: "{name} has a procedure for everything and is checking whether you have one for anything." }
-          - { id: otherwise, ask: "Tell {name} what happens otherwise" }
+          - { id: what_if, ask: "Ask {name} what happens if something goes wrong", setup: "{name} describes a plan or a machine of {name}'s own that could go wrong" }
+          - { id: in_that_case, ask: "{name} names something that could go wrong: tell them what you will do in that case", cue: "{name} has a procedure for everything and is checking whether you have one for anything.", setup: "{name} names something that could go wrong for the player" }
+          - { id: otherwise, ask: "Tell {name} what will happen if something is not done: otherwise", setup: "{name} talks of something that must be done in time" }
 
   - id: retelling
     title: Passing things on
@@ -82,20 +82,20 @@ units:
         title: What they said
         objectives:
           - { id: said_that, ask: "Tell {name} what somebody said to you", cue: "{name} was not there, regrets it, and would like the whole conversation." }
-          - { id: asked, ask: "Tell {name} what that person asked you" }
-          - { id: answered, ask: "Tell {name} what you answered" }
+          - { id: asked, ask: "Tell {name} what somebody once asked you", setup: "{name} asks about a conversation the player had" }
+          - { id: answered, ask: "Tell {name} what you answered somebody once", setup: "{name} asks about a conversation the player had" }
       - id: retelling_heard
         title: I heard that
         objectives:
           - { id: heard, ask: "Tell {name} something that you have heard or read", cue: "{name} deals in second-hand news and wants to know what you have brought." }
-          - { id: is_it_true, ask: "Ask {name} whether something is really true" }
-          - { id: who_told, ask: "Ask {name} who told them" }
+          - { id: is_it_true, ask: "Ask {name} whether something is really true", setup: "{name} tells the player a strange piece of news" }
+          - { id: who_told, ask: "{name} tells you some news: ask them who told them", setup: "{name} tells the player a strange piece of news and does not say where it came from" }
       - id: retelling_believe
         title: Believing it
         objectives:
-          - { id: believe, ask: "Tell {name} that you believe it, or that it is possible" }
-          - { id: doubt, ask: "Tell {name} that you doubt it" }
-          - { id: who_knows, ask: "Say that nobody knows, and that we shall see", cue: "{name} has stamped the rumour twice already and is reaching for a third stamp." }
+          - { id: believe, ask: "Tell {name} that you believe it, or that it is possible", setup: "{name} tells the player something hard to believe" }
+          - { id: doubt, ask: "Tell {name} that you doubt it", setup: "{name} tells the player something hard to believe" }
+          - { id: who_knows, ask: "Say that nobody knows, and that we shall see", cue: "{name} has stamped the rumour twice already and is reaching for a third stamp.", setup: "{name} asks what the player thinks will happen" }
 
   - id: customs
     title: Customs here and there
@@ -111,20 +111,20 @@ units:
         title: At home
         objectives:
           - { id: in_my_country, ask: "Tell {name} about something that is done in your country", cue: "{name} has a board of other people's habits and a pin ready." }
-          - { id: festival, ask: "Tell {name} about a festival or a holiday at home" }
-          - { id: one_does, ask: "Tell {name} what people eat, drink or do on that day" }
+          - { id: festival, ask: "Tell {name} about a festival or a holiday at home", setup: "{name} asks about the player's country" }
+          - { id: one_does, ask: "Tell {name} what people eat, drink or do on a festival or holiday at home", setup: "{name} asks about the player's country" }
       - id: customs_compare
         title: Here and there
         objectives:
           - { id: whereas, ask: "Compare for {name}: here one thing is done, whereas at home another", cue: "{name} cannot see why anybody would do it any other way than the way it is done here." }
-          - { id: similar, ask: "Tell {name} about something that is similar, or the same, at home" }
-          - { id: prefer, ask: "Tell {name} which way you prefer, and why" }
+          - { id: similar, ask: "Tell {name} about something that is similar, or the same, at home", setup: "{name} describes a custom of this place" }
+          - { id: prefer, ask: "Tell {name} which way you prefer, the custom here or the one at home, and why", setup: "{name} describes a custom of this place" }
       - id: customs_surprise
         title: What surprised you
         objectives:
-          - { id: struck_me, ask: "Tell {name} what struck or surprised you here" }
-          - { id: not_used, ask: "Tell {name} that you are not used to it, or are getting used to it", cue: "{name} has watched you do something the local way, slightly wrong." }
-          - { id: find_it, ask: "Tell {name} how the custom seems to you" }
+          - { id: struck_me, ask: "Tell {name} what struck or surprised you here", setup: "{name} asks what the player thinks of this place" }
+          - { id: not_used, ask: "Tell {name} that you are not used to a custom here, or are getting used to it", cue: "{name} has watched you do something the local way, slightly wrong.", setup: "{name} describes a custom of this place" }
+          - { id: find_it, ask: "Tell {name} how a custom here seems to you", setup: "{name} describes a custom of this place" }
 
   - id: persuading
     title: Persuading
@@ -139,21 +139,21 @@ units:
       - id: persuading_propose
         title: Proposing
         objectives:
-          - { id: propose, ask: "Propose a plan to {name}" }
-          - { id: advantage, ask: "Give {name} an advantage of your plan: it is cheaper, quicker, easier" }
-          - { id: come_on, ask: "Urge {name} on: come on, trust me, you will see", cue: "{name} is perfectly comfortable where they are and can see no reason to be anywhere else." }
+          - { id: propose, ask: "Propose a plan to {name}", setup: "{name} has a problem to solve, or a day with nothing in it" }
+          - { id: advantage, ask: "Give {name} an advantage of a plan of yours: it is cheaper, quicker, easier", setup: "{name} has a problem to solve, and the player has, or is asked for, a plan" }
+          - { id: come_on, ask: "Urge {name} on: come on, trust me, you will see", cue: "{name} is perfectly comfortable where they are and can see no reason to be anywhere else.", setup: "{name} hesitates over a plan" }
       - id: persuading_argue
         title: Arguing
         objectives:
-          - { id: two_sides, ask: "Weigh it up for {name}: on the one hand, on the other" }
-          - { id: however, ask: "Raise an objection to what {name} says: however, and yet", cue: "{name} has a plan of their own and has just finished praising it." }
-          - { id: anyway, ask: "Insist: anyway, in any case, it is worth it" }
+          - { id: two_sides, ask: "Weigh a question up for {name}: on the one hand, on the other", setup: "{name} puts a question with two sides to the player" }
+          - { id: however, ask: "Raise an objection to what {name} says: however, and yet", cue: "{name} has a plan of their own and has just finished praising it.", setup: "{name} states an opinion of {name}'s own" }
+          - { id: anyway, ask: "Insist on something you want to do: anyway, in any case, it is worth it", setup: "{name} objects to something the player wants to do" }
       - id: persuading_settle
         title: Reaching a compromise
         objectives:
-          - { id: concede, ask: "Concede a point to {name}: on that they are right" }
-          - { id: compromise, ask: "Propose a compromise to {name}" }
-          - { id: settled, ask: "Close the matter: tell {name} that it suits you, or that it is a deal", cue: "{name} has stopped arguing and started doing sums, which is usually a good sign." }
+          - { id: concede, ask: "Concede a point to {name}: on that they are right", setup: "{name} makes a fair point in a disagreement" }
+          - { id: compromise, ask: "Propose a compromise to {name}", setup: "{name} and the player want different things" }
+          - { id: settled, ask: "Close the matter: tell {name} that it suits you, or that it is a deal", cue: "{name} has stopped arguing and started doing sums, which is usually a good sign.", setup: "{name} proposes terms and waits for the player's word" }
 
   - id: life_story
     title: Your story so far
@@ -169,17 +169,17 @@ units:
         title: Where you began
         objectives:
           - { id: born, ask: "Tell {name} where or when you were born", cue: "{name} has opened a large book at the first page of you." }
-          - { id: grew_up, ask: "Tell {name} where you grew up" }
-          - { id: moved, ask: "Tell {name} when you moved somewhere else" }
+          - { id: grew_up, ask: "Tell {name} where you grew up", setup: "{name} asks about the player's life" }
+          - { id: moved, ask: "Tell {name} when you moved somewhere else", setup: "{name} asks about the player's life" }
       - id: life_story_since
         title: How long
         objectives:
           - { id: how_long, ask: "Tell {name} how long you have lived where you live now: for so many years or months" }
           - { id: learning, ask: "Tell {name} how long you have been learning their language", cue: "{name} has been listening to your accent and trying to put a date on it." }
-          - { id: ask_how_long, ask: "Ask {name} how long they have been doing this" }
+          - { id: ask_how_long, ask: "Ask {name} how long they have been doing their work", setup: "{name} talks of {name}'s work without saying since when" }
       - id: life_story_never
         title: Never, and not yet
         objectives:
           - { id: never, ask: "Tell {name} something that you have never done" }
-          - { id: not_yet, ask: "Tell {name} something that you have not done yet" }
+          - { id: not_yet, ask: "Tell {name} something that you have not done yet", setup: "{name} asks about the things the player still has to do" }
           - { id: one_day, ask: "Tell {name} what you still want to do one day", cue: "{name} keeps a shelf for things people meant to do, and there is a space on it with your name." }

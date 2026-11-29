@@ -1,0 +1,39 @@
+# Round 234 architecture
+
+**Conversational round.** Opened 2026-11-29 on the owner's message ([`trail/interview.md`](trail/interview.md));
+events in [`trail/journal.md`](trail/journal.md). No Codex critique. Findings: [`findings.md`](findings.md). Playtest
+transcripts: [`docs/playtests/2026-11-29-nonsense`](../../playtests/2026-11-29-nonsense/README.md).
+
+- **Artifact:** the curriculum's skeleton (`content/curriculum/0*.yaml`: rewritten asks and a new `setup` per
+  objective); `server/src/road/curriculum.js` (the `setup` field); `server/src/road/encounters.js` (the intent's
+  set-up sentence); `prompts/system/conversation_shared.txt`; `server/scripts/playtest.js` (`--kind`, `--picks`);
+  `server/test/road.test.js`, `server/test/encounters.test.js` and the fixture `gerald-prompts-r234.json`.
+
+## Decisions
+
+1. **An objective out of its lesson stands alone.** A gate asks for the second objective of each lesson, a checkpoint
+   and a review for any; their asks were written to follow the lesson's first ("Say that it is too expensive" after the
+   price was asked, "Tell Tobias what was inside it" after the bag was lost). The asks that leaned on an earlier
+   objective now name what they are about ("Tell Tobias what was inside a bag you lost", "Septimus names a price: say
+   that it is too expensive"). The player sees the ask as the objective, so the box makes sense too.
+2. **A setup tells the character what to put on the table first.** A new optional `setup` per objective in the skeleton
+   (language-neutral) says what the character does or says in the scene before asking: names an absurd price, hands
+   over a remedy, keeps lost property, confesses a worry. The intent reads "Before asking for it, <name> sets up what
+   it needs … The question then follows from that"; an objective without a setup uses its cue, which until now no
+   model read (round 225). Every objective after the first of its lesson has a setup or a cue, or is listed in the test
+   as one whose ask stands alone.
+3. **Every question is about something on the table** (`conversation_shared.txt`, every road conversation and the
+   market's): what the player said, or what the character has said, shown or done. No "what number?", "do you like
+   it?", no bare "A number, please?"; "if the player could fairly answer 'what do you mean?', the question is wrong".
+4. **No bridge: raise the situation, not a pretext.** Round 197's rule left an objective with no honest bridge for a
+   later line; a light conversation has three replies for three objectives, so the model forced pretexts instead. Now,
+   after reacting to the player, the character lets the objective's situation arise in the scene from its setup, in a
+   statement, and asks about that.
+5. **The greeting sets up and ends on its invitation**; one that only says hello or a name is unfinished (seen:
+   "Buon pomeriggio! Mi chiamo Jedediah.").
+6. **The playtest harness places any kind of conversation**: `--kind gate|checkpoint|review` and `--picks`.
+
+## Tests
+
+`npm test` (server, client, aesthetic, mobile); `npm run build -w client`; a live replay with
+`server/scripts/playtest.js` on the claude-cli provider (Sonnet).

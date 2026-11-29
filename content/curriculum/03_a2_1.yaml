@@ -24,13 +24,13 @@ units:
         title: Yesterday
         objectives:
           - { id: ate, ask: "Tell {name} what you ate or drank yesterday", cue: "{name} is entering yesterday in a ledger and has got as far as lunch." }
-          - { id: worked, ask: "Tell {name} whether you worked or studied" }
+          - { id: worked, ask: "Tell {name} whether you worked or studied yesterday" }
           - { id: ask_did, ask: "Ask {name} what they did yesterday" }
       - id: past_did_bought
         title: Buying and seeing
         objectives:
           - { id: bought, ask: "Tell {name} something that you bought", cue: "{name} has noticed that you are carrying more than you set out with." }
-          - { id: paid, ask: "Tell {name} how much you paid for it" }
+          - { id: paid, ask: "Tell {name} how much you paid for something you bought", setup: "{name} asks about something the player bought" }
           - { id: saw, ask: "Tell {name} something or someone that you saw" }
       - id: past_did_week
         title: Last week
@@ -53,19 +53,19 @@ units:
         title: Where you went
         objectives:
           - { id: went, ask: "Tell {name} where you went yesterday or last week", cue: "{name} has a map with pins in it and is holding one more pin." }
-          - { id: stayed, ask: "Tell {name} where you have been, or that you stayed at home" }
+          - { id: stayed, ask: "Tell {name} where you have been, or that you stayed at home", setup: "{name} asks the player about the last few days" }
           - { id: ask_where, ask: "Ask {name} where they went" }
       - id: past_went_when
         title: Leaving and arriving
         objectives:
           - { id: left, ask: "Tell {name} when you left", cue: "{name} keeps a book of departures, and you are not in it." }
-          - { id: arrived, ask: "Tell {name} when you arrived" }
-          - { id: came_back, ask: "Tell {name} when you came back" }
+          - { id: arrived, ask: "Tell {name} when you arrived here" }
+          - { id: came_back, ask: "Tell {name} when you came back from a trip", setup: "{name} asks about a trip of the player's" }
       - id: past_went_with
         title: Who with
         objectives:
-          - { id: with_whom, ask: "Tell {name} who you went with, or that you went alone" }
-          - { id: ask_with, ask: "Ask {name} who they went with" }
+          - { id: with_whom, ask: "Tell {name} who you went somewhere with, or that you went alone", setup: "{name} asks about a trip or an outing of the player's" }
+          - { id: ask_with, ask: "Ask {name} who they went with", setup: "{name} mentions a trip of {name}'s own and does not say who with" }
           - { id: how_was, ask: "Tell {name} how it was: that it was lovely, or that you enjoyed yourself", cue: "{name} has heard where and when and is now waiting, pen raised, for the verdict." }
 
   - id: weather
@@ -89,7 +89,7 @@ units:
         objectives:
           - { id: ask_season, ask: "Ask {name} which season they like best" }
           - { id: favourite, ask: "Tell {name} which season you prefer", cue: "{name} has four of them to choose from and has never been able to settle on one." }
-          - { id: in_season, ask: "Say what the weather is like in that season where you live" }
+          - { id: in_season, ask: "Say what the weather is like in your favourite season where you live", setup: "{name} asks which season the player likes" }
       - id: weather_rain
         title: When it rains
         objectives:
@@ -111,20 +111,20 @@ units:
         title: Booking a table
         objectives:
           - { id: book, ask: "Tell {name} that you would like to book a table", cue: "{name} is guarding a large book in which, it appears, tables are kept." }
-          - { id: how_many, ask: "Tell {name} how many people it is for" }
-          - { id: for_when, ask: "Say that it is for this evening, or for tomorrow" }
+          - { id: how_many, ask: "Tell {name} how many people your table is for", setup: "{name} takes bookings for tables and asks" }
+          - { id: for_when, ask: "Say that the table is for this evening, or for tomorrow", setup: "{name} takes bookings for tables and asks" }
       - id: restaurant_order
         title: Ordering
         objectives:
-          - { id: starter, ask: "Tell {name} what you will have to start with" }
-          - { id: main, ask: "Tell {name} what you will have as a main course: meat, fish or chicken", cue: "{name} has written down the first half of your order and is waiting for the second." }
-          - { id: dessert, ask: "Order a dessert" }
+          - { id: starter, ask: "Tell {name} what you will have to start with", setup: "{name} serves meals and is taking the player's order" }
+          - { id: main, ask: "Tell {name} what you will have as a main course: meat, fish or chicken", cue: "{name} has written down the first half of your order and is waiting for the second.", setup: "{name} serves meals and is taking the player's order" }
+          - { id: dessert, ask: "Order a dessert", setup: "{name} serves meals and offers the sweets" }
       - id: restaurant_wrong
         title: Something is wrong
         objectives:
-          - { id: cold, ask: "Tell {name} that the food is cold, or too salty", cue: "{name} asks whether everything is all right, in the voice of someone who expects it to be." }
-          - { id: missing, ask: "Tell {name} that something is missing: a fork, a knife, a glass, the bread" }
-          - { id: another, ask: "Ask {name} for another one" }
+          - { id: cold, ask: "Tell {name} that the food is cold, or too salty", cue: "{name} asks whether everything is all right, in the voice of someone who expects it to be.", setup: "{name} has served the player a meal" }
+          - { id: missing, ask: "Tell {name} that something is missing: a fork, a knife, a glass, the bread", setup: "{name} has served the player a meal and forgotten something on the table" }
+          - { id: another, ask: "Ask {name} for another one of something: a fork, a glass, a plate", setup: "{name} has served the player a meal and something on the table is dirty, broken or gone" }
 
   - id: health
     title: Feeling ill
@@ -140,20 +140,20 @@ units:
         title: What hurts
         objectives:
           - { id: not_well, ask: "Tell {name} that you do not feel well", cue: "{name} has looked you up and down and reached for a notebook." }
-          - { id: hurts, ask: "Tell {name} what hurts: your head, your stomach, your throat, a tooth or your back" }
-          - { id: since, ask: "Say since when: since yesterday, or for a few days" }
+          - { id: hurts, ask: "Tell {name} what hurts: your head, your stomach, your throat, a tooth or your back", setup: "{name} sees that the player is not well, and asks" }
+          - { id: since, ask: "Say since when you have felt unwell: since yesterday, or for a few days", setup: "{name} sees that the player is not well, and asks" }
       - id: health_cold
         title: A cold, a fever
         objectives:
           - { id: cold_fever, ask: "Tell {name} that you have a cold, a fever or a cough", cue: "{name} is standing well back and would like to know what exactly you have brought in." }
-          - { id: tired, ask: "Tell {name} that you are very tired" }
-          - { id: must_rest, ask: "Say that you must rest" }
+          - { id: tired, ask: "Tell {name} that you are very tired", setup: "{name} remarks that the player looks worn" }
+          - { id: must_rest, ask: "Say that you must rest", setup: "{name} sees that the player is unwell or tired" }
       - id: health_help
         title: Getting help
         objectives:
-          - { id: need, ask: "Tell {name} that you need a doctor or a pharmacy" }
+          - { id: need, ask: "Tell {name} that you need a doctor or a pharmacy", setup: "{name} sees that the player is unwell" }
           - { id: something_for, ask: "Ask {name} for something for a headache, a cough or a sore throat", cue: "{name} has a shelf of small bottles and is waiting to learn which one you deserve." }
-          - { id: how_often, ask: "Ask {name} how many times a day you must take it" }
+          - { id: how_often, ask: "{name} gives you a medicine: ask how many times a day you must take it", setup: "{name} hands the player a remedy (a bottle, a tea, a powder) without saying how often to take it" }
 
   - id: plans
     title: Plans and musts
@@ -169,13 +169,13 @@ units:
         title: What you want to do
         objectives:
           - { id: want, ask: "Tell {name} what you want to do this weekend", cue: "{name} has your weekend open on the desk and it is, so far, blank." }
-          - { id: ask_want, ask: "Ask {name} what they want to do" }
-          - { id: can, ask: "Tell {name} which day you can, or cannot, come" }
+          - { id: ask_want, ask: "Ask {name} what they want to do this weekend" }
+          - { id: can, ask: "Tell {name} which day you can, or cannot, come", setup: "{name} invites the player to something and does not fix the day" }
       - id: plans_must
         title: What you have to do
         objectives:
           - { id: must, ask: "Tell {name} something that you have to do this week" }
-          - { id: cannot_because, ask: "Tell {name} that you cannot come, because you have to do something else", cue: "{name} has invited you to something that will take all day and possibly some of the next." }
+          - { id: cannot_because, ask: "Tell {name} that you cannot come, because you have to do something else", cue: "{name} has invited you to something that will take all day and possibly some of the next.", setup: "{name} invites the player to something" }
           - { id: ask_must, ask: "Ask {name} whether they have to work tomorrow" }
       - id: plans_going
         title: What you are going to do

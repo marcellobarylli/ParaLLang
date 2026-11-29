@@ -10,7 +10,7 @@ import { matchCanonicalVocabulary } from '../src/language-engine.js';
 import { JsonLearningStorage } from '../src/learning-storage.js';
 import { TERRAIN, createTerrain } from '../src/road/terrain.js';
 import { GRAPH, createGraph, parseNodeId } from '../src/road/graph.js';
-import { PACING, composeCheckpoint, composeReview, emptyProgress, plan, position, record, scoreOf, successRate } from '../src/road/pacing.js';
+import { PACING, composeCheckpoint, composeGatePart, composeReview, emptyProgress, plan, position, record, scoreOf, successRate } from '../src/road/pacing.js';
 import { VOICE_SPACE, characterFor, placeName } from '../src/road/characters.js';
 import { buildRoadDefinition } from '../src/road/encounters.js';
 import { frontierOf, freshRoad, offersFor } from '../src/road/service.js';
@@ -177,6 +177,32 @@ test('a review mixes units and takes a due card first', () => {
   const dueObjective = lessons[4].objectives[1];
   const withDue = composeReview(curriculum, progress, 7, (objective) => objective.id === dueObjective.id);
   assert.deepEqual(withDue[0], [lessons[4].id, dueObjective.id]);
+});
+
+// Round 234: an objective of a gate, a checkpoint or a review comes without the earlier ones of its lesson. Its ask
+// stands alone, and the character is told what to put on the table first (the owner's "Che numero è?").
+test('an objective out of its lesson stands alone, and the character sets up what it needs', () => {
+  const { curriculum, language } = loadGameContent({ language: 'it' });
+  const graph = createGraph(createTerrain(4242));
+  const node = graph.node(graph.start);
+  const gate = buildRoadDefinition({ curriculum, language, seed: 4242, node, step: 5, activity: { kind: 'gate', gateId: 'numbers', unitIds: ['numbers'], part: 0, unitId: 'numbers', picks: composeGatePart(curriculum, 'numbers') }, currentUnitId: 'numbers' });
+  const first = gate.character.name.split(' ')[0];
+  const byId = new Map(gate.encounter.objectives.map((objective) => [objective.id, objective]));
+  assert.equal(byId.get('numbers_price__too_much').prompt, `${first} names a price: say that it is too expensive.`);
+  assert.match(byId.get('numbers_price__too_much').intent, new RegExp(`Before asking for it, ${first} sets up what it needs[^.]+: ${first} offers something for sale \\(or a toll, a fee\\) and names its price, which is absurdly high\\. The question then follows from that`));
+  assert.match(byId.get('numbers_count__a_number').intent, /needs a number for something of [^.]+ own and says what for/);
+  for (const objective of gate.encounter.objectives) assert.match(objective.intent, /never says them/, 'a gate still asks for recall');
+  // Every objective after the first of its lesson has a setup or a cue, or is one of these, whose ask stands alone.
+  const alone = new Set(['likes_love__i_hate', 'family_who__ask_family', 'routine_day__work', 'routine_day__evening', 'routine_often__never',
+    'routine_often__sometimes', 'routine_free__weekend', 'past_did_yesterday__worked', 'past_did_yesterday__ask_did', 'past_did_bought__saw',
+    'past_did_week__made', 'past_did_week__met', 'past_went_where__ask_where', 'past_went_when__arrived', 'weather_today__sun_rain',
+    'weather_rain__when_rains', 'weather_rain__fine_weather', 'plans_want__ask_want', 'plans_must__ask_must', 'plans_going__next_week',
+    'plans_going__about_to', 'invitations_invite__suggest', 'used_to_child__lived', 'future_next_year__will_do', 'work_become__ask_dream']);
+  for (const { lesson } of curriculum.lessonsById.values()) {
+    for (const objective of lesson.objectives.slice(1)) {
+      assert.ok(objective.setup || objective.cue || alone.has(objective.id), `${objective.id}: "${objective.ask}" needs a setup`);
+    }
+  }
 });
 
 test('a character is drawn from what the conversation is about, and is the same on every call', () => {

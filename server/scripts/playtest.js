@@ -5,8 +5,11 @@
 //       The CLI child gets this process's whole environment and the adapter's sign-in check is skipped: it is for a
 //       development machine or a cloud session whose CLI is signed in some other way, never for the game's server.
 //
-//   node scripts/playtest.js start --port 3101 --dir <dir> --unit <unitId> [--lesson <lessonId>] [--mode beginner|light|strict] [--immersion auto|0.1..1] [--seed N]
+//   node scripts/playtest.js start --port 3101 --dir <dir> --unit <unitId> [--lesson <lessonId>] [--kind unit|gate|review|checkpoint] [--picks lesson:objective,...] [--mode beginner|light|strict] [--immersion auto|0.1..1] [--seed N]
 //       A new learner at that unit (streamlined: the unit conversation) or lesson; prints the character's greeting.
+//       Round 234: --kind gate plays the unit's conversation of its gate (streamlined mode's test, an objective of each
+//       lesson, the second); --kind checkpoint the unit's checkpoint; --kind review (or any kind) with --picks the
+//       objectives given, as a review asks for them.
 //
 //   node scripts/playtest.js say --port 3101 --dir <dir> --learner <id> "what the player says"
 //       One reply of the player; prints the character's answer. After the third reply the turn is a "keep chatting" one.
@@ -56,12 +59,22 @@ async function serve() {
   const outer = express();
   outer.post('/playtest/place', express.json(), async (req, res) => {
     try {
-      const { learnerId, unitId, lessonId } = req.body;
+      const { learnerId, unitId, lessonId, kind, picks } = req.body;
       const curriculum = content.curriculum;
       const envelope = await storage.load(learnerId);
       const road = envelope.road;
       let activity;
-      if (lessonId) {
+      if (kind && kind !== 'unit' && kind !== 'lesson') {
+        // Round 234: a gate, checkpoint or review placed directly, with its picks as the service composes them.
+        const unit = curriculum.units.find((candidate) => candidate.id === unitId);
+        if (!unit) throw new Error(`No unit ${unitId}`);
+        const { composeGatePart, composeCheckpoint } = await import('../src/road/pacing.js');
+        const given = picks ? picks.split(',').map((pair) => pair.split(':')) : null;
+        if (kind === 'gate') activity = { kind, gateId: unitId, unitIds: [unitId], part: 0, unitId, picks: given ?? composeGatePart(curriculum, unitId) };
+        else if (kind === 'checkpoint') activity = { kind, unitId, picks: given ?? composeCheckpoint(curriculum, envelope.road.progress, unitId) };
+        else if (kind === 'review') { if (!given) throw new Error('A review needs --picks'); activity = { kind, unitId, picks: given }; }
+        else throw new Error(`Unknown kind ${kind}`);
+      } else if (lessonId) {
         const found = curriculum.lessonsById.get(lessonId);
         if (!found) throw new Error(`No lesson ${lessonId}`);
         activity = { kind: 'lesson', lessonId, unitId: found.unit.id };
@@ -117,7 +130,7 @@ async function start() {
   mkdirSync(join(dir, 'transcripts'), { recursive: true });
   const { learnerId } = await call('/api/learner', { method: 'POST', body: {} });
   await call('/api/road', { learnerId });
-  await call('/playtest/place', { method: 'POST', body: { learnerId, unitId: option('unit'), lessonId: option('lesson') } });
+  await call('/playtest/place', { method: 'POST', body: { learnerId, unitId: option('unit'), lessonId: option('lesson'), kind: option('kind'), picks: option('picks') } });
   // Round 177: the game's default is the learner's level (no share sent): --immersion auto, the default here too.
   const raw = option('immersion', 'auto');
   const immersion = raw === 'auto' ? null : Number(raw);

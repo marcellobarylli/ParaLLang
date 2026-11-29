@@ -28,20 +28,20 @@ units:
         title: Saying hello
         objectives:
           - { id: greet, ask: "Greet {name}", cue: "{name} is plainly waiting to be greeted and will not be the one to start." }
-          - { id: how_are_you, ask: "Ask {name} how they are", cue: "{name} looks like someone with a great deal to report on the subject of how they are." }
-          - { id: goodbye, ask: "Say goodbye to {name}", cue: "{name} has other people to be greeted by." }
+          - { id: how_are_you, ask: "Ask {name} how they are", cue: "{name} looks like someone with a great deal to report on the subject of how they are.", setup: "{name} has not yet said how {name} is, and plainly has a lot to report" }
+          - { id: goodbye, ask: "Say goodbye to {name}", cue: "{name} has other people to be greeted by.", setup: "{name} says that {name} must get back to work soon" }
       - id: greetings_name
         title: Names
         objectives:
-          - { id: my_name, ask: "Tell {name} your name", cue: "{name} is holding a list and a pencil, and you are not on the list." }
-          - { id: your_name, ask: "Ask {name} what they are called" }
-          - { id: pleased, ask: "Say that you are pleased to meet {name}" }
+          - { id: my_name, ask: "Tell {name} your name", cue: "{name} is holding a list and a pencil, and you are not on the list.", setup: "{name} has a list of names, and the player's is not on it yet" }
+          - { id: your_name, ask: "Ask {name} what they are called", setup: "{name} has not said {name}'s own name, and does not say it until asked" }
+          - { id: pleased, ask: "Say that you are pleased to meet {name}", setup: "{name} gives {name}'s own name" }
       - id: greetings_fine
         title: How you are
         objectives:
           - { id: i_am_fine, ask: "Tell {name} how you are", cue: "{name} has asked how you are and, unusually, wants to know." }
-          - { id: thanks, ask: "Thank {name} for asking" }
-          - { id: and_you, ask: "Ask {name} the same question back" }
+          - { id: thanks, ask: "{name} asks how you are: thank them for asking", setup: "{name} asks the player how they are" }
+          - { id: and_you, ask: "{name} asks how you are: ask them the same question back", setup: "{name} asks the player how they are, and has not said how {name} is" }
 
   - id: origins
     title: Where you are from
@@ -57,20 +57,20 @@ units:
         title: Where from
         objectives:
           - { id: i_am_from, ask: "Tell {name} where you are from", cue: "{name} has a form with a space marked ORIGIN and intends to fill it." }
-          - { id: where_from, ask: "Ask {name} where they are from" }
-          - { id: react, ask: "React to what {name} tells you: say that it is nice, or interesting" }
+          - { id: where_from, ask: "Ask {name} where they are from", setup: "{name} has not said where {name} is from" }
+          - { id: react, ask: "{name} tells you where they are from: say that it is nice, or interesting", setup: "{name} says, with pride, where {name} comes from" }
       - id: origins_live
         title: Where you live
         objectives:
-          - { id: i_live, ask: "Tell {name} where you live" }
-          - { id: where_live, ask: "Ask {name} where they live" }
-          - { id: near_far, ask: "Say whether that is near or far from here" }
+          - { id: i_live, ask: "Tell {name} where you live", setup: "{name} is writing down where travellers live" }
+          - { id: where_live, ask: "Ask {name} where they live", setup: "{name} has not said where {name} lives" }
+          - { id: near_far, ask: "Say whether the place where you live is near or far from here", setup: "the place where the player lives has come up, or {name} wonders how far the player has come" }
       - id: origins_language
         title: Languages
         objectives:
           - { id: i_speak, ask: "Tell {name} that you speak a little of their language", cue: "{name} has noticed your accent and is being polite about it, with visible effort." }
-          - { id: i_learn, ask: "Say that you are learning it" }
-          - { id: do_you_speak, ask: "Ask {name} whether they speak English" }
+          - { id: i_learn, ask: "Say that you are learning {name}'s language", setup: "{name} remarks on the player's way of speaking" }
+          - { id: do_you_speak, ask: "Ask {name} whether they speak English", setup: "{name} mentions the languages {name} knows a word or two of, but not which" }
 
   - id: courtesy
     title: Please, thank you, sorry
@@ -86,20 +86,20 @@ units:
         title: Please and thank you
         objectives:
           - { id: please, ask: "Ask {name} for something and say please", cue: "{name} has something you need and a firm view of how it should be asked for." }
-          - { id: thank_you, ask: "Thank {name} very much" }
-          - { id: welcome, ask: "{name} thanks you in turn: say that they are welcome" }
+          - { id: thank_you, ask: "Thank {name} very much", setup: "{name} gives the player something or does them a small favour" }
+          - { id: welcome, ask: "{name} thanks you in turn: say that they are welcome", setup: "{name} thanks the player for something that really happened in the scene (an answer, their company, a small help)" }
       - id: courtesy_sorry
         title: Sorry
         objectives:
           - { id: excuse_me, ask: "Get {name}'s attention politely", cue: "{name} is busy with something that matters only to {name}." }
-          - { id: sorry, ask: "Apologise to {name}", cue: "You have stepped on something of {name}'s. It was probably important." }
-          - { id: no_problem, ask: "{name} apologises too: say that it is no problem" }
+          - { id: sorry, ask: "Apologise to {name}", cue: "You have stepped on something of {name}'s. It was probably important.", setup: "something small goes wrong that the player could apologise for: the player bumps {name}'s things, or interrupts {name}" }
+          - { id: no_problem, ask: "{name} apologises too: say that it is no problem", setup: "{name} apologises to the player for something small that {name} did: kept them waiting, got in their way" }
       - id: courtesy_repeat
         title: When you have not understood
         objectives:
-          - { id: not_understand, ask: "Tell {name} that you do not understand", cue: "{name} has just said something long, fast and apparently urgent." }
-          - { id: repeat, ask: "Ask {name} to repeat it" }
-          - { id: slowly, ask: "Ask {name} to speak more slowly" }
+          - { id: not_understand, ask: "Tell {name} that you do not understand", cue: "{name} has just said something long, fast and apparently urgent.", setup: "{name} says something long, quick or strange" }
+          - { id: repeat, ask: "Ask {name} to say that again", setup: "{name} says something quickly, or mumbles it" }
+          - { id: slowly, ask: "Ask {name} to speak more slowly", setup: "{name} speaks very fast, and knows it" }
 
   - id: numbers
     title: Numbers and age
@@ -115,20 +115,20 @@ units:
         title: Counting
         objectives:
           - { id: one_two_three, ask: "Count to three for {name}", cue: "{name} has lost count and needs someone to start again from the beginning." }
-          - { id: a_number, ask: "Tell {name} a number between four and ten" }
-          - { id: how_many, ask: "Ask {name} how many there are" }
+          - { id: a_number, ask: "Tell {name} a number between four and ten", setup: "{name} needs a number for something of {name}'s own and says what for (how many sheep to count tonight, which plank of the bridge to step on), then lets the player choose one" }
+          - { id: how_many, ask: "Ask {name} how many of something there are", setup: "{name} has a group of things in view (sheep, coins, teapots) and has counted them, without saying the total" }
       - id: numbers_age
         title: How old
         objectives:
           - { id: my_age, ask: "Tell {name} how old you are", cue: "{name} has a ledger open at a blank line with your name already on it." }
-          - { id: your_age, ask: "Ask {name} how old they are" }
-          - { id: round_number, ask: "Guess {name}'s age out loud: twenty, thirty, forty or fifty" }
+          - { id: your_age, ask: "Ask {name} how old they are", setup: "{name} has not said {name}'s age and looks hard to place" }
+          - { id: round_number, ask: "Guess {name}'s age out loud: twenty, thirty, forty or fifty", setup: "{name} has not said {name}'s age and challenges the player to guess it" }
       - id: numbers_price
         title: Prices
         objectives:
           - { id: how_much, ask: "Ask {name} how much it costs", cue: "{name} is selling something and has not said what it costs, on purpose." }
-          - { id: too_much, ask: "Say that it is too expensive" }
-          - { id: deal, ask: "Agree on a price: say that it is fine" }
+          - { id: too_much, ask: "{name} names a price: say that it is too expensive", setup: "{name} offers something for sale (or a toll, a fee) and names its price, which is absurdly high" }
+          - { id: deal, ask: "{name} offers a price: agree to it, say that it is fine", setup: "{name} names a price for something, or a lower one after haggling, and waits for the player's word" }
 
   - id: cafe
     title: Ordering
@@ -144,20 +144,20 @@ units:
         title: Something to drink
         objectives:
           - { id: i_would_like, ask: "Tell {name} politely that you would like to order", cue: "{name} is standing over you with the patience of someone paid by the hour." }
-          - { id: a_drink, ask: "Order something to drink" }
-          - { id: thanks, ask: "Thank {name} when it arrives" }
+          - { id: a_drink, ask: "Order something to drink", setup: "{name} serves drinks, or has some to hand, and offers one" }
+          - { id: thanks, ask: "{name} brings you something: thank them", setup: "{name} hands or brings the player something (a drink, a cup, a map)" }
       - id: cafe_food
         title: Something to eat
         objectives:
-          - { id: what_is_there, ask: "Ask {name} what there is to eat" }
-          - { id: some_food, ask: "Order something to eat" }
-          - { id: also, ask: "Add one more thing to your order" }
+          - { id: what_is_there, ask: "Ask {name} what there is to eat", setup: "{name} has food but has not said what it is" }
+          - { id: some_food, ask: "Order something to eat", setup: "{name} has food to offer and says so" }
+          - { id: also, ask: "Add one more thing to your order", setup: "{name} serves food or drink, the player has ordered or been offered something, and {name} asks whether that is all" }
       - id: cafe_bill
         title: The bill
         objectives:
           - { id: it_was_good, ask: "Tell {name} that it was good", cue: "{name} is hovering near your empty plate, hoping for a review." }
-          - { id: the_bill, ask: "Ask {name} for the bill" }
-          - { id: pay, ask: "Ask whether you can pay by card" }
+          - { id: the_bill, ask: "Ask {name} for the bill", setup: "{name} has served the player something to eat or drink" }
+          - { id: pay, ask: "Ask {name} whether you can pay by card", setup: "{name} has served the player and mentions what is owed" }
 
   - id: likes
     title: Likes and dislikes
@@ -173,17 +173,17 @@ units:
         title: I like it
         objectives:
           - { id: i_like, ask: "Tell {name} something that you like", cue: "{name} wants your opinion and has a pencil ready to take it down." }
-          - { id: i_dont_like, ask: "Tell {name} something that you do not like" }
-          - { id: do_you_like, ask: "Ask {name} whether they like it" }
+          - { id: i_dont_like, ask: "Tell {name} something that you do not like", setup: "{name} is collecting opinions on ordinary things" }
+          - { id: do_you_like, ask: "Ask {name} whether they like something", setup: "a thing is on the table between them: one the player named, or something of {name}'s" }
       - id: likes_love
         title: Love and hate
         objectives:
           - { id: i_love, ask: "Tell {name} something that you love" }
           - { id: i_hate, ask: "Tell {name} something that you cannot stand" }
-          - { id: how_much, ask: "Say how much: very much, or not at all" }
+          - { id: how_much, ask: "Say how much you like something: very much, or not at all", setup: "a thing has been named that the player likes or does not" }
       - id: likes_prefer
         title: What you prefer
         objectives:
           - { id: i_prefer, ask: "Tell {name} which of two things you prefer", cue: "{name} is holding up two things that look, to you, exactly the same." }
-          - { id: because, ask: "Give {name} a reason, with 'because'" }
-          - { id: me_too, ask: "{name} agrees with you: say 'me too' or 'me neither'" }
+          - { id: because, ask: "Give {name} a reason for something you prefer, with 'because'", setup: "{name} asks which of two things the player prefers, or the player has said so" }
+          - { id: me_too, ask: "{name} says what they like: say 'me too' or 'me neither'", setup: "{name} states, plainly, a like or a dislike of {name}'s own that the player could share" }
