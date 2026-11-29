@@ -584,3 +584,6 @@ textarea { font: inherit; font-size: 16px; resize: none; line-height: 1.35; over
 .title-level input[type=radio]::before { content: ''; width: 8px; height: 8px; background: var(--gold); transform: scale(0); }
 .title-level input[type=radio]:checked::before { transform: scale(1); }
 .title-level input[type=radio]:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+/* Round 228: Word Pop (WordPop.jsx) on the waiting game's field: the boxes are taken up, not swept. */
+.wait-game.word-pop { cursor: grab; }
+.wait-game.word-pop:active { cursor: grabbing; }

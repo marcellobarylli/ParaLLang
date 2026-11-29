@@ -20,7 +20,9 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
 export const PHONE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true };
 export const DESKTOP = { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 };
 
-export async function openGame({ provider, out, language = 'it', display = {}, device = PHONE, serviceOptions = {}, before = null, welcomed = true }) {
+// Round 228: `delays` holds an API path's answer back for that many milliseconds, as a model's would be; `arrived`
+// counts the answers each such path has had.
+export async function openGame({ provider, out, language = 'it', display = {}, device = PHONE, serviceOptions = {}, before = null, welcomed = true, delays = {} }) {
   const problems = [];
   const check = (ok, text) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${text}`); if (!ok) problems.push(text); };
   const content = loadGameContent({ language });
@@ -34,6 +36,7 @@ export async function openGame({ provider, out, language = 'it', display = {}, d
   const page = await context.newPage();
   page.on('pageerror', (error) => problems.push(`page error: ${error.message}`));
   const sent = []; // every POST body, with its path
+  const arrived = {};
   await page.route('**/*', async (route) => {
     const request = route.request();
     const url = new URL(request.url());
@@ -41,6 +44,7 @@ export async function openGame({ provider, out, language = 'it', display = {}, d
     if (url.pathname.startsWith('/api/')) {
       if (request.method() === 'POST') sent.push({ path: url.pathname, body: JSON.parse(request.postData() ?? '{}') });
       const answer = await fetch(`${runtime.baseUrl}${url.pathname}${url.search}`, { method: request.method(), headers: request.headers(), body: request.postData() ?? undefined });
+      if (delays[url.pathname]) { await new Promise((done) => setTimeout(done, delays[url.pathname])); arrived[url.pathname] = (arrived[url.pathname] ?? 0) + 1; }
       return route.fulfill({ status: answer.status, contentType: answer.headers.get('content-type') ?? 'application/json', body: await answer.text() });
     }
     const file = url.pathname.slice(BASE_PATH.length) || 'index.html';
@@ -57,7 +61,7 @@ export async function openGame({ provider, out, language = 'it', display = {}, d
   }, [JSON.stringify({ serverUrl: ORIGIN, token: runtime.token }), JSON.stringify({ music: false, voices: false, breathing: false, ...display }), learnerId, welcomed]);
   const tap = (locator, options) => (device.hasTouch ? locator.tap(options) : locator.click(options));
   const game = {
-    page, runtime, content, sent, check, problems, tap,
+    page, runtime, content, sent, arrived, check, problems, tap,
     dialogues: () => sent.filter((entry) => entry.path === '/api/encounter/dialogue').map((entry) => entry.body),
     shot: (name) => page.screenshot({ path: join(outDir, `${name}.jpg`), type: 'jpeg', quality: 82 }),
     open: () => page.goto(`${ORIGIN}${BASE_PATH}`),

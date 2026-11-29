@@ -102,18 +102,19 @@ const openWaitSetting = async (page) => {
 };
 
 // 1. The default is the meditation; Settings has the dropdown, and Space Invaders can be chosen there.
-await play('default', { display: { breathing: true }, delay: 4000 }, async (page, reply, shot) => {
+// Round 228: Word Pop is the default now (client/scripts/word-pop-check.mjs); the meditation is chosen here.
+await play('default', { display: { breathing: true, wait: 'meditation' }, delay: 4000 }, async (page, reply, shot) => {
   await page.getByRole('button', { name: 'Begin' }).tap({ timeout: 8000 }); // the first time, a few words come first (round 214)
   await breathing(page).waitFor({ timeout: 5000 });
-  check(await game(page).count() === 0, 'default: the meditation is played, not the game');
+  check(await game(page).count() === 0, 'Meditation chosen: the meditation is played, not the game');
   await shot('01-meditation');
   await verdict(page).waitFor({ timeout: 60000 }); // at least three breaths
   const select = await openWaitSetting(page);
   check(await select.evaluate((node) => node.value) === 'meditation', 'Settings: "While you wait" reads Meditation');
-  check(JSON.stringify(await select.evaluate((node) => [...node.options].map((option) => option.textContent))) === JSON.stringify(['Meditation', 'Space Invaders', 'Nothing']), 'the dropdown offers Meditation and Space Invaders (and Nothing)');
+  check(JSON.stringify(await select.evaluate((node) => [...node.options].map((option) => option.textContent))) === JSON.stringify(['Word Pop', 'Meditation', 'Space Invaders', 'Nothing']), 'the dropdown offers Word Pop, Meditation and Space Invaders (and Nothing)');
   await shot('02-settings');
   await select.selectOption('invaders');
-  check(await page.evaluate(() => Object.keys(localStorage).filter((key) => key.includes('display')).some((key) => JSON.parse(localStorage.getItem(key)).waitMode === 'invaders')), 'choosing Space Invaders is kept in this browser');
+  check(await page.evaluate(() => Object.keys(localStorage).filter((key) => key.includes('display')).some((key) => JSON.parse(localStorage.getItem(key)).wait === 'invaders')), 'choosing Space Invaders is kept in this browser');
 });
 
 // 2. Space Invaders, and played: the thumb sweeps the field.

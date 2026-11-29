@@ -24,6 +24,8 @@
 //   wait" in Settings is "Nothing" when it is false). On unless switched off. It replaces round 203's `waitGame`.
 // waitMode (round 227): what is played while a reply is awaited, 'meditation' (the breathing, breath.js; the default)
 //   or 'invaders' (the shooting game of round 203, waitGame.js). Read only while `breathing` is on.
+//   Round 228: 'pop' (Word Pop, wordPop.js) is added and is the default. It is stored as `wait`: a `waitMode` of
+//   'meditation' kept by round 227 was its default, not a choice, and reads as the new default; 'invaders' is kept.
 // immersion (round 148): the share of a character's lines in the language being learned, 0.1 to 1. 1 unless moved.
 import { browserStorage } from './api/settings.js';
 
@@ -38,10 +40,13 @@ export const NARRATOR_VOICES = Object.freeze([
 export const narratorVoiceOf = (value) => (NARRATOR_VOICES.some((each) => each.id === value) ? value : NARRATOR_VOICES[0].id);
 
 export const WAIT_MODES = Object.freeze([
+  { id: 'pop', label: 'Word Pop' },
   { id: 'meditation', label: 'Meditation' },
   { id: 'invaders', label: 'Space Invaders' },
 ]);
 export const waitModeOf = (value) => (WAIT_MODES.some((each) => each.id === value) ? value : WAIT_MODES[0].id);
+/** The stored choice: round 228's `wait`, else round 227's `waitMode` when it was Space Invaders. */
+const storedWaitMode = (stored) => waitModeOf(stored?.wait ?? (stored?.waitMode === 'invaders' ? 'invaders' : null));
 
 export const DISPLAY_KEY = 'parallang.display';
 export const PANEL_OPACITY = Object.freeze({ min: 0, max: 1, step: 0.05, default: 0.7 });
@@ -96,11 +101,11 @@ export const volumesOf = (volume) => Object.fromEntries(VOLUME_CHANNELS.map((cha
 export function loadDisplay(storage = browserStorage()) {
   let stored = null;
   try { stored = JSON.parse(storage?.getItem?.(DISPLAY_KEY) ?? 'null'); } catch { stored = null; }
-  return { panelOpacity: clampPanelOpacity(stored?.panelOpacity), tiltLook: stored?.tiltLook === true, voices: stored?.voices !== false, narrator: stored?.narrator !== false, narratorVoice: narratorVoiceOf(stored?.narratorVoice), music: stored?.music !== false, beginner: stored?.beginner !== false, rails: stored?.rails !== false, immersion: clampImmersion(stored?.immersion), immersionAuto: stored?.immersionAuto !== false, level: levelOf(stored?.level), light: stored?.strict !== true, strict: stored?.strict === true, streamlined: stored?.streamlined !== false, follow: stored?.follow !== false, breathing: stored?.breathing !== false, waitMode: waitModeOf(stored?.waitMode), glitch: stored?.glitch === true, dev: stored?.dev === true, volume: volumesOf(stored?.volume) };
+  return { panelOpacity: clampPanelOpacity(stored?.panelOpacity), tiltLook: stored?.tiltLook === true, voices: stored?.voices !== false, narrator: stored?.narrator !== false, narratorVoice: narratorVoiceOf(stored?.narratorVoice), music: stored?.music !== false, beginner: stored?.beginner !== false, rails: stored?.rails !== false, immersion: clampImmersion(stored?.immersion), immersionAuto: stored?.immersionAuto !== false, level: levelOf(stored?.level), light: stored?.strict !== true, strict: stored?.strict === true, streamlined: stored?.streamlined !== false, follow: stored?.follow !== false, breathing: stored?.breathing !== false, waitMode: storedWaitMode(stored), glitch: stored?.glitch === true, dev: stored?.dev === true, volume: volumesOf(stored?.volume) };
 }
 
 export function saveDisplay(display, storage = browserStorage()) {
   const value = { panelOpacity: clampPanelOpacity(display?.panelOpacity), tiltLook: display?.tiltLook === true, voices: display?.voices !== false, narrator: display?.narrator !== false, narratorVoice: narratorVoiceOf(display?.narratorVoice), music: display?.music !== false, beginner: display?.beginner !== false, rails: display?.rails !== false, immersion: clampImmersion(display?.immersion), immersionAuto: display?.immersionAuto !== false, level: levelOf(display?.level), light: display?.light !== false, strict: display?.light === false, streamlined: display?.streamlined !== false, follow: display?.follow !== false, breathing: display?.breathing !== false, waitMode: waitModeOf(display?.waitMode), glitch: display?.glitch === true, dev: display?.dev === true, volume: volumesOf(display?.volume) };
-  try { storage?.setItem?.(DISPLAY_KEY, JSON.stringify(value)); } catch { /* private mode: kept for this page only */ }
+  try { storage?.setItem?.(DISPLAY_KEY, JSON.stringify({ ...value, wait: value.waitMode })); } catch { /* private mode: kept for this page only */ }
   return value;
 }

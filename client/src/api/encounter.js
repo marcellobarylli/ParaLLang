@@ -96,6 +96,7 @@ export function createLearningApi({ getSettings = () => loadSettings(), getGemin
     // Round 214: an entry the page tells the player itself (the breathing) is entered when it is told.
     enterGuide: (learnerId, event) => request('/api/guidebook/enter', { learnerId, method: 'POST', body: { event } }),
     getSpellbook: (learnerId) => request('/api/spellbook', { learnerId }),
+    getWaitWords: (learnerId) => request('/api/spellbook/pairs', { learnerId }), // round 228: Word Pop's words
     createReview: (learnerId, vocabularyId) => request('/api/spellbook/review', { learnerId, method: 'POST', body: vocabularyId ? { vocabularyId } : {} }),
     submitReview: (learnerId, payload) => request('/api/spellbook/review/submit', { learnerId, method: 'POST', body: payload }),
   };

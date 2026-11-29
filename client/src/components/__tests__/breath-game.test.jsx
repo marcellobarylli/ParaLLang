@@ -101,7 +101,7 @@ test('the breathing is on unless switched off in Settings ("While you wait"), an
   const values = new Map();
   const storage = { getItem: (key) => values.get(key) ?? null, setItem: (key, value) => { values.set(key, value); } };
   expect(loadDisplay(storage).breathing).toBe(true);
-  expect(loadDisplay(storage).waitMode).toBe('meditation');
+  expect(loadDisplay(storage).waitMode).toBe('pop'); // round 228: Word Pop is the default
   values.set('parallang.display', JSON.stringify({ waitGame: false })); // a display saved before round 214: on, whatever the old game's switch said
   expect(loadDisplay(storage).breathing).toBe(true);
   expect('waitGame' in loadDisplay(storage)).toBe(false);
@@ -113,12 +113,12 @@ test('the breathing is on unless switched off in Settings ("While you wait"), an
   };
   const first = view();
   const box = screen.getByLabelText('While you wait');
-  expect([...box.options].map((option) => option.textContent)).toEqual(['Meditation', 'Space Invaders', 'Nothing']);
-  expect(box.value).toBe('meditation');
+  expect([...box.options].map((option) => option.textContent)).toEqual(['Word Pop', 'Meditation', 'Space Invaders', 'Nothing']);
+  expect(box.value).toBe('pop');
   act(() => { fireEvent.change(box, { target: { value: 'none' } }); });
   expect(store.getState().display.breathing).toBe(false);
   expect(loadDisplay(storage).breathing).toBe(false);
-  expect(loadDisplay(storage).waitMode).toBe('meditation'); // the mode is kept for when it is switched on again
+  expect(loadDisplay(storage).waitMode).toBe('pop'); // the mode is kept for when it is switched on again
   first.unmount();
   view();
   expect(screen.getByLabelText('While you wait').value).toBe('none');

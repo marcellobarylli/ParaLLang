@@ -4,6 +4,7 @@ import { loadSettings, saveSettings as persistSettings, settingsProblem, SAME_OR
 import { LEVELS, clampImmersion, clampVolume, immersionOf, loadDisplay, saveDisplay, volumesOf, waitModeOf } from '../display.js';
 import { LANGUAGE_KEY, LEVEL_KEY, NEW_GAME_KEY, SHARE_KEY, chooseSlot, clearSlot, currentSlot, learnerOf, setSlotLanguage, slotSummaries, slottedStorage } from '../slots.js';
 import { unexploredSites } from '../dungeonModel.js';
+import { spellbookWords } from '../wordPop.js';
 import { createRoadSlice } from './roadSlice.js';
 
 // Round 148: the share of target language the player chose (Settings), as the server takes it.
@@ -910,6 +911,16 @@ export function createGameStore({ api: givenApi, storage: baseStorage = browserS
         } catch (error) { set({ error: error.message, isLoading: false }); }
       },
 
+      // Round 228: the words of Word Pop, the waiting game: the server's (the Spellbook less the answers of the line
+      // under way, topped up from the curriculum), else the meanings this page's Spellbook shows.
+      loadWaitWords: async () => {
+        const { learnerId, spellbook } = get();
+        try {
+          const result = learnerId && api.getWaitWords ? await api.getWaitWords(learnerId) : null;
+          if (result?.words?.length >= 3) return result.words;
+        } catch { /* an older server: the page's own */ }
+        return spellbookWords(spellbook);
+      },
       // The Spellbook shows the last snapshot at once and the server's when it answers (cards fall due by the clock).
       openSpellbook: () => {
         set({ view: 'spellbook', reviewChallenge: null, reviewResult: null, error: null });

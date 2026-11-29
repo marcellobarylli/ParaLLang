@@ -1950,6 +1950,37 @@ export class LearningService {
     return this.spellbookSnapshot(envelope);
   }
 
+  // Round 228: the words of the waiting game Word Pop (client/src/wordPop.js), a word and its meaning each. They come
+  // from the Spellbook, read as it is outside an encounter (no due card, nor one whose form is in a due card), less
+  // round 017's protected answers: the words of the character's current line and of the objective open now. A
+  // Spellbook with fewer than `least` is topped up from the curriculum (or the pack), first stage first.
+  async waitWords(learnerId, { least = 8, most = 40 } = {}) {
+    const envelope = await this.loadEnvelope(learnerId);
+    const encounter = this.encounters.get(learnerId);
+    const kept = new Set();
+    if (this.inEncounter(encounter)) {
+      const line = [...encounter.transcript].reverse().find((message) => message.role === 'npc');
+      for (const word of line?.dialogue?.words ?? []) kept.add(word.vocabularyId);
+      for (const objective of this.activeObjectives(encounter)) for (const id of objective.target_vocabulary_ids ?? []) kept.add(id);
+    }
+    // The pack's and the curriculum's entries have ids of their own: a word is also left out by its form.
+    const form = (text) => String(text ?? '').trim().toLowerCase();
+    const keptForms = new Set([...kept].flatMap((id) => { const entry = this.lookup.get(id); return entry ? [entry.target, ...(entry.surface_variants ?? [])] : []; }).map(form));
+    const out = (id, target) => kept.has(id) || keptForms.has(form(target));
+    const pair = (id, target, meanings, fromSpellbook) => ({ id, target, meaning: meanings[0], meanings: [...meanings], fromSpellbook });
+    const snapshot = this.spellbookSnapshot(envelope, null);
+    const words = snapshot.cards.filter((card) => card.meanings?.length && !out(card.vocabularyId, card.target)).map((card) => pair(card.vocabularyId, card.target, card.meanings, true));
+    const due = new Set(snapshot.cards.filter((card) => card.withheld?.meaning).map((card) => card.vocabularyId));
+    const seen = new Set(snapshot.cards.map((card) => card.vocabularyId));
+    const pool = this.content.curriculum?.vocabulary.entries ?? this.content.vocabulary?.entries ?? [];
+    for (const entry of pool) {
+      if (words.length >= least) break;
+      if (seen.has(entry.id) || out(entry.id, entry.target) || due.has(entry.id) || !entry.accepted_translations?.length) continue;
+      words.push(pair(entry.id, entry.target, entry.accepted_translations, false));
+    }
+    return { words: words.slice(-most) };
+  }
+
   async createReviewChallenge(learnerId, vocabularyId = null) {
     return this.serialized(learnerId, async () => {
       this.assertNoEncounter(learnerId);

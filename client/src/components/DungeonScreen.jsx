@@ -8,6 +8,7 @@ import CorrectionCard from './CorrectionCard.jsx';
 import SheetHandle from './SheetHandle.jsx';
 import BreathGame, { BreathIntro } from './BreathGame.jsx';
 import WaitGame from './WaitGame.jsx';
+import WordPop from './WordPop.jsx';
 import { browserSpeech } from '../speech.js';
 import { updateIfNewer } from '../viewport.js';
 import { BUILD_ID } from '../build.js';
@@ -422,7 +423,9 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
   // it is told first ('telling'), and entered.
   // Round 227: Settings' "While you wait" also offers round 203's game ('invaders': WaitGame.jsx, one life); the
   // same rules hold for it: the reply waits under it and is shown once it has gone. It has no guidebook entry.
-  const [breath, setBreath] = useState(null); // null | 'telling' | 'breathing' | 'invaders'
+  // Round 228: and Word Pop ('pop': WordPop.jsx), the default, played with the Spellbook's words; with too few of them
+  // the meditation is played instead.
+  const [breath, setBreath] = useState(null); // null | 'telling' | 'breathing' | 'invaders' | 'pop'
   useEffect(() => { setBreath(null); }, [encounter?.id]);
   // Round 218: switched off in Settings while it runs, it ends at once and the reply is shown.
   const breathingWanted = state.display?.breathing !== false;
@@ -431,14 +434,18 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
   const toldRef = useRef(null); // the entry while it is being told (the store stops offering it once it is entered)
   const startBreath = () => {
     if (state.display?.breathing === false) return;
-    if (state.display?.waitMode === 'invaders') { setBreath('invaders'); return; }
+    const mode = waitModeOf(state.display?.waitMode);
+    if (mode === 'invaders' || mode === 'pop') { setBreath(mode); return; }
+    meditate();
+  };
+  const meditate = () => {
     toldRef.current = breathEntry;
     setBreath(breathEntry ? 'telling' : 'breathing');
     if (breathEntry) state.enterGuide?.('breath_wait');
   };
   // A request that fails ends the breathing as a reply does; its message waits with it (the screen shows none while
   // `breathingNow` is set).
-  const breathingNow = breath === 'breathing' || breath === 'invaders';
+  const breathingNow = breath === 'breathing' || breath === 'invaders' || breath === 'pop';
   useEffect(() => { state.setBreathingNow?.(breathingNow); return () => state.setBreathingNow?.(false); }, [breathingNow]);
   const shownKeyRef = useRef(lineKey);
   if (!breath) shownKeyRef.current = lineKey;
@@ -577,6 +584,7 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
       {breath === 'telling' && toldRef.current && <BreathIntro entry={toldRef.current} onBegin={() => setBreath('breathing')} />}
       {breath === 'breathing' && <BreathGame ready={!isLoading} onDone={() => setBreath(null)} />}
       {breath === 'invaders' && <WaitGame ready={!isLoading} name={name} onDone={() => setBreath(null)} />}
+      {breath === 'pop' && <WordPop ready={!isLoading} name={name} load={state.loadWaitWords} onDone={() => setBreath(null)} onEmpty={meditate} />}
     </section>
   );
 }
@@ -603,7 +611,9 @@ function VictoryCard({ state }) {
 // starts with the walk; the conversation opens once it has ended (roadSlice.js `roadBreathed`). The first time in a
 // game, the guidebook's entry on it is told first.
 function RoadBreath({ state }) {
-  const [invaders] = useState(() => state.display?.waitMode === 'invaders'); // round 227: chosen when the walk starts
+  // Round 227: chosen when the walk starts. Round 228: Word Pop is not played over the walk (the owner): the
+  // meditation is.
+  const [invaders] = useState(() => state.display?.waitMode === 'invaders');
   const entry = invaders ? null : state.guideNote?.ahead?.find((item) => item.event === 'breath_wait') ?? null;
   const toldRef = useRef(entry);
   const [stage, setStage] = useState(entry ? 'telling' : 'breathing');

@@ -274,7 +274,7 @@ export default function SettingsSheet({ settings, onSave, onClose, dev = false, 
                 <small>In Ta Prohm, The Kiln and on Micromort Mountain the wind is allowed to pull the trees' leaves into long shards, more the harder it blows. It began as a fault. It applies at once.</small>
               </>
             )}
-            {/* Round 214: the breathing, on unless switched off. Round 227: one of the choices of "While you wait". */}
+            {/* Round 214: the breathing, on unless switched off. Round 227: one of the choices of "While you wait". Round 228: Word Pop, the default. */}
             {onWaitMode && (
               <>
                 <label htmlFor="settings-wait">While you wait</label>
@@ -282,7 +282,9 @@ export default function SettingsSheet({ settings, onSave, onClose, dev = false, 
                   {WAIT_MODES.map((each) => <option key={each.id} value={each.id}>{each.label}</option>)}
                   <option value="none">Nothing</option>
                 </select>
-                <small>{waitMode === 'invaders'
+                <small>{waitMode === 'pop'
+                  ? 'When you send an answer, the conversation is covered by a small game made of your Spellbook. A word drifts along the top; three translations rest at the bottom. Drag one and let it go with a flick: it slides and rebounds off the walls. The right one pops the word, a wrong one passes through it, and a pop off a wall is a bank shot. When the reply is ready, the game ends at your next pop. The walk between conversations keeps the meditation.'
+                  : waitMode === 'invaders'
                   ? 'When you send an answer, the conversation is covered by a small game: drag left and right to move a figure that fires without pause at invaders coming down in a stream. One that gets past you loses the game, and you wait for the reply as it is. When the reply is ready no more set out, and the panel comes back once the last are dealt with.'
                   : waitMode === 'none'
                     ? 'Nothing is played while you wait: the reply shows as soon as it is ready.'

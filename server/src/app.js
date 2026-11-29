@@ -192,6 +192,10 @@ function gameRoutes(service, languages) {
     try { res.json(await service.getSpellbook(req.get('X-Learner-Id'))); }
     catch (error) { next(error); }
   });
+  app.get('/api/spellbook/pairs', async (req, res, next) => { // round 228: the words of the waiting game Word Pop
+    try { res.json(await service.waitWords(req.get('X-Learner-Id'))); }
+    catch (error) { next(error); }
+  });
   app.post('/api/spellbook/review', async (req, res, next) => {
     try { res.json(await service.createReviewChallenge(req.get('X-Learner-Id'), req.body?.vocabularyId ?? null)); }
     catch (error) { next(error); }

@@ -79,7 +79,12 @@ test('"While you wait" in Settings picks the game: Space Invaders is kept in thi
   expect(screen.getByLabelText('While you wait').value).toBe('none');
   choose('meditation');
   expect(loadDisplay(storage)).toMatchObject({ breathing: true, waitMode: 'meditation' });
-  expect(loadDisplay(memoryStorageOf({ waitMode: 'tetris' })).waitMode).toBe('meditation'); // an unknown mode reads as the default
+  expect(loadDisplay(memoryStorageOf({ waitMode: 'tetris' })).waitMode).toBe('pop'); // an unknown mode reads as the default (round 228: Word Pop)
+  // Round 228: round 227 stored its default, 'meditation', as `waitMode`; that reads as the new default. Its
+  // 'invaders' was a choice and is kept; round 228's own `wait` is read first.
+  expect(loadDisplay(memoryStorageOf({ waitMode: 'meditation' })).waitMode).toBe('pop');
+  expect(loadDisplay(memoryStorageOf({ waitMode: 'invaders' })).waitMode).toBe('invaders');
+  expect(loadDisplay(memoryStorageOf({ waitMode: 'meditation', wait: 'meditation' })).waitMode).toBe('meditation');
 });
 
 function memoryStorageOf(display) {
