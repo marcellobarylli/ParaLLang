@@ -1,0 +1,175 @@
+# Round 144: the words of curriculum stage A2.2 (the skeleton is content/curriculum/04_a2_2.yaml). The Italian
+# original was authored by Claude from the functions of the A2 syllabi read for the round; no source page was opened
+# for a single entry. For the owner's review. The vocabulary shares one namespace with the earlier stages: an id
+# defined in an earlier file is reused here, never redefined, and no new entry repeats an earlier entry's form.
+# Round 240: the German version, authored by Claude from the Italian file; it awaits a native speaker's review. German
+# has no imperfect: how things used to be is told with the Präteritum of sein and haben (ich war, ich hatte, es gab)
+# and the Perfekt of other verbs, with früher; the future is werden + an infinitive, or the present with a time word.
+stage: a2_2
+version: curriculum-a2-2-de-v1
+grammar:
+  invitations: "hast du Lust, ... zu + infinitive; willst du mitkommen, kommst du mit (mitkommen is separable); wollen wir, lass uns; wie wäre es mit + the dative (mit einer Pizza); gern, sehr gern; leider kann ich nicht."
+  comparisons: "The comparative in -er with als (billiger als, kleiner als); short adjectives take an umlaut (groß, größer; alt, älter; teuer, teurer); gut, besser, am besten; schlecht, schlechter; so ... wie and genauso ... wie for 'as ... as'; gleich, anders."
+  travel: "ich hätte gern or ich möchte with a noun in the accusative (ein Doppelzimmer, einen Tisch); compound nouns (Einzelzimmer, Doppelzimmer); funktioniert nicht, ist kaputt; es gibt kein warmes Wasser; questions with ist ... inklusive and bis wann; Verspätung haben."
+  used_to: "The Präteritum of sein and haben for how things were (ich war, ich hatte, es war, es gab); als Kind, als ich klein war (als sends its verb to the end); früher with the Perfekt of other verbs (früher habe ich Fußball gespielt); jetzt; nicht mehr."
+  future: "werden + an infinitive at the end (ich werde nach Italien fahren, es wird regnen); the present with a time word says the same and is more usual (nächstes Jahr fahre ich nach Italien); vielleicht, wahrscheinlich; ich verspreche dir, dass ... with the verb last; separable verbs (ich rufe dich an, ich komme zurück)."
+  work: "ich bin + a job with no article (ich bin Lehrerin), ich arbeite als; a woman's job in -in (Lehrer, Lehrerin; Koch, Köchin); anfangen and aufhören are separable (ich fange um neun an, ich höre um fünf auf); ich möchte ... werden; weil sends the verb to the end (weil die Arbeit interessant ist)."
+lessons:
+  invitations_invite:
+    invite: { say: [hast_du_lust, willst_du_mitkommen], examples: ["Hast du Lust, ins Kino zu gehen?", "Kommst du mit zum Abendessen?", "Hätten Sie Lust auf einen Kaffee?"] }
+    suggest: { say: [wollen_wir, wie_waere_es_mit], examples: ["Wollen wir am Samstag ins Kino gehen?", "Wie wäre es mit einer Pizza?"] }
+    where_meet: { say: [wo_treffen_wir_uns], examples: ["Wo treffen wir uns?", "Um wie viel Uhr treffen wir uns?"] }
+  invitations_accept:
+    accept: { say: [gern, natuerlich], examples: ["Gern!", "Klar, mit Vergnügen."] }
+    good_idea: { say: [gute_idee], examples: ["Gute Idee!", "Das ist eine sehr gute Idee."] }
+    bring: { say: [soll_ich_etwas_mitbringen], examples: ["Soll ich etwas mitbringen?", "Kann ich etwas mitbringen?"] }
+  invitations_decline:
+    decline: { say: [leider, ich_kann_nicht], examples: ["Leider kann ich nicht.", "Tut mir leid, am Samstag kann ich nicht."] }
+    excuse: { say: [ich_habe_keine_zeit], examples: ["Ich habe keine Zeit.", "Ich habe schon etwas vor."] }
+    another_time: { say: [ein_andermal], examples: ["Machen wir das ein andermal?", "Vielleicht an einem anderen Tag."] }
+  comparisons_more:
+    ask_which: { say: [welcher], examples: ["Welcher ist größer?", "Welches kostet mehr?"] }
+    bigger_than: { say: [groesser_als, kleiner_als], examples: ["Berlin ist größer als München.", "Mein Haus ist kleiner als deins."] }
+    cheaper: { say: [billiger, teurer], examples: ["Der Zug ist billiger als das Flugzeug.", "Das kostet weniger.", "Der Fisch ist teurer als das Fleisch."] }
+  comparisons_better:
+    better: { say: [besser], examples: ["Das ist besser.", "Der Rotwein ist besser als der Weißwein."] }
+    worse: { say: [schlechter], examples: ["Das ist schlechter.", "Das Wetter ist heute schlechter als gestern."] }
+    the_best: { say: [am_besten], examples: ["Dieser Kuchen ist am besten.", "Das ist der beste von allen."] }
+  comparisons_same:
+    as_as: { say: [so_gross_wie], examples: ["Mein Bruder ist so groß wie ich.", "Dieses Zimmer ist genauso groß wie das andere."] }
+    same: { say: [das_gleiche], examples: ["Die sind gleich.", "Das ist das Gleiche."] }
+    different: { say: [anders], examples: ["Die sind verschieden.", "Nein, das hier ist anders."] }
+  travel_room:
+    room: { say: [zimmer], examples: ["Ich hätte gern ein Doppelzimmer.", "Haben Sie ein Einzelzimmer?"] }
+    nights: { say: [nacht], examples: ["Für zwei Nächte.", "Ich bleibe drei Nächte."] }
+    booking: { say: [auf_den_namen, reservieren], examples: ["Ich habe eine Reservierung auf den Namen Müller.", "Ich habe ein Zimmer auf den Namen Sam reserviert."] }
+  travel_problem:
+    not_working: { say: [funktioniert_nicht], examples: ["Die Dusche funktioniert nicht.", "Die Heizung ist kaputt."] }
+    no_water: { say: [warmes_wasser, zu_laut], examples: ["Es gibt kein warmes Wasser.", "Es ist zu laut."] }
+    change_room: { say: [das_zimmer_wechseln], examples: ["Kann ich das Zimmer wechseln?", "Ich hätte gern ein anderes Zimmer."] }
+  travel_ask:
+    breakfast: { say: [fruehstueck], examples: ["Ist das Frühstück inklusive?", "Um wie viel Uhr gibt es Frühstück?"] }
+    checkout: { say: [das_zimmer_raeumen], examples: ["Bis wann muss ich das Zimmer räumen?", "Wann muss ich auschecken?"] }
+    delayed: { say: [verspaetung], examples: ["Hat der Zug Verspätung?", "Wie viele Minuten Verspätung hat er?"] }
+  used_to_child:
+    was_like: { say: [[als_kind], [ich_war]], examples: ["Als Kind war ich schüchtern.", "Als Mädchen war ich sehr groß."] }
+    lived: { say: [gewohnt], examples: ["Ich habe in einem kleinen Dorf gewohnt.", "Als Kind wohnte ich mit meinen Eltern in London."] }
+    had: { say: [ich_hatte], examples: ["Ich hatte einen Hund.", "Ich hatte ein rotes Fahrrad."] }
+  used_to_habits:
+    used_to: { say: [gespielt, gefahren, gegangen, frueher], examples: ["Ich habe oft mit meinem Bruder Fußball gespielt.", "Früher bin ich mit meinen Großeltern ans Meer gefahren."] }
+    how_often: { say: [jeden_sommer], examples: ["Jeden Sommer sind wir ans Meer gefahren.", "Jeden Sonntag haben wir bei den Großeltern gegessen."] }
+    liked: { say: [ich_habe_gern], examples: ["Als Kind habe ich gern gelesen.", "Die Schule hat mir nicht gefallen."] }
+  used_to_place:
+    there_was: { say: [es_gab], examples: ["Hier gab es ein Kino.", "Es gab viele Geschäfte."] }
+    it_was: { say: [es_war], examples: ["Die Stadt war früher kleiner.", "Früher war es ruhiger."] }
+    now: { say: [jetzt, nicht_mehr], examples: ["Jetzt gibt es dort einen Supermarkt.", "Das Kino gibt es nicht mehr."] }
+  future_next_year:
+    will_go: { say: [ich_werde, ich_fahre], examples: ["Nächstes Jahr werde ich nach Italien fahren.", "Nächstes Jahr fahre ich nach Rom."] }
+    will_do: { say: [[naechstes_jahr], [ich_werde, ich_lerne, ich_arbeite, ich_reise]], examples: ["Nächstes Jahr werde ich Deutsch lernen.", "Im nächsten Jahr reise ich viel."] }
+    ask_will: { say: [was_wirst_du_machen], examples: ["Was wirst du nächstes Jahr machen?", "Was machen Sie nächstes Jahr?"] }
+  future_predict:
+    weather: { say: [es_wird_regnen], examples: ["Morgen wird es regnen.", "Morgen wird es kalt."] }
+    will_be: { say: [es_wird], examples: ["Es wird schwierig.", "Das wird ein schöner Tag."] }
+    perhaps: { say: [vielleicht], examples: ["Vielleicht regnet es morgen.", "Ich komme wahrscheinlich zu spät."] }
+  future_promise:
+    promise: { say: [ich_verspreche_dir], examples: ["Ich verspreche dir, dass ich zurückkomme.", "Versprochen!"] }
+    will_return: { say: [ich_komme_zurueck, ich_schreibe_dir, ich_rufe_dich_an], examples: ["Ich komme bald wieder.", "Ich schreibe dir.", "Ich rufe Sie morgen an."] }
+    not_forget: { say: [nicht_vergessen], examples: ["Ich werde dich nicht vergessen.", "Das vergesse ich nie."] }
+  work_job:
+    ask_job: { say: [was_machst_du_beruflich], examples: ["Was machst du beruflich?", "Was sind Sie von Beruf?"] }
+    my_job: { say: [ich_arbeite_als, ich_bin_student, lehrer, angestellter, koch, krankenpfleger, arzt], examples: ["Ich bin Koch.", "Ich bin Lehrerin.", "Ich bin Studentin."] }
+    where_work: { say: [im_buero, in_einer_schule, in_einem_geschaeft, von_zu_hause], examples: ["Ich arbeite in einem Büro.", "Ich arbeite von zu Hause."] }
+  work_day:
+    start: { say: [ich_fange_an], examples: ["Ich fange um neun Uhr an.", "Ich beginne um acht Uhr mit der Arbeit."] }
+    finish: { say: [ich_hoere_auf], examples: ["Ich höre um fünf Uhr auf.", "Um sechs Uhr habe ich Feierabend."] }
+    like_job: { say: [meine_arbeit], examples: ["Meine Arbeit gefällt mir.", "Meine Arbeit ist interessant."] }
+  work_become:
+    become: { say: [werden], examples: ["Ich möchte Arzt werden.", "Ich würde gern Lehrerin werden."] }
+    why: { say: [[weil], [interessant, nuetzlich, gut_bezahlt]], examples: ["Weil die Arbeit interessant ist.", "Weil es nützlich ist.", "Weil es gut bezahlt ist."] }
+    ask_dream: { say: [was_wolltest_du_werden], examples: ["Was wolltest du als Kind werden?", "Was wollten Sie früher werden?"] }
+vocabulary:
+  # invitations
+  hast_du_lust: { t: "hast du Lust", pos: phrase, en: ["do you fancy", "do you feel like"], forms: ["hast du Lust", "hättest du Lust", "haettest du Lust", "haben Sie Lust", "hätten Sie Lust", "haetten Sie Lust", "habt ihr Lust", "hättet ihr Lust"], ex: ["Hast du Lust, heute Abend auszugehen?", "Do you fancy going out this evening?"], n: "Followed by zu + an infinitive at the end, or by auf + a noun: hast du Lust auf einen Kaffee?" }
+  willst_du_mitkommen: { t: "willst du mitkommen", pos: phrase, en: ["do you want to come along", "do you want to come"], forms: ["willst du mitkommen", "möchtest du mitkommen", "moechtest du mitkommen", "wollen Sie mitkommen", "möchten Sie mitkommen", "moechten Sie mitkommen", "wollt ihr mitkommen", "kommst du mit", "kommen Sie mit", "kommt ihr mit", "willst du kommen", "möchtest du kommen"], ex: ["Willst du mit uns ans Meer mitkommen?", "Do you want to come to the sea with us?"], n: "Mitkommen is separable: kommst du mit?" }
+  wollen_wir: { t: "wollen wir", pos: phrase, en: ["shall we", "let's"], forms: ["wollen wir", "sollen wir", "lass uns", "lasst uns", "gehen wir"], ex: ["Wollen wir eine Pizza essen gehen?", "Shall we go and eat a pizza?"], n: "'Lass uns ins Kino gehen' is 'let's go to the cinema'." }
+  wie_waere_es_mit: { t: "wie wäre es mit", pos: phrase, en: ["what about", "how about"], forms: ["wie wäre es mit", "wie waere es mit", "wie wär's mit", "wie wäre es", "wie waere es", "wie wär's", "was hältst du von", "was haeltst du von", "was halten Sie von"], ex: ["Wie wäre es mit Samstag?", "What about Saturday?"], n: "Mit and von take the dative: wie wäre es mit einem Kaffee?" }
+  wo_treffen_wir_uns: { t: "wo treffen wir uns", pos: phrase, en: ["where shall we meet"], forms: ["wo treffen wir uns", "wann treffen wir uns", "treffen wir uns", "wo sehen wir uns", "wann sehen wir uns", "sehen wir uns"], ex: ["Wo treffen wir uns morgen?", "Where shall we meet tomorrow?"], n: "Sich treffen is reflexive: wir treffen uns um acht." }
+  gern: { t: "gern", pos: adverb, en: ["gladly", "with pleasure", "I'd love to"], forms: ["gern", "gerne", "sehr gern", "sehr gerne", "mit Vergnügen", "mit Vergnuegen"], ex: ["Ja, gern!", "Yes, gladly!"] }
+  natuerlich: { t: "natürlich", pos: adverb, en: ["of course", "certainly"], forms: ["natürlich", "natuerlich", "klar", "na klar", "selbstverständlich", "selbstverstaendlich", "auf jeden Fall"], ex: ["Natürlich komme ich.", "Of course I'm coming."], n: "'Klar' is the everyday word." }
+  gute_idee: { t: "gute Idee", pos: phrase, en: ["good idea"], forms: ["gute Idee", "eine gute Idee", "sehr gute Idee", "tolle Idee", "super Idee", "prima Idee"], ex: ["Das ist eine gute Idee.", "It is a good idea."] }
+  soll_ich_etwas_mitbringen: { t: "soll ich etwas mitbringen", pos: phrase, en: ["shall I bring something"], forms: ["soll ich etwas mitbringen", "soll ich was mitbringen", "kann ich etwas mitbringen", "kann ich was mitbringen", "was soll ich mitbringen", "etwas mitbringen", "was mitbringen", "mitbringen"], ex: ["Soll ich etwas zu trinken mitbringen?", "Shall I bring something to drink?"], n: "Mitbringen is separable and goes whole to the end after soll ich: soll ich etwas mitbringen?" }
+  leider: { t: "leider", pos: adverb, en: ["unfortunately", "I'm afraid"], forms: ["leider", "schade", "wie schade"], ex: ["Leider arbeite ich.", "Unfortunately I am working."], n: "'Schade!' is 'what a pity!'." }
+  ich_habe_keine_zeit: { t: "ich habe keine Zeit", pos: phrase, en: ["I have no time", "I am busy"], forms: ["ich habe keine Zeit", "ich hab keine Zeit", "keine Zeit", "ich habe schon etwas vor", "ich habe schon was vor", "ich habe etwas vor", "schon etwas vor", "schon was vor", "ich bin beschäftigt", "beschäftigt", "beschaeftigt", "ich habe einen Termin"], ex: ["Am Samstag habe ich keine Zeit.", "On Saturday I am busy."], n: "'Ich habe schon etwas vor' is 'I already have something on'." }
+  ein_andermal: { t: "ein andermal", pos: phrase, en: ["another time"], forms: ["ein andermal", "ein anderes Mal", "ein ander Mal", "an einem anderen Tag", "einen anderen Tag", "nächstes Mal", "naechstes Mal", "das nächste Mal"], ex: ["Machen wir es ein andermal.", "Let's do it another time."] }
+  # comparisons
+  welcher: { t: "welcher", pos: pronoun, en: ["which", "which one"], forms: ["welcher", "welche", "welches", "welchen"], ex: ["Welchen nimmst du?", "Which one will you take?"], n: "It takes the ending of der, die, das: welcher Zug, welche Straße, welches Haus." }
+  groesser_als: { t: "größer als", pos: phrase, en: ["bigger than", "taller than"], forms: ["größer als", "groesser als", "viel größer als", "viel groesser als"], ex: ["Hamburg ist größer als Bremen.", "Hamburg is bigger than Bremen."], n: "'Than' is als; short adjectives take an umlaut: groß, größer." }
+  kleiner_als: { t: "kleiner als", pos: phrase, en: ["smaller than", "shorter than"], forms: ["kleiner als", "viel kleiner als"], ex: ["Das Schlafzimmer ist kleiner als die Küche.", "The bedroom is smaller than the kitchen."] }
+  billiger: { t: "billiger", pos: adjective, en: ["cheaper", "less expensive"], forms: ["billiger", "billiger als", "günstiger", "günstiger als", "guenstiger", "guenstiger als", "kostet weniger"], ex: ["Der Bus ist billiger als der Zug.", "The bus is cheaper than the train."], n: "'Günstiger' is the polite word for it." }
+  teurer: { t: "teurer", pos: adjective, en: ["more expensive", "dearer"], forms: ["teurer", "teurer als", "kostet mehr"], ex: ["Wein ist teurer als Bier.", "Wine is more expensive than beer."], n: "Teuer loses its e: teurer." }
+  besser: { t: "besser", pos: adjective, en: ["better"], forms: ["besser", "besser als", "viel besser"], ex: ["Heute geht es mir besser.", "I feel better today."], n: "Gut, besser, am besten: the same word with a verb and with a noun." }
+  schlechter: { t: "schlechter", pos: adjective, en: ["worse"], forms: ["schlechter", "schlechter als", "schlimmer", "schlimmer als"], ex: ["Heute geht es mir schlechter.", "I feel worse today."], n: "'Schlimmer' is 'worse' of something bad already: eine Erkältung ist schlimm, Fieber ist schlimmer." }
+  am_besten: { t: "am besten", pos: phrase, en: ["the best", "best of all"], forms: ["am besten", "der beste", "die beste", "das beste", "der Beste", "am schönsten", "am schoensten", "der schönste", "die schönste", "das schönste"], ex: ["Dieses Eis ist das beste.", "This ice cream is the best."], n: "Am + -sten after a verb: das schmeckt am besten." }
+  so_gross_wie: { t: "so groß wie", pos: phrase, en: ["as tall as", "as big as", "as ... as"], forms: ["so groß wie", "genauso groß wie", "so gut wie", "genauso gut wie", "so teuer wie", "genauso teuer wie", "so alt wie", "genauso alt wie", "so schön wie", "genauso schön wie", "genauso"], ex: ["Ich bin so groß wie meine Mutter.", "I am as tall as my mother."], n: "So or genauso + any adjective + wie: so teuer wie, genauso alt wie." }
+  das_gleiche: { t: "das Gleiche", pos: phrase, en: ["the same", "the same thing"], forms: ["das Gleiche", "der Gleiche", "die Gleiche", "die gleichen", "dasselbe", "derselbe", "dieselbe", "dieselben", "sind gleich", "ist gleich", "genau gleich"], ex: ["Der Preis ist gleich.", "The price is the same."], n: "Das Gleiche is one of the same kind, dasselbe the very same one; speech mixes them." }
+  anders: { t: "anders", pos: adjective, en: ["different", "differently"], forms: ["anders", "ganz anders", "verschieden", "ganz verschieden", "unterschiedlich"], ex: ["Die Farbe ist anders.", "The colour is different."] }
+  # travel
+  zimmer: { t: "das Zimmer", pos: noun, en: ["room", "bedroom"], forms: ["das Zimmer", "ein Zimmer", "Zimmer", "Einzelzimmer", "ein Einzelzimmer", "Doppelzimmer", "ein Doppelzimmer"], ex: ["Das Zimmer ist im ersten Stock.", "The room is on the first floor."], n: "German makes one word of it: ein Einzelzimmer for one person, ein Doppelzimmer for two." }
+  nacht: { t: "die Nacht", pos: noun, en: ["night"], forms: ["die Nacht", "eine Nacht", "Nacht", "Nächte", "Naechte"], ex: ["Ein Zimmer für eine Nacht.", "A room for one night."] }
+  auf_den_namen: { t: "auf den Namen", pos: phrase, en: ["in the name of", "under the name"], forms: ["auf den Namen", "auf meinen Namen", "unter dem Namen", "auf den Namen von"], ex: ["Das Zimmer ist auf den Namen Schneider.", "The room is in the name of Schneider."] }
+  funktioniert_nicht: { t: "funktioniert nicht", pos: phrase, en: ["it doesn't work", "it is not working"], forms: ["funktioniert nicht", "funktionieren nicht", "geht nicht", "gehen nicht", "ist kaputt", "sind kaputt", "kaputt"], ex: ["Das Licht funktioniert nicht.", "The light doesn't work."], n: "'Ist kaputt' is 'is broken'." }
+  warmes_wasser: { t: "warmes Wasser", pos: phrase, en: ["hot water", "warm water"], forms: ["warmes Wasser", "kein warmes Wasser", "heißes Wasser", "kein heißes Wasser", "Warmwasser", "kein Warmwasser"], ex: ["Im Bad gibt es kein warmes Wasser.", "There is no hot water in the bathroom."], n: "Es gibt takes the accusative, and kein is its 'no': es gibt kein warmes Wasser." }
+  zu_laut: { t: "zu laut", pos: phrase, en: ["too loud", "too much noise"], forms: ["zu laut", "sehr laut", "es ist laut", "zu viel Lärm", "zu viel Laerm", "Lärm", "Laerm"], ex: ["Nachts ist es zu laut.", "At night there is too much noise."] }
+  das_zimmer_wechseln: { t: "das Zimmer wechseln", pos: phrase, en: ["to change rooms"], forms: ["das Zimmer wechseln", "Zimmer wechseln", "ein anderes Zimmer", "anderes Zimmer", "ein neues Zimmer"], ex: ["Ich möchte das Zimmer wechseln.", "I would like to change rooms."] }
+  fruehstueck: { t: "das Frühstück", pos: noun, en: ["breakfast"], forms: ["das Frühstück", "Frühstück", "das Fruehstueck", "Fruehstueck", "zum Frühstück"], ex: ["Das Frühstück ist um acht Uhr.", "Breakfast is at eight."] }
+  das_zimmer_raeumen: { t: "das Zimmer räumen", pos: phrase, en: ["to leave the room", "to check out"], forms: ["das Zimmer räumen", "Zimmer räumen", "das Zimmer raeumen", "Zimmer raeumen", "das Zimmer verlassen", "auschecken", "der Check-out", "Check-out"], ex: ["Ich muss das Zimmer um zehn Uhr räumen.", "I have to leave the room at ten."] }
+  verspaetung: { t: "Verspätung", pos: noun, en: ["delay", "late"], forms: ["Verspätung", "Verspaetung", "hat Verspätung", "Minuten Verspätung", "verspätet", "verspaetet"], ex: ["Der Bus hat Verspätung.", "The bus is late."], n: "A train hat Verspätung: it 'has delay'." }
+  # used_to
+  als_kind: { t: "als Kind", pos: phrase, en: ["as a child", "when I was little"], forms: ["als Kind", "als kleines Kind", "als Mädchen", "als Maedchen", "als Junge", "als ich klein war", "als ich ein Kind war", "in meiner Kindheit"], ex: ["Als Kind habe ich in Bremen gewohnt.", "As a child I lived in Bremen."], n: "Als for one time in the past sends its verb to the end: als ich klein war." }
+  gewohnt: { t: "gewohnt", pos: verb, en: ["lived", "used to live"], forms: ["gewohnt", "gelebt", "ich wohnte", "wohnte ich", "wir wohnten", "ich lebte", "lebte ich"], ex: ["Ich habe am Meer gewohnt.", "I used to live by the sea."], n: "Speech uses the Perfekt, ich habe gewohnt; the Präteritum, ich wohnte, is written." }
+  ich_hatte: { t: "ich hatte", pos: phrase, en: ["I had", "I used to have"], forms: ["ich hatte", "hatte ich", "wir hatten", "hatten wir"], ex: ["Ich hatte eine schwarze Katze.", "I had a black cat."], n: "The Präteritum of haben, used in speech like ich war: ich hatte, du hattest, wir hatten." }
+  gespielt: { t: "gespielt", pos: verb, en: ["played", "used to play"], forms: ["gespielt", "ich spielte", "spielte ich", "wir spielten"], ex: ["Ich habe auf dem Marktplatz gespielt.", "I used to play in the market square."] }
+  frueher: { t: "früher", pos: adverb, en: ["in the past", "used to", "formerly"], forms: ["früher", "frueher", "damals"], ex: ["Früher bin ich zu Fuß zur Schule gegangen.", "I used to walk to school."], n: "German has no 'used to': früher and the past say it. 'Damals' is 'back then'." }
+  jeden_sommer: { t: "jeden Sommer", pos: phrase, en: ["every summer"], forms: ["jeden Sommer", "jeden Winter", "jeden Sonntag", "jeden Samstag", "jedes Jahr", "jedes Wochenende", "jede Woche", "sonntags", "samstags"], ex: ["Jeden Sommer sind wir in die Berge gefahren.", "Every summer we went to the mountains."], n: "Jeden, jede, jedes take the accusative, with no preposition: jeden Sommer, jedes Jahr. 'Sonntags' is 'on Sundays'." }
+  ich_habe_gern: { t: "ich habe gern", pos: phrase, en: ["I liked", "I used to like"], forms: ["ich habe gern", "habe ich gern", "ich habe nicht gern", "habe ich nicht gern", "ich hab gern", "hat mir gefallen", "hat mir gut gefallen", "hat mir nicht gefallen", "haben mir gefallen", "haben mir nicht gefallen"], ex: ["Ich habe gern Fußball gespielt.", "I liked playing football."], n: "Gern with a verb says you liked doing it: ich habe gern gelesen. Of a thing, gefallen with the dative: die Schule hat mir gefallen." }
+  es_gab: { t: "es gab", pos: phrase, en: ["there was", "there were", "there used to be"], forms: ["es gab", "gab es"], ex: ["Auf dem Platz gab es ein Café.", "There was a café in the square."], n: "The past of es gibt; the same for one thing or several: es gab viele Geschäfte." }
+  es_war: { t: "es war", pos: phrase, en: ["it was", "he was", "she was"], forms: ["es war", "war es", "er war", "war er", "sie war", "war sie", "das war", "war früher", "waren früher", "sie waren", "die Stadt war", "das Dorf war", "alles war"], ex: ["Das Haus war klein.", "The house was small."], n: "War is the Präteritum of sein; things in the past are described with it: die Stadt war ruhig." }
+  jetzt: { t: "jetzt", pos: adverb, en: ["now"], forms: ["jetzt", "heutzutage", "inzwischen", "mittlerweile"], ex: ["Jetzt wohne ich in Berlin.", "Now I live in Berlin."], n: "'Inzwischen' is 'by now', 'meanwhile'." }
+  nicht_mehr: { t: "nicht mehr", pos: phrase, en: ["no longer", "not any more"], forms: ["nicht mehr", "gibt es nicht mehr", "gibt's nicht mehr", "nicht mehr da"], ex: ["Die Bar gibt es nicht mehr.", "The bar is no longer there."], n: "With a noun it is kein ... mehr: es gibt kein Kino mehr." }
+  # future
+  ich_werde: { t: "ich werde", pos: verb, en: ["I will", "I shall"], forms: ["ich werde", "werde ich", "wir werden", "werden wir"], ex: ["Morgen werde ich zum Arzt gehen.", "Tomorrow I will go to the doctor."], n: "Werden + an infinitive at the end makes the future: ich werde fahren. The present with a time word is more usual in speech." }
+  ich_fahre: { t: "ich fahre", pos: verb, en: ["I go", "I travel", "I drive"], forms: ["ich fahre", "fahre ich", "wir fahren", "fahren wir", "ich fliege", "fliege ich"], ex: ["Im August fahre ich nach Österreich.", "In August I am going to Austria."], n: "With a time word the present is a future: nächstes Jahr fahre ich nach Italien." }
+  naechstes_jahr: { t: "nächstes Jahr", pos: phrase, en: ["next year"], forms: ["nächstes Jahr", "naechstes Jahr", "im nächsten Jahr", "im naechsten Jahr", "kommendes Jahr", "im kommenden Jahr"], ex: ["Nächstes Jahr wechsle ich die Arbeit.", "Next year I am changing jobs."] }
+  ich_lerne: { t: "ich lerne", pos: verb, en: ["I learn", "I study", "I will study"], forms: ["ich lerne", "lerne ich", "wir lernen"], ex: ["Nächstes Jahr lerne ich Spanisch.", "Next year I will learn Spanish."] }
+  ich_arbeite: { t: "ich arbeite", pos: verb, en: ["I work", "I will work"], forms: ["ich arbeite", "arbeite ich", "wir arbeiten"], ex: ["Nächstes Jahr arbeite ich in einer Schule.", "Next year I will work in a school."] }
+  ich_reise: { t: "ich reise", pos: verb, en: ["I travel", "I will travel"], forms: ["ich reise", "reise ich", "wir reisen", "reisen wir"], ex: ["Ich reise mit dem Zug.", "I travel by train."] }
+  was_wirst_du_machen: { t: "was wirst du machen", pos: phrase, en: ["what will you do"], forms: ["was wirst du machen", "was wirst du", "was werden Sie", "was werdet ihr", "was machst du nächstes Jahr", "was machst du naechstes Jahr", "was machen Sie nächstes Jahr", "was machst du im nächsten Jahr", "was hast du nächstes Jahr vor", "was haben Sie nächstes Jahr vor"], ex: ["Was wirst du morgen machen?", "What will you do tomorrow?"] }
+  es_wird_regnen: { t: "es wird regnen", pos: phrase, en: ["it will rain"], forms: ["es wird regnen", "wird es regnen", "es wird schneien", "wird es schneien", "es wird kalt", "wird es kalt", "es wird heiß", "wird es heiß", "es wird warm", "wird es warm", "es wird sonnig", "wird es sonnig", "die Sonne wird scheinen"], ex: ["Heute Abend wird es regnen.", "It will rain this evening."], n: "'Es wird heiß' is 'it will be hot', or 'it is getting hot'." }
+  es_wird: { t: "es wird", pos: verb, en: ["it will be", "it is going to be"], forms: ["es wird", "wird es", "das wird", "wird das", "er wird", "sie wird"], ex: ["Das wird ein schöner Abend.", "It will be a lovely evening."], n: "Werden alone is 'to become': es wird schwierig, it will be (it is getting) difficult." }
+  vielleicht: { t: "vielleicht", pos: adverb, en: ["perhaps", "maybe"], forms: ["vielleicht", "wahrscheinlich", "eventuell", "möglicherweise", "moeglicherweise"], ex: ["Vielleicht komme ich auch.", "Perhaps I will come too."], n: "'Wahrscheinlich' is 'probably'." }
+  ich_verspreche_dir: { t: "ich verspreche dir", pos: phrase, en: ["I promise you", "I promise"], forms: ["ich verspreche dir", "ich verspreche es dir", "ich verspreche Ihnen", "ich verspreche euch", "ich verspreche es", "ich verspreche", "versprochen"], ex: ["Ich verspreche dir, dass ich komme.", "I promise you that I will come."], n: "After dass the verb goes to the end: ich verspreche dir, dass ich zurückkomme." }
+  ich_komme_zurueck: { t: "ich komme zurück", pos: phrase, en: ["I will come back", "I will return"], forms: ["ich komme zurück", "ich komme zurueck", "ich komme bald zurück", "ich komme wieder", "ich komme bald wieder", "zurückkommen", "zurueckkommen", "zurückkomme", "zurueckkomme", "wiederkommen", "wiederkomme"], ex: ["Ich komme nächstes Jahr zurück.", "I will come back next year."], n: "Zurückkommen is separable: ich komme bald zurück; whole after werde or dass: ich werde zurückkommen." }
+  ich_schreibe_dir: { t: "ich schreibe dir", pos: phrase, en: ["I will write to you", "I will write"], forms: ["ich schreibe dir", "ich schreibe Ihnen", "ich schreibe euch", "dir schreiben", "Ihnen schreiben", "ich werde dir schreiben", "ich schreibe"], ex: ["Ich schreibe dir aus Berlin.", "I will write to you from Berlin."] }
+  ich_rufe_dich_an: { t: "ich rufe dich an", pos: phrase, en: ["I will call you", "I will ring you"], forms: ["ich rufe dich an", "ich rufe Sie an", "ich rufe euch an", "ich rufe dich", "ich rufe Sie", "ich rufe euch", "dich anrufen", "Sie anrufen", "anrufen", "ich melde mich"], ex: ["Ich rufe dich heute Abend an.", "I will call you this evening."], n: "Anrufen is separable: ich rufe dich morgen an. 'Ich melde mich' is 'I'll be in touch'." }
+  nicht_vergessen: { t: "nicht vergessen", pos: phrase, en: ["not forget", "I will not forget"], forms: ["nicht vergessen", "nie vergessen", "niemals vergessen", "ich vergesse dich nicht", "ich vergesse Sie nicht", "ich vergesse das nicht", "ich vergesse es nicht", "ich vergesse dich nie", "vergesse ich nicht", "vergesse ich nie"], ex: ["Ich werde diese Reise nie vergessen.", "I will never forget this trip."], n: "Nicht and nie stand before the infinitive at the end: ich werde dich nicht vergessen." }
+  # work
+  was_machst_du_beruflich: { t: "was machst du beruflich", pos: phrase, en: ["what do you do for a living", "what is your job"], forms: ["was machst du beruflich", "was machen Sie beruflich", "was bist du von Beruf", "was sind Sie von Beruf", "was arbeitest du", "was arbeiten Sie", "was ist dein Beruf", "was ist Ihr Beruf"], ex: ["Und du, was machst du beruflich?", "And you, what do you do for a living?"] }
+  ich_arbeite_als: { t: "ich arbeite als", pos: phrase, en: ["I work as"], forms: ["ich arbeite als", "arbeite als", "ich bin von Beruf", "von Beruf"], ex: ["Ich arbeite als Krankenschwester.", "I work as a nurse."], n: "No article: ich bin Koch, ich arbeite als Köchin." }
+  ich_bin_student: { t: "ich bin Student", pos: phrase, en: ["I am a student"], forms: ["ich bin Student", "ich bin Studentin", "Studentin", "ich bin Schüler", "ich bin Schülerin", "ich bin Schueler", "ich bin Schuelerin"], ex: ["Ich bin Studentin in Leipzig.", "I am a student in Leipzig."], n: "A Student is at university, a Schüler at school." }
+  lehrer: { t: "Lehrer", pos: noun, en: ["teacher"], forms: ["Lehrer", "Lehrerin"], ex: ["Meine Mutter ist Lehrerin.", "My mother is a teacher."], n: "No article after sein: ich bin Lehrer; a woman is Lehrerin." }
+  angestellter: { t: "Angestellter", pos: noun, en: ["office worker", "clerk", "employee"], forms: ["Angestellter", "Angestellte", "Büroangestellter", "Büroangestellte", "Bueroangestellter", "Bueroangestellte", "Bürokaufmann", "Bürokauffrau"], ex: ["Ich bin Angestellte bei einer Bank.", "I am a clerk in a bank."] }
+  koch: { t: "Koch", pos: noun, en: ["cook", "chef"], forms: ["Koch", "Köchin", "Koechin"], ex: ["Mein Bruder ist Koch.", "My brother is a cook."] }
+  krankenpfleger: { t: "Krankenpfleger", pos: noun, en: ["nurse"], forms: ["Krankenpfleger", "Krankenpflegerin", "Krankenschwester", "Pfleger", "Pflegerin"], ex: ["Ich bin seit zehn Jahren Krankenpfleger.", "I have been a nurse for ten years."], n: "'Krankenschwester' is the older word for a woman nurse, still widely said." }
+  im_buero: { t: "im Büro", pos: phrase, en: ["in an office", "at the office"], forms: ["im Büro", "im Buero", "in einem Büro", "in einem Buero", "Büro", "Buero"], ex: ["Heute bin ich im Büro.", "Today I am at the office."] }
+  in_einer_schule: { t: "in einer Schule", pos: phrase, en: ["in a school", "at a school"], forms: ["in einer Schule", "an einer Schule", "in der Schule", "an der Schule"], ex: ["Ich arbeite an einer Schule.", "I work at a school."], n: "Teachers work an einer Schule." }
+  in_einem_geschaeft: { t: "in einem Geschäft", pos: phrase, en: ["in a shop"], forms: ["in einem Geschäft", "in einem Geschaeft", "im Geschäft", "in einem Laden", "im Laden", "Geschäft", "Geschaeft", "Laden"], ex: ["Ich arbeite in einem Schuhgeschäft.", "I work in a shoe shop."] }
+  von_zu_hause: { t: "von zu Hause", pos: phrase, en: ["from home", "at home"], forms: ["von zu Hause", "von zuhause", "zu Hause", "zuhause", "im Homeoffice", "daheim"], ex: ["Freitags arbeite ich von zu Hause.", "On Fridays I work from home."], n: "'Im Homeoffice' is 'working from home'." }
+  ich_fange_an: { t: "ich fange an", pos: phrase, en: ["I start", "I begin"], forms: ["ich fange an", "ich fange um", "fange ich an", "anfangen", "ich beginne", "beginne ich"], ex: ["Ich fange um halb neun an.", "I start at half past eight."], n: "Anfangen is separable: ich fange um neun an. Halb neun is half past eight: half way to nine." }
+  ich_hoere_auf: { t: "ich höre auf", pos: phrase, en: ["I finish", "I stop"], forms: ["ich höre auf", "ich hoere auf", "ich höre um", "ich hoere um", "höre ich auf", "hoere ich auf", "aufhören", "aufhoeren", "Feierabend", "ich habe Feierabend", "ich mache Feierabend"], ex: ["Ich höre um sechs Uhr auf.", "I finish at six."], n: "Aufhören is separable: ich höre um fünf auf. 'Feierabend' is the end of the working day and the evening after it." }
+  meine_arbeit: { t: "meine Arbeit", pos: phrase, en: ["my job", "my work"], forms: ["meine Arbeit", "mein Job", "meinen Job", "mein Beruf", "meinen Beruf"], ex: ["Meine Arbeit gefällt mir sehr.", "I like my job very much."], n: "Gefallen takes the dative: meine Arbeit gefällt mir." }
+  werden: { t: "werden", pos: verb, en: ["to become"], forms: ["werden"], ex: ["Ich möchte Koch werden.", "I would like to become a cook."], n: "Ich möchte or ich würde gern, and werden at the end: ich würde gern Lehrerin werden." }
+  weil: { t: "weil", pos: conjunction, en: ["because"], forms: ["weil", "denn"], ex: ["Weil es lecker ist.", "Because it is tasty."], n: "Weil sends its verb to the end: weil es interessant ist. Denn says the same and keeps the verb second: denn es ist interessant." }
+  interessant: { t: "interessant", pos: adjective, en: ["interesting"], forms: ["interessant", "spannend"], ex: ["Das ist sehr interessant.", "That is very interesting."], n: "'Spannend' is 'exciting', 'gripping'." }
+  nuetzlich: { t: "nützlich", pos: adjective, en: ["useful"], forms: ["nützlich", "nuetzlich", "sinnvoll"], ex: ["Das ist eine nützliche Arbeit.", "It is a useful job."], n: "'Sinnvoll' is 'worthwhile', 'it makes sense'." }
+  gut_bezahlt: { t: "gut bezahlt", pos: phrase, en: ["well paid"], forms: ["gut bezahlt", "man verdient gut", "verdient man gut", "gut verdient", "viel Geld"], ex: ["Die Arbeit ist nicht gut bezahlt.", "The job is not well paid."] }
+  was_wolltest_du_werden: { t: "was wolltest du werden", pos: phrase, en: ["what did you want to be", "what did you want to become"], forms: ["was wolltest du werden", "was wolltest du", "was wollten Sie werden", "was wollten Sie", "was wolltet ihr", "was wolltest du als Kind werden", "was wollten Sie als Kind werden"], ex: ["Was wolltest du als Kind werden?", "What did you want to be when you were little?"], n: "Wollte is the past of wollen: was wolltest du werden?" }
