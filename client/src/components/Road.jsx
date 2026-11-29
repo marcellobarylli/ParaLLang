@@ -3,7 +3,8 @@ import { landOf } from '../land.js';
 import { currentWeather, onWeatherPin } from '../scene/weatherClock.js';
 import { ROAD_MAP, createMapView, renderMap } from '../roadMap.js';
 import { ROAD_NAME } from '../atlas.js';
-import Narration from './Narration.jsx';
+import Narration, { hasNarration } from './Narration.jsx';
+import { narratorOn, useReadPassage } from '../narratorVoice.js';
 import { GuideNote } from './Guidebook.jsx';
 import OdysseyChart from './OdysseyChart.jsx';
 
@@ -196,12 +197,18 @@ export function HubCard({ state }) {
   );
 }
 
-// Round 216: nothing is written or read while the camera walks to the next site: the walk is seen, and the breathing
-// (RoadBreath, DungeonScreen.jsx) is played over it until the conversation there is ready.
+// Round 216: while the meditation or Space Invaders is played over the walk (RoadBreath, DungeonScreen.jsx), nothing
+// is written or read. Round 234 (the owner): with nothing played over it (Word Pop, the default since round 231, or
+// Nothing), the walk is told again as in round 166: the narrator's passage stays until the character is ready to
+// talk, and what the game is doing ("On the way to…", "… is getting ready to talk…") is its last sentence.
 export function RoadCaption({ state }) {
-  const { roadError } = state;
+  const { road, roadArrived, encounterLoading, roadError, roadBreathing } = state;
+  const told = !roadBreathing && !roadError;
+  useReadPassage(told ? road?.narration : null, road?.at, { on: told && narratorOn(state.display), tag: state.language?.tag }); // round 196
   if (roadError) return <section className="caption caption-problem" role="alert"><span>{roadError}</span></section>;
-  return null;
+  if (roadBreathing) return null;
+  const text = roadArrived && encounterLoading ? `${firstName(road?.current?.character)} is getting ready to talk…` : road?.here?.dungeon ? `Entering ${road.here.dungeon.name}…` : `On the way to ${road?.here?.name ?? 'the next site'}…`;
+  return <section className="caption" role="status">{hasNarration(road?.narration) ? <Narration narration={road.narration} after={text} /> : <span>{text}</span>}</section>;
 }
 
 /** Under a finished conversation: what it did to the curriculum, and the way on. */

@@ -4,8 +4,8 @@
 //      flicked at the word passes through it, the right one pops it, a flick off a side wall is a bank shot; the
 //      reply ready does not end the game until the next pop; then the panel comes back with the reply. Settings'
 //      "While you wait" reads Word Pop and offers four choices.
-//   2. The road: Word Pop over the first conversation's wait, and nothing over the walk on (round 231: the meditation
-//      only when it is the setting).
+//   2. The road: Word Pop over the first conversation's wait, and nothing played over the walk on (round 231: the
+//      meditation only when it is the setting); the walk is told in the travel caption instead (round 234).
 // The thumb is scripted touches (CDP), aimed with the game's own state.
 //
 //   npm run build -w client
@@ -183,6 +183,11 @@ if (RUN === 'road') {
     await sleep(400);
     check(await breathing(page).count() === 0 && await page.getByRole('dialog', { name: 'A breath while you wait' }).count() === 0, 'road: no meditation over the walk (Word Pop is the setting)');
     check(await pop(page).count() === 0, 'road: no Word Pop over the walk');
+    // Round 234 (the owner): with nothing over the walk, the narrator tells it, ending on what the game is doing.
+    const caption = page.locator('section.caption[role=status]');
+    await caption.waitFor({ timeout: 5000 });
+    const told = (await caption.textContent()).trim();
+    check(/(On the way to|Entering) .+…$|is getting ready to talk…$/.test(told) && await caption.locator('p.narration').count() === 1, `road: the walk is told ("${told}")`);
     await shot('road-02-walk');
     await page.getByLabel(/^Conversation with /).waitFor({ timeout: 30000 });
     check(true, 'road: the next conversation opens when the camera is there');

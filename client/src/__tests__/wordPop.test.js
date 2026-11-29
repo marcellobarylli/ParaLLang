@@ -153,7 +153,7 @@ test('a long translation is drawn smaller to fit; the page\'s own Spellbook give
   const small = boxFor('the quick brown fox jumps over the lazy dog', 160);
   expect(small.w).toBeLessThanOrEqual(160);
   expect(small.font).toBeLessThan(WORD_POP.font);
-  expect(spellbookWords({ cards: [{ vocabularyId: 'a', target: 'ciao', meanings: ['hello'], discoveredAt: '2026-01-01' }, { vocabularyId: 'b', target: 'gatto', meanings: null }, { vocabularyId: 'c', target: 'cane', meanings: ['dog'], due: true }, { vocabularyId: 'd', target: 'mare', meanings: ['sea'], discoveredAt: '2026-02-01' }] }).map((word) => word.id)).toEqual(['d', 'a']); // newest first
+  expect(spellbookWords({ cards: [{ vocabularyId: 'a', target: 'ciao', meanings: ['hello'], discoveredAt: '2026-01-01' }, { vocabularyId: 'b', target: 'gatto', meanings: null }, { vocabularyId: 'c', target: 'cane', meanings: ['dog'], due: true, discoveredAt: '2025-12-01' }, { vocabularyId: 'd', target: 'mare', meanings: ['sea'], discoveredAt: '2026-02-01' }] }).map((word) => word.id)).toEqual(['d', 'a', 'c']); // newest first
 });
 
 test('round 232: the Spellbook is a stack: the top word is asked, a popped one goes to the bottom, and the game works through them all', () => {

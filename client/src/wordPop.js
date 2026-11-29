@@ -325,9 +325,9 @@ export function resize(game, width, height) {
   if (game.prompt) game.prompt.x = clamp(game.prompt.x * sx, game.prompt.w / 2, Math.max(game.prompt.w / 2, width - game.prompt.w / 2));
 }
 
-/** The words of the client's own Spellbook that show their meanings, newest first (a fallback when the server has none to give). */
+/** The words of the client's own Spellbook that carry their meanings, newest first (a fallback when the server has none to give). */
 export function spellbookWords(spellbook) {
-  return (spellbook?.cards ?? []).filter((card) => card.meanings?.length && !card.due)
+  return (spellbook?.cards ?? []).filter((card) => card.meanings?.length)
     .sort((a, b) => String(b.discoveredAt ?? '').localeCompare(String(a.discoveredAt ?? '')))
     .map((card) => ({ id: card.vocabularyId, target: card.target, meaning: card.meanings[0], meanings: [...card.meanings] }));
 }
