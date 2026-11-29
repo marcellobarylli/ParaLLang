@@ -16,3 +16,5 @@ Append only. Times are UTC.
 | 10 | 2026-11-29 09:35 approx. | 09:50 | owner-message | Owner | No rules on the Spellbook: a pool for the game, the stack kept; deploy | `interview.md` |
 | 11 | 2026-11-29 09:38 | 09:50 | decision | Claude | `waitWords` gives every card with its meanings; no due rule, no protected answers, no cap; the top-up for a Spellbook under three kept | `../architecture.md` |
 | 12 | 2026-11-29 09:45 | 09:50 | run | Claude | `npm test` (server 645, client 427, aesthetic 96); `word-pop-check.mjs road`, 0 problems | `../findings.md` |
+| 13 | 2026-11-29 09:58 | 09:58 | run | Claude | `word-pop-check.mjs encounter`, 0 problems | `../findings.md` |
+| 14 | 2026-11-29 09:58 | 09:58 | closed | Claude | Merged to `main` (fast-forward) and pushed: the Pages deploy runs on it | `../findings.md` |

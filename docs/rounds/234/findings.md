@@ -30,6 +30,7 @@ opens as before ([shot](shots/road-03-next-conversation.jpg); Word Pop over the 
 | Empty Spellbook | topped up to three from the curriculum (server test) |
 | Walk, Word Pop | the passage and "On the way to …" in the caption, nothing played over it (`word-pop-check.mjs road`) |
 | Walk, meditation | no caption (unit test) |
+| Ta Prohm's first conversation | Word Pop played, wrong box passes, right one pops, bank shot (`word-pop-check.mjs encounter`, 0 problems) |
 
 ## Claim boundary
 
