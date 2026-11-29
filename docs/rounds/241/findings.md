@@ -47,6 +47,8 @@ voice could not be called from this session. The card now opens with "Play this 
   show "a clip of … s for … characters".
 - A retake adds the model's time; the page waits 12 s for a clip, and a later clip is dropped for that reading.
 - Not seen on a phone.
+- Deployed: the Pages client (run 148, success; CI run 376, success). The narrator fix is in the server, which Render
+  deploys from `main`; that deploy was not seen, as this session cannot reach Render.
 
 ## Open items
 
