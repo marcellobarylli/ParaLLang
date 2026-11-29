@@ -34,6 +34,16 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-11-29: round 237, Word Pop's curveballs, a block in the middle, combinations
+
+In Word Pop a box circled quickly while held leaves spinning, in proportion to how quick the circles are, and its
+path curves the way it spun; a pop on a curved path is a CURVEBALL. A block drifts slowly from side to side across
+the middle and the boxes rebound off it (as off a wall, for banks). Boxes are at most 42 % of the field's width and
+the block leaves room beside it for the widest, so nothing can be jammed. Long translations wrap onto up to three
+lines. Two rebounds are a DOUBLE BANK, rewarded too; three or more are not. Shots combine (BANK CURVEBALL!, DOUBLE
+BANK CURVEBALL!) and the score counts stars. Tests pass; seen in headless Chromium at phone size with scripted
+touches, **not on a phone**. **Merged to `main` and deployed** on the owner's word.
+[Architecture](docs/rounds/237/architecture.md), [findings](docs/rounds/237/findings.md).
 ## Addendum 2026-11-29: round 236, conversations that make sense
 
 On the owner's report of nonsensical questions ("Che numero è?" after "too expensive"), five subagents played 30 road
@@ -2323,6 +2333,7 @@ Newest first.
 
 | Round | Date | Topic | Design record | Findings | Commits |
 |---|---|---|---|---|---|
+| 237 | 11-29 | Word Pop: curveballs from circling a held box, a drifting block in the middle, greatest widths so nothing is jammed, wrapped text, the double bank rewarded, combinations (DOUBLE BANK CURVEBALL!); deployed | [237](docs/rounds/237/architecture.md) | [findings](docs/rounds/237/findings.md) | round 237 build, merged to `main` |
 | 236 | 11-29 | Conversations that make sense: asks that stand alone out of their lesson, a `setup` the character puts on the table first, no question about nothing, a light reply raises an open objective in time, the weather of the start kept; playtested by subagents (52 conversations); deployed | [236](docs/rounds/236/architecture.md) | [findings](docs/rounds/236/findings.md) | round 236 build, merged to `main` |
 | 235 | 11-29 | A reply is read aloud only once the text is scrolled to its bottom (the correction box at the top stays quiet); an opening line at once; deployed | [235](docs/rounds/235/architecture.md) | [findings](docs/rounds/235/findings.md) | round 235 build, merged to `main` |
 | 234 | 11-29 | Word Pop draws from the whole Spellbook, no card held back, ordered by round 232's stack; the walk's travel caption is back when nothing is played over it; deployed | [234](docs/rounds/234/architecture.md) | [findings](docs/rounds/234/findings.md) | round 234 build, merged to `main` |
