@@ -35,6 +35,8 @@ export function createNarratorClips({ getSettings = () => loadSettings(), getGem
     if (!response.ok) {
       let error = null;
       try { error = (await response.json())?.error ?? null; } catch { error = null; }
+      // Round 241: a clip the voice read too long, twice: the device reads this one, and the next is asked for.
+      if (error?.details?.skip === true) return null;
       // No voice on this server (or one before round 202, which answers 404): not asked again this visit.
       if (response.status === 404 || (error?.code === 'NARRATOR_UNAVAILABLE' && error?.details?.pause === false)) off = true;
       else if (response.status !== 400) pausedUntil = now() + NARRATE_PAUSE_MS;

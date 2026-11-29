@@ -141,7 +141,7 @@ test('"Word Hockey" is carried ahead until the page enters it, in the owner\'s w
   const ahead = (await api(runtime, '/api/dungeons/ta_prohm/map?client=121', { learnerId })).data.guidebook.ahead;
   const entry = ahead.find((each) => each.event === 'pop_wait');
   assert.equal(entry.title, 'Word Hockey');
-  assert.equal(entry.segments[0].text, 'Shoot the word using its matching translation. Hold to pick up, release to throw. Try bank shots and adding spin for extra points.');
+  assert.equal(entry.segments[0].text, 'Play this while the reply is loading. Shoot the word using its matching translation. Hold to pick up, release to throw. Try bank shots and adding spin for extra points. Once the reply is ready, the next pop shows it.');
   const entered = await api(runtime, '/api/guidebook/enter', { learnerId, method: 'POST', body: { event: 'pop_wait' } });
   assert.deepEqual([entered.data.guidebook.count, entered.data.guidebook.unread], [1, []]);
   assert.deepEqual((await guidebook(runtime, learnerId)).data.guidebook.entries.map(({ id, title, unread }) => [id, title, unread]), [['word_hockey', 'Word Hockey', false]]);

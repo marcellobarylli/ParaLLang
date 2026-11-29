@@ -34,6 +34,16 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-11-29: round 241, the narration heard twice; Word Hockey's card says when it is played
+
+The narrator was sometimes heard reading a passage twice. The page asks for each passage once; the narrator's voice
+model (`gemini-3.8-flash-tts`) is reported on Google's forum to re-read its text. The server now caps a clip's length
+by its text, asks once more for a clip longer than that, and leaves a second such clip to the device's voice; **not
+confirmed as the cause**, since the hosted voice could not be called from the session. Word Hockey's card opens with
+"Play this while the reply is loading." and ends "Once the reply is ready, the next pop shows it." Tests pass; the
+card seen in headless Chromium at phone size, **not on a phone**. **Merged to `main` and deployed** on the owner's
+word. [Architecture](docs/rounds/241/architecture.md), [findings](docs/rounds/241/findings.md).
+
 ## Addendum 2026-11-29: round 240, German
 
 German (`de`) is a playable language, the sixth: a pack mirroring the Italian (16 encounters, the curriculum's 36
@@ -2361,6 +2371,7 @@ Newest first.
 
 | Round | Date | Topic | Design record | Findings | Commits |
 |---|---|---|---|---|---|
+| 241 | 11-29 | The narration heard twice: a clip's length bounded by its text (output cap, one retake, a second long clip left to the device's voice); Word Hockey's card says it is played while the reply loads; deployed | [241](docs/rounds/241/architecture.md) | [findings](docs/rounds/241/findings.md) | round 241 build, merged to `main` |
 | 240 | 11-29 | German, the sixth language: a pack mirroring the Italian, adapted; ß folds to ss; the road acts as Bavaria; the hosted server plays six languages; deployed | [240](docs/rounds/240/architecture.md) | [findings](docs/rounds/240/findings.md) | round 240 build, merged to `main` |
 | 239 | 11-29 | The fairy rings: after each pull great mushrooms (5× the tallest tree) rise out of the ground on the first unmoved sites once the land has sunk; they stay on the map and in the level; deployed | [239](docs/rounds/239/architecture.md) | [findings](docs/rounds/239/findings.md) | round 239 build, merged to `main` |
 | 238 | 11-29 | Word Pop's first game opens on a card, "Word Hockey", in the owner's words, entered in the guidebook (`pop_wait`); deployed | [238](docs/rounds/238/architecture.md) | [findings](docs/rounds/238/findings.md) | round 238 build, merged to `main` |

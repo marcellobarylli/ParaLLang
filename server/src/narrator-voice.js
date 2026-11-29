@@ -35,6 +35,18 @@ const ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models';
 const TIMEOUT_MS = 25_000;
 const CACHE_CLIPS = 120;
 
+// Round 241: the narration was sometimes heard twice. The text-to-speech model at times reads its transcript again
+// after the end (reported for gemini-3.8-flash-tts on Google's developer forum, where capping maxOutputTokens at about
+// twice the expected length is the workaround). A clip is therefore given at most LONGEST_SECONDS(text) of sound: no
+// more output than that (at 32 audio tokens a second, the higher of the rates Google gives), and a clip that comes
+// back longer, or cut off at the cap, is asked for once more. A second one as long is not played: the page reads
+// that narration with the device's voice (`details.skip`), and the hosted voice goes on for the next.
+// The bound is about one and a half times a slow narrator's reading (10 to 13 characters a second when measured),
+// so a single reading passes and a second reading of all but the shortest lines does not.
+export const AUDIO_TOKENS_PER_SECOND = 32;
+export const longestSeconds = (line) => String(line ?? '').length / 7.5 + 3;
+const pcmSeconds = (bytes, rate, channels = 1) => bytes / (rate * channels * 2);
+
 /** Raw 16-bit little-endian PCM as a WAV file. */
 export function wavOf(pcm, { rate = 24000, channels = 1 } = {}) {
   const header = Buffer.alloc(44);
@@ -70,42 +82,65 @@ export function createNarratorVoice({ apiKey = null, model = NARRATOR_MODEL, voi
       const id = createHash('sha256').update(`${model}|${speaker}|${line}`).digest('hex');
       const kept = clips.get(id);
       if (kept) { clips.delete(id); clips.set(id, kept); return kept; }
-      let response;
-      try {
-        response = await fetchImpl(`${ENDPOINT}/${encodeURIComponent(model)}:generateContent`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: `${narratorStyleFor(speaker)}\n${line}` }] }],
-            generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: speaker } } } },
-          }),
-          signal: AbortSignal.timeout(TIMEOUT_MS),
-        });
-      } catch (error) {
-        last = `failed (${error?.name ?? 'no answer'})`;
-        logger.warn?.(`narrator voice: ${error?.name ?? 'error'} ${error?.message ?? ''}`);
-        throw unavailable('The narrator\'s voice did not answer.', { pause: true });
+      const longest = longestSeconds(line);
+      let clip = await take(line, speaker, key, longest);
+      if (clip.overlong) {
+        logger.warn?.(`narrator voice: ${clip.overlong}; asked again`);
+        clip = await take(line, speaker, key, longest);
       }
-      if (!response.ok) {
-        let reason = '';
-        try { const body = await response.json(); reason = String((Array.isArray(body) ? body[0] : body)?.error?.message ?? '').slice(0, 300); } catch { /* no reason given */ }
-        last = `failed (${response.status}${reason ? `: ${reason}` : ''})`;
-        logger.warn?.(`narrator voice: ${model} answered ${response.status} ${reason}`);
-        throw unavailable('The narrator\'s voice is not available just now.', { pause: response.status === 429 || response.status >= 500, status: response.status });
+      if (clip.overlong) {
+        last = `failed (${clip.overlong})`;
+        logger.warn?.(`narrator voice: ${clip.overlong} again; the device reads this one`);
+        throw unavailable('The narrator\'s voice read too long.', { pause: true, skip: true });
       }
-      let part = null;
-      try { part = (await response.json())?.candidates?.[0]?.content?.parts?.find((each) => each?.inlineData?.data)?.inlineData ?? null; } catch { part = null; }
-      if (!part) { last = 'failed (an answer without sound)'; logger.warn?.(`narrator voice: ${model} answered without audio`); throw unavailable('The narrator\'s voice answered without sound.', { pause: true }); }
-      const bytes = Buffer.from(part.data, 'base64');
-      const type = String(part.mimeType ?? '').toLowerCase();
-      // A container (wav, mp3, ogg) is passed on as it is; raw PCM ("audio/L16;codec=pcm;rate=24000") is wrapped.
-      const contained = /wav|mpeg|mp3|ogg|opus|aac|flac/.test(type);
-      const rate = Number(type.match(/rate=(\d+)/)?.[1]) || 24000;
-      const clip = contained ? { audio: bytes, type: type.split(';')[0] } : { audio: wavOf(bytes, { rate }), type: 'audio/wav' };
       last = 'ok';
       clips.set(id, clip);
       if (clips.size > CACHE_CLIPS) clips.delete(clips.keys().next().value);
       return clip;
     },
   };
+
+  // One call to the model: { audio, type }, with `overlong` saying why when it is longer than the line needs.
+  async function take(line, speaker, key, longest) {
+    let response;
+    try {
+      response = await fetchImpl(`${ENDPOINT}/${encodeURIComponent(model)}:generateContent`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: `${narratorStyleFor(speaker)}\n${line}` }] }],
+          generationConfig: { responseModalities: ['AUDIO'], maxOutputTokens: Math.ceil(longest * AUDIO_TOKENS_PER_SECOND), speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: speaker } } } },
+        }),
+        signal: AbortSignal.timeout(TIMEOUT_MS),
+      });
+    } catch (error) {
+      last = `failed (${error?.name ?? 'no answer'})`;
+      logger.warn?.(`narrator voice: ${error?.name ?? 'error'} ${error?.message ?? ''}`);
+      throw unavailable('The narrator\'s voice did not answer.', { pause: true });
+    }
+    if (!response.ok) {
+      let reason = '';
+      try { const body = await response.json(); reason = String((Array.isArray(body) ? body[0] : body)?.error?.message ?? '').slice(0, 300); } catch { /* no reason given */ }
+      last = `failed (${response.status}${reason ? `: ${reason}` : ''})`;
+      logger.warn?.(`narrator voice: ${model} answered ${response.status} ${reason}`);
+      throw unavailable('The narrator\'s voice is not available just now.', { pause: response.status === 429 || response.status >= 500, status: response.status });
+    }
+    let part = null;
+    let finish = null;
+    try {
+      const candidate = (await response.json())?.candidates?.[0];
+      finish = candidate?.finishReason ?? null;
+      part = candidate?.content?.parts?.find((each) => each?.inlineData?.data)?.inlineData ?? null;
+    } catch { part = null; }
+    if (!part) { last = 'failed (an answer without sound)'; logger.warn?.(`narrator voice: ${model} answered without audio`); throw unavailable('The narrator\'s voice answered without sound.', { pause: true }); }
+    const bytes = Buffer.from(part.data, 'base64');
+    const type = String(part.mimeType ?? '').toLowerCase();
+    // A container (wav, mp3, ogg) is passed on as it is; raw PCM ("audio/L16;codec=pcm;rate=24000") is wrapped.
+    const contained = /wav|mpeg|mp3|ogg|opus|aac|flac/.test(type);
+    const rate = Number(type.match(/rate=(\d+)/)?.[1]) || 24000;
+    const seconds = contained ? null : pcmSeconds(bytes.length, rate);
+    const overlong = finish === 'MAX_TOKENS' ? 'a clip cut off at its length cap'
+      : seconds !== null && seconds > longest ? `a clip of ${seconds.toFixed(1)} s for ${line.length} characters (at most ${longest.toFixed(1)} s)` : null;
+    return { ...(contained ? { audio: bytes, type: type.split(';')[0] } : { audio: wavOf(bytes, { rate }), type: 'audio/wav' }), ...(overlong ? { overlong } : {}) };
+  }
 }

@@ -101,7 +101,7 @@ await first.run(async ({ page, check, shot, arrived, tap, runtime }) => {
   await first.say(ANSWER);
   await hockeyCard(page).waitFor({ timeout: 5000 });
   const card = (await hockeyCard(page).textContent()).replace(/\s+/g, ' ');
-  check(card.includes('Shoot the word using its matching translation. Hold to pick up, release to throw. Try bank shots and adding spin for extra points.') && card.includes('Entered in your guidebook.') && await pop(page).count() === 0, `the first Word Pop is told first, on a card: "${card}"`);
+  check(card.includes('Play this while the reply is loading. Shoot the word using its matching translation. Hold to pick up, release to throw. Try bank shots and adding spin for extra points. Once the reply is ready, the next pop shows it.') && card.includes('Entered in your guidebook.') && await pop(page).count() === 0, `the first Word Pop is told first, on a card: "${card}"`);
   await shot('00-word-hockey-card');
   await hockeyCard(page).getByRole('button', { name: 'Begin' }).click();
   await pop(page).waitFor({ timeout: 5000 });

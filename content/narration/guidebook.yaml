@@ -71,9 +71,10 @@ entries:
       the tap once more with the following in-breath, where the ring glows next.
 
   # Round 238: told by the page before the first Word Pop of a game (the owner's words, "Word Hockey"), and entered then.
+  # Round 241 (the owner): it first says that the game is played while the reply is loading, and how the reply comes.
   - id: word_hockey
     title: Word Hockey
     when: { event: pop_wait }
     text: >-
-      Shoot the word using its matching translation. Hold to pick up, release to throw. Try bank shots and adding
-      spin for extra points.
+      Play this while the reply is loading. Shoot the word using its matching translation. Hold to pick up, release
+      to throw. Try bank shots and adding spin for extra points. Once the reply is ready, the next pop shows it.

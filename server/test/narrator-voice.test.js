@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createApp } from '../src/app.js';
-import { NARRATOR_MODEL, NARRATOR_VOICE, createNarratorVoice, wavOf } from '../src/narrator-voice.js';
+import { AUDIO_TOKENS_PER_SECOND, NARRATOR_MODEL, NARRATOR_VOICE, createNarratorVoice, longestSeconds, wavOf } from '../src/narrator-voice.js';
 
 const quiet = { warn() {}, error() {} };
 const pcm = Buffer.from([1, 0, 2, 0, 3, 0, 4, 0]);
@@ -16,7 +16,7 @@ test('a clip is asked of the text-to-speech model with the voice, wrapped as a W
   const clip = await voice.speak('  You stop at   the cart. ');
   assert.equal(calls[0].url, `https://generativelanguage.googleapis.com/v1beta/models/${NARRATOR_MODEL}:generateContent`);
   assert.equal(calls[0].key, 'server-key');
-  assert.deepEqual(calls[0].body.generationConfig, { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: NARRATOR_VOICE } } } });
+  assert.deepEqual(calls[0].body.generationConfig, { responseModalities: ['AUDIO'], maxOutputTokens: Math.ceil(longestSeconds('You stop at the cart.') * AUDIO_TOKENS_PER_SECOND), speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: NARRATOR_VOICE } } } });
   assert.match(calls[0].body.contents[0].parts[0].text, /#### TRANSCRIPT\nYou stop at the cart\.$/);
   assert.equal(clip.type, 'audio/wav');
   assert.deepEqual(clip.audio, wavOf(pcm));
@@ -28,6 +28,33 @@ test('a clip is asked of the text-to-speech model with the voice, wrapped as a W
   assert.deepEqual(voice.status(), { hosted: true, model: NARRATOR_MODEL, voice: NARRATOR_VOICE, last: 'ok' });
   await voice.speak('Another.', { apiKey: 'friend-key' });
   assert.equal(calls[1].key, 'friend-key');
+});
+
+// Round 241: the model at times reads its transcript again. A clip longer than the line can need, or cut off at the
+// output cap, is asked for once more; a second as long is not played (`skip`), and nothing is kept.
+test('a clip read too long is asked for again, and a second too long is skipped', async () => {
+  const line = 'The jungle closes over the road.'; // 32 characters: at most 7.3 s
+  const seconds = (s) => Buffer.alloc(Math.round(s * 24000) * 2);
+  const answer = (audio, finishReason = 'STOP') => ({ ok: true, status: 200, json: async () => ({ candidates: [{ finishReason, content: { parts: [{ inlineData: { mimeType: 'audio/L16;codec=pcm;rate=24000', data: audio.toString('base64') } }] } }] }) });
+  assert.ok(longestSeconds(line) > 7 && longestSeconds(line) < 8);
+  const replies = [answer(seconds(14)), answer(seconds(3))];
+  let calls = 0;
+  const voice = createNarratorVoice({ apiKey: 'k', fetchImpl: async () => { calls += 1; return replies.shift(); }, logger: quiet });
+  const clip = await voice.speak(line);
+  assert.equal(calls, 2);
+  assert.equal(clip.audio.readUInt32LE(40), seconds(3).length);
+  assert.equal(clip.overlong, undefined);
+  assert.equal(voice.status().last, 'ok');
+
+  const cut = [answer(seconds(5), 'MAX_TOKENS'), answer(seconds(14))];
+  let asked = 0;
+  const twice = createNarratorVoice({ apiKey: 'k', fetchImpl: async () => { asked += 1; return cut.shift(); }, logger: quiet });
+  const error = await twice.speak(line).then(() => null, (failure) => failure);
+  assert.equal(asked, 2);
+  assert.deepEqual([error.status, error.code, error.details.skip, error.details.pause], [503, 'NARRATOR_UNAVAILABLE', true, true]);
+  assert.match(twice.status().last, /^failed \(a clip of 14\.0 s/);
+  cut.push(answer(seconds(4)));
+  assert.equal((await twice.speak(line)).audio.readUInt32LE(40), seconds(4).length, 'nothing was kept: the next ask calls the model');
 });
 
 test('no key, a refusal, a spent allowance and an answer without sound are NARRATOR_UNAVAILABLE, with whether to ask again', async () => {

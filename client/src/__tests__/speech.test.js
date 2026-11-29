@@ -349,6 +349,16 @@ describe('the hosted narrator', () => {
     expect(calls).toHaveLength(3); // off for the visit
     expect(await clips('x'.repeat(1501))).toBeNull();
   });
+
+  test('round 241: a clip the voice read too long twice is skipped, and the next text is asked for at once', async () => {
+    const calls = [];
+    let answer = () => ({ ok: false, status: 503, json: async () => ({ error: { code: 'NARRATOR_UNAVAILABLE', details: { pause: true, skip: true } } }) });
+    const clips = createNarratorClips({ getSettings: () => ({ serverUrl: 'https://s', token: 't' }), getGeminiKey: () => null, now: () => 0, fetchImpl: async (url, init) => { calls.push(JSON.parse(init.body).text); return answer(); } });
+    expect(await clips('Long.')).toBeNull();
+    answer = () => ({ ok: true, status: 200, blob: async () => ({ size: 9 }) });
+    expect(await clips('Next.')).toEqual({ size: 9 });
+    expect(calls).toEqual(['Long.', 'Next.']);
+  });
 });
 
 // Round 208: the narrator's voice picked in Settings goes with the text, and a clip is kept by voice and text.
