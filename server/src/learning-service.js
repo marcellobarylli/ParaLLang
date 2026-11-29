@@ -1971,13 +1971,16 @@ export class LearningService {
     const out = (id, target) => kept.has(id) || keptForms.has(form(target));
     const pair = (id, target, meanings, fromSpellbook) => ({ id, target, meaning: meanings[0], meanings: [...meanings], fromSpellbook });
     const snapshot = this.spellbookSnapshot(envelope, null);
-    const words = snapshot.cards.filter((card) => card.meanings?.length && !out(card.vocabularyId, card.target)).map((card) => pair(card.vocabularyId, card.target, card.meanings, true)).reverse().slice(0, most);
-    const due = new Set(snapshot.cards.filter((card) => card.withheld?.meaning).map((card) => card.vocabularyId));
+    // Round 234 (the owner): due cards are played too. The snapshot withholds a due card's meaning, and new cards are
+    // due at once, so a Spellbook not yet reviewed gave no word and the game was the curriculum's first three. The
+    // meanings are read from the entry instead.
+    const meaningsOf = (card) => this.lookup.get(card.vocabularyId)?.accepted_translations ?? [];
+    const words = snapshot.cards.filter((card) => meaningsOf(card).length && !out(card.vocabularyId, card.target)).map((card) => pair(card.vocabularyId, card.target, meaningsOf(card), true)).reverse().slice(0, most);
     const seen = new Set(snapshot.cards.map((card) => card.vocabularyId));
     const pool = this.content.curriculum?.vocabulary.entries ?? this.content.vocabulary?.entries ?? [];
     for (const entry of pool) {
       if (words.length >= least) break;
-      if (seen.has(entry.id) || out(entry.id, entry.target) || due.has(entry.id) || !entry.accepted_translations?.length) continue;
+      if (seen.has(entry.id) || out(entry.id, entry.target) || !entry.accepted_translations?.length) continue;
       words.push(pair(entry.id, entry.target, entry.accepted_translations, false));
     }
     return { words };
