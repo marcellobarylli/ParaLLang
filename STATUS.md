@@ -34,13 +34,22 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-11-29: round 231, Word Pop settled; the walk is left alone
+
+Round 230's tuning window is removed; its slower throw (half the thumb's speed, at most 1400 px/s) is kept, the owner
+liked it. Only a single rebound off a wall is a bank shot; two or more pop as a direct hit does. The meditation (or
+Space Invaders) is played over the walk between conversations only when it is the "While you wait" setting: with Word
+Pop, the default, nothing is. Tests pass; seen in headless Chromium at phone size, **not on a phone**. **Merged to
+`main` and deployed** on the owner's word. [Architecture](docs/rounds/231/architecture.md),
+[findings](docs/rounds/231/findings.md).
+
 ## Addendum 2026-11-29: round 230, Word Pop tuning (developer)
 
 Word Pop's throw is halved (the box leaves at half the thumb's speed, at most 1400 px/s). With developer mode on,
 Settings, Developer has **Word Pop tuning**: a practice Word Pop under seven sliders (throw ×, throw cap, friction,
 bounce, the word's speed, its increase per pop, its fastest), applied at once, kept in this browser, and shown as one
 line to report back (Copy). Seen in headless Chromium at phone size, **not on a phone**. **Merged to `main` and
-deployed.** Open: the owner's setting, to be made the default. [Architecture](docs/rounds/230/architecture.md),
+deployed.** Taken back in round 231 but for the slower throw. [Architecture](docs/rounds/230/architecture.md),
 [findings](docs/rounds/230/findings.md).
 
 ## Addendum 2026-11-29: round 229, the hub's conversation is written while it is read
@@ -2263,6 +2272,7 @@ Newest first.
 
 | Round | Date | Topic | Design record | Findings | Commits |
 |---|---|---|---|---|---|
+| 231 | 11-29 | Round 230's tuning window removed, its throw kept; only a single rebound is a bank shot; nothing over the walk unless Meditation or Space Invaders is chosen; deployed | [231](docs/rounds/231/architecture.md) | [findings](docs/rounds/231/findings.md) | round 231 build, merged to `main` |
 | 230 | 11-29 | Word Pop's throw halved; developer mode's Word Pop tuning window (seven sliders, a practice game, a line to report); deployed | [230](docs/rounds/230/architecture.md) | [findings](docs/rounds/230/findings.md) | round 230 build, merged to `main` |
 | 229 | 11-29 | The road's hub starts its conversation as soon as it is up; Talk opens it at once; deployed | [229](docs/rounds/229/architecture.md) | [findings](docs/rounds/229/findings.md) | round 229 build, merged to `main` |
 | 228 | 11-29 | Word Pop, the default "While you wait": a Spellbook word drifting as in pong, translations flicked at it air-hockey style, a bank shot off a wall; ends at a pop; the walk keeps the meditation; `GET /api/spellbook/pairs`, newest first; the panel's own see-through; deployed | [228](docs/rounds/228/architecture.md) | [findings](docs/rounds/228/findings.md) | round 228 build and amendment, merged to `main` |

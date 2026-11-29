@@ -4,7 +4,8 @@
 //      flicked at the word passes through it, the right one pops it, a flick off a side wall is a bank shot; the
 //      reply ready does not end the game until the next pop; then the panel comes back with the reply. Settings'
 //      "While you wait" reads Word Pop and offers four choices.
-//   2. The road: Word Pop over the first conversation's wait, and the meditation (not Word Pop) over the walk on.
+//   2. The road: Word Pop over the first conversation's wait, and nothing over the walk on (round 231: the meditation
+//      only when it is the setting).
 // The thumb is scripted touches (CDP), aimed with the game's own state.
 //
 //   npm run build -w client
@@ -49,7 +50,7 @@ async function throwAt(page, { right = true, wall = null } = {}) {
   const s = await until(page, (each) => each?.phase === 'play' && each.options.every((option) => !option.moving));
   const option = s.options.find((each) => each.right === right);
   const reach = 200;
-  const speed = 1500; // about the speed of the scripted thumb, in pixels a second
+  const speed = 1300; // about the box's speed off the scripted thumb (round 230: half the thumb's, at most 1400)
   const target = (lead) => {
     const px = s.prompt.x + s.prompt.vx * lead;
     if (wall === 'left') return { x: option.w - px, y: s.prompt.y }; // its mirror in the wall the box's edge meets
@@ -66,8 +67,6 @@ async function throwAt(page, { right = true, wall = null } = {}) {
 if (RUN === 'encounter') {
 const first = await openGame({ out: OUT, provider: (content) => new PassingProvider(content), display: { breathing: true, strict: true }, delays: { [DIALOGUE]: 40000 } }); // strict: the scripted grader answers no light turn
 await first.run(async ({ page, check, shot, arrived, tap }) => {
-  // Round 230: the scripted thumb is aimed for round 228's throw (the thumb's own speed, at most 2600 px/s).
-  await page.addInitScript(() => localStorage.setItem('parallang.wordPopTune', JSON.stringify({ throwScale: 1, maxThrow: 2600 })));
   await first.toPortia();
   const alpha = await page.locator('.app-shell').evaluate((node) => getComputedStyle(node).getPropertyValue('--panel-alpha').trim());
   await first.say(ANSWER);
@@ -134,12 +133,11 @@ await first.run(async ({ page, check, shot, arrived, tap }) => {
 });
 }
 
-// 2. The road: Word Pop over the first conversation's wait; the meditation over the walk on (the owner: Word Pop is
-// not played between two conversations).
+// 2. The road: Word Pop over the first conversation's wait; nothing over the walk on (round 231, the owner: the
+// meditation is played between two conversations only when it is the setting).
 if (RUN === 'road') {
   const road = await openGame({ out: OUT, provider: (content) => new RoadProvider(content), serviceOptions: { seedSource: () => 4242 }, display: { breathing: true, strict: true }, delays: { [DIALOGUE]: 2500 } });
   await road.run(async ({ page, check, shot, runtime, tap }) => {
-    await page.addInitScript(() => localStorage.setItem('parallang.wordPopTune', JSON.stringify({ throwScale: 1, maxThrow: 2600 })));
     await road.open(); // a new game asks the learner's level first (round 216)
     await page.locator('.title-level input[type=radio]').first().check({ timeout: 60000 });
     await tap(page.getByRole('button', { name: 'The Journey 2: Journathan Returns (again)' }));
@@ -158,12 +156,13 @@ if (RUN === 'road') {
     check(true, 'road: popped, and the reply shows');
     await page.getByRole('button', { name: /^(Continue|Enter )/ }).waitFor({ state: 'attached', timeout: 30000 });
     await page.evaluate(() => window.__parallang.store.getState().roadContinue()); // the Continue under the panel's text
-    const intro = page.getByRole('dialog', { name: 'A breath while you wait' });
-    await Promise.race([breathing(page).waitFor({ timeout: 8000 }), intro.waitFor({ timeout: 8000 })]);
-    if (await intro.count()) { await shot('road-02-walk-intro'); await tap(intro.getByRole('button', { name: 'Begin' })); await breathing(page).waitFor({ timeout: 5000 }); }
-    check(await breathing(page).count() === 1, 'road: the walk to the next site is breathed through (the meditation)');
+    await page.waitForFunction(() => window.__parallang.store.getState().roadPhase === 'travel', null, { timeout: 8000 });
+    await sleep(400);
+    check(await breathing(page).count() === 0 && await page.getByRole('dialog', { name: 'A breath while you wait' }).count() === 0, 'road: no meditation over the walk (Word Pop is the setting)');
     check(await pop(page).count() === 0, 'road: no Word Pop over the walk');
-    await sleep(1500);
-    await shot('road-03-walk-meditation');
+    await shot('road-02-walk');
+    await page.getByLabel(/^Conversation with /).waitFor({ timeout: 30000 });
+    check(true, 'road: the next conversation opens when the camera is there');
+    await shot('road-03-next-conversation');
   });
 }

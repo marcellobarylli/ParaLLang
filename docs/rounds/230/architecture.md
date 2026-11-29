@@ -26,3 +26,8 @@ events in [`trail/journal.md`](trail/journal.md). No Codex critique. Findings: [
 `npm test` (server 643, client 423, aesthetic 96, mobile 320); `npm run build -w client`;
 `node client/scripts/word-pop-tuning-check.mjs docs/rounds/230/shots`; round 228's
 `word-pop-check.mjs` (both runs), now pinned to round 228's throw (×1, 2600) since its scripted thumb is aimed for it.
+
+## Outcome
+
+Taken back in round 231 ([architecture](../231/architecture.md)) on the owner's word, but for the slower throw, which
+is kept as fixed values.

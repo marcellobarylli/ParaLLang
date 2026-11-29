@@ -2,54 +2,25 @@
 // left and right at the top of the field like the ball of a game of pong. Three boxes rest at the bottom, each with a
 // translation; one is right. A box is dragged about the lower half and let go with the speed of the thumb, as in air
 // hockey: it slides, slows and rebounds off the four walls. The right one pops the word when it meets it; a wrong one
-// passes through it. A pop after a rebound off a wall is a bank shot, and its pop is grander. Then a new word comes.
+// passes through it. A pop after exactly one rebound off a wall is a bank shot, and its pop is grander (round 231: two
+// or more rebounds pop as a direct hit does). Then a new word comes.
 // When the reply is ready the game goes on until the next pop, and ends with it.
 //
 // This file is the game alone: no canvas, no clock, no randomness of its own. The game is changed in place.
-// Round 230: what the owner tunes in the developer's "Word Pop tuning" window (WordPopTuning.jsx), kept in this
-// browser. `throwScale` multiplies the thumb's speed at the release (round 228 had 1: "way too high", the owner);
-// `maxThrow` caps it; `friction` and `bounce` are the table's; the word's speed is `wordSpeed`, `wordQuicken` more per
-// pop, at most `wordMax`.
-export const TUNE = Object.freeze({
-  throwScale: { value: 0.5, min: 0.1, max: 1.5, step: 0.05, label: 'Throw (× thumb)' },
-  maxThrow: { value: 1400, min: 300, max: 3000, step: 50, label: 'Throw cap (px/s)' },
-  friction: { value: 0.55, min: 0, max: 3, step: 0.05, label: 'Friction (/s)' },
-  bounce: { value: 0.86, min: 0.3, max: 1, step: 0.02, label: 'Bounce (kept)' },
-  wordSpeed: { value: 46, min: 0, max: 200, step: 2, label: 'Word speed (px/s)' },
-  wordQuicken: { value: 7, min: 0, max: 30, step: 1, label: 'Word + per pop' },
-  wordMax: { value: 112, min: 0, max: 300, step: 2, label: 'Word max (px/s)' },
-});
-export const TUNE_KEY = 'parallang.wordPopTune';
-const decimals = (step) => (String(step).split('.')[1] ?? '').length;
-/** Every value of the tuning, each within its range and on its step; the default for anything else. */
-export function tuneOf(value) {
-  return Object.fromEntries(Object.entries(TUNE).map(([key, spec]) => {
-    const number = Number(value?.[key]);
-    if (!Number.isFinite(number)) return [key, spec.value];
-    const stepped = Math.round(Math.min(spec.max, Math.max(spec.min, number)) / spec.step) * spec.step;
-    return [key, Number(stepped.toFixed(decimals(spec.step)))];
-  }));
-}
-/** The tuning as one line, to report back. */
-export const tuneLine = (tune) => Object.keys(TUNE).map((key) => `${key}=${tuneOf(tune)[key]}`).join(' ');
-export function loadTune(storage) {
-  try { return tuneOf(JSON.parse(storage?.getItem?.(TUNE_KEY) ?? 'null')); } catch { return tuneOf(null); }
-}
-export function saveTune(tune, storage) {
-  const value = tuneOf(tune);
-  try { storage?.setItem?.(TUNE_KEY, JSON.stringify(value)); } catch { /* private mode: this page only */ }
-  return value;
-}
-
 export const WORD_POP = Object.freeze({
   font: 15, // pixels; the game's font is Courier New, whose letters are 0.6 of it wide
   fontMin: 10,
   pad: 10, // inside a box, either side
   promptY: 92, // the word's centre, below the status line
   restGap: 50, // a resting box's centre above the bottom
-  // Round 230: the word's speed, the friction, the bounce and the throw are the tuning's (TUNE, `game.tune`).
+  promptSpeed: [46, 112], // pixels a second: at the start and at the fastest; each pop adds `promptQuicken`
+  promptQuicken: 7,
+  friction: 0.55, // the share of a box's speed lost is 1 - e^(-friction × seconds)
+  bounce: 0.86, // speed kept off a wall
   bankSpeed: 60, // a rebound counts toward a bank shot only above this speed (not a box sliding along a wall)
   rest: 7, // pixels a second: slower than this a box stops
+  throwScale: 0.5, // round 230: the box leaves at half the thumb's speed (round 228's whole speed was too high; the owner kept this)
+  maxThrow: 1400, // and at most this, in pixels a second
   between: 0.55, // seconds from a pop to the next word,
   betweenBank: 0.85, // and from a bank shot
   enter: 0.32, // seconds a new box takes to come in
@@ -81,10 +52,10 @@ export function usableWords(words) {
 }
 
 /** A new game, or null when there are not three words to make one of. */
-export function newPop({ words, width = 320, height = 420, random = Math.random, tune = null } = {}) {
+export function newPop({ words, width = 320, height = 420, random = Math.random } = {}) {
   const deck = usableWords(words);
   if (deck.length < 3) return null;
-  const game = { tune: tuneOf(tune), width, height, deck, time: 0, popped: 0, banks: 0, round: 0, prompt: null, options: [], effects: [], particles: [], flash: 0, shake: 0, phase: 'play', wait: 0, done: false, last: null };
+  const game = { width, height, deck, time: 0, popped: 0, banks: 0, round: 0, prompt: null, options: [], effects: [], particles: [], flash: 0, shake: 0, phase: 'play', wait: 0, done: false, last: null };
   return deal(game, random) ? game : null;
 }
 
@@ -152,7 +123,7 @@ export function deal(game, random = Math.random) {
   if (!word) return null;
   const shown = (each) => (sense === 'target' ? each.meaning : each.target);
   const top = boxFor(sense === 'target' ? word.target : word.meaning, width - 32);
-  const speed = wordSpeedOf(game);
+  const speed = Math.min(WORD_POP.promptSpeed[1], WORD_POP.promptSpeed[0] + game.popped * WORD_POP.promptQuicken);
   game.prompt = { id: word.id, text: sense === 'target' ? word.target : word.meaning, sense, x: clamp(width * (0.3 + random() * 0.4), top.w / 2, width - top.w / 2), y: WORD_POP.promptY, w: top.w, h: top.h, font: top.font, vx: (random() < 0.5 ? -1 : 1) * speed, age: 0 };
   const chosen = shuffle([word, ...decoys], random);
   const sizes = chosen.map((each) => boxFor(shown(each), width * 0.44));
@@ -187,18 +158,15 @@ export function moveHeld(game, index, x, y) {
   option.y = clamp(y, lineOf(game) + option.h / 2, game.height - option.h / 2);
 }
 
-/** The word's speed now: the tuning's start, more per pop, at most its fastest. */
-const wordSpeedOf = (game) => Math.min(game.tune.wordMax, game.tune.wordSpeed + game.popped * game.tune.wordQuicken);
-
-/** A held box let go with the thumb's speed (pixels a second), times the tuning's `throwScale`, capped. */
+/** A held box let go with the thumb's speed (pixels a second), halved and capped; `raw` takes the speed as it is. */
 export function release(game, index, vx = 0, vy = 0, { raw = false } = {}) {
   const option = game.options[index];
   if (!option?.held) return;
-  const by = raw ? 1 : game.tune.throwScale;
+  const by = raw ? 1 : WORD_POP.throwScale;
   const x = (Number.isFinite(vx) ? vx : 0) * by;
   const y = (Number.isFinite(vy) ? vy : 0) * by;
   const speed = Math.hypot(x, y);
-  const scale = !raw && speed > game.tune.maxThrow ? game.tune.maxThrow / speed : 1;
+  const scale = !raw && speed > WORD_POP.maxThrow ? WORD_POP.maxThrow / speed : 1;
   Object.assign(option, { held: false, vx: x * scale, vy: y * scale, bounces: 0 });
 }
 
@@ -231,7 +199,7 @@ const BANK_COLOURS = ['#f6dc8c', '#9ad8e6', '#e6a3c4', '#b5e7bb', '#ecece4'];
 
 function pop(game, option, random) {
   const { prompt } = game;
-  const bank = option.bounces > 0;
+  const bank = option.bounces === 1; // round 231 (the owner): one rebound exactly is the shot worth more; more is a plain pop
   const x = (prompt.x + option.x) / 2;
   const y = (prompt.y + option.y) / 2;
   game.popped += 1;
@@ -271,10 +239,10 @@ function slide(game, option, dt) {
     option.y += option.vy * h;
     const speed = Math.hypot(option.vx, option.vy);
     const wall = (hit) => { if (hit && speed > WORD_POP.bankSpeed) option.bounces += 1; };
-    if (option.x - option.w / 2 < 0) { option.x = option.w / 2; wall(option.vx < 0); option.vx = Math.abs(option.vx) * game.tune.bounce; }
-    if (option.x + option.w / 2 > width) { option.x = width - option.w / 2; wall(option.vx > 0); option.vx = -Math.abs(option.vx) * game.tune.bounce; }
-    if (option.y - option.h / 2 < 0) { option.y = option.h / 2; wall(option.vy < 0); option.vy = Math.abs(option.vy) * game.tune.bounce; }
-    if (option.y + option.h / 2 > height) { option.y = height - option.h / 2; wall(option.vy > 0); option.vy = -Math.abs(option.vy) * game.tune.bounce; }
+    if (option.x - option.w / 2 < 0) { option.x = option.w / 2; wall(option.vx < 0); option.vx = Math.abs(option.vx) * WORD_POP.bounce; }
+    if (option.x + option.w / 2 > width) { option.x = width - option.w / 2; wall(option.vx > 0); option.vx = -Math.abs(option.vx) * WORD_POP.bounce; }
+    if (option.y - option.h / 2 < 0) { option.y = option.h / 2; wall(option.vy < 0); option.vy = Math.abs(option.vy) * WORD_POP.bounce; }
+    if (option.y + option.h / 2 > height) { option.y = height - option.h / 2; wall(option.vy > 0); option.vy = -Math.abs(option.vy) * WORD_POP.bounce; }
     if (game.prompt && overlaps(option, game.prompt)) {
       if (option.right) return true;
       if (!option.inside) option.through += 1; // a wrong one passes through it
@@ -288,9 +256,8 @@ function slide(game, option, dt) {
  * The game `dt` seconds on. `ready` is whether the reply has come: from then on the next pop ends the game. Returns
  * the game; `done` is set once and for all, when the last pop has played out.
  */
-export function stepPop(game, { dt = 0, ready = false, random = Math.random, width = game.width, height = game.height, tune = null } = {}) {
+export function stepPop(game, { dt = 0, ready = false, random = Math.random, width = game.width, height = game.height } = {}) {
   if (game.done) return game;
-  if (tune) game.tune = tuneOf(tune); // round 230: the tuning applies at once
   const step = clamp(dt, 0, WORD_POP.maxStep);
   game.time += step;
   if (width !== game.width || height !== game.height) resize(game, width, height);
@@ -324,11 +291,10 @@ export function stepPop(game, { dt = 0, ready = false, random = Math.random, wid
   }
   const { prompt } = game;
   prompt.age += step;
-  prompt.vx = (prompt.vx < 0 ? -1 : 1) * wordSpeedOf(game);
   prompt.x += prompt.vx * step;
   if (prompt.x - prompt.w / 2 < 0) { prompt.x = prompt.w / 2; prompt.vx = Math.abs(prompt.vx); }
   if (prompt.x + prompt.w / 2 > game.width) { prompt.x = game.width - prompt.w / 2; prompt.vx = -Math.abs(prompt.vx); }
-  const decay = Math.exp(-game.tune.friction * step);
+  const decay = Math.exp(-WORD_POP.friction * step);
   for (const option of [...game.options]) {
     if (option.held || option.leaving) continue;
     if (option.vx === 0 && option.vy === 0) continue;

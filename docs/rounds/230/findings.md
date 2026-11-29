@@ -25,4 +25,4 @@ Not tried on a phone; the defaults are a guess until the owner reports a setting
 
 ## Open items
 
-- The owner's setting, to be made the default.
+- Closed in round 231: the owner kept these defaults and the window was removed.

@@ -4,7 +4,7 @@ import { loadSettings, saveSettings as persistSettings, settingsProblem, SAME_OR
 import { LEVELS, clampImmersion, clampVolume, immersionOf, loadDisplay, saveDisplay, volumesOf, waitModeOf } from '../display.js';
 import { LANGUAGE_KEY, LEVEL_KEY, NEW_GAME_KEY, SHARE_KEY, chooseSlot, clearSlot, currentSlot, learnerOf, setSlotLanguage, slotSummaries, slottedStorage } from '../slots.js';
 import { unexploredSites } from '../dungeonModel.js';
-import { loadTune, saveTune, spellbookWords } from '../wordPop.js';
+import { spellbookWords } from '../wordPop.js';
 import { createRoadSlice } from './roadSlice.js';
 
 // Round 148: the share of target language the player chose (Settings), as the server takes it.
@@ -931,11 +931,6 @@ export function createGameStore({ api: givenApi, storage: baseStorage = browserS
         return words.length >= 3 ? words : fetchWaitWords();
       },
       prefetchWaitWords: () => { waitWordsAhead = fetchWaitWords(); },
-      // Round 230: Word Pop's tuning (developer mode's "Word Pop tuning" window), kept in this browser.
-      wordPopTune: loadTune(storage),
-      setWordPopTune: (patch) => set({ wordPopTune: saveTune(patch === null ? null : { ...get().wordPopTune, ...patch }, storage) }),
-      wordPopTuning: false,
-      setWordPopTuning: (open) => set({ wordPopTuning: open === true }),
       // The Spellbook shows the last snapshot at once and the server's when it answers (cards fall due by the clock).
       openSpellbook: () => {
         set({ view: 'spellbook', reviewChallenge: null, reviewResult: null, error: null });

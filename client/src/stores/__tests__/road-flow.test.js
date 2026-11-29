@@ -83,8 +83,8 @@ test('a conversation, then on rails: the next site is the pacing\'s, and its con
 
 // Round 216: the breathing is played over the walk; the conversation opens once the camera is there, the conversation
 // is loaded and the breathing has ended.
-test('with the breathing on, the walk is breathed: the conversation waits for the camera and for the breathing', async () => {
-  const ctx = await onTheRoad({ storage: memoryStorage({ 'parallang.display': JSON.stringify({ streamlined: false, strict: true }) }) });
+test('with the meditation chosen, the walk is breathed: the conversation waits for the camera and for the breathing', async () => {
+  const ctx = await onTheRoad({ storage: memoryStorage({ 'parallang.display': JSON.stringify({ streamlined: false, strict: true, wait: 'meditation' }) }) });
   const { s } = ctx;
   s().onRoadArrived();
   await s().roadTalk();
@@ -99,6 +99,21 @@ test('with the breathing on, the walk is breathed: the conversation waits for th
   expect(s().roadPhase).toBe('encounter');
   s().roadBreathed(); // a second end is nothing
   expect(s().roadPhase).toBe('encounter');
+});
+
+// Round 231 (the owner): with Word Pop (the default) nothing is played over the walk; Space Invaders, chosen, is.
+test('with Word Pop, the default, the walk is not breathed: the conversation opens when the camera is there', async () => {
+  for (const [wait, breathed] of [[null, false], ['pop', false], ['invaders', true]]) {
+    const ctx = await onTheRoad({ storage: memoryStorage({ 'parallang.display': JSON.stringify({ streamlined: false, strict: true, ...(wait ? { wait } : {}) }) }) });
+    const { s } = ctx;
+    s().onRoadArrived();
+    await s().roadTalk();
+    await finish(ctx);
+    await s().roadContinue();
+    expect([wait, s().roadBreathing]).toEqual([wait, breathed]);
+    s().onRoadArrived();
+    expect(s().roadPhase).toBe(breathed ? 'travel' : 'encounter');
+  }
 });
 
 test('off the rails: any site ahead may be walked to, and it holds what the map said', async () => {

@@ -23,7 +23,7 @@
 // and what a finished conversation does to the curriculum. `road` and `curriculum` are its view, as sent. On rails
 // (a display preference, on by default) the way on is the server's `road.rails`: the pacing's own choice.
 
-import { immersionOf } from '../display.js';
+import { immersionOf, waitModeOf } from '../display.js';
 import { NEW_GAME_KEY } from '../slots.js';
 
 // Round 175: the landscape the title screen shows, kept in this browser: { seed, at }.
@@ -74,6 +74,10 @@ export function createRoadSlice({ set, get, api, quiet, withSpellbook, takeProgr
     if (!api.setRoadMode || (view.road.streamlined ?? wanted) === wanted) return view;
     try { const told = await api.setRoadMode(learnerId, wanted); return usable(told) ? told : view; } catch { return view; }
   };
+
+  // Round 231 (the owner): something is played over the walk only when Settings' "While you wait" chose it: the
+  // meditation, or Space Invaders. With Word Pop (the default) the walk is the walk.
+  const walkBreathed = (display) => display?.breathing !== false && ['meditation', 'invaders'].includes(waitModeOf(display?.waitMode));
 
   // The conversation is on the screen once the camera is there and the conversation of this site is loaded.
   const maybeOpen = () => {
@@ -281,7 +285,7 @@ export function createRoadSlice({ set, get, api, quiet, withSpellbook, takeProgr
         if (!usable(view)) throw new Error('The server is being updated. Try again in a few minutes.');
         roadRequest += 1;
         takeRoad(view);
-        set({ ...quiet, roadPhase: 'travel', roadFrom: from, roadArrival: 'travel', roadArrived: false, roadBreathing: get().display?.breathing !== false, roadShown: get().roadShown + 1, roadTravelling: false, roadResult: null });
+        set({ ...quiet, roadPhase: 'travel', roadFrom: from, roadArrival: 'travel', roadArrived: false, roadBreathing: walkBreathed(get().display), roadShown: get().roadShown + 1, roadTravelling: false, roadResult: null });
         backup(learnerId);
         await get().roadTalk();
       } catch (error) {
