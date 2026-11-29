@@ -6,7 +6,7 @@ transcripts: [`docs/playtests/2026-11-29-nonsense`](../../playtests/2026-11-29-n
 
 - **Artifact:** the curriculum's skeleton (`content/curriculum/0*.yaml`: rewritten asks and a new `setup` per
   objective); `server/src/road/curriculum.js` (the `setup` field); `server/src/road/encounters.js` (the intent's
-  set-up sentence); `prompts/system/conversation_shared.txt`; `server/scripts/playtest.js` (`--kind`, `--picks`); `server/src/learning-service.js` (`sceneWeather`, the encounter's `weather`);
+  set-up sentence); `prompts/system/conversation_shared.txt`, `dialogue_mixed.txt`, `prompts/encounter/light_turn.txt`; `server/src/road/characters.js` (two checkpoint premises); `server/scripts/playtest.js` (`--kind`, `--picks`); `server/src/learning-service.js` (`sceneWeather`, the encounter's `weather`);
   `server/test/road.test.js`, `server/test/road-weather.test.js`, `server/test/encounters.test.js` and the fixture `gerald-prompts-r236.json`.
 
 ## Decisions
@@ -38,7 +38,15 @@ transcripts: [`docs/playtests/2026-11-29-nonsense`](../../playtests/2026-11-29-n
    The sky of the 3D road still turns.
 7. **The playtest harness places any kind of conversation**: `--kind gate|checkpoint|review` and `--picks`.
 
+8. **A light reply raises an open objective in time.** When the objectives still open are as many as the player's
+   answers left, the reply brings one in (a question the player is to ask is raised by leaving it plainly unsaid:
+   "nobody has asked for my name"). A line that sets up an objective ends on a question that leads to it.
+9. **The scene keeps what it holds**: things, names, prices and states said earlier are not swapped or contradicted.
+10. **The translation adds nothing** (`dialogue_mixed.txt`): each sentence of the line, in order, and no other.
+11. **Two checkpoint premises** no longer invite a list of the objectives (the Guild Assessor reads no questions out)
+    or rule out a price (the Toll Collector takes coins as well as sentences).
+
 ## Tests
 
-`npm test` (server, client, aesthetic, mobile); `npm run build -w client`; a live replay with
+`npm test` (server 646, client 428, aesthetic 96, mobile 320); `npm run build -w client`; a live replay with
 `server/scripts/playtest.js` on the claude-cli provider (Sonnet).

@@ -34,6 +34,19 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-11-29: round 236, conversations that make sense
+
+On the owner's report of nonsensical questions ("Che numero è?" after "too expensive"), five subagents played 30 road
+conversations against the live model: an objective taken out of its lesson (a gate, a checkpoint, a review) had lost
+its scene, so the character asked for the exercise, made up a pretext or never raised it. The asks now stand alone,
+a new `setup` per objective says what the character puts on the table first (a price, a remedy, lost property), the
+conversation rules forbid a question about nothing and a greeting that only greets, a light reply raises an open
+objective when the answers left run short, the translation adds nothing, and a road conversation keeps the time of
+day and weather of its start (it turned from night to dawn partway). Verified in 22 more conversations: no question
+about nothing, every objective of the gates met. Tests pass; Italian, Sonnet, light mode; **not on a phone**.
+**Merged to `main` and deployed** on the owner's word. [Architecture](docs/rounds/236/architecture.md),
+[findings](docs/rounds/236/findings.md).
+
 ## Addendum 2026-11-29: round 235, a reply is read once the text is scrolled to its bottom
 
 After an answer (and after Word Pop) the panel brings the correction box to the top, and the character's reply is no
@@ -2310,6 +2323,7 @@ Newest first.
 
 | Round | Date | Topic | Design record | Findings | Commits |
 |---|---|---|---|---|---|
+| 236 | 11-29 | Conversations that make sense: asks that stand alone out of their lesson, a `setup` the character puts on the table first, no question about nothing, a light reply raises an open objective in time, the weather of the start kept; playtested by subagents (52 conversations); deployed | [236](docs/rounds/236/architecture.md) | [findings](docs/rounds/236/findings.md) | round 236 build, merged to `main` |
 | 235 | 11-29 | A reply is read aloud only once the text is scrolled to its bottom (the correction box at the top stays quiet); an opening line at once; deployed | [235](docs/rounds/235/architecture.md) | [findings](docs/rounds/235/findings.md) | round 235 build, merged to `main` |
 | 234 | 11-29 | Word Pop draws from the whole Spellbook, no card held back, ordered by round 232's stack; the walk's travel caption is back when nothing is played over it; deployed | [234](docs/rounds/234/architecture.md) | [findings](docs/rounds/234/findings.md) | round 234 build, merged to `main` |
 | 233 | 11-29 | The hub's start-ahead tried again once a load that held it back has passed (a reopened game), one try per site; not reproduced; deployed | [233](docs/rounds/233/architecture.md) | [findings](docs/rounds/233/findings.md) | round 233 build, merged to `main` |

@@ -117,7 +117,7 @@ units:
         title: Here and there
         objectives:
           - { id: whereas, ask: "Compare for {name}: here one thing is done, whereas at home another", cue: "{name} cannot see why anybody would do it any other way than the way it is done here." }
-          - { id: similar, ask: "Tell {name} about something that is similar, or the same, at home", setup: "{name} describes a custom of this place" }
+          - { id: similar, ask: "Tell {name} about something that is similar, or the same, at home", setup: "{name} describes a custom of this place and asks whether it is the same where the player comes from" }
           - { id: prefer, ask: "Tell {name} which way you prefer, the custom here or the one at home, and why", setup: "{name} describes a custom of this place" }
       - id: customs_surprise
         title: What surprised you
