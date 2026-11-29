@@ -23,6 +23,11 @@ revelation:
 escalation:
   # Round 015 (critique 1.4): a fixed mix, so the corruption stays half English however long the fight runs.
   target_ratio_increase_per_turn: 0
+# Round 240: the fountain's clock objective in German targets the hours zwei to zwölf, which live in Flick's party file
+# (Italian's fountain asks only sono le, l'una, mezzogiorno and mezzanotte). Errata draws on whole files, so its chips
+# would miss them; they join one by one as ambient words, so the boss still reviews every location encounter's words.
+# Flick's Minuten stays out, as minuti does in Italian.
+ambient_vocabulary_ids: [zwei, vier, fuenf, sechs, sieben, acht, neun, zehn, elf, zwoelf]
 # Round 029 (backlog C1): forced repetition: every due card among the targets is reviewed before the first fight.
 drill_before: true
 companion_briefing:
@@ -46,12 +51,13 @@ containment_file:
   # Round 112: an annex in Errata's own voice (LORE.md, Infohazards: the root language; the branches' collision), as
   # round 111's on CM-001. The text holds no answer (server test). Authored, not generated; pending a native review.
   # Round 240: German minutes avoid every target form and four-letter stem of the pack (no sie, sich, ist, ein- or
-  # bleib-), hence "jene" for the voice and "der Rest" for what remains.
+  # bleib-) and the Bookshop's Sprache, hence "jene" for the voice, "der Rest" for what remains and the old poets'
+  # "Zunge" for the tongue.
   annex:
     id: "cm002_seam_minutes"
     title: "Annex A: minutes of the seam"
     redaction: "Your companion has blacked out every line of it. \"Not this one. This is the thing itself talking, not a file about it. If you read it, I will need a while to get over it: a hint fewer for each objective of the next conversation you finish.\""
-    text: "Protokoll des Spalts. Rücken die Äste näher, verlieren die Wörter ihren Sinn, wo Ast an Ast stößt. Fehler? Nein. Der Rest jeder Sprache, die jedermann missversteht, hat diese Gestalt. Darunter liegt, nahe der Wurzel des Baumes, die uralte Stimme. Jene irrt nie. Jene wartet."
+    text: "Protokoll des Spalts. Rücken die Äste näher, verlieren die Wörter ihren Sinn, wo Ast an Ast stößt. Fehler? Nein. Der Rest jeder Zunge, die jedermann missversteht, hat diese Gestalt. Darunter liegt, nahe der Wurzel des Baumes, die uralte Stimme. Jene irrt nie. Jene wartet."
     translation: "Minutes of the seam. When the branches draw near, words lose their meaning where they touch. A mistake? No. What remains of a tongue, when everyone understands it badly, has this shape. Beneath lies an ancient voice, near the root of the tree. That one never makes mistakes. It waits."
     glossary:
       - { word: "Protokoll", meaning: "minutes" }
@@ -60,7 +66,7 @@ containment_file:
       - { word: "verlieren die Wörter ihren Sinn", meaning: "words lose their meaning" }
       - { word: "irrt nie", meaning: "never makes mistakes" }
       - { word: "der Rest", meaning: "what remains" }
-      - { word: "Sprache", meaning: "tongue, speech" }
+      - { word: "Zunge", meaning: "tongue, speech (literary)" }
       - { word: "jedermann missversteht", meaning: "everyone understands it badly (misunderstands)" }
       - { word: "Wurzel", meaning: "root" }
       - { word: "wartet", meaning: "waits" }
