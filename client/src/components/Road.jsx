@@ -55,6 +55,9 @@ export function useWeather(seed, now = () => Date.now()) {
   return weather;
 }
 const SKY_MARK = { clear: '☀', 'grey skies': '☁', 'light rain': '☂', 'heavy rain': '☂', 'a storm': '⚡' };
+// Round 229: a conversation being written ahead, behind the hub, does not hold the player up.
+const busyLoading = (state) => state.encounterLoading && !(state.roadAhead && !state.roadTalkWanted);
+
 function WeatherLine({ seed }) {
   const weather = useWeather(seed);
   if (!weather) return null;
@@ -79,7 +82,7 @@ export function WaysAhead({ state, onPick = state.roadTravel }) {
     <ul className="ways road-ways" aria-label="Ways on">
       {sites.map((site) => (
         <li key={site.id}>
-          <button type="button" className={site.recommended ? 'primary-button' : 'secondary-button'} onClick={() => onPick(site.id)} disabled={state.roadTravelling || state.encounterLoading || state.isLoading}>
+          <button type="button" className={site.recommended ? 'primary-button' : 'secondary-button'} onClick={() => onPick(site.id)} disabled={state.roadTravelling || busyLoading(state) || state.isLoading}>
             <OfferLine offer={site.offer} />
           </button>
           <small className="way-why">{site.name}, by {WAY[site.way] ?? 'a way'}{site.recommended ? ' · the pacing\'s choice' : ''}</small>
@@ -105,7 +108,7 @@ function WayOn({ state }) {
   const { road } = state;
   const rails = state.display?.rails !== false;
   const next = road.frontier.find((site) => site.id === road.rails) ?? null;
-  const busy = state.roadTravelling || state.encounterLoading || state.isLoading;
+  const busy = state.roadTravelling || busyLoading(state) || state.isLoading;
   // Round 213 (issue #23): a change of level has pulled the land. The way on leads to the map first, where it is seen.
   if (road.event) return <button type="button" className="primary-button big-button" onClick={state.playRoadEvent} disabled={busy || state.roadEventLoading}>{state.roadEventLoading ? 'One moment…' : 'Continue'}</button>;
   if (!road.frontier.length) return <p>The road ends here, which it is not supposed to do.</p>;
@@ -141,6 +144,7 @@ export function WelcomeCard({ onClose, language }) {
 
 export function HubCard({ state }) {
   const { road, curriculum, roadLoading, roadError, encounterLoading } = state;
+  useEffect(() => { if (road?.current) state.roadPrepare?.(); }, [road?.at, road?.current?.id, state.roadPhase]); // round 229
   if (!road) {
     return (
       <section className="card road-card" aria-label={ROAD_NAME}>
@@ -152,9 +156,14 @@ export function HubCard({ state }) {
     );
   }
   const waiting = road.current;
-  const held = state.encounter?.state === 'ongoing' && state.encounter.road?.node === road.at;
+  // Round 229: the conversation starts being written as soon as the hub is up (roadPrepare); one started so, still
+  // being written or waiting behind the hub, reads "Talk to"; pressed before it is written, it says it is coming.
+  const ahead = state.roadAhead && !state.roadTalkWanted;
+  const ready = state.roadReady === road.at;
+  const held = state.encounter?.state === 'ongoing' && state.encounter.road?.node === road.at && !ready;
   const name = firstName(waiting?.character);
-  const talkLabel = encounterLoading ? `${name} is getting ready to talk…` : held ? 'Back to the conversation' : `Talk to ${name}`;
+  const loading = encounterLoading && !ahead;
+  const talkLabel = loading ? `${name} is getting ready to talk…` : held ? 'Back to the conversation' : `Talk to ${name}`;
   return (
     <section className="card road-card" aria-label={road.here.name}>
       <p className="eyebrow">{positionLine(curriculum)}</p>
@@ -170,7 +179,7 @@ export function HubCard({ state }) {
           <p className="who"><strong>{waiting.character.name}</strong>, {waiting.character.role}</p>
           <p className="description">{waiting.character.description}</p>
           <p className="what"><span className={`kind-tag kind-${waiting.kind}`}>{KIND[waiting.kind].label}</span> {waiting.title} <small>· {waiting.unitTitle}</small></p>
-          <button type="button" className="primary-button big-button" onClick={() => state.roadTalk()} disabled={encounterLoading || state.roadTravelling}>{talkLabel}</button>
+          <button type="button" className="primary-button big-button" onClick={() => state.roadTalk()} disabled={loading || state.roadTravelling}>{talkLabel}</button>
         </>
       ) : (
         <>
@@ -261,7 +270,7 @@ export function RoadMap({ state, onClose, closeLabel = 'Back to the road' }) {
     .map(([x, z]) => view.project(x, z, terrain.heightAt(x, z)).map((value) => value.toFixed(2)).join(',')).join(' ');
   const cleared = new Set(road.cleared);
   const chosen = road.frontier.find((site) => site.id === picked) ?? null;
-  const busy = state.roadTravelling || state.encounterLoading || state.isLoading || state.roadPhase === 'travel';
+  const busy = state.roadTravelling || busyLoading(state) || state.isLoading || state.roadPhase === 'travel';
   const leaving = state.roadPhase === 'encounter' && state.encounter?.state === 'ongoing';
   return (
     <main className="road-map-panel" aria-label="The map of the road">
@@ -386,7 +395,7 @@ export function CurriculumPanel({ state, onClose, closeLabel = 'Back to the road
         </section>
       )}
       <div className="button-row">
-        <button type="button" className="secondary-button" onClick={() => state.newRoad()} disabled={state.roadLoading || state.encounter?.state === 'ongoing'}>A new landscape (the curriculum is kept)</button>
+        <button type="button" className="secondary-button" onClick={() => state.newRoad()} disabled={state.roadLoading || (state.encounter?.state === 'ongoing' && state.roadReady !== road.at)}>A new landscape (the curriculum is kept)</button>
       </div>
     </main>
   );

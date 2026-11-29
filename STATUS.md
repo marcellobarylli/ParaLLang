@@ -34,6 +34,14 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-11-29: round 229, the hub's conversation is written while it is read
+
+On the road, the conversation of the site the hub shows starts being written as soon as the hub is on the screen,
+not when "Talk to" is pressed: on a new game the greeting is ready, or nearly, by the time the player has read down
+to the button, and Talk opens it at once. The hub reads as before until then; the map stays free. Tests pass; checked
+in headless Chromium at phone size, **not on a phone**. **Merged to `main` and deployed** on the owner's word.
+[Architecture](docs/rounds/229/architecture.md), [findings](docs/rounds/229/findings.md).
+
 ## Addendum 2026-11-29: round 228, Word Pop, the default wait
 
 "While you wait" has a new game, **Word Pop**, and it is the default: a word of the Spellbook (in the language or in
@@ -2246,6 +2254,7 @@ Newest first.
 
 | Round | Date | Topic | Design record | Findings | Commits |
 |---|---|---|---|---|---|
+| 229 | 11-29 | The road's hub starts its conversation as soon as it is up; Talk opens it at once; deployed | [229](docs/rounds/229/architecture.md) | [findings](docs/rounds/229/findings.md) | round 229 build, merged to `main` |
 | 228 | 11-29 | Word Pop, the default "While you wait": a Spellbook word drifting as in pong, translations flicked at it air-hockey style, a bank shot off a wall; ends at a pop; the walk keeps the meditation; `GET /api/spellbook/pairs`, newest first; the panel's own see-through; deployed | [228](docs/rounds/228/architecture.md) | [findings](docs/rounds/228/findings.md) | round 228 build and amendment, merged to `main` |
 | 222 | 11-28 | No character speaks faster than normal (the road's voices 0.8 to 1; a cap of 1 in the client); deployed | [222](docs/rounds/222/architecture.md) | [findings](docs/rounds/222/findings.md) | round 222 build, merged to `main` |
 | 221 | 11-28 | Narration only on a conversation's first and last lines; the follow brings the correction box to the top; deployed | [221](docs/rounds/221/architecture.md) | [findings](docs/rounds/221/findings.md) | round 221 build, merged to `main` |

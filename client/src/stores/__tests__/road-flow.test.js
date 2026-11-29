@@ -374,3 +374,33 @@ test('three replies complete a conversation whatever is said; keep chatting goes
   expect([s().encounter.state, s().encounter.transcript.length, s().assessment]).toEqual(['resolved', lines + 2, null]);
   expect(s().road.step).toBe(step);
 });
+
+// Round 229 (the owner): a new game's hub is long to read; its conversation is written meanwhile.
+test('the hub\'s conversation starts being written at once and waits behind the hub; Talk opens it with no second start', async () => {
+  const { s, server } = await onTheRoad();
+  const start = vi.spyOn(server.api, 'startEncounter');
+  const prepared = s().roadPrepare();
+  expect([s().roadAhead, s().encounterLoading, s().roadPhase]).toEqual([true, true, 'hub']);
+  await prepared;
+  expect([s().roadPhase, s().roadReady, s().encounter.state, s().encounter.road.node]).toEqual(['hub', '0,0', 'ongoing', '0,0']);
+  expect(start).toHaveBeenCalledTimes(1);
+  await s().roadPrepare(); // once is enough
+  expect(start).toHaveBeenCalledTimes(1);
+  await s().roadTalk();
+  expect([s().roadPhase, s().roadReady]).toEqual(['encounter', null]);
+  expect(start).toHaveBeenCalledTimes(1);
+});
+
+test('Talk pressed while the conversation is still being written ahead opens it as soon as it is written', async () => {
+  const { s, server } = await onTheRoad();
+  let release;
+  const real = server.api.startEncounter;
+  server.api.startEncounter = (...args) => new Promise((done) => { release = () => done(real(...args)); });
+  const prepared = s().roadPrepare();
+  await vi.waitFor(() => expect(release).toBeTypeOf('function'));
+  await s().roadTalk(); // pressed meanwhile: no second start
+  expect(s().roadTalkWanted).toBe(true);
+  release();
+  await prepared;
+  expect([s().roadPhase, s().roadReady, s().roadAhead, s().roadTalkWanted]).toEqual(['encounter', null, false, false]);
+});

@@ -275,7 +275,7 @@ export function createGameStore({ api: givenApi, storage: baseStorage = browserS
     const withSpellbook = (spellbook) => { spellbookVersion += 1; return spellbook; };
 
     // Review 1 of round 120 (R1.1): a Talk the player walked away from is no longer starting.
-    const quiet = { encounter: null, encounterLoading: false, partyStarting: null, siteError: null, assessment: null, xpGained: 0, levelUp: null, closedObjectives: 0, view: 'dialogue', draft: '', pendingInput: null };
+    const quiet = { encounter: null, encounterLoading: false, partyStarting: null, siteError: null, assessment: null, xpGained: 0, levelUp: null, closedObjectives: 0, view: 'dialogue', draft: '', pendingInput: null, roadAhead: false, roadTalkWanted: false, roadReady: null }; // round 229: and a road conversation started ahead
     const showVictory = () => set({ ...quiet, phase: 'victory', cameraArrived: false });
 
     // The camera sets off to site `index` (from site `walkFrom`, or down from wherever it is). A site that is not

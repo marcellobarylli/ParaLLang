@@ -92,6 +92,12 @@ export function createRoadSlice({ set, get, api, quiet, withSpellbook, takeProgr
     roadArrival: 'arrive', // how the 3D view should get to `road.at`: 'arrive' (from the sky), 'travel', 'stand'
     roadArrived: false,
     roadBreathing: false, // round 216: the breathing is played over the walk; the conversation opens once it has ended
+    // Round 229: the conversation of the site is started while the hub is read (roadPrepare). `roadAhead` while it is
+    // being written so; `roadTalkWanted` once Talk is pressed meanwhile; `roadReady` is the site whose conversation
+    // waits, written, behind the hub.
+    roadAhead: false,
+    roadTalkWanted: false,
+    roadReady: null,
     roadShown: 0, // counts the camera moves asked for, so the view takes each once
     roadLoading: false,
     roadTravelling: false, // a move is with the server
@@ -196,17 +202,23 @@ export function createRoadSlice({ set, get, api, quiet, withSpellbook, takeProgr
     },
 
     // The conversation waiting at the site the player stands at: a new one, or the one the store or the server holds.
-    roadTalk: async ({ restart = false } = {}) => {
+    // Round 229: `ahead` starts it while the hub is still read; it then waits behind the hub until Talk is pressed
+    // (or opens as soon as it is written, if Talk was pressed meanwhile). A start ahead that fails says nothing: Talk
+    // tries again.
+    roadTalk: async ({ restart = false, ahead = false } = {}) => {
       const s = get();
-      if (s.mode !== 'road' || !s.learnerId || s.encounterLoading) return;
+      if (s.mode !== 'road' || !s.learnerId) return;
+      if (s.encounterLoading) { if (!ahead && s.roadAhead) set({ roadTalkWanted: true }); return; }
       const held = !restart && s.encounter?.state === 'ongoing' && s.encounter.road?.node === s.road?.at;
-      if (held) { set({ roadPhase: 'encounter', roadError: null, error: null }); return; }
+      if (held && ahead) return;
+      if (held) { set({ roadPhase: 'encounter', roadReady: null, roadError: null, error: null }); return; }
       const learnerId = s.learnerId;
       const request = guard.bumpSite();
       const epoch = guard.epoch();
       const stale = () => request !== guard.site() || epoch !== guard.epoch() || get().mode !== 'road';
-      set({ encounterLoading: true, roadError: null, error: null });
+      set({ encounterLoading: true, roadAhead: ahead, roadTalkWanted: false, roadReady: null, ...(ahead ? {} : { roadError: null, error: null }) });
       const start = (again) => api.startEncounter(learnerId, { road: true, restart: again, immersion: immersionOf(get()) });
+      const waitsBehind = () => ahead && !get().roadTalkWanted;
       try {
         let result;
         try { result = await start(restart); }
@@ -216,24 +228,36 @@ export function createRoadSlice({ set, get, api, quiet, withSpellbook, takeProgr
           result = await start(true);
         }
         if (stale()) return;
-        set({ encounter: result.encounter, spellbook: withSpellbook(result.spellbook), encounterLoading: false, assessment: null, closedObjectives: 0, draft: '', pendingInput: null, xpGained: 0, levelUp: null, roadResult: null });
+        set({ encounter: result.encounter, spellbook: withSpellbook(result.spellbook), encounterLoading: false, roadAhead: false, assessment: null, closedObjectives: 0, draft: '', pendingInput: null, xpGained: 0, levelUp: null, roadResult: null });
+        if (waitsBehind()) { set({ roadReady: result.encounter.road?.node ?? get().road?.at ?? null }); return; }
+        set({ roadTalkWanted: false });
         if (get().roadPhase === 'travel') maybeOpen();
         else set({ roadPhase: 'encounter' });
       } catch (error) {
         if (stale()) return;
-        set({ encounterLoading: false, roadError: error.code === 'RUN_LOST' ? null : error.message });
+        if (waitsBehind()) { set({ encounterLoading: false, roadAhead: false }); return; }
+        set({ encounterLoading: false, roadAhead: false, roadTalkWanted: false, roadError: error.code === 'RUN_LOST' ? null : error.message });
         maybeOpen();
       }
     },
 
     // A walk to a site of the frontier. The conversation there starts being written at once, so it is ready, or
     // nearly, when the camera arrives.
+    // Round 229 (the owner): the conversation of the site the hub shows starts being written as soon as the hub is on
+    // the screen, so that it is ready, or nearly, when the player has read down to "Talk to".
+    roadPrepare: () => {
+      const s = get();
+      if (s.mode !== 'road' || s.roadPhase !== 'hub' || !s.learnerId || !s.road?.current || s.road?.event || s.encounterLoading || s.isLoading || s.roadTravelling || s.roadLoading) return undefined;
+      if (s.encounter?.road?.node === s.road.at && s.encounter.state === 'ongoing') return undefined; // held, or ready
+      return get().roadTalk({ ahead: true });
+    },
+
     roadTravel: async (nodeId) => {
       const s = get();
       // Round 213: a world event owed is watched before the walk on.
       if (s.mode === 'road' && s.road?.event) { await get().playRoadEvent(); return; }
       const resolved = s.roadPhase === 'encounter' && s.encounter?.state === 'resolved';
-      if (s.mode !== 'road' || !s.road || !s.learnerId || s.roadTravelling || s.encounterLoading || s.isLoading) return;
+      if (s.mode !== 'road' || !s.road || !s.learnerId || s.roadTravelling || (s.encounterLoading && !s.roadAhead) || s.isLoading) return;
       // Round 175: from the map, a conversation under way may be left unfinished to walk on.
       const leaving = s.roadPhase === 'encounter' && s.encounter?.state === 'ongoing';
       if (s.roadPhase !== 'hub' && !resolved && !leaving) return;
@@ -243,7 +267,7 @@ export function createRoadSlice({ set, get, api, quiet, withSpellbook, takeProgr
       const from = s.road.at;
       const current = () => epoch === guard.epoch() && get().learnerId === learnerId && get().mode === 'road';
       const move = (leave) => api.moveRoad(learnerId, { nodeId, ...(leave ? { leave: true } : {}) });
-      set({ roadTravelling: true, roadError: null, error: null, roadPanel: null });
+      set({ roadTravelling: true, roadError: null, error: null, roadPanel: null, roadReady: null, roadAhead: false, roadTalkWanted: false, encounterLoading: false }); // round 229: a start ahead is dropped
       guard.bumpSite();
       roadRequest += 1;
       try {
@@ -400,7 +424,7 @@ export function createRoadSlice({ set, get, api, quiet, withSpellbook, takeProgr
     // Another landscape. The curriculum's marks are kept unless `forget` is true.
     newRoad: async ({ forget = false } = {}) => {
       const s = get();
-      if (s.mode !== 'road' || !s.learnerId || s.roadLoading || s.encounter?.state === 'ongoing') return;
+      if (s.mode !== 'road' || !s.learnerId || s.roadLoading || (s.encounter?.state === 'ongoing' && s.roadReady !== s.road?.at) || (s.encounterLoading && !s.roadAhead)) return; // round 229: not for one started ahead
       const learnerId = s.learnerId;
       guard.bumpSite();
       roadRequest += 1;
