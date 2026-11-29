@@ -123,7 +123,7 @@ vocabulary:
   nahe: { t: "nahe", pos: adjective, en: ["near", "close"], forms: ["nahe", "ganz nah", "ganz nahe", "sehr nah", "es ist nah", "das ist nah", "nicht weit", "nicht weit weg"], ex: ["Der Bahnhof ist ganz nah.", "The station is very near."], n: "Spoken, nah: das ist ganz nah." }
   weit: { t: "weit", pos: adjective, en: ["far"], forms: ["weit", "weit weg", "sehr weit", "ganz weit"], ex: ["Ist das weit von hier?", "Is it far from here?"] }
   ich_spreche: { t: "ich spreche", pos: verb, en: ["I speak"], ex: ["Ich spreche ein bisschen Deutsch.", "I speak a little German."] }
-  ich_lerne: { t: "ich lerne", pos: verb, en: ["I learn", "I am learning"], ex: ["Ich lerne Deutsch.", "I am learning German."], n: "German has one present for 'I learn' and 'I am learning'." }
+  ich_lerne: { t: "ich lerne", pos: verb, en: ["I learn", "I am learning"], forms: ["ich lerne", "lerne ich", "wir lernen"], ex: ["Ich lerne Deutsch.", "I am learning German."], n: "German has one present for 'I learn' and 'I am learning'." }
   sprichst_du_englisch: { t: "sprichst du Englisch", pos: phrase, en: ["do you speak English"], forms: ["sprichst du Englisch", "sprechen Sie Englisch", "sprecht ihr Englisch", "kannst du Englisch", "können Sie Englisch", "koennen Sie Englisch"], ex: ["Entschuldigung, sprechen Sie Englisch?", "Excuse me, do you speak English?"], n: "A yes-no question puts the verb first." }
   # courtesy
   bitte: { t: "bitte", pos: interjection, en: ["please", "you're welcome"], ex: ["Einen Kaffee, bitte.", "A coffee, please."], n: "The same word answers 'Danke': bitte, you're welcome." }
@@ -149,7 +149,7 @@ vocabulary:
   neun: { t: "neun", pos: number, en: ["nine"], ex: ["Neun Euro.", "Nine euros."] }
   zehn: { t: "zehn", pos: number, en: ["ten"], ex: ["Zehn Minuten.", "Ten minutes."] }
   wie_viele: { t: "wie viele", pos: phrase, en: ["how many"], forms: ["wie viele", "wieviele"], ex: ["Wie viele Schafe sind das?", "How many sheep are there?"], n: "Wie viele with things you count; wie viel with an amount: wie viel Zeit?" }
-  jahre_alt: { t: "Jahre alt", pos: phrase, en: ["years old"], forms: ["Jahre alt", "Jahr alt", "Jahre"], ex: ["Ich bin zwanzig Jahre alt.", "I am twenty years old."], n: "Age takes sein: ich bin dreißig, or ich bin dreißig Jahre alt." }
+  jahre_alt: { t: "Jahre alt", pos: phrase, en: ["years old"], forms: ["Jahre alt", "Jahr alt", "Jahre", "Jahr", "Jahren"], ex: ["Ich bin zwanzig Jahre alt.", "I am twenty years old."], n: "Age takes sein: ich bin dreißig, or ich bin dreißig Jahre alt." }
   wie_alt_bist_du: { t: "wie alt bist du", pos: phrase, en: ["how old are you"], forms: ["wie alt bist du", "wie alt sind Sie", "wie alt seid ihr"], ex: ["Wie alt bist du, Sara?", "How old are you, Sara?"] }
   zwanzig: { t: "zwanzig", pos: number, en: ["twenty"], ex: ["Zwanzig Euro.", "Twenty euros."], n: "The units come first: einundzwanzig, twenty-one." }
   dreissig: { t: "dreißig", pos: number, en: ["thirty"], ex: ["Dreißig Minuten.", "Thirty minutes."], n: "Written with ß, the only ten that is: dreißig." }
@@ -160,7 +160,7 @@ vocabulary:
   in_ordnung: { t: "in Ordnung", pos: phrase, en: ["all right", "okay", "fine"], forms: ["in Ordnung", "alles klar", "geht klar", "passt"], ex: ["In Ordnung, ich nehme es.", "All right, I'll take it."], n: "Passt is southern: that fits, fine." }
   einverstanden: { t: "einverstanden", pos: adjective, en: ["agreed", "it's a deal"], forms: ["einverstanden", "abgemacht"], ex: ["Einverstanden, zehn Euro.", "Agreed, ten euros."] }
   # cafe
-  ich_moechte: { t: "ich möchte", pos: verb, en: ["I would like"], forms: ["ich möchte", "ich moechte"], ex: ["Ich möchte einen Kaffee.", "I would like a coffee."], n: "The polite way to ask for anything; the thing is in the accusative: einen Kaffee." }
+  ich_moechte: { t: "ich möchte", pos: verb, en: ["I would like"], forms: ["ich möchte", "ich moechte", "möchte ich", "moechte ich", "wir möchten", "wir moechten"], ex: ["Ich möchte einen Kaffee.", "I would like a coffee."], n: "The polite way to ask for anything; the thing is in the accusative: einen Kaffee." }
   ich_haette_gern: { t: "ich hätte gern", pos: phrase, en: ["I'd like", "I would like to have"], forms: ["ich hätte gern", "ich hätte gerne", "ich haette gern", "ich haette gerne"], ex: ["Ich hätte gern ein Wasser.", "I'd like a water."], n: "As common as ich möchte at a counter." }
   ich_nehme: { t: "ich nehme", pos: verb, en: ["I'll have", "I take"], ex: ["Ich nehme einen Tee.", "I'll have a tea."] }
   fuer_mich: { t: "für mich", pos: phrase, en: ["for me"], forms: ["für mich", "fuer mich"], ex: ["Für mich ein Bier.", "A beer for me."] }
@@ -191,15 +191,15 @@ vocabulary:
   ich_mag_nicht: { t: "ich mag nicht", pos: phrase, en: ["I don't like"], forms: ["ich mag nicht", "mag ich nicht", "ich mag das nicht", "ich mag es nicht", "das mag ich nicht", "gefällt mir nicht", "gefaellt mir nicht", "das gefällt mir nicht", "mir gefällt nicht", "gefallen mir nicht"], ex: ["Ich mag das nicht.", "I don't like that."], n: "nicht at the end: ich mag den Film nicht." }
   ich_mag_kein: { t: "ich mag kein", pos: phrase, en: ["I don't like", "I like no"], forms: ["ich mag kein", "ich mag keine", "ich mag keinen"], ex: ["Ich mag keinen Fisch.", "I don't like fish."], n: "kein before a noun without article: ich mag kein Bier, keine Milch, keinen Fisch." }
   nicht_gern: { t: "nicht gern", pos: phrase, en: ["don't like to"], forms: ["nicht gern", "nicht gerne", "nicht so gern"], ex: ["Ich tanze nicht gern.", "I don't like dancing."] }
-  magst_du: { t: "magst du", pos: phrase, en: ["do you like"], forms: ["magst du", "mögen Sie", "moegen Sie", "mögt ihr", "gefällt dir", "gefaellt dir", "gefällt es dir", "gefällt Ihnen", "gefaellt Ihnen", "gefällt es Ihnen"], ex: ["Magst du das Meer?", "Do you like the sea?"] }
+  magst_du: { t: "magst du", pos: phrase, en: ["do you like"], forms: ["magst du", "mögen Sie", "moegen Sie", "mögt ihr", "gefällt dir", "gefaellt dir", "gefällt es dir", "gefällt Ihnen", "gefaellt Ihnen", "gefällt es Ihnen", "es gefällt dir", "es gefaellt dir", "gefällt euch", "gefaellt euch", "gefallen dir", "gefallen Ihnen", "dir gefällt", "dir gefaellt", "Ihnen gefällt", "Ihnen gefaellt"], ex: ["Magst du das Meer?", "Do you like the sea?"] }
   ich_liebe: { t: "ich liebe", pos: verb, en: ["I love"], forms: ["ich liebe", "liebe ich"], ex: ["Ich liebe Schokolade.", "I love chocolate."] }
   total_gern: { t: "total gern", pos: phrase, en: ["really love to", "love"], forms: ["total gern", "total gerne", "wahnsinnig gern", "wahnsinnig gerne", "furchtbar gern", "für mein Leben gern"], ex: ["Ich wandere total gern.", "I love hiking."] }
   ich_hasse: { t: "ich hasse", pos: verb, en: ["I hate"], forms: ["ich hasse", "hasse ich"], ex: ["Ich hasse Montage.", "I hate Mondays."] }
   nicht_ausstehen: { t: "nicht ausstehen", pos: phrase, en: ["can't stand"], forms: ["nicht ausstehen", "nicht leiden"], ex: ["Ich kann Staus nicht ausstehen.", "I can't stand traffic jams."], n: "Ich kann ... nicht ausstehen: können second, the infinitive at the end." }
-  schrecklich: { t: "schrecklich", pos: adjective, en: ["terrible", "awful"], forms: ["schrecklich", "furchtbar", "ätzend", "aetzend"], ex: ["Warten finde ich schrecklich.", "I find waiting awful."] }
+  schrecklich: { t: "schrecklich", pos: adjective, en: ["terrible", "awful"], forms: ["schrecklich", "furchtbar", "ätzend", "aetzend", "schreckliche", "schrecklicher", "schreckliches", "schrecklichen", "furchtbare", "furchtbarer", "furchtbares", "furchtbaren"], ex: ["Warten finde ich schrecklich.", "I find waiting awful."] }
   sehr: { t: "sehr", pos: adverb, en: ["very much", "a lot", "very"], forms: ["sehr", "sehr sehr", "wahnsinnig", "unheimlich", "über alles", "ueber alles"], ex: ["Das mag ich sehr.", "I like that very much."] }
   gar_nicht: { t: "gar nicht", pos: phrase, en: ["not at all"], forms: ["gar nicht", "überhaupt nicht", "ueberhaupt nicht"], ex: ["Das mag ich gar nicht.", "I don't like that at all."] }
-  lieber: { t: "lieber", pos: adverb, en: ["rather", "prefer"], forms: ["lieber", "am liebsten"], ex: ["Ich trinke lieber Rotwein.", "I prefer red wine."], n: "Comparative of gern: ich trinke gern Tee, lieber Kaffee, am liebsten Wasser." }
+  lieber: { t: "lieber", pos: adverb, en: ["rather", "prefer"], forms: ["lieber", "am liebsten", "ich mag lieber"], ex: ["Ich trinke lieber Rotwein.", "I prefer red wine."], n: "Comparative of gern: ich trinke gern Tee, lieber Kaffee, am liebsten Wasser." }
   ich_bevorzuge: { t: "ich bevorzuge", pos: verb, en: ["I prefer"], ex: ["Ich bevorzuge den Zug.", "I prefer the train."], n: "Formal; in speech, lieber." }
   weil: { t: "weil", pos: conjunction, en: ["because"], ex: ["Weil es gut ist.", "Because it is good."], n: "weil sends the verb to the end: weil es süß ist." }
   warum: { t: "warum", pos: adverb, en: ["why"], forms: ["warum", "wieso", "weshalb"], ex: ["Warum trinkst du lieber Tee?", "Why do you prefer tea?"], n: "Asks 'why?'; the answer starts with weil." }

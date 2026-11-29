@@ -104,7 +104,7 @@ vocabulary:
   alt: { t: "alt", pos: adjective, en: ["old"], forms: ["alt", "alte", "alten", "ziemlich alt"], ex: ["Mein Großvater ist alt.", "My grandfather is old."], n: "Of a person, 'schon älter' is kinder than 'alt'." }
   nett: { t: "nett", pos: adjective, en: ["nice", "likeable"], forms: ["nett", "sehr nett", "nette", "sympathisch"], ex: ["Dein Bruder ist nett.", "Your brother is nice."] }
   freundlich: { t: "freundlich", pos: adjective, en: ["kind", "friendly"], forms: ["freundlich", "freundliche", "freundlicher", "lieb"], ex: ["Sie ist ein freundlicher Mensch.", "She is a kind person."] }
-  lustig: { t: "lustig", pos: adjective, en: ["funny", "fun"], forms: ["lustig", "lustige", "witzig"], ex: ["Meine Schwester ist lustig.", "My sister is funny."] }
+  lustig: { t: "lustig", pos: adjective, en: ["funny", "fun"], forms: ["lustig", "lustige", "witzig", "lustiger", "lustiges", "lustigen", "witzige", "witziger", "witziges", "witzigen"], ex: ["Meine Schwester ist lustig.", "My sister is funny."] }
   freund: { t: "Freund", pos: noun, en: ["friend"], forms: ["Freund", "Freundin", "Freunde", "Freundinnen"], ex: ["Lukas ist ein Freund von mir.", "Lukas is a friend of mine."], n: "'Mein Freund' often means 'my boyfriend'; 'ein Freund von mir' is just a friend." }
   wohnt: { t: "wohnt", pos: verb, en: ["he lives", "she lives"], forms: ["wohnt", "lebt"], ex: ["Meine Freundin wohnt in Dresden.", "My friend lives in Dresden."] }
   zusammen: { t: "zusammen", pos: adverb, en: ["together"], forms: ["zusammen", "gemeinsam", "miteinander"], ex: ["Wir essen zusammen.", "We eat together."] }
