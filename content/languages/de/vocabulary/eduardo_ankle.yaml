@@ -1,0 +1,48 @@
+# Micromort Mountain, Eduardo's ankle. Reference URLs follow the existing patterns and were not opened from the build
+# container; listed for the owner's content review.
+# Round 240: the German version, authored by Claude; it awaits a native speaker's review.
+version: eduardo-ankle-de-v1
+references:
+  - id: duden-hilfe
+    title: "Duden, Rechtschreibung: Hilfe"
+    url: "https://www.duden.de/rechtschreibung/Hilfe"
+  - id: duden-helfen
+    title: "Duden, Rechtschreibung: helfen"
+    url: "https://www.duden.de/rechtschreibung/helfen"
+  - id: duden-gipfel
+    title: "Duden, Rechtschreibung: Gipfel"
+    url: "https://www.duden.de/rechtschreibung/Gipfel"
+  - id: duden-fest
+    title: "Duden, Rechtschreibung: Fest"
+    url: "https://www.duden.de/rechtschreibung/Fest"
+entries:
+  - id: hilfe
+    kind: word
+    target: "Hilfe"
+    part_of_speech: noun
+    accepted_translations: ["help", "aid", "I help"]
+    surface_variants: ["Hilfe", "helfen", "helfe", "helf", "hilf"]
+    accent_insensitive: false
+    example: { target: "Ich helfe dir.", english: "I'll help you." }
+    note: "'Die Hilfe' is the noun (help); 'helfen' (to help) takes the dative: 'ich helfe dir', 'kann ich Ihnen helfen?'. Spoken, 'ich helf dir'."
+    reference_ids: [duden-hilfe, duden-helfen]
+  - id: gipfel
+    kind: word
+    target: "Gipfel"
+    part_of_speech: noun
+    accepted_translations: ["summit", "peak", "top"]
+    surface_variants: ["Gipfel", "Gipfeln"]
+    accent_insensitive: false
+    example: { target: "Der Gipfel ist voller Schnee.", english: "The summit is covered in snow." }
+    note: "'Gipfel' is masculine: der Gipfel, plural die Gipfel; 'bis zum Gipfel' is up to the top."
+    reference_ids: [duden-gipfel]
+  - id: fest
+    kind: word
+    target: "Fest"
+    part_of_speech: noun
+    accepted_translations: ["party", "festival"]
+    surface_variants: ["Fest", "Feste", "Weinfest"]
+    accent_insensitive: false
+    example: { target: "Was für ein schönes Fest!", english: "What a lovely party!" }
+    note: "'Fest' is neuter: das Fest, plural die Feste. It means a party or a festival; a wine festival is ein Weinfest."
+    reference_ids: [duden-fest]

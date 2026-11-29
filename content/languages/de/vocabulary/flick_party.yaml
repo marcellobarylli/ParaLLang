@@ -1,0 +1,250 @@
+# Round 240: German version authored by Claude; it awaits a native speaker's review. Let's go is a phrase in German
+# (los geht's, gehen wir), as on y va is in French.
+version: flick-party-de-v1
+references:
+  - id: dwds-gehen
+    title: 'DWDS: gehen'
+    url: https://www.dwds.de/wb/gehen
+  - id: dwds-zusammen
+    title: 'DWDS: zusammen'
+    url: https://www.dwds.de/wb/zusammen
+  - id: wiktionary-los-gehts
+    title: "Wiktionary: los geht's (German)"
+    url: https://en.wiktionary.org/wiki/los_geht%27s
+  - id: wiktionary-zwei
+    title: 'Wiktionary: zwei (German)'
+    url: https://en.wiktionary.org/wiki/zwei
+  - id: wiktionary-vier
+    title: 'Wiktionary: vier (German)'
+    url: https://en.wiktionary.org/wiki/vier
+  - id: wiktionary-fuenf
+    title: 'Wiktionary: fünf (German)'
+    url: https://en.wiktionary.org/wiki/f%C3%BCnf
+  - id: wiktionary-sechs
+    title: 'Wiktionary: sechs (German)'
+    url: https://en.wiktionary.org/wiki/sechs
+  - id: wiktionary-sieben
+    title: 'Wiktionary: sieben (German)'
+    url: https://en.wiktionary.org/wiki/sieben
+  - id: wiktionary-acht
+    title: 'Wiktionary: acht (German)'
+    url: https://en.wiktionary.org/wiki/acht
+  - id: wiktionary-neun
+    title: 'Wiktionary: neun (German)'
+    url: https://en.wiktionary.org/wiki/neun
+  - id: wiktionary-zehn
+    title: 'Wiktionary: zehn (German)'
+    url: https://en.wiktionary.org/wiki/zehn
+  - id: wiktionary-elf
+    title: 'Wiktionary: elf (German)'
+    url: https://en.wiktionary.org/wiki/elf
+  - id: wiktionary-zwoelf
+    title: 'Wiktionary: zwölf (German)'
+    url: https://en.wiktionary.org/wiki/zw%C3%B6lf
+  - id: wiktionary-minute
+    title: 'Wiktionary: Minute (German)'
+    url: https://en.wiktionary.org/wiki/Minute
+entries:
+  - id: los_gehts
+    kind: phrase
+    target: los geht's
+    part_of_speech: phrase
+    accepted_translations:
+      - let's go
+      - here we go
+      - we're going
+    surface_variants:
+      - los geht's
+      - los gehts
+      - auf geht's
+      - auf gehts
+      - gehen wir
+      - lass uns gehen
+      - lasst uns gehen
+      - wir gehen
+    accent_insensitive: false
+    example:
+      target: Gehen wir zum Markt!
+      english: Let's go to the market!
+    note: 'Los geht''s and auf geht''s (everyday, "off it goes") and gehen wir or lass uns gehen ("let us go") all mean "let''s go". Gehen wir? also asks "shall we go?".'
+    reference_ids:
+      - dwds-gehen
+      - wiktionary-los-gehts
+  - id: zusammen
+    kind: word
+    target: zusammen
+    part_of_speech: adverb
+    accepted_translations:
+      - together
+    surface_variants:
+      - zusammen
+      - gemeinsam
+    accent_insensitive: false
+    example:
+      target: Gehen wir zusammen.
+      english: Let's go together.
+    note: 'Gemeinsam says the same, a little more formally.'
+    reference_ids:
+      - dwds-zusammen
+  - id: zwei
+    kind: word
+    target: zwei
+    part_of_speech: numeral
+    accepted_translations:
+      - two
+    surface_variants:
+      - zwei
+      - zwo
+    accent_insensitive: false
+    example:
+      target: Es ist zwei Uhr.
+      english: "It is two o'clock."
+    note: 'Zwo is said for zwei on the phone and over a loudspeaker, so that it is not heard as drei.'
+    reference_ids:
+      - wiktionary-zwei
+  - id: vier
+    kind: word
+    target: vier
+    part_of_speech: numeral
+    accepted_translations:
+      - four
+    surface_variants:
+      - vier
+    accent_insensitive: false
+    example:
+      target: Es ist vier Uhr.
+      english: "It is four o'clock."
+    reference_ids:
+      - wiktionary-vier
+  - id: fuenf
+    kind: word
+    target: fünf
+    part_of_speech: numeral
+    accepted_translations:
+      - five
+    surface_variants:
+      - fünf
+      - fuenf
+    accent_insensitive: false
+    example:
+      target: Es ist fünf Uhr.
+      english: "It is five o'clock."
+    reference_ids:
+      - wiktionary-fuenf
+  - id: sechs
+    kind: word
+    target: sechs
+    part_of_speech: numeral
+    accepted_translations:
+      - six
+    surface_variants:
+      - sechs
+    accent_insensitive: false
+    example:
+      target: Es ist sechs Uhr.
+      english: "It is six o'clock."
+    reference_ids:
+      - wiktionary-sechs
+  - id: sieben
+    kind: word
+    target: sieben
+    part_of_speech: numeral
+    accepted_translations:
+      - seven
+    surface_variants:
+      - sieben
+    accent_insensitive: false
+    example:
+      target: Es ist sieben Uhr.
+      english: "It is seven o'clock."
+    note: 'Sieben is also a verb, to sift: wir sieben das Mehl.'
+    reference_ids:
+      - wiktionary-sieben
+  - id: acht
+    kind: word
+    target: acht
+    part_of_speech: numeral
+    accepted_translations:
+      - eight
+    surface_variants:
+      - acht
+    accent_insensitive: false
+    example:
+      target: Es ist acht Uhr.
+      english: "It is eight o'clock."
+    reference_ids:
+      - wiktionary-acht
+  - id: neun
+    kind: word
+    target: neun
+    part_of_speech: numeral
+    accepted_translations:
+      - nine
+    surface_variants:
+      - neun
+    accent_insensitive: false
+    example:
+      target: Es ist neun Uhr.
+      english: "It is nine o'clock."
+    reference_ids:
+      - wiktionary-neun
+  - id: zehn
+    kind: word
+    target: zehn
+    part_of_speech: numeral
+    accepted_translations:
+      - ten
+    surface_variants:
+      - zehn
+    accent_insensitive: false
+    example:
+      target: Es ist zehn Uhr.
+      english: "It is ten o'clock."
+    reference_ids:
+      - wiktionary-zehn
+  - id: elf
+    kind: word
+    target: elf
+    part_of_speech: numeral
+    accepted_translations:
+      - eleven
+    surface_variants:
+      - elf
+    accent_insensitive: false
+    example:
+      target: Es ist elf Uhr.
+      english: "It is eleven o'clock."
+    reference_ids:
+      - wiktionary-elf
+  - id: zwoelf
+    kind: word
+    target: zwölf
+    part_of_speech: numeral
+    accepted_translations:
+      - twelve
+    surface_variants:
+      - zwölf
+      - zwoelf
+    accent_insensitive: false
+    example:
+      target: Es ist zwölf Uhr.
+      english: "It is twelve o'clock."
+    reference_ids:
+      - wiktionary-zwoelf
+  - id: minuten
+    kind: word
+    target: Minuten
+    part_of_speech: noun
+    accepted_translations:
+      - minutes
+      - minute
+    surface_variants:
+      - Minuten
+      - eine Minute
+    accent_insensitive: false
+    example:
+      target: Noch fünf Minuten.
+      english: Five more minutes.
+    note: 'Singular die Minute: eine Minute, one minute.'
+    reference_ids:
+      - wiktionary-minute

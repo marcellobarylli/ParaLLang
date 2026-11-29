@@ -1,0 +1,71 @@
+# Round 240: German version authored by Claude; awaits a native speaker's review.
+id: marginalia_fragment
+character: characters/enemies/bookworm_marginalia.yaml
+party_of: old_bookshop_bookworm
+type: dialogue
+initial_prompt_template: encounter/greeting.txt
+turn_prompt_template: encounter/dialogue_turn.txt
+defeat_condition:
+  type: comprehension_and_response
+  description: Player praises Marginalia's fragment of The Journey and asks her to read it again, in German
+max_turns: 20
+resolved_message: Marginalia reads it again, slower, and annotates your face.
+escalation:
+  target_ratio_increase_per_turn: 0.05
+objectives:
+  - id: praise_story
+    prompt: Marginalia, now in your party, reads you a fragment of The Journey. Tell her the story is wonderful, using German.
+    intent: 'Marginalia, now travelling in the player''s party, reads aloud this fragment of The Journey in her greeting, exactly: "Journathan spricht mit dem Meer in zwei Sprachen. Das Meer antwortet in einer einzigen Sprache: in seiner eigenen." Then she asks what the player thought of die Geschichte. She does not say "wunderbar", "wundervoll", "noch einmal" or "nochmal" herself before the player has.'
+    target_vocabulary_ids:
+      - wunderbar
+    required_target_groups:
+      - - wunderbar
+    grammar_constraints:
+      - The player gives their own verdict in German that the story is wonderful.
+      - 'After sein the adjective takes no ending: die Geschichte ist wunderbar. Before a noun it agrees with it: eine wunderbare Geschichte (feminine), ein wunderbares Buch (neuter). Wundervoll counts the same.'
+      - Reject English-only answers, negated verdicts, and quotations.
+    accepted_examples:
+      - Die Geschichte ist wunderbar!
+      - Wunderbar!
+      - Das ist eine wunderbare Geschichte, Marginalia.
+      - Sie ist wundervoll.
+    negative_examples:
+      - text: It was wonderful.
+        reason: English-only; it does not use the German word.
+      - text: Die Geschichte ist wunderbare.
+        reason: After ist the adjective takes no ending; it must be wunderbar.
+      - text: Sie ist nicht wunderbar.
+        reason: A negated verdict is not praise.
+      - text: Journathan says it is wunderbar.
+        reason: It reports someone else's words.
+    reference_meaning: The player says the story is wonderful.
+    hint_limit: 2
+    next_objective: read_again
+    assessment_reference_ids:
+      - duden-wunderbar
+  - id: read_again
+    prompt: Ask Marginalia to read it again, using German.
+    intent: The player asks Marginalia to read the fragment again.
+    target_vocabulary_ids:
+      - noch_einmal
+    required_target_groups:
+      - - noch_einmal
+    grammar_constraints:
+      - The player asks Marginalia in German to read it again (noch einmal, or nochmal).
+      - Reject English-only requests, the player saying they will read it themself, and talk about the phrase.
+    accepted_examples:
+      - Noch einmal, bitte!
+      - Kannst du sie noch einmal vorlesen?
+      - Lies sie nochmal vor, Marginalia.
+    negative_examples:
+      - text: Again, please.
+        reason: English-only; it does not use the German phrase.
+      - text: Ich lese sie noch einmal.
+        reason: The player would read it again; the objective is to ask Marginalia to read.
+      - text: Noch einmal means again.
+        reason: It discusses the phrase rather than asking her.
+    reference_meaning: The player asks her to read it again.
+    hint_limit: 2
+    next_objective: null
+    assessment_reference_ids:
+      - duden-einmal

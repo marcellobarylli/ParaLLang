@@ -1,0 +1,112 @@
+# Round 240: German version authored by Claude; awaits a native speaker's review. Reference URLs follow the existing
+# patterns and were not opened from the build container.
+version: gerald-coffee-de-v1
+references:
+  - id: duden-kaffee
+    title: "Duden, Rechtschreibung: Kaffee"
+    url: "https://www.duden.de/rechtschreibung/Kaffee"
+  - id: duden-moegen
+    title: "Duden, Rechtschreibung: mögen"
+    url: "https://www.duden.de/rechtschreibung/moegen"
+  - id: duden-ohne
+    title: "Duden, Rechtschreibung: ohne"
+    url: "https://www.duden.de/rechtschreibung/ohne"
+  - id: duden-milch
+    title: "Duden, Rechtschreibung: Milch"
+    url: "https://www.duden.de/rechtschreibung/Milch"
+  - id: duden-espresso
+    title: "Duden, Rechtschreibung: Espresso"
+    url: "https://www.duden.de/rechtschreibung/Espresso"
+  - id: duden-schwarz
+    title: "Duden, Rechtschreibung: schwarz"
+    url: "https://www.duden.de/rechtschreibung/schwarz"
+  - id: dwds-kaffee
+    title: "DWDS: Kaffee"
+    url: "https://www.dwds.de/wb/Kaffee"
+  - id: wiktionary-kaffee
+    title: "Wiktionary: Kaffee (German)"
+    url: "https://en.wiktionary.org/wiki/Kaffee"
+  - id: wiktionary-moechte
+    title: "Wiktionary: möchte (German)"
+    url: "https://en.wiktionary.org/wiki/m%C3%B6chte"
+  - id: wiktionary-ohne
+    title: "Wiktionary: ohne (German)"
+    url: "https://en.wiktionary.org/wiki/ohne"
+  - id: wiktionary-milch
+    title: "Wiktionary: Milch (German)"
+    url: "https://en.wiktionary.org/wiki/Milch"
+  - id: wiktionary-espresso
+    title: "Wiktionary: Espresso (German)"
+    url: "https://en.wiktionary.org/wiki/Espresso"
+entries:
+  - id: kaffee
+    kind: word
+    target: "Kaffee"
+    part_of_speech: noun
+    accepted_translations: ["coffee", "a coffee"]
+    surface_variants: ["Kaffee", "Kaffees"]
+    accent_insensitive: false
+    example:
+      target: "Einen Kaffee, bitte."
+      english: "A coffee, please."
+    note: "Masculine: der Kaffee, so it is einen Kaffee when you order one (ich möchte einen Kaffee); two are zwei Kaffee or zwei Kaffees. In Germany ein Kaffee is usually a large cup of filter or machine coffee, not an espresso."
+    reference_ids: [duden-kaffee, dwds-kaffee, wiktionary-kaffee]
+  - id: ich_moechte
+    kind: phrase
+    target: "ich möchte"
+    part_of_speech: verb_phrase
+    accepted_translations: ["I would like", "I'd like"]
+    surface_variants: ["ich möchte", "ich moechte", "ich hätte gern", "ich haette gern", "ich hätte gerne", "ich haette gerne"]
+    accent_insensitive: true
+    example:
+      target: "Ich möchte einen Kaffee."
+      english: "I would like a coffee."
+    note: "Möchte, from mögen, is the polite I would like; ich hätte gern (or gerne) is just as common at a counter. Reviewed as ich möchte, not the infinitive mögen. Without the dots it reads ich mochte, I liked."
+    reference_ids: [duden-moegen, wiktionary-moechte]
+  - id: ohne_milch
+    kind: phrase
+    target: "ohne Milch"
+    part_of_speech: prepositional_phrase
+    accepted_translations: ["without milk", "no milk"]
+    surface_variants: ["ohne Milch"]
+    accent_insensitive: false
+    example:
+      target: "Ich möchte einen Kaffee ohne Milch."
+      english: "I would like a coffee without milk."
+    reference_ids: [duden-ohne, duden-milch, wiktionary-ohne, wiktionary-milch]
+  - id: espresso
+    kind: word
+    target: "Espresso"
+    part_of_speech: noun
+    accepted_translations: ["espresso", "an espresso"]
+    surface_variants: ["Espresso", "Espressos"]
+    accent_insensitive: false
+    example:
+      target: "Machst du mir einen Espresso?"
+      english: "Will you make me an espresso?"
+    note: "Masculine: der Espresso, einen Espresso; plural Espressos (or Espressi). Small, strong, made to order with an espresso machine."
+    reference_ids: [duden-espresso, wiktionary-espresso]
+  - id: kaffee_schwarz
+    kind: phrase
+    target: "Kaffee schwarz"
+    part_of_speech: noun_phrase
+    accepted_translations: ["black coffee", "coffee without milk"]
+    surface_variants: ["Kaffee schwarz", "schwarzer Kaffee", "schwarzen Kaffee", "schwarz"]
+    accent_insensitive: false
+    example:
+      target: "Ich trinke meinen Kaffee schwarz."
+      english: "I take my coffee black."
+    note: "Black, without milk (or sugar). Asked wie trinkst du ihn?, how do you take it?, you answer schwarz; before the noun the adjective takes an ending: ein schwarzer Kaffee, einen schwarzen Kaffee."
+    reference_ids: [duden-kaffee, duden-schwarz]
+  - id: mit_milch
+    kind: phrase
+    target: "mit Milch"
+    part_of_speech: prepositional_phrase
+    accepted_translations: ["with milk"]
+    surface_variants: ["mit Milch"]
+    accent_insensitive: false
+    example:
+      target: "Ich will keinen Kaffee mit Milch."
+      english: "I do not want coffee with milk."
+    note: "Milch is feminine: die Milch. Mit Milch und Zucker: with milk and sugar. A latte is a Latte macchiato or a Milchkaffee; eine Latte on its own is a wooden slat."
+    reference_ids: [duden-milch, wiktionary-milch]

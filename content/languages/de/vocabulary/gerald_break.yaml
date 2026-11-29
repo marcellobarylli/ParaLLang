@@ -1,0 +1,65 @@
+# Round 240: German version authored by Claude; awaits a native speaker's review. Reference URLs follow the existing
+# patterns and were not opened from the build container.
+version: gerald-break-de-v1
+references:
+  - id: duden-gut
+    title: "Duden, Rechtschreibung: gut"
+    url: "https://www.duden.de/rechtschreibung/gut"
+  - id: duden-ausgezeichnet
+    title: "Duden, Rechtschreibung: ausgezeichnet"
+    url: "https://www.duden.de/rechtschreibung/ausgezeichnet"
+  - id: duden-lecker
+    title: "Duden, Rechtschreibung: lecker"
+    url: "https://www.duden.de/rechtschreibung/lecker"
+  - id: duden-danke
+    title: "Duden, Rechtschreibung: danke"
+    url: "https://www.duden.de/rechtschreibung/danke"
+  - id: wiktionary-gut
+    title: "Wiktionary: gut (German)"
+    url: "https://en.wiktionary.org/wiki/gut"
+  - id: wiktionary-lecker
+    title: "Wiktionary: lecker (German)"
+    url: "https://en.wiktionary.org/wiki/lecker"
+  - id: wiktionary-danke
+    title: "Wiktionary: danke (German)"
+    url: "https://en.wiktionary.org/wiki/danke"
+entries:
+  - id: gut
+    kind: word
+    target: "gut"
+    part_of_speech: adjective
+    accepted_translations: ["good", "nice", "fine"]
+    surface_variants: ["gut", "sehr gut", "guter", "guten", "gute", "gutes"]
+    accent_insensitive: false
+    example: { target: "Der Kaffee ist gut.", english: "The coffee is good." }
+    note: "After ist it takes no ending: der Kaffee ist gut, sehr gut (very good). Before a noun it agrees: ein guter Kaffee (der Kaffee is masculine), eine gute Tasse Kaffee, einen guten Kaffee as an object."
+    reference_ids: [duden-gut, wiktionary-gut]
+  - id: ausgezeichnet
+    kind: word
+    target: "ausgezeichnet"
+    part_of_speech: adjective
+    accepted_translations: ["excellent", "very good"]
+    surface_variants: ["ausgezeichnet", "ausgezeichneter", "ausgezeichneten"]
+    accent_insensitive: false
+    example: { target: "Das ist ein ausgezeichneter Kaffee.", english: "That is an excellent coffee." }
+    reference_ids: [duden-ausgezeichnet]
+  - id: lecker
+    kind: word
+    target: "lecker"
+    part_of_speech: adjective
+    accepted_translations: ["tasty", "delicious", "yummy"]
+    surface_variants: ["lecker", "leckerer", "leckeren"]
+    accent_insensitive: false
+    example: { target: "Der Kaffee ist lecker!", english: "The coffee is tasty!" }
+    note: "The everyday word for food and drink that tastes good; sehr lecker, very tasty. Before a noun: ein leckerer Kaffee."
+    reference_ids: [duden-lecker, wiktionary-lecker]
+  - id: danke
+    kind: word
+    target: "danke"
+    part_of_speech: interjection
+    accepted_translations: ["thank you", "thanks"]
+    surface_variants: ["danke", "danke schön", "danke schoen", "dankeschön", "dankeschoen", "danke sehr", "vielen Dank", "herzlichen Dank", "tausend Dank"]
+    accent_insensitive: true
+    example: { target: "Vielen Dank, Gerald.", english: "Thanks a lot, Gerald." }
+    note: "Danke schön and vielen Dank: thank you very much. Tausend Dank, 'a thousand thanks', is warmer still."
+    reference_ids: [duden-danke, wiktionary-danke]

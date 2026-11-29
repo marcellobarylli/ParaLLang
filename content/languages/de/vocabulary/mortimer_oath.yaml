@@ -1,0 +1,33 @@
+# Round 240: German version authored by Claude; it awaits a native speaker's review.
+version: mortimer-oath-de-v1
+references:
+  - id: duden-beruhigen
+    title: "Duden: beruhigen"
+    url: "https://www.duden.de/rechtschreibung/beruhigen"
+  - id: duden-ruhig
+    title: "Duden: ruhig"
+    url: "https://www.duden.de/rechtschreibung/ruhig"
+  - id: dwds-versprechen
+    title: "DWDS: versprechen"
+    url: "https://www.dwds.de/wb/versprechen"
+entries:
+  - id: beruhige_dich
+    kind: phrase
+    target: "beruhige dich"
+    part_of_speech: phrase
+    accepted_translations: ["calm down", "calm yourself", "don't worry"]
+    surface_variants: ["beruhige dich", "beruhig dich", "beruhigen Sie sich", "ganz ruhig", "bleib ruhig", "bleiben Sie ruhig", "ruhig"]
+    accent_insensitive: false
+    example: { target: "Beruhige dich, Mortimer.", english: "Calm down, Mortimer." }
+    note: "Imperative of 'sich beruhigen', to someone you call du ('beruhig dich' when spoken); to someone you call Sie, 'beruhigen Sie sich'. 'Ganz ruhig!' and 'Bleib ruhig!' say the same."
+    reference_ids: [duden-beruhigen, duden-ruhig]
+  - id: ich_verspreche
+    kind: phrase
+    target: "ich verspreche"
+    part_of_speech: phrase
+    accepted_translations: ["I promise"]
+    surface_variants: ["ich verspreche", "ich verspreche es", "ich verspreche es dir", "ich verspreche es Ihnen", "ich verspreche dir", "ich verspreche Ihnen", "ich versprech's", "ich versprechs", "verspreche ich", "versprochen"]
+    accent_insensitive: false
+    example: { target: "Ich verspreche es dir.", english: "I promise you." }
+    note: "First person of 'versprechen'. 'Das verspreche ich dir' puts the verb before ich; on its own, 'Versprochen!' is the everyday 'I promise!'."
+    reference_ids: [dwds-versprechen]

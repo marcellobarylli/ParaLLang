@@ -1,0 +1,72 @@
+# Round 240: German version authored by Claude; it awaits a native speaker's review.
+id: mortimer_tasting
+character: characters/enemies/charcutier_mortimer.yaml
+party_of: butchers_stall_charcutier
+type: dialogue
+initial_prompt_template: encounter/greeting.txt
+turn_prompt_template: encounter/dialogue_turn.txt
+defeat_condition:
+  type: comprehension_and_response
+  description: Player says they like Mortimer's slice and asks for more, in German
+max_turns: 20
+resolved_message: Mortimer weighs your appetite and declares it Certified Ham, First Class.
+escalation:
+  target_ratio_increase_per_turn: 0.05
+# Round 045 (backlog G3): saying you like it and asking for more may come in either order.
+objectives_unordered: true
+objectives:
+  - id: like_it
+    prompt: Mortimer, now in your party, offers you a slice from his travelling hamper. Tell him you like it, using German.
+    intent: Mortimer, now travelling in the player's party, has cut the player one slice from his travelling hamper and waits for the player's own verdict. He does not say "schmeckt", "ich mag" or "mehr" himself before the player has.
+    target_vocabulary_ids:
+      - das_schmeckt
+    required_target_groups:
+      - - das_schmeckt
+    grammar_constraints:
+      - The player says in German that they like the slice, in their own words, with schmecken (das schmeckt mir, schmeckt gut) or ich mag das.
+      - 'One slice: the singular (das schmeckt mir, not die schmecken mir).'
+      - Reject English-only answers, negated verdicts (das schmeckt mir nicht), questions back to Mortimer, and quotations.
+    accepted_examples:
+      - Das schmeckt mir!
+      - Schmeckt super, Mortimer.
+      - Das mag ich, sehr lecker.
+    negative_examples:
+      - text: I like it.
+        reason: English-only; it does not use the German phrase.
+      - text: Das schmeckt mir nicht.
+        reason: A negated verdict is not liking it.
+      - text: Schmeckt es dir?
+        reason: It asks Mortimer instead of giving the player's own verdict.
+      - text: Mortimer says das schmeckt.
+        reason: It reports someone else's words.
+    reference_meaning: The player says they like the slice.
+    hint_limit: 2
+    next_objective: ask_more
+    assessment_reference_ids:
+      - duden-schmecken
+  - id: ask_more
+    prompt: Ask Mortimer for more, using German.
+    intent: The player asks Mortimer for more of the meat.
+    target_vocabulary_ids:
+      - mehr
+    required_target_groups:
+      - - mehr
+    grammar_constraints:
+      - The player asks for more in German.
+      - Reject English-only requests, refusals, and talk about the word.
+    accepted_examples:
+      - Mehr, bitte!
+      - Noch ein bisschen?
+      - Kann ich noch mehr haben?
+    negative_examples:
+      - text: More, please.
+        reason: English-only; it does not use the German word.
+      - text: Nicht mehr, danke.
+        reason: '"No more" refuses rather than asks for more.'
+      - text: Mehr is German for more.
+        reason: It discusses the word rather than asking for more.
+    reference_meaning: The player asks for more.
+    hint_limit: 2
+    next_objective: null
+    assessment_reference_ids:
+      - dwds-mehr

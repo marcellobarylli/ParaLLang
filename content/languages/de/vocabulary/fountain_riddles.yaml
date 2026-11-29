@@ -1,0 +1,406 @@
+# Round 011: The Cracked Fountain (commands, directions, time). Reference URLs follow the existing patterns and
+# were not opened from the build container; listed for the owner's content review.
+# Round 050 (backlog G5): telling the time and Flick's question.
+# Round 240: the German version, authored by Claude; it awaits a native speaker's review. The time is es ist and the
+# hour (with or without Uhr), es ist eins, es ist halb and the next hour, Viertel nach and vor, Mittag, Mitternacht.
+# No bare halb (it is also the butcher's half pound) and no bare halt (an English word).
+version: fountain-riddles-de-v1
+references:
+  - id: duden-aufhoeren
+    title: 'Duden, Rechtschreibung: aufhören'
+    url: https://www.duden.de/rechtschreibung/aufhoeren
+  - id: duden-stopp
+    title: 'Duden, Rechtschreibung: Stopp'
+    url: https://www.duden.de/rechtschreibung/Stopp
+  - id: duden-stehen-bleiben
+    title: 'Duden, Rechtschreibung: stehen bleiben'
+    url: https://www.duden.de/rechtschreibung/stehen_bleiben
+  - id: duden-reichen
+    title: 'Duden, Rechtschreibung: reichen'
+    url: https://www.duden.de/rechtschreibung/reichen
+  - id: duden-genug
+    title: 'Duden, Rechtschreibung: genug'
+    url: https://www.duden.de/rechtschreibung/genug
+  - id: duden-schauen
+    title: 'Duden, Rechtschreibung: schauen'
+    url: https://www.duden.de/rechtschreibung/schauen
+  - id: duden-rechts
+    title: 'Duden, Rechtschreibung: rechts'
+    url: https://www.duden.de/rechtschreibung/rechts
+  - id: duden-links
+    title: 'Duden, Rechtschreibung: links'
+    url: https://www.duden.de/rechtschreibung/links
+  - id: duden-geradeaus
+    title: 'Duden, Rechtschreibung: geradeaus'
+    url: https://www.duden.de/rechtschreibung/geradeaus
+  - id: duden-jetzt
+    title: 'Duden, Rechtschreibung: jetzt'
+    url: https://www.duden.de/rechtschreibung/jetzt
+  - id: duden-sofort
+    title: 'Duden, Rechtschreibung: sofort'
+    url: https://www.duden.de/rechtschreibung/sofort
+  - id: dwds-spaeter
+    title: 'DWDS, Wörterbuch: später'
+    url: https://www.dwds.de/wb/sp%C3%A4ter
+  - id: dwds-morgen
+    title: 'DWDS, Wörterbuch: morgen'
+    url: https://www.dwds.de/wb/morgen
+  - id: duden-uhr
+    title: 'Duden, Rechtschreibung: Uhr'
+    url: https://www.duden.de/rechtschreibung/Uhr
+  - id: duden-eins
+    title: 'Duden, Rechtschreibung: eins'
+    url: https://www.duden.de/rechtschreibung/eins
+  - id: dwds-halb
+    title: 'DWDS, Wörterbuch: halb'
+    url: https://www.dwds.de/wb/halb
+  - id: duden-viertel
+    title: 'Duden, Rechtschreibung: Viertel'
+    url: https://www.duden.de/rechtschreibung/Viertel
+  - id: duden-mittag
+    title: 'Duden, Rechtschreibung: Mittag'
+    url: https://www.duden.de/rechtschreibung/Mittag
+  - id: duden-mitternacht
+    title: 'Duden, Rechtschreibung: Mitternacht'
+    url: https://www.duden.de/rechtschreibung/Mitternacht
+  - id: duden-spaet
+    title: 'Duden, Rechtschreibung: spät'
+    url: https://www.duden.de/rechtschreibung/spaet
+entries:
+  - id: hoer_auf
+    kind: phrase
+    target: hör auf
+    part_of_speech: verb_phrase
+    accepted_translations:
+      - stop
+      - stop it
+      - quit it
+    surface_variants:
+      - hör auf
+      - hoer auf
+      - hör doch auf
+      - hoer doch auf
+      - hören Sie auf
+      - hoeren Sie auf
+      - aufhören
+      - aufhoeren
+      - stopp
+    accent_insensitive: false
+    example:
+      target: Hör auf, Flick!
+      english: Stop it, Flick!
+    note: Imperative of the separable verb aufhören (to stop), informal du form; hören Sie auf is the Sie form. Stopp! says the same in one word.
+    reference_ids:
+      - duden-aufhoeren
+      - duden-stopp
+  - id: bleib_stehen
+    kind: phrase
+    target: bleib stehen
+    part_of_speech: verb_phrase
+    accepted_translations:
+      - stop
+      - stand still
+      - keep still
+      - hold still
+    surface_variants:
+      - bleib stehen
+      - bleiben Sie stehen
+      - stehen bleiben
+      - stehenbleiben
+      - halt still
+      - halte still
+      - halten Sie still
+      - steh still
+    accent_insensitive: false
+    example:
+      target: Bleib stehen!
+      english: Stop where you are!
+    note: 'Bleib stehen! (stay standing) stops someone walking; halt still! asks them to keep still. Bleiben Sie stehen and halten Sie still are the Sie forms.'
+    reference_ids:
+      - duden-stehen-bleiben
+  - id: es_reicht
+    kind: phrase
+    target: es reicht
+    part_of_speech: interjection
+    accepted_translations:
+      - enough
+      - that is enough
+      - stop
+    surface_variants:
+      - es reicht
+      - das reicht
+      - reicht's
+      - genug
+      - Schluss
+    accent_insensitive: false
+    example:
+      target: Es reicht, bitte!
+      english: That is enough, please!
+    note: From reichen (to be enough). Jetzt reicht's! is the exasperated spoken form; genug! and Schluss! say the same.
+    reference_ids:
+      - duden-reichen
+      - duden-genug
+  - id: schau
+    kind: word
+    target: schau
+    part_of_speech: verb
+    accepted_translations:
+      - look
+    surface_variants:
+      - schau
+      - schau mal
+      - schauen Sie
+      - guck mal
+    accent_insensitive: false
+    example:
+      target: Schau mal, der Brunnen!
+      english: Look, the fountain!
+    note: Imperative of schauen, informal du form; schauen Sie is the Sie form, guck mal the everyday spoken one.
+    reference_ids:
+      - duden-schauen
+  - id: rechts
+    kind: word
+    target: rechts
+    part_of_speech: adverb
+    accepted_translations:
+      - right
+      - on the right
+      - to the right
+    surface_variants:
+      - rechts
+    accent_insensitive: false
+    example:
+      target: Geh nach rechts.
+      english: Go right.
+    note: 'Nach rechts: to the right; rechts abbiegen: turn right.'
+    reference_ids:
+      - duden-rechts
+  - id: links
+    kind: word
+    target: links
+    part_of_speech: adverb
+    accepted_translations:
+      - left
+      - on the left
+      - to the left
+    surface_variants:
+      - links
+    accent_insensitive: false
+    example:
+      target: Geh nach links.
+      english: Go left.
+    note: 'Nach links: to the left; links abbiegen: turn left.'
+    reference_ids:
+      - duden-links
+  - id: geradeaus
+    kind: word
+    target: geradeaus
+    part_of_speech: adverb
+    accepted_translations:
+      - straight
+      - straight on
+      - straight ahead
+    surface_variants:
+      - geradeaus
+    accent_insensitive: false
+    example:
+      target: Immer geradeaus.
+      english: Straight on.
+    note: One word; immer geradeaus is keep going straight ahead.
+    reference_ids:
+      - duden-geradeaus
+  - id: jetzt
+    kind: word
+    target: jetzt
+    part_of_speech: adverb
+    accepted_translations:
+      - now
+      - right now
+    surface_variants:
+      - jetzt
+    accent_insensitive: false
+    example:
+      target: Jetzt, nicht morgen.
+      english: Now, not tomorrow.
+    reference_ids:
+      - duden-jetzt
+  - id: sofort
+    kind: word
+    target: sofort
+    part_of_speech: adverb
+    accepted_translations:
+      - right now
+      - right away
+      - now
+      - immediately
+    surface_variants:
+      - sofort
+    accent_insensitive: false
+    example:
+      target: Sofort, es reicht.
+      english: Right now, that is enough.
+    note: At once; more insistent than jetzt.
+    reference_ids:
+      - duden-sofort
+  - id: spaeter
+    kind: word
+    target: später
+    part_of_speech: adverb
+    accepted_translations:
+      - later
+      - afterwards
+    surface_variants:
+      - später
+      - spaeter
+      - nachher
+    accent_insensitive: false
+    example:
+      target: Ich mach's später.
+      english: I'll do it later.
+    note: Nachher also means later, afterwards.
+    reference_ids:
+      - dwds-spaeter
+  - id: morgen
+    kind: word
+    target: morgen
+    part_of_speech: adverb
+    accepted_translations:
+      - tomorrow
+    surface_variants:
+      - morgen
+    accent_insensitive: false
+    example:
+      target: Bis morgen!
+      english: See you tomorrow!
+    note: Lower case, morgen is tomorrow; the noun der Morgen is the morning (guten Morgen).
+    reference_ids:
+      - dwds-morgen
+  - id: uhr
+    kind: word
+    target: Uhr
+    part_of_speech: noun
+    accepted_translations:
+      - o'clock
+      - it is o'clock
+    surface_variants:
+      - Uhr
+      - es ist zwei
+      - es ist drei
+      - es ist vier
+      - es ist fünf
+      - es ist fuenf
+      - es ist sechs
+      - es ist sieben
+      - es ist acht
+      - es ist neun
+      - es ist zehn
+      - es ist elf
+      - es ist zwölf
+      - es ist zwoelf
+    accent_insensitive: false
+    example:
+      target: Es ist drei Uhr.
+      english: It is three o'clock.
+    note: "The time is es ist and the hour, with or without Uhr: es ist drei, es ist drei Uhr, es ist zehn nach drei. One o'clock is es ist eins, or es ist ein Uhr."
+    reference_ids:
+      - duden-uhr
+  - id: es_ist_eins
+    kind: phrase
+    target: es ist eins
+    part_of_speech: verb_phrase
+    accepted_translations:
+      - it is one o'clock
+      - it is one
+    surface_variants:
+      - es ist eins
+    accent_insensitive: false
+    example:
+      target: Es ist eins, Flick.
+      english: It is one o'clock, Flick.
+    note: "Eins without Uhr, ein without the s with it: es ist eins, or es ist ein Uhr, but never eins Uhr."
+    reference_ids:
+      - duden-eins
+      - duden-uhr
+  - id: es_ist_halb
+    kind: phrase
+    target: es ist halb
+    part_of_speech: verb_phrase
+    accepted_translations:
+      - it is half past
+      - it is half
+    surface_variants:
+      - es ist halb
+    accent_insensitive: false
+    example:
+      target: Es ist halb vier.
+      english: It is half past three.
+    note: "Halb counts towards the next hour: halb vier is half way to four, so half past three."
+    reference_ids:
+      - dwds-halb
+  - id: viertel
+    kind: word
+    target: Viertel
+    part_of_speech: noun
+    accepted_translations:
+      - quarter
+      - a quarter
+    surface_variants:
+      - Viertel
+      - dreiviertel
+    accent_insensitive: false
+    example:
+      target: Es ist Viertel nach drei.
+      english: It is a quarter past three.
+    note: "Viertel nach drei is a quarter past three, Viertel vor vier a quarter to four. In the south and east, Viertel vier and dreiviertel vier count towards the next hour, like halb."
+    reference_ids:
+      - duden-viertel
+  - id: mittag
+    kind: word
+    target: Mittag
+    part_of_speech: noun
+    accepted_translations:
+      - midday
+      - noon
+    surface_variants:
+      - Mittag
+    accent_insensitive: false
+    example:
+      target: Es ist Mittag.
+      english: It is midday.
+    note: Der Mittag; zu Mittag essen is to have lunch, heute Mittag is today at noon.
+    reference_ids:
+      - duden-mittag
+  - id: mitternacht
+    kind: word
+    target: Mitternacht
+    part_of_speech: noun
+    accepted_translations:
+      - midnight
+    surface_variants:
+      - Mitternacht
+    accent_insensitive: false
+    example:
+      target: Es ist Mitternacht.
+      english: It is midnight.
+    note: Die Mitternacht, usually without the article.
+    reference_ids:
+      - duden-mitternacht
+  - id: wie_spaet_ist_es
+    kind: phrase
+    target: wie spät ist es
+    part_of_speech: question
+    accepted_translations:
+      - what time is it
+    surface_variants:
+      - wie spät ist es
+      - wie spaet ist es
+      - wie viel Uhr ist es
+      - wieviel Uhr ist es
+    accent_insensitive: false
+    example:
+      target: Wie spät ist es, Flick?
+      english: What time is it, Flick?
+    note: Literally how late is it; wie viel Uhr ist es? asks the same.
+    reference_ids:
+      - duden-spaet
+      - duden-uhr

@@ -1,0 +1,156 @@
+# Round 010: The Butcher's Stall (meats, quantities, numbers). Reference URLs follow the existing patterns and
+# were not opened from the build container; listed for the owner's content review.
+# Round 240: German version authored by Claude; it awaits a native speaker's review. A German counter sells by the
+# hundred grams (hundert Gramm), the Pfund and the Kilo.
+version: butcher-meats-de-v1
+references:
+  - id: duden-schinken
+    title: "Duden: Schinken"
+    url: "https://www.duden.de/rechtschreibung/Schinken"
+  - id: duden-salami
+    title: "Duden: Salami"
+    url: "https://www.duden.de/rechtschreibung/Salami"
+  - id: duden-wurst
+    title: "Duden: Wurst"
+    url: "https://www.duden.de/rechtschreibung/Wurst"
+  - id: duden-haehnchen
+    title: "Duden: Hähnchen"
+    url: "https://www.duden.de/rechtschreibung/Haehnchen"
+  - id: duden-pfund
+    title: "Duden: Pfund"
+    url: "https://www.duden.de/rechtschreibung/Pfund"
+  - id: duden-kilo
+    title: "Duden: Kilo"
+    url: "https://www.duden.de/rechtschreibung/Kilo"
+  - id: duden-gramm
+    title: "Duden: Gramm"
+    url: "https://www.duden.de/rechtschreibung/Gramm"
+  - id: duden-halb
+    title: "Duden: halb"
+    url: "https://www.duden.de/rechtschreibung/halb"
+  - id: wiktionary-drei
+    title: "Wiktionary: drei (German)"
+    url: "https://en.wiktionary.org/wiki/drei"
+  - id: wiktionary-hundert
+    title: "Wiktionary: hundert (German)"
+    url: "https://en.wiktionary.org/wiki/hundert"
+entries:
+  - id: schinken
+    kind: word
+    target: "Schinken"
+    part_of_speech: noun
+    accepted_translations: ["ham"]
+    surface_variants: ["Schinken", "Kochschinken"]
+    accent_insensitive: false
+    example:
+      target: "Hundert Gramm Schinken, bitte."
+      english: "A hundred grams of ham, please."
+    note: "Der Schinken; the plural is the same. Gekochter Schinken (Kochschinken) is cooked ham, roher Schinken cured ham."
+    reference_ids: [duden-schinken]
+  - id: salami
+    kind: word
+    target: "Salami"
+    part_of_speech: noun
+    accepted_translations: ["salami"]
+    surface_variants: ["Salami"]
+    accent_insensitive: false
+    example:
+      target: "Ich hätte gern Salami."
+      english: "I would like some salami."
+    note: "Die Salami, feminine in German. At the counter it is sold in slices by weight: zweihundert Gramm Salami."
+    reference_ids: [duden-salami]
+  - id: wurst
+    kind: word
+    target: "Wurst"
+    part_of_speech: noun
+    accepted_translations: ["sausage"]
+    surface_variants: ["Wurst", "Würste", "wuerste", "Würstchen", "wuerstchen", "Bratwurst", "Bratwürste", "bratwuerste"]
+    accent_insensitive: false
+    example:
+      target: "Zwei Bratwürste, bitte."
+      english: "Two sausages, please."
+    note: "Die Wurst, plural die Würste. Würstchen are small sausages (Wiener, Frankfurter), a Bratwurst one for frying or the grill. Wurst is also the sliced kind: Aufschnitt is a plate of sliced Wurst and Schinken."
+    reference_ids: [duden-wurst]
+  - id: haehnchen
+    kind: word
+    target: "Hähnchen"
+    part_of_speech: noun
+    accepted_translations: ["chicken"]
+    surface_variants: ["Hähnchen", "haehnchen", "Hähnchenbrust", "haehnchenbrust", "Hühnchen", "huehnchen", "Huhn"]
+    accent_insensitive: false
+    example:
+      target: "Ich möchte ein Hähnchen."
+      english: "I would like a chicken."
+    note: "Das Hähnchen is chicken to buy and eat (Hühnchen is also said); das Huhn is the bird, and also the meat. Hähnchenbrust: chicken breast."
+    reference_ids: [duden-haehnchen]
+  - id: pfund
+    kind: word
+    target: "Pfund"
+    part_of_speech: noun
+    accepted_translations: ["pound", "half a kilo", "500 grams"]
+    surface_variants: ["Pfund"]
+    accent_insensitive: false
+    example:
+      target: "Ein Pfund Bratwurst."
+      english: "A pound (half a kilo) of sausages."
+    note: "Das Pfund is 500 grams, still the everyday unit at German butcher's counters and markets (ein Pfund Hackfleisch). After a number it stays singular: zwei Pfund."
+    reference_ids: [duden-pfund]
+  - id: kilo
+    kind: word
+    target: "Kilo"
+    part_of_speech: noun
+    accepted_translations: ["kilo", "kilogram"]
+    surface_variants: ["Kilo", "Kilos", "Kilogramm"]
+    accent_insensitive: false
+    example:
+      target: "Ein Kilo Würstchen."
+      english: "A kilo of sausages."
+    note: "Short for das Kilogramm. After a number it usually stays singular: zwei Kilo. The meat follows the unit with no word between them: ein Kilo Hähnchen."
+    reference_ids: [duden-kilo]
+  - id: gramm
+    kind: word
+    target: "Gramm"
+    part_of_speech: noun
+    accepted_translations: ["grams", "gram"]
+    surface_variants: ["Gramm"]
+    accent_insensitive: false
+    example:
+      target: "Dreihundert Gramm Hähnchen."
+      english: "Three hundred grams of chicken."
+    note: "Das Gramm; it does not change after a number: zweihundert Gramm. The usual way to order at a German deli counter (hundert Gramm Schinken, bitte)."
+    reference_ids: [duden-gramm]
+  - id: drei
+    kind: word
+    target: "drei"
+    part_of_speech: numeral
+    accepted_translations: ["three"]
+    surface_variants: ["drei"]
+    accent_insensitive: false
+    example:
+      target: "Drei Bratwürste."
+      english: "Three sausages."
+    reference_ids: [wiktionary-drei]
+  - id: hundert
+    kind: word
+    target: "hundert"
+    part_of_speech: numeral
+    accepted_translations: ["a hundred", "one hundred"]
+    surface_variants: ["hundert", "einhundert"]
+    accent_insensitive: false
+    example:
+      target: "Hundert Gramm Schinken."
+      english: "A hundred grams of ham."
+    note: "Hundreds are written as one word: zweihundert, dreihundert, zweihundertfünfzig."
+    reference_ids: [wiktionary-hundert]
+  - id: halb
+    kind: word
+    target: "halb"
+    part_of_speech: adjective
+    accepted_translations: ["half", "half a"]
+    surface_variants: ["halb", "halbe", "halbes", "halben"]
+    accent_insensitive: false
+    example:
+      target: "Ein halbes Kilo Hähnchen."
+      english: "Half a kilo of chicken."
+    note: "Before a noun it takes an ending: ein halbes Kilo, ein halbes Pfund. Anderthalb (eineinhalb) is one and a half: anderthalb Kilo."
+    reference_ids: [duden-halb]

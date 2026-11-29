@@ -1,0 +1,30 @@
+# Round 240: the German version, authored by Claude; it awaits a native speaker's review.
+version: flick-lotus-de-v1
+references:
+  - id: duden-aufwachen
+    title: "Duden, Rechtschreibung: aufwachen"
+    url: "https://www.duden.de/rechtschreibung/aufwachen"
+  - id: duden-mut
+    title: "Duden, Rechtschreibung: Mut"
+    url: "https://www.duden.de/rechtschreibung/Mut"
+entries:
+  - id: wach_auf
+    kind: phrase
+    target: "wach auf"
+    part_of_speech: verb_phrase
+    accepted_translations: ["wake up"]
+    surface_variants: ["wach auf", "wach doch auf", "wach endlich auf", "wachen Sie auf", "aufwachen"]
+    accent_insensitive: false
+    example: { target: "Wach auf, Flick!", english: "Wake up, Flick!" }
+    note: "The imperative of the separable verb 'aufwachen' (to wake up), said to one person you call 'du': the 'auf' goes to the end. 'Wachen Sie auf' is the 'Sie' form."
+    reference_ids: [duden-aufwachen]
+  - id: nur_mut
+    kind: phrase
+    target: "nur Mut"
+    part_of_speech: interjection
+    accepted_translations: ["courage", "come on", "chin up", "be brave"]
+    surface_variants: ["nur Mut", "Mut", "sei mutig", "mutig"]
+    accent_insensitive: false
+    example: { target: "Nur Mut, Flick!", english: "Come on, Flick, you can do it!" }
+    note: "'Mut' (der Mut) is courage; 'nur Mut!' (just courage) is the encouragement: 'come on, you can do it'. 'Sei mutig!' is 'be brave!'."
+    reference_ids: [duden-mut]

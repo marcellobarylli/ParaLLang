@@ -1,0 +1,58 @@
+# Round 240: German version authored by Claude; it awaits a native speaker's review. A German says of food "das
+# schmeckt (mir)", it tastes good (to me), more often than "ich mag das".
+version: mortimer-party-de-v1
+references:
+  - id: duden-schmecken
+    title: 'Duden: schmecken'
+    url: https://www.duden.de/rechtschreibung/schmecken
+  - id: dwds-mehr
+    title: 'DWDS: mehr'
+    url: https://www.dwds.de/wb/mehr
+  - id: wiktionary-schmecken
+    title: 'Wiktionary: schmecken (German)'
+    url: https://en.wiktionary.org/wiki/schmecken
+entries:
+  - id: das_schmeckt
+    kind: phrase
+    target: das schmeckt mir
+    part_of_speech: phrase
+    accepted_translations:
+      - I like it
+      - I like
+      - it tastes good
+    surface_variants:
+      - das schmeckt mir
+      - schmeckt mir
+      - das schmeckt
+      - schmeckt
+      - schmeckts
+      - ich mag das
+      - das mag ich
+    accent_insensitive: false
+    example:
+      target: Die Salami schmeckt mir.
+      english: I like the salami.
+    note: 'Literally "it tastes (good) to me": the thing tasted is the subject. One thing: das schmeckt mir; several: die schmecken mir. Schmeckt''s? asks "do you like it?". Ich mag das says the same of anything you like.'
+    reference_ids:
+      - duden-schmecken
+      - wiktionary-schmecken
+  - id: mehr
+    kind: word
+    target: mehr
+    part_of_speech: adverb
+    accepted_translations:
+      - more
+      - some more
+    surface_variants:
+      - mehr
+      - noch mehr
+      - noch ein bisschen
+      - noch ein Stück
+      - noch eine Scheibe
+    accent_insensitive: false
+    example:
+      target: Noch ein bisschen, bitte.
+      english: A little more, please.
+    note: 'Noch ein bisschen: a little more; noch eine Scheibe: another slice. Nicht mehr is no more, and noch nicht not yet.'
+    reference_ids:
+      - dwds-mehr

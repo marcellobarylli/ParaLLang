@@ -1,0 +1,34 @@
+# Round 240: German version authored by Claude; awaits a native speaker's review. Reference URLs follow the existing
+# patterns and were not opened from the build container.
+version: gerald-confidence-de-v1
+references:
+  - id: duden-freund
+    title: "Duden, Rechtschreibung: Freund"
+    url: "https://www.duden.de/rechtschreibung/Freund"
+  - id: duden-prost
+    title: "Duden, Rechtschreibung: prost"
+    url: "https://www.duden.de/rechtschreibung/prost"
+  - id: wiktionary-prost
+    title: "Wiktionary: prost (German)"
+    url: "https://en.wiktionary.org/wiki/prost"
+entries:
+  - id: freund
+    kind: word
+    target: "Freund"
+    part_of_speech: noun
+    accepted_translations: ["friend"]
+    surface_variants: ["Freund", "Freundin", "Freunde", "Freundinnen"]
+    accent_insensitive: false
+    example: { target: "Du bist ein guter Freund, Gerald.", english: "You are a good friend, Gerald." }
+    note: "Der Freund for a man, die Freundin for a woman, Freunde for several. Mein Freund and meine Freundin can also mean boyfriend and girlfriend, so Germans often say ein guter Freund or ein Freund von mir; wir sind Freunde, we are friends."
+    reference_ids: [duden-freund]
+  - id: prost
+    kind: word
+    target: "Prost"
+    part_of_speech: interjection
+    accepted_translations: ["cheers"]
+    surface_variants: ["Prost", "Prosit", "zum Wohl"]
+    accent_insensitive: false
+    example: { target: "Prost, Gerald!", english: "Cheers, Gerald!" }
+    note: "A toast, said as the glasses (or cups) touch, looking each other in the eye. Prosit is the older, fuller form; zum Wohl ('to your wellbeing') is a little more formal."
+    reference_ids: [duden-prost, wiktionary-prost]

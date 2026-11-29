@@ -1,0 +1,149 @@
+# Round 013: The Old Bookshop (abstract nouns, reading comprehension; The Journey). Reference URLs follow the
+# existing patterns and were not opened from the build container; listed for the owner's content review.
+# Round 240: German version authored by Claude; awaits a native speaker's review.
+version: bookshop-journey-de-v1
+references:
+  - id: duden-geschichte
+    title: 'Duden, Rechtschreibung: Geschichte'
+    url: https://www.duden.de/rechtschreibung/Geschichte
+  - id: duden-reise
+    title: 'Duden, Rechtschreibung: Reise'
+    url: https://www.duden.de/rechtschreibung/Reise
+  - id: duden-haus
+    title: 'Duden, Rechtschreibung: Haus (nach Hause)'
+    url: https://www.duden.de/rechtschreibung/Haus
+  - id: duden-sprache
+    title: 'Duden, Rechtschreibung: Sprache'
+    url: https://www.duden.de/rechtschreibung/Sprache
+  - id: duden-jahr
+    title: 'Duden, Rechtschreibung: Jahr'
+    url: https://www.duden.de/rechtschreibung/Jahr
+  - id: duden-name
+    title: 'Duden, Rechtschreibung: Name'
+    url: https://www.duden.de/rechtschreibung/Name
+  - id: duden-niemand
+    title: 'Duden, Rechtschreibung: niemand'
+    url: https://www.duden.de/rechtschreibung/niemand
+entries:
+  - id: geschichte
+    kind: word
+    target: Geschichte
+    part_of_speech: noun
+    accepted_translations:
+      - story
+      - history
+    surface_variants:
+      - Geschichte
+      - Geschichten
+    accent_insensitive: false
+    example:
+      target: Dies ist die Geschichte von Journathan.
+      english: This is the story of Journathan.
+    note: Geschichte means both story and history. Feminine, die Geschichte.
+    reference_ids:
+      - duden-geschichte
+  - id: reise
+    kind: word
+    target: Reise
+    part_of_speech: noun
+    accepted_translations:
+      - journey
+      - trip
+      - voyage
+    surface_variants:
+      - Reise
+      - Reisen
+    accent_insensitive: false
+    example:
+      target: Seine Reise dauert zwanzig Jahre.
+      english: His journey lasts twenty years.
+    note: Feminine, die Reise; the verb is reisen (to travel).
+    reference_ids:
+      - duden-reise
+  # Round 240: going home is nach Hause (or heim); zu Hause is being at home, and is not a form here.
+  - id: nach_hause
+    kind: phrase
+    target: nach Hause
+    part_of_speech: adverbial_phrase
+    accepted_translations:
+      - home
+    surface_variants:
+      - nach Hause
+      - nachhause
+      - nach Haus
+      - heim
+      - heimkehren
+    accent_insensitive: false
+    example:
+      target: Journathan geht nach Hause.
+      english: Journathan is going home.
+    note: 'Nach Hause: (to) home, where you go. Zu Hause: at home, where you are. Heim says the same as nach Hause: er kehrt heim, he goes back home.'
+    reference_ids:
+      - duden-haus
+  - id: sprache
+    kind: word
+    target: Sprache
+    part_of_speech: noun
+    accepted_translations:
+      - language
+      - tongue
+    surface_variants:
+      - Sprache
+      - Sprachen
+    accent_insensitive: false
+    example:
+      target: Der Mann der vielen Sprachen.
+      english: The man of many tongues.
+    note: Sprache is a language; the tongue in your mouth is die Zunge, which old poetry also uses for a language.
+    reference_ids:
+      - duden-sprache
+  - id: jahre
+    kind: word
+    target: Jahre
+    part_of_speech: noun
+    accepted_translations:
+      - years
+    surface_variants:
+      - Jahre
+      - Jahr
+      - Jahren
+    accent_insensitive: false
+    example:
+      target: Zwanzig Jahre.
+      english: Twenty years.
+    note: Singular das Jahr (year); after a preposition with the dative, Jahren (seit zwanzig Jahren, for twenty years).
+    reference_ids:
+      - duden-jahr
+  - id: name
+    kind: word
+    target: Name
+    part_of_speech: noun
+    accepted_translations:
+      - name
+    surface_variants:
+      - Name
+      - Namen
+    accent_insensitive: false
+    example:
+      target: Mein Name ist Niemand.
+      english: My name is Nobody.
+    note: Masculine, der Name; every other case takes -n (den Namen, nach seinem Namen).
+    reference_ids:
+      - duden-name
+  - id: niemand
+    kind: word
+    target: Niemand
+    part_of_speech: pronoun
+    accepted_translations:
+      - nobody
+      - no one
+      - Nobody
+    surface_variants:
+      - niemand
+    accent_insensitive: false
+    example:
+      target: Niemand weiß es.
+      english: Nobody knows.
+    note: In German translations of the Odyssey the hero tells the Cyclops his name is Niemand (Voss, 1781). As a name it takes a capital and no ending.
+    reference_ids:
+      - duden-niemand

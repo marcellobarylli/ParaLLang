@@ -1,0 +1,167 @@
+# Round 011: The Cracked Fountain (backlog A5). Flick the Letharger distracts the player with riddles; the player
+# takes control: tells it to stop, tells it which way to go, and insists on now rather than later.
+# Round 050 (backlog G5): a fourth objective between direction and now, telling Flick the time.
+# Round 240: the German version, authored by Claude; it awaits a native speaker's review.
+id: cracked_fountain_letharger
+character: characters/enemies/letharger_flick.yaml
+location: cracked_fountain
+type: dialogue
+initial_prompt_template: encounter/greeting.txt
+turn_prompt_template: encounter/dialogue_turn.txt
+defeat_condition:
+  type: comprehension_and_response
+  description: "Player tells Flick to stop, tells it which way to go, tells it the time and insists on now, all in German"
+max_turns: 20
+resolved_message: "Flick holds still for almost a whole second, points the way you told it, and is gone before you can look straight at it. The fountain is quieter, and the jingle has almost left your head."
+# Round 025 (backlog B3): a containment notice for the Fountain's infohazard, Flick's jingle.
+companion_briefing:
+  - "Containment notice, the Cracked Fountain: one brainrot strain. Harm: low. Virulence: very high."
+  - "Vector: a jingle. It only works on people who understand it. If you understood it, congratulations."
+  - "Containment procedure: do not hum along."
+escalation:
+  target_ratio_increase_per_turn: 0.05
+# Round 028 (backlog B4): the Spellbook's containment file for the Fountain's infohazard (LORE.md: properties
+# Virulence, Harm, Incubation, Vector, Containment, in the deadpan SCP voice). Shown once the Fountain is visited.
+containment_file:
+  designation: "CM-001"
+  name: "Später, später, morgen!"
+  class: "Brainrot (mild)"
+  virulence: "Very high. It spreads from host to host faster than it can be filed."
+  harm: "Low. Hosts put things off, beginning with reading this file."
+  incubation: "Immediate on understanding. Listeners who do not understand it are unaffected, and slightly smug about it."
+  vector: "Song: a three-word jingle, hummed at the end of every sentence by Flick the Letharger."
+  containment: "Do not hum along. Do not translate it for anyone who has not asked. If humming begins, do the thing you were putting off."
+  notes:
+    - "Recovered at the Cracked Fountain, whose plaque reads PLEASE DO NOT HUM."
+    - "Native speakers of the realm's language are immune. The author of this file is not."
+  # Round 111 (backlog B8): the companion's redaction (LORE.md, Infohazards, "Gameplay hooks"). Read anyway, it costs
+  # a hint per objective in the next conversation finished. The text holds no answer (server test). Authored, not
+  # generated; pending a native speaker's review.
+  # Round 240: the verse is der Vers (ihn), not die Strophe (sie), and it finds its stranger im Mund, not auf den
+  # Lippen, so the text shares no word with a target form (sie, auf, ist, ein, zwei are all in target forms).
+  annex:
+    id: "cm001_second_verse"
+    title: "Annex A: the second verse"
+    redaction: "Your companion has blacked out every line of it. \"Trust me on this. If you read it, I will need a while to get over it: a hint fewer for each objective of the next conversation you finish.\""
+    text: "Der Vers danach, nie zu singen. Wer ihn liest, summt ihn; wer ihn summt, lehrt ihn; wer ihn lehrt, vergisst ihn und findet ihn erneut, in derselben Nacht, im Mund eines Fremden. Dieser Vers hat kein Ende: Er hat nur eine Rückkehr."
+    translation: "Second verse, not to be sung. Whoever reads it hums it; whoever hums it teaches it; whoever teaches it forgets it, and finds it again that same night on the lips of a stranger. This verse has no end: it only has a return."
+    glossary:
+      - { word: "Vers", meaning: "verse" }
+      - { word: "wer ihn liest", meaning: "whoever reads it" }
+      - { word: "summt ihn", meaning: "hums it" }
+      - { word: "lehrt ihn", meaning: "teaches it" }
+      - { word: "vergisst ihn", meaning: "forgets it" }
+      - { word: "findet ihn erneut", meaning: "finds it again" }
+      - { word: "in derselben Nacht", meaning: "that same night" }
+      - { word: "im Mund", meaning: "on the lips (literally, in the mouth)" }
+      - { word: "eines Fremden", meaning: "of a stranger" }
+      - { word: "Rückkehr", meaning: "return" }
+    exposure_note: "Exposure log: read in full by the bearer of this Spellbook, who has been added to the list of hosts. Containment of the reader is pending."
+objectives:
+  - id: stop
+    prompt: "Flick will not hold still. Tell it to stop, in German."
+    intent: "The player tells Flick to stop or keep still, as a command in German."
+    target_vocabulary_ids: ["hoer_auf", "bleib_stehen", "es_reicht"]
+    required_target_groups:
+      - ["hoer_auf", "bleib_stehen", "es_reicht"]
+    grammar_constraints:
+      - "The player's own command to stop, keep still or that's enough, in German; the du and the Sie form both pass."
+      - "Other commands (look, listen) do not pass; reject quotations, remarks about Flick and English-only commands."
+    accepted_examples:
+      - "Hör auf!"
+      - "Es reicht, Flick!"
+      - "Bleib stehen, bitte."
+    negative_examples:
+      - text: "Schau mal!"
+        reason: "A command, but it tells Flick to look, not to stop."
+      - text: "Stop moving!"
+        reason: "English-only; the command must be in German."
+      - text: "Flick sagt nie, dass es reicht."
+        reason: "A remark about Flick is not the player's own command."
+    reference_meaning: "The player commands Flick to stop moving."
+    hint_limit: 2
+    next_objective: direction
+    assessment_reference_ids: ["duden-aufhoeren", "duden-stehen-bleiben", "duden-reichen"]
+  - id: direction
+    prompt: "Flick has lost its way again. Tell it which way to go, in German."
+    intent: "The player tells Flick a direction to go: left, right or straight on, in German."
+    target_vocabulary_ids: ["rechts", "links", "geradeaus"]
+    required_target_groups:
+      - ["rechts", "links", "geradeaus"]
+    grammar_constraints:
+      - "The player's own direction for Flick, in German; any of left, right or straight on passes."
+      - "Reject a question back, quotations and English-only directions."
+    accepted_examples:
+      - "Nach links!"
+      - "Geh nach rechts."
+      - "Immer geradeaus, Flick."
+    negative_examples:
+      - text: "Left."
+        reason: "English-only; the direction must be in German."
+      - text: "Rechts oder links?"
+        reason: "A question back is not a direction for Flick."
+    reference_meaning: "The player gives Flick a direction."
+    hint_limit: 2
+    next_objective: time
+    assessment_reference_ids: ["duden-rechts", "duden-links", "duden-geradeaus"]
+  - id: time
+    prompt: "Flick swears it is far too early to do anything. Tell it what time it is, in German."
+    intent: "The fountain's clock stopped long ago, and Flick insists it is always far too early to do anything. The player tells Flick what time it is now, in German: an hour, or midday, or midnight. Flick may ask what time it is, but never says a time itself."
+    target_vocabulary_ids: ["uhr", "es_ist_eins", "es_ist_halb", "viertel", "mittag", "mitternacht"]
+    required_target_groups:
+      - ["uhr", "es_ist_eins", "es_ist_halb", "viertel", "mittag", "mitternacht"]
+    grammar_constraints:
+      - "The player's own statement of the current time, in German, with one of: es ist and an hour, with or without Uhr (minutes optional: es ist zehn nach drei), es ist eins, es ist halb and the next hour (halb vier is half past three), Viertel nach or Viertel vor an hour, Mittag or Mitternacht. The hour is a German number word or digits; a clear hour with a slip (es ist eins Uhr, es ist drei Uhren) passes, and the feedback may name the slip in English."
+      - "Fails: now without a time (that is the next objective), a question back, scheduling something for a time instead of saying what time it is, the bare starter without an hour, an impossible hour, an English number, quotations and English-only times."
+    accepted_examples:
+      - "Es ist drei Uhr."
+      - "Es ist eins, Flick."
+      - "Es ist Mittag!"
+      - "Es ist halb elf."
+    negative_examples:
+      - text: "Jetzt!"
+        reason: "It says now, not what time it is."
+      - text: "Wie spät ist es?"
+        reason: "A question back is not the time."
+      - text: "Es ist drei Uhr?"
+        reason: "A question back, even with a time in it, is not telling Flick the time."
+      - text: "Ich mache es heute Mittag."
+        reason: "It schedules something for midday; it does not say what time it is now."
+      - text: "Es ist three Uhr."
+        reason: "The hour is an English number."
+      - text: "Es ist."
+        reason: "The starter alone gives no hour."
+      - text: "It is three o'clock."
+        reason: "English-only; the time must be in German."
+    reference_meaning: "The player tells Flick what time it is."
+    hint_limit: 2
+    next_objective: now
+    assessment_reference_ids: ["duden-uhr", "dwds-halb", "duden-viertel", "duden-mittag", "duden-mitternacht"]
+  - id: now
+    prompt: "Flick says you can do it later. Insist on now, in German."
+    intent: "The player refuses to put it off and says now, in German. Flick keeps humming its jingle, \"Später, später, morgen!\" (later, later, tomorrow), a mild brainrot infohazard that makes listeners put things off. Repeating the jingle or agreeing to later does not pass; a refusal that names later or tomorrow and insists on now passes."
+    target_vocabulary_ids: ["jetzt", "sofort"]
+    required_target_groups:
+      - ["jetzt", "sofort"]
+    grammar_constraints:
+      - "The player's own insistence on now, in German."
+      - "Agreeing to later or tomorrow does not pass; reject quotations and English-only answers."
+    accepted_examples:
+      - "Nein, jetzt!"
+      - "Sofort, Flick."
+      - "Jetzt, nicht morgen."
+    negative_examples:
+      - text: "Morgen."
+        reason: "It agrees to put it off until tomorrow, which is what Flick wants."
+      - text: "Na gut, später."
+        reason: "It agrees to later."
+      - text: "Now!"
+        reason: "English-only; the answer must be in German."
+      - text: "Später, später, morgen!"
+        reason: "Humming Flick's jingle back puts it off; it does not insist on now."
+      - text: "Wie spät ist es jetzt?"
+        reason: "It asks the time; here jetzt does not insist on doing it now."
+    reference_meaning: "The player insists on doing it now."
+    hint_limit: 2
+    next_objective: null
+    assessment_reference_ids: ["duden-jetzt", "duden-sofort"]

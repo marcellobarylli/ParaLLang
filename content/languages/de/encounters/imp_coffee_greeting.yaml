@@ -1,0 +1,67 @@
+# Round 240: German version authored by Claude; awaits a native speaker's review.
+id: imp_coffee_greeting
+character: characters/enemies/imp_coffee.yaml
+location: coffee_cart
+type: dialogue
+initial_prompt_template: encounter/greeting.txt
+turn_prompt_template: encounter/dialogue_turn.txt
+defeat_condition:
+  type: comprehension_and_response
+  description: "Player orders a coffee without milk in German"
+max_turns: 20
+resolved_message: "Gerald grudgingly approves. The coffee order is complete."
+escalation:
+  target_ratio_increase_per_turn: 0.05
+objectives:
+  - id: order_coffee
+    prompt: "Order a coffee from Gerald, using German for the coffee request."
+    intent: "The player asks Gerald for coffee for themself."
+    target_vocabulary_ids: [ich_moechte, kaffee, espresso, kaffee_schwarz]
+    required_target_groups:
+      - [kaffee, espresso, kaffee_schwarz]
+    grammar_constraints:
+      - "Use a first-person request (ich möchte, ich hätte gern) or an unambiguous direct order (einen Kaffee, bitte)."
+      - "The coffee target must be expressed in German; an English-only order does not pass."
+    accepted_examples:
+      - "Ich möchte einen Kaffee."
+      - "Einen Kaffee, bitte."
+      - "Ich hätte gern einen Espresso."
+      - "I would like einen Kaffee, please."
+    negative_examples:
+      - text: "I want coffee."
+        reason: "English-only; it does not demonstrate the German coffee target."
+      - text: "Gerald said, 'einen Kaffee'."
+        reason: "A quotation is not the player's own order."
+      - text: "She wants einen Kaffee."
+        reason: "It orders for someone else rather than the player."
+    reference_meaning: "A direct request by the player for coffee."
+    hint_limit: 2
+    next_objective: no_milk
+    assessment_reference_ids: [duden-kaffee, duden-espresso, duden-moegen]
+  - id: no_milk
+    prompt: "Make clear that your coffee must have no milk, using German."
+    intent: "The player orders their coffee without milk or as black coffee."
+    target_vocabulary_ids: [ohne_milch, kaffee_schwarz]
+    required_target_groups:
+      - [ohne_milch, kaffee_schwarz]
+    grammar_constraints:
+      - "Use one authored German no-milk or black-coffee expression in the player's own order (ohne Milch; Kaffee schwarz, or schwarz for how the player takes it)."
+      - "Reject negated, contradicted, quoted, third-person, and off-topic occurrences."
+    accepted_examples:
+      - "Ich möchte einen Kaffee ohne Milch."
+      - "I want my Kaffee schwarz, please."
+      - "Ohne Milch, bitte."
+      - "Schwarz, bitte."
+    negative_examples:
+      - text: "Nicht ohne Milch, sondern mit Milch."
+        reason: "The phrase is explicitly negated and contradicted by 'with milk'."
+      - text: "The sign says 'ohne Milch'."
+        reason: "A quotation about a sign is not an order."
+      - text: "My friend takes his Kaffee schwarz."
+        reason: "It describes someone else's preference."
+      - text: "Ohne Milch is two words."
+        reason: "It discusses the phrase rather than ordering coffee."
+    reference_meaning: "The player's established coffee order contains no milk."
+    hint_limit: 2
+    next_objective: null
+    assessment_reference_ids: [duden-kaffee, duden-ohne, duden-milch]

@@ -1,0 +1,19 @@
+# Round 113: The High Gate (a place; thanks reuses Gerald's word). Reference URLs follow the existing patterns and were not opened from the
+# build container; listed for the owner's content review.
+# Round 240: German version authored by Claude; awaits a native speaker's review.
+version: bambieshart-gate-de-v1
+references:
+  - id: duden-berg
+    title: "Duden, Rechtschreibung: Berg"
+    url: "https://www.duden.de/rechtschreibung/Berg"
+entries:
+  - id: berg
+    kind: word
+    target: "Berg"
+    part_of_speech: noun
+    accepted_translations: ["mountain"]
+    surface_variants: ["Berg", "Berge"]
+    accent_insensitive: false
+    example: { target: "Der Berg ist weit weg.", english: "The mountain is far away." }
+    note: "'Berg' is masculine: der Berg, plural die Berge; on the mountain is auf dem Berg."
+    reference_ids: [duden-berg]

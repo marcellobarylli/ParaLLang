@@ -1,0 +1,31 @@
+# Round 240: German version authored by Claude; awaits a native speaker's review. Reference URLs follow the existing
+# patterns and were not opened from the build container.
+version: marginalia-folded-page-de-v1
+references:
+  - id: duden-hier
+    title: "Duden, Rechtschreibung: hier"
+    url: "https://www.duden.de/rechtschreibung/hier"
+  - id: duden-allein
+    title: "Duden, Rechtschreibung: allein"
+    url: "https://www.duden.de/rechtschreibung/allein"
+entries:
+  - id: hier_bin_ich
+    kind: phrase
+    target: "hier bin ich"
+    part_of_speech: phrase
+    accepted_translations: ["here I am"]
+    surface_variants: ["hier bin ich", "da bin ich", "ich bin hier", "ich bin da"]
+    accent_insensitive: false
+    example: { target: "Hier bin ich, Marginalia!", english: "Here I am, Marginalia!" }
+    note: "'Hier' (here) first, so the verb comes second and ich after it: 'hier bin ich'. 'Da bin ich' says the same and is more common in speech."
+    reference_ids: [duden-hier]
+  - id: allein
+    kind: word
+    target: "allein"
+    part_of_speech: adjective
+    accepted_translations: ["alone"]
+    surface_variants: ["allein", "alleine"]
+    accent_insensitive: false
+    example: { target: "Du bist nicht allein.", english: "You are not alone." }
+    note: "Allein never changes its ending: 'du bist nicht allein' to a woman or a man alike. 'Alleine' is the spoken form. Einsam is lonely."
+    reference_ids: [duden-allein]

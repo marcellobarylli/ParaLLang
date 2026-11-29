@@ -1,0 +1,199 @@
+# Round 009: Market Entrance tutorial (greetings, pronouns). Reference URLs follow the Gerald file's patterns and were
+# not opened from the build container; listed for the owner's content review.
+# Round 240: German version authored by Claude; awaits a native speaker's review.
+version: entrance-greetings-de-v1
+references:
+  - id: duden-hallo
+    title: "Duden, Rechtschreibung: hallo"
+    url: "https://www.duden.de/rechtschreibung/hallo"
+  - id: duden-tag
+    title: "Duden, Rechtschreibung: Tag"
+    url: "https://www.duden.de/rechtschreibung/Tag"
+  - id: duden-morgen
+    title: "Duden, Rechtschreibung: Morgen"
+    url: "https://www.duden.de/rechtschreibung/Morgen"
+  - id: duden-ich
+    title: "Duden, Rechtschreibung: ich"
+    url: "https://www.duden.de/rechtschreibung/ich"
+  - id: duden-sein
+    title: "Duden, Rechtschreibung: sein"
+    url: "https://www.duden.de/rechtschreibung/sein"
+  - id: duden-heissen
+    title: "Duden, Rechtschreibung: heißen"
+    url: "https://www.duden.de/rechtschreibung/heiszen"
+  - id: duden-du
+    title: "Duden, Rechtschreibung: du"
+    url: "https://www.duden.de/rechtschreibung/du"
+  - id: dwds-hallo
+    title: "DWDS: hallo"
+    url: "https://www.dwds.de/wb/hallo"
+  - id: dwds-heissen
+    title: "DWDS: heißen"
+    url: "https://www.dwds.de/wb/hei%C3%9Fen"
+  - id: wiktionary-hallo
+    title: "Wiktionary: hallo (German)"
+    url: "https://en.wiktionary.org/wiki/hallo"
+  - id: wiktionary-guten-tag
+    title: "Wiktionary: guten Tag (German)"
+    url: "https://en.wiktionary.org/wiki/guten_Tag"
+  - id: wiktionary-guten-morgen
+    title: "Wiktionary: guten Morgen (German)"
+    url: "https://en.wiktionary.org/wiki/guten_Morgen"
+  - id: wiktionary-ich
+    title: "Wiktionary: ich (German)"
+    url: "https://en.wiktionary.org/wiki/ich"
+  - id: wiktionary-bin
+    title: "Wiktionary: bin (German)"
+    url: "https://en.wiktionary.org/wiki/bin"
+  - id: wiktionary-heissen
+    title: "Wiktionary: heißen (German)"
+    url: "https://en.wiktionary.org/wiki/hei%C3%9Fen"
+  - id: wiktionary-du
+    title: "Wiktionary: du (German)"
+    url: "https://en.wiktionary.org/wiki/du"
+  - id: duden-willkommen
+    title: "Duden, Rechtschreibung: willkommen"
+    url: "https://www.duden.de/rechtschreibung/willkommen"
+  - id: duden-freuen
+    title: "Duden, Rechtschreibung: freuen"
+    url: "https://www.duden.de/rechtschreibung/freuen"
+  - id: wiktionary-freut-mich
+    title: "Wiktionary: freut mich (German)"
+    url: "https://en.wiktionary.org/wiki/freut_mich"
+  - id: duden-markt
+    title: "Duden, Rechtschreibung: Markt"
+    url: "https://www.duden.de/rechtschreibung/Markt"
+entries:
+  - id: hallo
+    kind: word
+    target: "hallo"
+    part_of_speech: interjection
+    accepted_translations: ["hello", "hi"]
+    surface_variants: ["hallo"]
+    accent_insensitive: false
+    example:
+      target: "Hallo, Portia!"
+      english: "Hi, Portia!"
+    note: "The everyday greeting, informal but fine with almost anyone; on leaving, German says tschüss instead."
+    reference_ids: [duden-hallo, dwds-hallo, wiktionary-hallo]
+  - id: guten_tag
+    kind: phrase
+    target: "guten Tag"
+    part_of_speech: interjection
+    accepted_translations: ["good day", "hello", "good afternoon"]
+    surface_variants: ["guten Tag"]
+    accent_insensitive: false
+    example:
+      target: "Guten Tag, Frau Portia."
+      english: "Good day, Ms Portia."
+    note: "The polite greeting for most of the day, until the evening (guten Abend). Guten is the accusative of gut: the wish behind it is ich wünsche dir einen guten Tag."
+    reference_ids: [duden-tag, wiktionary-guten-tag]
+  - id: guten_morgen
+    kind: phrase
+    target: "guten Morgen"
+    part_of_speech: interjection
+    accepted_translations: ["good morning"]
+    surface_variants: ["guten Morgen"]
+    accent_insensitive: false
+    example:
+      target: "Guten Morgen, Portia."
+      english: "Good morning, Portia."
+    note: "Until about ten or eleven in the morning; after that, guten Tag. On its own, morgen means tomorrow."
+    reference_ids: [duden-morgen, wiktionary-guten-morgen]
+  - id: ich
+    kind: word
+    target: "ich"
+    part_of_speech: pronoun
+    accepted_translations: ["I"]
+    surface_variants: ["ich"]
+    accent_insensitive: false
+    example:
+      target: "Ich bin Sam."
+      english: "I am Sam."
+    note: "German never leaves it out: bin alone does not say I am, ich bin does. Written with a small i, unlike English I."
+    reference_ids: [duden-ich, wiktionary-ich]
+  - id: ich_bin
+    kind: phrase
+    target: "ich bin"
+    part_of_speech: verb_phrase
+    accepted_translations: ["I am", "I'm"]
+    surface_variants: ["ich bin"]
+    accent_insensitive: false
+    example:
+      target: "Ich bin Sam."
+      english: "I'm Sam."
+    note: "First person singular of sein (to be); bin is only ever the form for ich."
+    reference_ids: [duden-sein, wiktionary-bin]
+  - id: ich_heisse
+    kind: phrase
+    target: "ich heiße"
+    part_of_speech: verb_phrase
+    accepted_translations: ["my name is", "I am called", "I'm called"]
+    surface_variants: ["ich heiße"]
+    accent_insensitive: true
+    example:
+      target: "Ich heiße Sam."
+      english: "My name is Sam."
+    note: "From heißen, to be called. Without a German keyboard ß is typed ss: ich heisse."
+    reference_ids: [duden-heissen, dwds-heissen, wiktionary-heissen]
+  - id: du
+    kind: word
+    target: "du"
+    part_of_speech: pronoun
+    accepted_translations: ["you"]
+    surface_variants: ["du"]
+    accent_insensitive: false
+    example:
+      target: "Und du?"
+      english: "And you?"
+    note: "Informal you, for one person: friends, children, family (and archways). The polite form is Sie, always with a capital S."
+    reference_ids: [duden-du, wiktionary-du]
+  - id: wie_heisst_du
+    kind: phrase
+    target: "wie heißt du"
+    part_of_speech: question
+    accepted_translations: ["what is your name", "what's your name", "what are you called"]
+    surface_variants: ["wie heißt du"]
+    accent_insensitive: true
+    example:
+      target: "Wie heißt du?"
+      english: "What's your name?"
+    note: "Informal; heißt is the du form of heißen. The polite question is wie heißen Sie?"
+    reference_ids: [duden-heissen, wiktionary-heissen]
+  # Round 019: ambient vocabulary, words Portia may use freely; not targets of any objective.
+  - id: willkommen
+    kind: word
+    target: "willkommen"
+    part_of_speech: interjection
+    accepted_translations: ["welcome"]
+    surface_variants: ["willkommen", "herzlich willkommen"]
+    accent_insensitive: false
+    example:
+      target: "Willkommen auf dem Markt!"
+      english: "Welcome to the market!"
+    note: "It does not change with the person welcomed; herzlich willkommen is a warm welcome. One is welcome auf dem Markt, on the market."
+    reference_ids: [duden-willkommen]
+  - id: freut_mich
+    kind: phrase
+    target: "freut mich"
+    part_of_speech: interjection
+    accepted_translations: ["nice to meet you", "pleased to meet you"]
+    surface_variants: ["freut mich", "sehr erfreut"]
+    accent_insensitive: false
+    example:
+      target: "Freut mich, Portia."
+      english: "Nice to meet you, Portia."
+    note: "Said on being introduced; short for es freut mich (dich kennenzulernen), it pleases me (to meet you). Sehr erfreut is more formal."
+    reference_ids: [duden-freuen, wiktionary-freut-mich]
+  - id: markt
+    kind: word
+    target: "Markt"
+    part_of_speech: noun
+    accepted_translations: ["market"]
+    surface_variants: ["Markt", "Märkte", "Maerkte"]
+    accent_insensitive: true
+    example:
+      target: "Der Markt ist offen."
+      english: "The market is open."
+    note: "Masculine: der Markt, plural die Märkte."
+    reference_ids: [duden-markt]
