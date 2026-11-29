@@ -41,7 +41,7 @@ const stageSchema = z.object({
         id: idSchema,
         ask: z.string().min(1), // an imperative: "Greet {name}"
         cue: z.string().min(1).optional(), // what the character does that invites it
-        // Round 234: what the character puts on the table first, in the scene, so that the ask makes sense when the
+        // Round 236: what the character puts on the table first, in the scene, so that the ask makes sense when the
         // objective comes without the earlier ones of its lesson (a gate, a checkpoint, a review): the price before
         // "too expensive", the garment before "try it on". Read by the model only.
         setup: z.string().min(1).optional(),
@@ -214,7 +214,7 @@ function compileObjective({ language, lesson, objective, data, byId, entries }) 
     lessonId: lesson.id,
     ask,
     cue: objective.cue ?? null,
-    setup: objective.setup ?? null, // round 234
+    setup: objective.setup ?? null, // round 236
     // Round 225 (the owner): what the player sees is the bare task, one sentence: no cue, no "using <language>" (the
     // box already names the language). The skeleton's cue is kept on the objective but shown nowhere now; the model
     // reads `intent` (encounters.js).

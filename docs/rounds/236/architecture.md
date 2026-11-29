@@ -1,4 +1,4 @@
-# Round 234 architecture
+# Round 236 architecture
 
 **Conversational round.** Opened 2026-11-29 on the owner's message ([`trail/interview.md`](trail/interview.md));
 events in [`trail/journal.md`](trail/journal.md). No Codex critique. Findings: [`findings.md`](findings.md). Playtest
@@ -7,7 +7,7 @@ transcripts: [`docs/playtests/2026-11-29-nonsense`](../../playtests/2026-11-29-n
 - **Artifact:** the curriculum's skeleton (`content/curriculum/0*.yaml`: rewritten asks and a new `setup` per
   objective); `server/src/road/curriculum.js` (the `setup` field); `server/src/road/encounters.js` (the intent's
   set-up sentence); `prompts/system/conversation_shared.txt`; `server/scripts/playtest.js` (`--kind`, `--picks`);
-  `server/test/road.test.js`, `server/test/encounters.test.js` and the fixture `gerald-prompts-r234.json`.
+  `server/test/road.test.js`, `server/test/encounters.test.js` and the fixture `gerald-prompts-r236.json`.
 
 ## Decisions
 

@@ -7,7 +7,7 @@
 //
 //   node scripts/playtest.js start --port 3101 --dir <dir> --unit <unitId> [--lesson <lessonId>] [--kind unit|gate|review|checkpoint] [--picks lesson:objective,...] [--mode beginner|light|strict] [--immersion auto|0.1..1] [--seed N]
 //       A new learner at that unit (streamlined: the unit conversation) or lesson; prints the character's greeting.
-//       Round 234: --kind gate plays the unit's conversation of its gate (streamlined mode's test, an objective of each
+//       Round 236: --kind gate plays the unit's conversation of its gate (streamlined mode's test, an objective of each
 //       lesson, the second); --kind checkpoint the unit's checkpoint; --kind review (or any kind) with --picks the
 //       objectives given, as a review asks for them.
 //
@@ -65,7 +65,7 @@ async function serve() {
       const road = envelope.road;
       let activity;
       if (kind && kind !== 'unit' && kind !== 'lesson') {
-        // Round 234: a gate, checkpoint or review placed directly, with its picks as the service composes them.
+        // Round 236: a gate, checkpoint or review placed directly, with its picks as the service composes them.
         const unit = curriculum.units.find((candidate) => candidate.id === unitId);
         if (!unit) throw new Error(`No unit ${unitId}`);
         const { composeGatePart, composeCheckpoint } = await import('../src/road/pacing.js');

@@ -121,7 +121,7 @@ export function buildRoadDefinition({ curriculum, language, seed, node, step, ac
   const objectives = source.map((objective, index) => {
     const forms = objective.target_vocabulary_ids.map((id) => `"${byId.get(id).target}"`).join(', ');
     const ask = fill(objective.ask, first);
-    // Round 234: what the ask needs on the table first (the skeleton's setup, else its cue). An objective of a gate, a
+    // Round 236: what the ask needs on the table first (the skeleton's setup, else its cue). An objective of a gate, a
     // checkpoint or a review comes without the earlier ones of its lesson, and without this the character asked about
     // nothing ("What number is it?").
     const scene = objective.setup ?? objective.cue;

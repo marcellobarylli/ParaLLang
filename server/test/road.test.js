@@ -179,7 +179,7 @@ test('a review mixes units and takes a due card first', () => {
   assert.deepEqual(withDue[0], [lessons[4].id, dueObjective.id]);
 });
 
-// Round 234: an objective of a gate, a checkpoint or a review comes without the earlier ones of its lesson. Its ask
+// Round 236: an objective of a gate, a checkpoint or a review comes without the earlier ones of its lesson. Its ask
 // stands alone, and the character is told what to put on the table first (the owner's "Che numero è?").
 test('an objective out of its lesson stands alone, and the character sets up what it needs', () => {
   const { curriculum, language } = loadGameContent({ language: 'it' });

@@ -12,7 +12,7 @@ import { buildNarrationMessages } from '../src/llm/prompt-builder.js';
 import { FixtureProvider, fixedNow } from './helpers.js';
 
 const contentRoot = resolve(import.meta.dirname, '..', '..', 'content');
-const golden = JSON.parse(await readFile(resolve(import.meta.dirname, 'fixtures', 'gerald-prompts-r234.json'), 'utf8'));
+const golden = JSON.parse(await readFile(resolve(import.meta.dirname, 'fixtures', 'gerald-prompts-r236.json'), 'utf8'));
 
 const character = {
   id: 'charcutier_fixture', name: 'Bernard', species: 'Charcutier',
@@ -123,9 +123,9 @@ async function runtime(t, contentDir) {
 // Round 156 (issue #6): for the narrator: a storybook told to "you" that knows more than it says.
 // Round 177: for the conversation rules by level (an authored encounter speaks at A1), after the playtest of 2026-11-24.
 // Round 197: for the conversation after the greeting (follow-up questions, the bridge to an open objective, the closing).
-// Round 234: for questions about something on the table, the greeting that sets up and ends on its invitation, and an
+// Round 236: for questions about something on the table, the greeting that sets up and ends on its invitation, and an
 // objective with no bridge raised through its setup, after the playtest of nonsensical questions.
-test("Gerald's narration prompts match the round 234 fixture and carry the style guide", () => {
+test("Gerald's narration prompts match the round 236 fixture and carry the style guide", () => {
   for (const code of ['it', 'es']) {
     const c = loadGameContent({ language: code });
     const base = { language: c.language, character: c.character, styleGuide: c.styleGuide, locationName: 'The Coffee Cart', vocabularyById: c.vocabularyById };
