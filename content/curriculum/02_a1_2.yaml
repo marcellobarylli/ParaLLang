@@ -82,14 +82,14 @@ units:
         title: Asking the way
         objectives:
           - { id: lost, ask: "Tell {name} that you are lost", cue: "{name} has watched you walk past three times and has started to keep count." }
-          - { id: how_to_get, ask: "Ask {name} how to get to the station or the centre", setup: "{name} knows the roads around here and says so" }
+          - { id: how_to_get, ask: "Ask {name} how to get to the station or the centre", setup: "{name} has a map of the roads around here, keeps it folded, and has not said the way to anywhere" }
           - { id: right_road, ask: "Ask {name} whether this is the right road", setup: "{name} stands beside a road with no sign on it" }
       - id: directions_turn
         title: Left, right, straight on
         objectives:
           - { id: turn, ask: "Tell {name} to turn left or right", cue: "{name} is holding a map upside down and would rather be told." }
-          - { id: straight, ask: "Tell {name} to go straight on", setup: "{name} is lost and asks the player the way to somewhere the player can see from here" }
-          - { id: which_street, ask: "Tell {name} which street to take: the first or the second", setup: "{name} is lost and asks the player the way to somewhere the player can see from here" }
+          - { id: straight, ask: "Tell {name} to go straight on", setup: "{name} has no sense of direction, says so, and asks the player the way to a place in plain sight from here" }
+          - { id: which_street, ask: "Tell {name} which street to take: the first or the second", setup: "{name} has no sense of direction, says so, and asks the player the way to a place in plain sight from here" }
       - id: directions_transport
         title: By train or bus
         objectives:
