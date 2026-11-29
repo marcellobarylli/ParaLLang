@@ -12,3 +12,4 @@ Append only. Times are UTC.
 | 6 | 2026-11-29 11:20 | 11:30 | correction | Owner | "the order is that they should emerge after the ground sinking" | `../architecture.md` |
 | 7 | 2026-11-29 11:22 | 11:30 | built | Claude | The `ring` phase moved to between `buckle` and `after`; the journey stays drawn while it plays | `../architecture.md` |
 | 8 | 2026-11-29 11:28 | 11:30 | run | Claude | `pull-check.mjs`: 21 checks pass (no mushroom before the sinking; the land down first; then the ring) | `../findings.md` |
+| 9 | 2026-11-29 11:22 | 11:35 | run | Claude | `af033f2` on `main`; the Pages deploy (run 144) succeeded | `../findings.md` |
