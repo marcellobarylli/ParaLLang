@@ -144,7 +144,9 @@ export function WelcomeCard({ onClose, language }) {
 
 export function HubCard({ state }) {
   const { road, curriculum, roadLoading, roadError, encounterLoading } = state;
-  useEffect(() => { if (road?.current) state.roadPrepare?.(); }, [road?.at, road?.current?.id, state.roadPhase]); // round 229
+  // Round 229: the conversation is started as soon as the hub is up. Round 233: and again once whatever held it back
+  // has passed (on a reopened app the title has the road already, and the hub is up while it is read again).
+  useEffect(() => { if (road?.current) state.roadPrepare?.(); }, [road?.at, road?.current?.id, state.roadPhase, roadLoading, state.learnerId, state.connection, encounterLoading, state.isLoading, state.roadTravelling]);
   if (!road) {
     return (
       <section className="card road-card" aria-label={ROAD_NAME}>

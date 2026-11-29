@@ -79,6 +79,7 @@ export function createRoadSlice({ set, get, api, quiet, withSpellbook, takeProgr
   // meditation, or Space Invaders. With Word Pop (the default) the walk is the walk.
   const walkBreathed = (display) => display?.breathing !== false && ['meditation', 'invaders'].includes(waitModeOf(display?.waitMode));
 
+  let aheadRequest = null; // round 233: the site request of the last start ahead
   // The conversation is on the screen once the camera is there and the conversation of this site is loaded.
   const maybeOpen = () => {
     const s = get();
@@ -102,6 +103,7 @@ export function createRoadSlice({ set, get, api, quiet, withSpellbook, takeProgr
     roadAhead: false,
     roadTalkWanted: false,
     roadReady: null,
+    roadAheadFailed: null, // round 233: the site whose start ahead failed (not tried ahead again)
     roadShown: 0, // counts the camera moves asked for, so the view takes each once
     roadLoading: false,
     roadTravelling: false, // a move is with the server
@@ -223,6 +225,15 @@ export function createRoadSlice({ set, get, api, quiet, withSpellbook, takeProgr
       set({ encounterLoading: true, roadAhead: ahead, roadTalkWanted: false, roadReady: null, ...(ahead ? {} : { roadError: null, error: null }) });
       const start = (again) => api.startEncounter(learnerId, { road: true, restart: again, immersion: immersionOf(get()) });
       const waitsBehind = () => ahead && !get().roadTalkWanted;
+      // Round 233: a start ahead dropped by something else (a jump, a landscape that failed to come) lets the hub go:
+      // unless another start has taken the loading over, it is cleared, and a Talk pressed meanwhile is pressed again.
+      if (ahead) aheadRequest = request;
+      const dropped = () => {
+        if (!ahead || aheadRequest !== request || !get().roadAhead) return;
+        const wanted = get().roadTalkWanted;
+        set({ encounterLoading: false, roadAhead: false, roadTalkWanted: false });
+        if (wanted && get().mode === 'road' && get().roadPhase === 'hub') get().roadTalk();
+      };
       try {
         let result;
         try { result = await start(restart); }
@@ -231,15 +242,15 @@ export function createRoadSlice({ set, get, api, quiet, withSpellbook, takeProgr
           if (restart || error.code !== 'CONVERSATION_UNDER_WAY' || stale()) throw error;
           result = await start(true);
         }
-        if (stale()) return;
+        if (stale()) { dropped(); return; }
         set({ encounter: result.encounter, spellbook: withSpellbook(result.spellbook), encounterLoading: false, roadAhead: false, assessment: null, closedObjectives: 0, draft: '', pendingInput: null, xpGained: 0, levelUp: null, roadResult: null });
         if (waitsBehind()) { set({ roadReady: result.encounter.road?.node ?? get().road?.at ?? null }); return; }
         set({ roadTalkWanted: false });
         if (get().roadPhase === 'travel') maybeOpen();
         else set({ roadPhase: 'encounter' });
       } catch (error) {
-        if (stale()) return;
-        if (waitsBehind()) { set({ encounterLoading: false, roadAhead: false }); return; }
+        if (stale()) { dropped(); return; }
+        if (waitsBehind()) { set({ encounterLoading: false, roadAhead: false, roadAheadFailed: get().road?.at ?? null }); return; }
         set({ encounterLoading: false, roadAhead: false, roadTalkWanted: false, roadError: error.code === 'RUN_LOST' ? null : error.message });
         maybeOpen();
       }
@@ -253,6 +264,7 @@ export function createRoadSlice({ set, get, api, quiet, withSpellbook, takeProgr
       const s = get();
       if (s.mode !== 'road' || s.roadPhase !== 'hub' || !s.learnerId || !s.road?.current || s.road?.event || s.encounterLoading || s.isLoading || s.roadTravelling || s.roadLoading) return undefined;
       if (s.encounter?.road?.node === s.road.at && s.encounter.state === 'ongoing') return undefined; // held, or ready
+      if (s.roadAheadFailed === s.road.at) return undefined; // round 233: one try ahead per site; Talk tries again
       return get().roadTalk({ ahead: true });
     },
 

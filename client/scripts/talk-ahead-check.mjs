@@ -3,6 +3,8 @@
 // model's would be. Checks that the start is sent before Talk is pressed, that the hub still reads "Talk to", and
 // that Talk then opens the conversation at once, with no second start.
 //
+// Round 233: and again on a reopened game (the page loaded anew, the title holding the road already), before Talk.
+//
 //   npm run build -w client
 //   node client/scripts/talk-ahead-check.mjs [outDir]
 import { RoadProvider } from '../../server/test/road-helpers.js';
@@ -29,4 +31,26 @@ await game.run(async ({ page, check, shot, sent, arrived, tap }) => {
   const took = Date.now() - before;
   check(took < 1500 && starts() === 1, `Talk opens it at once (${took} ms), with no second start`);
   await shot('02-talking');
+  // Round 233: the app reopened. The conversation under way is left (the map's walk), so the hub has someone new
+  // waiting; then the page is loaded anew and the road entered from the title, as a returning player does.
+  await page.evaluate(() => window.__parallang.store.getState().leaveRoadConversation());
+  await page.waitForTimeout(300);
+  const frontier = await page.evaluate(() => window.__parallang.store.getState().road.frontier.map((site) => site.id));
+  if (frontier.length) { await page.evaluate((id) => window.__parallang.store.getState().roadTravel(id), frontier[0]); await page.getByLabel(/^Conversation with /).waitFor({ timeout: 30000 }); }
+  await page.reload();
+  // As a returning player: the title has read the road (preloadRoad) before the way in is pressed.
+  await page.waitForFunction(() => Boolean(window.__parallang?.store.getState().road?.current), null, { timeout: 60000 });
+  await page.waitForTimeout(500);
+  const before2 = starts();
+  await tap(page.getByRole('button', { name: 'The Journey 2: Journathan Returns (again)' }), { timeout: 60000 });
+  const talk2 = page.getByRole('button', { name: /^(Talk to |Back to the conversation)/ });
+  await talk2.waitFor({ timeout: 60000 });
+  const label = await talk2.textContent();
+  if (/^Back to/.test(label)) {
+    check(true, 'reopened: the conversation under way is held, nothing to start');
+  } else {
+    await page.waitForFunction(() => window.__parallang.store.getState().roadReady !== null || window.__parallang.store.getState().roadAhead, null, { timeout: 10000 }).catch(() => {});
+    check(starts() > before2, `reopened: the conversation is asked for before Talk is pressed (${starts() - before2} start sent)`);
+    await shot('03-reopened-hub');
+  }
 });
