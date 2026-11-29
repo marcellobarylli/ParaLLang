@@ -463,6 +463,21 @@ Joins by the compiler of this section, for the owner to overrule:
 - **It comes round.** Part I has a man with a large moustache say that everything that happens comes round again, and has some say the world is being read again by somebody who understands a little more each time. A cycle of collapse and birth is both.
 - **If the cycle is natural, holding the worlds apart is the thing that was done.** The trees, the religion's fear and "the work" of translating things home all delay a collapse. That is the fire that was kept burning. Whether keeping it was a kindness is the same question again.
 
+**What grows in the void.** *Set by the owner on 2026-11-29, as detail on the mechanism above.*
+
+- **Special mushrooms thrive in the void.** The dark, expanded space of a chasm is their environment, and they do well in it as nothing else does.
+- **They ingest the old dead remnants of the past worlds.** What a collapse leaves behind is eaten by them: they feed on it.
+- **What grows in fruits is the new world.** The fruiting of these mushrooms is where a new world comes from. A collapse destroys two worlds, the void expands, the mushrooms eat what was left, and what they fruit is the next.
+
+Joins by the compiler of this section, for the owner to overrule:
+
+- **These are the mushrooms of part VI at full size.** There they grow on the roots of one dead branch, "eating what was finished to make soil of it", and a breath of their spores is a dream of a tongue nobody has spoken. Here the same thing is the whole mechanism: the soil is a world's remains, and the dream is a world's beginning.
+- **Nothing is wasted.** The old worlds are not erased, as "Everything down there is written" might fear. They are eaten, and what was written in them goes into what is fruited. That would be why the oldest inscriptions are in the parents' tongues (above): the new world is grown from them.
+- **The void is not empty after all.** To the followers it is *wu*, non-being from which being is born (chapter 40). With the mushrooms it has a working part: the emptiness is a place for something to grow in, as the space in a pot is what the pot is for (chapter 11).
+- **A fruit is not a seed.** A seed is planted by someone. A fruit is what a living thing does of itself once it has fed. That keeps the cycle natural and authorless, as the owner has it, with nobody sowing a new world.
+- **It gives the signs something to be.** "Whether the followers are right" asks for signs that something is being born in the void. Pale growth in the dark of a chasm, and the spores in the air, are signs a player could see without being told what they are. The game still does not say.
+- **It sharpens the choice.** To prevent a collapse is to keep the mushrooms from their meal, and the fruit from growing.
+
 **What the cycle makes of this world.** *The owner's questions of 2026-11-23, which the owner says are still to be ironed out. They are questions, and what follows them is a proposal.*
 
 - If every collapse bears a world, **this world was itself created by an earlier collision of languages.**
