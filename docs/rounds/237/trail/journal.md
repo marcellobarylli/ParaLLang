@@ -9,3 +9,4 @@ Append only. Times are UTC.
 | 3 | 2026-11-29 10:05 | 10:20 | decision | Claude | Spin from the thumb's turning over its last 0.6 s, in proportion to a full circle; it turns the heading (speed kept); a pop after 0.35 rad of turning is a curveball; the block counts as a wall for banks; a keyboard throw passes the block; labels in capitals | `../architecture.md` |
 | 4 | 2026-11-29 10:12 | 10:20 | run | Claude | `word-pop-check.mjs curve` in headless Chromium: the block, wrapping, spin winding up and curving, a rebound off the block, DOUBLE BANK CURVEBALL! (staged counts); the encounter and road runs pass with the block taken away | `../findings.md` |
 | 5 | 2026-11-29 10:16 | 10:20 | run | Claude | `npm test`: server 645, client 434, aesthetic 96, mobile 320 pass | `../findings.md` |
+| 6 | 2026-11-29 10:22 | 10:27 | run | Claude | Merged to `main` (fast-forward, `b4e7819`) on the owner's word; the Pages deploy (run 136) succeeded | `../findings.md` |
