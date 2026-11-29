@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { WORD_POP, aim, boxAt, hold, lineOf, moveHeld, newPop, release, stepPop } from '../wordPop.js';
 import { browserFrames } from './WaitGame.jsx';
 
-// Round 228: Word Pop (wordPop.js), drawn over the conversation panel while a reply is on its way. `load` gives the
+// Round 228: Word Pop (wordPop.js), drawn over the conversation panel while a reply is on its way; the panel keeps
+// its own see-through and its text fades (index.css, `.sheet.popping`). `load` gives the
 // words (the Spellbook's, from the server); with fewer than three, `onEmpty` is called and the meditation is played
 // instead. `ready` says the reply has come: the game ends at the next pop, and calls `onDone` once it has faded.
 const FADE_MS = 420;

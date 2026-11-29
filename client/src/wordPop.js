@@ -57,7 +57,14 @@ export function newPop({ words, width = 320, height = 420, random = Math.random 
   return deal(game, random) ? game : null;
 }
 
-const pick = (list, random) => list[Math.floor(random() * list.length) % list.length];
+// Round 228 (the owner): the deck is newest first, and the recent words are drawn most. A word's weight falls by
+// `recency` with each newer one, down to `recencyFloor`, so old words still come now and then.
+export const RECENCY = Object.freeze({ step: 0.82, floor: 0.06 });
+const weightOf = (word, deck) => Math.max(RECENCY.floor, RECENCY.step ** Math.max(0, deck.indexOf(word)));
+/** The list in a random order that puts the newer words (earlier in the deck) first more often. */
+export function byRecency(list, deck, random) {
+  return list.map((word) => ({ word, key: Math.max(1e-9, random()) ** (1 / weightOf(word, deck)) })).sort((a, b) => b.key - a.key).map((each) => each.word);
+}
 const shuffle = (list, random) => {
   const out = [...list];
   for (let i = out.length - 1; i > 0; i -= 1) { const j = Math.floor(random() * (i + 1)) % (i + 1); [out[i], out[j]] = [out[j], out[i]]; }
@@ -77,7 +84,7 @@ export function restingPlaces(widths, width, height) {
 }
 
 /** The two wrong answers for `word` shown as `sense`, or null when the deck has not two that differ from it. */
-function decoysFor(deck, word, sense, random) {
+function decoysFor(deck, word, sense, random) { // other cards of the same Spellbook, the recent ones most
   const shown = (each) => (sense === 'target' ? each.meaning : each.target);
   const own = new Set([fold(shown(word)), ...(sense === 'target' ? (word.meanings ?? []).map(fold) : [])]);
   // Wrong answers that share a word with the right one ("how is it going" beside "how are you") may be right too:
@@ -86,8 +93,8 @@ function decoysFor(deck, word, sense, random) {
   const mine = words(shown(word));
   const near = (each) => [...words(shown(each))].some((part) => mine.has(part));
   const decoys = [];
-  const shuffled = shuffle(deck, random);
-  for (const each of [...shuffled.filter((other) => !near(other)), ...shuffled.filter(near)]) {
+  const ordered = byRecency(deck, deck, random);
+  for (const each of [...ordered.filter((other) => !near(other)), ...ordered.filter(near)]) {
     if (decoys.length === 2) break;
     if (each === word || own.has(fold(shown(each))) || fold(each.target) === fold(word.target)) continue;
     if (decoys.some((other) => fold(shown(other)) === fold(shown(each)))) continue;
@@ -103,7 +110,7 @@ export function deal(game, random = Math.random) {
   let word = null;
   let sense = null;
   let decoys = null;
-  for (const candidate of [...shuffle(fresh, random), ...deck.filter((each) => !fresh.includes(each))]) {
+  for (const candidate of [...byRecency(fresh, deck, random), ...deck.filter((each) => !fresh.includes(each))]) {
     const first = random() < 0.5 ? 'target' : 'meaning'; // what the word at the top shows; the boxes show the other
     for (const each of [first, first === 'target' ? 'meaning' : 'target']) {
       decoys = decoysFor(deck, candidate, each, random);
@@ -309,7 +316,9 @@ export function resize(game, width, height) {
   if (game.prompt) game.prompt.x = clamp(game.prompt.x * sx, game.prompt.w / 2, Math.max(game.prompt.w / 2, width - game.prompt.w / 2));
 }
 
-/** The words of the client's own Spellbook that show their meanings (a fallback when the server has none to give). */
+/** The words of the client's own Spellbook that show their meanings, newest first (a fallback when the server has none to give). */
 export function spellbookWords(spellbook) {
-  return (spellbook?.cards ?? []).filter((card) => card.meanings?.length && !card.due).map((card) => ({ id: card.vocabularyId, target: card.target, meaning: card.meanings[0], meanings: [...card.meanings] }));
+  return (spellbook?.cards ?? []).filter((card) => card.meanings?.length && !card.due)
+    .sort((a, b) => String(b.discoveredAt ?? '').localeCompare(String(a.discoveredAt ?? '')))
+    .map((card) => ({ id: card.vocabularyId, target: card.target, meaning: card.meanings[0], meanings: [...card.meanings] }));
 }

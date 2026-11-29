@@ -42,8 +42,10 @@ lower half and lets it go with a flick, air-hockey style, and it slides and rebo
 the word (the pair is shown), a wrong one passes through; a pop after a rebound off a wall is a bank shot, with a
 grander burst. When the reply is ready the game ends at the next pop, not before. The walk between conversations keeps
 the meditation. The words come from a new route, `GET /api/spellbook/pairs`, which leaves out the answers of the line
-under way. Tests pass; played in headless Chromium at phone size with scripted touches, **not on a phone**.
-[Architecture](docs/rounds/228/architecture.md), [findings](docs/rounds/228/findings.md).
+under way. On the owner's follow-up: the wrong answers are other Spellbook cards (the curriculum only fills a
+Spellbook under three), the newest cards are drawn most, the panel keeps its own see-through, and the words are
+fetched as each line arrives. Tests pass; played in headless Chromium at phone size with scripted touches, **not on a
+phone**. **Merged to `main` and deployed** on the owner's word. [Architecture](docs/rounds/228/architecture.md), [findings](docs/rounds/228/findings.md).
 
 ## Addendum 2026-11-28: round 227, "While you wait": Meditation or Space Invaders
 
@@ -2244,7 +2246,7 @@ Newest first.
 
 | Round | Date | Topic | Design record | Findings | Commits |
 |---|---|---|---|---|---|
-| 228 | 11-29 | Word Pop, the default "While you wait": a Spellbook word drifting as in pong, translations flicked at it air-hockey style, a bank shot off a wall; ends at a pop; the walk keeps the meditation; `GET /api/spellbook/pairs` | [228](docs/rounds/228/architecture.md) | [findings](docs/rounds/228/findings.md) | round 228 build |
+| 228 | 11-29 | Word Pop, the default "While you wait": a Spellbook word drifting as in pong, translations flicked at it air-hockey style, a bank shot off a wall; ends at a pop; the walk keeps the meditation; `GET /api/spellbook/pairs`, newest first; the panel's own see-through; deployed | [228](docs/rounds/228/architecture.md) | [findings](docs/rounds/228/findings.md) | round 228 build and amendment, merged to `main` |
 | 222 | 11-28 | No character speaks faster than normal (the road's voices 0.8 to 1; a cap of 1 in the client); deployed | [222](docs/rounds/222/architecture.md) | [findings](docs/rounds/222/findings.md) | round 222 build, merged to `main` |
 | 221 | 11-28 | Narration only on a conversation's first and last lines; the follow brings the correction box to the top; deployed | [221](docs/rounds/221/architecture.md) | [findings](docs/rounds/221/findings.md) | round 221 build, merged to `main` |
 | 220 | 11-28 | The breathing's dial starts 70 degrees before the breath in (was 45); deployed | [220](docs/rounds/220/architecture.md) | [findings](docs/rounds/220/findings.md) | round 220 build, merged to `main` |

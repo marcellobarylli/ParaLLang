@@ -1,6 +1,6 @@
 // Round 228: Word Pop, the waiting game, as a game alone (no canvas, no clock).
 import { expect, test } from 'vitest';
-import { WORD_POP, aim, boxAt, boxFor, hold, lineOf, moveHeld, newPop, release, spellbookWords, stepPop } from '../wordPop.js';
+import { RECENCY, WORD_POP, aim, byRecency, boxAt, boxFor, hold, lineOf, moveHeld, newPop, release, spellbookWords, stepPop } from '../wordPop.js';
 
 const WORDS = [
   { id: 'a', target: 'ciao', meaning: 'hello', meanings: ['hello', 'hi'] },
@@ -150,5 +150,25 @@ test('a long translation is drawn smaller to fit; the page\'s own Spellbook give
   const small = boxFor('the quick brown fox jumps over the lazy dog', 160);
   expect(small.w).toBeLessThanOrEqual(160);
   expect(small.font).toBeLessThan(WORD_POP.font);
-  expect(spellbookWords({ cards: [{ vocabularyId: 'a', target: 'ciao', meanings: ['hello'] }, { vocabularyId: 'b', target: 'gatto', meanings: null }, { vocabularyId: 'c', target: 'cane', meanings: ['dog'], due: true }] })).toEqual([{ id: 'a', target: 'ciao', meaning: 'hello', meanings: ['hello'] }]);
+  expect(spellbookWords({ cards: [{ vocabularyId: 'a', target: 'ciao', meanings: ['hello'], discoveredAt: '2026-01-01' }, { vocabularyId: 'b', target: 'gatto', meanings: null }, { vocabularyId: 'c', target: 'cane', meanings: ['dog'], due: true }, { vocabularyId: 'd', target: 'mare', meanings: ['sea'], discoveredAt: '2026-02-01' }] }).map((word) => word.id)).toEqual(['d', 'a']); // newest first
+});
+
+test('the newest words are drawn most, for the word and for the wrong answers; the old still come now and then', () => {
+  const deck = Array.from({ length: 20 }, (_, n) => ({ id: `w${n}`, target: `parola${n}`, meaning: `word ${n}`, meanings: [`word ${n}`] })); // newest first
+  const random = seeded(5);
+  const asked = new Map();
+  const offered = new Map();
+  for (let i = 0; i < 1500; i += 1) {
+    const game = newPop({ words: deck, random });
+    asked.set(game.prompt.id, (asked.get(game.prompt.id) ?? 0) + 1);
+    for (const option of game.options) if (!option.right) offered.set(option.id, (offered.get(option.id) ?? 0) + 1);
+  }
+  const count = (map, ids) => ids.reduce((sum, id) => sum + (map.get(id) ?? 0), 0);
+  const newest = ['w0', 'w1', 'w2', 'w3', 'w4'];
+  const oldest = ['w15', 'w16', 'w17', 'w18', 'w19'];
+  expect(count(asked, newest)).toBeGreaterThan(5 * count(asked, oldest));
+  expect(count(offered, newest)).toBeGreaterThan(5 * count(offered, oldest));
+  expect(count(asked, oldest)).toBeGreaterThan(0);
+  expect(RECENCY.floor).toBeGreaterThan(0);
+  expect(byRecency(deck.slice(0, 3), deck, () => 0.5).map((word) => word.id)).toEqual(['w0', 'w1', 'w2']);
 });

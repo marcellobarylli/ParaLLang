@@ -430,6 +430,10 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
   // Round 218: switched off in Settings while it runs, it ends at once and the reply is shown.
   const breathingWanted = state.display?.breathing !== false;
   useEffect(() => { if (!breathingWanted) setBreath(null); }, [breathingWanted]);
+  // Round 228: Word Pop's words are asked for as each line arrives, so the game opens at once when the answer goes.
+  useEffect(() => {
+    if (lineKey && state.display?.breathing !== false && waitModeOf(state.display?.waitMode) === 'pop') state.prefetchWaitWords?.();
+  }, [lineKey]);
   const breathEntry = state.guideNote?.ahead?.find((entry) => entry.event === 'breath_wait') ?? null;
   const toldRef = useRef(null); // the entry while it is being told (the store stops offering it once it is entered)
   const startBreath = () => {
@@ -522,7 +526,7 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
     pin.current = { top: element.scrollTop, until: 0 }; // as far as the text allows
   }, [shownKey, encounter?.id, follow]);
   return (
-    <section className={`sheet${breath === 'breathing' ? ' breathing' : ''}`} aria-label={party ? `${name}, your party` : road ? road.title : site?.name ?? 'Conversation'} style={height === null ? undefined : { '--sheet-h': `${height}px` }}>
+    <section className={`sheet${breath === 'breathing' ? ' breathing' : ''}${breath === 'pop' ? ' popping' : ''}`} aria-label={party ? `${name}, your party` : road ? road.title : site?.name ?? 'Conversation'} style={height === null ? undefined : { '--sheet-h': `${height}px` }}>
       {/* Round 132: the panel drags from the top bar's edge down to this strip alone. */}
       <SheetHandle height={height} onHeight={onHeight} />
       <header className="sheet-header">

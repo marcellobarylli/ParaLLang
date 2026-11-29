@@ -71,6 +71,10 @@ await first.run(async ({ page, check, shot, arrived, tap }) => {
   await first.say(ANSWER);
   await pop(page).waitFor({ timeout: 5000 });
   check(await breathing(page).count() === 0, 'the default is Word Pop, not the meditation');
+  await sleep(800);
+  const sheet = await page.locator('.sheet').evaluate((node) => ({ popping: node.classList.contains('popping'), panel: getComputedStyle(node, '::before').opacity, field: getComputedStyle(node.querySelector('.word-pop')).backgroundColor, text: getComputedStyle(node.querySelector('.sheet-scroll') ?? node.firstElementChild).opacity }));
+  check(sheet.popping && sheet.panel === '1' && sheet.field === 'rgba(0, 0, 0, 0)', `the panel keeps the player's own see-through under the game (panel ${sheet.panel}, field ${sheet.field})`);
+  check(sheet.text === '0', 'the text of the conversation fades under the game');
   let s = await until(page, (each) => each?.phase === 'play');
   check(s?.options.length === 3 && s.options.filter((option) => option.right).length === 1, `a word at the top ("${s?.prompt.text}") and three answers, one right: ${s?.options.map((option) => option.text).join(' / ')}`);
   await sleep(500);
@@ -108,7 +112,7 @@ await first.run(async ({ page, check, shot, arrived, tap }) => {
   await sleep(400);
   check(await pop(page).count() === 1, 'the reply has come and the game goes on');
   check((await page.getByRole('status').filter({ hasText: 'Portia has answered. Pop this one to read it.' }).count()) === 1, 'it says the reply is here and the next pop ends it');
-  check(await pop(page).evaluate((node) => Number(getComputedStyle(node).opacity)) === 1, 'the reply waits under the game, which covers the panel');
+  check(await pop(page).evaluate((node) => Number(getComputedStyle(node).opacity)) === 1 && await page.locator('.sheet.popping').count() === 1, 'the reply waits under the game, its text faded');
   await shot('06-reply-ready');
   await sleep(3000);
   check(await pop(page).count() === 1, 'three seconds on, still not interrupted');

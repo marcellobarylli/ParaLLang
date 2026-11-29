@@ -149,6 +149,16 @@ export function createGameStore({ api: givenApi, storage: baseStorage = browserS
         };
       },
     });
+    // Round 228: Word Pop's words, asked for ahead of the answer.
+    let waitWordsAhead = null;
+    const fetchWaitWords = async () => {
+      const { learnerId, spellbook } = get();
+      try {
+        const result = learnerId && api.getWaitWords ? await api.getWaitWords(learnerId) : null;
+        if (result?.words?.length >= 3) return result.words;
+      } catch { /* an older server: the page's own */ }
+      return spellbookWords(spellbook);
+    };
     // Round 144: this browser's copy of the save. Read and written past the proxy above: a lost learner is what the
     // copy is for, not a reason to start again.
     const readBackup = () => {
@@ -913,14 +923,14 @@ export function createGameStore({ api: givenApi, storage: baseStorage = browserS
 
       // Round 228: the words of Word Pop, the waiting game: the server's (the Spellbook less the answers of the line
       // under way, topped up from the curriculum), else the meanings this page's Spellbook shows.
+      // They are asked for when a character's line arrives (`prefetchWaitWords`), so the game opens at once.
       loadWaitWords: async () => {
-        const { learnerId, spellbook } = get();
-        try {
-          const result = learnerId && api.getWaitWords ? await api.getWaitWords(learnerId) : null;
-          if (result?.words?.length >= 3) return result.words;
-        } catch { /* an older server: the page's own */ }
-        return spellbookWords(spellbook);
+        const early = waitWordsAhead;
+        waitWordsAhead = null;
+        const words = early ? await early : [];
+        return words.length >= 3 ? words : fetchWaitWords();
       },
+      prefetchWaitWords: () => { waitWordsAhead = fetchWaitWords(); },
       // The Spellbook shows the last snapshot at once and the server's when it answers (cards fall due by the clock).
       openSpellbook: () => {
         set({ view: 'spellbook', reviewChallenge: null, reviewResult: null, error: null });

@@ -1952,9 +1952,11 @@ export class LearningService {
 
   // Round 228: the words of the waiting game Word Pop (client/src/wordPop.js), a word and its meaning each. They come
   // from the Spellbook, read as it is outside an encounter (no due card, nor one whose form is in a due card), less
-  // round 017's protected answers: the words of the character's current line and of the objective open now. A
-  // Spellbook with fewer than `least` is topped up from the curriculum (or the pack), first stage first.
-  async waitWords(learnerId, { least = 8, most = 40 } = {}) {
+  // round 017's protected answers: the words of the character's current line and of the objective open now. Newest
+  // first: the game draws the recent ones most (the owner). The wrong answers are other cards of the same list, so
+  // nothing is generated. Only a Spellbook with fewer than `least` (too few to play) is topped up from the curriculum
+  // (or the pack), first stage first.
+  async waitWords(learnerId, { least = 3, most = 40 } = {}) {
     const envelope = await this.loadEnvelope(learnerId);
     const encounter = this.encounters.get(learnerId);
     const kept = new Set();
@@ -1969,7 +1971,7 @@ export class LearningService {
     const out = (id, target) => kept.has(id) || keptForms.has(form(target));
     const pair = (id, target, meanings, fromSpellbook) => ({ id, target, meaning: meanings[0], meanings: [...meanings], fromSpellbook });
     const snapshot = this.spellbookSnapshot(envelope, null);
-    const words = snapshot.cards.filter((card) => card.meanings?.length && !out(card.vocabularyId, card.target)).map((card) => pair(card.vocabularyId, card.target, card.meanings, true));
+    const words = snapshot.cards.filter((card) => card.meanings?.length && !out(card.vocabularyId, card.target)).map((card) => pair(card.vocabularyId, card.target, card.meanings, true)).reverse().slice(0, most);
     const due = new Set(snapshot.cards.filter((card) => card.withheld?.meaning).map((card) => card.vocabularyId));
     const seen = new Set(snapshot.cards.map((card) => card.vocabularyId));
     const pool = this.content.curriculum?.vocabulary.entries ?? this.content.vocabulary?.entries ?? [];
@@ -1978,7 +1980,7 @@ export class LearningService {
       if (seen.has(entry.id) || out(entry.id, entry.target) || due.has(entry.id) || !entry.accepted_translations?.length) continue;
       words.push(pair(entry.id, entry.target, entry.accepted_translations, false));
     }
-    return { words: words.slice(-most) };
+    return { words };
   }
 
   async createReviewChallenge(learnerId, vocabularyId = null) {

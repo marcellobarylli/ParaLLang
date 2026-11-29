@@ -50,3 +50,16 @@ events in [`trail/journal.md`](trail/journal.md). No Codex critique: the design 
 `npm test` (server 642, client 418, aesthetic 96, mobile 320); `npm run build -w client`;
 `node client/scripts/word-pop-check.mjs docs/rounds/228/shots encounter` and `... road` (Chromium, scripted grader,
 touches by CDP); `node client/scripts/wait-game-check.mjs` (round 227's, now with Meditation chosen in its first run).
+
+## Amendment 2026-11-29: the owner's follow-up
+
+1. **Wrong answers from the Spellbook.** They already were other entries of the same list (nothing is generated);
+   the list is now the Spellbook alone once it has three usable cards (`least` 3, was 8): curriculum words are added
+   only to a Spellbook too short to play.
+2. **Recency.** The route gives the Spellbook newest first (at most 40). Both the word and its wrong answers are drawn
+   by a weighted random order (`byRecency` in `wordPop.js`): each card weighs 0.82 to the power of its rank from the
+   newest, never below 0.06, so older words still come now and then.
+3. **Translucency.** The game has no background of its own and the panel keeps the player's own opacity (it was
+   opaque, as round 227's Space Invaders is): only the conversation's text under it fades (`.sheet.popping`).
+4. **Quick to open.** The words are asked for as each character's line arrives (`prefetchWaitWords`), so the game
+   opens at once when the answer is sent.

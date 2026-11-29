@@ -21,3 +21,12 @@ No question was put to the owner. Choices made without asking (decisions in [`..
 "default back to the narration" is read as the meditation over the walk (round 217 took the text off the walk; the
 breathing is what plays there); the Spellbook's meanings, hidden in an encounter since round 017, are given to the
 game less the answers of the line under way; a held box stays in the lower half, so that it is thrown, not carried.
+
+## Follow-up, 2026-11-29 (verbatim)
+
+"Btw to make it quick , the 2 false  examples should just be taken from other spellbook entries since this can be
+loaded without generation and has recall and discernment value
+Also the spellbook stack to sample from should be recency based.
+And keep translucency as normal, not opaque"
+
+Recorded as the amendment in [`../architecture.md`](../architecture.md).

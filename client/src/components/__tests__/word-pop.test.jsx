@@ -82,7 +82,7 @@ test('with fewer than three words (or none to be had) the meditation is asked fo
   await waitFor(() => expect(again).toHaveBeenCalledOnce());
 });
 
-test('the store asks the server for the words, and falls back on the meanings its own Spellbook shows', async () => {
+test('the store asks the server for the words (ahead, when it can), and falls back on the meanings its own Spellbook shows', async () => {
   const { createGameStore } = await import('../../stores/gameStore.js');
   const { DUNGEON } = await import('../../dungeon.js');
   const values = new Map([['parallang.learnerId', 'learner-1']]);
@@ -92,6 +92,11 @@ test('the store asks the server for the words, and falls back on the meanings it
   store.setState({ learnerId: 'learner-1' });
   expect(await store.getState().loadWaitWords()).toEqual(WORDS);
   expect(getWaitWords).toHaveBeenCalledWith('learner-1');
+  // Asked for ahead (as a line arrives): the game takes those, and asks again next time.
+  store.getState().prefetchWaitWords();
+  expect(getWaitWords).toHaveBeenCalledTimes(2);
+  expect(await store.getState().loadWaitWords()).toEqual(WORDS);
+  expect(getWaitWords).toHaveBeenCalledTimes(2);
   getWaitWords.mockRejectedValueOnce(new Error('404'));
   store.setState({ spellbook: { cards: [{ vocabularyId: 'a', target: 'ciao', meanings: ['hello'] }, { vocabularyId: 'b', target: 'gatto', meanings: null }] } });
   expect(await store.getState().loadWaitWords()).toEqual([{ id: 'a', target: 'ciao', meaning: 'hello', meanings: ['hello'] }]);
