@@ -12,7 +12,7 @@ const guidebook = (runtime, learnerId) => api(runtime, '/api/guidebook', { learn
 const read = (runtime, learnerId) => api(runtime, '/api/guidebook/read', { learnerId, method: 'POST', body: {} });
 
 test('the entries are content: a title, a text and what enters each', () => {
-  assert.deepEqual(content.guide.map((entry) => entry.id), ['the_road', 'turmeric_text', 'the_long_way_round', 'talked_past', 'second_tellings', 'the_gate', 'the_breath']);
+  assert.deepEqual(content.guide.map((entry) => entry.id), ['the_road', 'turmeric_text', 'the_long_way_round', 'talked_past', 'second_tellings', 'the_gate', 'the_breath', 'word_hockey']);
   for (const entry of content.guide) {
     assert.ok(entry.title.length > 2 && entry.text.length > 40);
     assert.equal(typeof entry.when.event, 'string');
@@ -32,7 +32,7 @@ test('which entries an event enters: those that fit and are not had yet', () => 
 
 test('a new learner has an empty guidebook; the first step on the road enters "The road", unread, and the road\'s view tells it', async (t) => {
   const { runtime, learnerId } = await roadRuntime(t, { streamlined: true }) // no mode call: it would make the road;
-  assert.deepEqual((await guidebook(runtime, learnerId)).data, { guidebook: { entries: [], total: 7, fragments: [] } });
+  assert.deepEqual((await guidebook(runtime, learnerId)).data, { guidebook: { entries: [], total: 8, fragments: [] } });
   const view = (await road(runtime, learnerId)).data;
   assert.equal(view.guidebook.count, 1);
   assert.deepEqual(view.guidebook.unread.map(({ id, title, unread }) => [id, title, unread]), [['the_road', 'The road', true]]);
@@ -108,19 +108,22 @@ test('"A breath while you wait" is carried ahead by every view until the page en
   const { data: { learnerId } } = await api(runtime, '/api/learner', { method: 'POST', body: {} });
   const enter = (body) => api(runtime, '/api/guidebook/enter', { learnerId, method: 'POST', body });
   const before = (await api(runtime, '/api/dungeons/ta_prohm/map?client=121', { learnerId })).data.guidebook;
-  assert.deepEqual(before.ahead.map(({ id, title, event }) => [id, title, event]), [['the_breath', 'A breath while you wait', 'breath_wait']]);
+  assert.deepEqual(before.ahead.map(({ id, title, event }) => [id, title, event]), [['the_breath', 'A breath while you wait', 'breath_wait'], ['word_hockey', 'Word Hockey', 'pop_wait']]); // round 238: and Word Pop's
   // The owner's wording (2026-11-28; round 218: the tap and the breath told apart), the same on the card before the first breathing and in the guidebook.
   assert.equal(before.ahead[0].segments[0].text, 'The world is fast. Sometimes it is good to be slow. Nobody here answers at once, and the wait is for breathing. A light swells: hold the panel, anywhere, and breathe in with it. Feel your belly expand. Where the ring glows, let go of the tap as you let go of the breath, and breathe out as the light sinks. Hold the tap once more with the following in-breath, where the ring glows next.');
   assert.deepEqual((await guidebook(runtime, learnerId)).data.guidebook.entries, []); // not in the guidebook yet
   const entered = await enter({ event: 'breath_wait' });
   assert.equal(entered.status, 200);
-  assert.deepEqual(entered.data.guidebook, { count: 1, unread: [] }); // told by the page: read, and nothing ahead
+  const { ahead: left, ...told } = entered.data.guidebook;
+  assert.deepEqual(told, { count: 1, unread: [] }); // told by the page: read
+  assert.deepEqual(left.map(({ id }) => id), ['word_hockey']); // round 238: and only Word Pop's still ahead
   const save = await runtime.storage.load(learnerId);
   assert.equal(save.guidebook.the_breath.read, true);
   assert.deepEqual((await guidebook(runtime, learnerId)).data.guidebook.entries.map(({ id, unread }) => [id, unread]), [['the_breath', false]]);
-  assert.equal((await api(runtime, '/api/dungeons/ta_prohm/map?client=121', { learnerId })).data.guidebook.ahead, undefined);
+  assert.deepEqual((await api(runtime, '/api/dungeons/ta_prohm/map?client=121', { learnerId })).data.guidebook.ahead.map(({ id }) => id), ['word_hockey']); // the other is still ahead
   // Again changes nothing; only the page's own events may be entered this way.
-  assert.deepEqual((await enter({ event: 'breath_wait' })).data.guidebook, { count: 1, unread: [] });
+  const again = (await enter({ event: 'breath_wait' })).data.guidebook;
+  assert.deepEqual([again.count, again.unread], [1, []]);
   assert.equal((await runtime.storage.load(learnerId)).guidebook.the_breath.at, save.guidebook.the_breath.at);
   for (const body of [{ event: 'road_enter' }, { event: 'site_arrive' }, {}]) {
     const refused = await enter(body);
@@ -128,4 +131,19 @@ test('"A breath while you wait" is carried ahead by every view until the page en
     assert.equal(refused.data.error.code, 'UNKNOWN_GUIDE_EVENT');
   }
   assert.deepEqual(Object.keys((await runtime.storage.load(learnerId)).guidebook), ['the_breath']);
+});
+
+// Round 238 (the owner): Word Pop's first game is told by its own entry, "Word Hockey", entered as the breath's is.
+test('"Word Hockey" is carried ahead until the page enters it, in the owner\'s words, and then is read', async (t) => {
+  const runtime = await createRuntime({ language: 'it' });
+  t.after(runtime.close);
+  const { data: { learnerId } } = await api(runtime, '/api/learner', { method: 'POST', body: {} });
+  const ahead = (await api(runtime, '/api/dungeons/ta_prohm/map?client=121', { learnerId })).data.guidebook.ahead;
+  const entry = ahead.find((each) => each.event === 'pop_wait');
+  assert.equal(entry.title, 'Word Hockey');
+  assert.equal(entry.segments[0].text, 'Shoot the word using its matching translation. Hold to pick up, release to throw. Try bank shots and adding spin for extra points.');
+  const entered = await api(runtime, '/api/guidebook/enter', { learnerId, method: 'POST', body: { event: 'pop_wait' } });
+  assert.deepEqual([entered.data.guidebook.count, entered.data.guidebook.unread], [1, []]);
+  assert.deepEqual((await guidebook(runtime, learnerId)).data.guidebook.entries.map(({ id, title, unread }) => [id, title, unread]), [['word_hockey', 'Word Hockey', false]]);
+  assert.deepEqual((await api(runtime, '/api/dungeons/ta_prohm/map?client=121', { learnerId })).data.guidebook.ahead.map(({ id }) => id), ['the_breath']);
 });

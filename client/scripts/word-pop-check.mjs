@@ -1,4 +1,4 @@
-// Round 228: Word Pop, the default waiting game, in a real browser. Headless Chromium at phone size against the real
+// Round 228: Word Pop, the default waiting game, in a real browser. Round 238: its first game is told by a card. Headless Chromium at phone size against the real
 // server code with a scripted grader (no model is called). Two runs:
 //   1. Ta Prohm's first conversation, the reply held back: Word Pop is played (not the meditation); a wrong answer
 //      flicked at the word passes through it, the right one pops it, a flick off a side wall is a bank shot; the
@@ -35,6 +35,9 @@ const state = (page) => page.evaluate(() => {
   const rect = root.getBoundingClientRect();
   return { left: rect.left, top: rect.top, width: game.width, height: game.height, phase: game.phase, round: game.round, popped: game.popped, banks: game.banks, done: game.done, prompt: game.prompt && { ...game.prompt }, options: game.options.map(({ text, right, x, y, w, h, vx, vy, through, bounces }) => ({ text, right, x, y, w, h, moving: Math.hypot(vx, vy) > 0, through, bounces })) };
 });
+// Round 238: the first Word Pop of a game is told first, on a card ("Word Hockey"); Begin starts the game.
+const hockeyCard = (page) => page.getByRole('dialog', { name: 'Word Hockey' });
+const begin = async (page) => { await hockeyCard(page).waitFor({ timeout: 5000 }); await hockeyCard(page).getByRole('button', { name: 'Begin' }).click(); };
 const noBlock = (page) => page.evaluate(() => { const game = document.querySelector('.word-pop')?.wordPopGame; if (game) game.block = null; });
 const until = async (page, test, ms = 8000) => { const end = Date.now() + ms; let s = await state(page); while (!test(s) && Date.now() < end) { await sleep(40); s = await state(page); } return s; };
 
@@ -92,11 +95,17 @@ async function throwAt(page, { right = true, wall = null, touch = false } = {}) 
 // 1. Ta Prohm: the encounter's wait.
 if (RUN === 'encounter') {
 const first = await openGame({ out: OUT, provider: (content) => new PassingProvider(content), display: { breathing: true, strict: true }, delays: { [DIALOGUE]: 70000 } }); // strict: the scripted grader answers no light turn
-await first.run(async ({ page, check, shot, arrived, tap }) => {
+await first.run(async ({ page, check, shot, arrived, tap, runtime }) => {
   await first.toPortia();
   const alpha = await page.locator('.app-shell').evaluate((node) => getComputedStyle(node).getPropertyValue('--panel-alpha').trim());
   await first.say(ANSWER);
+  await hockeyCard(page).waitFor({ timeout: 5000 });
+  const card = (await hockeyCard(page).textContent()).replace(/\s+/g, ' ');
+  check(card.includes('Shoot the word using its matching translation. Hold to pick up, release to throw. Try bank shots and adding spin for extra points.') && card.includes('Entered in your guidebook.') && await pop(page).count() === 0, `the first Word Pop is told first, on a card: "${card}"`);
+  await shot('00-word-hockey-card');
+  await hockeyCard(page).getByRole('button', { name: 'Begin' }).click();
   await pop(page).waitFor({ timeout: 5000 });
+  check(await hockeyCard(page).count() === 0, 'Begin starts the game');
   check(await breathing(page).count() === 0, 'the default is Word Pop, not the meditation');
   await sleep(800);
   const sheet = await page.locator('.sheet').evaluate((node) => ({ popping: node.classList.contains('popping'), panel: getComputedStyle(node, '::before').opacity, field: getComputedStyle(node.querySelector('.word-pop')).backgroundColor, text: getComputedStyle(node.querySelector('.sheet-scroll') ?? node.firstElementChild).opacity }));
@@ -160,6 +169,11 @@ await first.run(async ({ page, check, shot, arrived, tap }) => {
   check(await select.evaluate((node) => node.value) === 'pop', 'Settings: "While you wait" reads Word Pop');
   check(JSON.stringify(await select.evaluate((node) => [...node.options].map((option) => option.textContent))) === JSON.stringify(['Word Pop', 'Meditation', 'Space Invaders', 'Nothing']), 'the dropdown offers Word Pop, Meditation, Space Invaders and Nothing');
   await shot('08-settings');
+  // Round 238: the card's words are entered in the guidebook, as read, and no longer offered for the next wait.
+  const learnerId = await page.evaluate(() => window.__parallang.store.getState().learnerId);
+  const saved = (await runtime.storage.load(learnerId)).guidebook?.word_hockey;
+  const ahead = await page.evaluate(() => (window.__parallang.store.getState().guideNote?.ahead ?? []).map((entry) => entry.event));
+  check(saved?.read === true && !ahead.includes('pop_wait'), `"Word Hockey" is in the guidebook, read, and not told again (ahead: ${ahead.join(', ') || 'nothing'})`);
 });
 }
 
@@ -177,6 +191,7 @@ if (RUN === 'road') {
     const learnerId = await page.evaluate(() => window.__parallang.store.getState().learnerId);
     const answer = runtime.service.definition(runtime.service.encounters.get(learnerId)).encounter.objectives.map((objective) => objective.accepted_examples[0]).join(' ');
     await road.say(answer);
+    await begin(page);
     await pop(page).waitFor({ timeout: 5000 });
     await until(page, (each) => each?.phase === 'play');
     await noBlock(page);
@@ -218,6 +233,7 @@ if (RUN === 'curve') {
     await page.route('**/api/spellbook/pairs**', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ words: LONG }) }));
     await game.toPortia();
     await game.say(ANSWER);
+    await begin(page);
     await pop(page).waitFor({ timeout: 5000 });
     let s = await until(page, (each) => each?.phase === 'play');
     await sleep(500);
