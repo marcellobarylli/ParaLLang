@@ -1,6 +1,6 @@
 // Round 228: Word Pop, the waiting game, as a game alone (no canvas, no clock).
 import { expect, test } from 'vitest';
-import { RECENCY, WORD_POP, aim, byRecency, boxAt, boxFor, hold, lineOf, moveHeld, newPop, release, spellbookWords, stepPop } from '../wordPop.js';
+import { WORD_POP, aim, boxAt, boxFor, hold, lineOf, moveHeld, newPop, release, spellbookWords, stepPop } from '../wordPop.js';
 
 const WORDS = [
   { id: 'a', target: 'ciao', meaning: 'hello', meanings: ['hello', 'hi'] },
@@ -156,24 +156,28 @@ test('a long translation is drawn smaller to fit; the page\'s own Spellbook give
   expect(spellbookWords({ cards: [{ vocabularyId: 'a', target: 'ciao', meanings: ['hello'], discoveredAt: '2026-01-01' }, { vocabularyId: 'b', target: 'gatto', meanings: null }, { vocabularyId: 'c', target: 'cane', meanings: ['dog'], due: true }, { vocabularyId: 'd', target: 'mare', meanings: ['sea'], discoveredAt: '2026-02-01' }] }).map((word) => word.id)).toEqual(['d', 'a']); // newest first
 });
 
-test('the newest words are drawn most, for the word and for the wrong answers; the old still come now and then', () => {
-  const deck = Array.from({ length: 20 }, (_, n) => ({ id: `w${n}`, target: `parola${n}`, meaning: `word ${n}`, meanings: [`word ${n}`] })); // newest first
-  const random = seeded(5);
-  const asked = new Map();
-  const offered = new Map();
-  for (let i = 0; i < 1500; i += 1) {
-    const game = newPop({ words: deck, random });
-    asked.set(game.prompt.id, (asked.get(game.prompt.id) ?? 0) + 1);
-    for (const option of game.options) if (!option.right) offered.set(option.id, (offered.get(option.id) ?? 0) + 1);
+test('round 232: the Spellbook is a stack: the top word is asked, a popped one goes to the bottom, and the game works through them all', () => {
+  const deck = Array.from({ length: 6 }, (_, n) => ({ id: `w${n}`, target: `parola${n}`, meaning: `word ${n}`, meanings: [`word ${n}`] })); // newest first
+  const game = newPop({ words: deck, width: 390, height: 420, random: seeded(5) });
+  const asked = [];
+  for (let n = 0; n < 6; n += 1) {
+    asked.push(game.prompt.id);
+    aim(game, indexOf(game, true));
+    for (let t = 0; t < 2 && game.phase !== 'between'; t += 1 / 60) stepPop(game, { dt: 1 / 60 });
+    for (let t = 0; t < 2 && game.phase !== 'play'; t += 1 / 60) stepPop(game, { dt: 1 / 60 });
   }
-  const count = (map, ids) => ids.reduce((sum, id) => sum + (map.get(id) ?? 0), 0);
-  const newest = ['w0', 'w1', 'w2', 'w3', 'w4'];
-  const oldest = ['w15', 'w16', 'w17', 'w18', 'w19'];
-  expect(count(asked, newest)).toBeGreaterThan(5 * count(asked, oldest));
-  expect(count(offered, newest)).toBeGreaterThan(5 * count(offered, oldest));
-  expect(count(asked, oldest)).toBeGreaterThan(0);
-  expect(RECENCY.floor).toBeGreaterThan(0);
-  expect(byRecency(deck.slice(0, 3), deck, () => 0.5).map((word) => word.id)).toEqual(['w0', 'w1', 'w2']);
+  expect(asked).toEqual(['w0', 'w1', 'w2', 'w3', 'w4', 'w5']); // never popped: newest first, each once
+  expect(game.prompt.id).toBe('w0'); // round again: the one popped longest ago
+  expect(game.popIds).toEqual(asked); // each pop reported, for the page to keep
+});
+
+test('the stack carries over from game to game: the words popped longest ago, or never, come first', async () => {
+  const { stackOf } = await import('../wordPop.js');
+  const deck = ['a', 'b', 'c', 'd'].map((id) => ({ id, target: id, meaning: `${id}!` }));
+  expect(stackOf(deck, {}).map((word) => word.id)).toEqual(['a', 'b', 'c', 'd']);
+  expect(stackOf(deck, { a: 300, b: 100 }).map((word) => word.id)).toEqual(['c', 'd', 'b', 'a']);
+  const game = newPop({ words: [...deck, { id: 'e', target: 'e', meaning: 'e!' }], random: seeded(), seen: { a: 1, b: 2, c: 3, d: 4 } });
+  expect(game.prompt.id).toBe('e');
 });
 
 test('round 231: only a single rebound is a bank shot; two rebounds pop as a direct hit does', () => {

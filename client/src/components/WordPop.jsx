@@ -164,7 +164,7 @@ function draw(context, game) {
   context.restore();
 }
 
-export default function WordPop({ ready, name = 'them', load, onDone, onEmpty, frames = null, random = Math.random }) {
+export default function WordPop({ ready, name = 'them', load, onDone, onEmpty, seen = {}, onPop = null, frames = null, random = Math.random }) {
   const rootRef = useRef(null);
   const canvasRef = useRef(null);
   const gameRef = useRef(null);
@@ -174,6 +174,10 @@ export default function WordPop({ ready, name = 'them', load, onDone, onEmpty, f
   doneRef.current = onDone;
   const emptyRef = useRef(onEmpty);
   emptyRef.current = onEmpty;
+  const popRef = useRef(onPop); // round 232: each word popped is sent to the bottom of the Spellbook's stack
+  popRef.current = onPop;
+  const seenRef = useRef(seen);
+  seenRef.current = seen;
   const [shown, setShown] = useState(false);
   const [hud, setHud] = useState({ popped: 0, banks: 0, options: [], started: false });
 
@@ -209,6 +213,7 @@ export default function WordPop({ ready, name = 'them', load, onDone, onEmpty, f
       last = now;
       stepPop(game, { dt, ready: readyRef.current, random, width: size.width, height: size.height });
       if (grip.index >= 0 && !game.options[grip.index]?.held) grip.index = -1; // popped, or the round changed
+      if (game.popIds.length) { const ids = game.popIds.splice(0); for (const id of ids) popRef.current?.(id); }
       if (context) draw(context, game);
       const summary = { popped: game.popped, banks: game.banks, options: game.phase === 'play' ? game.options.map((option) => option.text) : [], prompt: game.prompt?.text ?? null, started: true };
       const key = JSON.stringify(summary);
@@ -222,7 +227,7 @@ export default function WordPop({ ready, name = 'them', load, onDone, onEmpty, f
     };
     const start = (words) => {
       if (!alive) return;
-      const game = newPop({ words, width: size.width, height: size.height, random });
+      const game = newPop({ words, width: size.width, height: size.height, random, seen: seenRef.current });
       if (!game) { emptyRef.current?.(); return; }
       gameRef.current = game;
       root.wordPopGame = game; // for the browser checks (client/scripts/word-pop-check.mjs), which aim at it

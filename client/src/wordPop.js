@@ -52,26 +52,26 @@ export function usableWords(words) {
 }
 
 /** A new game, or null when there are not three words to make one of. */
-export function newPop({ words, width = 320, height = 420, random = Math.random } = {}) {
+export function newPop({ words, width = 320, height = 420, random = Math.random, seen = {} } = {}) {
   const deck = usableWords(words);
   if (deck.length < 3) return null;
-  const game = { width, height, deck, time: 0, popped: 0, banks: 0, round: 0, prompt: null, options: [], effects: [], particles: [], flash: 0, shake: 0, phase: 'play', wait: 0, done: false, last: null };
+  const game = { width, height, deck, stack: stackOf(deck, seen), popIds: [], time: 0, popped: 0, banks: 0, round: 0, prompt: null, options: [], effects: [], particles: [], flash: 0, shake: 0, phase: 'play', wait: 0, done: false, last: null };
   return deal(game, random) ? game : null;
 }
 
-// Round 228 (the owner): the deck is newest first, and the recent words are drawn most. A word's weight falls by
-// `recency` with each newer one, down to `recencyFloor`, so old words still come now and then.
-export const RECENCY = Object.freeze({ step: 0.82, floor: 0.06 });
-const weightOf = (word, deck) => Math.max(RECENCY.floor, RECENCY.step ** Math.max(0, deck.indexOf(word)));
-/** The list in a random order that puts the newer words (earlier in the deck) first more often. */
-export function byRecency(list, deck, random) {
-  return list.map((word) => ({ word, key: Math.max(1e-9, random()) ** (1 / weightOf(word, deck)) })).sort((a, b) => b.key - a.key).map((each) => each.word);
-}
+// Round 232 (the owner): the Spellbook is a stack. The word asked is the one at its top: never popped yet (newest
+// first, as the deck comes), else the one popped longest ago. A word popped goes to the bottom, so the game works
+// through the whole Spellbook, game after game (`seen`, the time each was last popped, is kept by the store).
 const shuffle = (list, random) => {
   const out = [...list];
   for (let i = out.length - 1; i > 0; i -= 1) { const j = Math.floor(random() * (i + 1)) % (i + 1); [out[i], out[j]] = [out[j], out[i]]; }
   return out;
 };
+/** The deck as a stack: never popped first, in the deck's order, then by the time last popped, oldest first. */
+export function stackOf(deck, seen = {}) {
+  const when = (word) => Number(seen?.[word.id]) || 0;
+  return deck.map((word, index) => ({ word, index })).sort((a, b) => (when(a.word) - when(b.word)) || (a.index - b.index)).map((each) => each.word);
+}
 
 /** Where the three boxes rest: in a row along the bottom, or, too wide for one, two below and one above them. */
 export function restingPlaces(widths, width, height) {
@@ -86,7 +86,7 @@ export function restingPlaces(widths, width, height) {
 }
 
 /** The two wrong answers for `word` shown as `sense`, or null when the deck has not two that differ from it. */
-function decoysFor(deck, word, sense, random) { // other cards of the same Spellbook, the recent ones most
+function decoysFor(deck, word, sense, random) { // other cards of the same Spellbook
   const shown = (each) => (sense === 'target' ? each.meaning : each.target);
   const own = new Set([fold(shown(word)), ...(sense === 'target' ? (word.meanings ?? []).map(fold) : [])]);
   // Wrong answers that share a word with the right one ("how is it going" beside "how are you") may be right too:
@@ -95,7 +95,7 @@ function decoysFor(deck, word, sense, random) { // other cards of the same Spell
   const mine = words(shown(word));
   const near = (each) => [...words(shown(each))].some((part) => mine.has(part));
   const decoys = [];
-  const ordered = byRecency(deck, deck, random);
+  const ordered = shuffle(deck, random); // the wrong answers come from the whole Spellbook, at random
   for (const each of [...ordered.filter((other) => !near(other)), ...ordered.filter(near)]) {
     if (decoys.length === 2) break;
     if (each === word || own.has(fold(shown(each))) || fold(each.target) === fold(word.target)) continue;
@@ -108,11 +108,11 @@ function decoysFor(deck, word, sense, random) { // other cards of the same Spell
 /** A new word at the top and three boxes at the bottom, the right one among them in no set place. */
 export function deal(game, random = Math.random) {
   const { deck, width, height } = game;
-  const fresh = deck.filter((word) => word.id !== game.last);
+  const stack = game.stack.filter((word) => word.id !== game.last);
   let word = null;
   let sense = null;
   let decoys = null;
-  for (const candidate of [...byRecency(fresh, deck, random), ...deck.filter((each) => !fresh.includes(each))]) {
+  for (const candidate of [...stack, ...game.stack.filter((each) => !stack.includes(each))]) { // the top of the stack
     const first = random() < 0.5 ? 'target' : 'meaning'; // what the word at the top shows; the boxes show the other
     for (const each of [first, first === 'target' ? 'meaning' : 'target']) {
       decoys = decoysFor(deck, candidate, each, random);
@@ -204,6 +204,10 @@ function pop(game, option, random) {
   const y = (prompt.y + option.y) / 2;
   game.popped += 1;
   if (bank) game.banks += 1;
+  // Round 232: popped, the word goes to the bottom of the stack; the page keeps when (`popIds`, taken by WordPop.jsx).
+  const done = game.stack.find((word) => word.id === prompt.id);
+  if (done) game.stack = [...game.stack.filter((word) => word !== done), done];
+  game.popIds.push(prompt.id);
   game.effects.push({ kind: bank ? 'bank' : 'pop', x: prompt.x, y: prompt.y, w: prompt.w, h: prompt.h, font: prompt.font, text: prompt.text, answer: option.text, bounces: option.bounces, age: 0, life: bank ? 1.5 : 0.8 });
   const count = bank ? 40 : 24;
   const colours = bank ? BANK_COLOURS : POP_COLOURS;

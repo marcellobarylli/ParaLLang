@@ -2,7 +2,7 @@
 // no WebGL (the backdrop stands in and the camera arrives at once). From the world map: the hub with the character in
 // words, a conversation, the way on by the rails, the map with a site of the player's own choice, the curriculum.
 import { afterAll, afterEach, expect, test, vi } from 'vitest';
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import DungeonScreen from '../DungeonScreen.jsx';
 import { positionLine } from '../Road.jsx';
@@ -53,7 +53,9 @@ test('the hub names the place, describes who waits in words, and says where the 
   expect(card.textContent).toContain(current.character.name);
   expect(card.textContent).toContain(current.character.description);
   expect(card.textContent).toContain('A1 · unit 1 of');
-  expect(card.textContent).toContain('Saying hello');
+  // Round 232: the title may show the road read before this browser's pacing is applied; the lesson comes with it
+  // (on a busy machine a moment later).
+  await waitFor(() => expect(screen.getByRole('button', { name: /^Talk to / }).closest('.road-card').textContent).toContain('Saying hello'), { timeout: 5000 });
   expect(screen.getByText('The Journey 2: Journathan Returns (again)')).toBeTruthy(); // the top bar
   expect(screen.queryByRole('button', { name: /^Party/ })).toBe(null);
   expect(screen.getByRole('checkbox', { name: /On rails/ }).checked).toBe(true);

@@ -588,7 +588,7 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
       {breath === 'telling' && toldRef.current && <BreathIntro entry={toldRef.current} onBegin={() => setBreath('breathing')} />}
       {breath === 'breathing' && <BreathGame ready={!isLoading} onDone={() => setBreath(null)} />}
       {breath === 'invaders' && <WaitGame ready={!isLoading} name={name} onDone={() => setBreath(null)} />}
-      {breath === 'pop' && <WordPop ready={!isLoading} name={name} load={state.loadWaitWords} onDone={() => setBreath(null)} onEmpty={meditate} />}
+      {breath === 'pop' && <WordPop ready={!isLoading} name={name} load={state.loadWaitWords} seen={state.popSeen} onPop={state.markPopped} onDone={() => setBreath(null)} onEmpty={meditate} />}
     </section>
   );
 }

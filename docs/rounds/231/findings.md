@@ -19,6 +19,11 @@ Yes, by unit tests and in headless Chromium at phone size with scripted touches.
 | Walk | Word Pop chosen (or the default): no meditation, no card, no game over the walk; the next conversation opens on arrival ([shot](shots/road-02-walk.jpg)); Meditation or Space Invaders chosen: played over it (store test) |
 | Settings | no "Word Pop tuning"; the Word Pop line says nothing is played over the walk |
 
+## Deploy
+
+Its Pages run (130) failed in `npm test` on the road-screen hub test; fixed in round 232
+([findings](../232/findings.md)), whose deploy carries this round.
+
 ## Claim boundary
 
 Not tried on a phone.

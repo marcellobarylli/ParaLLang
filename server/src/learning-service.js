@@ -1956,7 +1956,7 @@ export class LearningService {
   // first: the game draws the recent ones most (the owner). The wrong answers are other cards of the same list, so
   // nothing is generated. Only a Spellbook with fewer than `least` (too few to play) is topped up from the curriculum
   // (or the pack), first stage first.
-  async waitWords(learnerId, { least = 3, most = 40 } = {}) {
+  async waitWords(learnerId, { least = 3, most = 500 } = {}) { // round 232: the whole Spellbook (to 500), for Word Pop's stack
     const envelope = await this.loadEnvelope(learnerId);
     const encounter = this.encounters.get(learnerId);
     const kept = new Set();

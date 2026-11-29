@@ -34,13 +34,22 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-11-29: round 232, Word Pop works through the Spellbook
+
+Word Pop now treats the Spellbook as a stack: the word asked is the one never popped (newest first) or popped longest
+ago, and a word popped goes to the bottom, so the game works through the whole Spellbook, game after game (kept per
+save slot in this browser). The route gives the whole Spellbook (to 500 words). Round 231's deploy had failed on a
+flaky road-screen test (it read the hub before the pacing mode applied); the test now waits, and round 231 goes out
+with this round. Tests pass; seen in headless Chromium at phone size, **not on a phone**. **Merged to `main` and
+deployed** on the owner's word. [Architecture](docs/rounds/232/architecture.md), [findings](docs/rounds/232/findings.md).
+
 ## Addendum 2026-11-29: round 231, Word Pop settled; the walk is left alone
 
 Round 230's tuning window is removed; its slower throw (half the thumb's speed, at most 1400 px/s) is kept, the owner
 liked it. Only a single rebound off a wall is a bank shot; two or more pop as a direct hit does. The meditation (or
 Space Invaders) is played over the walk between conversations only when it is the "While you wait" setting: with Word
 Pop, the default, nothing is. Tests pass; seen in headless Chromium at phone size, **not on a phone**. **Merged to
-`main` and deployed** on the owner's word. [Architecture](docs/rounds/231/architecture.md),
+`main`**; its deploy failed on a flaky test and it went out with round 232. [Architecture](docs/rounds/231/architecture.md),
 [findings](docs/rounds/231/findings.md).
 
 ## Addendum 2026-11-29: round 230, Word Pop tuning (developer)
@@ -2272,6 +2281,7 @@ Newest first.
 
 | Round | Date | Topic | Design record | Findings | Commits |
 |---|---|---|---|---|---|
+| 232 | 11-29 | Word Pop's words as a stack: popped to the bottom, the least recent next, kept per save slot; the whole Spellbook; the flaky hub test fixed (round 231 deployed with it) | [232](docs/rounds/232/architecture.md) | [findings](docs/rounds/232/findings.md) | round 232 build, merged to `main` |
 | 231 | 11-29 | Round 230's tuning window removed, its throw kept; only a single rebound is a bank shot; nothing over the walk unless Meditation or Space Invaders is chosen; deployed | [231](docs/rounds/231/architecture.md) | [findings](docs/rounds/231/findings.md) | round 231 build, merged to `main` |
 | 230 | 11-29 | Word Pop's throw halved; developer mode's Word Pop tuning window (seven sliders, a practice game, a line to report); deployed | [230](docs/rounds/230/architecture.md) | [findings](docs/rounds/230/findings.md) | round 230 build, merged to `main` |
 | 229 | 11-29 | The road's hub starts its conversation as soon as it is up; Talk opens it at once; deployed | [229](docs/rounds/229/architecture.md) | [findings](docs/rounds/229/findings.md) | round 229 build, merged to `main` |

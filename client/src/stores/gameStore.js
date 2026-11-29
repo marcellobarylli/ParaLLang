@@ -5,6 +5,7 @@ import { LEVELS, clampImmersion, clampVolume, immersionOf, loadDisplay, saveDisp
 import { LANGUAGE_KEY, LEVEL_KEY, NEW_GAME_KEY, SHARE_KEY, chooseSlot, clearSlot, currentSlot, learnerOf, setSlotLanguage, slotSummaries, slottedStorage } from '../slots.js';
 import { unexploredSites } from '../dungeonModel.js';
 import { spellbookWords } from '../wordPop.js';
+export const POP_SEEN_KEY = 'parallang.popSeen'; // round 232: Word Pop's stack, per save slot
 import { createRoadSlice } from './roadSlice.js';
 
 // Round 148: the share of target language the player chose (Settings), as the server takes it.
@@ -149,7 +150,8 @@ export function createGameStore({ api: givenApi, storage: baseStorage = browserS
         };
       },
     });
-    // Round 228: Word Pop's words, asked for ahead of the answer.
+      const readPopSeen = () => { try { const value = JSON.parse(storage?.getItem?.(POP_SEEN_KEY) ?? 'null'); return value && typeof value === 'object' ? value : {}; } catch { return {}; } };
+  // Round 228: Word Pop's words, asked for ahead of the answer.
     let waitWordsAhead = null;
     const fetchWaitWords = async () => {
       const { learnerId, spellbook } = get();
@@ -931,6 +933,15 @@ export function createGameStore({ api: givenApi, storage: baseStorage = browserS
         return words.length >= 3 ? words : fetchWaitWords();
       },
       prefetchWaitWords: () => { waitWordsAhead = fetchWaitWords(); },
+      // Round 232: when each Spellbook word was last popped in Word Pop, kept in this save slot; the game asks the one
+      // popped longest ago (or never) first, so it works through the whole Spellbook.
+      popSeen: readPopSeen(),
+      markPopped: (id) => {
+        if (!id) return;
+        const popSeen = { ...get().popSeen, [id]: Date.now() };
+        try { storage?.setItem?.(POP_SEEN_KEY, JSON.stringify(popSeen)); } catch { /* private mode: this page only */ }
+        set({ popSeen });
+      },
       // The Spellbook shows the last snapshot at once and the server's when it answers (cards fall due by the clock).
       openSpellbook: () => {
         set({ view: 'spellbook', reviewChallenge: null, reviewResult: null, error: null });

@@ -101,3 +101,28 @@ test('the store asks the server for the words (ahead, when it can), and falls ba
   store.setState({ spellbook: { cards: [{ vocabularyId: 'a', target: 'ciao', meanings: ['hello'] }, { vocabularyId: 'b', target: 'gatto', meanings: null }] } });
   expect(await store.getState().loadWaitWords()).toEqual([{ id: 'a', target: 'ciao', meaning: 'hello', meanings: ['hello'] }]);
 });
+
+test('each pop is kept in the save slot, and the next game starts from the word popped longest ago', async () => {
+  const { createGameStore, POP_SEEN_KEY } = await import('../../stores/gameStore.js');
+  const { DUNGEON } = await import('../../dungeon.js');
+  const values = new Map();
+  const storage = { getItem: (key) => values.get(key) ?? null, setItem: (key, value) => { values.set(key, value); }, removeItem: (key) => { values.delete(key); } };
+  const store = createGameStore({ storage, dungeon: DUNGEON, api: {} });
+  const frames = handFrames();
+  render(<WordPop ready={false} name="Gerald" load={async () => WORDS} seen={store.getState().popSeen} onPop={store.getState().markPopped} frames={frames} />);
+  await waitFor(() => expect(frames.waiting).toBe(true));
+  act(() => frames.run(0.2));
+  expect(['ciao', 'hello']).toContain(promptText()); // the top of the stack (asked in either language)
+  throwRight();
+  act(() => frames.run(0.6));
+  expect(Object.keys(store.getState().popSeen)).toEqual(['a']);
+  expect([...values.keys()].some((key) => key.endsWith(POP_SEEN_KEY))).toBe(true);
+  cleanup();
+  const again = createGameStore({ storage, dungeon: DUNGEON, api: {} }); // a reload: the stack is read back
+  expect(Object.keys(again.getState().popSeen)).toEqual(['a']);
+  const next = handFrames();
+  render(<WordPop ready={false} name="Gerald" load={async () => WORDS} seen={again.getState().popSeen} frames={next} />);
+  await waitFor(() => expect(next.waiting).toBe(true));
+  act(() => next.run(0.2));
+  expect(['grazie', 'thank you']).toContain(promptText());
+});
