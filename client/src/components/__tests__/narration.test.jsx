@@ -37,16 +37,42 @@ test('the road\'s card tells the arrival, and an empty site is told in the narra
   expect(screen.getByText(/Nobody waits here now\. Somebody has left a cairn/).className).toContain('narrative');
 });
 
-// Round 216 (the owner): nothing is written while the camera walks; the breathing is played over the walk instead.
-test('the travel caption says nothing, whatever the passage and whether or not the character is ready', () => {
+// Round 216 (the owner): nothing is written while the meditation or Space Invaders is played over the walk.
+test('under the meditation the travel caption says nothing, whatever the passage and whether or not the character is ready', () => {
   const told = road({ current: { character: { name: 'Erasmus Quill' } }, narration: { id: 'ford_thread', segments: [{ text: 'You wade the ford.' }] } });
-  const { container, rerender } = render(<RoadCaption state={state({ road: told, roadArrived: false })} />);
+  const { container, rerender } = render(<RoadCaption state={state({ road: told, roadArrived: false, roadBreathing: true })} />);
   expect(container.textContent).toBe('');
-  rerender(<RoadCaption state={state({ road: told, roadArrived: true, encounterLoading: true })} />);
+  rerender(<RoadCaption state={state({ road: told, roadArrived: true, encounterLoading: true, roadBreathing: true })} />);
   expect(container.textContent).toBe('');
   expect(screen.queryByRole('status')).toBeNull();
-  rerender(<RoadCaption state={state({ road: told, roadError: 'The way is shut.' })} />);
+  rerender(<RoadCaption state={state({ road: told, roadError: 'The way is shut.', roadBreathing: true })} />);
   expect(screen.getByRole('alert').textContent).toBe('The way is shut.'); // a problem is still told
+});
+
+// Round 234 (the owner): with nothing over the walk (Word Pop, Nothing), round 166's caption is back: the passage
+// stays while the conversation loads, and what the game is doing is its last sentence.
+test('with nothing over the walk the travel caption tells the way taken until the character is ready to talk', () => {
+  const told = road({ current: { character: { name: 'Erasmus Quill' } }, narration: { id: 'ford_thread', segments: [{ text: 'You wade the ford.' }] } });
+  const { rerender } = render(<RoadCaption state={state({ road: told, roadArrived: false, roadBreathing: false })} />);
+  const caption = screen.getByRole('status');
+  expect(caption.textContent).toBe('You wade the ford. On the way to The Patient Meadow…');
+  expect(screen.getByText(/On the way to The Patient Meadow/).className).toBe('narration-after');
+  rerender(<RoadCaption state={state({ road: told, roadArrived: true, encounterLoading: true, roadBreathing: false })} />);
+  expect(caption.textContent).toBe('You wade the ford. Erasmus is getting ready to talk…');
+  expect(caption.querySelectorAll('p.narration')).toHaveLength(1);
+  expect(caption.querySelector('p.narration').dataset.passage).toBe('ford_thread');
+});
+
+test('with no passage to tell, the travel caption is the plain line; a dungeon on the road is entered', () => {
+  const quiet = road({ current: { character: { name: 'Erasmus Quill' } } });
+  const { rerender } = render(<RoadCaption state={state({ road: quiet, roadArrived: false })} />);
+  expect(screen.getByRole('status').textContent).toBe('On the way to The Patient Meadow…');
+  expect(screen.getByRole('status').querySelector('.narration')).toBeNull();
+  rerender(<RoadCaption state={state({ road: quiet, roadArrived: true, encounterLoading: true })} />);
+  expect(screen.getByRole('status').textContent).toBe('Erasmus is getting ready to talk…');
+  const dungeon = road({ here: { id: '1,0', name: 'The Gate', cover: 'ruin', at: [1, 0], dungeon: { name: 'Ta Prohm' } } });
+  rerender(<RoadCaption state={state({ road: dungeon, roadArrived: false })} />);
+  expect(screen.getByRole('status').textContent).toBe('Entering Ta Prohm…');
 });
 
 test('a conversation\'s last word is the narrator\'s', () => {

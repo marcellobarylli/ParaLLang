@@ -34,12 +34,14 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
-## Addendum 2026-11-29: round 234, Word Pop plays due cards
+## Addendum 2026-11-29: round 234, Word Pop plays due cards; the walk is told again
 
 Word Pop dealt only "hello", "good morning" and "salve": the server left out every due card, a new card is due until
 it is reviewed, and with none left the route filled the game from the curriculum's first three words. Due cards are
-now played, their meanings read from the entry; the stack of round 232 then has the whole Spellbook. Server tests
-pass (36 due cards give all 36); **not seen in the browser or on a phone**. On the session branch, **not merged or
+now played, their meanings read from the entry; the stack of round 232 then has the whole Spellbook (server tests:
+36 due cards give all 36). The walk between conversations, bare since round 231 under Word Pop, shows round 166's
+travel caption again (the narrator's passage, then "On the way to …") when nothing is played over it; under the
+meditation or Space Invaders it stays bare. Seen in headless Chromium at phone size, **not on a phone**. On the session branch, **not merged or
 deployed**. [Architecture](docs/rounds/234/architecture.md), [findings](docs/rounds/234/findings.md).
 
 ## Addendum 2026-11-29: round 233, the hub's start-ahead after a reopen
@@ -2299,7 +2301,7 @@ Newest first.
 | Round | Date | Topic | Design record | Findings | Commits |
 |---|---|---|---|---|---|
 | 233 | 11-29 | The hub's start-ahead tried again once a load that held it back has passed (a reopened game), one try per site; not reproduced; deployed | [233](docs/rounds/233/architecture.md) | [findings](docs/rounds/233/findings.md) | round 233 build, merged to `main` |
-| 234 | 11-29 | Word Pop plays due cards (their meanings from the entry), so its stack has the whole Spellbook; server tests; not merged | [234](docs/rounds/234/architecture.md) | [findings](docs/rounds/234/findings.md) | session branch |
+| 234 | 11-29 | Word Pop plays due cards (their meanings from the entry), so its stack has the whole Spellbook; the walk's travel caption is back when nothing is played over it; not merged | [234](docs/rounds/234/architecture.md) | [findings](docs/rounds/234/findings.md) | session branch |
 | 232 | 11-29 | Word Pop's words as a stack: popped to the bottom, the least recent next, kept per save slot; the whole Spellbook; the flaky hub test fixed (round 231 deployed with it) | [232](docs/rounds/232/architecture.md) | [findings](docs/rounds/232/findings.md) | round 232 build, merged to `main` |
 | 231 | 11-29 | Round 230's tuning window removed, its throw kept; only a single rebound is a bank shot; nothing over the walk unless Meditation or Space Invaders is chosen; deployed | [231](docs/rounds/231/architecture.md) | [findings](docs/rounds/231/findings.md) | round 231 build, merged to `main` |
 | 230 | 11-29 | Word Pop's throw halved; developer mode's Word Pop tuning window (seven sliders, a practice game, a line to report); deployed | [230](docs/rounds/230/architecture.md) | [findings](docs/rounds/230/findings.md) | round 230 build, merged to `main` |

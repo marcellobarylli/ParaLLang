@@ -9,3 +9,7 @@ Append only. Times are UTC.
 | 3 | 2026-11-29 09:06 | 09:12 | decision | Claude | Due cards are played, their meanings read from the entry | `../architecture.md` |
 | 4 | 2026-11-29 09:09 | 09:12 | run | Claude | `npm test`: server 644, client 425, aesthetic 96 pass; mobile not run (jest not installed here; the change is server-only) | `../findings.md` |
 | 5 | 2026-11-29 09:12 | 09:12 | closed | Claude | Committed to the session branch; not merged or deployed | `../findings.md` |
+| 6 | 2026-11-29 09:14 approx. | 09:25 | owner-message | Owner | The narration between encounters is gone since Word Pop; bring it back | `interview.md` |
+| 7 | 2026-11-29 09:15 | 09:25 | decision | Claude | Round 166's travel caption is back when nothing is played over the walk (Word Pop, Nothing); none under the meditation or Space Invaders | `../architecture.md` |
+| 8 | 2026-11-29 09:22 | 09:25 | run | Claude | `npm test` (server 644, client 427, aesthetic 96); `word-pop-check.mjs road`: the walk is told, 0 problems | `../findings.md` |
+| 9 | 2026-11-29 09:25 | 09:25 | closed | Claude | Committed to the session branch; not merged or deployed | `../findings.md` |
