@@ -41,9 +41,9 @@ objectives:
   - id: courage
     prompt: "Flick is up, but it says it cannot do it, not today. Give it courage, using German."
     intent: "Flick is awake now, sitting up, but it says it cannot do it, not today, maybe tomorrow, and the jingle is calling. It waits, without asking, for the player to give it courage. It never says \"Mut\" or \"mutig\" (in dialogue or narration) before the player has."
-    target_vocabulary_ids: [nur_mut]
+    target_vocabulary_ids: [mut]
     required_target_groups:
-      - [nur_mut]
+      - [mut]
     grammar_constraints:
       - "The player encourages Flick, in their own words, with the German word (Mut, as in nur Mut, or mutig), as an encouragement to Flick."
       - "Reject English-only lines, quotations, talk about the word, and lines that say Flick has no courage."
