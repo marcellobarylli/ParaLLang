@@ -34,6 +34,15 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-11-29: round 233, the hub's start-ahead after a reopen
+
+The road's hub now starts its conversation ahead also when it came up while something held it back (on a reopened
+game the title has the road, and it is read again), with one try per site, and a start ahead dropped elsewhere no
+longer leaves the hub stuck. A reload from the title starts the conversation before Talk in headless Chromium; round
+229's code passes that check too, so the owner's screenshot was not reproduced. Word Pop's stack stays in the
+browser (the owner). **Merged to `main` and deployed** on the owner's word.
+[Architecture](docs/rounds/233/architecture.md), [findings](docs/rounds/233/findings.md).
+
 ## Addendum 2026-11-29: round 232, Word Pop works through the Spellbook
 
 Word Pop now treats the Spellbook as a stack: the word asked is the one never popped (newest first) or popped longest
@@ -2281,6 +2290,7 @@ Newest first.
 
 | Round | Date | Topic | Design record | Findings | Commits |
 |---|---|---|---|---|---|
+| 233 | 11-29 | The hub's start-ahead tried again once a load that held it back has passed (a reopened game), one try per site; not reproduced; deployed | [233](docs/rounds/233/architecture.md) | [findings](docs/rounds/233/findings.md) | round 233 build, merged to `main` |
 | 232 | 11-29 | Word Pop's words as a stack: popped to the bottom, the least recent next, kept per save slot; the whole Spellbook; the flaky hub test fixed (round 231 deployed with it) | [232](docs/rounds/232/architecture.md) | [findings](docs/rounds/232/findings.md) | round 232 build, merged to `main` |
 | 231 | 11-29 | Round 230's tuning window removed, its throw kept; only a single rebound is a bank shot; nothing over the walk unless Meditation or Space Invaders is chosen; deployed | [231](docs/rounds/231/architecture.md) | [findings](docs/rounds/231/findings.md) | round 231 build, merged to `main` |
 | 230 | 11-29 | Word Pop's throw halved; developer mode's Word Pop tuning window (seven sliders, a practice game, a line to report); deployed | [230](docs/rounds/230/architecture.md) | [findings](docs/rounds/230/findings.md) | round 230 build, merged to `main` |

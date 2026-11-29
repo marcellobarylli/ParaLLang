@@ -11,7 +11,7 @@ import { RoadProvider } from '../../server/test/road-helpers.js';
 import { openGame } from './lib/play.mjs';
 
 const START = '/api/encounter/start';
-const game = await openGame({ out: process.argv[2] ?? 'docs/rounds/229/shots', provider: (content) => new RoadProvider(content), serviceOptions: { seedSource: () => 4242 }, display: { strict: true }, delays: { [START]: 4000 } });
+const game = await openGame({ out: process.argv[2] ?? 'docs/rounds/229/shots', provider: (content) => new RoadProvider(content), serviceOptions: { seedSource: () => 4242 }, display: { strict: true }, delays: { [START]: 4000, '/api/road': 1500 } }); // round 233: the road read slowly, as the hosted server does
 await game.run(async ({ page, check, shot, sent, arrived, tap }) => {
   await game.open();
   await page.locator('.title-level input[type=radio]').first().check({ timeout: 60000 }); // a new game asks the level first
