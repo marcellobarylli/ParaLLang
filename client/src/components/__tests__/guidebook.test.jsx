@@ -90,12 +90,12 @@ test('the store: the first step on the road brings an unread entry; opening the 
   await vi.waitFor(() => expect(s().guideNote.unread).toEqual([]));
   // The panel keeps its "New" marks for this visit.
   expect(s().guidebook.entries.map((item) => [item.id, item.unread])).toEqual([['the_road', true]]);
-  expect(s().guidebook.total).toBe(7);
+  expect(s().guidebook.total).toBe(8); // round 238: with "Word Hockey"
   expect(s().guidebook.fragments).toEqual([]);
   s().returnToDialogue();
   expect(s().view).toBe('dialogue');
   // The server has them as read: the next view of the road brings none.
   await s().refreshRoad();
   expect(s().guideNote).toMatchObject({ count: 1, unread: [] });
-  expect(s().guideNote.ahead.map((entry) => entry.id)).toEqual(['the_breath']); // round 214: what the page will tell itself is still ahead
+  expect(s().guideNote.ahead.map((entry) => entry.id)).toEqual(['the_breath', 'word_hockey']); // round 238: Word Pop's too // round 214: what the page will tell itself is still ahead
 });

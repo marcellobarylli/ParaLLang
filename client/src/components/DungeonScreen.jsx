@@ -429,7 +429,9 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
   // same rules hold for it: the reply waits under it and is shown once it has gone. It has no guidebook entry.
   // Round 228: and Word Pop ('pop': WordPop.jsx), the default, played with the Spellbook's words; with too few of them
   // the meditation is played instead.
-  const [breath, setBreath] = useState(null); // null | 'telling' | 'breathing' | 'invaders' | 'pop'
+  // Round 238 (the owner): the first Word Pop of a game is told first too, by its guidebook entry ("Word Hockey"),
+  // on the same card as the meditation's ('pop-telling'), and entered.
+  const [breath, setBreath] = useState(null); // null | 'telling' | 'breathing' | 'invaders' | 'pop-telling' | 'pop'
   useEffect(() => { setBreath(null); }, [encounter?.id]);
   // Round 218: switched off in Settings while it runs, it ends at once and the reply is shown.
   const breathingWanted = state.display?.breathing !== false;
@@ -439,10 +441,12 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
     if (lineKey && state.display?.breathing !== false && waitModeOf(state.display?.waitMode) === 'pop') state.prefetchWaitWords?.();
   }, [lineKey]);
   const breathEntry = state.guideNote?.ahead?.find((entry) => entry.event === 'breath_wait') ?? null;
+  const popEntry = state.guideNote?.ahead?.find((entry) => entry.event === 'pop_wait') ?? null;
   const toldRef = useRef(null); // the entry while it is being told (the store stops offering it once it is entered)
   const startBreath = () => {
     if (state.display?.breathing === false) return;
     const mode = waitModeOf(state.display?.waitMode);
+    if (mode === 'pop' && popEntry) { toldRef.current = popEntry; setBreath('pop-telling'); state.enterGuide?.('pop_wait'); return; }
     if (mode === 'invaders' || mode === 'pop') { setBreath(mode); return; }
     meditate();
   };
@@ -604,6 +608,7 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
           listener={listener} language={language} onListen={() => speaker.stop()} />
       )}
       {breath === 'telling' && toldRef.current && <BreathIntro entry={toldRef.current} onBegin={() => setBreath('breathing')} />}
+      {breath === 'pop-telling' && toldRef.current && <BreathIntro entry={toldRef.current} onBegin={() => setBreath('pop')} />}
       {breath === 'breathing' && <BreathGame ready={!isLoading} onDone={() => setBreath(null)} />}
       {breath === 'invaders' && <WaitGame ready={!isLoading} name={name} onDone={() => setBreath(null)} />}
       {breath === 'pop' && <WordPop ready={!isLoading} name={name} load={state.loadWaitWords} seen={state.popSeen} onPop={state.markPopped} onDone={() => setBreath(null)} onEmpty={meditate} />}

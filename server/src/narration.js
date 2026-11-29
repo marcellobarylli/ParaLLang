@@ -51,7 +51,8 @@ export function entriesFor(entries, event, have = {}) {
 // entry entered by one is told by the page at that moment (and so is entered as read); until then every view carries
 // it, so that the page has its words when the moment comes.
 //   breath_wait   the first answer sent with the breathing on: the breath that takes the place of the wait
-export const CLIENT_EVENTS = Object.freeze(['breath_wait']);
+//   pop_wait      (round 238) the first Word Pop (Word Hockey) of a game, played while a reply is awaited
+export const CLIENT_EVENTS = Object.freeze(['breath_wait', 'pop_wait']);
 
 // Round 158 (issue #4): `{truth:<id>}` in a text is one of the pack's untranslatable texts.
 export const TRUTH = /\{truth:([a-z][a-z0-9_]*)\}/g;
