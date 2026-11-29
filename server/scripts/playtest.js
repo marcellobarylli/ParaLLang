@@ -69,7 +69,14 @@ async function serve() {
         const unit = curriculum.units.find((candidate) => candidate.id === unitId);
         if (!unit) throw new Error(`No unit ${unitId}`);
         const { composeGatePart, composeCheckpoint } = await import('../src/road/pacing.js');
-        const given = picks ? picks.split(',').map((pair) => pair.split(':')) : null;
+        // Short ids ("numbers_price:too_much") or compiled ones ("numbers_price:numbers_price__too_much"); a pick that names
+        // no objective is refused here, not later as a site with nobody waiting.
+        const given = picks ? picks.split(',').map((pair) => {
+          const [lesson, objective] = pair.split(':');
+          const id = objective.includes('__') ? objective : `${lesson}__${objective}`;
+          if (!curriculum.lessonsById.get(lesson)?.lesson.objectives.some((candidate) => candidate.id === id)) throw new Error(`No objective ${pair}`);
+          return [lesson, id];
+        }) : null;
         if (kind === 'gate') activity = { kind, gateId: unitId, unitIds: [unitId], part: 0, unitId, picks: given ?? composeGatePart(curriculum, unitId) };
         else if (kind === 'checkpoint') activity = { kind, unitId, picks: given ?? composeCheckpoint(curriculum, envelope.road.progress, unitId) };
         else if (kind === 'review') { if (!given) throw new Error('A review needs --picks'); activity = { kind, unitId, picks: given }; }

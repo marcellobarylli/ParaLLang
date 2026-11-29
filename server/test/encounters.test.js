@@ -160,6 +160,7 @@ test("Gerald's narration prompts match the round 236 fixture and carry the style
     assert.match(greeting[0].content, /- EVERY QUESTION IS ABOUT SOMETHING ON THE TABLE[^\n]+If the player could fairly answer "what do you mean\?", the question is wrong\./);
     assert.match(greeting[0].content, /it always ends on the invitation: a greeting that only says hello, or only gives a name, is unfinished/);
     assert.doesNotMatch(greeting[0].content, /leave the objective for a later line/);
+    assert.match(greeting[0].content, /- `dialogue\.translation` is that line in English and nothing more: each of its sentences, in the same order, and no sentence the line does not say\./);
     assert.match(greeting[0].content, /end it as people end a good chat: react to what the player just said, bring back one thing they told Gerald earlier/);
     assert.doesNotMatch(greeting[0].content, /Ask in one go for everything|what they make of Gerald's trade|Never a question that yes or no would answer/);
     assert.match(greeting.at(-1).content, /end it with the one invitation the conversation rules ask for: the exercise/);
