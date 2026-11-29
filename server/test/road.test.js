@@ -84,7 +84,7 @@ test('the graph is read off the landscape: sites on dry ground, ways both ways, 
 
 test('the curriculum loads in both packs, and every authored example holds evidence the engine will find', () => {
   const shapes = [];
-  for (const language of ['it', 'es']) {
+  for (const language of ['it', 'es', 'de']) { // round 240: German
     const { curriculum, vocabulary, vocabularyById } = loadGameContent({ language });
     assert.ok(curriculum, `${language} has a curriculum`);
     assert.ok(curriculum.stages.length >= 1 && curriculum.stages[0].id === 'a1_1');
@@ -101,7 +101,7 @@ test('the curriculum loads in both packs, and every authored example holds evide
           }
           // Round 225: the player sees the bare task: the ask, without the cue or the language.
           assert.equal(objective.prompt, `${objective.ask}.`);
-          assert.doesNotMatch(objective.prompt, /using (Italian|Spanish)/);
+          assert.doesNotMatch(objective.prompt, /using (Italian|Spanish|German)/);
         }
       }
     }
@@ -111,7 +111,7 @@ test('the curriculum loads in both packs, and every authored example holds evide
     assert.equal(new Set(curriculum.stages.map((stage) => stage.ratio)).size, curriculum.stages.length, 'each stage speaks more of the language');
     assert.deepEqual(curriculum.stages.map((stage) => stage.ratio), [...curriculum.stages.map((stage) => stage.ratio)].sort((a, b) => a - b));
   }
-  assert.deepEqual(shapes[0], shapes[1], 'both languages teach the same lessons and objectives');
+  for (const shape of shapes.slice(1)) assert.deepEqual(shape, shapes[0], 'every language teaches the same lessons and objectives');
 });
 
 test('pacing: reviews follow the success rate, a gate waits for a conversation after its last lesson, a failed gate asks for a repair', () => {
