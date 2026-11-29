@@ -15,7 +15,7 @@ The opening line is still read at once.
 
 | Check | Result |
 |---|---|
-| Test suites | server 643, client 426, aesthetic 96, mobile 320 pass |
+| Test suites | server 645, client 428, aesthetic 96, mobile 320 pass (with round 234 merged in) |
 | `voice-gate-check.mjs` | 6 checks pass, 0 problems |
 
 ## Claim boundary
