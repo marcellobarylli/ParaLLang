@@ -1,7 +1,7 @@
 # Round 240: German version authored by Claude; awaits a native speaker's review. The German avoids every form and
 # every word or 4-letter stem of the pack's objective targets (the answer check of server/test/answer-check.js and the
-# party stems of lore-fragments.test.js), so it does without the indefinite article, ist, das, ich, auf and nach, and
-# calls the world's branch der Ast (Zweig would begin with zwei).
+# party stems of lore-fragments.test.js), so it does without the indefinite article and without ist, das, du, sie,
+# sich, doch, ich, auf and nach, and calls the world's branch der Ast (Zweig would begin with zwei).
 # Round 030 (backlog A9): fragments of The Journey, found after an encounter and kept in the Spellbook. Optional to
 # translate (parallang_obsidian/CHARACTERS.md, Journathan). Authored, not generated. No fragment contains an
 # objective target of the pack (server test), so the Spellbook may show them at any time. `title`, `found` and
