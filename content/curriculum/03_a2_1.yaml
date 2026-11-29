@@ -89,7 +89,7 @@ units:
         objectives:
           - { id: ask_season, ask: "Ask {name} which season they like best" }
           - { id: favourite, ask: "Tell {name} which season you prefer", cue: "{name} has four of them to choose from and has never been able to settle on one." }
-          - { id: in_season, ask: "Say what the weather is like in your favourite season where you live", setup: "{name} asks which season the player likes" }
+          - { id: in_season, ask: "Say what the weather is like in your favourite season where you live", setup: "{name} asks which season the player likes, and what the weather is like then where the player lives" }
       - id: weather_rain
         title: When it rains
         objectives:
@@ -153,7 +153,7 @@ units:
         objectives:
           - { id: need, ask: "Tell {name} that you need a doctor or a pharmacy", setup: "{name} sees that the player is unwell" }
           - { id: something_for, ask: "Ask {name} for something for a headache, a cough or a sore throat", cue: "{name} has a shelf of small bottles and is waiting to learn which one you deserve." }
-          - { id: how_often, ask: "{name} gives you a medicine: ask how many times a day you must take it", setup: "{name} hands the player a remedy (a bottle, a tea, a powder) without saying how often to take it" }
+          - { id: how_often, ask: "{name} gives you a medicine: ask how many times a day you must take it", setup: "{name} hands the player a remedy (a bottle, a tea, a powder), says nothing of how often to take it, and leaves the player room to ask" }
 
   - id: plans
     title: Plans and musts

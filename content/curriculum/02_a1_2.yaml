@@ -176,7 +176,7 @@ units:
         objectives:
           - { id: try_on, ask: "Ask {name} whether you can try something on", setup: "{name} shows the player a garment" }
           - { id: wrong_size, ask: "Tell {name} that a garment is too big or too small", cue: "{name} steps back to admire the fit, which is a matter of opinion.", setup: "{name} has given the player a garment to try, of a doubtful size" }
-          - { id: take_it, ask: "Tell {name} that you will take something", setup: "{name} shows the player a garment and waits to see if the player will buy it" }
+          - { id: take_it, ask: "Tell {name} that you will take something", setup: "{name} offers the player a garment for sale, names its price, and asks whether the player will have it" }
       - id: shopping_this
         title: This one, that one
         objectives:
