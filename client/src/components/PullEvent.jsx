@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { PULL_EVENT, buckleShare, createPullEvent, hopSeconds, surfaceAt } from '../pullEvent.js';
 import { paintMap } from '../roadMap.js';
+import { MUSHROOM_COLOURS, MUSHROOM_PIXELS, mushroomPaths } from '../mushroomMark.js';
 
 // Round 213 (issue #23): the world event of a pull, on the whole screen with nothing else on it: the map from far
 // off, the web of every way growing outward in faint grey as it is generated, the journey so far in black, one walk
@@ -11,8 +12,13 @@ import { paintMap } from '../roadMap.js';
 // Two canvases: the map's picture, small and shown large as the map always is, painted again each frame while the
 // land sinks; and over it, at the screen's own sharpness, the lines. Web that is whole and does not move is drawn
 // once onto a sheet of its own, so a frame draws only what grows or sinks.
+//
+// Round 239: once the web is whole, the fairy ring comes up: great mushrooms rise out of the ground one after another
+// round the land to be pulled (pullEvent.js `mushrooms`). The rings of earlier pulls stand from the start.
 
 const smooth = (value) => { const u = Math.min(1, Math.max(0, value)); return u * u * (3 - 2 * u); };
+// Up quickly, a little past, and back: a thing pushing out of the ground.
+const emerge = (value) => { const u = Math.min(1, Math.max(0, value)); const c = 1.6; return 1 + (c + 1) * (u - 1) ** 3 + c * (u - 1) ** 2; };
 const context2d = (canvas) => { try { return canvas?.getContext?.('2d') ?? null; } catch { return null; } };
 
 export default function PullEvent({ road, walk = null, onDone }) {
@@ -142,8 +148,61 @@ export default function PullEvent({ road, walk = null, onDone }) {
         draw.globalAlpha = 1;
       }
 
+      // Round 239: the mushrooms, standing and rising, the farther drawn first.
+      const { ring } = PULL_EVENT;
+      const tall = (MUSHROOM_PIXELS * overlay.width) / prepared.width;
+      const shapes = typeof Path2D === 'function' ? Object.fromEntries(Object.entries(mushroomPaths(tall)).map(([key, path]) => [key, new Path2D(path)])) : null;
+      const risers = event.mushrooms.rising;
+      const riseStart = (n) => (risers.length > 1 ? (n / (risers.length - 1)) * ring.seconds : 0);
+      const ringSeconds = risers.length ? ring.seconds + ring.rise + ring.after : 0;
+      let ringClock = -1; // seconds into the ring; below 0 before it
+      let base = 1; // the mushrooms' opacity: they come up with the map
+      const mushroom = (x, y, rise) => {
+        const shown = emerge(rise);
+        // The ground opens first: a dark patch at the foot, spreading as it comes up.
+        draw.globalAlpha = base * Math.min(1, rise * 3);
+        draw.beginPath();
+        draw.ellipse(x, y, tall * 0.34 * Math.min(1, 0.4 + rise), tall * 0.1 * Math.min(1, 0.4 + rise), 0, 0, Math.PI * 2);
+        draw.fillStyle = MUSHROOM_COLOURS.foot;
+        draw.fill();
+        draw.globalAlpha = base;
+        if (shown <= 0.001) { draw.globalAlpha = 1; return; }
+        draw.save();
+        // Out from under the ground: nothing below the foot is drawn, and it shakes a little while it pushes up.
+        draw.beginPath();
+        draw.rect(x - tall, y - tall * 1.4, tall * 2, tall * 1.4);
+        draw.clip();
+        const shake = rise < 0.7 ? Math.sin(rise * 90) * tall * 0.02 * (1 - rise / 0.7) : 0;
+        draw.translate(x + shake, y + (1 - shown) * tall * 1.05);
+        draw.lineJoin = 'round';
+        draw.lineWidth = Math.max(1, 0.06 * tall);
+        draw.strokeStyle = MUSHROOM_COLOURS.edge;
+        draw.fillStyle = MUSHROOM_COLOURS.stem;
+        draw.fill(shapes.stem);
+        draw.stroke(shapes.stem);
+        draw.fillStyle = MUSHROOM_COLOURS.cap;
+        draw.fill(shapes.cap);
+        draw.stroke(shapes.cap);
+        draw.lineWidth = Math.max(1, 0.04 * tall);
+        draw.strokeStyle = MUSHROOM_COLOURS.gills;
+        draw.stroke(shapes.gills);
+        draw.restore();
+        draw.globalAlpha = 1;
+      };
+      function drawMushrooms() {
+        if (!shapes || phase === 'dark') return;
+        base = phase === 'fade' ? smooth(since / PULL_EVENT.fade) : 1;
+        const shown = event.mushrooms.standing.map((item) => ({ item, rise: 1 }));
+        if (ringClock >= 0) risers.forEach((item, n) => { const rise = (ringClock - riseStart(n)) / ring.rise; if (rise > 0) shown.push({ item, rise: Math.min(1, rise) }); });
+        const placed = shown.map((entry) => ({ ...entry, x: px(entry.item.point), y: py(entry.item.point) }))
+          .filter(({ x, y }) => x > -tall && x < overlay.width + tall && y > 0 && y < overlay.height + tall * 1.4)
+          .sort((a, b) => a.y - b.y);
+        for (const { x, y, rise } of placed) mushroom(x, y, rise);
+        hook.mushrooms = { standing: event.mushrooms.standing.length, rising: risers.length, up: shown.length - event.mushrooms.standing.length };
+      }
+
       function drawJourney() {
-        if (phase === 'dark' || phase === 'fade' || phase === 'still' || phase === 'web' || phase === 'rest') return;
+        if (phase === 'dark' || phase === 'fade' || phase === 'still' || phase === 'web' || phase === 'ring' || phase === 'rest') return;
         const done = hopTime > 0 ? Math.min(hops.length, walked / hopTime) : 0;
         const full = Math.floor(done);
         draw.strokeStyle = PULL_EVENT.black;
@@ -191,7 +250,11 @@ export default function PullEvent({ road, walk = null, onDone }) {
             whole(settled, finished.filter((item) => !item.moves));
             moving.push(...finished.filter((item) => item.moves));
           }
-          if (wave.done && !growing.length) enter('rest');
+          if (wave.done && !growing.length) enter(ringSeconds > 0 ? 'ring' : 'rest');
+        } else if (phase === 'ring') {
+          // Round 239: the fairy ring comes up, one mushroom after another round it.
+          ringClock = since;
+          if (since >= ringSeconds) enter('rest');
         } else if (phase === 'rest' && since >= PULL_EVENT.rest) enter('journey');
         else if (phase === 'journey') { walked = since; if (since >= journeySeconds) { walked = journeySeconds; enter('breath'); } }
         else if (phase === 'breath' && since >= PULL_EVENT.breath) enter('buckle');
@@ -203,6 +266,7 @@ export default function PullEvent({ road, walk = null, onDone }) {
         hook.share = share;
         draw.clearRect(0, 0, overlay.width, overlay.height);
         drawWeb();
+        drawMushrooms();
         drawJourney();
       }
 

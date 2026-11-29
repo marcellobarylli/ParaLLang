@@ -412,6 +412,66 @@ export function createCairn(materials) {
   return { group };
 }
 
+// Round 239: one of the great mushrooms of a fairy ring (docs/lore-book.md, "What grows in the void"), with its foot
+// at (x, y, z). A stem that swells a little and narrows under the cap, a domed cap of three bands of faces, and the
+// gills under it: a dark ring from the cap's rim in to the stem. Pale, as the mushrooms of the dead branches are.
+function mushroom(out, x, y, z, { height, cap, stem, turn = 0, tint = 0.5 }) {
+  const sides = 10;
+  const pale = [0.94 + 0.06 * tint, 0.9 + 0.04 * tint, 0.8];
+  const capColour = [0.9 + 0.08 * tint, 0.8 + 0.06 * tint, 0.64 + 0.08 * tint];
+  const gills = [0.46, 0.4, 0.34];
+  const at = (a, r, h) => [x + Math.cos(turn + a) * r, y + h, z + Math.sin(turn + a) * r];
+  const angle = (k) => (k / sides) * Math.PI * 2;
+  // The stem: rings from the foot (sunk a little, for slopes) to under the cap.
+  const top = height * 0.8;
+  const stemRings = [[-2, stem * 1.15], [height * 0.12, stem * 1.05], [height * 0.45, stem * 0.86], [top, stem * 0.72]];
+  for (let n = 1; n < stemRings.length; n += 1) {
+    const [[h0, r0], [h1, r1]] = [stemRings[n - 1], stemRings[n]];
+    for (let k = 0; k < sides; k += 1) {
+      const shade = 0.82 + 0.18 * ((k * 3) % sides) / sides;
+      const c = pale.map((v) => v * shade);
+      tri(out, at(angle(k + 1), r0, h0), at(angle(k), r0, h0), at(angle(k), r1, h1), c, [[1, 0], [0, 0], [0, 1]]);
+      tri(out, at(angle(k + 1), r0, h0), at(angle(k), r1, h1), at(angle(k + 1), r1, h1), c, [[1, 0], [0, 1], [1, 1]]);
+    }
+  }
+  // The cap: from its rim, a little below the stem's top, up in bands to its crown.
+  const rim = top - height * 0.06;
+  const bands = [[rim, cap], [top + height * 0.06, cap * 0.92], [top + height * 0.13, cap * 0.66], [top + height * 0.18, cap * 0.3]];
+  for (let n = 1; n < bands.length; n += 1) {
+    const [[h0, r0], [h1, r1]] = [bands[n - 1], bands[n]];
+    for (let k = 0; k < sides; k += 1) {
+      const shade = (0.84 + 0.16 * ((k * 7) % sides) / sides) * (0.9 + 0.05 * n);
+      const c = capColour.map((v) => v * shade);
+      tri(out, at(angle(k + 1), r0, h0), at(angle(k), r0, h0), at(angle(k), r1, h1), c);
+      tri(out, at(angle(k + 1), r0, h0), at(angle(k), r1, h1), at(angle(k + 1), r1, h1), c);
+    }
+  }
+  const crown = [x, y + top + height * 0.2, z];
+  const [hLast, rLast] = bands.at(-1);
+  for (let k = 0; k < sides; k += 1) tri(out, at(angle(k + 1), rLast, hLast), at(angle(k), rLast, hLast), crown, capColour.map((v) => v * 1.04));
+  // The gills: the cap's underside, facing down, from the rim in to the stem.
+  for (let k = 0; k < sides; k += 1) {
+    const c = gills.map((v) => v * (0.85 + 0.15 * (k % 2)));
+    tri(out, at(angle(k), cap, rim), at(angle(k + 1), cap, rim), at(angle(k + 1), stem * 0.72, top), c);
+    tri(out, at(angle(k), cap, rim), at(angle(k + 1), stem * 0.72, top), at(angle(k), stem * 0.72, top), c);
+  }
+}
+
+/**
+ * Round 239: the great mushrooms of the fairy rings, all in one mesh of the plain material. `list` is
+ * [{ x, z, height, cap, stem, turn, tint }] (server/src/road/mushrooms.js) and each stands on `heightAt(x, z)`.
+ * Returns { group, triangles }.
+ */
+export function createMushrooms(materials, list, heightAt) {
+  const group = new Group();
+  group.name = 'fairy-rings';
+  if (!list?.length) return { group, triangles: 0 };
+  const data = bucket();
+  for (const item of list) mushroom(data, item.x, heightAt(item.x, item.z), item.z, item);
+  group.add(new Mesh(geometryFrom(data), materials.plain));
+  return { group, triangles: data.positions.length / 9 };
+}
+
 /** A worn track along a way: a ribbon of quads laid on the ground through `points` ([[x, z], ...]). */
 export function createTrack(materials, points, heightAt, { width = 1.6, lift = 0.12, color = [0.62, 0.5, 0.36], waterY = 0 } = {}) {
   const data = bucket();

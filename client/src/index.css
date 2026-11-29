@@ -375,6 +375,11 @@ textarea { font: inherit; font-size: 16px; resize: none; line-height: 1.35; over
 .map-way { fill: none; stroke-linejoin: round; stroke-linecap: round; }
 .map-way.walked { stroke: #fff3cf; stroke-width: .9; opacity: .9; paint-order: stroke; filter: drop-shadow(0 .35px 0 rgb(0 0 0 / .7)); }
 .map-way.ahead { stroke: #f6dc8c; stroke-width: .8; stroke-dasharray: 1.6 1.2; filter: drop-shadow(0 .35px 0 rgb(0 0 0 / .7)); }
+/* Round 239: the fairy rings' great mushrooms (mushroomMark.js). */
+.map-mushrooms { pointer-events: none; }
+.map-mushrooms .stem { fill: #efe6d2; stroke: rgb(40 32 26 / .85); stroke-width: .16; stroke-linejoin: round; }
+.map-mushrooms .cap { fill: #e2cba6; stroke: rgb(40 32 26 / .85); stroke-width: .16; stroke-linejoin: round; }
+.map-mushrooms .gills { fill: none; stroke: rgb(90 74 60 / .9); stroke-width: .12; }
 .map-way.way-ferry, .map-way.way-ford { stroke: #cfeef5; }
 .map-site { fill: #6f716c; stroke: #000; stroke-width: .35; }
 .map-site.cleared { fill: #a9d39b; }

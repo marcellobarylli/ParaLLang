@@ -7,7 +7,7 @@
 // here: the seed the server sends, and from round 213 the pulls (pulls.js), are all the client needs to stand on the
 // same ground.
 import { Group, PerspectiveCamera, Vector3, WebGLRenderer } from 'three';
-import { ENDLESS, atmosphereFor, createCairn, createEndlessWorld, createLandmark, createPS1Pipeline, createStandIn, createTrack, createWeatherEffects, loadModels } from '@parallang/aesthetic';
+import { ENDLESS, atmosphereFor, createCairn, createEndlessWorld, createLandmark, createMushrooms, createPS1Pipeline, createStandIn, createTrack, createWeatherEffects, loadModels } from '@parallang/aesthetic';
 import { landOf } from '../land.js';
 import { clearOfWays } from './wayClearance.js';
 import { currentWeather, onWeatherPin, pinWeather } from './weatherClock.js';
@@ -42,7 +42,8 @@ const easeTo = (current, target, dt, tau) => current + (target - current) * (1 -
  */
 export function createRoadView(canvas, { seed, pulled = [], onArrive = () => {}, onThunder = () => {}, reducedMotion = false, now = () => Date.now() } = {}) {
   // Round 213 (issue #23): the land with the pulls the learner has watched; a new pull is a new view.
-  const { terrain, graph } = landOf(seed, pulled);
+  const land = landOf(seed, pulled);
+  const { terrain, graph } = land;
   const renderer = new WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio || 1, 2));
   // Round 192: the level's trees and undergrowth keep off the ways (wayClearance.js); the graph and the camera keep the terrain as it is.
@@ -61,6 +62,9 @@ export function createRoadView(canvas, { seed, pulled = [], onArrive = () => {},
   const markers = new Group();
   markers.name = 'road-markers';
   world.scene.add(markers);
+  // Round 239: the fairy rings that came up after the pulls (server/src/road/mushrooms.js). They stay for good.
+  const rings = createMushrooms(world.materials, land.mushrooms, terrain.heightAt);
+  world.scene.add(rings.group);
   // Round 146: the time of day and the weather (server/src/road/weather.js: the same clock and seed give the server
   // the same sky). The light is set a few times a second; the rain, the stars and the rest every frame.
   const effects = createWeatherEffects(world, { terrain, reducedMotion });
@@ -290,6 +294,7 @@ export function createRoadView(canvas, { seed, pulled = [], onArrive = () => {},
 
   return {
     director, camera, world, graph, terrain,
+    mushrooms: land.mushrooms, // round 239: the fairy rings standing in this level
     get size() { return { ...size }; },
     setRoad,
     show,
@@ -332,7 +337,7 @@ export function createRoadView(canvas, { seed, pulled = [], onArrive = () => {},
     pinWeather,
     get effects() { return { ...effects.state }; },
     /** What the scene holds now, for the playthrough script. */
-    get stats() { return { sinking: sinking ? Math.min(1, sinking.t) : null, chunks: world.chunkCount, triangles: world.triangleCount, figures: figures.size, tracks: tracks.length, mode: director.mode, high, farTiles: farLand?.built ?? 0, highClouds: effects.state.highClouds }; },
+    get stats() { return { mushrooms: rings.triangles, sinking: sinking ? Math.min(1, sinking.t) : null, chunks: world.chunkCount, triangles: world.triangleCount, figures: figures.size, tracks: tracks.length, mode: director.mode, high, farTiles: farLand?.built ?? 0, highClouds: effects.state.highClouds }; },
     resize,
     step,
     dispose() {

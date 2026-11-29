@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { landOf } from '../land.js';
 import { currentWeather, onWeatherPin } from '../scene/weatherClock.js';
 import { ROAD_MAP, createMapView, renderMap } from '../roadMap.js';
+import { MUSHROOM_PIXELS, mushroomPaths } from '../mushroomMark.js';
 import { ROAD_NAME } from '../atlas.js';
 import Narration, { hasNarration } from './Narration.jsx';
 import { narratorOn, useReadPassage } from '../narratorVoice.js';
@@ -246,7 +247,8 @@ const MAP_TILE = (half) => `${-half},0 0,${-half * 0.58} ${half},0 0,${half * 0.
 export function RoadMap({ state, onClose, closeLabel = 'Back to the road' }) {
   const { road } = state;
   // Round 213 (issue #23): the land with the pulls the player has watched.
-  const { terrain, graph } = useMemo(() => landOf(road.seed, road.pulled ?? []), [road.seed, road.pulled]);
+  const land = useMemo(() => landOf(road.seed, road.pulled ?? []), [road.seed, road.pulled]);
+  const { terrain, graph } = land;
   const canvasRef = useRef(null);
   const [picked, setPicked] = useState(road.rails ?? road.frontier[0]?.id ?? null);
   useEffect(() => { if (!road.frontier.some((site) => site.id === picked)) setPicked(road.rails ?? road.frontier[0]?.id ?? null); }, [road.frontier, road.rails, picked]);
@@ -277,6 +279,16 @@ export function RoadMap({ state, onClose, closeLabel = 'Back to the road' }) {
   // A way lies on the ground: every point of it is drawn at its own height.
   const line = (a, b) => (graph.pathPoints(a, b) ?? [[graph.node(a).x, graph.node(a).z], [graph.node(b).x, graph.node(b).z]])
     .map(([x, z]) => view.project(x, z, terrain.heightAt(x, z)).map((value) => value.toFixed(2)).join(',')).join(' ');
+  // Round 239: the fairy rings that came up after the pulls, five times a tree's height on the map, in the frame or
+  // standing up into it; the farther drawn first.
+  const rings = useMemo(() => {
+    const tall = (MUSHROOM_PIXELS * view.width) / ROAD_MAP.columns;
+    const paths = mushroomPaths(tall);
+    const shown = land.mushrooms.map((item) => ({ item, at: view.project(item.x, item.z, terrain.heightAt(item.x, item.z)) }))
+      .filter(({ at: [x, y] }) => x > -tall && x < view.width + tall && y > 0 && y < view.height + tall)
+      .sort((a, b) => a.at[1] - b.at[1]);
+    return { paths, shown };
+  }, [land, terrain, view]);
   const cleared = new Set(road.cleared);
   const chosen = road.frontier.find((site) => site.id === picked) ?? null;
   const busy = state.roadTravelling || busyLoading(state) || state.isLoading || state.roadPhase === 'travel';
@@ -292,6 +304,15 @@ export function RoadMap({ state, onClose, closeLabel = 'Back to the road' }) {
         <svg viewBox={`0 0 ${view.width} ${view.height}`} role="img" aria-label={`A map with ${road.frontier.length} ${road.frontier.length === 1 ? 'site' : 'sites'} ahead`}>
           {!walked && sites.trail.slice(1).map((site, index) => <polyline key={`t${index}${site.id}`} className="map-way walked" points={line(sites.trail[index].id, site.id)} />)}
           {!walked && road.frontier.map((site) => <polyline key={`f${site.id}`} className={`map-way ahead way-${site.way}`} points={line(site.from, site.id)} />)}
+          {rings.shown.length > 0 && (
+            <g className="map-mushrooms" aria-hidden="true">
+              {rings.shown.map(({ item, at: [x, y] }) => (
+                <g key={`${item.ring}:${item.id}`} transform={`translate(${x.toFixed(2)} ${y.toFixed(2)})`}>
+                  <path className="stem" d={rings.paths.stem} /><path className="cap" d={rings.paths.cap} /><path className="gills" d={rings.paths.gills} />
+                </g>
+              ))}
+            </g>
+          )}
           {/* Round 161: the journey: one line through every site walked to, in order, and a mark where it began. */}
           {walked && walked.length > 1 && <polyline className="map-journey-edge" points={walked.map((node) => place(node).map((value) => value.toFixed(2)).join(',')).join(' ')} />}
           {walked && walked.length > 1 && <polyline className="map-journey" points={walked.map((node) => place(node).map((value) => value.toFixed(2)).join(',')).join(' ')} />}

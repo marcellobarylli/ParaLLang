@@ -34,6 +34,16 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-11-29: round 239, the fairy rings
+
+After each pull a ring of great mushrooms comes up (the lore book's "What grows in the void"): in the world event,
+right after the web shows, they push out of the ground one after another on the first sites out from the pulled land
+whose ground did not move. Each is five times the tallest tree (65 m; 10 pixels on the map, where a tree is 2), built
+in code as the road's trees are, and stands a little off its site. Every pull adds its ring; all stay on the road's
+map and in the 3D level for good. Tests pass; seen in headless Chromium at phone size, **not on a phone**.
+**Merged to `main` and deployed** on the owner's word. [Architecture](docs/rounds/239/architecture.md),
+[findings](docs/rounds/239/findings.md).
+
 ## Addendum 2026-11-29: round 237, Word Pop's curveballs, a block in the middle, combinations
 
 In Word Pop a box circled quickly while held leaves spinning, in proportion to how quick the circles are, and its
@@ -2333,6 +2343,7 @@ Newest first.
 
 | Round | Date | Topic | Design record | Findings | Commits |
 |---|---|---|---|---|---|
+| 239 | 11-29 | The fairy rings: after each pull great mushrooms (5× the tallest tree) rise out of the ground on the first unmoved sites, right after the web; they stay on the map and in the level; deployed | [239](docs/rounds/239/architecture.md) | [findings](docs/rounds/239/findings.md) | round 239 build, merged to `main` |
 | 237 | 11-29 | Word Pop: curveballs from circling a held box, a drifting block in the middle, greatest widths so nothing is jammed, wrapped text, the double bank rewarded, combinations (DOUBLE BANK CURVEBALL!); deployed | [237](docs/rounds/237/architecture.md) | [findings](docs/rounds/237/findings.md) | round 237 build, merged to `main` |
 | 236 | 11-29 | Conversations that make sense: asks that stand alone out of their lesson, a `setup` the character puts on the table first, no question about nothing, a light reply raises an open objective in time, the weather of the start kept; playtested by subagents (52 conversations); deployed | [236](docs/rounds/236/architecture.md) | [findings](docs/rounds/236/findings.md) | round 236 build, merged to `main` |
 | 235 | 11-29 | A reply is read aloud only once the text is scrolled to its bottom (the correction box at the top stays quiet); an opening line at once; deployed | [235](docs/rounds/235/architecture.md) | [findings](docs/rounds/235/findings.md) | round 235 build, merged to `main` |

@@ -10,6 +10,10 @@
 //      journey sinking with it; where it goes under the sea's level the water closes over it (round 215), and the web
 //      and the journey lie on the water there
 //
+// Round 239: between 2 and 3, once the web is whole, the fairy ring (server/src/road/mushrooms.js): great mushrooms
+// come up out of the ground, one after another round the ring, on the first sites out from the land to be pulled
+// whose ground will not move. The rings of earlier pulls stand on the map from the start; all of them stay for good.
+//
 // Everything of the pull is worked out before anything is shown: the land as it is (`before`), the land as it will
 // be (`after`, the same pure function with one more pull: server/src/road/pulls.js), and for every point of the
 // picture how far it sinks between the two. The pull is then painted from that, a share of the way down per frame
@@ -21,6 +25,7 @@ import { GRAPH } from '../../server/src/road/graph.js';
 import { withPulls } from '../../server/src/road/pulls.js';
 import { ROAD_MAP, createMapView, prepareMap } from './roadMap.js';
 import { landOf } from './land.js';
+import { mushroomsOf } from '../../server/src/road/mushrooms.js';
 
 export const PULL_EVENT = Object.freeze({
   closest: 0.062, // overlay units per metre across at most: the map shows half as much again as the usual one
@@ -40,6 +45,7 @@ export const PULL_EVENT = Object.freeze({
     grow: 0.8, // and takes this long to grow
     every: 2, // every n-th point of a way is kept
   }),
+  ring: Object.freeze({ seconds: 3.6, rise: 1.5, after: 0.6 }), // round 239: the ring goes round in `seconds`; each mushroom takes `rise` to come up
   rest: 1.1, // the web whole
   journey: Object.freeze({ hop: 0.36, most: 15, least: 2.2 }), // seconds a walk; the whole journey takes no longer than `most`
   breath: 1.8, // the journey whole, before the land moves
@@ -156,6 +162,8 @@ export const surfaceAt = (point, share, waterY = 0) => Math.max(waterY, point[2]
  *   here       where the player stands: [x, z, ground, dip]
  *   wave       the web's wave (createWebWave), not yet begun
  *   pulls      how many sites the pull lowers, and how far (`depth`)
+ *   mushrooms  round 239: { standing, rising }: the fairy rings of the earlier pulls, and the ring this pull raises,
+ *              in the order it comes up: [{ point: [x, z, ground, dip], order, ... }]
  *
  * `pulled` are the pulls the land already has, `pull` the new one ({ depth, sites }), `walk` the ids of the journey.
  */
@@ -206,7 +214,13 @@ export function createPullEvent({ seed, pulled = [], pull, walk = [], at, aspect
     j0: cellOf(Math.min(...corners.map((corner) => corner.z))), j1: cellOf(Math.max(...corners.map((corner) => corner.z))),
   };
   const wave = createWebWave(graph, hereNode, { inside, bounds, lift });
+  const rings = mushroomsOf(graph, [...pulled, pull]).map((item) => ({ ...item, point: point(item.x, item.z) }));
+  const mushrooms = {
+    standing: rings.filter((item) => item.ring < pulled.length),
+    rising: rings.filter((item) => item.ring === pulled.length).sort((a, b) => a.order - b.order),
+  };
   return {
+    mushrooms,
     seed, view, prepared, lift, journey, sites, here: point(hereNode.x, hereNode.z), wave, waterY,
     before: before.terrain, after: after.terrain,
     pulls: { sites: pull.sites.length, depth: pull.depth },

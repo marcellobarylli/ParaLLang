@@ -4,6 +4,7 @@
 // sinking), and afterwards the land of the map and of the level must be the pulled one. Pictures along the way.
 // Round 215: the last site of the journey is walked to and its conversation left unfinished, so it is not pulled; and
 // the journey begins by the sea, so the pull drowns its first sites.
+// Round 239: once the web is whole the fairy ring comes up, and it stays on the map and in the level afterwards.
 //
 //   npm run build -w client
 //   node client/scripts/pull-check.mjs [outDir] [--desktop]
@@ -35,7 +36,7 @@ const game = await openGame({
   },
 });
 
-const pull = (page) => page.evaluate(() => { const hook = window.__parallangPull; return hook ? { phase: hook.phase, share: hook.share, made: hook.made, total: hook.total } : null; });
+const pull = (page) => page.evaluate(() => { const hook = window.__parallangPull; return hook ? { phase: hook.phase, share: hook.share, made: hook.made, total: hook.total, mushrooms: hook.mushrooms ?? null } : null; });
 const until = (page, phase, timeout = 120000) => page.waitForFunction((wanted) => window.__parallangPull?.phase === wanted, phase, { timeout });
 
 await game.run(async ({ page, check, shot, tap, say, runtime }) => {
@@ -97,8 +98,16 @@ await game.run(async ({ page, check, shot, tap, say, runtime }) => {
   for (let n = 0; n < 4; n += 1) { await page.waitForTimeout(1600); readings.push(await pull(page)); if (n === 0) await shot('04-the-web-begins'); if (n === 2) await shot('05-the-web-spreads'); }
   check(readings.every((reading, n) => n === 0 || reading.made >= readings[n - 1].made) && readings[0].made > 0 && readings[0].made < readings.at(-1).made && readings[0].made < readings[0].total,
     `the web is generated as it shows, outward: ${readings.map((reading) => reading.made).join(', ')} of ${readings[0].total} cells`);
-  await until(page, 'rest');
+  await until(page, 'ring');
   check((await pull(page)).made === readings[0].total, 'the web covers the map');
+  await page.waitForTimeout(1300);
+  await shot('06a-the-ring-comes-up');
+  const rising = (await pull(page)).mushrooms;
+  check(rising && rising.rising > 0 && rising.up > 0 && rising.up < rising.rising, `the fairy ring comes up one by one, right after the web: ${rising?.up} of ${rising?.rising} so far`);
+  await page.waitForTimeout(1500);
+  await shot('06b-the-ring-coming-up');
+  await until(page, 'rest');
+  check((await pull(page)).mushrooms.up === rising.rising, 'the whole ring is up');
   await shot('06-the-web-whole');
   await until(page, 'journey');
   await page.waitForTimeout(2200);
@@ -137,6 +146,8 @@ await game.run(async ({ page, check, shot, tap, say, runtime }) => {
   await page.locator('.map-journey').waitFor({ timeout: 30000 });
   await page.waitForTimeout(500);
   await shot('13-the-map-afterwards');
+  const marks = await page.locator('.map-mushrooms g').count();
+  check(marks > 0, `the fairy ring stays on the map: ${marks} mushrooms in the frame`);
   await tap(page.getByRole('button', { name: /^Back to/ }));
   // The walk on leaves the old place: the road's level is built on the pulled land.
   await tap(page.getByRole('button', { name: /^(Continue|Enter )/ }));
@@ -148,6 +159,8 @@ await game.run(async ({ page, check, shot, tap, say, runtime }) => {
   });
   check(Math.abs(sunk.dip + 26) < 0.01 && Math.abs(sunk.ground - (sunk.plain - 26)) < 0.01, `the level stands on the pulled land: the ground of the journey's first site is ${(-sunk.dip).toFixed(2)} m lower`);
   check(sunk.drowned && sunk.y === sunk.waterY, `that site was ${sunk.plain.toFixed(1)} m over the sea: it is under ${(-sunk.ground).toFixed(1)} m of water now, and stands on its surface`);
+  const triangles = await page.evaluate(() => window.__parallangRoad.stats?.mushrooms ?? 0);
+  check(triangles > 0, `the fairy ring stands in the level: ${triangles} triangles of mushrooms`);
   await page.locator('.dialogue-panel article.npc-message').first().waitFor({ timeout: 90000 });
   await page.waitForTimeout(1500);
   await shot('14-the-level-on-pulled-land');
