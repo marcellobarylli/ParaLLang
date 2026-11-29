@@ -31,6 +31,8 @@ German game in headless Chromium.
 
 ## Claim boundary
 
+- Deployed: the Pages client (run 146, success). Render's auto-deploy of the server from `main` was not seen: this
+  session cannot reach Render (network policy).
 - Authored by Claude, not checked by a native speaker; dictionary URLs follow the sites' patterns and were not opened.
 - No conversation was played with a model in German. In the browser check the character's line is the scripted
   provider's fixture text (Spanish), not German.

@@ -12,3 +12,4 @@ Append only. Times are UTC.
 | 6 | 2026-11-29 19:10 approx. | 19:20 | run | Claude | Curriculum stages merged (earliest definition kept); the whole pack loads with no shared form | `../findings.md` |
 | 7 | 2026-11-29 19:15 approx. | 19:20 | run | Claude | All suites pass (server 655, client 434, aesthetic 96, mobile 320); client build; `german-check.mjs` in headless Chromium, 0 problems | `../findings.md` |
 | 8 | 2026-11-29 19:20 | 19:20 | closed | Claude | Records, status addendum; merged to `main` and pushed on the owner's word ("Please add German and deploy") | `../architecture.md` |
+| 9 | 2026-11-29 19:21 | 19:25 | deploy | Claude | Merged to `main` (`74e526c`); the Pages deploy (run 146) succeeded. Render not reachable from this session (network policy, 403 on CONNECT); its auto-deploy from `main` is not confirmed | `../findings.md` |
