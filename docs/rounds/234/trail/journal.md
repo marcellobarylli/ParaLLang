@@ -13,3 +13,6 @@ Append only. Times are UTC.
 | 7 | 2026-11-29 09:15 | 09:25 | decision | Claude | Round 166's travel caption is back when nothing is played over the walk (Word Pop, Nothing); none under the meditation or Space Invaders | `../architecture.md` |
 | 8 | 2026-11-29 09:22 | 09:25 | run | Claude | `npm test` (server 644, client 427, aesthetic 96); `word-pop-check.mjs road`: the walk is told, 0 problems | `../findings.md` |
 | 9 | 2026-11-29 09:25 | 09:25 | closed | Claude | Committed to the session branch; not merged or deployed | `../findings.md` |
+| 10 | 2026-11-29 09:35 approx. | 09:50 | owner-message | Owner | No rules on the Spellbook: a pool for the game, the stack kept; deploy | `interview.md` |
+| 11 | 2026-11-29 09:38 | 09:50 | decision | Claude | `waitWords` gives every card with its meanings; no due rule, no protected answers, no cap; the top-up for a Spellbook under three kept | `../architecture.md` |
+| 12 | 2026-11-29 09:45 | 09:50 | run | Claude | `npm test` (server 645, client 427, aesthetic 96); `word-pop-check.mjs road`, 0 problems | `../findings.md` |
