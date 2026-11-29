@@ -4,7 +4,7 @@
 // sinking), and afterwards the land of the map and of the level must be the pulled one. Pictures along the way.
 // Round 215: the last site of the journey is walked to and its conversation left unfinished, so it is not pulled; and
 // the journey begins by the sea, so the pull drowns its first sites.
-// Round 239: once the web is whole the fairy ring comes up, and it stays on the map and in the level afterwards.
+// Round 239: once the land has sunk the fairy ring comes up, and it stays on the map and in the level afterwards.
 //
 //   npm run build -w client
 //   node client/scripts/pull-check.mjs [outDir] [--desktop]
@@ -98,16 +98,9 @@ await game.run(async ({ page, check, shot, tap, say, runtime }) => {
   for (let n = 0; n < 4; n += 1) { await page.waitForTimeout(1600); readings.push(await pull(page)); if (n === 0) await shot('04-the-web-begins'); if (n === 2) await shot('05-the-web-spreads'); }
   check(readings.every((reading, n) => n === 0 || reading.made >= readings[n - 1].made) && readings[0].made > 0 && readings[0].made < readings.at(-1).made && readings[0].made < readings[0].total,
     `the web is generated as it shows, outward: ${readings.map((reading) => reading.made).join(', ')} of ${readings[0].total} cells`);
-  await until(page, 'ring');
-  check((await pull(page)).made === readings[0].total, 'the web covers the map');
-  await page.waitForTimeout(1300);
-  await shot('06a-the-ring-comes-up');
-  const rising = (await pull(page)).mushrooms;
-  check(rising && rising.rising > 0 && rising.up > 0 && rising.up < rising.rising, `the fairy ring comes up one by one, right after the web: ${rising?.up} of ${rising?.rising} so far`);
-  await page.waitForTimeout(1500);
-  await shot('06b-the-ring-coming-up');
   await until(page, 'rest');
-  check((await pull(page)).mushrooms.up === rising.rising, 'the whole ring is up');
+  check((await pull(page)).made === readings[0].total, 'the web covers the map');
+  check((await pull(page)).mushrooms?.up === 0, 'no mushroom is up before the land sinks');
   await shot('06-the-web-whole');
   await until(page, 'journey');
   await page.waitForTimeout(2200);
@@ -120,7 +113,16 @@ await game.run(async ({ page, check, shot, tap, say, runtime }) => {
   const shares = [];
   for (let n = 0; n < 5; n += 1) { await page.waitForTimeout(1200); shares.push((await pull(page)).share); if (n === 2) await shot('09-the-land-sinking'); }
   check(shares.every((share, n) => n === 0 || share >= shares[n - 1]) && shares[0] > 0 && shares[0] < 1, `the land sinks steadily: ${shares.map((share) => share.toFixed(2)).join(', ')}`);
+  await until(page, 'ring');
+  check((await pull(page)).share === 1, 'the land is all the way down before the ring comes up');
+  await page.waitForTimeout(1300);
+  await shot('10a-the-ring-comes-up');
+  const rising = (await pull(page)).mushrooms;
+  check(rising && rising.rising > 0 && rising.up > 0 && rising.up < rising.rising, `the fairy ring comes up one by one, right after the land has sunk: ${rising?.up} of ${rising?.rising} so far`);
+  await page.waitForTimeout(1500);
+  await shot('10b-the-ring-coming-up');
   await until(page, 'after');
+  check((await pull(page)).mushrooms.up === rising.rising, 'the whole ring is up');
   check((await pull(page)).share === 1, 'the land is all the way down');
   await page.waitForTimeout(500);
   await shot('10-after-the-pull');

@@ -9,3 +9,6 @@ Append only. Times are UTC.
 | 3 | 2026-11-29 11:15 | 11:30 | run | Claude | `pull-check.mjs` in headless Chromium: 23 mushrooms come up one by one after the web; 11 on the map afterwards; 3450 triangles in the level. A 3D view of a ring (scratch page, camera pinned) | `../findings.md` |
 | 4 | 2026-11-29 11:20 | 11:30 | run | Claude | `npm test`: server 650, client 434, aesthetic 96 pass | `../findings.md` |
 | 5 | 2026-11-29 11:07 | 11:12 | run | Claude | Renumbered from 238 (another session's Word Hockey round took it); merged to `main` (`9371141`) on the owner's word; the Pages deploy (run 142) succeeded | `../findings.md` |
+| 6 | 2026-11-29 11:20 | 11:30 | correction | Owner | "the order is that they should emerge after the ground sinking" | `../architecture.md` |
+| 7 | 2026-11-29 11:22 | 11:30 | built | Claude | The `ring` phase moved to between `buckle` and `after`; the journey stays drawn while it plays | `../architecture.md` |
+| 8 | 2026-11-29 11:28 | 11:30 | run | Claude | `pull-check.mjs`: 21 checks pass (no mushroom before the sinking; the land down first; then the ring) | `../findings.md` |

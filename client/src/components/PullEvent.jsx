@@ -13,7 +13,7 @@ import { MUSHROOM_COLOURS, MUSHROOM_PIXELS, mushroomPaths } from '../mushroomMar
 // land sinks; and over it, at the screen's own sharpness, the lines. Web that is whole and does not move is drawn
 // once onto a sheet of its own, so a frame draws only what grows or sinks.
 //
-// Round 239: once the web is whole, the fairy ring comes up: great mushrooms rise out of the ground one after another
+// Round 239: once the land has sunk, the fairy ring comes up: great mushrooms rise out of the ground one after another
 // round the land to be pulled (pullEvent.js `mushrooms`). The rings of earlier pulls stand from the start.
 
 const smooth = (value) => { const u = Math.min(1, Math.max(0, value)); return u * u * (3 - 2 * u); };
@@ -202,7 +202,7 @@ export default function PullEvent({ road, walk = null, onDone }) {
       }
 
       function drawJourney() {
-        if (phase === 'dark' || phase === 'fade' || phase === 'still' || phase === 'web' || phase === 'ring' || phase === 'rest') return;
+        if (phase === 'dark' || phase === 'fade' || phase === 'still' || phase === 'web' || phase === 'rest') return;
         const done = hopTime > 0 ? Math.min(hops.length, walked / hopTime) : 0;
         const full = Math.floor(done);
         draw.strokeStyle = PULL_EVENT.black;
@@ -250,18 +250,18 @@ export default function PullEvent({ road, walk = null, onDone }) {
             whole(settled, finished.filter((item) => !item.moves));
             moving.push(...finished.filter((item) => item.moves));
           }
-          if (wave.done && !growing.length) enter(ringSeconds > 0 ? 'ring' : 'rest');
-        } else if (phase === 'ring') {
-          // Round 239: the fairy ring comes up, one mushroom after another round it.
-          ringClock = since;
-          if (since >= ringSeconds) enter('rest');
+          if (wave.done && !growing.length) enter('rest');
         } else if (phase === 'rest' && since >= PULL_EVENT.rest) enter('journey');
         else if (phase === 'journey') { walked = since; if (since >= journeySeconds) { walked = journeySeconds; enter('breath'); } }
         else if (phase === 'breath' && since >= PULL_EVENT.breath) enter('buckle');
         else if (phase === 'buckle') {
           share = since >= PULL_EVENT.buckle ? 1 : buckleShare(since);
           show(share);
-          if (since >= PULL_EVENT.buckle) enter('after');
+          if (since >= PULL_EVENT.buckle) enter(ringSeconds > 0 ? 'ring' : 'after');
+        } else if (phase === 'ring') {
+          // Round 239: once the land has sunk, the fairy ring comes up, one mushroom after another round it.
+          ringClock = since;
+          if (since >= ringSeconds) enter('after');
         } else if (phase === 'after' && since >= PULL_EVENT.after) { enter('done'); setStage('done'); }
         hook.share = share;
         draw.clearRect(0, 0, overlay.width, overlay.height);
@@ -308,7 +308,7 @@ export default function PullEvent({ road, walk = null, onDone }) {
       <p className="sr-only" role="status">
         {stage === 'done'
           ? 'The land has sunk at every site of your journey.'
-          : 'The map draws back. Every way of the land shows itself in grey, spreading outward from where you stand; your journey is drawn over it in black; then the land sinks along it.'}
+          : 'The map draws back. Every way of the land shows itself in grey, spreading outward from where you stand; your journey is drawn over it in black; the land sinks along it; then a ring of great mushrooms rises out of the ground around the sunken land.'}
       </p>
       {stage === 'done' && <button type="button" className="primary-button big-button pull-continue" onClick={leave} disabled={leaving} autoFocus>Continue</button>}
     </div>

@@ -10,9 +10,9 @@
 //      journey sinking with it; where it goes under the sea's level the water closes over it (round 215), and the web
 //      and the journey lie on the water there
 //
-// Round 239: between 2 and 3, once the web is whole, the fairy ring (server/src/road/mushrooms.js): great mushrooms
-// come up out of the ground, one after another round the ring, on the first sites out from the land to be pulled
-// whose ground will not move. The rings of earlier pulls stand on the map from the start; all of them stay for good.
+// Round 239: after 4, once the land has sunk, the fairy ring (server/src/road/mushrooms.js): great mushrooms come up
+// out of the ground, one after another round the ring, on the first sites out from the pulled land whose ground did
+// not move. The rings of earlier pulls stand on the map from the start; all of them stay for good.
 //
 // Everything of the pull is worked out before anything is shown: the land as it is (`before`), the land as it will
 // be (`after`, the same pure function with one more pull: server/src/road/pulls.js), and for every point of the

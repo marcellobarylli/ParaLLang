@@ -27,11 +27,16 @@ the lore book's "What grows in the void" (added the same day) into the pull of r
 5. **The asset is built in code**, as the road's own trees are (ASSETS.md): a stem in three rings that swells and
    narrows, a domed cap in three bands with a crown, and dark gills under it; pale, as the lore book's mushrooms are;
    about 150 triangles each, all of a level's in one mesh. No model file was found or made.
-6. **The animation.** A new phase `ring` between `web` and `rest`: the ring goes round from the east in 3.6 s, each
+6. **The animation.** A new phase `ring` between `buckle` and `after` (amended: it was between `web` and `rest`): the ring goes round from the east in 3.6 s, each
    mushroom pushing out of the ground over 1.5 s (a dark patch opens first; it shakes, overshoots and settles; nothing
    below its foot is drawn). The rings of earlier pulls stand from the start, coming up with the map.
 7. **Permanent.** On the road's map (the SVG, under the sites' marks) and in the 3D level (the endless world's scene,
    not its chunks, so they are not rebuilt as the camera moves; the fog hides those beyond it).
+
+## Amendment (2026-11-29): after the land sinks
+
+The owner, after the deploy: "the order is that they should emerge after the ground sinking". The order is now: the
+map, the web, the journey, the land sinking, then the ring; then the way on. The ring stands on the sunken land.
 
 ## Tests
 
