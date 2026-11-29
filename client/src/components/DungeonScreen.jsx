@@ -14,6 +14,7 @@ import { updateIfNewer } from '../viewport.js';
 import { BUILD_ID } from '../build.js';
 import { narrativeParts, narratorOn, useReadPassage } from '../narratorVoice.js';
 import { browserAmbience } from '../ambience.js';
+import { createPopSounds } from '../popSounds.js';
 import { TITLE_MUSIC, browserTitleMusic } from '../titleMusic.js';
 import { LEVELS, volumesOf, waitModeOf } from '../display.js';
 import Spellbook from './Spellbook.jsx';
@@ -403,7 +404,7 @@ function PartyOffer({ state, encounter }) {
 // sends, starts the microphone or leaves.
 // Round 144: with `road` ({ title, subtitle }) it is a conversation of The Journey 2: the same sheet, with the
 // road's way on under a finished conversation (RoadResolved).
-function EncounterSheet({ state, site, sites, party = false, road = null, speech, height = null, onHeight = () => {} }) {
+function EncounterSheet({ state, site, sites, party = false, road = null, speech, popSounds = null, height = null, onHeight = () => {} }) {
   const { encounter, assessment, language, isLoading, encounterLoading } = state;
   const scrollRef = useRef(null);
   const { speaker, listener } = speech;
@@ -588,7 +589,7 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
       {breath === 'telling' && toldRef.current && <BreathIntro entry={toldRef.current} onBegin={() => setBreath('breathing')} />}
       {breath === 'breathing' && <BreathGame ready={!isLoading} onDone={() => setBreath(null)} />}
       {breath === 'invaders' && <WaitGame ready={!isLoading} name={name} onDone={() => setBreath(null)} />}
-      {breath === 'pop' && <WordPop ready={!isLoading} name={name} load={state.loadWaitWords} seen={state.popSeen} onPop={state.markPopped} onDone={() => setBreath(null)} onEmpty={meditate} />}
+      {breath === 'pop' && <WordPop ready={!isLoading} name={name} load={state.loadWaitWords} seen={state.popSeen} onPop={state.markPopped} sounds={popSounds} onSay={voicesOn && speaker.supported ? sayWord : null} onDone={() => setBreath(null)} onEmpty={meditate} />}
     </section>
   );
 }
@@ -646,6 +647,10 @@ export default function DungeonScreen({ useStore, speech = browserSpeech(), ambi
   // can be heard; switching the music off silences its bus and leaves the effects.
   const volume = volumesOf(state.display?.volume);
   const audioWanted = volume.master > 0 && (musicWanted || volume.effects > 0);
+  // Round 234: Word Pop's sounds, on the ambience's effects bus while the audio is wanted.
+  const audioWantedRef = useRef(audioWanted);
+  audioWantedRef.current = audioWanted;
+  const popSounds = useMemo(() => createPopSounds(() => (audioWantedRef.current ? ambience.effectsBus?.() ?? null : null)), [ambience]);
   // The title music (titleMusic.js) loops on the title. Setting out fades it away over 30 seconds; the generated
   // chords stay silent until it has gone, then come in. Switching the music off on the title stops it quickly.
   // Round 187: the title music goes on while the road is being found (a server waking up can take a while); it fades
@@ -855,15 +860,15 @@ export default function DungeonScreen({ useStore, speech = browserSpeech(), ambi
           : state.road && !state.roadWelcomed ? <WelcomeCard onClose={state.dismissWelcome} language={state.language} /> : <HubCard state={state} />)}
         {onRoad && state.roadPhase === 'travel' && <RoadCaption state={state} />}
         {onRoad && state.roadPhase === 'travel' && state.roadBreathing && <RoadBreath state={state} />}
-        {roadTalking && <EncounterSheet state={state} site={null} sites={{}} speech={speech} height={sheetHeight} onHeight={setSheetHeight}
+        {roadTalking && <EncounterSheet state={state} site={null} sites={{}} speech={speech} popSounds={popSounds} height={sheetHeight} onHeight={setSheetHeight}
           road={{ title: roadEncounter?.road.title ?? 'A conversation', subtitle: roadEncounter ? `${roadEncounter.character.name}, ${roadEncounter.character.role} · ${roadEncounter.road.place}` : '' }} />}
         {atTitle && <TitleScreen state={state} gate={titleGate} />}
         {!onRoad && phase === 'world' && <WorldCard state={state} cleared={cleared} />}
         {!onRoad && phase === 'overview' && <OverviewCard state={state} sites={sites} />}
         {!onRoad && (phase === 'approach' || phase === 'walk') && <TravelCaption state={state} site={site} />}
-        {!onRoad && inEncounter && <EncounterSheet state={state} site={site} sites={sites} speech={speech} height={sheetHeight} onHeight={setSheetHeight} />}
+        {!onRoad && inEncounter && <EncounterSheet state={state} site={site} sites={sites} speech={speech} popSounds={popSounds} height={sheetHeight} onHeight={setSheetHeight} />}
         {!onRoad && phase === 'site' && site && <SiteCard state={state} sites={sites} site={site} />}
-        {!onRoad && inParty_ && <EncounterSheet state={state} site={site} sites={sites} party speech={speech} height={sheetHeight} onHeight={setSheetHeight} />}
+        {!onRoad && inParty_ && <EncounterSheet state={state} site={site} sites={sites} party speech={speech} popSounds={popSounds} height={sheetHeight} onHeight={setSheetHeight} />}
         {!onRoad && phase === 'victory' && <VictoryCard state={state} />}
       </div>
 

@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { WORD_POP, aim, boxAt, hold, lineOf, moveHeld, newPop, release, stepPop } from '../wordPop.js';
 import { browserFrames } from './WaitGame.jsx';
+import { POP_SOUNDS } from '../popSounds.js';
+
+const POP_SAY_AFTER = POP_SOUNDS.sayAfter; // round 234: the word after its pop, not over it
 
 // Round 228: Word Pop (wordPop.js), drawn over the conversation panel while a reply is on its way; the panel keeps
 // its own see-through and its text fades (index.css, `.sheet.popping`). `load` gives the
@@ -164,7 +167,7 @@ function draw(context, game) {
   context.restore();
 }
 
-export default function WordPop({ ready, name = 'them', load, onDone, onEmpty, seen = {}, onPop = null, frames = null, random = Math.random }) {
+export default function WordPop({ ready, name = 'them', load, onDone, onEmpty, seen = {}, onPop = null, sounds = null, onSay = null, frames = null, random = Math.random }) {
   const rootRef = useRef(null);
   const canvasRef = useRef(null);
   const gameRef = useRef(null);
@@ -178,6 +181,11 @@ export default function WordPop({ ready, name = 'them', load, onDone, onEmpty, s
   popRef.current = onPop;
   const seenRef = useRef(seen);
   seenRef.current = seen;
+  // Round 234: the sounds (popSounds.js) and the word said when popped, in the language being learned.
+  const soundsRef = useRef(sounds);
+  soundsRef.current = sounds;
+  const sayRef = useRef(onSay);
+  sayRef.current = onSay;
   const [shown, setShown] = useState(false);
   const [hud, setHud] = useState({ popped: 0, banks: 0, options: [], started: false });
 
@@ -204,6 +212,7 @@ export default function WordPop({ ready, name = 'them', load, onDone, onEmpty, s
     let frame = null;
     let leaving = null;
     let shownHud = '';
+    const saying = []; // the words waiting to be said after their pops
     const grip = { index: -1, pointer: null, dx: 0, dy: 0, samples: [] };
     const tick = (now) => {
       frame = null;
@@ -214,11 +223,23 @@ export default function WordPop({ ready, name = 'them', load, onDone, onEmpty, s
       stepPop(game, { dt, ready: readyRef.current, random, width: size.width, height: size.height });
       if (grip.index >= 0 && !game.options[grip.index]?.held) grip.index = -1; // popped, or the round changed
       if (game.popIds.length) { const ids = game.popIds.splice(0); for (const id of ids) popRef.current?.(id); }
+      const sound = soundsRef.current;
+      for (const event of game.sounds.splice(0)) {
+        if (event.kind === 'thrown') sound?.thrown?.(event.speed);
+        else if (event.kind === 'rebound') sound?.rebound?.(event.speed);
+        else if (event.kind === 'popped') {
+          sound?.popped?.({ bank: event.bank });
+          if (event.say) saying.push(setTimeout(() => sayRef.current?.(event.say), POP_SAY_AFTER));
+        }
+      }
+      const sliding = game.options.reduce((top, option) => (option.held || option.leaving ? top : Math.max(top, Math.hypot(option.vx, option.vy))), 0);
+      sound?.slide?.(game.phase === 'play' ? Math.min(1, sliding / 1400) : 0);
       if (context) draw(context, game);
       const summary = { popped: game.popped, banks: game.banks, options: game.phase === 'play' ? game.options.map((option) => option.text) : [], prompt: game.prompt?.text ?? null, started: true };
       const key = JSON.stringify(summary);
       if (key !== shownHud) { shownHud = key; setHud(summary); }
       if (game.done) {
+        soundsRef.current?.stop?.();
         setShown(false);
         leaving = setTimeout(() => doneRef.current?.({ popped: game.popped, banks: game.banks }), FADE_MS);
         return;
@@ -274,6 +295,8 @@ export default function WordPop({ ready, name = 'them', load, onDone, onEmpty, s
     root.addEventListener('pointercancel', up);
     return () => {
       alive = false;
+      soundsRef.current?.stop?.();
+      saying.forEach(clearTimeout);
       if (frame !== null) clock.cancel(frame);
       clearTimeout(leaving);
       root.removeEventListener('pointerdown', down);

@@ -127,3 +127,24 @@ test('each pop is kept in the save slot, and the next game starts from the word 
   act(() => next.run(0.2));
   expect(['grazie', 'thank you']).toContain(promptText());
 });
+
+test('round 234: a pop is heard and the word is said in the language, a moment after the pop', async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  try {
+    const frames = handFrames();
+    const sounds = { thrown: vi.fn(), rebound: vi.fn(), popped: vi.fn(), slide: vi.fn(), stop: vi.fn() };
+    const onSay = vi.fn();
+    render(<WordPop ready={false} name="Gerald" load={async () => WORDS} sounds={sounds} onSay={onSay} frames={frames} />);
+    await vi.waitFor(() => expect(frames.waiting).toBe(true));
+    act(() => frames.run(0.2));
+    const word = WORDS.find((each) => each.target === promptText() || each.meaning === promptText());
+    throwRight();
+    act(() => frames.run(0.6));
+    expect(sounds.thrown).toHaveBeenCalled();
+    expect(sounds.popped).toHaveBeenCalledOnce();
+    expect(onSay).not.toHaveBeenCalled();
+    act(() => { vi.advanceTimersByTime(200); });
+    expect(onSay).toHaveBeenCalledWith(word.target);
+    expect(sounds.slide).toHaveBeenCalled();
+  } finally { vi.useRealTimers(); }
+});

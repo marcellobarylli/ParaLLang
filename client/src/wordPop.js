@@ -55,7 +55,7 @@ export function usableWords(words) {
 export function newPop({ words, width = 320, height = 420, random = Math.random, seen = {} } = {}) {
   const deck = usableWords(words);
   if (deck.length < 3) return null;
-  const game = { width, height, deck, stack: stackOf(deck, seen), popIds: [], time: 0, popped: 0, banks: 0, round: 0, prompt: null, options: [], effects: [], particles: [], flash: 0, shake: 0, phase: 'play', wait: 0, done: false, last: null };
+  const game = { width, height, deck, stack: stackOf(deck, seen), popIds: [], sounds: [], time: 0, popped: 0, banks: 0, round: 0, prompt: null, options: [], effects: [], particles: [], flash: 0, shake: 0, phase: 'play', wait: 0, done: false, last: null };
   return deal(game, random) ? game : null;
 }
 
@@ -168,6 +168,7 @@ export function release(game, index, vx = 0, vy = 0, { raw = false } = {}) {
   const speed = Math.hypot(x, y);
   const scale = !raw && speed > WORD_POP.maxThrow ? WORD_POP.maxThrow / speed : 1;
   Object.assign(option, { held: false, vx: x * scale, vy: y * scale, bounces: 0 });
+  game.sounds.push({ kind: 'thrown', speed: Math.hypot(option.vx, option.vy) }); // round 234
 }
 
 /** The box (index) under (x, y), the nearest when two overlap; -1 for none. */
@@ -208,6 +209,8 @@ function pop(game, option, random) {
   const done = game.stack.find((word) => word.id === prompt.id);
   if (done) game.stack = [...game.stack.filter((word) => word !== done), done];
   game.popIds.push(prompt.id);
+  // Round 234: the pop is heard, and the word is said in the language being learned, whichever side was shown.
+  game.sounds.push({ kind: 'popped', bank, say: done?.target ?? (prompt.sense === 'target' ? prompt.text : option.text) });
   game.effects.push({ kind: bank ? 'bank' : 'pop', x: prompt.x, y: prompt.y, w: prompt.w, h: prompt.h, font: prompt.font, text: prompt.text, answer: option.text, bounces: option.bounces, age: 0, life: bank ? 1.5 : 0.8 });
   const count = bank ? 40 : 24;
   const colours = bank ? BANK_COLOURS : POP_COLOURS;
@@ -242,11 +245,15 @@ function slide(game, option, dt) {
     option.x += option.vx * h;
     option.y += option.vy * h;
     const speed = Math.hypot(option.vx, option.vy);
-    const wall = (hit) => { if (hit && speed > WORD_POP.bankSpeed) option.bounces += 1; };
-    if (option.x - option.w / 2 < 0) { option.x = option.w / 2; wall(option.vx < 0); option.vx = Math.abs(option.vx) * WORD_POP.bounce; }
-    if (option.x + option.w / 2 > width) { option.x = width - option.w / 2; wall(option.vx > 0); option.vx = -Math.abs(option.vx) * WORD_POP.bounce; }
-    if (option.y - option.h / 2 < 0) { option.y = option.h / 2; wall(option.vy < 0); option.vy = Math.abs(option.vy) * WORD_POP.bounce; }
-    if (option.y + option.h / 2 > height) { option.y = height - option.h / 2; wall(option.vy > 0); option.vy = -Math.abs(option.vy) * WORD_POP.bounce; }
+    const wall = (hit, against) => {
+      if (!hit) return;
+      if (speed > WORD_POP.bankSpeed) option.bounces += 1;
+      game.sounds.push({ kind: 'rebound', speed: Math.abs(against) }); // round 234: as loud as it came in
+    };
+    if (option.x - option.w / 2 < 0) { option.x = option.w / 2; wall(option.vx < 0, option.vx); option.vx = Math.abs(option.vx) * WORD_POP.bounce; }
+    if (option.x + option.w / 2 > width) { option.x = width - option.w / 2; wall(option.vx > 0, option.vx); option.vx = -Math.abs(option.vx) * WORD_POP.bounce; }
+    if (option.y - option.h / 2 < 0) { option.y = option.h / 2; wall(option.vy < 0, option.vy); option.vy = Math.abs(option.vy) * WORD_POP.bounce; }
+    if (option.y + option.h / 2 > height) { option.y = height - option.h / 2; wall(option.vy > 0, option.vy); option.vy = -Math.abs(option.vy) * WORD_POP.bounce; }
     if (game.prompt && overlaps(option, game.prompt)) {
       if (option.right) return true;
       if (!option.inside) option.through += 1; // a wrong one passes through it

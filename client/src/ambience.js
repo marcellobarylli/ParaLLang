@@ -68,6 +68,7 @@ const volumeOf = (value) => (typeof value === 'number' && Number.isFinite(value)
  *   setLevel(name)       'full', 'duck' (a line is spoken) or 'mute' (the microphone listens)
  *   setRain(amount)      0 (dry) to 1 (a downpour): the sound of rain under the music (round 146)
  *   thunder()            one rumble
+ *   effectsBus()         { context, effects } while it plays, else null: for sounds made elsewhere (round 234)
  *   setVolumes({ master, music, effects }, { ease })   0 to 1 each (round 172). The chain is
  *                        chords → level → music → out ← effects ← rain, thunder; out (the master volume) → speakers.
  */
@@ -273,6 +274,8 @@ export function createAmbience({ scope = typeof window !== 'undefined' ? window 
       effects.gain.cancelScheduledValues?.(context.currentTime);
       effects.gain.setTargetAtTime(AMBIENCE.effectLevels[name] * volumes.effects, context.currentTime, ease);
     },
+    // Round 234: the effects bus, for sounds made elsewhere (Word Pop's, popSounds.js); null while nothing plays.
+    effectsBus() { return live ? { context: live.context, effects: live.effects } : null; },
     get volumes() { return { ...volumes }; },
     // `ease` (seconds, a time constant) for the music bus: the title music hands over to the chords slowly.
     setVolumes(next = {}, { ease = 0.05 } = {}) {

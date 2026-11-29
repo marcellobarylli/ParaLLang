@@ -189,3 +189,43 @@ if (RUN === 'road') {
     await shot('road-03-next-conversation');
   });
 }
+
+// 3. Round 234: the sounds and the word said. The voices and the effects on (the music off); the page's speech and
+// Web Audio are recorded: a pop is heard, then the word is said in Italian.
+if (RUN === 'sound') {
+  const sound = await openGame({ out: OUT, provider: (content) => new PassingProvider(content), display: { breathing: true, strict: true, voices: true, music: false }, delays: { [DIALOGUE]: 40000 } });
+  await sound.run(async ({ page, check, shot }) => {
+    await page.addInitScript(() => {
+      window.__said = [];
+      window.__tones = 0;
+      const speak = window.speechSynthesis?.speak?.bind(window.speechSynthesis);
+      if (window.speechSynthesis) window.speechSynthesis.speak = (utterance) => { window.__said.push({ text: utterance.text, lang: utterance.lang, at: performance.now() }); try { speak?.(utterance); } catch { /* no voice here */ } };
+      const Context = window.AudioContext;
+      if (Context) {
+        const make = Context.prototype.createOscillator;
+        Context.prototype.createOscillator = function oscillator() { window.__tones += 1; return make.call(this); };
+      }
+    });
+    await sound.toPortia();
+    await sound.say(ANSWER);
+    await pop(page).waitFor({ timeout: 5000 });
+    await until(page, (each) => each?.phase === 'play');
+    const tonesBefore = await page.evaluate(() => window.__tones);
+    const word = (await state(page)).prompt;
+    let popped = 0;
+    for (let n = 0; n < 8 && popped === 0; n += 1) {
+      await throwAt(page);
+      const s = await until(page, (each) => each?.popped > 0 || each?.options.every((option) => !option.moving), 4000);
+      popped = s.popped;
+    }
+    check(popped === 1, 'popped');
+    await sleep(500);
+    const said = await page.evaluate(() => window.__said);
+    const tones = await page.evaluate(() => window.__tones);
+    check(tones > tonesBefore, `the pop is heard (${tones - tonesBefore} tones made)`);
+    const deck = await page.evaluate(() => document.querySelector('.word-pop')?.wordPopGame?.deck ?? []);
+    const asked = deck.find((each) => each.id === word.id);
+    check(said.some((each) => each.text === asked?.target && /^it/.test(each.lang)), `the word is said in Italian: ${JSON.stringify(said.map((each) => [each.text, each.lang]))} (the word: ${asked?.target})`);
+    await shot('sound-01');
+  });
+}

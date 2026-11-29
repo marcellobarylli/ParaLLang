@@ -192,3 +192,23 @@ test('round 231: only a single rebound is a bank shot; two rebounds pop as a dir
   expect([game.popped, game.banks, game.effects[0].kind]).toEqual([1, 0, 'pop']);
   expect(game.flash).toBe(0);
 });
+
+test('round 234: the game tells its sounds: the throw, each rebound off a wall, and the pop with the word in the language', () => {
+  const game = newPop({ words: WORDS, width: 390, height: 420, random: seeded() });
+  const index = indexOf(game, true);
+  hold(game, index);
+  moveHeld(game, index, 30, game.height - 40);
+  game.prompt.vx = 0;
+  game.prompt.x = 195;
+  const option = game.options[index];
+  const time = (option.y - game.prompt.y) / 1700;
+  release(game, index, -(option.x - option.w / 2 + 195) / time, -1700, { raw: true });
+  expect(game.sounds.map((sound) => sound.kind)).toEqual(['thrown']);
+  untilPopped(game);
+  const kinds = game.sounds.map((sound) => sound.kind);
+  expect(kinds[0]).toBe('thrown');
+  expect(kinds.filter((kind) => kind === 'rebound')).toHaveLength(1);
+  const popped = game.sounds.find((sound) => sound.kind === 'popped');
+  const word = WORDS.find((each) => each.id === game.popIds[0]);
+  expect(popped).toEqual({ kind: 'popped', bank: true, say: word.target }); // the language's form, whichever side was shown
+});

@@ -34,6 +34,15 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-11-29: round 234, Word Pop's sounds and the word said
+
+Word Pop has sounds, made with Web Audio on the Effects volume (no files): a whoosh for a throw, a hiss while a box
+slides, a wooden tock off a wall, and a short bubble's pop (a bank shot adds two quiet high chimes). At each pop the
+word is said in the language being learned, 150 ms after the pop so they do not overlap, when the voices are on.
+Checked with recorded audio and speech in headless Chromium; **not heard, not tried on a phone**. **Not deployed**: on
+the session branch until the owner asks. [Architecture](docs/rounds/234/architecture.md),
+[findings](docs/rounds/234/findings.md).
+
 ## Addendum 2026-11-29: round 233, the hub's start-ahead after a reopen
 
 The road's hub now starts its conversation ahead also when it came up while something held it back (on a reopened
@@ -2290,6 +2299,7 @@ Newest first.
 
 | Round | Date | Topic | Design record | Findings | Commits |
 |---|---|---|---|---|---|
+| 234 | 11-29 | Word Pop's sounds (throw, slide, rebound, pop, bank chimes) on the effects bus; the popped word said in the language after the pop; not deployed | [234](docs/rounds/234/architecture.md) | [findings](docs/rounds/234/findings.md) | round 234 build, session branch |
 | 233 | 11-29 | The hub's start-ahead tried again once a load that held it back has passed (a reopened game), one try per site; not reproduced; deployed | [233](docs/rounds/233/architecture.md) | [findings](docs/rounds/233/findings.md) | round 233 build, merged to `main` |
 | 232 | 11-29 | Word Pop's words as a stack: popped to the bottom, the least recent next, kept per save slot; the whole Spellbook; the flaky hub test fixed (round 231 deployed with it) | [232](docs/rounds/232/architecture.md) | [findings](docs/rounds/232/findings.md) | round 232 build, merged to `main` |
 | 231 | 11-29 | Round 230's tuning window removed, its throw kept; only a single rebound is a bank shot; nothing over the walk unless Meditation or Space Invaders is chosen; deployed | [231](docs/rounds/231/architecture.md) | [findings](docs/rounds/231/findings.md) | round 231 build, merged to `main` |
