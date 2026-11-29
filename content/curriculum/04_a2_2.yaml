@@ -30,13 +30,13 @@ units:
         title: Accepting
         objectives:
           - { id: accept, ask: "Accept {name}'s invitation gladly", cue: "{name} has just invited you to something and is studying your face for the answer.", setup: "{name} invites the player to something" }
-          - { id: good_idea, ask: "Tell {name} that it is a good idea", setup: "{name} proposes a plan" }
+          - { id: good_idea, ask: "{name} proposes a plan: tell them that it is a good idea", setup: "{name} proposes a plan" }
           - { id: bring, ask: "Ask {name} whether you should bring something", setup: "{name} invites the player to a meal or a party" }
       - id: invitations_decline
         title: Declining
         objectives:
           - { id: decline, ask: "Tell {name} politely that, unfortunately, you cannot come", setup: "{name} invites the player to something" }
-          - { id: excuse, ask: "Give {name} a reason: you are busy, you already have plans", cue: "{name} has taken the refusal well and is now waiting, quite pleasantly, for the reason.", setup: "{name} invites the player to something" }
+          - { id: excuse, ask: "{name} invites you: turn it down with a reason: you are busy, you already have plans", cue: "{name} has taken the refusal well and is now waiting, quite pleasantly, for the reason.", setup: "{name} invites the player to something on a day or at an hour that the player cannot manage" }
           - { id: another_time, ask: "Propose another time to {name}", setup: "{name} invites the player to something, at a time the player cannot make" }
 
   - id: comparisons

@@ -74,8 +74,8 @@ export const REVIEW_ROLES = [
 ];
 export const CHECKPOINT_ROLES = [
   { title: 'Gatekeeper of the Next Bit', premise: 'guards the part of the road that comes after this part, and takes the job at its word' },
-  { title: 'Guild Assessor, Roads and Tongues', premise: 'has a form with a box for each thing you should be able to say by now, and a very sharp pencil' },
-  { title: 'Toll Collector of Proven Sentences', premise: 'the toll is paid in things said correctly, and no change is given' },
+  { title: 'Guild Assessor, Roads and Tongues', premise: 'fills in a form with a very sharp pencil from what travellers let slip in conversation, and would never be so crude as to read the questions out' },
+  { title: 'Toll Collector of Proven Sentences', premise: 'charges travellers a toll for the road ahead, in coins or in things said correctly, and no change is given' },
   { title: 'Warden of the Milestone', premise: 'will not let the milestone be passed by anyone who cannot explain how they got this far' },
 ];
 

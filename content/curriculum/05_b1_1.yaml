@@ -181,5 +181,5 @@ units:
         title: Turning a request down
         objectives:
           - { id: afraid_not, ask: "Tell {name} gently that you are afraid you cannot", cue: "{name} has asked a favour that would take the rest of the afternoon and some of the evening.", setup: "{name} asks the player a favour" }
-          - { id: no_time, ask: "Give {name} a short reason: you have no time, you are in a hurry", setup: "{name} asks the player a favour" }
-          - { id: later, ask: "Offer to do it later", setup: "{name} asks the player a favour" }
+          - { id: no_time, ask: "{name} asks you a favour: give a short reason why you cannot: you have no time, you are in a hurry", setup: "{name} asks the player a favour" }
+          - { id: later, ask: "{name} asks you a favour: offer to do it later", setup: "{name} asks the player a favour" }

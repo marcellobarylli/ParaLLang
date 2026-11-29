@@ -123,7 +123,7 @@ units:
         title: When
         objectives:
           - { id: at_what_time, ask: "Ask {name} at what time something opens, starts or leaves", setup: "{name} mentions something that opens, starts or leaves at a time {name} does not say: a shop, a show, a coach" }
-          - { id: at_hour, ask: "Tell {name} at what time you are coming back: at eight, at nine", cue: "{name} is writing you into an appointment book and has reached the column for the hour." }
+          - { id: at_hour, ask: "Tell {name} at what time you are coming back: at eight, at nine", cue: "{name} is writing you into an appointment book and has reached the column for the hour.", setup: "{name} is about to close up for the day and must know at what hour to open again for the player, who has to go and come back" }
           - { id: part_of_day, ask: "Say whether you do something in the morning, the afternoon or the evening", setup: "{name} asks the player when they do something" }
 
   - id: routine
