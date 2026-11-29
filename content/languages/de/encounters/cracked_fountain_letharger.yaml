@@ -38,7 +38,7 @@ containment_file:
   # a hint per objective in the next conversation finished. The text holds no answer (server test). Authored, not
   # generated; pending a native speaker's review.
   # Round 240: the verse is der Vers (ihn), not die Strophe (sie), and it finds its stranger im Mund, not auf den
-  # Lippen, so the text shares no word with a target form (sie, auf, ist, ein, zwei are all in target forms).
+  # Lippen, so the text shares no word with a target form (sie, auf, ist, zwei are all in target forms).
   annex:
     id: "cm001_second_verse"
     title: "Annex A: the second verse"
@@ -107,9 +107,9 @@ objectives:
   - id: time
     prompt: "Flick swears it is far too early to do anything. Tell it what time it is, in German."
     intent: "The fountain's clock stopped long ago, and Flick insists it is always far too early to do anything. The player tells Flick what time it is now, in German: an hour, or midday, or midnight. Flick may ask what time it is, but never says a time itself."
-    target_vocabulary_ids: ["uhr", "es_ist_eins", "es_ist_halb", "viertel", "mittag", "mitternacht"]
+    target_vocabulary_ids: ["uhr", "es_ist_eins", "zwei", "drei", "vier", "fuenf", "sechs", "sieben", "acht", "neun", "zehn", "elf", "zwoelf", "halb", "viertel", "mittag", "mitternacht"]
     required_target_groups:
-      - ["uhr", "es_ist_eins", "es_ist_halb", "viertel", "mittag", "mitternacht"]
+      - ["uhr", "es_ist_eins", "zwei", "drei", "vier", "fuenf", "sechs", "sieben", "acht", "neun", "zehn", "elf", "zwoelf", "halb", "viertel", "mittag", "mitternacht"]
     grammar_constraints:
       - "The player's own statement of the current time, in German, with one of: es ist and an hour, with or without Uhr (minutes optional: es ist zehn nach drei), es ist eins, es ist halb and the next hour (halb vier is half past three), Viertel nach or Viertel vor an hour, Mittag or Mitternacht. The hour is a German number word or digits; a clear hour with a slip (es ist eins Uhr, es ist drei Uhren) passes, and the feedback may name the slip in English."
       - "Fails: now without a time (that is the next objective), a question back, scheduling something for a time instead of saying what time it is, the bare starter without an hour, an impossible hour, an English number, quotations and English-only times."
@@ -136,7 +136,7 @@ objectives:
     reference_meaning: "The player tells Flick what time it is."
     hint_limit: 2
     next_objective: now
-    assessment_reference_ids: ["duden-uhr", "dwds-halb", "duden-viertel", "duden-mittag", "duden-mitternacht"]
+    assessment_reference_ids: ["duden-uhr", "duden-halb", "duden-viertel", "duden-mittag", "duden-mitternacht"]
   - id: now
     prompt: "Flick says you can do it later. Insist on now, in German."
     intent: "The player refuses to put it off and says now, in German. Flick keeps humming its jingle, \"Später, später, morgen!\" (later, later, tomorrow), a mild brainrot infohazard that makes listeners put things off. Repeating the jingle or agreeing to later does not pass; a refusal that names later or tomorrow and insists on now passes."

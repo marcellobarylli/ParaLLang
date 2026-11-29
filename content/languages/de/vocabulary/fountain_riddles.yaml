@@ -3,7 +3,8 @@
 # Round 050 (backlog G5): telling the time and Flick's question.
 # Round 240: the German version, authored by Claude; it awaits a native speaker's review. The time is es ist and the
 # hour (with or without Uhr), es ist eins, es ist halb and the next hour, Viertel nach and vor, Mittag, Mitternacht.
-# No bare halb (it is also the butcher's half pound) and no bare halt (an English word).
+# The numbers zwei to zwoelf and halb are cited from flick_party.yaml and butcher_meats.yaml, not defined here.
+# No bare halt (an English word): Stopp and hör auf instead.
 version: fountain-riddles-de-v1
 references:
   - id: duden-aufhoeren
@@ -51,9 +52,6 @@ references:
   - id: duden-eins
     title: 'Duden, Rechtschreibung: eins'
     url: https://www.duden.de/rechtschreibung/eins
-  - id: dwds-halb
-    title: 'DWDS, Wörterbuch: halb'
-    url: https://www.dwds.de/wb/halb
   - id: duden-viertel
     title: 'Duden, Rechtschreibung: Viertel'
     url: https://www.duden.de/rechtschreibung/Viertel
@@ -284,24 +282,11 @@ entries:
       - it is o'clock
     surface_variants:
       - Uhr
-      - es ist zwei
-      - es ist drei
-      - es ist vier
-      - es ist fünf
-      - es ist fuenf
-      - es ist sechs
-      - es ist sieben
-      - es ist acht
-      - es ist neun
-      - es ist zehn
-      - es ist elf
-      - es ist zwölf
-      - es ist zwoelf
     accent_insensitive: false
     example:
       target: Es ist drei Uhr.
       english: It is three o'clock.
-    note: "The time is es ist and the hour, with or without Uhr: es ist drei, es ist drei Uhr, es ist zehn nach drei. One o'clock is es ist eins, or es ist ein Uhr."
+    note: "The time is es ist and the hour, with or without Uhr: es ist drei, es ist drei Uhr, es ist zehn nach drei. One o'clock is es ist eins, or es ist ein Uhr. Halb counts towards the next hour: es ist halb vier is half past three."
     reference_ids:
       - duden-uhr
   - id: es_ist_eins
@@ -321,22 +306,6 @@ entries:
     reference_ids:
       - duden-eins
       - duden-uhr
-  - id: es_ist_halb
-    kind: phrase
-    target: es ist halb
-    part_of_speech: verb_phrase
-    accepted_translations:
-      - it is half past
-      - it is half
-    surface_variants:
-      - es ist halb
-    accent_insensitive: false
-    example:
-      target: Es ist halb vier.
-      english: It is half past three.
-    note: "Halb counts towards the next hour: halb vier is half way to four, so half past three."
-    reference_ids:
-      - dwds-halb
   - id: viertel
     kind: word
     target: Viertel
