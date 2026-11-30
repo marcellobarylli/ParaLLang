@@ -69,6 +69,11 @@ Yes, in tests and in headless Chromium at a phone's size. **Not on a phone, and 
 | `node client/scripts/town-check.mjs` | 6 checks, 0 problems |
 | `npm test --prefix mobile` | not run: the app reads none of the changed code |
 
+**After the merge with `main`** (rounds 244 and 245, the boid flocks and the follower of the boids): server 684 of 684,
+client 447 of 447, aesthetic 106 of 106; `town-check.mjs` 6 checks, `boids-check.mjs` 6 and `boidwatcher-check.mjs` 8,
+all passing. Three of round 244's tests had looked for bare ground within 1200 m of seed 4242's origin, where the new
+biomes leave none; their search now goes on further out.
+
 The road's older browser checks, run on the new land (seed 4242):
 
 | Check | Result |
@@ -123,4 +128,5 @@ corner).
 - `road-shots.mjs` and `dungeon-node-check.mjs` have not run since the title changed in round 175; the road has no
   end-to-end check of a new game from the title to a second site until one is repaired.
 - The first site of seed 4242 is over the triangle budget with the tree models (68 377), as before this round.
-- Round 244 and 245 (the boid flocks session) are not on `main`; this branch does not hold them.
+- The boid flocks (round 244) keep out of the trees and the great mushrooms; nothing keeps them out of a house or a
+  temple's towers. Not looked at.

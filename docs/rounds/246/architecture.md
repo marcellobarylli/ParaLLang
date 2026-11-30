@@ -155,4 +155,6 @@ what makes the owner's "simplest option" very simple (decision 3).
 
 ## Status
 
-Built on `claude/modest-euler-40z2rx`, on `main` as of round 243. **Not merged and not deployed.**
+Built on `claude/modest-euler-40z2rx`. **Merged to `main` on the owner's word** ("Deploy when done", 2026-11-30),
+after `main` (rounds 244 and 245) was merged into the branch; the deploy is `main`'s own (the Pages workflow and
+Render). See [`findings.md`](findings.md) for the merged build's results.

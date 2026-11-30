@@ -15,6 +15,7 @@ import { createRoadDirector, titleDistance } from './roadDirector.js';
 import { freeRect } from './insets.js';
 import { createFarLand } from './farLand.js';
 import { travelLine } from './roadPath.js';
+import { createBoids } from '@parallang/aesthetic'; // round 244
 
 const FOV = 60;
 // Round 175: how the view stands back with a high camera. `distance` is the camera's from what it looks at.
@@ -79,6 +80,8 @@ export function createRoadView(canvas, { seed, pulled = [], onArrive = () => {},
   // Round 146: the time of day and the weather (server/src/road/weather.js: the same clock and seed give the server
   // the same sky). The light is set a few times a second; the rain, the stars and the rest every frame.
   const effects = createWeatherEffects(world, { terrain, reducedMotion });
+  // Round 244: flocks of boids, slow, round the camera; they keep off the ground, the trees and the mushrooms.
+  const boids = createBoids(world, { obstacles: land.mushrooms, seed: Math.floor(Math.random() * 0x7fffffff) }); // new flocks each view
   let weather = currentWeather(seed, now());
   let sinceLight = Infinity;
   const unpin = onWeatherPin(() => { sinceLight = Infinity; }); // a weather held still (weatherClock.js) shows at once
@@ -116,7 +119,8 @@ export function createRoadView(canvas, { seed, pulled = [], onArrive = () => {},
   const dropHole = (hole) => { if (!hole) return; world.scene.remove(hole.group); hole.group.traverse((object) => object.geometry?.dispose?.()); };
   // How far open a hole is, `t` seconds in, when what passes through it takes from `from` to `to`.
   const holeShare = (t, to) => Math.min(smooth01(t / HOLE.open), 1 - smooth01((t - to) / HOLE.close));
-  const figureOf = (who) => (who.kind === 'void' ? createFollower(world.materials) : createStandIn(world.materials, { hue: who.hue }));
+  // Round 245: the follower of the boids is the follower's figure dressed for a safari.
+  const figureOf = (who) => (who.kind === 'void' ? createFollower(world.materials) : who.kind === 'boids' ? createFollower(world.materials, { look: 'safari' }) : createStandIn(world.materials, { hue: who.hue }));
   let rising = null;
   let veiled = false;
   const anchor = new Vector3();
@@ -178,7 +182,7 @@ export function createRoadView(canvas, { seed, pulled = [], onArrive = () => {},
     if (road.current) place(road.at, figureOf({ kind: road.current.kind, hue: road.current.character.hue }), 'figure');
     else if (kept) place(kept.site, figureOf(kept), 'figure'); // round 211: complete, still there
     // Round 160: a site ahead that is a legacy dungeon's node shows the dungeon's gate, not a figure.
-    for (const site of road.frontier) place(site.id, site.offer.dungeon ? createLandmark(world.materials) : createStandIn(world.materials, { hue: site.offer.character.hue }), site.offer.dungeon ? 'landmark' : 'figure');
+    for (const site of road.frontier) place(site.id, site.offer.dungeon ? createLandmark(world.materials) : figureOf({ kind: site.offer.kind === 'boids' ? 'boids' : 'figure', hue: site.offer.character.hue }), site.offer.dungeon ? 'landmark' : 'figure');
     for (const id of road.cleared) place(id, createCairn(world.materials), 'cairn');
     // The cairn where the figure sinks comes up once it is gone.
     if (sinking) { const cairn = figures.get(sinking.site); if (cairn?.kind === 'cairn') { cairn.group.visible = false; sinking.cairn = cairn; } }
@@ -321,6 +325,7 @@ export function createRoadView(canvas, { seed, pulled = [], onArrive = () => {},
         onRisen();
       }
     }
+    boids.update(dt, camera);
     world.update(dt, camera);
     pipeline.render(world.scene, camera);
     if (director.arrived && !notified && director.mode !== 'title') {
@@ -396,6 +401,10 @@ export function createRoadView(canvas, { seed, pulled = [], onArrive = () => {},
     get weather() { return weather; },
     pinWeather,
     get effects() { return { ...effects.state }; },
+    /** Round 244: the flocks ({ size, shape, hue, colour }) and every boid's place, for the playthrough script. */
+    get flocks() { return boids.flocks; },
+    get boids() { return boids.boids; },
+    get boidStats() { return boids.stats; },
     /** What the scene holds now, for the playthrough script. */
     get stats() { return { mushrooms: rings.triangles, sinking: sinking ? Math.min(1, sinking.t / (HOLE.open + SINK.seconds + HOLE.close)) : null,
       // Round 243: the hole (how far open, 0 to 1, or null), the follower coming up (seconds in, and how far up), and the triangles of the abyss's fog.

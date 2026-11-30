@@ -6,7 +6,7 @@
 
 import { worldFor } from '../content-loader.js';
 import { BIOMES, hash } from './terrain.js';
-import { CHECKPOINT_ROLES, REVIEW_ROLES, characterFor, followerFor, placeName, roleFor } from './characters.js';
+import { CHECKPOINT_ROLES, REVIEW_ROLES, boidwatcherFor, characterFor, followerFor, placeName, roleFor } from './characters.js';
 import { PACING } from './pacing.js';
 
 export const ROAD_PLACE = Object.freeze({ id: 'the_long_way', name: 'The Journey 2: Journathan Returns (again)' });
@@ -125,13 +125,28 @@ export function settingOf(town, biome, first) {
   return `This conversation takes place in the ${town.kind} of ${town.name}, at the corner where ${town.place.replace(' at ', ' meets ')}. ${what}${here} ${first} lives or works here, knows the streets, the neighbours and their business, and speaks as someone at home in ${home}, not as someone met on an empty road.`;
 }
 
+/**
+ * Round 245: what the follower of the boids knows at a meeting, as prompts/system/boids.txt takes it: the follower's
+ * fields (voidWorld), told with his own template; at the first meeting nothing was said before.
+ */
+export function boidWorld(knowledge, boidwatcher, meeting) {
+  const world = voidWorld(knowledge, boidwatcher, meeting);
+  const first = boidwatcher.meetings.indexOf(meeting) <= 0;
+  return Object.freeze({ ...world, template: 'system/boids.txt', earlier: first ? 'Nothing: this is the first time the foreigner has met him.' : world.earlier });
+}
+
 /** What the map and the site card say of an activity at a site, without building its conversation. */
-export function describeActivity({ curriculum, seed, node, step, activity, currentUnitId, dungeons = null, followers = null }) {
+export function describeActivity({ curriculum, seed, node, step, activity, currentUnitId, dungeons = null, followers = null, boidwatcher = null }) {
   const unit = unitOf(curriculum, activity, currentUnitId);
   const stage = curriculum.stages.find((candidate) => candidate.id === unit.stageId);
   // Round 243: after a pull, a follower of the void: an authored figure, not one of the road's drawn characters.
   if (activity.kind === 'void' && followers) {
     const character = followerFor({ followers, pull: activity.pull ?? 1, node, step, ratio: stage.ratio, focus: { vocabulary: unit.title, grammar: unit.grammar } });
+    return { unit, stage, lesson: null, role: { title: character.species, premise: '' }, title: character.meeting.title, character, dungeon: null };
+  }
+  // Round 245: the follower of the boids, by chance on the map and once more ten hops after.
+  if (activity.kind === 'boids' && boidwatcher) {
+    const character = boidwatcherFor({ boidwatcher, meeting: activity.meeting ?? 1, node, step, ratio: stage.ratio, focus: { vocabulary: unit.title, grammar: unit.grammar } });
     return { unit, stage, lesson: null, role: { title: character.species, premise: '' }, title: character.meeting.title, character, dungeon: null };
   }
   const lesson = activity.lessonId ? curriculum.lessonsById.get(activity.lessonId)?.lesson : null;
@@ -159,8 +174,8 @@ export function describeActivity({ curriculum, seed, node, step, activity, curre
  *   activity               { kind, lessonId?, unitId?, picks? }
  *   currentUnitId          the unit the learner is in (a review speaks at its stage's share of target language)
  */
-export function buildRoadDefinition({ curriculum, language, seed, node, step, activity, currentUnitId, knowledge = null, dungeons = null, followers = null }) {
-  const { unit, stage, lesson, title, character: described, dungeon } = describeActivity({ curriculum, seed, node, step, activity, currentUnitId, dungeons, followers });
+export function buildRoadDefinition({ curriculum, language, seed, node, step, activity, currentUnitId, knowledge = null, dungeons = null, followers = null, boidwatcher = null }) {
+  const { unit, stage, lesson, title, character: described, dungeon } = describeActivity({ curriculum, seed, node, step, activity, currentUnitId, dungeons, followers, boidwatcher });
   // Round 243: the follower's meeting is for the prompt (voidWorld), not part of the character's sheet.
   const { meeting = null, ...character } = described;
   const first = character.name.split(' ')[0];
@@ -210,7 +225,7 @@ export function buildRoadDefinition({ curriculum, language, seed, node, step, ac
   const setting = settingOf(town, node.biome, first);
   return Object.freeze({
     encounter: Object.freeze({
-      id: `road_${activity.kind}_${activity.lessonId ?? activity.unitId ?? (activity.kind === 'void' ? activity.pull : null) ?? 'mixed'}`, // round 243: a follower's by its pull
+      id: `road_${activity.kind}_${activity.lessonId ?? activity.unitId ?? (activity.kind === 'void' ? activity.pull : null) ?? (activity.kind === 'boids' ? activity.meeting : null) ?? 'mixed'}`, // round 243: a follower's by its pull; round 245: the boidwatcher's by his meeting
       character: 'generated',
       location: ROAD_PLACE.id,
       type: 'dialogue',
@@ -228,7 +243,7 @@ export function buildRoadDefinition({ curriculum, language, seed, node, step, ac
     ambientEntries: Object.freeze([]),
     // What sets a road conversation apart from an authored one (learning-service.js reads these).
     scope: curriculum.vocabulary.entries,
-    world: meeting ? voidWorld(knowledge, followers, meeting) : roadWorld(knowledge, language.code, { seed, node, step, cefr: stage.cefr }), // round 155; round 243: the follower's
+    world: meeting ? (activity.kind === 'boids' ? boidWorld(knowledge, boidwatcher, meeting) : voidWorld(knowledge, followers, meeting)) : roadWorld(knowledge, language.code, { seed, node, step, cefr: stage.cefr }), // round 155; round 243: the follower's
     scene: Object.freeze({ name: dungeon ? dungeon.site.name : town ? town.place : place, place: dungeon ? dungeon.name : town ? `the ${town.kind} of ${town.name}` : ROAD_PLACE.name, seed }), // the seed gives the scene its weather (round 146)
     ...(setting ? { setting } : {}), // round 246
     teachingNote: teaches

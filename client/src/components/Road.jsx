@@ -25,10 +25,26 @@ export const KIND = Object.freeze({
   gate: { label: 'Gate', mark: 'G', what: 'The gate of the last three units, one conversation for each' },
   // Round 243: after a pull, someone who came up out of the ground where the player stood.
   void: { label: 'From below', mark: '●', what: 'Someone who came up out of the ground' },
+  // Round 245: the follower of the boids, a birdwatcher; on the map his sign shows a bird (BirdMark).
+  boids: { label: 'Boidwatching', mark: 'B', what: 'Somebody looking at the sky' },
 });
 /** Round 246: "Village of Nether Wattle" or "Town of Gristlewick": the settlement a site is a crossing of, or null. */
 export function townLine(town) {
   return town?.name ? `${town.kind === 'town' ? 'Town' : 'Village'} of ${town.name}` : null;
+}
+
+/** Round 245: the follower of the boids' mark on the map: a small bird, perched, facing right, in the sign. */
+function BirdMark() {
+  return (
+    <g className="bird" aria-hidden="true">
+      <ellipse cx="-0.25" cy="-5.75" rx="1.65" ry="1.05" />
+      <circle cx="1.05" cy="-7.05" r="0.78" />
+      <polygon points="1.7,-7.35 2.55,-7.0 1.7,-6.75" />
+      <polygon points="-1.6,-6.0 -2.55,-6.85 -2.35,-5.45" />
+      <path className="wing" d="M-1.3,-6.0 Q-0.2,-6.9 0.9,-5.9" />
+      <line x1="-0.3" y1="-4.75" x2="-0.45" y2="-3.7" /><line x1="0.35" y1="-4.75" x2="0.25" y2="-3.7" />
+    </g>
+  );
 }
 /** Round 160: " · Ta Prohm in 3 conversations or more": how far the unit's gate is, and the dungeon it stands in. */
 export function gateLine(gate) {
@@ -189,7 +205,7 @@ export function HubCard({ state }) {
         <>
           <p className="who"><strong>{waiting.character.name}</strong>, {waiting.character.role}</p>
           <p className="description">{waiting.character.description}</p>
-          <p className="what"><span className={`kind-tag kind-${waiting.kind}`}>{KIND[waiting.kind]?.label ?? waiting.kind}</span> {waiting.title}{waiting.kind !== 'void' && <small> · {waiting.unitTitle}</small>}</p>
+          <p className="what"><span className={`kind-tag kind-${waiting.kind}`}>{KIND[waiting.kind]?.label ?? waiting.kind}</span> {waiting.title}{waiting.kind !== 'void' && waiting.kind !== 'boids' && <small> · {waiting.unitTitle}</small>}</p>
           <button type="button" className="primary-button big-button" onClick={() => state.roadTalk()} disabled={loading || state.roadTravelling}>{talkLabel}</button>
         </>
       ) : (
@@ -337,7 +353,7 @@ export function RoadMap({ state, onClose, closeLabel = 'Back to the road' }) {
               {site.offer.dungeon
                 ? <polygon className="sign" points="-3.6,-3.2 -3.6,-8.4 -2,-8.4 -2,-10 -0.9,-10 -0.9,-11.4 0.9,-11.4 0.9,-10 2,-10 2,-8.4 3.6,-8.4 3.6,-3.2 1.3,-3.2 1.3,-6.2 -1.3,-6.2 -1.3,-3.2" />
                 : <rect className="sign" x="-2.9" y="-9" width="5.8" height="5.8" />}
-              {!site.offer.dungeon && <text y="-4.7">{KIND[site.offer.kind].mark}</text>}
+              {!site.offer.dungeon && (site.offer.kind === 'boids' ? <BirdMark /> : <text y="-4.7">{KIND[site.offer.kind].mark}</text>)}
             </g>
           ))}
         </svg>
@@ -358,7 +374,7 @@ export function RoadMap({ state, onClose, closeLabel = 'Back to the road' }) {
         </aside>
       )}
       <p className="map-legend"><small>
-        {road.streamlined && <><span className="kind-tag kind-unit">U</span> a whole unit in one conversation (streamlined, in Settings) · </>}<span className="kind-tag kind-lesson">N</span> new words · <span className="kind-tag kind-review">R</span> review · <span className="kind-tag kind-repair">A</span> a lesson again · <span className="kind-tag kind-checkpoint">G</span> {road.streamlined ? 'the gate of the last three units, three conversations' : 'the unit\'s gate'}, which stands in an old place (the stepped gate on the map).{road.gate?.dungeon ? ` The next is ${road.gate.dungeon.name}${road.gate.hops > 0 ? `, in ${road.gate.hops} ${road.gate.hops === 1 ? 'conversation' : 'conversations'} or more` : ', and it is near'}.` : ''} The ringed sign is the pacing's choice; the small tiles are where you have been, and the white post is where you stand. Heights are drawn taller than they are.
+        {road.streamlined && <><span className="kind-tag kind-unit">U</span> a whole unit in one conversation (streamlined, in Settings) · </>}<span className="kind-tag kind-lesson">N</span> new words · <span className="kind-tag kind-review">R</span> review · <span className="kind-tag kind-repair">A</span> a lesson again · <span className="kind-tag kind-checkpoint">G</span> {road.streamlined ? 'the gate of the last three units, three conversations' : 'the unit\'s gate'}, which stands in an old place (the stepped gate on the map).{road.gate?.dungeon ? ` The next is ${road.gate.dungeon.name}${road.gate.hops > 0 ? `, in ${road.gate.hops} ${road.gate.hops === 1 ? 'conversation' : 'conversations'} or more` : ', and it is near'}.` : ''}{road.frontier.some((site) => site.offer.kind === 'boids') ? ' The bird is somebody watching the boids.' : ''} The ringed sign is the pacing's choice; the small tiles are where you have been, and the white post is where you stand. Heights are drawn taller than they are.
       </small></p>
       {chosen && !walked && (
         <section className="map-choice" aria-live="polite">

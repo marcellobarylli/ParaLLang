@@ -180,3 +180,29 @@ export function followerFor({ followers, pull, node, step, ratio, focus }) {
     meeting,
   };
 }
+
+/**
+ * Round 245: the follower of the boids (content/world/boids.yaml), a birdwatcher of the road's boids, at his meeting
+ * `meeting` (1, then 2 ten hops later), as a character sheet. Authored, as the followers of the void are; his voice is
+ * a man's, a little high and quick with excitement at the first meeting, lower and slower at the second.
+ */
+export function boidwatcherFor({ boidwatcher, meeting: number, node, step, ratio, focus }) {
+  const meeting = boidwatcher.meetings[Math.min(boidwatcher.meetings.length, Math.max(1, number)) - 1];
+  const sad = number >= 2;
+  return {
+    id: `road_boids_${number}_${node.i}_${node.j}_${step}`,
+    name: meeting.name,
+    species: meeting.role,
+    personality: { tone: meeting.tone, quirks: [...meeting.quirks], humour_style: 'In the manner of the style guide: the narrator dry and sparing, the character a birdwatcher entirely in earnest about boids' },
+    appearance: boidwatcher.figure,
+    combat_style: 'hushed conversation, binoculars raised',
+    difficulty: 1,
+    language_profile: { base_target_ratio: ratio, vocabulary_focus: [focus.vocabulary], grammar_focus: [focus.grammar] },
+    defeat_condition: { type: 'comprehension_and_response', description: focus.vocabulary },
+    saveable: false,
+    voice: { kind: 'male', pick: 0.31, pitch: sad ? 0.9 : 1.2, rate: sad ? VOICE_SPACE.rate[0] : VOICE_SPACE.rate[1] },
+    farewell: meeting.farewell,
+    hue: 0.12, // khaki, for anything that draws him as a stand-in
+    meeting,
+  };
+}
