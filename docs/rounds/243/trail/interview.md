@@ -34,3 +34,18 @@ And void follower encounters should reveal a bit more each time"
   surface from 25 m but the pulled ground itself, dry from 50 m under the sea, with translucent black fog in its
   lowest part; the five meetings were already ordered from little to much, and are now made steps of one telling
   (each is told what the earlier ones said and goes further).
+
+## The second amendment
+
+The owner, 2026-11-30, with two pictures (the first build's map after a second pull, the abyss black; and the
+follower's head and shoulders close up) (verbatim): "This version of the map is best, with the black showing
+clearly. The later one does not look as nice after all. We should also clean up the web around it, the way it is
+being dragged down is kinda ugly.  The first stitch works well so we can leave it, but the second stitch should only
+show the black line being traced since the first, not since the beginning, the third everything since the second only
+and so on. Also when the full web is being shown in the animation, if any part of it is below the void threshold (say
+50m below sea level), it should get cut off as if it drops into it. Finally, the follower of the void has a small gap
+between his shoulders and torso. Lets fix it. Great otherwise"
+
+- **Read as:** the map paints the abyss black again, as the first build did, at the threshold now named (50 m); the
+  level's dry pit and fog, asked for in the first amendment and not spoken of here ("Great otherwise"), stay. The web
+  and the journey are cut off where the surface drops.

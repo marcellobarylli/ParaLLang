@@ -56,6 +56,7 @@ export const PULL_EVENT = Object.freeze({
   grey: 'rgb(150 153 158 / 0.6)',
   under: 'rgb(34 36 40 / 0.26)',
   black: '#050505', // the journey
+  brink: 1.5, // round 243: metres under the sea's level below which nothing is drawn on the surface: it has dropped in
 });
 
 const smooth = (value) => { const u = Math.min(1, Math.max(0, value)); return u * u * (3 - 2 * u); };
@@ -160,6 +161,13 @@ export function surfaceAt(point, share, waterY = 0) {
 }
 
 /**
+ * Round 243 (the owner): whether what is drawn at a point has dropped out of sight, the ground a share of the way
+ * down: where the surface has gone under the sea's level (the sea falling into the abyss, and the abyss itself)
+ * the web and the journey are cut off, "as if it drops into it", and are not dragged down the fall.
+ */
+export const dropped = (point, share, waterY = 0) => surfaceAt(point, share, waterY) < waterY - PULL_EVENT.brink;
+
+/**
  * Everything the event of `pull` shows, worked out at once (this is the wait before the screen shows anything):
  *
  *   view       the map's frame (roadMap.js), holding the whole journey, `aspect` (height over width) as the screen is
@@ -167,8 +175,10 @@ export function surfaceAt(point, share, waterY = 0) {
  *   lift       (x, z) -> [ground, dip, under]: the ground's height at a point before the pull, how far it sinks, and
  *              (round 243) how far under the sea the surface the land had lies. What is drawn there stands on
  *              `surfaceAt(point, share)`: the ground, the water once the ground is under it, or the abyss
- *   journey    the walks, in order: [{ from, to, points: [[x, z, ground, dip], ...] }]
- *   sites      the sites of the journey, each once, in order: [[x, z, ground, dip], ...] (the start first)
+ *   journey    the walks, in order: [{ from, to, points: [[x, z, ground, dip], ...] }]. Round 243 (the owner): the
+ *              first stitching draws the whole journey; a later one only the walks since the stitching before it
+ *              (from the site the last pull was made at). The frame still holds the whole journey
+ *   sites      the sites of that journey, each once, in order: [[x, z, ground, dip], ...] (its first site first)
  *   here       where the player stands: [x, z, ground, dip]
  *   wave       the web's wave (createWebWave), not yet begun
  *   pulls      how many sites the pull lowers, and how far (`depth`)
@@ -200,9 +210,14 @@ export function createPullEvent({ seed, pulled = [], pull, walk = [], at, aspect
     margin: { side: PULL_EVENT.margin.side, top: height * PULL_EVENT.margin.top, bottom: height * PULL_EVENT.margin.bottom },
   });
   const prepared = prepareMap(before.terrain, view, { columns, sunk: after.terrain });
+  // The journey drawn: since the stitching before this one. That stitching was made at the site finished last among
+  // its sites; the walk from there on is what is new.
+  const lastSite = [...pulled].reverse().find((entry) => entry.sites?.length)?.sites.at(-1) ?? null;
+  const since = lastSite === null ? -1 : ids.lastIndexOf(lastSite);
+  const recent = since > 0 ? ids.slice(since) : ids;
   const journey = [];
-  for (let n = 1; n < ids.length; n += 1) {
-    const [from, to] = [ids[n - 1], ids[n]];
+  for (let n = 1; n < recent.length; n += 1) {
+    const [from, to] = [recent[n - 1], recent[n]];
     const [a, b] = [graph.node(from), graph.node(to)];
     // A walk follows its way. One between two sites that no way joins (the player turned round and went to another
     // site ahead: round 215) follows the shortest walk over the ways, as the camera did; failing that, a straight line.
@@ -210,7 +225,7 @@ export function createPullEvent({ seed, pulled = [], pull, walk = [], at, aspect
     journey.push({ from, to, points: line.map(([x, z]) => point(x, z)) });
   }
   const seen = new Set();
-  const sites = ids.filter((id) => !seen.has(id) && seen.add(id)).map((id) => { const node = graph.node(id); return point(node.x, node.z); });
+  const sites = recent.filter((id) => !seen.has(id) && seen.add(id)).map((id) => { const node = graph.node(id); return point(node.x, node.z); });
   // The cells of the web: every cell whose middle shows in the picture, a cell's width beyond its edges too.
   const edge = GRAPH.cell * view.scale;
   const tall = ROAD_MAP.tallest * view.lift;

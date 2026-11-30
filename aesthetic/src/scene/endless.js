@@ -598,7 +598,7 @@ export function createFollower(materials) {
     ball(data, 0.01, 0.5, z, 0.062, 0.14, black, 0.4); // the knee
     limb(data, [0.01, 0.5, z], [0, 0.95, side * 0.1], 0.058, 0.078, 5, black); // the thigh
     const arm = side * 0.235;
-    ball(data, 0, 1.47, arm, 0.07, 0.15, black, 0.4); // the shoulder
+    ball(data, 0, 1.455, arm, 0.085, 0.1, black, 0.4); // the shoulder, no higher than the yoke it ends
     limb(data, [0, 1.47, arm], [0.02, 1.13, side * 0.27], 0.047, 0.04, 5, black); // the upper arm
     ball(data, 0.02, 1.13, side * 0.27, 0.05, 0.11, black, 0.4); // the elbow
     limb(data, [0.02, 1.13, side * 0.27], [0.11, 0.84, side * 0.25], 0.04, 0.03, 5, black); // the forearm
@@ -608,6 +608,8 @@ export function createFollower(materials) {
   ball(data, 0, 1.13, 0, 0.085, 0.16, black, 0.3); // the joint of the waist
   limb(data, [0, 1.14, 0], [0, 1.52, 0], 0.105, 0.185, 6, black); // the chest, wider at the shoulders
   ball(data, 0, 1.5, 0, 0.185, 0.12, black, Math.PI / 6); // its top
+  // The yoke: a bar through the top of the chest from shoulder to shoulder, so no light shows between them.
+  limb(data, [0, 1.47, -0.245], [0, 1.47, 0.245], 0.075, 0.075, 6, black);
   limb(data, [0, 1.5, 0], [0, 1.62, 0], 0.04, 0.04, 4, black); // the neck
   // The head: an oval, in three bands.
   const head = [[1.58, 0.045], [1.66, 0.1], [1.76, 0.105], [1.84, 0.06]];

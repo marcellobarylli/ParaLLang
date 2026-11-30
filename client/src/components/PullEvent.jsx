@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { PULL_EVENT, buckleShare, createPullEvent, hopSeconds, surfaceAt } from '../pullEvent.js';
-import { paintMap } from '../roadMap.js';
+import { PULL_EVENT, buckleShare, createPullEvent, dropped, hopSeconds, surfaceAt } from '../pullEvent.js';
+import { drawnHeight, paintMap } from '../roadMap.js';
 import { MUSHROOM_COLOURS, MUSHROOM_PIXELS, mushroomPaths } from '../mushroomMark.js';
 
 // Round 213 (issue #23): the world event of a pull, on the whole screen with nothing else on it: the map from far
@@ -60,21 +60,26 @@ export default function PullEvent({ road, walk = null, onDone }) {
       let share = 0;
       const px = (p) => (origin[0] + p[0] * (east[0] - origin[0]) + p[1] * (south[0] - origin[0])) * kx;
       // A point stands on its ground, or on the water once the ground has gone under it (round 215).
-      const py = (p) => (origin[1] + p[0] * (east[1] - origin[1]) + p[1] * (south[1] - origin[1]) + surfaceAt(p, share, event.waterY) * (up[1] - origin[1])) * ky;
+      const py = (p) => (origin[1] + p[0] * (east[1] - origin[1]) + p[1] * (south[1] - origin[1]) + drawnHeight(surfaceAt(p, share, event.waterY)) * (up[1] - origin[1])) * ky;
       // The web's sheet: what is whole and will not move.
       const sheet = Object.assign(document.createElement('canvas'), { width: overlay.width, height: overlay.height });
       const settled = context2d(sheet);
       const line = Math.max(1, 1.05 * ratio);
       const dot = 1.5 * ratio;
+      // Round 243 (the owner): what has dropped under the sea's level (the sea falling into the abyss, the abyss) is
+      // not drawn: a line is cut off there, as if it drops in, and is not dragged down the fall.
+      const gone = (p) => dropped(p, share, event.waterY);
       const trace = (target, points, upTo = 1) => {
         const last = (points.length - 1) * Math.min(1, upTo);
         if (points.length < 2 || last <= 0) return;
-        target.moveTo(px(points[0]), py(points[0]));
-        for (let n = 1; n <= Math.floor(last); n += 1) target.lineTo(px(points[n]), py(points[n]));
+        let pen = false; // whether a line is being drawn
+        const to = (x, y, hidden) => { if (hidden) pen = false; else if (pen) target.lineTo(x, y); else { target.moveTo(x, y); pen = true; } };
+        to(px(points[0]), py(points[0]), gone(points[0]));
+        for (let n = 1; n <= Math.floor(last); n += 1) to(px(points[n]), py(points[n]), gone(points[n]));
         const part = last - Math.floor(last);
         if (part > 0) {
           const [a, b] = [points[Math.floor(last)], points[Math.floor(last) + 1]];
-          target.lineTo(px(a) + (px(b) - px(a)) * part, py(a) + (py(b) - py(a)) * part);
+          to(px(a) + (px(b) - px(a)) * part, py(a) + (py(b) - py(a)) * part, gone(a) || gone(b));
         }
       };
       // A path stroked as the web is: the grey thread on its darker, wider, fainter one.
@@ -89,6 +94,7 @@ export default function PullEvent({ road, walk = null, onDone }) {
         target.stroke();
       };
       const speck = (target, point, radius) => {
+        if (gone(point)) return;
         target.beginPath();
         target.arc(px(point), py(point), radius * 1.7, 0, Math.PI * 2);
         target.fillStyle = PULL_EVENT.under;
@@ -117,6 +123,7 @@ export default function PullEvent({ road, walk = null, onDone }) {
       let clock = 0;
       let walked = 0; // seconds of the journey drawn
       hook.total = wave.total;
+      hook.hops = hops.length; // round 243: the walks drawn in black: those since the stitching before
       const enter = (next) => { phase = next; since = 0; hook.phase = next; };
       enter('dark');
 
@@ -217,7 +224,7 @@ export default function PullEvent({ road, walk = null, onDone }) {
         // A mark at each site walked to, the start first.
         const marks = [hops.length ? hops[0].points[0] : event.here, ...hops.slice(0, full).map((hop) => hop.points.at(-1))];
         draw.beginPath();
-        for (const mark of marks) { draw.moveTo(px(mark) + 2.6 * ratio, py(mark)); draw.arc(px(mark), py(mark), 2.6 * ratio, 0, Math.PI * 2); }
+        for (const mark of marks) { if (gone(mark)) continue; draw.moveTo(px(mark) + 2.6 * ratio, py(mark)); draw.arc(px(mark), py(mark), 2.6 * ratio, 0, Math.PI * 2); }
         draw.fill();
         // Where the player stands, once the journey has come to it.
         if (full >= hops.length) {

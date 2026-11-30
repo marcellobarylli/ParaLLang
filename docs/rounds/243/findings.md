@@ -8,7 +8,8 @@ character go down through a black hole; and can a follower of the void come up o
 and hold an ordinary conversation about the lore, each of them revealing a bit more than the one before?
 
 (The first build of the day had the abyss as a black surface from 25 m and a site's sinking stopped at three pulls;
-the owner amended both the same evening. This is the amended build.)
+the owner amended both the same evening, and then took the first build's black back for the map, with the web cut
+off where it drops and the journey traced only since the last stitching. This is the build after both.)
 
 ## Finding
 
@@ -17,10 +18,13 @@ Yes, in headless Chromium at phone size and against the live model.
 - **Every stage, adding up.** The gate that closes A1.1 pulls the land ('A1.1' to 'A1.2'); the jump list names five
   gates that pull where it named two. The journey's first site, 11.6 m over the sea, stands 78 m lower after three
   pulls and 104 m lower after four.
-- **The abyss.** One pull drowns the first sites; two leave the sea over them. During the third the sea leaves the
-  deepest ground and bends down to its edge ([the sea leaving](shots/02-the-sea-leaving-the-deepest-ground.jpg),
-  [after](shots/04-after-the-third-pull.jpg), [the road's map](shots/10-the-map-with-the-abyss.jpg)). In the level
-  the pit's floor is bare rock, with the fog as darker bands over its lowest part
+- **The abyss.** One pull drowns the first sites; two leave the sea over them and nothing black on the map. During
+  the third, black opens in the deepest places and the sea round it darkens and bends down
+  ([opening](shots/02-the-abyss-opening.jpg), [after](shots/04-after-the-third-pull.jpg),
+  [the road's map](shots/10-the-map-with-the-abyss.jpg)). The web lies on the land and the level sea and ends at the
+  brink; and only the walk since the second stitching is traced in black, 3 walks of the journey's 21
+  ([before the pull](shots/01-the-walk-since-the-last-stitching.jpg)). In the level the same place is a dry pit: its
+  floor is bare rock, with the fog as darker bands over its lowest part
   ([at the bottom](shots/11-the-level-at-the-bottom-of-the-pit.jpg)); from above it is a hole in the sea, dark at the
   bottom ([from above](shots/12-the-abyss-from-above.jpg)). The fog's top was at 66.2 m under the sea after the third
   pull and at 92.2 m after the fourth.
@@ -63,8 +67,8 @@ Yes, in headless Chromium at phone size and against the live model.
 
 | Check | Result |
 |---|---|
-| Test suites | server 668 (7 new: `void.test.js`, and the stages and the abyss in `pulls.test.js`), client 439 (2 new), aesthetic 98 (2 new) pass; the client builds. The mobile suite was not run (its packages are not installed in this session; `mobile/` is unchanged) |
-| `abyss-check.mjs` | 23 checks, 0 problems. The first site: 78 m down after three pulls, 66.4 m under the sea, in the abyss, on its dry ground; the fog's top at −66.2 m; 1,706 translucent triangles of fog in the level; after a fourth pull the site is 92.4 m under the sea and the fog's top at −92.2 m. The follower's conversation opened 9.0 s after the event |
+| Test suites | server 668 (7 new: `void.test.js`, and the stages and the abyss in `pulls.test.js`), client 440 (3 new), aesthetic 98 (2 new) pass (a CLI-runner timing test and a dungeon-screen test each failed once under load and pass alone); the client builds. The mobile suite was not run (its packages are not installed in this session; `mobile/` is unchanged) |
+| `abyss-check.mjs` | 26 checks, 0 problems. Black on the event's picture: 0 pixels before the third pull, 459 of 124,560 once the land is down; 646 of 47,280 on the road's map. In black, 3 walks of 21. The first site: 78 m down after three pulls, 66.4 m under the sea, in the abyss, on its dry ground; the fog's top at −66.2 m; 1,706 translucent triangles of fog in the level; after a fourth pull the site is 92.4 m under the sea and the fog's top at −92.2 m. The follower's conversation opened 9.0 s after the event |
 | `pull-check.mjs` | 0 problems. It had stopped at the gate since round 242 (three answers no longer finish a gate); the gate is now answered in full |
 | `sink-check.mjs` (first build) | 0 problems: the figure goes down over 36 readings, the walk begins after. It had stopped at the title since round 218 (a new game says its level first) |
 | `gate-check.mjs` (first build) | 22 checks, 0 problems: after the pull that ends A1 the follower waits out of Angkor Wat and its conversation opens and ends |
@@ -77,8 +81,9 @@ Yes, in headless Chromium at phone size and against the live model.
 - The live conversations are four, in Italian, with one model; the fifth meeting was not played, and the first and
   fourth were played before the amendment's change to the prompt. The followers' text is written once, in English,
   for the model: it is not content of a language pack and was not read by the owner.
-- On the road's map a pit is deeper than it is wide for the first pulls after it opens, so the map shows its far wall
-  (the sea falling in) and little of its floor or its fog; the level shows both.
+- The map and the level show the abyss differently on purpose: black on the map, a dry pit with fog in the level.
+  Depths under the sea are drawn shallower on the map than the land's relief, so that the black is not hidden.
+- The road's own map panel (not the event) still draws its ways and the shown journey down into the abyss.
 - The title screen's far landscape colours the abyss but does not lower it.
 - No save from before this round was pulled for a stage's end it had already passed.
 
@@ -90,3 +95,5 @@ Yes, in headless Chromium at phone size and against the live model.
 - Whether the player should be able to walk away from a follower by the map, as they can now.
 - The tracks across the abyss are still drawn as worn paths, and the old sites' cairns and mushrooms stand in it.
 - How thick and how dark the fog should be (5 m, five sheets of 24 %).
+- Whether the level should be black too, as the map is again.
+- Whether the road's map panel should cut its ways and journey off at the brink, as the event does.

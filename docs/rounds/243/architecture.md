@@ -100,6 +100,30 @@ they speak of a black surface, and the limit in decision 1.
    twice. It adds up."; the third: "The sea has left the deepest ground."). The hole and the follower are in the
    `void` material as before; with no black sheet under them they are seen wherever they stand.
 
+## Second amendment (2026-11-30): the map's black, the web cut off, the journey since the last stitching
+
+The owner, on seeing both maps ([`trail/interview.md`](trail/interview.md)). It replaces what the first amendment
+says of the map (its points 2 and 4); the level is as the first amendment has it.
+
+1. **The map paints the abyss black**, as the first build did: no light and no haze on it, the sea darkening to
+   black across the lip. The threshold is the first amendment's 50 m, so the map's black is where the level's sea is
+   gone.
+2. **So that the black shows** (`ROAD_MAP.sunk`, `drawnHeight`): a height under the sea's level is drawn at 0.3 of
+   itself and the abyss no deeper than its edge. Drawn at its true depth with the land's relief (three times), a pit
+   hides its own floor behind its near rim: 18 black pixels where there are now 459. The overlay's points are placed
+   by the same rule (`project`).
+3. **The web is cut off where it drops** (`dropped`, `PULL_EVENT.brink`). Nothing is drawn on a surface more than
+   1.5 m under the sea's level: that is the sea's fall into the abyss and the abyss itself. A way ends at the brink,
+   and as the land sinks the web is cut back with it; it is no longer dragged down the fall. The same holds for the
+   journey's line and marks. (The brink is where the sea begins to fall, a little before the 50 m the owner named:
+   cut at 50 m itself, a line would still run down the whole fall.)
+4. **The journey since the last stitching.** The first stitching traces the whole journey in black, as before. A
+   later one traces only the walks since the stitching before it: from the site that pull was made at (the last of
+   its sites) to where the player stands. The frame still holds the whole journey, so all the land that sinks is in
+   the picture.
+5. **The follower's shoulders.** A bar through the top of the chest from shoulder to shoulder, and shoulder joints
+   no higher than it: no light shows between the shoulders and the torso.
+
 ## Decided without the owner
 
 - **What a transition is** (decision 1), and that Angkor Wat stays where round 218 put it: at the gates that end a
@@ -110,6 +134,8 @@ they speak of a black surface, and the limit in decision 1.
 - **What each meeting says and keeps back** (decision 9), within the lore book.
 - **The lip** of 10 m and the shape of the sea's dip; the hole's size and timings; that the cap is black.
 - **The fog's band** (5 m), its five sheets, and bare rock for the pit's floor.
+- **The level keeps the dry pit and the fog** while the map is black again; and the map's road panel (not the event)
+  still draws its ways and the journey down into the abyss.
 - **Reduce motion is not read** (CLAUDE.md's rule). Nothing flashes.
 
 ## Tests

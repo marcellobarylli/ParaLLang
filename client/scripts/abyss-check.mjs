@@ -2,16 +2,17 @@
 // two changes of stage are played and watched and their followers talked to, and the third (A2.1 to A2.2) is played
 // but not watched. The browser then opens on that save and:
 //
-//   1. the way on leads to the pull's event: the land of the journey's first sites, already down twice, goes down a
-//      third time (the stitchings add up); the sea leaves its deepest ground and bends down into the pit at its edge;
-//      a dark fog comes over the lowest of it; the fairy ring comes up as before
+//   1. the way on leads to the pull's event: only the walks since the second stitching are traced in black; the land
+//      of the journey's first sites, already down twice, goes down a third time (the stitchings add up); black opens
+//      in its deepest part on the map and the sea darkens and bends down into it; the web is cut off where the
+//      surface drops; the fairy ring comes up as before
 //   2. after the event nothing is on the screen but the level: a black hole opens where the player stands and is
 //      watched for five seconds; then a follower of the void (a black mannequin with a mushroom's cap and a few white
 //      points) rises out of it, and its conversation opens
 //   3. the conversation is an ordinary one; when it is finished and the player walks on, the follower goes down
 //      through a black hole, as every character of the road now does
-//   4. the map and the level show the abyss: dry ground where the land was drawn 50 m under the sea, the sea bending
-//      down to its edge, and translucent black fog in the lowest part
+//   4. the map shows the abyss black where the land was drawn 50 m under the sea; the level shows the same place as
+//      a dry pit, the sea bending down to its edge, with translucent black fog in the lowest part
 //   5. a reload while a follower waits plays its coming again; and after a fourth pull the fog lies a pull lower
 //
 //   npm run build -w client
@@ -66,6 +67,14 @@ const game = await openGame({
 const pull = (page) => page.evaluate(() => { const hook = window.__parallangPull; return hook ? { phase: hook.phase, share: hook.share, mushrooms: hook.mushrooms ?? null } : null; });
 const until = (page, phase, timeout = 180000) => page.waitForFunction((wanted) => window.__parallangPull?.phase === wanted, phase, { timeout });
 const stats = (page) => page.evaluate(() => window.__parallangRoad?.stats ?? null);
+// How many pixels of a canvas are black and nothing else, and how many it has.
+const blackOf = (page, selector) => page.evaluate((query) => {
+  const canvas = document.querySelector(query);
+  const { data } = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
+  let black = 0;
+  for (let n = 0; n < data.length; n += 4) if (data[n] === 0 && data[n + 1] === 0 && data[n + 2] === 0) black += 1;
+  return { black, all: data.length / 4 };
+}, selector);
 // What is written on the screen where it can be seen.
 const written = (page) => page.evaluate(() => [...document.querySelectorAll('.hud, .dock, .error-banner, .overlay')]
   .filter((element) => getComputedStyle(element).opacity !== '0' && element.getBoundingClientRect().height > 0).map((element) => element.innerText.trim()).filter(Boolean).join(' | '));
@@ -86,11 +95,20 @@ await game.run(async ({ page, check, shot, tap, say, runtime }) => {
   await tap(onward);
   await page.locator('.pull-event').waitFor({ timeout: 30000 });
   await until(page, 'still');
-  await shot('01-before-the-third-pull');
+  const before = await blackOf(page, '.pull-event canvas');
+  check(before.black === 0, 'before the third pull nothing on the map is black: two pulls made no abyss here');
+  await until(page, 'breath');
+  const walked = (await runtime.service.getRoadWalk(learnerId)).walk.nodes.length - 1;
+  const hops = await page.evaluate(() => window.__parallangPull.hops);
+  check(hops > 0 && hops < walked / 2, `only the walks since the second stitching are traced in black: ${hops} of the journey's ${walked}`);
+  await page.waitForTimeout(500);
+  await shot('01-the-walk-since-the-last-stitching');
   await until(page, 'buckle');
-  await page.waitForFunction(() => window.__parallangPull?.share > 0.55, null, { timeout: 60000 });
-  await shot('02-the-sea-leaving-the-deepest-ground');
+  await page.waitForFunction(() => window.__parallangPull?.share > 0.7, null, { timeout: 60000 });
+  await shot('02-the-abyss-opening');
   await until(page, 'after');
+  const sunk = await blackOf(page, '.pull-event canvas');
+  check(sunk.black > 100 && sunk.black < sunk.all * 0.5, `the abyss is black on the map once the land is down: ${sunk.black} of ${sunk.all} pixels`);
   check((await pull(page)).mushrooms.up === (await pull(page)).mushrooms.rising && (await pull(page)).mushrooms.rising > 0, 'the third fairy ring came up, as the others did');
   await page.waitForTimeout(600);
   await shot('04-after-the-third-pull');
@@ -150,6 +168,8 @@ await game.run(async ({ page, check, shot, tap, say, runtime }) => {
   await tap(page.getByRole('button', { name: 'Show Journey so far' }));
   await page.locator('.map-journey').waitFor({ timeout: 30000 });
   await page.waitForTimeout(600);
+  const mapped = await blackOf(page, '.road-map canvas');
+  check(mapped.black > 50, `the abyss is black on the road's map: ${mapped.black} of ${mapped.all} pixels`);
   await shot('10-the-map-with-the-abyss');
   await tap(page.getByRole('button', { name: /^Back to/ }));
   const landNow = () => page.evaluate(() => {

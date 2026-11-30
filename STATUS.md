@@ -40,7 +40,9 @@ The pull now comes at every change of stage (A1.1 to A1.2 and so on: five where 
 without limit: a site of the first stitching has sunk N times after N of them. Where they have drawn the land 50 m
 under the sea there is the abyss: the sea is gone and the ground lies dry, the sea bends down to the pit's edge, and a
 little translucent black fog lies at the very bottom, a pull lower after every stitching (the owner's amendment of
-the same day; the first build had it black from 25 m). A character who is left goes down through a black hole that
+the same day; the first build had it black from 25 m). On the map it is black (the owner's second amendment), the
+web of the pull's event is cut off where it drops into it, and a later stitching traces in black only the walk since
+the one before. A character who is left goes down through a black hole that
 opens under it. After every pull, always, the screen shows the level alone: a hole opens where the player stands, is
 watched for 5 seconds, and a follower of the void rises out of it (a black mannequin with the mushroom's cap and a few
 white points) and holds an ordinary conversation about the lore, one authored meeting a pull
