@@ -35,6 +35,12 @@
 // asked for by an authored figure who speaks of what is under the world (content/world/void.yaml). It is put there
 // every time and is never one of the pacing's choices.
 //
+// Round 245: the follower of the boids, a birdwatcher (content/world/boids.yaml). At each hop, by a chance of 0.1, he
+// takes an ordinary site of the frontier (not the rails' and not a gate's): its offer becomes { kind: 'boids', meeting:
+// 1 }. Finishing that conversation keeps `boidwatcher: { met }` in the road (`met`: the hops then), and he takes no
+// site by chance again; exactly 10 hops after it (the hop that makes `hops` met + 10) he waits at whichever site is
+// walked to: every site of the frontier offers his second meeting for that one hop. Then never again.
+//
 // Rules: the learner may walk to any site next to a site whose conversation they finished that is not itself one
 // of those (the frontier; round 143's rule that everything out of the fog is reachable from anywhere, and round
 // 215's that only a finished conversation opens ways on: frontierOf). The pacing's recommended conversation waits at
@@ -71,6 +77,28 @@ export function nextPull(road, { step, from, to }) {
   return { step, depth: PULL.depth, sites: sites.slice(-PULL.sites), from, to };
 }
 
+// Round 245: the follower of the boids: his chance of taking a site at each hop, and the hops to his second meeting.
+export const BOIDWATCHER = Object.freeze({ chance: 0.1, again: 10 });
+
+/**
+ * Round 245: where the follower of the boids waits among the sites of the frontier at this hop, and at which
+ * meeting: { sites: [id...], meeting } or null. `offers` is offersFor's map (a gate's site is never his, nor the
+ * rails' at the first meeting). Deterministic: the road's seed and its hops decide.
+ */
+export function boidwatcherOffer(road, frontier, rails, offers) {
+  if (road.current?.activity?.kind === 'boids') return null; // he is here already
+  const met = road.boidwatcher?.met;
+  if (Number.isSafeInteger(met)) {
+    // The walk that makes the hops met + 10 arrives at him, wherever it goes.
+    return road.hops + 1 === met + BOIDWATCHER.again && frontier.length ? { sites: frontier.map((entry) => entry.id), meeting: 2 } : null;
+  }
+  if (hash(road.hops * 31 + 7, road.step * 13 + 5, road.seed + 4545) >= BOIDWATCHER.chance) return null;
+  const ordinary = frontier.filter((entry) => entry.id !== rails && !['gate', 'checkpoint'].includes(offers.get(entry.id)?.kind));
+  if (!ordinary.length) return null;
+  const pick = ordinary[Math.floor(hash(road.hops * 17 + 3, road.step * 29 + 11, road.seed + 4546) * ordinary.length)];
+  return { sites: [pick.id], meeting: 1 };
+}
+
 const clone = (value) => structuredClone(value);
 const graphOf = (seed) => graphFor(seed, createTerrain);
 /** Round 175: a seed a client proposes for a new road, if it is one the server would have drawn itself (1 to 2^31 - 1). */
@@ -101,7 +129,7 @@ export function streamline(curriculum, road) {
   if (!isStreamlined(road)) return road;
   const progress = streamlineProgress(curriculum, road.progress, road.step);
   let { current } = road;
-  if (current && current.activity.kind !== 'void') { // round 243: the follower's conversation is nobody's to replace
+  if (current && current.activity.kind !== 'void' && current.activity.kind !== 'boids') { // round 243: the follower's conversation is nobody's to replace; round 245: nor the boidwatcher's
     const [first] = plan(curriculum, progress, road.step, { streamlined: true });
     const same = current.activity.kind === first?.kind && (first.kind === 'gate'
       ? current.activity.gateId === first.gateId && current.activity.part === first.part
@@ -116,7 +144,7 @@ export function streamline(curriculum, road) {
 // An activity as it is fixed when the learner arrives: a review and a checkpoint get their objectives then.
 function commit(curriculum, progress, step, activity, isDueObjective) {
   const { why, ...kept } = activity;
-  if (activity.kind === 'review') return { ...kept, picks: composeReview(curriculum, progress, step, isDueObjective) };
+  if (activity.kind === 'review' || activity.kind === 'boids') return { ...kept, picks: composeReview(curriculum, progress, step, isDueObjective) }; // round 245: the boidwatcher's too
   if (activity.kind === 'checkpoint') return { ...kept, picks: composeCheckpoint(curriculum, progress, activity.unitId) };
   if (activity.kind === 'unit') return { ...kept, picks: composeUnit(curriculum, activity.unitId) };
   if (activity.kind === 'gate') return { ...kept, picks: composeGatePart(curriculum, activity.unitId) }; // round 185
@@ -160,7 +188,7 @@ export function frontierOf(graph, road) {
  * The rails site is a hashed pick among the sites next to the learner (a random walk that the seed fixes), or the
  * nearest frontier site when the learner stands at a dead end. It holds the pacing's first choice.
  */
-export function offersFor(graph, road, curriculum) {
+export function offersFor(graph, road, curriculum, { boidwatcher = false } = {}) {
   const frontier = frontierOf(graph, road);
   const options = plan(curriculum, road.progress, road.step, modeOf(road));
   if (!frontier.length || !options.length) return { frontier, rails: null, offers: new Map() };
@@ -184,6 +212,9 @@ export function offersFor(graph, road, curriculum) {
     if (option === gate) gateOffered = true;
     offers.set(id, option);
   }
+  // Round 245: the follower of the boids, when the pack has him and there is something to review with him.
+  const boids = boidwatcher && composeReview(curriculum, road.progress, road.step).length ? boidwatcherOffer(road, frontier, rails, offers) : null;
+  for (const id of boids?.sites ?? []) offers.set(id, { kind: 'boids', meeting: boids.meeting, why: boids.meeting === 1 ? 'Somebody is looking at the sky.' : 'He said he would be here.' });
   return { frontier, rails, offers };
 }
 
@@ -271,6 +302,7 @@ export const roadMethods = {
         knowledge: this.content.knowledge, // round 155
         dungeons: this.content.dungeons, // round 160
         followers: this.content.followers, // round 243
+        boidwatcher: this.content.boidwatcher, // round 245
       });
       this.roadDefinitions.set(key, definition);
       if (this.roadDefinitions.size > ROAD.definitions) this.roadDefinitions.delete(this.roadDefinitions.keys().next().value);
@@ -289,7 +321,7 @@ export const roadMethods = {
     const currentUnitId = position(curriculum, road.progress).unit?.id ?? null;
     const site = (id) => { const node = graph.node(id); return { id, name: placeName(road.seed, node), cover: node.cover, biome: node.biome, biomeName: BIOMES[node.biome]?.name ?? null, at: [Math.round(node.x * 10) / 10, Math.round(node.z * 10) / 10] }; };
     const offer = (node, step, activity) => {
-      const { unit, stage, title, character, dungeon } = describeActivity({ curriculum, seed: road.seed, node, step, activity, currentUnitId, dungeons: this.content.dungeons, followers: this.content.followers });
+      const { unit, stage, title, character, dungeon } = describeActivity({ curriculum, seed: road.seed, node, step, activity, currentUnitId, dungeons: this.content.dungeons, followers: this.content.followers, boidwatcher: this.content.boidwatcher });
       return {
         kind: activity.kind, title, unitId: unit.id, unitTitle: unit.title, cefr: stage.cefr, why: activity.why ?? null,
         // Round 160: a gate stands in a legacy dungeon: walking to its site enters that dungeon.
@@ -297,7 +329,7 @@ export const roadMethods = {
         character: { name: character.name, role: character.species, description: character.appearance, hue: character.hue },
       };
     };
-    const { frontier, rails, offers } = offersFor(graph, road, curriculum);
+    const { frontier, rails, offers } = offersFor(graph, road, curriculum, { boidwatcher: Boolean(this.content.boidwatcher) });
     return {
       road: {
         id: ROAD.id, name: ROAD.name, seed: road.seed, step: road.step, at: road.at,
@@ -420,7 +452,7 @@ export const roadMethods = {
       const nodeId = request?.nodeId;
       if (typeof nodeId !== 'string' || !graph.node(nodeId)) throw validationError('Unknown site.');
       if (nodeId === road.at) return this.roadView(envelope, road);
-      const { frontier, offers } = offersFor(graph, road, curriculum);
+      const { frontier, offers } = offersFor(graph, road, curriculum, { boidwatcher: Boolean(this.content.boidwatcher) });
       if (!frontier.some((entry) => entry.id === nodeId)) {
         throw conflictError(`You can't get to ${placeName(road.seed, graph.node(nodeId))} from here.`, 'NOT_ADJACENT');
       }
@@ -521,8 +553,12 @@ export const roadMethods = {
       ...(activity.kind === 'gate' ? { part: (activity.part ?? 0) + 1, of: activity.unitIds?.length ?? 1 } : {}), // round 185
       ...(before.unit && after.unit?.id !== before.unit.id ? { opened: after.unit ? { unitId: after.unit.id, unitTitle: after.unit.title } : { complete: true } } : {}),
     };
+    // Round 245: the follower of the boids met: he comes once more exactly BOIDWATCHER.again hops from here.
+    const boids = activity.kind !== 'boids' ? {}
+      : (activity.meeting ?? 1) === 1 ? { boidwatcher: stored.boidwatcher ?? { met: stored.hops } }
+        : { boidwatcher: { ...stored.boidwatcher, done: true } };
     envelope.road = {
-      ...stored, step, progress, current: null,
+      ...stored, step, progress, current: null, ...boids,
       ...(pull ? { pulled: [...pulledOf(stored), pull].slice(-ROAD.pulls), pullsSeen: Math.min(pullsSeenOf(stored), ROAD.pulls - 1) } : {}),
       cleared,
       log: [{

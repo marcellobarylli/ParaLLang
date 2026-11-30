@@ -119,7 +119,8 @@ export function createRoadView(canvas, { seed, pulled = [], onArrive = () => {},
   const dropHole = (hole) => { if (!hole) return; world.scene.remove(hole.group); hole.group.traverse((object) => object.geometry?.dispose?.()); };
   // How far open a hole is, `t` seconds in, when what passes through it takes from `from` to `to`.
   const holeShare = (t, to) => Math.min(smooth01(t / HOLE.open), 1 - smooth01((t - to) / HOLE.close));
-  const figureOf = (who) => (who.kind === 'void' ? createFollower(world.materials) : createStandIn(world.materials, { hue: who.hue }));
+  // Round 245: the follower of the boids is the follower's figure dressed for a safari.
+  const figureOf = (who) => (who.kind === 'void' ? createFollower(world.materials) : who.kind === 'boids' ? createFollower(world.materials, { look: 'safari' }) : createStandIn(world.materials, { hue: who.hue }));
   let rising = null;
   let veiled = false;
   const anchor = new Vector3();
@@ -181,7 +182,7 @@ export function createRoadView(canvas, { seed, pulled = [], onArrive = () => {},
     if (road.current) place(road.at, figureOf({ kind: road.current.kind, hue: road.current.character.hue }), 'figure');
     else if (kept) place(kept.site, figureOf(kept), 'figure'); // round 211: complete, still there
     // Round 160: a site ahead that is a legacy dungeon's node shows the dungeon's gate, not a figure.
-    for (const site of road.frontier) place(site.id, site.offer.dungeon ? createLandmark(world.materials) : createStandIn(world.materials, { hue: site.offer.character.hue }), site.offer.dungeon ? 'landmark' : 'figure');
+    for (const site of road.frontier) place(site.id, site.offer.dungeon ? createLandmark(world.materials) : figureOf({ kind: site.offer.kind === 'boids' ? 'boids' : 'figure', hue: site.offer.character.hue }), site.offer.dungeon ? 'landmark' : 'figure');
     for (const id of road.cleared) place(id, createCairn(world.materials), 'cairn');
     // The cairn where the figure sinks comes up once it is gone.
     if (sinking) { const cairn = figures.get(sinking.site); if (cairn?.kind === 'cairn') { cairn.group.visible = false; sinking.cairn = cairn; } }

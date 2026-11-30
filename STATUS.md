@@ -34,6 +34,17 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-11-30: round 245, the follower of the boids
+
+A joke on round 243's followers: Cuthbert Plover, a follower of the boids, a birdwatcher of round 244's flocks. At each
+hop, by a chance of 0.1, he takes an ordinary site of the map (never the pacing's choice nor a gate), and his sign
+shows a bird. He wears the follower's mannequin with a pith helmet, binoculars and a safari's khaki. His conversation
+(a review's objectives) is about boidwatching; exactly 10 hops after it, every way on leads to him again, sad: the
+boids have been flying into a hole with no bottom, and he ends wondering whether he should follow them into the void.
+Then never again. Round 244 is amended so the flocks stay in view. Tests pass; seen in headless Chromium at phone
+size, **not on a phone**, not played against a live model. Pushed to the session branch, **not merged to `main`**.
+[Architecture](docs/rounds/245/architecture.md), [findings](docs/rounds/245/findings.md).
+
 ## Addendum 2026-11-30: round 244, boid flocks
 
 Three flocks of boids fly round the camera on the road: slow (about 3 m/s), together (separation, alignment,
@@ -41,7 +52,7 @@ cohesion), 10 to 28 m up, swooping to a few metres over open ground every half a
 ground, the water, the trees and the great mushrooms. A flock's size is drawn from N(20, 10) (at least 1); each flock
 is one pastel colour and one of 13 solids (cubes, rhombohedra, bipyramids, prisms, the Platonic solids); a flock the
 walk leaves behind is replaced by a new one in the fog. Tests pass; seen in headless Chromium, **not on a phone**.
-Pushed to the session branch, **not merged to `main`** (round 243, another session, lands first).
+Pushed to the session branch, **not merged to `main`** (round 243 has since landed; amended in round 245: the flocks kept in view).
 [Architecture](docs/rounds/244/architecture.md), [findings](docs/rounds/244/findings.md).
 
 ## Addendum 2026-11-30: round 243, a pull at every stage, the abyss, the followers of the void
@@ -2410,6 +2421,7 @@ Newest first.
 
 | Round | Date | Topic | Design record | Findings | Commits |
 |---|---|---|---|---|---|
+| 245 | 11-30 | The follower of the boids (Cuthbert Plover): the follower's figure in a safari's khaki and pith helmet, by chance 0.1 a hop on an ordinary site with a bird for a sign, boidwatching talk, again exactly 10 hops later, sad, wondering whether to follow the boids into the void; round 244's flocks kept in view; not merged | [245](docs/rounds/245/architecture.md) | [findings](docs/rounds/245/findings.md) | round 245 build, session branch |
 | 244 | 11-30 | Boid flocks over the road: 3 flocks, sizes from N(20, 10), one pastel colour and one solid per flock, slow, swooping low, round the trees and mushrooms; not merged | [244](docs/rounds/244/architecture.md) | [findings](docs/rounds/244/findings.md) | round 244 build, session branch |
 | 243 | 11-30 | A pull at every change of stage, adding up without limit; the abyss (from 50 m under the sea the sea is gone and the ground dry, the sea bending down to the pit's edge, translucent black fog at the very bottom, lower with every pull) on the map and in the level; a black hole under a character who goes down; after every pull a follower of the void rises out of a hole and talks about the lore, each revealing a bit more (five authored meetings; a black mannequin with the mushroom's cap); the map a dark that deepens to black, the web dragged down into it; merged | [243](docs/rounds/243/architecture.md) | [findings](docs/rounds/243/findings.md) | round 243 build, merged to `main` |
 | 242 | 11-30 | The gates always strict: 3 hearts, a mistake costs one and is said again, small slips (accents, typos) cost none, passed only with every objective met, going on with no hearts, a bonus for hearts kept; live grading check of 78 answers; deployed | [242](docs/rounds/242/architecture.md) | [findings](docs/rounds/242/findings.md) | round 242 build, merged to `main` |

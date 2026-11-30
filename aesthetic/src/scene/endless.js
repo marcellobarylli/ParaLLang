@@ -580,51 +580,81 @@ function limb(out, a, b, ra, rb, sides, color) {
   }
 }
 
+// Round 245: the looks of the follower's figure. `void` is round 243's (all black, in the void material, the mushroom's
+// cap and the white points); `safari` is the follower of the boids': skin, khaki shirt and shorts, long socks, brown
+// boots, a pith helmet and binoculars, in the plain material, lit as the land is.
+export const FOLLOWER_LOOKS = Object.freeze({
+  void: Object.freeze({ material: 'void', points: true, hat: 'mushroom', binoculars: false,
+    colours: Object.freeze({ boot: [0, 0, 0], sock: [0, 0, 0], skin: [0, 0, 0], shorts: [0, 0, 0], shirt: [0, 0, 0], hat: [0, 0, 0], band: [0, 0, 0], lens: [0, 0, 0] }) }),
+  safari: Object.freeze({ material: 'plain', points: false, hat: 'pith', binoculars: true,
+    colours: Object.freeze({ boot: [0.36, 0.22, 0.12], sock: [0.78, 0.7, 0.52], skin: [0.92, 0.7, 0.56], shorts: [0.66, 0.56, 0.36], shirt: [0.8, 0.72, 0.5], hat: [0.9, 0.84, 0.66], band: [0.42, 0.3, 0.18], lens: [0.16, 0.16, 0.15] }) }),
+});
+
+// Round 245: a pith helmet on a head whose crown is at `top`: a brim sloping down all round, a dome, and a band.
+function pithHelmet(out, top, { hat, band }) {
+  const rings = [[top - 0.075, 0.2], [top - 0.05, 0.125], [top - 0.01, 0.118], [top + 0.04, 0.1], [top + 0.075, 0.066], [top + 0.092, 0.02]];
+  limb(out, [0, rings[0][0], 0], [0, rings[1][0], 0], rings[0][1], rings[1][1], 10, hat.map((v) => v * 0.86)); // the brim
+  limb(out, [0, rings[1][0], 0], [0, rings[2][0], 0], rings[1][1], rings[2][1], 10, band); // the band
+  for (let n = 3; n < rings.length; n += 1) limb(out, [0, rings[n - 1][0], 0], [0, rings[n][0], 0], rings[n - 1][1], rings[n][1], 10, hat);
+  ball(out, 0, top + 0.09, 0, 0.022, 0.03, hat, 0.3); // the knob on top
+}
+
 /**
  * Round 243: a follower of the void (docs/lore-book.md), as the owner drew it: a pose mannequin (an oval head, a
  * chest, a pelvis, limbs in two parts with a ball at each joint) wearing the cap of the fairy rings' mushrooms, scaled
  * to its head. All of it is black, in the void material, which takes no light; on it a handful of small white points,
  * which look like stars. It stands on the group's origin and faces +x, as the stand-in does. One mesh.
+ * Round 245: `look` 'safari' dresses it as the follower of the boids (FOLLOWER_LOOKS).
  * Returns { group, focus, height, triangles, points }.
  */
-export function createFollower(materials) {
+export function createFollower(materials, { look = 'void' } = {}) {
+  const style = FOLLOWER_LOOKS[look] ?? FOLLOWER_LOOKS.void;
+  const c = style.colours;
   const data = bucket();
-  const black = [0, 0, 0];
   const white = [1, 1, 1];
   for (const side of [-1, 1]) {
     const z = side * 0.11;
-    limb(data, [-0.05, 0.035, z], [0.17, 0.03, z], 0.05, 0.035, 4, black); // the foot
-    limb(data, [0, 0.07, z], [0.01, 0.5, z], 0.04, 0.055, 5, black); // the shin
-    ball(data, 0.01, 0.5, z, 0.062, 0.14, black, 0.4); // the knee
-    limb(data, [0.01, 0.5, z], [0, 0.95, side * 0.1], 0.058, 0.078, 5, black); // the thigh
+    limb(data, [-0.05, 0.035, z], [0.17, 0.03, z], 0.05, 0.035, 4, c.boot); // the foot
+    limb(data, [0, 0.07, z], [0.01, 0.5, z], 0.04, 0.055, 5, c.sock); // the shin
+    ball(data, 0.01, 0.5, z, 0.062, 0.14, c.skin, 0.4); // the knee
+    limb(data, [0.01, 0.5, z], [0, 0.95, side * 0.1], 0.058, 0.078, 5, c.shorts); // the thigh
     const arm = side * 0.235;
-    ball(data, 0, 1.455, arm, 0.085, 0.1, black, 0.4); // the shoulder, no higher than the yoke it ends
-    limb(data, [0, 1.47, arm], [0.02, 1.13, side * 0.27], 0.047, 0.04, 5, black); // the upper arm
-    ball(data, 0.02, 1.13, side * 0.27, 0.05, 0.11, black, 0.4); // the elbow
-    limb(data, [0.02, 1.13, side * 0.27], [0.11, 0.84, side * 0.25], 0.04, 0.03, 5, black); // the forearm
-    ball(data, 0.125, 0.76, side * 0.25, 0.042, 0.13, black, 0.2); // the hand
+    ball(data, 0, 1.455, arm, 0.085, 0.1, c.shirt, 0.4); // the shoulder, no higher than the yoke it ends
+    limb(data, [0, 1.47, arm], [0.02, 1.13, side * 0.27], 0.047, 0.04, 5, c.shirt); // the upper arm
+    ball(data, 0.02, 1.13, side * 0.27, 0.05, 0.11, c.skin, 0.4); // the elbow
+    limb(data, [0.02, 1.13, side * 0.27], [0.11, 0.84, side * 0.25], 0.04, 0.03, 5, c.skin); // the forearm
+    ball(data, 0.125, 0.76, side * 0.25, 0.042, 0.13, c.skin, 0.2); // the hand
   }
-  ball(data, 0, 0.98, 0, 0.165, 0.26, black, Math.PI / 4); // the pelvis
-  ball(data, 0, 1.13, 0, 0.085, 0.16, black, 0.3); // the joint of the waist
-  limb(data, [0, 1.14, 0], [0, 1.52, 0], 0.105, 0.185, 6, black); // the chest, wider at the shoulders
-  ball(data, 0, 1.5, 0, 0.185, 0.12, black, Math.PI / 6); // its top
+  ball(data, 0, 0.98, 0, 0.165, 0.26, c.shorts, Math.PI / 4); // the pelvis
+  ball(data, 0, 1.13, 0, 0.085, 0.16, c.shirt, 0.3); // the joint of the waist
+  limb(data, [0, 1.14, 0], [0, 1.52, 0], 0.105, 0.185, 6, c.shirt); // the chest, wider at the shoulders
+  ball(data, 0, 1.5, 0, 0.185, 0.12, c.shirt, Math.PI / 6); // its top
   // The yoke: a bar through the top of the chest from shoulder to shoulder, so no light shows between them.
-  limb(data, [0, 1.47, -0.245], [0, 1.47, 0.245], 0.075, 0.075, 6, black);
-  limb(data, [0, 1.5, 0], [0, 1.62, 0], 0.04, 0.04, 4, black); // the neck
+  limb(data, [0, 1.47, -0.245], [0, 1.47, 0.245], 0.075, 0.075, 6, c.shirt);
+  limb(data, [0, 1.5, 0], [0, 1.62, 0], 0.04, 0.04, 4, c.skin); // the neck
   // The head: an oval, in three bands.
   const head = [[1.58, 0.045], [1.66, 0.1], [1.76, 0.105], [1.84, 0.06]];
-  for (let n = 1; n < head.length; n += 1) limb(data, [0, head[n - 1][0], 0], [0, head[n][0], 0], head[n - 1][1], head[n][1], 6, black);
-  // The cap: the mushroom's own, of a mushroom 0.56 m tall, set where that mushroom's stem would end.
-  const cap = { height: 0.56, top: 1.8 };
-  mushroomCap(data, 0, 0, 0, { top: cap.top, height: cap.height, cap: 0.36 * cap.height, stem: 0.1, turn: 0.3, colour: black, gills: black });
+  for (let n = 1; n < head.length; n += 1) limb(data, [0, head[n - 1][0], 0], [0, head[n][0], 0], head[n - 1][1], head[n][1], 6, c.skin);
+  if (style.hat === 'pith') pithHelmet(data, 1.84, c);
+  else {
+    // The cap: the mushroom's own, of a mushroom 0.56 m tall, set where that mushroom's stem would end.
+    const cap = { height: 0.56, top: 1.8 };
+    mushroomCap(data, 0, 0, 0, { top: cap.top, height: cap.height, cap: 0.36 * cap.height, stem: 0.1, turn: 0.3, colour: c.hat, gills: c.hat });
+  }
+  // Round 245: binoculars on the chest, on a strap round the neck, ready.
+  if (style.binoculars) {
+    for (const side of [-1, 1]) limb(data, [0.17, 1.3, side * 0.045], [0.25, 1.3, side * 0.045], 0.035, 0.03, 6, c.lens);
+    limb(data, [0.2, 1.3, -0.045], [0.2, 1.3, 0.045], 0.018, 0.018, 4, c.lens); // the bridge
+    for (const side of [-1, 1]) limb(data, [0.18, 1.33, side * 0.06], [0.03, 1.6, side * 0.07], 0.008, 0.008, 3, c.band); // the strap
+  }
   // The white points: a handful, on the side it turns to whoever it talks to and a few round it.
-  const points = [[0.165, 1.4, 0.05, 0.02], [0.135, 1.24, -0.06, 0.016], [0.125, 1.0, 0.07, 0.018], [0.072, 0.72, -0.108, 0.016], [0.052, 0.3, 0.11, 0.015],
-    [0.058, 1.3, 0.255, 0.016], [0.103, 0.98, -0.26, 0.015], [0.16, 1.85, -0.05, 0.018], [0.03, 1.895, 0.08, 0.015]];
+  const points = style.points ? [[0.165, 1.4, 0.05, 0.02], [0.135, 1.24, -0.06, 0.016], [0.125, 1.0, 0.07, 0.018], [0.072, 0.72, -0.108, 0.016], [0.052, 0.3, 0.11, 0.015],
+    [0.058, 1.3, 0.255, 0.016], [0.103, 0.98, -0.26, 0.015], [0.16, 1.85, -0.05, 0.018], [0.03, 1.895, 0.08, 0.015]] : [];
   for (const [x, y, z, r] of points) ball(data, x, y - r * 0.44, z, r, r * 2, white, x * 40);
   const group = new Group();
-  group.name = 'follower';
-  group.add(new Mesh(geometryFrom(data), materials.void));
-  return { group, focus: 1.62, height: 1.95, triangles: data.positions.length / 9, points: points.length };
+  group.name = look === 'void' ? 'follower' : `follower-${look}`;
+  group.add(new Mesh(geometryFrom(data), materials[style.material]));
+  return { group, focus: 1.62, height: style.hat === 'pith' ? 1.94 : 1.95, triangles: data.positions.length / 9, points: points.length };
 }
 
 /**

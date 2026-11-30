@@ -23,11 +23,12 @@ await game.run(async ({ page, check, shot }) => {
   check(stats.flocks === 3, `three flocks (${flocks.map((f) => `${f.size} ${f.shape}`).join(', ')})`);
   check(flocks.every((f) => Number.isInteger(f.size) && f.size >= 1), 'every flock has a whole number of boids, at least one');
   check(new Set(flocks.map((f) => f.hue.toFixed(3))).size === flocks.length, 'each flock its own colour');
-  // Read for eight seconds: the boids' height over the ground, their speed, and how many are on the screen.
+  // Read for thirty seconds: the boids' height over the ground, their speed, and how many are on the screen (the
+  // flocks are drawn at random and the hub covers most of the view, so a flock may take a while to cross it).
   const readings = await page.evaluate(async () => {
     const view = window.__parallangRoad;
     const out = [];
-    for (let n = 0; n < 16; n += 1) {
+    for (let n = 0; n < 60; n += 1) {
       await new Promise((done) => setTimeout(done, 500));
       const { camera, terrain } = view;
       camera.updateMatrixWorld();

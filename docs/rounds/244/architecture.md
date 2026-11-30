@@ -50,3 +50,12 @@ flock, 90 s of flight over open ground and over forest with a mushroom: nothing 
 mushroom, too fast or too slow, or strayed from its flock, and a swoop low; flocks replaced when the camera walks
 away); `npm exec --workspace client -- vitest run`; `npm run build -w client`; `node client/scripts/boids-check.mjs`
 (headless Chromium at phone size, scripted provider).
+
+## Amendment 2026-11-30 (in round 245): flocks kept in view
+
+Built in round 245 ([its findings](../245/findings.md)): after round 243's merge, `boids-check.mjs` saw no boid on the
+screen in two runs of three. The flocks were first placed round the title screen's camera, high over the land, and
+then drifted behind the hub's camera, 100 to 190 m off in the fog. Now: three goals in four became 0.85 in front of
+the camera (`BOIDS.facing`); a camera moving faster than 45 m/s (the arrival from the sky, a cut) has every flock
+placed again in front of where it is (`BOIDS.jump`); and a flock more than 130 m off and more than 100° round from
+the way the camera looks is replaced by a new one in the fog ahead (`BOIDS.behind`), as one left 240 m behind is.

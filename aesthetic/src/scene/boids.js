@@ -27,10 +27,12 @@ export const BOIDS = Object.freeze({
   altitude: Object.freeze({ cruise: Object.freeze([10, 28]), swoop: Object.freeze([2.5, 5]), clear: 1.8 }),
   swoop: Object.freeze({ every: Object.freeze([20, 45]), lasts: Object.freeze([10, 16]) }), // seconds
   roam: Object.freeze({ least: 30, most: 110, swoop: 55 }), // how far from the camera a flock's goal is picked
-  facing: 0.75, // the share of goals picked in front of the camera (within `arc` radians of the way it looks)
+  facing: 0.85, // the share of goals picked in front of the camera (within `arc` radians of the way it looks)
   arc: 1.1,
   retarget: 28, // seconds before a goal not reached is picked again
   away: 240, // a flock whose middle is further than this from the camera comes back
+  behind: Object.freeze({ far: 130, angle: 1.75 }), // so does one this far off and this far (radians) round from the view
+  jump: 45, // metres a second: a camera faster than this (the arrival from the sky, a cut) has the flocks placed again
   back: Object.freeze([120, 175]), // in the fog this far from the camera
   margin: 2.5, // metres kept from a tree or a mushroom
   ahead: 1.4, // seconds of flight looked ahead for the ground
@@ -318,7 +320,13 @@ export function createBoids(world, { terrain = world.terrain, obstacles = [], fl
     for (const boid of flock.boids) for (let k = 0; k < 3; k += 1) middle[k] += boid.p[k] / flock.size;
     const toGoal = Math.hypot(middle[0] - flock.goal[0], middle[2] - flock.goal[2]);
     if (toGoal < 10 || flock.since > BOIDS.retarget) pickGoal(flock, camera);
-    if (Math.hypot(middle[0] - camera.position.x, middle[2] - camera.position.z) > BOIDS.away) {
+    // Far off behind the view, where it would not be seen for a minute or more: as one left behind.
+    const look = camera.getWorldDirection?.(new Vector3());
+    const off = look && Math.hypot(look.x, look.z) > 0.1
+      ? Math.abs(Math.atan2(Math.sin(Math.atan2(middle[2] - camera.position.z, middle[0] - camera.position.x) - Math.atan2(look.z, look.x)), Math.cos(Math.atan2(middle[2] - camera.position.z, middle[0] - camera.position.x) - Math.atan2(look.z, look.x))))
+      : 0;
+    const far = Math.hypot(middle[0] - camera.position.x, middle[2] - camera.position.z);
+    if (far > BOIDS.away || (far > BOIDS.behind.far && off > BOIDS.behind.angle)) {
       // Left behind: another flock comes in its place, in the fog.
       place(hatch(flocks.indexOf(flock)), camera, BOIDS.back);
       return;
@@ -369,8 +377,14 @@ export function createBoids(world, { terrain = world.terrain, obstacles = [], fl
     nor.needsUpdate = true;
   }
 
+  let last = null;
   function update(dt, camera) {
     if (!camera) return;
+    // A camera that moved too fast for any flock to follow (it came down from the sky, or cut): the flocks again round
+    // where it is now, in front of it.
+    const { x, z } = camera.position;
+    if (last && dt > 0 && Math.hypot(x - last[0], z - last[1]) / dt > BOIDS.jump) for (const flock of flocks) flock.placed = false;
+    last = [x, z];
     for (let f = 0; f < flocks.length; f += 1) {
       if (!flocks[f].placed) place(flocks[f], camera, [30, 110]);
       // Small steps, so a long frame does not throw a boid through a tree. (A step may replace the flock: slot f.)

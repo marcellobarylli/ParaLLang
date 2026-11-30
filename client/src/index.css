@@ -396,6 +396,12 @@ textarea { font: inherit; font-size: 16px; resize: none; line-height: 1.35; over
 .map-ahead .sign { fill: var(--gold); stroke: #000; stroke-width: .45; }
 .map-ahead.kind-review .sign { fill: #9ad8e6; }
 .map-ahead.kind-repair .sign { fill: #d9a6e8; }
+/* Round 245: the follower of the boids: a khaki sign with a bird on it. */
+.map-ahead.kind-boids .sign { fill: #d8c79a; }
+.map-ahead .bird { fill: #17140a; stroke: none; pointer-events: none; }
+.map-ahead .bird .wing { fill: none; stroke: #d8c79a; stroke-width: .35; }
+.map-ahead .bird line { stroke: #17140a; stroke-width: .3; }
+.kind-tag.kind-boids { background: #d8c79a; }
 .map-ahead.kind-checkpoint .sign, .map-ahead.kind-gate .sign { fill: #f08a6c; }
 .map-ahead text { font-size: 4px; font-weight: 700; text-anchor: middle; fill: #17140a; text-shadow: none; pointer-events: none; }
 .map-ahead.rails .sign { stroke: #fff; stroke-width: .9; }

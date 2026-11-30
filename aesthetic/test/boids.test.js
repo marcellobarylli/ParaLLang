@@ -142,3 +142,31 @@ describe('the boid flocks', () => {
     assert.equal(world.scene.getObjectByName('boids').children.length, BOIDS.flocks, 'the old meshes are gone');
   });
 });
+
+// Round 245: the follower of the boids is the follower of the void's figure dressed for a safari.
+describe('the follower of the boids\' figure', () => {
+  test('the follower\'s mannequin with a pith helmet, binoculars and a safari\'s colours, lit; the void\'s look unchanged', async () => {
+    const { FOLLOWER_LOOKS, createFollower } = await import('../src/index.js');
+    const { materials } = createEndlessWorld({ terrain });
+    const safari = createFollower(materials, { look: 'safari' });
+    const black = createFollower(materials);
+    const mesh = (made) => made.group.children[0];
+    assert.equal(safari.group.name, 'follower-safari');
+    assert.equal(black.group.name, 'follower');
+    assert.equal(mesh(safari).material, materials.plain, 'lit as the land is');
+    assert.equal(mesh(black).material, materials.void);
+    assert.equal(safari.points, 0);
+    assert.equal(black.points, 9);
+    // Its colours are the safari's: no black, khaki and skin among them.
+    const colours = new Set();
+    const c = mesh(safari).geometry.attributes.color;
+    for (let i = 0; i < c.count; i += 1) colours.add([c.getX(i), c.getY(i), c.getZ(i)].map((v) => v.toFixed(2)).join(','));
+    assert.ok(colours.has(FOLLOWER_LOOKS.safari.colours.shirt.map((v) => v.toFixed(2)).join(',')), 'the khaki shirt');
+    assert.ok(colours.has(FOLLOWER_LOOKS.safari.colours.skin.map((v) => v.toFixed(2)).join(',')), 'skin');
+    assert.ok(![...colours].includes('0.00,0.00,0.00'), 'nothing black');
+    // The helmet's brim is wider than the head; it stands no taller than the follower with its cap.
+    const box = mesh(safari).geometry.boundingBox ?? (mesh(safari).geometry.computeBoundingBox(), mesh(safari).geometry.boundingBox);
+    assert.ok(box.max.y < 2 && box.max.y > 1.9, `top ${box.max.y}`);
+    assert.ok(box.max.x > 0.24, 'the binoculars stand out in front');
+  });
+});

@@ -22,6 +22,9 @@
 //               out of the ground where the learner stands: a review's objectives (composeReview), asked for by
 //               someone who speaks of what is under the world (encounters.js). It is never planned: service.js puts
 //               it at the learner's site when the pull is seen. It records as a review does.
+//   boids       (round 245) the conversation of the follower of the boids, a birdwatcher: a review's objectives, at a
+//               site of the map he takes by chance (service.js, boidwatcherOffer), and once more ten hops after the
+//               first. Never planned. It records as a review does.
 //
 // How often a review comes depends on how the last conversations went: the target is about 85 % of objectives met
 // cleanly. Above PACING.easyAbove reviews thin out, below PACING.hardBelow each new lesson is followed by one.
@@ -37,7 +40,7 @@ export const PACING = Object.freeze({
   repairGap: 2, // ... once this many conversations have passed
   checkpointPass: 0.8,
   checkpointGap: 1, // conversations between a unit's last lesson (or a failed try) and its checkpoint
-  hints: Object.freeze({ lesson: 3, unit: 3, repair: 2, review: 1, checkpoint: 0, gate: 2, void: 1 }), // round 243: `void`, the follower's conversation after a pull
+  hints: Object.freeze({ lesson: 3, unit: 3, repair: 2, review: 1, checkpoint: 0, gate: 2, void: 1, boids: 1 }), // round 243: `void`, the follower's conversation after a pull; round 245: `boids`, the boidwatcher's
   gateEvery: 3, // round 185: streamlined mode's gate comes after this many units
   escalation: 0.05, // the share of target language rises by this much per turn
   recent: 8, // scores kept
