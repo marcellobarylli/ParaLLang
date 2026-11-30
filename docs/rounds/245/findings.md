@@ -47,6 +47,10 @@ seen on a phone**. Shots: [the map with a bird](shots/01-the-map-with-a-bird.jpg
 Keep. Pushed to the session branch `claude/bold-ptolemy-luuggd` with round 244; **not merged to `main`**, waiting for
 the owner's word.
 
+**Merged to `main`** on the owner's word ("Merge to main when done, the final agent will deploy"), 2026-11-30, by
+fast-forward from the session branch after round 243 had landed. The push starts the Pages deploy and Render's
+auto-deploy by itself; confirming and recording the deploy is left to the final agent.
+
 ## Open items
 
 - To confirm with the owner: the name Cuthbert Plover; that a gate's site and the pacing's choice are never his; that

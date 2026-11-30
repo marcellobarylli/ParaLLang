@@ -48,6 +48,10 @@ there with or without this round's change; `boids-check.mjs` picks a level itsel
 Keep. Pushed to the session branch `claude/bold-ptolemy-luuggd`; **not merged to `main`**, waiting for the owner's
 word and for round 243 (another session) to land first.
 
+**Merged to `main`** on the owner's word ("Merge to main when done, the final agent will deploy"), 2026-11-30, by
+fast-forward from the session branch after round 243 had landed. The push starts the Pages deploy and Render's
+auto-deploy by itself; confirming and recording the deploy is left to the final agent.
+
 ## Open items
 
 - To confirm with the owner: 3 flocks at once; a boid 0.9 m across; the 13 shapes; a draw under 1 made 1; new flocks
