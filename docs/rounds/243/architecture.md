@@ -166,5 +166,8 @@ docs/rounds/243/shots/first-pull`, `node client/scripts/sink-check.mjs <dir>`, `
 
 ## Status
 
-Built on the branch `claude/youthful-dijkstra-acw4yn`; seen in headless Chromium at phone size, not on a phone. Not
-merged to `main` and not deployed: the owner did not ask for it.
+Built on the branch `claude/youthful-dijkstra-acw4yn`; seen in headless Chromium at phone size, not on a phone.
+Merged to `main` on the owner's word, after the third amendment ("Looks beautiful. Merge to main, the other agent will
+deploy when theirs is in"). A push to `main` is itself what deploys (GitHub Pages builds the page, Render the
+server), so the round went out with the merge; the session of rounds 244 and 245, which build on this one, lands
+after it.

@@ -48,8 +48,8 @@ watched for 5 seconds, and a follower of the void rises out of it (a black manne
 white points) and holds an ordinary conversation about the lore, one authored meeting a pull
 (`content/world/void.yaml`), each revealing a bit more than the one before; the first names the mushrooms and keeps
 the rest back. Tests pass; seen in headless Chromium at phone size, **not on a phone**; four followers played against
-the live model (Italian, Sonnet). **On the branch `claude/youthful-dijkstra-acw4yn`, not merged or deployed**: the
-owner has not asked. [Architecture](docs/rounds/243/architecture.md), [findings](docs/rounds/243/findings.md).
+the live model (Italian, Sonnet). **Merged to `main`** on the owner's word (the push to `main`
+deploys). [Architecture](docs/rounds/243/architecture.md), [findings](docs/rounds/243/findings.md).
 
 ## Addendum 2026-11-30: round 242, the gates always strict, with hearts
 
@@ -2400,7 +2400,7 @@ Newest first.
 
 | Round | Date | Topic | Design record | Findings | Commits |
 |---|---|---|---|---|---|
-| 243 | 11-30 | A pull at every change of stage, adding up without limit; the abyss (from 50 m under the sea the sea is gone and the ground dry, the sea bending down to the pit's edge, translucent black fog at the very bottom, lower with every pull) on the map and in the level; a black hole under a character who goes down; after every pull a follower of the void rises out of a hole and talks about the lore, each revealing a bit more (five authored meetings; a black mannequin with the mushroom's cap); on its branch, not deployed | [243](docs/rounds/243/architecture.md) | [findings](docs/rounds/243/findings.md) | round 243 build, on `claude/youthful-dijkstra-acw4yn` |
+| 243 | 11-30 | A pull at every change of stage, adding up without limit; the abyss (from 50 m under the sea the sea is gone and the ground dry, the sea bending down to the pit's edge, translucent black fog at the very bottom, lower with every pull) on the map and in the level; a black hole under a character who goes down; after every pull a follower of the void rises out of a hole and talks about the lore, each revealing a bit more (five authored meetings; a black mannequin with the mushroom's cap); the map a dark that deepens to black, the web dragged down into it; merged | [243](docs/rounds/243/architecture.md) | [findings](docs/rounds/243/findings.md) | round 243 build, merged to `main` |
 | 242 | 11-30 | The gates always strict: 3 hearts, a mistake costs one and is said again, small slips (accents, typos) cost none, passed only with every objective met, going on with no hearts, a bonus for hearts kept; live grading check of 78 answers; deployed | [242](docs/rounds/242/architecture.md) | [findings](docs/rounds/242/findings.md) | round 242 build, merged to `main` |
 | 241 | 11-29 | The narration heard twice: a clip's length bounded by its text (output cap, one retake, a second long clip left to the device's voice); Word Hockey's card says it is played while the reply loads; deployed | [241](docs/rounds/241/architecture.md) | [findings](docs/rounds/241/findings.md) | round 241 build, merged to `main` |
 | 240 | 11-29 | German, the sixth language: a pack mirroring the Italian, adapted; ß folds to ss; the road acts as Bavaria; the hosted server plays six languages; deployed | [240](docs/rounds/240/architecture.md) | [findings](docs/rounds/240/findings.md) | round 240 build, merged to `main` |

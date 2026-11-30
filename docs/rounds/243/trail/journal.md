@@ -33,3 +33,4 @@ Append only. Times are UTC.
 | 27 | 2026-11-30 23:20 approx. | 23:30 | built | Claude | Round 243, third amendment: the land and the web dragged down into the dark, darkened by depth (`pulls.js`, `roadMap.js`, `pullEvent.js`, `PullEvent.jsx`) | `../architecture.md` |
 | 28 | 2026-11-30 23:25 approx. | 23:30 | run | Claude | Server 668, client 440, aesthetic 98 tests pass; `abyss-check.mjs` 26 checks and `pull-check.mjs`, 0 problems; 498 of 124,560 pixels black after the third pull | `../findings.md` |
 | 29 | 2026-11-30 23:30 approx. | 23:30 | closed | Claude | The third amendment is built and checked on the branch; not merged to `main` and not deployed | `../findings.md` |
+| 30 | 2026-11-30 23:40 approx. | 23:45 | decision | Owner | "Looks beautiful. Merge to main, the other agent will deploy when theirs is in" | `../architecture.md` |
