@@ -73,6 +73,7 @@ Yes, in headless Chromium at phone size and against the live model.
 | `pull-check.mjs` | 0 problems. It had stopped at the gate since round 242 (three answers no longer finish a gate); the gate is now answered in full |
 | `sink-check.mjs` (first build) | 0 problems: the figure goes down over 36 readings, the walk begins after. It had stopped at the title since round 218 (a new game says its level first) |
 | `gate-check.mjs` (first build) | 22 checks, 0 problems: after the pull that ends A1 the follower waits out of Angkor Wat and its conversation opens and ends |
+| Merge and deploy | `main` fast-forwarded to `a6e7e37` on the owner's word; CI (runs 389, 390) and the Pages deploy (run 152, with the mobile suite) succeeded. The server's deploy (Render) was not checked from this session |
 | Live conversations | 4 followers, 12 replies; quoted above |
 
 ## Claim boundary
