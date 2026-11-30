@@ -49,3 +49,15 @@ between his shoulders and torso. Lets fix it. Great otherwise"
 - **Read as:** the map paints the abyss black again, as the first build did, at the threshold now named (50 m); the
   level's dry pit and fog, asked for in the first amendment and not spoken of here ("Great otherwise"), stay. The web
   and the journey are cut off where the surface drops.
+
+## The third amendment
+
+The owner, 2026-11-30, with the first build's map and the second amendment's side by side (verbatim): "Intereting.
+The first picture seems to definitely warp the landscape more smoothly, while the second almost looks like it was cut
+with a knife. Also, the web doesnt get dragged down into the void before being cut off. Is it because the second pic
+is already pulled a lot and the threshold just covers it? it would be cool to have the dragging effect on the web and
+the landscape, with a blackness / fog overlay to add depth"
+
+- **Answered:** no. It came of three drawing rules of the second amendment: the sea kept level until 10 m short of
+  the threshold and then fell with the fourth power; depths under the sea were drawn at 0.3 and the abyss flat; and
+  the web was cut at the brink, on the owner's own word of the message before ("cut off"), which is now withdrawn.

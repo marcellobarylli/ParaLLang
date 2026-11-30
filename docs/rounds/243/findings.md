@@ -8,8 +8,9 @@ character go down through a black hole; and can a follower of the void come up o
 and hold an ordinary conversation about the lore, each of them revealing a bit more than the one before?
 
 (The first build of the day had the abyss as a black surface from 25 m and a site's sinking stopped at three pulls;
-the owner amended both the same evening, and then took the first build's black back for the map, with the web cut
-off where it drops and the journey traced only since the last stitching. This is the build after both.)
+the owner amended both the same evening, then took the first build's black back for the map with the journey traced
+only since the last stitching, and then, finding the result cut too sharply, asked for the land and the web to be
+dragged down into a dark that deepens. This is the build after all three.)
 
 ## Finding
 
@@ -18,11 +19,11 @@ Yes, in headless Chromium at phone size and against the live model.
 - **Every stage, adding up.** The gate that closes A1.1 pulls the land ('A1.1' to 'A1.2'); the jump list names five
   gates that pull where it named two. The journey's first site, 11.6 m over the sea, stands 78 m lower after three
   pulls and 104 m lower after four.
-- **The abyss.** One pull drowns the first sites; two leave the sea over them and nothing black on the map. During
-  the third, black opens in the deepest places and the sea round it darkens and bends down
+- **The abyss.** One pull drowns the first sites; two drag the sea down over them and darken it, with nothing black
+  yet. During the third, black opens in the deepest places, inside slopes of sea that darken as they go down
   ([opening](shots/02-the-abyss-opening.jpg), [after](shots/04-after-the-third-pull.jpg),
-  [the road's map](shots/10-the-map-with-the-abyss.jpg)). The web lies on the land and the level sea and ends at the
-  brink; and only the walk since the second stitching is traced in black, 3 walks of the journey's 21
+  [the road's map](shots/10-the-map-with-the-abyss.jpg)). The web is dragged down with the surface and fades into
+  the dark; and only the walk since the second stitching is traced in black, 3 walks of the journey's 21
   ([before the pull](shots/01-the-walk-since-the-last-stitching.jpg)). In the level the same place is a dry pit: its
   floor is bare rock, with the fog as darker bands over its lowest part
   ([at the bottom](shots/11-the-level-at-the-bottom-of-the-pit.jpg)); from above it is a hole in the sea, dark at the
@@ -68,10 +69,11 @@ Yes, in headless Chromium at phone size and against the live model.
 | Check | Result |
 |---|---|
 | Test suites | server 668 (7 new: `void.test.js`, and the stages and the abyss in `pulls.test.js`), client 440 (3 new), aesthetic 98 (2 new) pass (a CLI-runner timing test and a dungeon-screen test each failed once under load and pass alone); the client builds. The mobile suite was not run (its packages are not installed in this session; `mobile/` is unchanged) |
-| `abyss-check.mjs` | 26 checks, 0 problems. Black on the event's picture: 0 pixels before the third pull, 459 of 124,560 once the land is down; 646 of 47,280 on the road's map. In black, 3 walks of 21. The first site: 78 m down after three pulls, 66.4 m under the sea, in the abyss, on its dry ground; the fog's top at −66.2 m; 1,706 translucent triangles of fog in the level; after a fourth pull the site is 92.4 m under the sea and the fog's top at −92.2 m. The follower's conversation opened 9.0 s after the event |
+| `abyss-check.mjs` | 26 checks, 0 problems. Black on the event's picture: 0 pixels before the third pull, 498 of 124,560 once the land is down; 601 of 47,280 on the road's map. In black, 3 walks of 21. The first site: 78 m down after three pulls, 66.4 m under the sea, in the abyss, on its dry ground; the fog's top at −66.2 m; 1,706 translucent triangles of fog in the level; after a fourth pull the site is 92.4 m under the sea and the fog's top at −92.2 m. The follower's conversation opened 9.0 s after the event |
 | `pull-check.mjs` | 0 problems. It had stopped at the gate since round 242 (three answers no longer finish a gate); the gate is now answered in full |
 | `sink-check.mjs` (first build) | 0 problems: the figure goes down over 36 readings, the walk begins after. It had stopped at the title since round 218 (a new game says its level first) |
 | `gate-check.mjs` (first build) | 22 checks, 0 problems: after the pull that ends A1 the follower waits out of Angkor Wat and its conversation opens and ends |
+| Merge and deploy | `main` fast-forwarded to `a6e7e37` on the owner's word; CI (runs 389, 390) and the Pages deploy (run 152, with the mobile suite) succeeded. The server's deploy (Render) was not checked from this session |
 | Live conversations | 4 followers, 12 replies; quoted above |
 
 ## Claim boundary
@@ -81,8 +83,9 @@ Yes, in headless Chromium at phone size and against the live model.
 - The live conversations are four, in Italian, with one model; the fifth meeting was not played, and the first and
   fourth were played before the amendment's change to the prompt. The followers' text is written once, in English,
   for the model: it is not content of a language pack and was not read by the owner.
-- The map and the level show the abyss differently on purpose: black on the map, a dry pit with fog in the level.
-  Depths under the sea are drawn shallower on the map than the land's relief, so that the black is not hidden.
+- The map and the level show the abyss differently on purpose: a dark that deepens to black on the map, a dry pit
+  with fog in the level. Depths under the sea are drawn at half the land's relief on the map, so that the slopes and
+  the black are not hidden.
 - The road's own map panel (not the event) still draws its ways and the shown journey down into the abyss.
 - The title screen's far landscape colours the abyss but does not lower it.
 - No save from before this round was pulled for a stage's end it had already passed.

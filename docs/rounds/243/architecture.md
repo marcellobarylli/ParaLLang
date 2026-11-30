@@ -124,6 +124,25 @@ says of the map (its points 2 and 4); the level is as the first amendment has it
 5. **The follower's shoulders.** A bar through the top of the chest from shoulder to shoulder, and shoulder joints
    no higher than it: no light shows between the shoulders and the torso.
 
+## Third amendment (2026-11-30): dragged down into the dark
+
+The owner, comparing the first build's map with the second amendment's ([`trail/interview.md`](trail/interview.md)):
+the first warps the land smoothly, the second "almost looks like it was cut with a knife", and its web is not dragged
+down. It replaces points 2 and 3 of the second amendment and the lip of the first.
+
+1. **The sea is dragged down with the land in one curve.** `ABYSS.lip` is 40 m (it was 10): the sea begins to sag
+   where the land's surface is 10 m under it and comes down to the ground at the abyss's edge by the square of the
+   way across (it was the fourth power: level, then a fall). One pull sags it by under a metre over its sites; two by
+   some tens of metres, with no abyss yet. The level has the same surface.
+2. **The dark is a depth, not an edge** (`depthShade`). On the map whatever lies under the sea's level has a
+   blackness over it that thickens with its depth: none at 3 m under, all of it at the abyss's 50 m. The sagging sea
+   is lit as a slope is, so the warp shows, and has no haze. The abyss itself is black as before.
+3. **Sunken heights are drawn at half** (`ROAD_MAP.sunk`, it was 0.3), the abyss still no deeper than its edge, so
+   the slopes into it and its black both show.
+4. **The web and the journey are dragged down and fade** (`veil`). They lie on the sagging surface, are drawn where
+   it now is, and fade by the same measure as the picture under them, in six steps (a line is kept as six paths, so a
+   frame still strokes the whole web in a few calls); at the abyss's depth they are gone. Nothing is cut at a brink.
+
 ## Decided without the owner
 
 - **What a transition is** (decision 1), and that Angkor Wat stays where round 218 put it: at the gates that end a
@@ -147,5 +166,8 @@ docs/rounds/243/shots/first-pull`, `node client/scripts/sink-check.mjs <dir>`, `
 
 ## Status
 
-Built on the branch `claude/youthful-dijkstra-acw4yn`; seen in headless Chromium at phone size, not on a phone. Not
-merged to `main` and not deployed: the owner did not ask for it.
+Built on the branch `claude/youthful-dijkstra-acw4yn`; seen in headless Chromium at phone size, not on a phone.
+Merged to `main` on the owner's word, after the third amendment ("Looks beautiful. Merge to main, the other agent will
+deploy when theirs is in"). A push to `main` is itself what deploys (GitHub Pages builds the page, Render the
+server), so the round went out with the merge; the session of rounds 244 and 245, which build on this one, lands
+after it.

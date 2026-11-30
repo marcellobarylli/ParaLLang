@@ -3,9 +3,9 @@
 // but not watched. The browser then opens on that save and:
 //
 //   1. the way on leads to the pull's event: only the walks since the second stitching are traced in black; the land
-//      of the journey's first sites, already down twice, goes down a third time (the stitchings add up); black opens
-//      in its deepest part on the map and the sea darkens and bends down into it; the web is cut off where the
-//      surface drops; the fairy ring comes up as before
+//      of the journey's first sites, already down twice, goes down a third time (the stitchings add up); the sea is
+//      dragged down with it in one curve and darkens with its depth, black at the abyss's; the web is dragged down
+//      with the surface and fades into the dark; the fairy ring comes up as before
 //   2. after the event nothing is on the screen but the level: a black hole opens where the player stands and is
 //      watched for five seconds; then a follower of the void (a black mannequin with a mushroom's cap and a few white
 //      points) rises out of it, and its conversation opens
@@ -96,7 +96,7 @@ await game.run(async ({ page, check, shot, tap, say, runtime }) => {
   await page.locator('.pull-event').waitFor({ timeout: 30000 });
   await until(page, 'still');
   const before = await blackOf(page, '.pull-event canvas');
-  check(before.black === 0, 'before the third pull nothing on the map is black: two pulls made no abyss here');
+  check(before.black < 60, `before the third pull next to nothing on the map is black (${before.black} pixels): two pulls dragged the sea down and darkened it, and made no abyss to speak of`);
   await until(page, 'breath');
   const walked = (await runtime.service.getRoadWalk(learnerId)).walk.nodes.length - 1;
   const hops = await page.evaluate(() => window.__parallangPull.hops);

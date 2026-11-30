@@ -376,10 +376,10 @@ it calls Claude through the owner's subscription (the `claude-cli` adapter).
   surface 50 m under the sea's level there is the abyss (`ABYSS`, `seaAt`, `fogTopOf`, and the pulled terrain's
   `underAt`, `waterAt`, `abyssAt` and `abyss.fogTop` in `pulls.js`): the sea is gone and the ground lies dry (bare
   rock in the level), the sea's surface bends down to the ground at the pit's edge, and a translucent black fog lies
-  in the lowest 5 m, a pull lower after every stitching (the `mist` material in the level). The map paints the abyss black
-  (`paintMap`; depths under the sea are drawn shallower, `drawnHeight`), and the pull's event cuts the web and the
-  journey off where the surface drops (`dropped` in `client/src/pullEvent.js`) and traces in black only the walks
-  since the stitching before. Once a pull is seen, a follower of the void waits where the learner stands: `road.current` is a conversation
+  in the lowest 5 m, a pull lower after every stitching (the `mist` material in the level). On the map whatever is under the sea's level is
+  darkened by its depth, black at the abyss's (`depthShade`; depths under the sea are drawn at half, `drawnHeight`),
+  and the pull's event drags the web and the journey down with the surface, fading by the same measure (`veil` in
+  `client/src/pullEvent.js`), and traces in black only the walks since the stitching before. Once a pull is seen, a follower of the void waits where the learner stands: `road.current` is a conversation
   of kind `void`, a review's objectives asked for by an authored figure (`content/world/void.yaml`, one meeting a
   pull, each told what the earlier ones said; given to the model with `prompts/system/void.txt`). The page plays its
   coming before the conversation (`roadPhase: 'apparition'`): a black hole on the ground, watched for five seconds,

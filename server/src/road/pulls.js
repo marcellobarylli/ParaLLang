@@ -31,8 +31,8 @@
 // already under it) ABYSS.depth metres under the sea's level, the sea is gone: what is left is a dry pit, the pulled
 // ground itself, with a little black fog lying in its lowest part. The fog's top is ABYSS.fog.band metres over the
 // lowest pulled site, so it sinks with every stitching. The sea does not end in mid air beside the pit: over the
-// last ABYSS.lip metres before that depth its surface bends down to the ground at the pit's edge and ends there, so
-// the water is seen to run into it. All of it is read from one number, `underAt`:
+// last ABYSS.lip metres before that depth its surface is dragged down with the land, to the ground at the pit's
+// edge, and ends there, so the water is seen to run into it. All of it is read from one number, `underAt`:
 //
 //   underAt(x, z)   metres the surface the land had lies under the sea's level now (less than nothing on dry land)
 //   waterAt(x, z)   the sea's surface there: its level, lower where it bends into the abyss, the ground in the abyss
@@ -58,7 +58,10 @@ export const PULL = Object.freeze({
 // first order of the day had the abyss black from 25 m).
 export const ABYSS = Object.freeze({
   depth: 50, // metres under the sea's level: where the land's surface was pulled lower than this, the sea is gone
-  lip: 10, // metres short of that over which the sea's surface bends down to the abyss's edge
+  // Metres short of that over which the sea's surface is drawn down to the abyss's edge. Wide (the owner, on the
+  // third look: the land should warp smoothly, not look "cut with a knife"): the sea begins to sag where the land is
+  // 10 m under it and goes down with it in one long curve.
+  lip: 40,
   // The black fog at the bottom: its top is `band` metres over the lowest pulled site and it thickens downward; it
   // is drawn as `layers` translucent sheets, each `opacity` black.
   fog: Object.freeze({ band: 5, layers: 5, opacity: 0.24 }),
@@ -67,12 +70,12 @@ export const ABYSS = Object.freeze({
 /**
  * Round 243: how far down towards its bed the sea's surface is drawn, as a share, where the surface the land had is
  * `under` metres under the sea's level: nothing until the lip, all the way at the abyss's edge and beyond (the water
- * meets the ground there and ends). It stays nearly level over most of the lip and plunges at the edge, as water
- * does at a weir (the fourth power of the way across the lip).
+ * meets the ground there and ends). The square of the way across the lip: it leaves the level without a crease and
+ * steepens steadily, so the sea is dragged down with the land in one curve.
  */
 export function seaShare(under) {
   const u = Math.min(1, Math.max(0, (under - (ABYSS.depth - ABYSS.lip)) / ABYSS.lip));
-  return u ** 4;
+  return u * u;
 }
 
 /** Round 243: the sea's surface over ground at `ground` metres, where the land's surface is `under` under the sea: never under the ground. */
