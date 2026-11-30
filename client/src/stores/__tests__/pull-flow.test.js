@@ -4,7 +4,7 @@
 // world event instead of walking; the event watched, and the land that is the pulled one from then on.
 import { afterAll, expect, test, vi } from 'vitest';
 import { createGameStore } from '../gameStore.js';
-import { TITLE_KEY, titleOf } from '../roadSlice.js';
+import { TITLE_KEY, titleOf, voidKey } from '../roadSlice.js';
 import { DUNGEON } from '../../dungeon.js';
 import { ATLAS } from '../../atlas.js';
 import { cleanUp, createRoadServer } from '../../__tests__/roadServer.js';
@@ -77,9 +77,9 @@ test('the gate that ends A1 pulls the land: the way on leads to the event, and t
   const start = s().road.at;
   await throughTheGate(ctx);
   const gateSite = s().road.at;
-  expect(s().roadResult.worldEvent).toEqual({ kind: 'pull', number: 1, from: 'A1', to: 'A2' });
+  expect(s().roadResult.worldEvent).toEqual({ kind: 'pull', number: 1, from: 'A1.2', to: 'A2.1' }); // round 243: by stage
   // Round 215: the pull takes the sites whose conversation was finished: the gate's. The start was only stood at.
-  expect(s().road.event).toMatchObject({ kind: 'pull', number: 1, pull: { depth: PULL.depth, sites: [gateSite], from: 'A1', to: 'A2' } });
+  expect(s().road.event).toMatchObject({ kind: 'pull', number: 1, pull: { depth: PULL.depth, sites: [gateSite], from: 'A1.2', to: 'A2.1' } });
   expect([s().road.pulled, s().titlePulled, s().roadEventOpen]).toEqual([[], [], false]);
   // Continue does not walk: it opens the event, with the journey it draws.
   await s().roadContinue();
@@ -92,7 +92,14 @@ test('the gate that ends A1 pulls the land: the way on leads to the event, and t
   // Watched to the end.
   const shown = s().roadShown;
   await s().endRoadEvent();
-  expect([s().roadEventOpen, s().roadEventWalk, s().roadPhase, s().encounter, s().roadError, s().roadArrival]).toEqual([false, null, 'hub', null, null, 'stand']);
+  // Round 243: on the pulled land a follower of the void comes up where the player stands: the level alone, while
+  // its conversation is written; the player is out of the old place the gate stood in.
+  expect([s().roadEventOpen, s().roadEventWalk, s().roadPhase, s().roadError, s().roadArrival]).toEqual([false, null, 'apparition', null, 'stand']);
+  expect([s().road.current.kind, s().road.current.character.name, s().road.here.dungeon]).toEqual(['void', 'Hub', null]);
+  const key = voidKey(s().road);
+  expect([key, s().roadApparition, s().roadRisen]).toEqual([`${gateSite}#${s().road.step}`, key, null]);
+  await vi.waitFor(() => expect(s().encounter?.character.name).toBe('Hub')); // written meanwhile, and waiting for the follower to be up
+  expect(s().roadPhase).toBe('apparition');
   expect(s().roadShown).toBe(shown + 1);
   expect(s().road.event).toBe(null);
   expect(s().road.pulled.map((pull) => pull.sites)).toEqual([[gateSite]]);
@@ -100,10 +107,47 @@ test('the gate that ends A1 pulls the land: the way on leads to the event, and t
   // The title of the next visit shows the pulled land.
   expect(titleOf(storage).pulled).toEqual(s().road.pulled);
   expect(JSON.parse(storage.values.get(TITLE_KEY)).seed).toBe(s().road.seed);
+  // The follower is up (the 3D view says so): its conversation opens. A second coming is not played.
+  s().onRoadRisen();
+  expect([s().roadPhase, s().roadRisen, s().roadApparition]).toEqual(['encounter', key, null]);
+  s().roadAppear();
+  expect(s().roadPhase).toBe('encounter');
+  await finish(ctx);
+  expect([s().roadResult.kind, s().roadResult.worldEvent, voidKey(s().road)]).toEqual(['void', undefined, null]);
   // And now the way on walks.
   await s().endRoadEvent();
   await s().roadContinue();
   expect([s().roadPhase, s().road.at === gateSite, s().roadEventOpen]).toEqual(['travel', false, false]);
+});
+
+test('round 243: a follower who was not met yet comes up again after a reload, and a start that fails leaves the site\'s card', async () => {
+  const server = createRoadServer();
+  const storage = memoryStorage();
+  const ctx = await onTheRoad({ storage, server });
+  await throughTheGate(ctx);
+  await ctx.s().roadContinue();
+  await ctx.s().endRoadEvent();
+  expect(ctx.s().roadPhase).toBe('apparition');
+  await vi.waitFor(() => expect(ctx.s().encounterLoading).toBe(false));
+  // Another page on the same save: the follower waits at the site; the hub does not prepare its conversation ahead,
+  // and the coming is played when the screen asks for it.
+  const again = await onTheRoad({ storage, server });
+  expect([again.s().roadPhase, again.s().road.current.kind, again.s().roadRisen]).toEqual(['hub', 'void', null]);
+  expect(again.s().roadPrepare()).toBe(undefined);
+  expect(again.s().encounterLoading).toBe(false);
+  await again.s().roadAppear();
+  expect(again.s().roadPhase).toBe('apparition');
+  // The follower is up before the conversation could be started: the site's card says why, with Talk on it.
+  const failing = await onTheRoad({ storage, server });
+  const start = server.api.startEncounter;
+  server.api.startEncounter = async () => { throw new Error('offline'); };
+  await failing.s().roadAppear();
+  expect([failing.s().roadPhase, failing.s().roadError]).toEqual(['apparition', 'offline']);
+  failing.s().onRoadRisen();
+  expect([failing.s().roadPhase, failing.s().roadRisen]).toEqual(['hub', voidKey(failing.s().road)]);
+  server.api.startEncounter = start;
+  await failing.s().roadTalk();
+  expect([failing.s().roadPhase, failing.s().encounter.character.name]).toEqual(['encounter', 'Hub']);
 });
 
 test('an event not watched is still owed after a reload, and one the server could not be told of plays again', async () => {

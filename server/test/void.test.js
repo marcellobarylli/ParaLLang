@@ -1,0 +1,112 @@
+// Round 243: the followers of the void. After every pull has been watched, one of them comes up out of the ground
+// where the learner stands: a conversation of kind 'void' is put at their site (service.js `followerAfter`), a
+// review's objectives asked for by an authored figure who speaks of what is under the world (content/world/void.yaml,
+// prompts/system/void.txt). It plays as any road conversation does and pulls nothing.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { loadGameContent } from '../src/content-loader.js';
+import { PACING } from '../src/road/pacing.js';
+import { api } from './helpers.js';
+import { moveTo, road, roadRuntime, startHere, talkHere } from './road-helpers.js';
+
+const jump = (runtime, learnerId, body) => api(runtime, '/api/road/jump', { learnerId, method: 'POST', body });
+const seen = (runtime, learnerId, number) => api(runtime, '/api/road/event', { learnerId, method: 'POST', body: { number } });
+
+// Plays the gate that closes the unit at `index` (streamlined) and returns the road after its pull was watched.
+async function pullAfter(runtime, learnerId, units, index, number) {
+  let view = (await jump(runtime, learnerId, { unitId: units[index].id, gate: true })).data;
+  view = (await moveTo(runtime, learnerId, view.road.rails)).data;
+  assert.ok(view.road.here.dungeon, 'the gate is in an old place');
+  const turn = await talkHere(runtime, learnerId);
+  assert.equal(turn.roadResult.worldEvent.number, number);
+  view = (await road(runtime, learnerId)).data;
+  assert.equal(view.road.current, null, 'nobody is here until the pull has been watched');
+  return (await seen(runtime, learnerId, number)).data;
+}
+
+test('the pack has the followers: one meeting a pull, the first naming the mushrooms and keeping the rest back', () => {
+  const { followers, curriculum } = loadGameContent({ language: 'it' });
+  assert.ok(followers.meetings.length >= curriculum.stages.length - 1, 'a meeting for every change of stage');
+  const [first] = followers.meetings;
+  assert.match(first.says.join(' '), /mushrooms/i);
+  assert.doesNotMatch(first.says.join(' '), /void|abyss|spore|world/i, 'the first gives little away');
+  assert.match(followers.figure, /mannequin/);
+  assert.match(followers.figure, /cap/);
+  assert.match(followers.figure, /white points/);
+  // The white points are told only at the last meeting.
+  followers.meetings.slice(0, -1).forEach((meeting) => assert.doesNotMatch(meeting.says.join(' '), /spores/i));
+  assert.match(followers.meetings.at(-1).says.join(' '), /spores/i);
+  assert.equal(new Set(followers.meetings.map((meeting) => meeting.name)).size, followers.meetings.length);
+  assert.equal(PACING.hints.void, 1);
+});
+
+test('a watched pull puts a follower of the void where the learner stands, every time; their conversation is a review about the lore and pulls nothing', async (t) => {
+  const { runtime, content, provider, learnerId } = await roadRuntime(t, { streamlined: true });
+  const units = content.curriculum.units;
+  await talkHere(runtime, learnerId);
+  // The first change of stage (A1.1 to A1.2): the gate after the sixth unit.
+  let view = await pullAfter(runtime, learnerId, units, 5, 1);
+  const here = view.road.at;
+  assert.equal(view.road.event, null);
+  assert.equal(view.road.here.dungeon, null, 'the learner is out on the road again');
+  assert.deepEqual([view.road.current.kind, view.road.current.character.name, view.road.current.title], ['void', 'Hub', 'Someone from below']);
+  assert.match(view.road.current.character.description, /mannequin/);
+  assert.ok(view.road.frontier.length > 0, 'the ways on are still there');
+  // A reload: still there. Streamlined mode does not replace it with the next unit's conversation.
+  view = (await road(runtime, learnerId)).data;
+  assert.equal(view.road.current.kind, 'void');
+  const stored = (await runtime.service.loadEnvelope(learnerId)).road.current;
+  assert.deepEqual([stored.node, stored.activity.kind, stored.activity.pull], [here, 'void', 1]);
+  assert.ok(stored.activity.picks.length >= 1 && stored.activity.picks.length <= PACING.reviewObjectives);
+  // The conversation: the narrator is told who this is, what it lets fall and what it keeps back.
+  const prompts = [];
+  const narrate = provider.narrate.bind(provider);
+  provider.narrate = (messages) => { prompts.push(messages[0].content); return narrate(messages); };
+  const started = await startHere(runtime, learnerId);
+  assert.equal(started.status, 200);
+  assert.deepEqual([started.data.encounter.character.name, started.data.encounter.road.kind, started.data.encounter.road.title], ['Hub', 'void', 'Someone from below']);
+  const system = prompts.at(-1);
+  assert.match(system, /WHO Hub IS\. Hub is not one of the people of the road/);
+  assert.match(system, /black hole opened in the ground/);
+  assert.match(system, /The mushrooms have come up round it/);
+  assert.match(system, /What Hub keeps back this time/);
+  assert.doesNotMatch(system, /THE WORLD Hub LIVES IN/, 'not the people of the road\'s block');
+  assert.doesNotMatch(system, /\{\{/, 'every placeholder is filled');
+  // Its objectives are a review's: words met before, asked for without being said first, one hint each.
+  const definition = runtime.service.definition(runtime.service.encounters.get(learnerId));
+  assert.ok(definition.encounter.objectives.every((objective) => objective.hint_limit === 1 && !objective.recall_intent));
+  assert.equal(definition.encounter.id, 'road_void_1');
+  provider.narrate = narrate;
+  // Finished: it counts as a conversation, pulls nothing, and nobody waits here any more.
+  const before = (await runtime.service.loadEnvelope(learnerId)).road;
+  const turn = await talkHere(runtime, learnerId);
+  assert.equal(turn.roadResult.kind, 'void');
+  assert.equal(turn.roadResult.worldEvent, undefined);
+  view = (await road(runtime, learnerId)).data;
+  assert.deepEqual([view.road.current, view.road.event, view.road.step, view.road.pulled.length], [null, null, before.step + 1, 1]);
+  assert.equal(view.curriculum.position.unitId, units[6].id, 'the curriculum is where it was');
+  assert.equal(view.road.log[0].kind, 'void');
+  // The second change of stage: another follower, the next meeting.
+  view = await pullAfter(runtime, learnerId, units, 11, 2);
+  assert.deepEqual([view.road.current.kind, view.road.current.character.name], ['void', 'Valley']);
+  // Walking on leaves them behind, as any conversation may be left.
+  view = (await moveTo(runtime, learnerId, view.road.rails)).data;
+  assert.notEqual(view.road.current?.kind, 'void');
+});
+
+test('the full pacing has its follower too, and a pull beyond the last meeting is met by the last', async (t) => {
+  const { runtime, content, learnerId } = await roadRuntime(t); // streamlined off
+  const units = content.curriculum.units;
+  let view = (await jump(runtime, learnerId, { unitId: units[5].id, gate: true })).data;
+  await moveTo(runtime, learnerId, view.road.frontier.find((site) => site.offer.kind === 'checkpoint').id);
+  const turn = await talkHere(runtime, learnerId);
+  assert.deepEqual(turn.roadResult.worldEvent, { kind: 'pull', number: 1, from: 'A1.1', to: 'A1.2' });
+  view = (await seen(runtime, learnerId, 1)).data;
+  assert.deepEqual([view.road.current.kind, view.road.current.character.name], ['void', 'Hub']);
+  const { describeActivity } = await import('../src/road/encounters.js');
+  const { graphFor } = await import('../src/road/graph.js');
+  const { createTerrain } = await import('../src/road/terrain.js');
+  const node = graphFor(view.road.seed, createTerrain).node(view.road.at);
+  const late = describeActivity({ curriculum: content.curriculum, seed: view.road.seed, node, step: 3, activity: { kind: 'void', pull: 40, picks: [] }, currentUnitId: units[6].id, followers: content.followers });
+  assert.equal(late.character.name, content.followers.meetings.at(-1).name);
+});

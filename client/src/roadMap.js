@@ -15,8 +15,14 @@
 // as it will be; `paintMap(prepared, t)` paints it with the ground a share `t` of the way from the one to the other,
 // quickly enough to do every frame. Round 215: ground that goes under the sea's level on the way is water from there
 // on. `renderMap` is the two together.
+//
+// Round 243: the abyss (pulls.js). Where the pulls have drawn the land's surface ABYSS.depth metres under the sea the
+// picture is black, with no light and no haze on it, and drawn as deep as it is; round it the sea bends down to its
+// edge and darkens as it goes, so that the water is seen to run into it. A point's height in the picture may now be
+// under the sea's level (`project` no longer lifts it to the sea).
 
 import { hash } from '../../server/src/road/terrain.js';
+import { ABYSS, seaDip } from '../../server/src/road/pulls.js';
 
 export const ROAD_MAP = Object.freeze({
   width: 100, // the picture in the overlay's units
@@ -54,7 +60,7 @@ export function createMapView(points, { width = ROAD_MAP.width, height = ROAD_MA
   const lift = scale * RISE * relief; // overlay units per metre of height
   return Object.freeze({
     width, height, scale, lift,
-    project: (x, z, h = 0) => [cx + (x - z) * scale, cy + (x + z) * scale * TAN30 - Math.max(0, h) * lift],
+    project: (x, z, h = 0) => [cx + (x - z) * scale, cy + (x + z) * scale * TAN30 - h * lift], // round 243: `h` may be under the sea (the abyss)
     ground(sx, sy) {
       const [p, q] = [(sx - cx) / scale, (sy - cy) / (scale * TAN30)];
       return { x: (q + p) / 2, z: (q - p) / 2 };
@@ -73,6 +79,14 @@ const LAND = {
 const BAND = { shore: [0, 2], meadow: [1, 36], forest: [1, 36], highland: [36, 58], snow: [58, 100] };
 const COLOURS = { crown: [58, 112, 60], tree: [26, 62, 42], shallow: [78, 146, 150], deep: [28, 58, 96], haze: [182, 200, 220] };
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
+
+// Round 243: how much of its colour the sea keeps where the surface the land had lies `under` metres under the sea's
+// level: all of it before the abyss's lip, none at the abyss's edge.
+const LIP_FROM = ABYSS.depth - ABYSS.lip;
+function swallowed(under) {
+  const u = clamp((under - LIP_FROM) / ABYSS.lip, 0, 1);
+  return 1 - u * u * (3 - 2 * u);
+}
 
 // The colour of a kind of ground `h` metres up, before the light.
 const toneOf = (cover, biome, h) => {
@@ -94,9 +108,13 @@ function landAt(terrain, x, z, h) {
  * with it, so the two agree.
  */
 export function groundColour(terrain, x, z, h = terrain.heightAt(x, z)) {
+  // Round 243: the abyss is black, and the sea darkens towards it.
+  const under = terrain.underAt ? terrain.underAt(x, z, h) : -Infinity;
+  if (under >= ABYSS.depth) return [0, 0, 0];
   if (h <= terrain.waterY) {
     const deep = clamp((terrain.waterY - h) / 9, 0, 1);
-    return COLOURS.shallow.map((value, i) => (value + (COLOURS.deep[i] - value) * deep) / 255);
+    const lit = swallowed(under);
+    return COLOURS.shallow.map((value, i) => ((value + (COLOURS.deep[i] - value) * deep) / 255) * lit);
   }
   return landAt(terrain, x, z, h).base.map((value) => value / 255);
 }
@@ -125,6 +143,11 @@ export function prepareMap(terrain, view, { columns = ROAD_MAP.columns, sunk = n
   const tone = new Float64Array(count * 3); // the land's colour before the light (where it is land)
   const toneAfter = sunk ? new Float64Array(count * 3) : null;
   const trees = new Uint8Array(count); // 1: a tree stands here; 2: one stands here once the ground has sunk
+  // Round 243: how far under the sea's level the surface the land had lies (pulls.js `underAt`), now and once sunk.
+  const under = new Float64Array(count);
+  const underAfter = sunk ? new Float64Array(count) : null;
+  const underOf = (land, x, z, h) => (land.underAt ? land.underAt(x, z, h) : -Math.max(h - land.waterY, 0));
+  let deep = false; // whether any of it is at the abyss's lip or beyond; a picture with none is painted as it always was
   for (let r = -pad; r < rows; r += 1) {
     for (let c = 0; c < wide; c += 1) {
       const at = view.ground((c - pad + 0.5) * unit, (r + 0.5) * unit);
@@ -133,6 +156,9 @@ export function prepareMap(terrain, view, { columns = ROAD_MAP.columns, sunk = n
       ground[index] = h;
       const later = sunk ? sunk.heightAt(at.x, at.z) : h;
       if (after) after[index] = later;
+      under[index] = underOf(terrain, at.x, at.z, h);
+      if (underAfter) underAfter[index] = underOf(sunk, at.x, at.z, later);
+      if (under[index] > LIP_FROM || (underAfter && underAfter[index] > LIP_FROM)) deep = true;
       if (c < pad || c >= columns + pad || r < 0) continue; // these are only for the light of their neighbours
       if (h > terrain.waterY) {
         const land = landOf(terrain, at.x, at.z, Math.fround(h));
@@ -149,7 +175,7 @@ export function prepareMap(terrain, view, { columns = ROAD_MAP.columns, sunk = n
   // Metres on the ground between the two samples the light compares, across and into the picture.
   const acrossMetres = (2 * pad * unit) / view.scale / Math.SQRT2;
   const intoMetres = (pad * unit) / (view.scale * TAN30) / Math.SQRT2;
-  return { width: columns, height, rows, pad, wide, liftPx, waterY: terrain.waterY, ground, after, tone, toneAfter, trees, acrossMetres, intoMetres };
+  return { width: columns, height, rows, pad, wide, liftPx, waterY: terrain.waterY, ground, after, tone, toneAfter, trees, acrossMetres, intoMetres, under, underAfter, deep };
 }
 
 /**
@@ -158,33 +184,45 @@ export function prepareMap(terrain, view, { columns = ROAD_MAP.columns, sunk = n
  * pixel is painted. `into` is a picture to paint over (one of the same size, from an earlier call).
  */
 export function paintMap(prepared, t = 0, into = null) {
-  const { width: columns, height, rows, pad, wide, liftPx, waterY, ground, after, tone, toneAfter, trees, acrossMetres, intoMetres } = prepared;
+  const { width: columns, height, rows, pad, wide, liftPx, waterY, ground, after, tone, toneAfter, trees, acrossMetres, intoMetres, under, underAfter, deep } = prepared;
   const share = after ? clamp(t, 0, 1) : 0;
   const data = into?.data ?? new Uint8ClampedArray(columns * height * 4);
   const [hazeR, hazeG, hazeB] = COLOURS.haze;
   const [crownR, crownG, crownB] = COLOURS.crown;
   const [footR, footG, footB] = COLOURS.tree;
-  const { shallow, deep } = COLOURS;
+  const { shallow, deep: deepSea } = COLOURS;
   // The ground's height now, and the surface the light falls on: the ground, or the water over it.
   const heightOf = share >= 1 ? (index) => after[index] : share > 0 ? (index) => ground[index] + share * (after[index] - ground[index]) : (index) => ground[index];
-  const surface = (index) => Math.fround(Math.max(waterY, heightOf(index)));
+  // Round 243: how far under the sea the surface the land had lies now; the sea's surface over it (lower at the
+  // abyss's lip); and what the light falls on: the ground, the water over it, or the abyss.
+  const underNow = !deep ? null : share >= 1 && underAfter ? (index) => underAfter[index] : share > 0 && underAfter ? (index) => under[index] + share * (underAfter[index] - under[index]) : (index) => under[index];
+  const surface = !deep
+    ? (index) => Math.fround(Math.max(waterY, heightOf(index)))
+    : (index) => { const sunk = underNow(index); return Math.fround(sunk >= ABYSS.depth ? waterY - sunk : Math.max(waterY - seaDip(sunk), heightOf(index))); };
   for (let c = 0; c < columns; c += 1) {
     let open = height; // the pixels above this one are not painted yet
     let nearer = null; // the height of the sample in front of this one
+    let last = null; // round 243: the colour last painted in this column
     for (let r = rows - 1; r >= 0 && open > 0; r -= 1) {
       const index = (r + pad) * wide + c + pad;
       const below = heightOf(index);
-      const h = Math.fround(Math.max(waterY, below));
+      const sunk = deep ? underNow(index) : -Infinity;
+      const gone = sunk >= ABYSS.depth; // the abyss
+      const level = deep && !gone ? waterY - seaDip(sunk) : waterY; // the sea's surface here
+      const h = Math.fround(gone ? waterY - sunk : Math.max(level, below));
       let red;
       let green;
       let blue;
       let light = 1;
       let tree = false;
-      if (below <= waterY) {
-        const depth = clamp((waterY - below) / 9, 0, 1);
-        red = shallow[0] + (deep[0] - shallow[0]) * depth;
-        green = shallow[1] + (deep[1] - shallow[1]) * depth;
-        blue = shallow[2] + (deep[2] - shallow[2]) * depth;
+      if (gone) {
+        red = 0; green = 0; blue = 0;
+      } else if (below <= level) {
+        const depth = clamp((level - below) / 9, 0, 1);
+        const lit = deep ? swallowed(sunk) : 1; // the sea goes dark as it runs into the abyss
+        red = (shallow[0] + (deepSea[0] - shallow[0]) * depth) * lit;
+        green = (shallow[1] + (deepSea[1] - shallow[1]) * depth) * lit;
+        blue = (shallow[2] + (deepSea[2] - shallow[2]) * depth) * lit;
       } else {
         // The land's colour: as it was, as it will be, or between; land that is on its way under keeps its own.
         const [was, will] = [ground[index] > waterY, Boolean(after) && after[index] > waterY];
@@ -207,8 +245,8 @@ export function paintMap(prepared, t = 0, into = null) {
       nearer = h;
       const y = Math.max(0, Math.floor(r + 0.5 - h * liftPx));
       if (y >= open) continue;
-      // A little of the sky's colour over the far ground, so the picture has depth.
-      const far = r < height ? 0.26 * (1 - r / height) ** 2 : 0;
+      // A little of the sky's colour over the far ground, so the picture has depth (none over the abyss: it is black).
+      const far = r < height && !gone ? 0.26 * (1 - r / height) ** 2 : 0;
       red += (hazeR - red) * far;
       green += (hazeG - green) * far;
       blue += (hazeB - blue) * far;
@@ -217,6 +255,7 @@ export function paintMap(prepared, t = 0, into = null) {
         data[pixel] = red; data[pixel + 1] = green; data[pixel + 2] = blue; data[pixel + 3] = 255;
       }
       open = y;
+      last = [red, green, blue];
       // A tree is two pixels over its ground: a lit crown on a dark foot.
       if (tree) {
         for (let n = 0; n < ROAD_MAP.treePixels && open > 0; n += 1) {
@@ -227,6 +266,12 @@ export function paintMap(prepared, t = 0, into = null) {
           data[pixel] = tr + (hazeR - tr) * far; data[pixel + 1] = tg + (hazeG - tg) * far; data[pixel + 2] = tb + (hazeB - tb) * far; data[pixel + 3] = 255;
         }
       }
+    }
+    // Round 243: ground at the far edge that lies under the sea's level (the abyss) is drawn lower than the edge, so
+    // the pixels over it take the colour of what was painted last. Every pixel is painted.
+    for (let row = 0; row < open; row += 1) {
+      const pixel = (row * columns + c) * 4;
+      data[pixel] = last ? last[0] : hazeR; data[pixel + 1] = last ? last[1] : hazeG; data[pixel + 2] = last ? last[2] : hazeB; data[pixel + 3] = 255;
     }
   }
   return into ?? { width: columns, height, data };

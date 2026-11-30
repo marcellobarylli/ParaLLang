@@ -22,7 +22,7 @@
 //
 // Pure: no DOM, no canvas, no clock. The component (components/PullEvent.jsx) draws what this says.
 import { GRAPH } from '../../server/src/road/graph.js';
-import { withPulls } from '../../server/src/road/pulls.js';
+import { ABYSS, abyssOf, seaDip, withPulls } from '../../server/src/road/pulls.js';
 import { ROAD_MAP, createMapView, prepareMap } from './roadMap.js';
 import { landOf } from './land.js';
 import { mushroomsOf } from '../../server/src/road/mushrooms.js';
@@ -147,16 +147,26 @@ function routeLine(graph, from, to) {
   return line;
 }
 
-/** Where what is drawn at a point ([x, z, ground, dip]) stands, the ground a share of the way down: on the ground, or on the water over it. */
-export const surfaceAt = (point, share, waterY = 0) => Math.max(waterY, point[2] + share * point[3]);
+/**
+ * Where what is drawn at a point ([x, z, ground, dip, under]) stands, the ground a share of the way down: on the
+ * ground, or on the water over it. Round 243: `under` is how far under the sea's level the surface the land had lies
+ * before the pull (pulls.js `underAt`); with it the water is lower where the sea bends into the abyss, and a point in
+ * the abyss stands on the abyss.
+ */
+export function surfaceAt(point, share, waterY = 0) {
+  const ground = point[2] + share * point[3];
+  const under = point[4] === undefined ? -Infinity : point[4] - share * point[3];
+  return under >= ABYSS.depth ? waterY - under : Math.max(waterY - seaDip(under), ground);
+}
 
 /**
  * Everything the event of `pull` shows, worked out at once (this is the wait before the screen shows anything):
  *
  *   view       the map's frame (roadMap.js), holding the whole journey, `aspect` (height over width) as the screen is
  *   prepared   the landscape read for painting, before and after (roadMap.js `paintMap(prepared, share)`)
- *   lift       (x, z) -> [ground, dip]: the ground's height at a point before the pull, and how far it sinks. What is
- *              drawn there stands on `surfaceAt(point, share)`: the ground, or the water once the ground is under it
+ *   lift       (x, z) -> [ground, dip, under]: the ground's height at a point before the pull, how far it sinks, and
+ *              (round 243) how far under the sea the surface the land had lies. What is drawn there stands on
+ *              `surfaceAt(point, share)`: the ground, the water once the ground is under it, or the abyss
  *   journey    the walks, in order: [{ from, to, points: [[x, z, ground, dip], ...] }]
  *   sites      the sites of the journey, each once, in order: [[x, z, ground, dip], ...] (the start first)
  *   here       where the player stands: [x, z, ground, dip]
@@ -175,7 +185,8 @@ export function createPullEvent({ seed, pulled = [], pull, walk = [], at, aspect
   const pullAfter = after.terrain.pullAt ?? (() => 0);
   const dipAt = (x, z) => pullAfter(x, z) - pullBefore(x, z);
   const waterY = plain.terrain.waterY;
-  const lift = (x, z) => [before.terrain.heightAt(x, z), dipAt(x, z)];
+  const { underAt } = abyssOf(before.terrain);
+  const lift = (x, z) => { const ground = before.terrain.heightAt(x, z); return [ground, dipAt(x, z), underAt(x, z, ground)]; };
   const point = (x, z) => [x, z, ...lift(x, z)];
   const graph = plain.graph;
   const ids = walk.filter((id) => graph.node(id));

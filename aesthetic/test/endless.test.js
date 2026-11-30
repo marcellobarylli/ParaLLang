@@ -3,10 +3,10 @@
 // inside the style's triangle budget wherever the camera stands.
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { ENDLESS, PS1_STYLE, buildChunk, createCairn, createEndlessWorld, createStandIn, createTrack } from '../src/index.js';
+import { ENDLESS, PS1_STYLE, buildChunk, chunkHeightAt, createCairn, createEndlessWorld, createFollower, createHole, createStandIn, createTrack } from '../src/index.js';
 import { TERRAIN, createTerrain } from '../../server/src/road/terrain.js';
 import { createGraph } from '../../server/src/road/graph.js';
-import { PULL, withPulls } from '../../server/src/road/pulls.js';
+import { ABYSS, PULL, withPulls } from '../../server/src/road/pulls.js';
 
 const terrain = createTerrain(4242);
 const meshes = (object) => { const out = []; object.traverse((o) => o.isMesh && out.push(o)); return out; };
@@ -78,7 +78,12 @@ describe('the endless level', () => {
     assert.equal(of(before, ['water']).length, 0, 'the start of a road is dry land');
     const [water] = of(after, ['water']);
     assert.ok(water, 'the pulled start has water');
-    for (let k = 0; k < water.geometry.attributes.position.count; k += 1) assert.equal(water.geometry.attributes.position.getY(k), terrain.waterY);
+    // Round 243: at the sea's level, or a little under it where the pull has drawn the land far down (pulls.js seaDip).
+    for (let k = 0; k < water.geometry.attributes.position.count; k += 1) {
+      const [x, y, z] = [water.geometry.attributes.position.getX(k), water.geometry.attributes.position.getY(k), water.geometry.attributes.position.getZ(k)];
+      assert.ok(Math.abs(y - pulled.waterAt(x, z)) < 1e-4 && y <= terrain.waterY && y > terrain.waterY - 8, `the water at ${y} m`);
+    }
+    assert.equal(of(after, ['void']).length, 0, 'one pull of a site some metres over the sea makes no abyss');
     // The ground is the pulled ground, and some of it is under that water.
     let lowest = Infinity;
     for (const mesh of of(after, ['ground', 'rock', 'snow'])) {
@@ -92,6 +97,97 @@ describe('the endless level', () => {
     // Away from any pull a chunk of the pulled land is the chunk it always was.
     const shape = (group) => meshes(group).map((mesh) => [mesh.material.name, mesh.geometry.attributes.position.count]);
     assert.deepEqual(shape(buildChunk(pulled, materials, cx + 40, cz + 40)), shape(buildChunk(terrain, materials, cx + 40, cz + 40)));
+  });
+
+  test('round 243: the abyss is a black sheet where the land was drawn 25 m under the sea, and the sea bends down to its edge', () => {
+    const graph = createGraph(terrain);
+    const start = graph.node(graph.start);
+    const { terrain: pulled } = withPulls(terrain, graph, [{ step: 1, depth: PULL.depth, sites: [graph.start] }, { step: 2, depth: PULL.depth, sites: [] }]);
+    const world = createEndlessWorld({ terrain: pulled });
+    const { materials } = world;
+    assert.ok(materials.void && materials.void.uniforms.uLit.value === 0 && materials.void.uniforms.uFogAmount.value === 0, 'the void takes no light and no fog');
+    const [cx, cz] = [Math.floor(start.x / 48), Math.floor(start.z / 48)];
+    const chunk = buildChunk(pulled, materials, cx, cz);
+    const of = (names) => meshes(chunk).filter((mesh) => names.includes(mesh.material.name));
+    const edge = terrain.waterY - ABYSS.depth;
+    const [sheet] = of(['void']);
+    assert.ok(sheet, 'the chunk of a site pulled twice has the abyss in it');
+    const { position, color } = sheet.geometry.attributes;
+    assert.ok(position.count >= 6 && position.count % 3 === 0);
+    for (let k = 0; k < position.count; k += 1) {
+      const [x, y, z] = [position.getX(k), position.getY(k), position.getZ(k)];
+      assert.deepEqual([color.getX(k), color.getY(k), color.getZ(k)], [0, 0, 0], 'the abyss is black and nothing else');
+      assert.ok(y <= edge + 1e-4, `the sheet is at or under the abyss's edge (${y})`);
+      assert.ok(Math.abs(y - (terrain.waterY - pulled.underAt(x, z))) < 0.6, 'and lies where the surface the land had was drawn to');
+    }
+    // The sea: never under the abyss's edge, and at the edge itself it is black.
+    const [water] = of(['water']);
+    assert.ok(water, 'the sea is still round it');
+    let lowest = Infinity;
+    let atEdge = 0;
+    for (let k = 0; k < water.geometry.attributes.position.count; k += 1) {
+      const y = water.geometry.attributes.position.getY(k);
+      assert.ok(y >= edge - 1e-4 && y <= terrain.waterY + 1e-9);
+      lowest = Math.min(lowest, y);
+      if (Math.abs(y - edge) < 1e-4) { atEdge += 1; assert.equal(water.geometry.attributes.color.getX(k), 0); }
+    }
+    assert.ok(atEdge > 0 && Math.abs(lowest - edge) < 1e-4, 'the water goes down to the abyss\'s edge and ends there');
+    // The ground is gone where every corner of a cell is abyss: no ground vertex stands in the middle of the abyss.
+    const size = ENDLESS.chunk / ENDLESS.cells;
+    for (const mesh of of(['ground', 'rock', 'snow'])) {
+      const at = mesh.geometry.attributes.position;
+      for (let k = 0; k < at.count; k += 6) {
+        const corners = [0, 1, 2, 5].map((n) => pulled.underAt(at.getX(k + n), at.getZ(k + n)));
+        assert.ok(corners.some((under) => under < ABYSS.depth), 'a cell of ground has a corner out of the abyss');
+        assert.ok(Math.abs(at.getX(k + 2) - at.getX(k)) <= size + 1e-9);
+      }
+    }
+    // The level stays inside the budget with the abyss in it.
+    while (world.streamTo(start.x, start.z, 12) > 0);
+    assert.ok(world.triangleCount <= PS1_STYLE.geometry.maxTrianglesPerScene, `${world.triangleCount} triangles`);
+    // The ground as a chunk's mesh has it: the terrain's own height at the cells' corners, flat between them.
+    const [gx, gz] = [Math.floor(start.x / size) * size, Math.floor(start.z / size) * size];
+    assert.ok(Math.abs(chunkHeightAt(terrain, gx, gz) - terrain.heightAt(gx, gz)) < 1e-9);
+    const middle = chunkHeightAt(terrain, gx + size / 2, gz + size / 2);
+    assert.ok(Math.abs(middle - (terrain.heightAt(gx, gz) + terrain.heightAt(gx + size, gz + size)) / 2) < 1e-9, 'the middle of a cell is on its diagonal');
+  });
+
+  test('round 243: a follower of the void is a black mannequin with a cap and a handful of white points; the hole is a black disc on the ground', () => {
+    const { materials } = createEndlessWorld({ terrain });
+    const follower = createFollower(materials);
+    const [mesh] = meshes(follower.group);
+    assert.equal(meshes(follower.group).length, 1);
+    assert.equal(mesh.material, materials.void);
+    assert.ok(follower.triangles <= 700 && follower.height > 1.8 && follower.height < 2.2 && follower.focus > 1.4, `${follower.triangles} triangles`);
+    assert.ok(follower.points >= 5 && follower.points <= 12, 'a handful of points');
+    const { position, color } = mesh.geometry.attributes;
+    let [black, white, other, top, widest] = [0, 0, 0, -Infinity, 0];
+    for (let k = 0; k < position.count; k += 1) {
+      const [r, g, b] = [color.getX(k), color.getY(k), color.getZ(k)];
+      // Black, or a white point (its faces a little lighter and darker, with no colour to them).
+      if (r + g + b === 0) black += 1; else if (r === g && g === b && r > 0.5) white += 1; else other += 1;
+      top = Math.max(top, position.getY(k));
+      if (position.getY(k) > 1.7) widest = Math.max(widest, Math.hypot(position.getX(k), position.getZ(k)));
+      assert.ok(position.getY(k) >= -0.03 && Math.hypot(position.getX(k), position.getZ(k)) < 0.45, 'it stands on its origin, within reach of its axis');
+    }
+    assert.equal(other, 0, 'black and white and nothing else');
+    assert.equal(white, follower.points * 24, 'each point is eight small faces');
+    assert.ok(black > white * 5);
+    assert.ok(top > 1.85 && widest > 0.15 && widest < 0.26, `the cap is wider than the head it sits on (${widest})`);
+    // The hole: laid on the ground round a point, following its slope, black.
+    const [x, z] = [30, -14];
+    const hole = createHole(materials, x, z, (a, b) => chunkHeightAt(terrain, a, b));
+    const disc = meshes(hole.group)[0];
+    assert.equal(disc.material, materials.void);
+    assert.deepEqual([hole.group.position.x, hole.group.position.z], [x, z]);
+    const at = disc.geometry.attributes.position;
+    for (let k = 0; k < at.count; k += 1) {
+      assert.ok(Math.hypot(at.getX(k), at.getZ(k)) <= hole.radius + 1e-6);
+      const ground = chunkHeightAt(terrain, x + at.getX(k), z + at.getZ(k));
+      assert.ok(Math.abs(hole.group.position.y + at.getY(k) - ground - 0.2) < 1e-4, 'a little over the ground, and over a track');
+      assert.ok(disc.geometry.attributes.normal.getY(k) > 0, 'it faces up');
+      assert.equal(disc.geometry.attributes.color.getX(k), 0);
+    }
   });
 
   test('stays inside the triangle budget in the densest forest it can find', () => {

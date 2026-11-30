@@ -345,7 +345,7 @@ The world is not finished being said.
 
 **The pulls.** *The owner's, of the same day. A world event that comes more than once; built in round 213 ([`docs/rounds/213/architecture.md`](rounds/213/architecture.md)).*
 
-It comes at each change of level in the curriculum and at no other step: from A1 to A2, from A2 to B1, and so on. (The owner first put it at A2 to B1 alone, then at "all the medium to major transitions", and settled it: "really only do A1 to A2 and so on".) Each time:
+It comes at every transition in the curriculum: at each change of stage, within a level too (A1.1 to A1.2, A1.2 to A2.1, and so on). (The owner first put it at A2 to B1 alone, then at "all the medium to major transitions", then "really only do A1 to A2 and so on", and on 2026-11-30 settled it the other way: "the stitching events should be at every transition period so also within the separate A1 categories". Built so in round 243.) Each time:
 
 1. **The map draws back** further than it ever has.
 2. **The web is shown.** For a moment the graph itself appears: not the roads the player took but all of them, growing outward from where the player stands like a wave, until the map is covered. It is not a web that goes somewhere. It is everywhere. It is the place.
@@ -383,6 +383,7 @@ Joins by the compiler of this section, for the owner to overrule:
 - **Then the tree gives way.** Past a certain force the tree cannot hold. It collapses, and at that place both worlds are destroyed.
 - **What is left is not a gate.** Space is warped there. A collapse does not leave a hole through which one world can be seen from the other. It is followed by an expansion: the space where the tree stood grows into a massive dark void.
 - **That is what an abyssal chasm is.** The chasms exist because the space there has expanded. A chasm is larger inside than the place it took.
+- **The abyss begins where the ground has gone far enough down.** *The owner's, 2026-11-30; built in round 243.* Once the stitched ground is below a certain height ("eg 25m below sea level") the abyss starts to appear there. It is pure black and nothing else. The sea warps into it as well and is swallowed up.
 
 **The model is Dark Souls**, the first game, and the owner means it closely: "the picture is exactly like dark souls actually", and the view is "to look like dark souls and to feel like it".
 
@@ -400,12 +401,14 @@ Joins by the compiler of this section, for the owner to overrule:
 - Part VI has Collision as the end of two whole branches: both lose their meaning and both die. A collapsed tree is the same thing at one place. Collision, by this picture, need not come all at once; it can come a chasm at a time, along the seam.
 - A rift is a stitch seen from the side (above), and a rift can be stepped through. A chasm cannot: it is what is left where there is no longer anything to stitch.
 
-**The followers of the void.** *Set by the owner on 2026-11-23. Nothing of them is in the game.*
+**The followers of the void.** *Set by the owner on 2026-11-23. From round 243 one of them is met after every pull ("How the game holds the stitch", below).*
 
 - **There is a faction within the world that wants the collapse.** They seek to accelerate it and to bring the void about, as the Abyss of the model above has those who serve it.
 - **Their thought has its roots in Taoism.** The owner chose it because that school speaks more than any other of void and of nothingness.
 - **They know more.** They are among the few who have a deeper knowledge of the world than the people of the road (above).
 - **The player can choose.** A player can oppose them, and so become their enemy, or join them.
+- **What they look like.** *The owner's, 2026-11-30.* A pose mannequin wearing the cap of the great mushrooms, scaled to its head. It is black all over, with a handful of small white dots scattered on its body. The dots look like stars. It is revealed later that they are the mushrooms' spores, from under the ground.
+- **How they are met.** *The owner's, 2026-11-30.* After every stitching, always, where the player stands: a black hole opens in the ground, like the ones the characters of the encounters go down into, and is watched for a while with nothing said; then a follower emerges from it, the opposite of how the others disappear, and talks. The first of them gives little away and stays mysterious, but speaks of the mushrooms and hints at what is going on.
 
 **What they took from the Taoists.** The old book of that school, the *Tao Te Ching*, says these things, and the followers have kept every one of them.
 
@@ -527,14 +530,14 @@ How they are held: "sprinkled into the narrative as open questions that we don't
 **How the game holds the stitch.**
 
 - No ordinary character says any of it, and the narrator does not state it (as above). One of the few who know more may say a part of it, in their own way and for their own reasons. The turmeric texts (issue #4) are where it may be said plainly.
-- A character going back down through the ground when an encounter is finished is the owner's picture of it. It is not built: today a finished conversation ends on a written last word, and two of those already have the character gone before the sentence is over.
+- A character going back down through the ground when an encounter is finished is the owner's picture of it. On the road it is built: a character whose conversation is complete sinks into the ground before the player walks on (round 211), and from round 243 a black hole opens under it first and closes after it. In the old places a finished conversation still ends on a written last word.
 - The fairy rings are in the game from round 239: after each pull, once the land has sunk, great mushrooms (five times the tallest tree) rise out of the ground on the first sites out from the pulled land whose ground did not move, and stay on the map and in the level. No character speaks of them and no caption says what they are.
-- The pulls are not built. The work is GitHub issue #23, and a way to build them is in [`docs/proposals/2026-11-23-the-first-pull.md`](proposals/2026-11-23-the-first-pull.md).
+- The pulls are built (rounds 213 and 215; issue #23), and from round 243 they come at every change of stage. The same round built the abyss: where the pulls have drawn the land's surface 25 m under the sea's level the map and the level are black, and the sea bends down to its edge and darkens as it goes. Nothing says what it is.
 - The cave under the world is not built. The work is GitHub issue #25: a view of it, and a way for the player to come to see it. The people of the road have not been there and do not speak of it; whether the few who know more have is not said. When the player sees it, no caption says what it is.
 - The religion's teaching is told to every character as something everybody knows (`content/world/knowledge.yaml`, round 168): most people keep the one faith, more or less; the place under the ground is hell; nobody should go down looking for it. Some of the people of the road have a line of their own about it: afraid, going along, or doubting what they have never seen. It comes up as other things of the world do, now and then and in passing. No character says what is truly below.
 - The writing under the world is seen and not explained. No character has described it, and the narrator, on the way in, does not say what the words are. Whether any of them can be read is the player's to find out.
 - The order of the telling is not built. In the game today neither case is put: its characters mention the odd things of the last few years "the way they mention the weather" (`content/world/knowledge.yaml`), and the one voice that calls the place below bad is the religion's. The case that the collapse must be prevented is, so far, this book's (parts VI and X). When it is built, the early characters make that case because they believe it, and the proponents come later.
-- The followers of the void are not in the game: no character, encounter or text is theirs yet, and neither is the choice to oppose or to join them. When one is written, they speak as their book does, in praise of emptiness and return. The three questions left open on purpose (above) are never answered by a character, the narrator or a text: the player is given what is needed to ask them and no more.
+- The followers of the void are in the game from round 243: after every pull one comes up out of a black hole where the player stands and talks (`content/world/void.yaml`, one meeting a pull). Their conversation is an ordinary one, about what has happened to the land. They speak as their book does, in praise of emptiness and return. The first two keep nearly everything back (the ground was drawn down where the player talked; the mushrooms have come up, and are not for the pot; the black is not a hole); the third names the void and says the player's conversations pull; the fourth puts the followers' case as a belief ("we hold"); the fifth says what the white points are, and names the choice. The choice itself, to oppose or to join them, is not built. The questions left open on purpose (above) are never answered by a character, the narrator or a text: the player is given what is needed to ask them and no more.
 
 **Not settled.**
 
@@ -553,11 +556,11 @@ How they are held: "sprinkled into the narrative as open questions that we don't
 - **What the trees are in the cycle,** if collapse is natural: the scaffolding a story stands on while it is being told, or something that somebody put there to stop the turn.
 - **Whether the player can go down into a new world,** as one goes down into a text, and what language it is told in.
 - **What the signs are** that something is being born in the void, where the player can see them, and how plain they are allowed to be.
-- **When the proponents first speak.** The owner said "only later". Whether that is a level of the curriculum (the knowing characters begin at B1), a place, or the first chasm, is not designed.
+- **When the proponents first speak.** The owner said "only later". From round 243 a follower is met after every pull, the first after A1.1; the ones met early say little, and the case for the collapse is first put by the fourth (the end of A2). Whether that is late enough, and what the early voices against the collapse say meanwhile, is not settled.
 - **What fostering and preventing are in play.** The player's ordinary progress pulls the trees either way. What a player who wants to prevent the collapse does differently is not designed, and neither is how the story ends on each side.
 - **How much the followers know.** They know more than the people of the road; whether that reaches to the trees and the cave, or stops at what can be seen from above (a valley that was not there, a chasm) and what their book makes of it, is not said.
 - **How they accelerate it**, if a stitch is what pulls a tree and they cannot make one.
-- **What they are called**, by themselves and by others. "The followers of the void" is the owner's working name.
+- **What they are called**, by themselves and by others. "The followers of the void" is the owner's working name. Round 243 gave the five who are met a name each, after the images of their book (Hub, Valley, Root, Vessel, Still); those are the compiler's, for the owner to overrule.
 - **How the player chooses.** That a player can oppose the followers or join them is the owner's. Where in play the choice is made, whether it can be unmade, and what each side changes, are not designed.
 - **Who else knows more**, beside the followers, and whether those who do know each other.
 - **What language the words under the world are in:** this world's, the other world's, both, or the old one from before the branches. And whether the words are written on the trees or the trees are made of them.

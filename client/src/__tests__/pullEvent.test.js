@@ -58,6 +58,35 @@ describe('the map of land that sinks', () => {
     expect(same(paintMap(prepared, 0), paintMap(prepared, 1))).toBe(false);
   });
 
+  test('round 243: a second pull opens the abyss: black on the picture, more of it with every step down, and what is drawn there stands on it', () => {
+    const first = { step: 16, depth: PULL.depth, sites: walk };
+    const again = createPullEvent({ seed: SEED, pulled: [first], pull: { step: 30, depth: PULL.depth, sites: [] }, walk, at: walk.at(-1), aspect: 1.2, columns: 120 });
+    const { view, prepared } = again;
+    expect(prepared.deep).toBe(true);
+    // The first and last frames are still the two lands' own maps, to the pixel.
+    expect(same(paintMap(prepared, 0), renderMap(landOf(SEED, [first]).terrain, view, { columns: 120 }))).toBe(true);
+    expect(same(paintMap(prepared, 1), renderMap(again.after, view, { columns: 120 }))).toBe(true);
+    const black = (picture) => { let n = 0; for (let k = 0; k < picture.data.length; k += 4) if (picture.data[k] === 0 && picture.data[k + 1] === 0 && picture.data[k + 2] === 0) n += 1; return n; };
+    const counts = [0, 0.25, 0.5, 0.75, 1].map((share) => black(paintMap(prepared, share)));
+    expect(counts[0]).toBe(0);
+    for (let n = 1; n < counts.length; n += 1) expect(counts[n]).toBeGreaterThanOrEqual(counts[n - 1]);
+    expect(counts.at(-1)).toBeGreaterThan(40);
+    // Every pixel is painted, also where the abyss lies at the picture's far edge.
+    const last = paintMap(prepared, 1);
+    for (let k = 3; k < last.data.length; k += 4) expect(last.data[k]).toBe(255);
+    // A land with no pulls has nothing so deep: its picture is painted as it always was.
+    expect(prepareMap(terrain, view, { columns: 120 }).deep).toBe(false);
+    // A point of the walk: on its ground, then on the sea, then on the sea as it bends down, then on the abyss.
+    const point = [0, 0, 6, -52, -6]; // 6 m over the sea, sinking 52 m
+    expect(surfaceAt(point, 0)).toBe(6);
+    expect(surfaceAt(point, 0.2)).toBe(0); // 4.4 m under: water, level
+    const bent = surfaceAt(point, 0.5); // 20 m under: on the lip
+    expect(bent).toBeLessThan(0);
+    expect(bent).toBeGreaterThan(-20);
+    expect(surfaceAt(point, 1)).toBeCloseTo(-46, 9); // 46 m under: the abyss, where the ground went
+    expect(again.here).toHaveLength(5);
+  });
+
   test('round 215: the sea closes over ground that sinks under it, a little more of it with every step down', () => {
     const { prepared } = event;
     // The pixels painted as water: the two colours of the sea, shallow to deep, have more blue than green and red.

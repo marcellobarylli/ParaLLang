@@ -24,10 +24,16 @@
 //   streamlined  (round 173) false when the learner switched streamlined mode off; absent or true, it is on: each
 //             unit is one conversation, finishing it completes the unit, and every site offers the next unit
 //   pulled    (round 213, issue #23) the pulls, oldest first: [{ step, depth, sites, from, to }]. At each change of
-//             level (`from` 'A1' `to` 'A2', and so on) the sites walked since the pull before sink `depth` metres, and
-//             those of the earlier pulls sink again (pulls.js). The land's heights follow; the graph does not move
+//             stage (round 243: `from` 'A1.1' `to` 'A1.2', and so on; round 213 had it at a change of level, 'A1' to
+//             'A2') the sites finished since the pull before sink `depth` metres, and those of the earlier pulls sink
+//             again (pulls.js). The land's heights follow; the graph does not move
 //   pullsSeen how many of the pulls the learner has watched happen (the world event on the map). The land they are
 //             shown is pulled only by those; the next one is the road's `event` until it is seen
+//
+// Round 243: once a pull is seen, a follower of the void comes up out of the ground where the learner stands
+// (seeRoadEvent): `current` becomes a conversation of kind 'void' at `at`, { kind, pull, picks }, a review's objectives
+// asked for by an authored figure who speaks of what is under the world (content/world/void.yaml). It is put there
+// every time and is never one of the pacing's choices.
 //
 // Rules: the learner may walk to any site next to a site whose conversation they finished that is not itself one
 // of those (the frontier; round 143's rule that everything out of the fog is reachable from anywhere, and round
@@ -44,7 +50,7 @@ import { graphFor, parseNodeId } from './graph.js';
 import { placeName } from './characters.js';
 import { ROAD_PLACE, buildRoadDefinition, describeActivity, legacyDungeonFor, legacyGateFor, objectivesOf } from './encounters.js';
 import { entriesFor, selectPassage } from '../narration.js';
-import { PACING, composeCheckpoint, composeGatePart, composeReview, composeUnit, emptyProgress, jumpProgress, levelAt, levelRose, nextGate, overview, plan, position, record, scoreOf, streamlineProgress } from './pacing.js';
+import { PACING, composeCheckpoint, composeGatePart, composeReview, composeUnit, emptyProgress, jumpProgress, nextGate, overview, plan, position, record, scoreOf, stageAt, stageLabel, stageRose, streamlineProgress } from './pacing.js';
 import { PULL } from './pulls.js';
 
 export const ROAD = Object.freeze({ ...ROAD_PLACE, trail: 300, frontierFrom: 40, log: 30, shownTrail: 80, definitions: 200, walk: 20000, pulls: 12 });
@@ -95,7 +101,7 @@ export function streamline(curriculum, road) {
   if (!isStreamlined(road)) return road;
   const progress = streamlineProgress(curriculum, road.progress, road.step);
   let { current } = road;
-  if (current) {
+  if (current && current.activity.kind !== 'void') { // round 243: the follower's conversation is nobody's to replace
     const [first] = plan(curriculum, progress, road.step, { streamlined: true });
     const same = current.activity.kind === first?.kind && (first.kind === 'gate'
       ? current.activity.gateId === first.gateId && current.activity.part === first.part
@@ -264,6 +270,7 @@ export const roadMethods = {
         step: session.step, activity: session.activity, currentUnitId: session.unitId,
         knowledge: this.content.knowledge, // round 155
         dungeons: this.content.dungeons, // round 160
+        followers: this.content.followers, // round 243
       });
       this.roadDefinitions.set(key, definition);
       if (this.roadDefinitions.size > ROAD.definitions) this.roadDefinitions.delete(this.roadDefinitions.keys().next().value);
@@ -282,7 +289,7 @@ export const roadMethods = {
     const currentUnitId = position(curriculum, road.progress).unit?.id ?? null;
     const site = (id) => { const node = graph.node(id); return { id, name: placeName(road.seed, node), cover: node.cover, biome: node.biome, biomeName: BIOMES[node.biome]?.name ?? null, at: [Math.round(node.x * 10) / 10, Math.round(node.z * 10) / 10] }; };
     const offer = (node, step, activity) => {
-      const { unit, stage, title, character, dungeon } = describeActivity({ curriculum, seed: road.seed, node, step, activity, currentUnitId, dungeons: this.content.dungeons });
+      const { unit, stage, title, character, dungeon } = describeActivity({ curriculum, seed: road.seed, node, step, activity, currentUnitId, dungeons: this.content.dungeons, followers: this.content.followers });
       return {
         kind: activity.kind, title, unitId: unit.id, unitTitle: unit.title, cefr: stage.cefr, why: activity.why ?? null,
         // Round 160: a gate stands in a legacy dungeon: walking to its site enters that dungeon.
@@ -500,11 +507,13 @@ export const roadMethods = {
     const recorded = record(was, activity, score, step);
     const progress = streamlined ? streamlineProgress(curriculum, recorded, step) : recorded;
     const after = position(curriculum, progress);
-    // Round 213 (issue #23): the conversation that takes the learner from one level to the next (A1 to A2, and so
-    // on) pulls the land down at the sites of the walk: written in this same save, shown by the client on the map.
-    const levels = { from: levelAt(curriculum, was, { streamlined }), to: levelAt(curriculum, progress, { streamlined }) };
+    // Round 213 (issue #23): the conversation that takes the learner on pulls the land down at the sites of the walk:
+    // written in this same save, shown by the client on the map. Round 243 (the owner): at every change of stage
+    // (A1.1 to A1.2, A1.2 to A2.1, and so on), not only at a change of level.
+    const stages = { from: stageAt(curriculum, was, { streamlined }), to: stageAt(curriculum, progress, { streamlined }) };
+    const levels = { from: stageLabel(curriculum, stages.from), to: stageLabel(curriculum, stages.to) };
     const cleared = [...stored.cleared.filter((id) => id !== session.road.node), session.road.node].slice(-ROAD.walk);
-    const pull = levelRose(curriculum, levels.from, levels.to) ? nextPull({ ...stored, cleared }, { step, ...levels }) : null;
+    const pull = stageRose(curriculum, stages.from, stages.to) ? nextPull({ ...stored, cleared }, { step, ...levels }) : null;
     const result = {
       ...(pull ? { worldEvent: { kind: 'pull', number: pulledOf(stored).length + 1, from: levels.from, to: levels.to } } : {}),
       kind: activity.kind, title: definition.road.title, score: Math.round(score * 100) / 100,
@@ -580,10 +589,23 @@ export const roadMethods = {
       const stored = envelope.road;
       if (!stored || number <= pullsSeenOf(stored) || number > pulledOf(stored).length) return this.roadView(envelope);
       const staged = clone(envelope);
-      staged.road = { ...stored, pullsSeen: number };
+      staged.road = { ...stored, pullsSeen: number, ...this.followerAfter(envelope, stored, number) };
       await this.storage.save(staged);
       return this.roadView(staged);
     });
+  },
+
+  // Round 243: what a watched pull puts at the learner's site: a follower of the void, who comes up out of the ground
+  // there. The conversation is a review's (objectives of lessons already finished), so it needs some; a road with none
+  // (or a pack without content/world/void.yaml, or without a curriculum's lessons done) gets nobody. The learner is
+  // out of any old place they stood in: the follower meets them on the road.
+  followerAfter(envelope, stored, number) {
+    if (!this.content.followers || stored.current) return {};
+    const curriculum = this.curriculum();
+    const road = this.roadOf({ ...envelope, road: stored });
+    const picks = composeReview(curriculum, road.progress, road.step, this.isDueObjective(envelope));
+    if (!picks.length) return {};
+    return { current: { node: road.at, step: road.step, activity: { kind: 'void', pull: number, picks } }, dungeon: null, dungeonSite: null, narration: null };
   },
 
   // Round 213: the developer's jump (Settings, "Developer"): the learner is put down at a unit of the curriculum,

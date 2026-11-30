@@ -58,18 +58,22 @@ function VolumeSlider({ channel, label, note, value, onChange, disabled = false 
 }
 
 // Round 213: "Developer": with developer mode on, a jump to any unit of the curriculum, or to the last conversation
-// of a gate (after every third unit), for trying what happens there. The gate that ends a level pulls the land.
+// of a gate (after every third unit), for trying what happens there. The gate that ends a stage pulls the land
+// (round 243: every stage, A1.1 to A1.2 too; round 213 had it at the end of a level).
 const GATE_EVERY = 3; // server/src/road/pacing.js PACING.gateEvery
 /** The places a developer can jump to, in the curriculum's order: [{ value, label }], `value` "unit:<id>" or "gate:<id>". */
 export function jumpTargets(curriculum, streamlined = true) {
-  const units = (curriculum?.stages ?? []).flatMap((stage) => stage.units.map((unit) => ({ ...unit, cefr: stage.cefr })));
+  const stages = curriculum?.stages ?? [];
+  // A stage beside its level: 'A1.1', 'A1.2' (server/src/road/pacing.js stageLabel).
+  const labelOf = (stage) => `${stage.cefr}.${stages.filter((other) => other.cefr === stage.cefr).findIndex((other) => other.id === stage.id) + 1}`;
+  const units = stages.flatMap((stage) => stage.units.map((unit) => ({ ...unit, cefr: stage.cefr, stage: labelOf(stage) })));
   const targets = [];
   units.forEach((unit, index) => {
     targets.push({ value: `unit:${unit.id}`, label: `${unit.cefr} · ${index + 1}. ${unit.title}` });
     const next = units[index + 1];
-    const rises = Boolean(next) && next.cefr !== unit.cefr;
+    const rises = Boolean(next) && next.stage !== unit.stage;
     if (streamlined ? (index + 1) % GATE_EVERY === 0 : true) {
-      if (streamlined || rises) targets.push({ value: `gate:${unit.id}`, label: `${unit.cefr} · the gate after ${index + 1}${streamlined ? ', its last conversation' : ''}${rises ? ` (then ${next.cefr}: the land is pulled)` : ''}` });
+      if (streamlined || rises) targets.push({ value: `gate:${unit.id}`, label: `${unit.cefr} · the gate after ${index + 1}${streamlined ? ', its last conversation' : ''}${rises ? ` (then ${next.stage}: the land is pulled)` : ''}` });
     }
   });
   return targets;
@@ -330,7 +334,7 @@ export default function SettingsSheet({ settings, onSave, onClose, dev = false, 
                 <select id="settings-jump" value={target || targets[0].value} onChange={(event) => setTarget(event.target.value)} disabled={jumping}>
                   {targets.map((each) => <option key={each.value} value={each.value}>{each.label}</option>)}
                 </select>
-                <small>Every unit before it counts as done, with full marks where it had none; you stay where you stand on the road. A gate that ends a level (A1 to A2, A2 to B1) pulls the land down along your journey when its conversation is finished: the map shows it before you walk on.</small>
+                <small>Every unit before it counts as done, with full marks where it had none; you stay where you stand on the road. A gate that ends a stage (A1.1 to A1.2, A1.2 to A2.1 and so on) pulls the land down along your journey when its conversation is finished: the map shows it before you walk on, and then someone comes up out of the ground.</small>
                 <label className="setting-check" htmlFor="settings-unpull">
                   <input id="settings-unpull" type="checkbox" checked={unpull} onChange={(event) => setUnpull(event.target.checked)} />
                   <span>Undo the pulls first</span>

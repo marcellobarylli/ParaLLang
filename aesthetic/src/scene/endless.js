@@ -156,6 +156,36 @@ function flowers(leaves, petals, x, y, z, radius, color, turn) {
   }
 }
 
+// Round 243: the part of a triangle where the fourth number of its points ([x, y, z, f]) is not below nothing: no
+// points, the triangle, or what the line f = 0 leaves of it (three or four points, wound as the triangle was). A point
+// made on that line has a fifth number, 1.
+function clipTri(points) {
+  const out = [];
+  for (let n = 0; n < 3; n += 1) {
+    const [a, b] = [points[n], points[(n + 1) % 3]];
+    if (a[3] >= 0) out.push(a);
+    if ((a[3] >= 0) !== (b[3] >= 0)) {
+      const t = a[3] / (a[3] - b[3]);
+      out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t, 0, 1]);
+    }
+  }
+  return out;
+}
+
+/**
+ * Round 243: the height of the ground as a chunk's mesh has it at (x, z): the two flat triangles of the cell the
+ * point lies in, which is a little off the terrain's own height between the cell's corners. What lies on the ground
+ * (the hole a character goes down) is laid on this.
+ */
+export function chunkHeightAt(terrain, x, z) {
+  const size = ENDLESS.chunk / ENDLESS.cells;
+  const [i, j] = [Math.floor(x / size), Math.floor(z / size)];
+  const [u, v] = [x / size - i, z / size - j];
+  const h = (a, b) => terrain.heightAt((i + a) * size, (j + b) * size);
+  // The cell's triangles are (0,0) (0,1) (1,1) and (0,0) (1,1) (1,0): the diagonal runs from (0,0) to (1,1).
+  return v >= u ? h(0, 0) + u * (h(1, 1) - h(0, 1)) + v * (h(0, 1) - h(0, 0)) : h(0, 0) + u * (h(1, 0) - h(0, 0)) + v * (h(1, 1) - h(1, 0));
+}
+
 /** The meshes of one chunk: ground by material, water where the ground dips under it, and the chunk's trees. */
 export function buildChunk(terrain, materials, cx, cz, { detail = true, models = null, undergrowth = false } = {}) {
   const { chunk, cells } = ENDLESS;
@@ -176,10 +206,31 @@ export function buildChunk(terrain, materials, cx, cz, { detail = true, models =
   };
   const grounds = { ground: bucket(), rock: bucket(), snow: bucket() };
   const water = bucket();
+  // Round 243: the abyss (server/src/road/pulls.js). Where the pulls have drawn the land's surface `abyss.depth`
+  // metres under the sea there is neither ground nor water but a black sheet, and over the `abyss.lip` metres before
+  // that the sea's surface bends down to it and darkens. `under` is how far under the sea each corner of the chunk's
+  // cells lies; a chunk no pull has drawn that low is built as it always was.
+  const abyss = terrain.abyss && terrain.underAt ? terrain.abyss : null;
+  let under = null;
+  if (abyss) {
+    let deepest = -Infinity;
+    const rows = [];
+    for (let i = 0; i <= cells; i += 1) {
+      const row = [];
+      for (let j = 0; j <= cells; j += 1) { const value = terrain.underAt(x0 + i * size, z0 + j * size, h(i, j)); row.push(value); deepest = Math.max(deepest, value); }
+      rows.push(row);
+    }
+    if (deepest > abyss.depth - abyss.lip) under = rows;
+  }
+  // How dark the sea and its bed are at a corner: as they were before the lip, black at the abyss's edge.
+  const fade = (i, j) => { if (!under) return 1; const u = Math.min(1, Math.max(0, (under[i][j] - (abyss.depth - abyss.lip)) / abyss.lip)); return 1 - u * u * (3 - 2 * u); };
+  const dark = bucket();
   let lowest = Infinity;
   for (let i = 0; i < cells; i += 1) {
     for (let j = 0; j < cells; j += 1) {
       const corners = [[i, j], [i, j + 1], [i + 1, j + 1], [i + 1, j]];
+      // A cell that is abyss at all four corners has no ground: the black sheet is all there is of it.
+      if (under && corners.every(([vi, vj]) => under[vi][vj] >= abyss.depth)) continue;
       const middle = (h(i, j) + h(i + 1, j) + h(i, j + 1) + h(i + 1, j + 1)) / 4;
       lowest = Math.min(lowest, h(i, j), h(i + 1, j), h(i, j + 1), h(i + 1, j + 1));
       const [mx, mz] = [x0 + (i + 0.5) * size, z0 + (j + 0.5) * size];
@@ -194,11 +245,42 @@ export function buildChunk(terrain, materials, cx, cz, { detail = true, models =
         out.positions.push(x0 + vi * size, h(vi, vj), z0 + vj * size);
         out.normals.push(...normal(vi, vj));
         out.uvs.push((x0 + vi * size) / 8, (z0 + vj * size) / 8);
-        out.colors.push(tint[0] * shade, tint[1] * shade, tint[2] * shade);
+        const lit = shade * fade(vi, vj);
+        out.colors.push(tint[0] * lit, tint[1] * lit, tint[2] * lit);
       }
     }
   }
-  if (lowest < terrain.waterY + 0.2) {
+  if (under) {
+    // The sea of a chunk the abyss has reached, a cell at a time: its surface where the terrain says it is (bent down
+    // towards the abyss, darker as it goes), cut off at the abyss's edge; and the abyss itself, cut off at the same
+    // line, as a black sheet where the surface the land had now lies.
+    const edge = terrain.waterY - abyss.depth;
+    const put = (out, points, colourOf) => {
+      for (let n = 2; n < points.length; n += 1) {
+        for (const point of [points[0], points[n - 1], points[n]]) {
+          out.positions.push(point[0], point[1], point[2]);
+          out.normals.push(0, 1, 0);
+          out.uvs.push(point[0] / 8, point[2] / 8);
+          out.colors.push(...colourOf(point));
+        }
+      }
+    };
+    for (let i = 0; i < cells; i += 1) {
+      for (let j = 0; j < cells; j += 1) {
+        const corners = [[i, j], [i, j + 1], [i + 1, j + 1], [i + 1, j]];
+        const at = ([vi, vj]) => [x0 + vi * size, z0 + vj * size, under[vi][vj], fade(vi, vj), h(vi, vj)];
+        for (const three of [[0, 1, 2], [0, 2, 3]]) {
+          const [a, b, c] = three.map((k) => at(corners[k]));
+          // The sea: where it is not yet abyss. A point made on the edge is at the edge's height, and black.
+          const sea = clipTri([a, b, c].map(([x, z, deep, light, ground]) => [x, deep >= abyss.depth ? edge : terrain.waterAt(x, z, ground), z, abyss.depth - deep, 0, light]))
+            .map((point) => (point[4] ? [point[0], edge, point[2], 0, 1, 0] : point));
+          put(water, sea, (point) => [point[5], point[5], point[5]]);
+          // The abyss: where it is.
+          put(dark, clipTri([a, b, c].map(([x, z, deep]) => [x, terrain.waterY - deep, z, deep - abyss.depth])), () => [0, 0, 0]);
+        }
+      }
+    }
+  } else if (lowest < terrain.waterY + 0.2) {
     const y = terrain.waterY;
     const corners = [[x0, y, z0], [x0, y, z0 + chunk], [x0 + chunk, y, z0 + chunk], [x0 + chunk, y, z0]];
     for (const k of [0, 1, 2, 0, 2, 3]) {
@@ -266,6 +348,7 @@ export function buildChunk(terrain, materials, cx, cz, { detail = true, models =
   add(bark, materials.bark);
   add(leaves, materials.leaves);
   add(solid, materials.plain);
+  add(dark, materials.void); // round 243: the abyss
   add(water, materials.water, 5);
   return group;
 }
@@ -434,27 +517,128 @@ function mushroom(out, x, y, z, { height, cap, stem, turn = 0, tint = 0.5 }) {
       tri(out, at(angle(k + 1), r0, h0), at(angle(k), r1, h1), at(angle(k + 1), r1, h1), c, [[1, 0], [0, 1], [1, 1]]);
     }
   }
-  // The cap: from its rim, a little below the stem's top, up in bands to its crown.
+  mushroomCap(out, x, y, z, { top, height, cap, stem: stem * 0.72, turn, colour: capColour, gills });
+}
+
+// The cap of a mushroom (round 239), by itself (round 243: the followers of the void wear the same cap, scaled to the
+// head): from its rim, a little below `top` (the height its stem ends at), up in three bands to its crown, and the
+// gills under it, a ring facing down from the rim in to the stem, `stem` across. `height` is the height of the whole
+// mushroom the cap belongs to and `cap` the cap's radius.
+function mushroomCap(out, x, y, z, { top, height, cap, stem, turn = 0, colour, gills, sides = 10 }) {
+  const at = (a, r, h) => [x + Math.cos(turn + a) * r, y + h, z + Math.sin(turn + a) * r];
+  const angle = (k) => (k / sides) * Math.PI * 2;
   const rim = top - height * 0.06;
   const bands = [[rim, cap], [top + height * 0.06, cap * 0.92], [top + height * 0.13, cap * 0.66], [top + height * 0.18, cap * 0.3]];
   for (let n = 1; n < bands.length; n += 1) {
     const [[h0, r0], [h1, r1]] = [bands[n - 1], bands[n]];
     for (let k = 0; k < sides; k += 1) {
       const shade = (0.84 + 0.16 * ((k * 7) % sides) / sides) * (0.9 + 0.05 * n);
-      const c = capColour.map((v) => v * shade);
+      const c = colour.map((v) => v * shade);
       tri(out, at(angle(k + 1), r0, h0), at(angle(k), r0, h0), at(angle(k), r1, h1), c);
       tri(out, at(angle(k + 1), r0, h0), at(angle(k), r1, h1), at(angle(k + 1), r1, h1), c);
     }
   }
   const crown = [x, y + top + height * 0.2, z];
   const [hLast, rLast] = bands.at(-1);
-  for (let k = 0; k < sides; k += 1) tri(out, at(angle(k + 1), rLast, hLast), at(angle(k), rLast, hLast), crown, capColour.map((v) => v * 1.04));
+  for (let k = 0; k < sides; k += 1) tri(out, at(angle(k + 1), rLast, hLast), at(angle(k), rLast, hLast), crown, colour.map((v) => v * 1.04));
   // The gills: the cap's underside, facing down, from the rim in to the stem.
   for (let k = 0; k < sides; k += 1) {
     const c = gills.map((v) => v * (0.85 + 0.15 * (k % 2)));
-    tri(out, at(angle(k), cap, rim), at(angle(k + 1), cap, rim), at(angle(k + 1), stem * 0.72, top), c);
-    tri(out, at(angle(k), cap, rim), at(angle(k + 1), stem * 0.72, top), at(angle(k), stem * 0.72, top), c);
+    tri(out, at(angle(k), cap, rim), at(angle(k + 1), cap, rim), at(angle(k + 1), stem, top), c);
+    tri(out, at(angle(k), cap, rim), at(angle(k + 1), stem, top), at(angle(k), stem, top), c);
   }
+}
+
+// Round 243: a limb of a figure: a prism of `sides` quads from point `a` to point `b`, `ra` across at the one and `rb`
+// at the other, closed at neither end (a joint covers each).
+function limb(out, a, b, ra, rb, sides, color) {
+  const axis = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+  const length = Math.hypot(...axis) || 1;
+  const [ax, ay, az] = axis.map((v) => v / length);
+  // Two directions across the limb: one level, the other square to both.
+  let [ux, uy, uz] = Math.abs(ay) > 0.95 ? [1, 0, 0] : [-az, 0, ax];
+  const ul = Math.hypot(ux, uy, uz) || 1;
+  [ux, uy, uz] = [ux / ul, uy / ul, uz / ul];
+  const [vx, vy, vz] = [ay * uz - az * uy, az * ux - ax * uz, ax * uy - ay * ux];
+  const ring = (centre, r, k) => { const t = (k / sides) * Math.PI * 2; const [c, s] = [Math.cos(t) * r, Math.sin(t) * r]; return [centre[0] + ux * c + vx * s, centre[1] + uy * c + vy * s, centre[2] + uz * c + vz * s]; };
+  for (let k = 0; k < sides; k += 1) {
+    tri(out, ring(a, ra, k), ring(a, ra, k + 1), ring(b, rb, k), color);
+    tri(out, ring(a, ra, k + 1), ring(b, rb, k + 1), ring(b, rb, k), color);
+    // Both faces, so the winding need not be right for every lean of the limb.
+    tri(out, ring(a, ra, k + 1), ring(a, ra, k), ring(b, rb, k), color);
+    tri(out, ring(b, rb, k + 1), ring(a, ra, k + 1), ring(b, rb, k), color);
+  }
+}
+
+/**
+ * Round 243: a follower of the void (docs/lore-book.md), as the owner drew it: a pose mannequin (an oval head, a
+ * chest, a pelvis, limbs in two parts with a ball at each joint) wearing the cap of the fairy rings' mushrooms, scaled
+ * to its head. All of it is black, in the void material, which takes no light; on it a handful of small white points,
+ * which look like stars. It stands on the group's origin and faces +x, as the stand-in does. One mesh.
+ * Returns { group, focus, height, triangles, points }.
+ */
+export function createFollower(materials) {
+  const data = bucket();
+  const black = [0, 0, 0];
+  const white = [1, 1, 1];
+  for (const side of [-1, 1]) {
+    const z = side * 0.11;
+    limb(data, [-0.05, 0.035, z], [0.17, 0.03, z], 0.05, 0.035, 4, black); // the foot
+    limb(data, [0, 0.07, z], [0.01, 0.5, z], 0.04, 0.055, 5, black); // the shin
+    ball(data, 0.01, 0.5, z, 0.062, 0.14, black, 0.4); // the knee
+    limb(data, [0.01, 0.5, z], [0, 0.95, side * 0.1], 0.058, 0.078, 5, black); // the thigh
+    const arm = side * 0.235;
+    ball(data, 0, 1.47, arm, 0.07, 0.15, black, 0.4); // the shoulder
+    limb(data, [0, 1.47, arm], [0.02, 1.13, side * 0.27], 0.047, 0.04, 5, black); // the upper arm
+    ball(data, 0.02, 1.13, side * 0.27, 0.05, 0.11, black, 0.4); // the elbow
+    limb(data, [0.02, 1.13, side * 0.27], [0.11, 0.84, side * 0.25], 0.04, 0.03, 5, black); // the forearm
+    ball(data, 0.125, 0.76, side * 0.25, 0.042, 0.13, black, 0.2); // the hand
+  }
+  ball(data, 0, 0.98, 0, 0.165, 0.26, black, Math.PI / 4); // the pelvis
+  ball(data, 0, 1.13, 0, 0.085, 0.16, black, 0.3); // the joint of the waist
+  limb(data, [0, 1.14, 0], [0, 1.52, 0], 0.105, 0.185, 6, black); // the chest, wider at the shoulders
+  ball(data, 0, 1.5, 0, 0.185, 0.12, black, Math.PI / 6); // its top
+  limb(data, [0, 1.5, 0], [0, 1.62, 0], 0.04, 0.04, 4, black); // the neck
+  // The head: an oval, in three bands.
+  const head = [[1.58, 0.045], [1.66, 0.1], [1.76, 0.105], [1.84, 0.06]];
+  for (let n = 1; n < head.length; n += 1) limb(data, [0, head[n - 1][0], 0], [0, head[n][0], 0], head[n - 1][1], head[n][1], 6, black);
+  // The cap: the mushroom's own, of a mushroom 0.56 m tall, set where that mushroom's stem would end.
+  const cap = { height: 0.56, top: 1.8 };
+  mushroomCap(data, 0, 0, 0, { top: cap.top, height: cap.height, cap: 0.36 * cap.height, stem: 0.1, turn: 0.3, colour: black, gills: black });
+  // The white points: a handful, on the side it turns to whoever it talks to and a few round it.
+  const points = [[0.165, 1.4, 0.05, 0.02], [0.135, 1.24, -0.06, 0.016], [0.125, 1.0, 0.07, 0.018], [0.072, 0.72, -0.108, 0.016], [0.052, 0.3, 0.11, 0.015],
+    [0.058, 1.3, 0.255, 0.016], [0.103, 0.98, -0.26, 0.015], [0.16, 1.85, -0.05, 0.018], [0.03, 1.895, 0.08, 0.015]];
+  for (const [x, y, z, r] of points) ball(data, x, y - r * 0.44, z, r, r * 2, white, x * 40);
+  const group = new Group();
+  group.name = 'follower';
+  group.add(new Mesh(geometryFrom(data), materials.void));
+  return { group, focus: 1.62, height: 1.95, triangles: data.positions.length / 9, points: points.length };
+}
+
+/**
+ * Round 243: the black hole that opens in the ground under a character who goes down through it, and from which a
+ * follower of the void comes up: a black disc, `radius` across the half, laid on the ground round (x, z) as
+ * `heightAt` has it (so it follows a slope), a little over it and over the tracks that meet there. In the void material. The host opens and closes it by
+ * the group's scale in x and z. Returns { group, radius }.
+ */
+export function createHole(materials, x, z, heightAt, { radius = 1.15, sides = 18, lift = 0.2 } = {}) {
+  const data = bucket();
+  const y0 = heightAt(x, z);
+  const at = (k, r) => { const a = (k / sides) * Math.PI * 2; const [dx, dz] = [Math.cos(a) * r, Math.sin(a) * r]; return [dx, heightAt(x + dx, z + dz) - y0 + lift, dz]; };
+  const black = [0, 0, 0];
+  for (let k = 0; k < sides; k += 1) {
+    const [inner0, inner1, outer0, outer1] = [at(k, radius * 0.5), at(k + 1, radius * 0.5), at(k, radius), at(k + 1, radius)];
+    tri(data, [0, lift, 0], inner1, inner0, black);
+    tri(data, inner0, inner1, outer1, black);
+    tri(data, inner0, outer1, outer0, black);
+  }
+  const group = new Group();
+  group.name = 'hole';
+  group.position.set(x, y0, z);
+  const mesh = new Mesh(geometryFrom(data), materials.void);
+  mesh.renderOrder = 1; // after the ground it lies on
+  group.add(mesh);
+  return { group, radius };
 }
 
 /**

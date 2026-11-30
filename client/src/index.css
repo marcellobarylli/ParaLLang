@@ -534,6 +534,8 @@ textarea { font: inherit; font-size: 16px; resize: none; line-height: 1.35; over
 @keyframes title-tap { 50% { opacity: .35; } }
 @keyframes title-in { from { opacity: 0; } }
 .phase-title .hud { background: none; justify-content: flex-end; }
+/* Round 243: while a follower of the void comes up out of the ground, the level alone: no bar, no card, no words. */
+.phase-apparition .hud, .phase-apparition .dock { opacity: 0; pointer-events: none; transition: opacity .6s ease; }
 
 /* Round 175: the top bar is the same everywhere: the map and the menu, on the right. */
 .hud nav .menu-button { position: relative; }
