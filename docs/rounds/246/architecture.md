@@ -72,10 +72,10 @@ what makes the owner's "simplest option" very simple (decision 3).
 3. **A settlement is the landscape's own, and it levels its plot** (`towns.js`). The plane is cut into regions of 8
    by 8 graph cells. A region tries for a settlement by a hashed draw, a village (2 by 2, 3 by 2 or 2 by 3
    crossings) or a town (3 by 3 to 4 by 4), on a rectangle of whole cells that keeps one cell from the region's edge,
-   so two settlements never touch. Up to fourteen hashed rectangles are tried, and the first on ground that is
+   so two settlements never touch. Up to sixteen hashed rectangles are tried, and the first on ground that is
    **flat enough** is taken: every height at its crossings and halfway between them (and half a cell beyond) is at
-   least 2.5 m over the water and at most 35 m, and they differ by no more than 13 m for a village and 17 m for a
-   town. A town that finds no ground in its first seven tries looks for a village's. A region with no such ground has
+   least 2.5 m over the water and at most 35 m, and they differ by no more than 13 m for a village and 20 m for a
+   town. A town that finds no ground in three quarters of its tries looks for a village's. A region with no such ground has
    no settlement, and the High Peaks have none. The ground is then **adjusted**: under the settlement and 24 m round
    it the height is drawn to the mean of those heights, keeping 13 % of its own shape, and over the next 80 m the
    land comes back to its own (`settle`). The fractal landscape still decides where a settlement can be.
@@ -98,7 +98,10 @@ what makes the owner's "simplest option" very simple (decision 3).
 
 5. **What stands in a settlement is laid out once, as positions** (`layoutOf`), and each reader gives it a look.
    Houses stand along both sides of every street, set back, with the first 19 m from each crossing left open, so the
-   four corners of a crossing are a small square the camera can turn in (it circles a site at 9 m). A village has a
+   four corners of a crossing are a small square. The camera circles a site at 9 m, and a walk that turns at a
+   crossing is rounded off to pass about 9 m inside the corner (`roadPath.js`), so what stands in a corner plot keeps
+   11 m and more from both streets: a house in most of them (so a crossing has roofs round it, which the first build
+   lacked), or a feature. A village has a
    **shrine** at one corner of its main crossing, a well at another and haystacks behind the houses; a town has a
    **temple** in the middle of the block beside its main crossing (the houses of the street before it leave a gap for
    the approach, flanked by two lions), a fountain, market stalls at two crossings and inscribed stones at two more.
@@ -143,7 +146,8 @@ what makes the owner's "simplest option" very simple (decision 3).
   the counts.
 - `client/src/__tests__/roadMap.test.js` (heights under 70 m unchanged, a peak inside the picture, a street, a field
   and a roof at a settlement, a land without settlements as before), `narration.test.jsx` (the place line),
-  `pullEvent.test.js` (a settlement's cell tries one point).
+  `pullEvent.test.js` (a settlement's cell tries one point), `scene/__tests__/townWalk.test.js` (the camera's
+  circle round a crossing and its rounded walk through one keep clear of everything built).
 - `aesthetic/test/models.test.js` (the new trees are the level's own shapes).
 - In headless Chromium: `client/scripts/level-shots.mjs` (the level alone: each biome, a village, a town),
   `client/scripts/map-shots.mjs` (the map's picture, in Node) and `client/scripts/town-check.mjs` (the game: a

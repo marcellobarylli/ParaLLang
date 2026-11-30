@@ -219,7 +219,7 @@ export function createTowns({ seed, hash, heightAt, biomeAt = null, settles = ()
     const streets = [];
     const houses = [];
     const features = [];
-    // The corner plots of a crossing are open; a feature stands in one, 12 m out along each street.
+    // The corner plots of a crossing are open; a feature stands in one, 13 m or so out along each street.
     const cornerAt = (a, b, sx, sz, away = 12) => [xs[a] + sx * away, zs[b] + sz * away];
     const [ma, mb] = town.main;
     // The block the temple stands in the middle of (a town), next to the main crossing.
@@ -280,13 +280,13 @@ export function createTowns({ seed, hash, heightAt, biomeAt = null, settles = ()
     if (village) {
       const [sx, sz] = inward(ma, mb);
       take(ma, mb, sx, sz);
-      const [x, z] = cornerAt(ma, mb, sx, sz, 12.5);
+      const [x, z] = cornerAt(ma, mb, sx, sz, 14);
       features.push({ kind: 'shrine', x, z, turn: Math.atan2(-sx, -sz), size: 1 });
       featureAt.set(`${ma},${mb}`, 'shrine');
       const [wa, wb] = others[0];
       const [wx, wz] = inward(wa, wb);
       take(wa, wb, wx, wz);
-      features.push({ kind: 'well', x: xs[wa] + wx * 9.5, z: zs[wb] + wz * 9.5, turn: draw(wa, wb, 920) * 6.28, size: 1 });
+      features.push({ kind: 'well', x: xs[wa] + wx * 13.5, z: zs[wb] + wz * 13.5, turn: draw(wa, wb, 920) * 6.28, size: 1 });
       featureAt.set(`${wa},${wb}`, 'well');
       // Haystacks behind the houses, in the middle of the blocks.
       for (let a = 0; a + 1 < town.w; a += 1) {
@@ -303,22 +303,23 @@ export function createTowns({ seed, hash, heightAt, biomeAt = null, settles = ()
       // A fountain at the main crossing and market stalls at two others; a stone marker at the rest.
       const [fx, fz] = inward(ma, mb);
       take(ma, mb, fx, fz);
-      features.push({ kind: 'fountain', x: xs[ma] + fx * 10.5, z: zs[mb] + fz * 10.5, turn: 0, size: 1 });
+      features.push({ kind: 'fountain', x: xs[ma] + fx * 14.5, z: zs[mb] + fz * 14.5, turn: 0, size: 1 });
       others.forEach(([a, b], n) => {
         const [sx, sz] = inward(a, b);
         if (n < 4) take(a, b, sx, sz);
         if (n < 2) {
-          for (let m = 0; m < 3; m += 1) features.push({ kind: 'stall', x: xs[a] + sx * (10.5 + (m === 1 ? 4.5 : 0)), z: zs[b] + sz * (10.5 + (m === 2 ? 4.5 : 0)), turn: Math.atan2(-sx, -sz) + (m - 1) * 0.5, size: 1, hue: draw(a, b, 940 + m) });
+          for (let m = 0; m < 3; m += 1) features.push({ kind: 'stall', x: xs[a] + sx * (13.5 + (m === 1 ? 4.5 : 0)), z: zs[b] + sz * (13.5 + (m === 2 ? 4.5 : 0)), turn: Math.atan2(-sx, -sz) + (m - 1) * 0.5, size: 1, hue: draw(a, b, 940 + m) });
           featureAt.set(`${a},${b}`, 'market');
         } else if (n < 4) {
-          features.push({ kind: 'stele', x: xs[a] + sx * 9.5, z: zs[b] + sz * 9.5, turn: Math.atan2(-sx, -sz), size: 1 });
+          features.push({ kind: 'stele', x: xs[a] + sx * 13, z: zs[b] + sz * 13, turn: Math.atan2(-sx, -sz), size: 1 });
         }
       });
     }
 
     // A house in the corner plots that are still open, so that a crossing has roofs round it and not only along
-    // the streets that leave it. It stands 12 m out along both streets (the camera circles a crossing at 9 m) and
-    // faces one of them. A corner plot outside a corner of the settlement is left open: a way may leave through it.
+    // the streets that leave it. It stands 15 m out along both streets and faces one of them: the camera circles a
+    // crossing at 9 m, and a walk that turns at a crossing is rounded off to pass about 9 m inside the corner
+    // (client/src/scene/roadPath.js), so nothing in a corner plot stands nearer than 11 m to both streets. A corner plot outside a corner of the settlement is left open: a way may leave through it.
     crossings.forEach(([a, b]) => {
       for (const sx of [-1, 1]) {
         for (const sz of [-1, 1]) {
@@ -333,7 +334,7 @@ export function createTowns({ seed, hash, heightAt, biomeAt = null, settles = ()
           const d = village ? 5 + 1.2 * draw(a, b, k + 3) : 6.2 + 1 * draw(a, b, k + 3);
           const storeys = village ? 1 : (draw(a, b, k + 4) < 0.3 ? 3 : 2);
           houses.push({
-            x: xs[a] + sx * (village ? 12.6 : 12.2), z: zs[b] + sz * (village ? 12.6 : 12.2), w, d, storeys,
+            x: xs[a] + sx * (village ? 15.6 : 15.4), z: zs[b] + sz * (village ? 15.6 : 15.4), w, d, storeys,
             along: facesX ? 'x' : 'z',
             turn: facesX ? (sz > 0 ? Math.PI : 0) : (sx > 0 ? -Math.PI / 2 : Math.PI / 2),
             style: village ? 'cottage' : 'townhouse',
@@ -409,6 +410,7 @@ export function createTowns({ seed, hash, heightAt, biomeAt = null, settles = ()
     const nearX = Math.abs(x - (town.x0 + Math.min(town.w - 1, Math.max(0, Math.round((x - town.x0) / cell))) * cell));
     const nearZ = Math.abs(z - (town.z0 + Math.min(town.h - 1, Math.max(0, Math.round((z - town.z0) / cell))) * cell));
     if (nearX < band || nearZ < band) return 0;
+    if (nearX < 20.5 && nearZ < 20.5) return 0; // the corner plots of a crossing, where a house or a feature stands further out
     for (const feature of layout.features) if (Math.hypot(x - feature.x, z - feature.z) < (feature.kind === 'temple' ? 27 : 5)) return 0;
     return 1;
   }

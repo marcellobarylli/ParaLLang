@@ -35,7 +35,7 @@ export function gateLine(gate) {
   if (!gate?.dungeon) return '';
   return gate.hops > 0 ? ` · ${gate.dungeon.name} in ${gate.hops} ${gate.hops === 1 ? 'conversation' : 'conversations'} or more` : ` · ${gate.dungeon.name} is near`;
 }
-const WAY = Object.freeze({ path: 'a path', ford: 'a ford through water', pass: 'a steep pass', ferry: 'a ferry across the water' });
+const WAY = Object.freeze({ path: 'a path', ford: 'a ford through water', pass: 'a steep pass', ferry: 'a ferry across the water', street: 'a street' }); // `street`: round 246
 const percent = (value) => `${Math.round((value ?? 0) * 100)} %`;
 const firstName = (character) => character?.name?.split(' ')[0] ?? 'them';
 

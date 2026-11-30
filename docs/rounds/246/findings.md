@@ -38,7 +38,7 @@ Yes, in tests and in headless Chromium at a phone's size. **Not on a phone, and 
   [a town's street](shots/level-11-town-street.jpg), [its temple](shots/level-12-town-temple-from-the-street.jpg),
   [its market](shots/level-13-town-market.jpg), [from above](shots/level-14-town-from-above.jpg),
   [at dusk](shots/level-15-town-at-dusk.jpg). The level holds 27 000 to 40 000 triangles in these pictures (simple
-  trees) and 47 600 in the game at the village with the tree models, inside the style's 64 000.
+  trees) and 47 400 in the game at the village with the tree models, inside the style's 64 000.
 - **The map.** [The start and its village](shots/map-4242-start.png), [the village](shots/map-4242-home-village.png),
   [a town](shots/map-4242-town.png), [from the farthest scale](shots/map-4242-town-far.png). A picture is painted in
   90 to 300 ms.
@@ -64,12 +64,20 @@ Yes, in tests and in headless Chromium at a phone's size. **Not on a phone, and 
 | Suite | Result |
 |---|---|
 | `npm test -w server` | 680 of 680 (668 before; 12 new) |
-| `npx vitest run` in `client/` | 446 of 446, 49 files |
+| `npx vitest run` in `client/` | 447 of 447, 50 files |
 | `npm test -w aesthetic` | 98 of 98 |
 | `node client/scripts/town-check.mjs` | 6 checks, 0 problems |
 | `npm test --prefix mobile` | not run: the app reads none of the changed code |
 
-OLDER_CHECKS
+The road's older browser checks, run on the new land (seed 4242):
+
+| Check | Result |
+|---|---|
+| `pull-check.mjs` (round 213) | 30 checks pass |
+| `abyss-check.mjs` (round 243) | 27 checks pass |
+| `travel-check.mjs` (round 176) | 3 checks pass, once the library's way to the road answers the title's level question (it had stopped at the title since round 216: a new game's journey button waits for that answer) |
+| `models-check.mjs` (round 162) | 3 pass, 1 fails: the level at the first site holds 68 377 triangles against the style's 64 000. Round 195 recorded the same failure at 70 732 on `main`; it is not this round's. The check now goes in by the library's way too |
+| `road-shots.mjs` (round 144), `dungeon-node-check.mjs` (round 160) | not run to any check: both look for the world map's "Enter" button, which the title has not had since round 175. Left as they are |
 
 ## Decision
 
@@ -77,13 +85,16 @@ Kept as built; see [`architecture.md`](architecture.md) for the nine decisions. 
 way: the peaks first covered 29 % of the land (the noise's cut was read off its quantiles, and is now 13 %); a town
 was first as far as 51 sites from the start for some seeds (a town's relief went from 17 to 20 m and more regions
 try for one); and a crossing looked bare from where the camera stands in a conversation (the houses along a street
-start 19 m from a crossing), so each open corner plot of a crossing now has a house.
+start 19 m from a crossing), so each open corner plot of a crossing now has a house; these, the well and the fountain
+were then moved out of the line a walk takes when it turns at a crossing (it is rounded off, about 9 m inside the
+corner).
 
 ## Evidence
 
 - Pictures: [`shots/`](shots/) (`level-*.jpg` the level alone, `map-*.png` the map's picture, `2*-game-*.jpg` the
   game).
-- Tests and checks: as under Results.
+- Tests and checks: as under Results. `client/src/scene/__tests__/townWalk.test.js` holds the camera's circle round
+  a crossing and its rounded walk through one clear of every house and feature.
 
 ## Claim boundary
 
@@ -109,4 +120,7 @@ start 19 m from a crossing), so each open corner plot of a crossing now has a ho
   owner has not read them.
 - A walk through a town in the game, and a conversation in one against the live model.
 - Models for the five new trees, if the owner wants them near the camera.
+- `road-shots.mjs` and `dungeon-node-check.mjs` have not run since the title changed in round 175; the road has no
+  end-to-end check of a new game from the title to a second site until one is repaired.
+- The first site of seed 4242 is over the triangle budget with the tree models (68 377), as before this round.
 - Round 244 and 245 (the boid flocks session) are not on `main`; this branch does not hold them.
