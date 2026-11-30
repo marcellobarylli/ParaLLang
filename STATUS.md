@@ -46,8 +46,8 @@ Angkor level; both holy places are the one faith's and carry a gilded disc (this
 (89 % of 200 seeds) have a village two or three sites from the start. The map shows all of it; a crossing is named
 by its corner ("Pudding Lane at Tallow Row, Nether Wattle") and its characters are told where they are. **Games under
 way get the new land** (site ids stay valid). Tests pass; seen in headless Chromium at phone size, a village walked
-to in the game and a town in the level alone, **not on a phone**; no model was called. **Merged to `main`** on the
-owner's word, with rounds 244 and 245 under it.
+to in the game and a town in the level alone, **not on a phone**; no model was called. **Merged to `main` and deployed** on
+the owner's word, with rounds 244 and 245 under it.
 [Architecture](docs/rounds/246/architecture.md), [findings](docs/rounds/246/findings.md).
 ## Addendum 2026-11-30: round 245, the follower of the boids
 
@@ -2436,7 +2436,7 @@ Newest first.
 
 | Round | Date | Topic | Design record | Findings | Commits |
 |---|---|---|---|---|---|
-| 246 | 11-30 | Six more biomes (redwoods, emberwood, blossom, savanna, desert, the high peaks) chosen by two noises; villages and towns founded on flat enough ground, levelling their plot, their street grid hooked into the graph (sites at crossings, `street` ways); thatch and a shrine, stone, tiles and a temple of Angkor's towers; on the map; characters told where they are | [246](docs/rounds/246/architecture.md) | [findings](docs/rounds/246/findings.md) | round 246 build, merged to `main` |
+| 246 | 11-30 | Six more biomes (redwoods, emberwood, blossom, savanna, desert, the high peaks) chosen by two noises; villages and towns founded on flat enough ground, levelling their plot, their street grid hooked into the graph (sites at crossings, `street` ways); thatch and a shrine, stone, tiles and a temple of Angkor's towers; on the map; characters told where they are; deployed | [246](docs/rounds/246/architecture.md) | [findings](docs/rounds/246/findings.md) | round 246 build, merged to `main` |
 | 245 | 11-30 | The follower of the boids (Cuthbert Plover): the follower's figure in a safari's khaki and pith helmet, by chance 0.1 a hop on an ordinary site with a bird for a sign, boidwatching talk, again exactly 10 hops later, sad, wondering whether to follow the boids into the void; round 244's flocks kept in view; merged to `main` | [245](docs/rounds/245/architecture.md) | [findings](docs/rounds/245/findings.md) | round 245 build, merged to `main` |
 | 244 | 11-30 | Boid flocks over the road: 3 flocks, sizes from N(20, 10), one pastel colour and one solid per flock, slow, swooping low, round the trees and mushrooms; merged to `main` | [244](docs/rounds/244/architecture.md) | [findings](docs/rounds/244/findings.md) | round 244 build, merged to `main` |
 | 243 | 11-30 | A pull at every change of stage, adding up without limit; the abyss (from 50 m under the sea the sea is gone and the ground dry, the sea bending down to the pit's edge, translucent black fog at the very bottom, lower with every pull) on the map and in the level; a black hole under a character who goes down; after every pull a follower of the void rises out of a hole and talks about the lore, each revealing a bit more (five authored meetings; a black mannequin with the mushroom's cap); the map a dark that deepens to black, the web dragged down into it; merged | [243](docs/rounds/243/architecture.md) | [findings](docs/rounds/243/findings.md) | round 243 build, merged to `main` |

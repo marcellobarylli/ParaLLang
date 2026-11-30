@@ -74,6 +74,10 @@ client 447 of 447, aesthetic 106 of 106; `town-check.mjs` 6 checks, `boids-check
 all passing. Three of round 244's tests had looked for bare ground within 1200 m of seed 4242's origin, where the new
 biomes leave none; their search now goes on further out.
 
+**The deploy** (`main` at `c3e9784`): CI and the Pages workflow succeeded on GitHub, where the whole of `npm test`
+runs (the mobile app's tests too), and Render's deployment reports success. Read from GitHub's API; the live page and
+the hosted server were not opened (`tools/check_hosted.py` needs the server's token).
+
 The road's older browser checks, run on the new land (seed 4242):
 
 | Check | Result |
@@ -115,7 +119,7 @@ corner).
   tested; how its walked country looks now is not seen.
 - The new trees have no models: near the camera a redwood or an ember tree is the simple shape beside modelled
   trees.
-- The mobile app is untouched and its tests were not run.
+- The mobile app is untouched; its tests ran only in CI, where they pass.
 
 ## Open items
 

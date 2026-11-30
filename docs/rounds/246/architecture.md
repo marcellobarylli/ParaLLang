@@ -157,4 +157,7 @@ what makes the owner's "simplest option" very simple (decision 3).
 
 Built on `claude/modest-euler-40z2rx`. **Merged to `main` on the owner's word** ("Deploy when done", 2026-11-30),
 after `main` (rounds 244 and 245) was merged into the branch; the deploy is `main`'s own (the Pages workflow and
-Render). See [`findings.md`](findings.md) for the merged build's results.
+Render). See [`findings.md`](findings.md) for the merged build's results. **Deployed:** `main` is at `c3e9784`;
+CI runs 46539445957 and 46539442761 and the Pages run 46539445964 succeeded, and Render's deployment "main -
+parallang" reports success (read from GitHub's API). The hosted check (`tools/check_hosted.py`) needs the server's
+token, which the session does not have, so the live page and server were not looked at.
