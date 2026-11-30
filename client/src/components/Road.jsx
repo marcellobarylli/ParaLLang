@@ -26,6 +26,10 @@ export const KIND = Object.freeze({
   // Round 243: after a pull, someone who came up out of the ground where the player stood.
   void: { label: 'From below', mark: '●', what: 'Someone who came up out of the ground' },
 });
+/** Round 246: "Village of Nether Wattle" or "Town of Gristlewick": the settlement a site is a crossing of, or null. */
+export function townLine(town) {
+  return town?.name ? `${town.kind === 'town' ? 'Town' : 'Village'} of ${town.name}` : null;
+}
 /** Round 160: " · Ta Prohm in 3 conversations or more": how far the unit's gate is, and the dungeon it stands in. */
 export function gateLine(gate) {
   if (!gate?.dungeon) return '';
@@ -175,7 +179,8 @@ export function HubCard({ state }) {
       <p className="eyebrow">{positionLine(curriculum)}</p>
       {/* Round 160: in a legacy dungeon the place is the dungeon's; on the road it has its biome beside its name. */}
       <h2>{road.here.dungeon ? `${road.here.dungeon.name}: ${road.here.dungeon.siteName}` : road.here.name}</h2>
-      {!road.here.dungeon && road.here.biomeName && <p className="biome-line">{road.here.biomeName}{gateLine(road.gate)}</p>}
+      {/* Round 246: at a crossing of a village or a town, the settlement comes first: "Village of Nether Wattle · Jungle". */}
+      {!road.here.dungeon && (road.here.biomeName || road.here.town) && <p className="biome-line">{[townLine(road.here.town), road.here.biomeName].filter(Boolean).join(' · ')}{gateLine(road.gate)}</p>}
       {!road.here.dungeon && <WeatherLine seed={road.seed} />}
       {/* Round 156: what the narrator said of the arrival here. */}
       <Narration narration={road.narration} />

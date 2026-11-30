@@ -26,7 +26,7 @@ test('the landscape is a pure function of its seed, with dry land at the start a
       assert.equal(a.heightAt(x, z), b.heightAt(x, z));
       if (a.heightAt(x, z) !== other.heightAt(x, z)) differs = true;
       if (a.heightAt(x, z) < TERRAIN.waterY) wet += 1;
-      assert.ok(Number.isFinite(a.heightAt(x, z)) && Math.abs(a.heightAt(x, z)) < 200);
+      assert.ok(Number.isFinite(a.heightAt(x, z)) && Math.abs(a.heightAt(x, z)) < 320); // round 246: the high peaks stand some 300 m at most
     }
   }
   assert.ok(differs, 'another seed is another landscape');
@@ -64,7 +64,7 @@ test('the graph is read off the landscape: sites on dry ground, ways both ways, 
         for (const other of next) {
           assert.ok(graph.neighbours(other).includes(node.id), `${node.id} and ${other} are joined both ways`);
           const way = graph.edge(node.id, other);
-          assert.ok(['path', 'ford', 'pass', 'ferry'].includes(way.kind));
+          assert.ok(['path', 'ford', 'pass', 'ferry', 'street'].includes(way.kind)); // `street`: round 246, between two crossings of a settlement
           const points = graph.pathPoints(node.id, other);
           assert.ok(Math.hypot(points[0][0] - node.x, points[0][1] - node.z) < 1e-6, 'a way starts at its site');
           assert.deepEqual(graph.pathPoints(other, node.id), [...points].reverse());
@@ -337,13 +337,18 @@ test('a move obeys the frontier, the map offers a choice of kinds, and a convers
   await moveTo(runtime, learnerId, further.find((id) => id !== target));
 
   // Once there is something to review, the frontier offers more than one kind of conversation.
+  // (Round 246: looked for at each step of the walk. Which conversations a walk meets depends on the sites it takes,
+  // and with a unit's lessons done and its gate not yet due the pacing has only a review to offer.)
+  const offered = [];
   for (let n = 0; n < 2; n += 1) {
     await talkHere(runtime, learnerId);
     const view = (await road(runtime, learnerId)).data;
+    offered.push(view.road.frontier.map((site) => site.offer.kind));
     await moveTo(runtime, learnerId, view.road.frontier.find((site) => site.recommended).id);
   }
   const view = (await road(runtime, learnerId)).data;
-  assert.ok(new Set(view.road.frontier.map((site) => site.offer.kind)).size >= 2, JSON.stringify(view.road.frontier.map((site) => site.offer.kind)));
+  offered.push(view.road.frontier.map((site) => site.offer.kind));
+  assert.ok(offered.some((kinds) => new Set(kinds).size >= 2), JSON.stringify(offered));
   // The pure helpers agree with the view.
   const stored = (await runtime.storage.load(learnerId)).road;
   assert.deepEqual(frontierOf(graph, stored).map((entry) => entry.id), view.road.frontier.map((site) => site.id));

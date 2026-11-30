@@ -12,8 +12,16 @@
 //   forced Every site also keeps the cheaper of its two ways to the next site north and the next site east, however
 //          hard: a ford through water, a pass over a ridge, or a ferry across the cells that have no site. So every
 //          site has a way on, and a walk can never be boxed in.
+//   town   Round 246: where the landscape has a village or a town (towns.js), the sites of its cells are not the
+//          flattest points but the cells' middles: the crossings of its grid of streets. Inside it the ways are that
+//          grid and nothing else: two crossings side by side are always joined, by a straight street, and none
+//          diagonally. Its edge is hooked into the country by the rules above, unchanged: a crossing on the edge
+//          has a way to a site outside wherever the ground between them is easy, and the forced ways hold as ever.
+//          Those ways are drawn straight, and a diagonal leaves a settlement only from one of its four corners, so
+//          no way runs through its houses.
 
 import { TERRAIN, hash } from './terrain.js';
+import { TOWNS } from './towns.js';
 
 export const GRAPH = Object.freeze({
   cell: 88, // metres: the side of a cell, and so about the distance between sites
@@ -26,6 +34,8 @@ export const GRAPH = Object.freeze({
   cache: 6000, // entries kept per cache before it is emptied
 });
 
+if (TOWNS.cell !== GRAPH.cell) throw new Error('A settlement\'s streets are one graph cell apart: TOWNS.cell must equal GRAPH.cell.');
+
 export const nodeId = (i, j) => `${i},${j}`;
 export function parseNodeId(id) {
   const match = /^(-?\d{1,7}),(-?\d{1,7})$/.exec(String(id ?? ''));
@@ -36,6 +46,8 @@ const ORTHOGONAL = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 
 export function createGraph(terrain) {
   const { seed, heightAt, slopeAt, coverAt, biomeAt } = terrain;
+  const towns = terrain.towns ?? null; // round 246
+  const townOf = (i, j) => (towns ? towns.ofCell(i, j) : null);
   const nodes = new Map();
   const edges = new Map();
   const forced = new Map();
@@ -47,12 +59,24 @@ export function createGraph(terrain) {
     (j + GRAPH.inset + (1 - 2 * GRAPH.inset) * hash(i, j * 31 + k, seed + 402)) * GRAPH.cell,
   ];
   /** Round 213: the points tried for the site of cell (i, j), in order: [[x, z], ...] (the web's wave shows them). */
-  const candidates = (i, j) => Array.from({ length: GRAPH.candidates }, (unused, k) => tried(i, j, k));
+  // Round 246: a settlement's cell tries one point, its crossing.
+  const candidates = (i, j) => (townOf(i, j) ? [[(i + 0.5) * GRAPH.cell, (j + 0.5) * GRAPH.cell]] : Array.from({ length: GRAPH.candidates }, (unused, k) => tried(i, j, k)));
 
   /** The site of cell (i, j), or null when the cell has no dry ground. */
   function nodeAt(i, j) {
     const id = nodeId(i, j);
     if (nodes.has(id)) return nodes.get(id);
+    // Round 246: a cell of a settlement has its site at its middle, a crossing of the streets.
+    const town = townOf(i, j);
+    if (town) {
+      const [x, z] = [(i + 0.5) * GRAPH.cell, (j + 0.5) * GRAPH.cell];
+      const y = heightAt(x, z);
+      const { place, feature } = towns.crossingOf(town, i, j);
+      return remember(nodes, id, Object.freeze({
+        id, i, j, x, z, y, cover: coverAt(x, z, y), biome: biomeAt ? biomeAt(x, z) : null,
+        town: Object.freeze({ id: town.id, kind: town.kind, name: town.name, place, feature, crossings: town.w * town.h }),
+      }));
+    }
     let best = null;
     for (let k = 0; k < GRAPH.candidates; k += 1) {
       const [x, z] = tried(i, j, k);
@@ -104,9 +128,21 @@ export function createGraph(terrain) {
     if (edges.has(key)) return edges.get(key);
     const [from, to] = a.id < b.id ? [a, b] : [b, a];
     const length = Math.hypot(to.x - from.x, to.z - from.z);
-    const bend = (hash(from.i * 7 + to.i, from.j * 7 + to.j, seed + 411) - 0.5) * 0.3 * length;
-    const best = [bend, 0, -bend].map((bow) => line(from, to, bow)).reduce((x, y) => (y.cost < x.cost ? y : x));
     const adjacent = Math.abs(a.i - b.i) <= 1 && Math.abs(a.j - b.j) <= 1;
+    // Round 246: two crossings of one settlement. Side by side they are joined by a street, whatever the ground;
+    // across a block they are not joined at all.
+    const sameTown = Boolean(a.town) && a.town.id === b.town?.id;
+    if (sameTown && adjacent) {
+      const street = a.i === b.i || a.j === b.j;
+      const straight = line(from, to, 0);
+      return remember(edges, key, Object.freeze({
+        between: [from.id, to.id], kind: street ? 'street' : 'path', cost: street ? length / GRAPH.cell : Infinity, length: straight.length,
+        natural: street, points: Object.freeze(straight.points.map((point) => Object.freeze(point))),
+      }));
+    }
+    const bend = (hash(from.i * 7 + to.i, from.j * 7 + to.j, seed + 411) - 0.5) * 0.3 * length;
+    // A way into a settlement runs straight to its crossing, so it comes in between the houses.
+    const best = (a.town || b.town ? [0] : [bend, 0, -bend]).map((bow) => line(from, to, bow)).reduce((x, y) => (y.cost < x.cost ? y : x));
     const kind = !adjacent ? (best.wetShare > 0.2 ? 'ferry' : 'pass')
       : best.wetShare > 0.12 ? 'ford' : best.steepest > 0.6 ? 'pass' : 'path';
     return remember(edges, key, Object.freeze({
@@ -149,6 +185,9 @@ export function createGraph(terrain) {
     for (const [qi, qj, di, dj] of [[a.i, a.j, 1, 1], [a.i - 1, a.j - 1, -1, -1], [a.i - 1, a.j, -1, 1], [a.i, a.j - 1, 1, -1]]) {
       const kind = di === dj ? 0 : 1;
       if (diagonalOf(qi, qj) !== kind) continue;
+      // Round 246: a diagonal touches a settlement only at one of its corners (the square's other two cells are
+      // open country), so it leaves between no houses.
+      if (towns && (townOf(a.i, a.j) || townOf(a.i + di, a.j + dj)) && (townOf(a.i + di, a.j) || townOf(a.i, a.j + dj))) continue;
       const b = nodeAt(a.i + di, a.j + dj);
       if (b && way(a, b).natural) add(b);
     }

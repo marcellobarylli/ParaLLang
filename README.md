@@ -388,6 +388,16 @@ it calls Claude through the owner's subscription (the `claude-cli` adapter).
   `node client/scripts/abyss-check.mjs` plays the third pull, the follower and the abyss;
   `node server/scripts/void-talk.js --pull 1 "..."` plays a follower's conversation against the live model (the
   claude CLI).
+  From round 246 the land has nine biomes (`BIOMES`, `BIOME.table` in `server/src/road/terrain.js`: two very low
+  noises, how wet and how warm, choose among eight, and a third raises the High Peaks) and **villages and towns**
+  (`server/src/road/towns.js`): a settlement is founded where the land's own heights are dry, low and flat enough,
+  levels its plot (`settle`), and has its sites at the crossings of a square grid of streets (`graph.js`: a `street`
+  between every two crossings side by side, and the graph's own rule at the settlement's edge). What stands in one
+  is laid out as positions (`layoutOf`) and drawn by `aesthetic/src/scene/town.js` in the level and by
+  `client/src/roadMap.js` on the map. `node client/scripts/level-shots.mjs` takes pictures of the level alone (each
+  biome, a village, a town), `node client/scripts/map-shots.mjs` of the map's picture, and
+  `node client/scripts/town-check.mjs` plays a walk to the village near the start (all need Playwright on
+  `NODE_PATH` but the second).
   From round 162 the client ships one file of pulled 3D models, `client/public/models/nature.glb` (34 kB: palms,
   broad-leaved trees, pines, bushes and stones, CC0, by flo-bit); `client/public/models/ASSETS.md` records each
   asset's source and licence, and `client/scripts/make-models.mjs` makes the file from the sources. It is loaded

@@ -22,9 +22,13 @@ describe('the models', () => {
     for (const [kind, names] of Object.entries(MODEL_KINDS)) assert.equal(models[kind].length, names.length, kind);
   });
 
-  test('every kind of tree a biome grows has models', () => {
-    const kinds = new Set(['fir', ...Object.values(BIOMES).flatMap((biome) => biome.trees.map(([, kind]) => kind))]);
+  test('every kind of tree the first three biomes grow has models; round 246\'s kinds are the level\'s own shapes', () => {
+    const kinds = new Set(['fir', ...['jungle', 'woodland', 'steppe'].flatMap((name) => BIOMES[name].trees.map(([, kind]) => kind))]);
     for (const kind of kinds) assert.ok(models[kind]?.length, `${kind} has a model`);
+    // A redwood, an ember tree, a blossom tree, an acacia and a cactus have no model in the file: a chunk with
+    // models still draws them, as the simple trees they are everywhere else (buildChunk).
+    const all = new Set(Object.values(BIOMES).flatMap((biome) => [...biome.trees, ...Object.values(biome.treesBy ?? {}).flat()].map(([, kind]) => kind)));
+    assert.deepEqual([...all].filter((kind) => !models[kind]).sort(), ['acacia', 'blossom', 'cactus', 'ember', 'redwood']);
   });
 
   test('a template stands on the ground over its foot, is one unit tall, and is light enough for a chunk of thirty trees', () => {

@@ -43,6 +43,13 @@ export function createMaterials(uniforms, textures) {
     // And the black fog that lies in the lowest part of the abyss: sheets of translucent black, seen from over and
     // from under (server/src/road/pulls.js ABYSS.fog has the same opacity, for the map).
     mist: m({ name: 'mist', lit: false, fog: 0, transparent: true, opacity: 0.24, doubleSided: true }),
+    // Round 246: the desert's sand, and the villages and towns of the road (scene/town.js): thatch, timber-framed
+    // daub and cobbles. A roof and a wall are seen from both sides (a roof's underside from the street).
+    sand: m({ name: 'sand', map: textures.sand }),
+    thatch: m({ name: 'thatch', map: textures.thatch, doubleSided: true }),
+    daub: m({ name: 'daub', map: textures.daub }),
+    cobble: m({ name: 'cobble', map: textures.cobble }),
+    tiles: m({ name: 'tiles', map: textures.roof, doubleSided: true }),
   };
 }
 

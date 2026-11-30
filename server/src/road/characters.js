@@ -100,8 +100,12 @@ function drawer(seed, a, b) { return (k) => hash(a * 131 + k * 17, b * 137 - k *
 export const VOICE_SPACE = Object.freeze({ pitch: Object.freeze([0.55, 1.65]), rate: Object.freeze([0.8, 1]) });
 const pickFrom = (list, value) => list[Math.min(list.length - 1, Math.floor(value * list.length))];
 
-/** The name of a site: "The Patient Meadow". Fixed by the seed and the site. */
+/**
+ * The name of a site: "The Patient Meadow". Fixed by the seed and the site. Round 246: a crossing of a village or a
+ * town is named by its streets and its settlement: "Pudding Lane at Tallow Row, Nether Wattle".
+ */
 export function placeName(seed, node) {
+  if (node.town) return `${node.town.place}, ${node.town.name}`;
   const draw = drawer(seed, node.i, node.j);
   const qualifier = draw(3) < 0.4 ? ` ${pickFrom(PLACE_QUALIFIERS, draw(4))}` : '';
   return `The ${pickFrom(PLACE_ADJECTIVES, draw(1))} ${pickFrom(PLACE_NOUNS[node.cover] ?? PLACE_NOUNS.meadow, draw(2))}${qualifier}`;

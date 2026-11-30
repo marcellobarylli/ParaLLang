@@ -188,6 +188,7 @@ export function createRoadView(canvas, { seed, pulled = [], onArrive = () => {},
       const points = graph.pathPoints(a, b);
       if (laid.has(pair) || !points) return;
       laid.add(pair);
+      if (graph.edge(a, b)?.kind === 'street') return; // round 246: a street of a village or town is laid with its chunk
       const mesh = createTrack(world.materials, points, surface, { waterY: -Infinity });
       markers.add(mesh);
       tracks.push(mesh);

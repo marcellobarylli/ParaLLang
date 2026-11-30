@@ -11,6 +11,8 @@ export { createMicromortWorld, MICROMORT, MICROMORT_TOUR, micromortHeightAt } fr
 export { createWorld, WORLDS } from './worlds.js';
 // Round 144: the endless level is not one of WORLDS: it has no fixed size and takes its landscape from the host.
 export { EFFECTS, ENDLESS, buildChunk, chunkHeightAt, createCairn, createEndlessWorld, createFollower, createHole, createLandmark, createMushrooms, createStandIn, createTrack, createWeatherEffects } from './scene/endless.js';
+// Round 246: the villages and towns of the endless level.
+export { TOWN_MATERIALS, buildSettlement } from './scene/town.js';
 // Round 146: the endless level's sky and light at any time of day and in any weather.
 export { ATMOSPHERE, atmosphereFor } from './scene/atmosphere.js';
 // Round 162: models pulled from outside, stamped into the endless level's near chunks.

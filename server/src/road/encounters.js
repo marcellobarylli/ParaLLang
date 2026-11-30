@@ -5,7 +5,7 @@
 // Pure: the same road, site, step and activity give the same definition, so one that a restart forgot is built again.
 
 import { worldFor } from '../content-loader.js';
-import { hash } from './terrain.js';
+import { BIOMES, hash } from './terrain.js';
 import { CHECKPOINT_ROLES, REVIEW_ROLES, characterFor, followerFor, placeName, roleFor } from './characters.js';
 import { PACING } from './pacing.js';
 
@@ -104,6 +104,27 @@ export function voidWorld(knowledge, followers, meeting) {
   });
 }
 
+/**
+ * Round 246: where a conversation at a crossing of a village or a town is, as the narrator's prompt is told it, or
+ * null for a site of the open road. `town` is the site's ({ kind, name, place, feature }: graph.js); `first` the
+ * character's first name. It says only what stands there (towns.js lays it out) and that the character is at home.
+ */
+export function settingOf(town, biome, first) {
+  if (!town) return null;
+  const country = BIOMES[biome]?.name ? ` in the ${BIOMES[biome].name.toLowerCase()}` : '';
+  const what = town.kind === 'town'
+    ? `${town.name} is a town${country}: stone and timber houses with tiled roofs on a grid of cobbled streets, a market, and a temple of the one faith with stone towers.`
+    : `${town.name} is a village${country}: thatched cottages along a few lanes, fields round it, and a small shrine of the one faith.`;
+  const here = {
+    shrine: ' The village shrine stands at this corner.',
+    well: ' The village well stands at this corner.',
+    temple: ' The temple stands just off this corner, across its square.',
+    market: ' The market stalls are set up at this corner.',
+  }[town.feature] ?? '';
+  const home = town.kind === 'town' ? 'a town' : 'a village';
+  return `This conversation takes place in the ${town.kind} of ${town.name}, at the corner where ${town.place.replace(' at ', ' meets ')}. ${what}${here} ${first} lives or works here, knows the streets, the neighbours and their business, and speaks as someone at home in ${home}, not as someone met on an empty road.`;
+}
+
 /** What the map and the site card say of an activity at a site, without building its conversation. */
 export function describeActivity({ curriculum, seed, node, step, activity, currentUnitId, dungeons = null, followers = null }) {
   const unit = unitOf(curriculum, activity, currentUnitId);
@@ -183,6 +204,10 @@ export function buildRoadDefinition({ curriculum, language, seed, node, step, ac
   for (const objective of objectives) for (const id of objective.target_vocabulary_ids) chipIds.add(id);
   // Round 160: a gate in a legacy dungeon is set at that dungeon's first site.
   const place = dungeon ? `${dungeon.site.name}, ${dungeon.name}` : placeName(seed, node);
+  // Round 246: a conversation at a crossing of a village or a town is set there, and its character is at home there.
+  // A gate is in its dungeon, and a follower of the void has come up from below: neither is of the settlement.
+  const town = !dungeon && !meeting ? (node.town ?? null) : null;
+  const setting = settingOf(town, node.biome, first);
   return Object.freeze({
     encounter: Object.freeze({
       id: `road_${activity.kind}_${activity.lessonId ?? activity.unitId ?? (activity.kind === 'void' ? activity.pull : null) ?? 'mixed'}`, // round 243: a follower's by its pull
@@ -204,7 +229,8 @@ export function buildRoadDefinition({ curriculum, language, seed, node, step, ac
     // What sets a road conversation apart from an authored one (learning-service.js reads these).
     scope: curriculum.vocabulary.entries,
     world: meeting ? voidWorld(knowledge, followers, meeting) : roadWorld(knowledge, language.code, { seed, node, step, cefr: stage.cefr }), // round 155; round 243: the follower's
-    scene: Object.freeze({ name: dungeon ? dungeon.site.name : place, place: dungeon ? dungeon.name : ROAD_PLACE.name, seed }), // the seed gives the scene its weather (round 146)
+    scene: Object.freeze({ name: dungeon ? dungeon.site.name : town ? town.place : place, place: dungeon ? dungeon.name : town ? `the ${town.kind} of ${town.name}` : ROAD_PLACE.name, seed }), // the seed gives the scene its weather (round 146)
+    ...(setting ? { setting } : {}), // round 246
     teachingNote: teaches
       ? `This is a first lesson. The player has never seen the ${language.name} words the learning data asks for. Model each of them naturally in ${first}'s own lines before expecting it back, about ${first}'s own situation; for this conversation that replaces the rule against using the words of an answer. Never tell the player what to say, and never put the words in a quoted reply or in what "people say".`
       : null,

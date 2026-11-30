@@ -265,7 +265,7 @@ describe('the web\'s wave', () => {
   test('shows each cell as it is generated: the points tried, the one chosen, and the site it is', () => {
     for (const item of make().advance(Infinity)) {
       const [i, j] = item.cell;
-      expect(item.tried).toHaveLength(GRAPH.candidates);
+      expect(item.tried).toHaveLength(graph.nodeAt(i, j)?.town ? 1 : GRAPH.candidates); // round 246: a settlement's cell tries its crossing alone
       expect(item.tried.map((point) => point.slice(0, 2))).toEqual(graph.candidates(i, j));
       const node = graph.nodeAt(i, j);
       if (!node) { expect([item.site, item.chosen]).toEqual([null, -1]); continue; }

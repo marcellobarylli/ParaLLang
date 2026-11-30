@@ -287,7 +287,8 @@ export const roadMethods = {
     const curriculum = this.curriculum();
     const graph = graphOf(road.seed);
     const currentUnitId = position(curriculum, road.progress).unit?.id ?? null;
-    const site = (id) => { const node = graph.node(id); return { id, name: placeName(road.seed, node), cover: node.cover, biome: node.biome, biomeName: BIOMES[node.biome]?.name ?? null, at: [Math.round(node.x * 10) / 10, Math.round(node.z * 10) / 10] }; };
+    const site = (id) => { const node = graph.node(id); return { id, name: placeName(road.seed, node), cover: node.cover, biome: node.biome, biomeName: BIOMES[node.biome]?.name ?? null, at: [Math.round(node.x * 10) / 10, Math.round(node.z * 10) / 10],
+      town: node.town ? { kind: node.town.kind, name: node.town.name } : null }; }; // `town`: round 246, a crossing of a village or a town
     const offer = (node, step, activity) => {
       const { unit, stage, title, character, dungeon } = describeActivity({ curriculum, seed: road.seed, node, step, activity, currentUnitId, dungeons: this.content.dungeons, followers: this.content.followers });
       return {
@@ -437,6 +438,7 @@ export const roadMethods = {
       const entered = activity.kind === 'checkpoint' ? legacyDungeonFor(this.content.dungeons, curriculum, activity.unitId)
         : activity.kind === 'gate' ? legacyGateFor(this.content.dungeons, curriculum, activity.gateId, activity.part) : null; // round 185
       const arrival = { event: 'road_arrive', ...(entered ? { dungeon: entered.id } : {}), way: graph.edge(frontier.find((entry) => entry.id === nodeId).from, nodeId).kind, cover: graph.node(nodeId).cover, biome: graph.node(nodeId).biome, kind: activity.kind, // `kind`: round 157
+        ...(graph.node(nodeId).town && !entered ? { town: graph.node(nodeId).town.kind } : {}), // round 246: into a village or a town
         // Round 158: the stage of the curriculum the learner is in, and the conversations finished: a passage with a
         // harder untranslatable text waits for its stage, and one may wait for a number of conversations.
         cefr: curriculum.stages.find((stage) => stage.id === position(curriculum, road.progress).unit?.stageId)?.cefr ?? curriculum.stages.at(-1).cefr, step: road.step };

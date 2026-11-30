@@ -34,6 +34,21 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-11-30: round 246, six more biomes, and villages and towns
+
+The road's land has nine biomes where it had three: Redwood Forest, Emberwood, Blossom Groves, Savanna, Desert (sand
+and dunes) and the High Peaks (ground to about 310 m, far from the start) beside the Jungle, the Woodland and the
+Steppe. **Villages and towns** are part of the landscape: founded only where its own ground is dry, low and flat
+enough, they level their plot, and their sites are the crossings of a square grid of streets, joined by streets
+inside and to the country by the graph's own rule. A village is thatched cottages, earth lanes, fields and a shrine;
+a town is stone and timber houses under tiles on cobbles, a market and a temple with the lotus-bud towers of the
+Angkor level; both holy places are the one faith's and carry a gilded disc (this round's invention). Most roads
+(89 % of 200 seeds) have a village two or three sites from the start. The map shows all of it; a crossing is named
+by its corner ("Pudding Lane at Tallow Row, Nether Wattle") and its characters are told where they are. **Games under
+way get the new land** (site ids stay valid). Tests pass; seen in headless Chromium at phone size, a village walked
+to in the game and a town in the level alone, **not on a phone**; no model was called. **Not merged, not deployed.**
+[Architecture](docs/rounds/246/architecture.md), [findings](docs/rounds/246/findings.md).
+
 ## Addendum 2026-11-30: round 243, a pull at every stage, the abyss, the followers of the void
 
 The pull now comes at every change of stage (A1.1 to A1.2 and so on: five where there were two), and the pulls add up
@@ -2400,6 +2415,7 @@ Newest first.
 
 | Round | Date | Topic | Design record | Findings | Commits |
 |---|---|---|---|---|---|
+| 246 | 11-30 | Six more biomes (redwoods, emberwood, blossom, savanna, desert, the high peaks) chosen by two noises; villages and towns founded on flat enough ground, levelling their plot, their street grid hooked into the graph (sites at crossings, `street` ways); thatch and a shrine, stone, tiles and a temple of Angkor's towers; on the map; characters told where they are; not merged | [246](docs/rounds/246/architecture.md) | [findings](docs/rounds/246/findings.md) | round 246 build, on `claude/modest-euler-40z2rx` |
 | 243 | 11-30 | A pull at every change of stage, adding up without limit; the abyss (from 50 m under the sea the sea is gone and the ground dry, the sea bending down to the pit's edge, translucent black fog at the very bottom, lower with every pull) on the map and in the level; a black hole under a character who goes down; after every pull a follower of the void rises out of a hole and talks about the lore, each revealing a bit more (five authored meetings; a black mannequin with the mushroom's cap); the map a dark that deepens to black, the web dragged down into it; merged | [243](docs/rounds/243/architecture.md) | [findings](docs/rounds/243/findings.md) | round 243 build, merged to `main` |
 | 242 | 11-30 | The gates always strict: 3 hearts, a mistake costs one and is said again, small slips (accents, typos) cost none, passed only with every objective met, going on with no hearts, a bonus for hearts kept; live grading check of 78 answers; deployed | [242](docs/rounds/242/architecture.md) | [findings](docs/rounds/242/findings.md) | round 242 build, merged to `main` |
 | 241 | 11-29 | The narration heard twice: a clip's length bounded by its text (output cap, one retake, a second long clip left to the device's voice); Word Hockey's card says it is played while the reply loads; deployed | [241](docs/rounds/241/architecture.md) | [findings](docs/rounds/241/findings.md) | round 241 build, merged to `main` |

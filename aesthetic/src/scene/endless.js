@@ -5,6 +5,7 @@ import { hexToRgb } from '../palette.js';
 import { MeshBuilder } from './geometry.js';
 import { assembleWorld, createWorldKit } from './world.js';
 import { stampModel } from './models.js';
+import { TOWN_MATERIALS, buildSettlement } from './town.js';
 
 // Round 144: the endless landscape of The Journey 2, in the PS1 look. The ground is not built once: it is cut
 // into square chunks, and only the chunks around a point (the camera) exist. `streamTo(x, z)` builds the missing ones
@@ -125,6 +126,46 @@ function broad(leaves, x, y, z, height, color, turn) {
   ball(leaves, x, y + height * 0.78, z, height * 0.5, height * 0.36, color, turn);
 }
 
+// Round 246: the trees of the new biomes.
+// A redwood: a great straight trunk, bare for half its height, and a narrow crown of stacked cones far overhead.
+function redwood(bark, leaves, x, y, z, height, color, turn, detail) {
+  const girth = 0.75 + height * 0.022;
+  trunk(bark, x, y - 0.4, z, girth, height * 0.62, detail ? 6 : 4, [1.12, 0.6, 0.42]);
+  const tiers = detail ? 4 : 2;
+  for (let k = 0; k < tiers; k += 1) {
+    const t = k / tiers;
+    cone(leaves, x, y + height * (0.46 + 0.5 * t), z, height * (0.15 - 0.07 * t), height * (0.56 / tiers + 0.1), 6, color.map((v) => v * (0.82 + 0.2 * t)), turn + k);
+  }
+}
+// An acacia of the savanna: a thin trunk and a wide, flat crown.
+function acacia(bark, leaves, x, y, z, height, color, turn, detail) {
+  if (detail) trunk(bark, x, y - 0.2, z, 0.18 + height * 0.01, height * 0.82, 4, [0.6, 0.5, 0.4]);
+  ball(leaves, x, y + height * 0.9, z, height * 0.62, height * 0.22, color, turn);
+}
+// A cactus: a ribbed column, and on the tall ones an arm or two that turn up.
+function cactus(leaves, x, y, z, height, color, turn, detail) {
+  const r = 0.2 + height * 0.05;
+  trunk(leaves, x, y - 0.2, z, r, height, 5, color);
+  cone(leaves, x, y + height - 0.2, z, r * 0.7, r * 0.8, 5, color.map((v) => v * 1.1), turn);
+  if (!detail || height < 3.4) return;
+  for (const side of height > 4.6 ? [0, Math.PI] : [0]) {
+    const a = turn + side;
+    const [ax, az] = [x + Math.cos(a) * r * 3.2, z + Math.sin(a) * r * 3.2];
+    const from = y + height * (side ? 0.5 : 0.36);
+    trunk(leaves, ax, from, az, r * 0.7, height * 0.3, 4, color.map((v) => v * 0.92));
+    const [mx, mz] = [(x + ax) / 2, (z + az) / 2];
+    ball(leaves, mx, from + r * 0.2, mz, r * 2, r * 1.5, color.map((v) => v * 0.86), a);
+  }
+}
+// The colours of an emberwood's and a blossom grove's crowns, picked by the tree's own number. They lie over the
+// leaves' green texture, so each is the colour wanted divided by that green: red, orange, gold, crimson and amber;
+// pink, pale, rose and white.
+const EMBERS = Object.freeze([[2.6, 0.51, 0.63], [3.0, 1.02, 0.63], [3.07, 1.53, 1.05], [2.07, 0.34, 0.74], [2.87, 1.23, 0.95]]);
+const BLOSSOMS = Object.freeze([[3.17, 1.32, 3.9], [3.27, 1.83, 4.7], [3.0, 0.96, 3.16], [3.23, 2.0, 4.84]]);
+// Round 246: the tint of a settlement's fields, by crop: corn, greens, ploughed earth.
+const FIELD_TINT = Object.freeze([[1.5, 1.24, 0.5], [0.74, 1.12, 0.52], [1.02, 0.78, 0.56]]);
+const YARD_TINT = [1.0, 1.02, 0.74];
+
 // Round 192: the undergrowth. A flower clump's colours, picked by its `hue`: red, yellow, white, violet, blue, pink
 // and orange, a little brighter than life, as the PS1 look has them.
 const FLOWER_COLOURS = Object.freeze([[1.2, 0.26, 0.24], [1.25, 1.05, 0.3], [1.2, 1.18, 1.1], [0.72, 0.4, 1.05], [0.4, 0.6, 1.25], [1.25, 0.6, 0.85], [1.25, 0.62, 0.2]]);
@@ -208,7 +249,9 @@ export function buildChunk(terrain, materials, cx, cz, { detail = true, models =
     const length = Math.hypot(dx, 2 * size, dz);
     return [-dx / length, (2 * size) / length, -dz / length];
   };
-  const grounds = { ground: bucket(), rock: bucket(), snow: bucket() };
+  const grounds = { ground: bucket(), rock: bucket(), snow: bucket(), sand: bucket() }; // `sand`: round 246, the desert
+  // Round 246: whether a settlement reaches into this chunk (its fields and yards tint the ground).
+  const settled = terrain.towns?.inBox(x0, z0, x0 + chunk, z0 + chunk).length > 0;
   const water = bucket();
   // Round 243: the abyss (server/src/road/pulls.js). Where the pulls have drawn the land's surface `abyss.depth`
   // metres under the sea, the sea is gone and the pulled ground lies dry; over the `abyss.lip` metres before that the
@@ -241,9 +284,13 @@ export function buildChunk(terrain, materials, cx, cz, { detail = true, models =
       // Round 243: the ground of the abyss, which the sea has left, is bare rock, darker the deeper it lies.
       const sunk = under ? (under[i][j] + under[i + 1][j] + under[i][j + 1] + under[i + 1][j + 1]) / 4 : -Infinity;
       const pit = under !== null && sunk >= abyss.depth;
-      const out = grounds[pit ? 'rock' : COVER_KEY[cover]];
       // Round 160: the grass takes the tint of the biome it grows in (a terrain without biomes keeps the first look).
-      const tint = pit ? PIT_TINT : terrain.biomes?.[terrain.biomeAt(mx, mz)]?.tint?.[cover] ?? COVER_TINT[cover];
+      // Round 246: a biome may name the ground's material too (a desert is sand), and a settlement's fields and
+      // yards have their own tints.
+      const biome = terrain.biomes?.[terrain.biomeAt(mx, mz)];
+      const made = settled && !pit && (cover === 'meadow' || cover === 'forest') ? terrain.towns.groundAt(mx, mz) : null;
+      const out = grounds[pit ? 'rock' : made ? 'ground' : biome?.ground?.[cover] ?? COVER_KEY[cover]];
+      const tint = pit ? PIT_TINT : made?.kind === 'field' ? FIELD_TINT[made.crop] : made ? YARD_TINT : biome?.tint?.[cover] ?? COVER_TINT[cover];
       // A chequer of two shades, the faceted look of a PS1 field.
       const shade = (((cx * cells + i) + (cz * cells + j)) & 1 ? 0.94 : 1.03) * (pit ? 1 - 0.3 * Math.min(1, (sunk - abyss.depth) / 60) : middle < terrain.waterY ? 0.7 : 1);
       for (const k of [0, 1, 2, 0, 2, 3]) {
@@ -318,6 +365,16 @@ export function buildChunk(terrain, materials, cx, cz, { detail = true, models =
         : tree.kind === 'broad' ? [0.56 + 0.22 * tree.tint, 0.96 + 0.1 * tree.tint, 0.5 + 0.18 * tree.tint]
           : tree.kind === 'shrub' ? [1.0 + 0.2 * tree.tint, 1.02, 0.6 + 0.2 * tree.tint]
             : [0.86 + 0.3 * tree.tint, 1.05, 0.62 + 0.3 * tree.tint];
+    // Round 246: the trees of the new biomes.
+    if (tree.kind === 'redwood') { redwood(bark, leaves, x, y, z, height, [0.42 + 0.14 * tree.tint, 0.7 + 0.14 * tree.tint, 0.46 + 0.12 * tree.tint], tree.tint * 6, detail); continue; }
+    if (tree.kind === 'acacia') { acacia(bark, leaves, x, y, z, height, [0.74 + 0.2 * tree.tint, 0.92, 0.42 + 0.14 * tree.tint], tree.tint * 6, detail); continue; }
+    if (tree.kind === 'cactus') { cactus(leaves, x, y, z, height, [0.5 + 0.12 * tree.tint, 0.86 + 0.1 * tree.tint, 0.5], tree.tint * 6, detail); continue; }
+    if (tree.kind === 'ember' || tree.kind === 'blossom') {
+      const palette = tree.kind === 'ember' ? EMBERS : BLOSSOMS;
+      if (detail) trunk(bark, x, y - 0.2, z, 0.24 + height * 0.012, height * 0.44, 4, tree.kind === 'ember' ? [0.6, 0.5, 0.44] : [0.5, 0.4, 0.4]);
+      ball(leaves, x, y + height * 0.62, z, height * (tree.kind === 'ember' ? 0.36 : 0.42), height * 0.6, palette[Math.floor(tree.tint * 7.3) % palette.length].map((v) => v * (0.88 + 0.2 * ((tree.tint * 13) % 1))), tree.tint * 6);
+      continue;
+    }
     // Round 160: the jungle's and the steppe's trees.
     if (tree.kind === 'palm') { palm(bark, leaves, x, y, z, height, green, tree.tint * 6, detail); continue; }
     if (tree.kind === 'shrub') { ball(leaves, x, y + height * 0.3, z, height * 0.62, height * 0.9, green, tree.tint * 6); continue; }
@@ -354,7 +411,12 @@ export function buildChunk(terrain, materials, cx, cz, { detail = true, models =
     if (order) mesh.renderOrder = order;
     group.add(mesh);
   };
-  for (const [key, data] of Object.entries(grounds)) add(data, materials[key]);
+  for (const [key, data] of Object.entries(grounds)) add(data, materials[key] ?? materials.ground);
+  // Round 246: the houses, streets and holy places of a village or town that lie in this chunk (scene/town.js).
+  if (settled) {
+    const built = buildSettlement(terrain.towns.piecesIn(x0, z0, x0 + chunk, z0 + chunk), terrain.heightAt, { bucket, tri }, { detail, waterY: terrain.waterY });
+    for (const key of TOWN_MATERIALS) if (built[key]) add(built[key], materials[key] ?? materials.plain);
+  }
   add(bark, materials.bark);
   add(leaves, materials.leaves);
   add(solid, materials.plain);

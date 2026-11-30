@@ -28,12 +28,15 @@ export function selectPassage(passages, event, { told = {}, pick = 0 } = {}) {
   const fitting = passages.filter((passage) => matches(passage, event)
     && (passage.min_step === undefined || (event.step ?? 0) >= passage.min_step)
     && (passage.min_hops === undefined || (event.hops ?? 0) >= passage.min_hops));
-  const first = fitting.find((passage) => passage.once && !Object.hasOwn(told, passage.id));
+  // Round 246: an arrival in a village or a town is not the moment for a once-told passage about the open country
+  // (the edge of a forest, a milestone in the grass): one that does not ask for a settlement waits for a later arrival.
+  const first = fitting.find((passage) => passage.once && !Object.hasOwn(told, passage.id) && (event.town === undefined || 'town' in passage.when));
   if (first) return first;
   const lasting = fitting.filter((passage) => !passage.once);
   if (!lasting.length) return null;
-  // Round 160: a passage that asks for a dungeon is more particular than any that does not.
-  const weight = (passage) => Object.keys(passage.when).length + ('dungeon' in passage.when ? 10 : 0);
+  // Round 160: a passage that asks for a dungeon is more particular than any that does not. Round 246: and one that
+  // asks for a village or a town more than any that asks only for the country round it.
+  const weight = (passage) => Object.keys(passage.when).length + ('dungeon' in passage.when ? 10 : 0) + ('town' in passage.when ? 5 : 0);
   const most = Math.max(...lasting.map(weight));
   const best = lasting.filter((passage) => weight(passage) === most);
   return best[Math.min(best.length - 1, Math.floor(Math.max(0, pick) * best.length))];
