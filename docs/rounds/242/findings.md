@@ -53,6 +53,8 @@ mode outside gates is unchanged.
   scripted provider).
 - The live grading runs were made before the amendment; the amendment does not change the grading.
 - Not seen on a phone.
+- Deployed: `main` at `f027152`; the Pages client (run 46384438116) and CI succeeded. The gate's rules are in the
+  server, which Render deploys from `main`; that deploy was not seen, as this session cannot reach Render.
 
 ## Open items
 
