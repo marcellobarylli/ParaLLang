@@ -23,7 +23,7 @@
 // Pure: no DOM, no canvas, no clock. The component (components/PullEvent.jsx) draws what this says.
 import { GRAPH } from '../../server/src/road/graph.js';
 import { abyssOf, seaAt, withPulls } from '../../server/src/road/pulls.js';
-import { ROAD_MAP, createMapView, prepareMap } from './roadMap.js';
+import { ROAD_MAP, createMapView, depthShade, prepareMap } from './roadMap.js';
 import { landOf } from './land.js';
 import { mushroomsOf } from '../../server/src/road/mushrooms.js';
 
@@ -56,7 +56,7 @@ export const PULL_EVENT = Object.freeze({
   grey: 'rgb(150 153 158 / 0.6)',
   under: 'rgb(34 36 40 / 0.26)',
   black: '#050505', // the journey
-  brink: 1.5, // round 243: metres under the sea's level below which nothing is drawn on the surface: it has dropped in
+  veils: 6, // round 243: the steps in which a line fades as it is dragged down into the dark
 });
 
 const smooth = (value) => { const u = Math.min(1, Math.max(0, value)); return u * u * (3 - 2 * u); };
@@ -161,11 +161,16 @@ export function surfaceAt(point, share, waterY = 0) {
 }
 
 /**
- * Round 243 (the owner): whether what is drawn at a point has dropped out of sight, the ground a share of the way
- * down: where the surface has gone under the sea's level (the sea falling into the abyss, and the abyss itself)
- * the web and the journey are cut off, "as if it drops into it", and are not dragged down the fall.
+ * Round 243 (the owner): how much of the dark lies over what is drawn at a point (0 to 1), the ground a share of the
+ * way down. The web and the journey are dragged down with the surface they lie on, the sea sagging into the abyss,
+ * and fade as they go: untouched at the sea's level, gone at the abyss's depth ("cut off as if it drops into it",
+ * and, of a version that cut them at the brink, "it would be cool to have the dragging effect ... with a blackness /
+ * fog overlay to add depth"). It is the map's own measure (roadMap.js `depthShade`), so a line fades as the picture
+ * under it darkens.
  */
-export const dropped = (point, share, waterY = 0) => surfaceAt(point, share, waterY) < waterY - PULL_EVENT.brink;
+export const veil = (point, share, waterY = 0) => depthShade(surfaceAt(point, share, waterY), waterY);
+/** Whether what is drawn at a point is lost in the dark altogether. */
+export const dropped = (point, share, waterY = 0) => veil(point, share, waterY) >= 1;
 
 /**
  * Everything the event of `pull` shows, worked out at once (this is the wait before the screen shows anything):

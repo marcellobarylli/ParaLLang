@@ -17,11 +17,13 @@
 // on. `renderMap` is the two together.
 //
 // Round 243: the abyss (pulls.js). Where the pulls have drawn the land's surface ABYSS.depth metres under the sea the
-// picture is black, with no light and no haze on it, and drawn as deep as it is; round it the sea bends down to its
-// edge and darkens to black as it goes, so that the water is seen to run into it. (The owner, on seeing both: "This
-// version of the map is best, with the black showing clearly." The level shows the same place as a dry pit with a
-// dark fog at its bottom; the map shows it as the black it is going to.) A point's height in the picture may now be
-// under the sea's level (`project` no longer lifts it to the sea).
+// picture is black; and the black is not an edge but a depth: whatever lies under the sea's level (the sea dragged
+// down with the land, then the abyss) has a blackness over it that thickens with its depth (`depthShade`), nothing at
+// the sea's level and all of it at the abyss's. So the sea is seen to warp down into the dark, and what is drawn on
+// it (the web, the journey) goes down with it and is lost in it. (The owner: "the black showing clearly", and then,
+// of a version that cut the web and the pit off sharply: "almost looks like it was cut with a knife ... it would be
+// cool to have the dragging effect on the web and the landscape, with a blackness / fog overlay to add depth".)
+// A point's height in the picture may be under the sea's level (`project` no longer lifts it to the sea).
 
 import { hash } from '../../server/src/road/terrain.js';
 import { ABYSS, seaAt } from '../../server/src/road/pulls.js';
@@ -39,14 +41,25 @@ export const ROAD_MAP = Object.freeze({
   contour: 10, // metres between the height lines
   recent: 12, // the sites of the trail the frame always holds
   journey: 0.003, // round 161: overlay units per metre at least when the whole journey is shown: up to about 30 km across
-  // Round 243: a height under the sea's level (the sea falling into the abyss, and the abyss) is drawn at this share
-  // of itself, and the abyss no deeper than its edge: drawn at its true depth with the land's relief, a pit hides its
-  // own floor behind its near rim, and the black would not show.
-  sunk: 0.3,
+  // Round 243: a height under the sea's level (the sea dragged down into the abyss, and the abyss) is drawn at this
+  // share of itself, and the abyss no deeper than its edge: at its true depth with the land's relief, a pit hides its
+  // own floor behind its near slope, and neither the warp nor the black would show.
+  sunk: 0.5,
+  shadeFrom: 3, // metres under the sea's level at which the blackness over a sunken surface begins
 });
 
 /** Round 243: the height a point `h` metres up is drawn at: its own over the sea, a share of it under (ROAD_MAP.sunk), the abyss at its edge's. */
 export const drawnHeight = (h) => (h >= 0 ? h : Math.max(h, -ABYSS.depth) * ROAD_MAP.sunk);
+
+/**
+ * Round 243: how much blackness lies over a surface `h` metres up (0 to 1): none at the sea's level and above, all of
+ * it at the abyss's depth and below, thickening smoothly between. The map's picture and what is drawn over it (the
+ * web and the journey of a pull's event) are darkened by the same measure.
+ */
+export function depthShade(h, waterY = 0) {
+  const u = Math.min(1, Math.max(0, (waterY - ROAD_MAP.shadeFrom - h) / (ABYSS.depth - ROAD_MAP.shadeFrom)));
+  return u * u * (3 - 2 * u);
+}
 
 const TAN30 = Math.tan(Math.PI / 6);
 const RISE = 1 / Math.cos(Math.PI / 6);
@@ -89,14 +102,6 @@ const BAND = { shore: [0, 2], meadow: [1, 36], forest: [1, 36], highland: [36, 5
 const COLOURS = { crown: [58, 112, 60], tree: [26, 62, 42], shallow: [78, 146, 150], deep: [28, 58, 96], haze: [182, 200, 220] };
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
 
-// Round 243: how much of its colour the sea keeps where the surface the land had lies `under` metres under the sea's
-// level: all of it before the abyss's lip, none at the abyss's edge.
-const LIP_FROM = ABYSS.depth - ABYSS.lip;
-function swallowed(under) {
-  const u = clamp((under - LIP_FROM) / ABYSS.lip, 0, 1);
-  return 1 - u * u * (3 - 2 * u);
-}
-
 // The colour of a kind of ground `h` metres up, before the light.
 const toneOf = (cover, biome, h) => {
   const [low, high] = biome?.[cover] ?? LAND[cover];
@@ -117,12 +122,12 @@ function landAt(terrain, x, z, h) {
  * with it, so the two agree.
  */
 export function groundColour(terrain, x, z, h = terrain.heightAt(x, z)) {
-  // Round 243: the abyss is black, and the sea darkens towards it.
+  // Round 243: the abyss is black, and the sea darkens as it is dragged down towards it.
   const under = terrain.underAt ? terrain.underAt(x, z, h) : -Infinity;
   if (under >= ABYSS.depth) return [0, 0, 0];
   if (h <= terrain.waterY) {
     const deep = clamp((terrain.waterY - h) / 9, 0, 1);
-    const lit = swallowed(under);
+    const lit = terrain.waterAt ? 1 - depthShade(terrain.waterAt(x, z, h), terrain.waterY) : 1;
     return COLOURS.shallow.map((value, i) => ((value + (COLOURS.deep[i] - value) * deep) / 255) * lit);
   }
   return landAt(terrain, x, z, h).base.map((value) => value / 255);
@@ -167,7 +172,7 @@ export function prepareMap(terrain, view, { columns = ROAD_MAP.columns, sunk = n
       if (after) after[index] = later;
       under[index] = underOf(terrain, at.x, at.z, h);
       if (underAfter) underAfter[index] = underOf(sunk, at.x, at.z, later);
-      if (under[index] > LIP_FROM || (underAfter && underAfter[index] > LIP_FROM)) deep = true;
+      if (under[index] > ABYSS.depth - ABYSS.lip || (underAfter && underAfter[index] > ABYSS.depth - ABYSS.lip)) deep = true;
       if (c < pad || c >= columns + pad || r < 0) continue; // these are only for the light of their neighbours
       if (h > terrain.waterY) {
         const land = landOf(terrain, at.x, at.z, Math.fround(h));
@@ -228,7 +233,14 @@ export function paintMap(prepared, t = 0, into = null) {
         red = 0; green = 0; blue = 0;
       } else if (below <= level) {
         const depth = clamp((level - below) / 9, 0, 1);
-        const lit = deep ? swallowed(sunk) : 1; // the sea goes dark as it runs into the abyss
+        // Where the sea is dragged down it is lit as a slope is, so the warp shows, and the blackness of its depth
+        // lies over it.
+        let lit = 1;
+        if (level < waterY - 0.25) {
+          const leftward = (surface(index + pad) - surface(index - pad)) / acrossMetres;
+          const toViewer = (surface(index - pad * wide) - h) / intoMetres;
+          lit = clamp(1 + leftward * 0.9 - toViewer * 0.3, 0.6, 1.3) * (1 - depthShade(level, waterY));
+        }
         red = (shallow[0] + (deepSea[0] - shallow[0]) * depth) * lit;
         green = (shallow[1] + (deepSea[1] - shallow[1]) * depth) * lit;
         blue = (shallow[2] + (deepSea[2] - shallow[2]) * depth) * lit;
@@ -254,8 +266,9 @@ export function paintMap(prepared, t = 0, into = null) {
       nearer = h;
       const y = Math.max(0, Math.floor(r + 0.5 - drawnHeight(h) * liftPx));
       if (y >= open) continue;
-      // A little of the sky's colour over the far ground, so the picture has depth (none over the abyss: it is black).
-      const far = r < height && !gone ? 0.26 * (1 - r / height) ** 2 : 0;
+      // A little of the sky's colour over the far ground, so the picture has depth (none over what has sunk under the
+      // sea: its depth is the dark's).
+      const far = r < height && h >= waterY ? 0.26 * (1 - r / height) ** 2 : 0;
       red += (hazeR - red) * far;
       green += (hazeG - green) * far;
       blue += (hazeB - blue) * far;

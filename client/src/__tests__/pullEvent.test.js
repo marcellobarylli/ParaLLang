@@ -5,8 +5,8 @@ import { describe, expect, test } from 'vitest';
 import { GRAPH } from '../../../server/src/road/graph.js';
 import { ABYSS, PULL } from '../../../server/src/road/pulls.js';
 import { landKey, landOf } from '../land.js';
-import { PULL_EVENT, buckleShare, createPullEvent, createWebWave, dropped, hopSeconds, surfaceAt } from '../pullEvent.js';
-import { ROAD_MAP, createMapView, paintMap, prepareMap, renderMap } from '../roadMap.js';
+import { PULL_EVENT, buckleShare, createPullEvent, createWebWave, dropped, hopSeconds, surfaceAt, veil } from '../pullEvent.js';
+import { ROAD_MAP, createMapView, depthShade, paintMap, prepareMap, renderMap } from '../roadMap.js';
 
 const SEED = 4242;
 // A walk of `count` sites along the ways from the start, by a fixed draw.
@@ -41,7 +41,10 @@ describe('the land of a road', () => {
     const start = plain.graph.node(plain.graph.start);
     // Round 215: the start of a road is a few metres over the sea, so a pull drowns it: the site is on the water now.
     expect(land.terrain.heightAt(start.x, start.z)).toBeCloseTo(start.y - PULL.depth, 3);
-    expect(land.graph.node(plain.graph.start)).toMatchObject({ y: plain.terrain.waterY, drowned: true });
+    // (Round 243: the sea has begun to sag over land this far down: by less than a metre after one pull.)
+    expect(land.graph.node(plain.graph.start).drowned).toBe(true);
+    expect(land.graph.node(plain.graph.start).y).toBeLessThanOrEqual(plain.terrain.waterY);
+    expect(land.graph.node(plain.graph.start).y).toBeGreaterThan(plain.terrain.waterY - 1);
     expect(land.graph.node(plain.graph.start).ground).toBeCloseTo(start.y - PULL.depth, 3);
   });
 });
@@ -80,21 +83,31 @@ describe('the map of land that sinks', () => {
     // A point of the walk: on its ground, then on the sea, then on the sea as it bends down, then on the abyss's ground.
     const point = [0, 0, 6, -78, -6]; // 6 m over the sea, sinking 78 m
     expect(surfaceAt(point, 0)).toBe(6);
-    expect(surfaceAt(point, 0.2)).toBe(0); // 9.6 m under: water, level
-    const bent = surfaceAt(point, 0.68); // 47 m under: on the lip
+    expect(surfaceAt(point, 0.15)).toBe(0); // 5.7 m under: water, level
+    const bent = surfaceAt(point, 0.68); // 47 m under: dragged down
     expect(bent).toBeLessThan(0);
     expect(bent).toBeGreaterThan(-47);
     expect(surfaceAt(point, 1)).toBeCloseTo(-72, 9); // 72 m under: the abyss
     expect(again.here).toHaveLength(5);
-    // The web and the journey are cut off where the surface drops: drawn on the land and on the level sea, not on
-    // the sea's fall or in the abyss.
-    expect([0, 0.2, 0.5].map((share) => dropped(point, share))).toEqual([false, false, false]);
-    expect([0.68, 0.8, 1].map((share) => dropped(point, share))).toEqual([true, true, true]);
-    expect(PULL_EVENT.brink).toBeGreaterThan(0);
-    // The sites of the first pull, three pulls down: every one of them has dropped by the end, none at the start.
+    // The web and the journey are dragged down with the surface and fade into the dark: untouched on the land and on
+    // the level sea, fainter the deeper the sea has sagged, and gone at the abyss's depth.
+    const veils = [0, 0.15, 0.4, 0.55, 0.68, 0.8, 1].map((share) => veil(point, share));
+    expect(veils.slice(0, 2)).toEqual([0, 0]);
+    for (let n = 1; n < veils.length; n += 1) expect(veils[n]).toBeGreaterThanOrEqual(veils[n - 1]);
+    expect(veils[3]).toBeGreaterThan(0);
+    expect(veils[3]).toBeLessThan(veils[4]);
+    expect(veils[4]).toBeLessThan(1);
+    expect(veils.at(-1)).toBe(1);
+    expect([0, 0.5, 1].map((share) => dropped(point, share))).toEqual([false, false, true]);
+    expect(PULL_EVENT.veils).toBeGreaterThan(2);
+    // The sites of the first pull, three pulls down: every one of them is lost by the end, none at the start.
     const firstSites = walk.map((id) => { const node = graph.node(id); return [node.x, node.z, ...again.lift(node.x, node.z)]; });
     expect(firstSites.filter((site) => dropped(site, 0, again.waterY)).length).toBe(0);
     expect(firstSites.filter((site) => dropped(site, 1, again.waterY)).length).toBe(firstSites.length);
+    // The picture darkens by the same measure: nothing at the sea's level, all of it at the abyss's depth.
+    expect([depthShade(4), depthShade(0), depthShade(-ABYSS.depth), depthShade(-200)]).toEqual([0, 0, 1, 1]);
+    expect(depthShade(-20)).toBeGreaterThan(0);
+    expect(depthShade(-20)).toBeLessThan(depthShade(-35));
   });
 
   test('round 243: the first stitching draws the whole journey; a later one only the walks since the stitching before it', () => {

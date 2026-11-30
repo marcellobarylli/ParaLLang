@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { PULL_EVENT, buckleShare, createPullEvent, dropped, hopSeconds, surfaceAt } from '../pullEvent.js';
+import { PULL_EVENT, buckleShare, createPullEvent, hopSeconds, surfaceAt, veil } from '../pullEvent.js';
 import { drawnHeight, paintMap } from '../roadMap.js';
 import { MUSHROOM_COLOURS, MUSHROOM_PIXELS, mushroomPaths } from '../mushroomMark.js';
 
@@ -66,35 +66,53 @@ export default function PullEvent({ road, walk = null, onDone }) {
       const settled = context2d(sheet);
       const line = Math.max(1, 1.05 * ratio);
       const dot = 1.5 * ratio;
-      // Round 243 (the owner): what has dropped under the sea's level (the sea falling into the abyss, the abyss) is
-      // not drawn: a line is cut off there, as if it drops in, and is not dragged down the fall.
-      const gone = (p) => dropped(p, share, event.waterY);
-      const trace = (target, points, upTo = 1) => {
+      // Round 243 (the owner): what is drawn lies on the surface and is dragged down with it where the sea sags into
+      // the abyss, fading into the dark as it goes and gone at the abyss's depth. A line is kept as a few paths, one
+      // for each step of that fading (`fan`), so that a frame still strokes the whole web in a handful of calls.
+      const steps = PULL_EVENT.veils;
+      const fan = () => Array.from({ length: steps }, () => new Path2D());
+      const dark = (p) => veil(p, share, event.waterY);
+      const stepOf = (a, b) => Math.min(steps, Math.floor(((a + b) / 2) * steps + 0.0001)); // `steps`: lost altogether
+      const trace = (paths, points, upTo = 1) => {
         const last = (points.length - 1) * Math.min(1, upTo);
         if (points.length < 2 || last <= 0) return;
-        let pen = false; // whether a line is being drawn
-        const to = (x, y, hidden) => { if (hidden) pen = false; else if (pen) target.lineTo(x, y); else { target.moveTo(x, y); pen = true; } };
-        to(px(points[0]), py(points[0]), gone(points[0]));
-        for (let n = 1; n <= Math.floor(last); n += 1) to(px(points[n]), py(points[n]), gone(points[n]));
+        let [x0, y0, d0] = [px(points[0]), py(points[0]), dark(points[0])];
+        let pen = -1; // the path the line is being drawn on
+        const to = (x, y, d) => {
+          const level = stepOf(d0, d);
+          if (level >= steps) pen = -1;
+          else { if (pen !== level) { paths[level].moveTo(x0, y0); pen = level; } paths[level].lineTo(x, y); }
+          [x0, y0, d0] = [x, y, d];
+        };
+        for (let n = 1; n <= Math.floor(last); n += 1) to(px(points[n]), py(points[n]), dark(points[n]));
         const part = last - Math.floor(last);
         if (part > 0) {
           const [a, b] = [points[Math.floor(last)], points[Math.floor(last) + 1]];
-          to(px(a) + (px(b) - px(a)) * part, py(a) + (py(b) - py(a)) * part, gone(a) || gone(b));
+          to(px(a) + (px(b) - px(a)) * part, py(a) + (py(b) - py(a)) * part, dark(a) + (dark(b) - dark(a)) * part);
         }
       };
-      // A path stroked as the web is: the grey thread on its darker, wider, fainter one.
-      const thread = (target) => {
+      // Strokes a fan: each of its paths at what is left of `alpha` at its step.
+      const strokeFan = (target, paths, alpha, stroke) => {
+        paths.forEach((path, level) => { target.globalAlpha = alpha * (1 - level / steps); stroke(path); });
+        target.globalAlpha = 1;
+      };
+      // A fan stroked as the web is: the grey thread on its darker, wider, fainter one.
+      const thread = (target, paths, alpha = 1) => {
         target.lineCap = 'round';
         target.lineJoin = 'round';
-        target.strokeStyle = PULL_EVENT.under;
-        target.lineWidth = line * 2.6;
-        target.stroke();
-        target.strokeStyle = PULL_EVENT.grey;
-        target.lineWidth = line;
-        target.stroke();
+        strokeFan(target, paths, alpha, (path) => {
+          target.strokeStyle = PULL_EVENT.under;
+          target.lineWidth = line * 2.6;
+          target.stroke(path);
+          target.strokeStyle = PULL_EVENT.grey;
+          target.lineWidth = line;
+          target.stroke(path);
+        });
       };
-      const speck = (target, point, radius) => {
-        if (gone(point)) return;
+      const speck = (target, point, radius, alpha = 1) => {
+        const left = alpha * (1 - dark(point));
+        if (left <= 0.01) return;
+        target.globalAlpha = left;
         target.beginPath();
         target.arc(px(point), py(point), radius * 1.7, 0, Math.PI * 2);
         target.fillStyle = PULL_EVENT.under;
@@ -103,11 +121,12 @@ export default function PullEvent({ road, walk = null, onDone }) {
         target.arc(px(point), py(point), radius, 0, Math.PI * 2);
         target.fillStyle = PULL_EVENT.grey;
         target.fill();
+        target.globalAlpha = 1;
       };
       const whole = (target, items) => {
-        target.beginPath();
-        for (const item of items) for (const way of item.ways) trace(target, way.points);
-        thread(target);
+        const paths = fan();
+        for (const item of items) for (const way of item.ways) trace(paths, way.points);
+        thread(target, paths);
         for (const item of items) if (item.site) speck(target, item.site.point, dot);
       };
       const { web } = PULL_EVENT;
@@ -140,16 +159,14 @@ export default function PullEvent({ road, walk = null, onDone }) {
             const chosen = k === item.chosen;
             const alpha = chosen ? Math.min(1, shown / 0.2) : Math.min(1, shown / 0.12) * (1 - smooth((age - triedSeconds) / web.fadeOut)) * 0.75;
             if (alpha <= 0.01) return;
-            draw.globalAlpha = alpha;
-            speck(draw, point, chosen ? dot : dot * 0.62);
+            speck(draw, point, chosen ? dot : dot * 0.62, alpha);
           });
           for (const way of item.ways) {
             const grown = (age - web.way) / web.grow;
             if (grown <= 0) continue;
-            draw.globalAlpha = Math.min(1, 0.35 + grown);
-            draw.beginPath();
-            trace(draw, way.points, smooth(grown));
-            thread(draw);
+            const paths = fan();
+            trace(paths, way.points, smooth(grown));
+            thread(draw, paths, Math.min(1, 0.35 + grown));
           }
         }
         draw.globalAlpha = 1;
@@ -217,14 +234,14 @@ export default function PullEvent({ road, walk = null, onDone }) {
         draw.lineWidth = 2.5 * ratio;
         draw.lineCap = 'round';
         draw.lineJoin = 'round';
-        draw.beginPath();
-        for (let n = 0; n < full; n += 1) trace(draw, hops[n].points);
-        if (full < hops.length) trace(draw, hops[full].points, done - full);
-        draw.stroke();
+        const walks = fan();
+        for (let n = 0; n < full; n += 1) trace(walks, hops[n].points);
+        if (full < hops.length) trace(walks, hops[full].points, done - full);
+        strokeFan(draw, walks, 1, (path) => draw.stroke(path));
         // A mark at each site walked to, the start first.
         const marks = [hops.length ? hops[0].points[0] : event.here, ...hops.slice(0, full).map((hop) => hop.points.at(-1))];
         draw.beginPath();
-        for (const mark of marks) { if (gone(mark)) continue; draw.moveTo(px(mark) + 2.6 * ratio, py(mark)); draw.arc(px(mark), py(mark), 2.6 * ratio, 0, Math.PI * 2); }
+        for (const mark of marks) { if (dark(mark) >= 0.5) continue; draw.moveTo(px(mark) + 2.6 * ratio, py(mark)); draw.arc(px(mark), py(mark), 2.6 * ratio, 0, Math.PI * 2); }
         draw.fill();
         // Where the player stands, once the journey has come to it.
         if (full >= hops.length) {
