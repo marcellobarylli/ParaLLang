@@ -34,6 +34,16 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-11-30: round 244, boid flocks
+
+Three flocks of boids fly round the camera on the road: slow (about 3 m/s), together (separation, alignment,
+cohesion), 10 to 28 m up, swooping to a few metres over open ground every half a minute or so, and keeping off the
+ground, the water, the trees and the great mushrooms. A flock's size is drawn from N(20, 10) (at least 1); each flock
+is one pastel colour and one of 13 solids (cubes, rhombohedra, bipyramids, prisms, the Platonic solids); a flock the
+walk leaves behind is replaced by a new one in the fog. Tests pass; seen in headless Chromium, **not on a phone**.
+Pushed to the session branch, **not merged to `main`** (round 243, another session, lands first).
+[Architecture](docs/rounds/244/architecture.md), [findings](docs/rounds/244/findings.md).
+
 ## Addendum 2026-11-30: round 242, the gates always strict, with hearts
 
 The gates in the legacy dungeons (streamlined mode's gate, the full pacing's checkpoint) are now always checked
@@ -2383,6 +2393,7 @@ Newest first.
 
 | Round | Date | Topic | Design record | Findings | Commits |
 |---|---|---|---|---|---|
+| 244 | 11-30 | Boid flocks over the road: 3 flocks, sizes from N(20, 10), one pastel colour and one solid per flock, slow, swooping low, round the trees and mushrooms; not merged | [244](docs/rounds/244/architecture.md) | [findings](docs/rounds/244/findings.md) | round 244 build, session branch |
 | 242 | 11-30 | The gates always strict: 3 hearts, a mistake costs one and is said again, small slips (accents, typos) cost none, passed only with every objective met, going on with no hearts, a bonus for hearts kept; live grading check of 78 answers; deployed | [242](docs/rounds/242/architecture.md) | [findings](docs/rounds/242/findings.md) | round 242 build, merged to `main` |
 | 241 | 11-29 | The narration heard twice: a clip's length bounded by its text (output cap, one retake, a second long clip left to the device's voice); Word Hockey's card says it is played while the reply loads; deployed | [241](docs/rounds/241/architecture.md) | [findings](docs/rounds/241/findings.md) | round 241 build, merged to `main` |
 | 240 | 11-29 | German, the sixth language: a pack mirroring the Italian, adapted; ß folds to ss; the road acts as Bavaria; the hosted server plays six languages; deployed | [240](docs/rounds/240/architecture.md) | [findings](docs/rounds/240/findings.md) | round 240 build, merged to `main` |

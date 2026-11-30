@@ -13,6 +13,8 @@ export { createWorld, WORLDS } from './worlds.js';
 export { EFFECTS, ENDLESS, buildChunk, createCairn, createEndlessWorld, createLandmark, createMushrooms, createStandIn, createTrack, createWeatherEffects } from './scene/endless.js';
 // Round 146: the endless level's sky and light at any time of day and in any weather.
 export { ATMOSPHERE, atmosphereFor } from './scene/atmosphere.js';
+// Round 244: flocks of boids over the endless level.
+export { BOIDS, BOID_SHAPES, boidShape, createBoids, flockSize, pastel } from './scene/boids.js';
 // Round 162: models pulled from outside, stamped into the endless level's near chunks.
 export { MODEL_KINDS, MODEL_LIFT, loadModels, stampModel, templateFrom, templatesFrom } from './scene/models.js';
 export { MeshBuilder } from './scene/geometry.js';
