@@ -19,8 +19,7 @@ function ObjectiveContent({ encounter, language, beginner, light }) {
   return (
     <>
       {/* Round 131: every objective still open, since one answer of a paragraph may meet several. */}
-      {!encounter.currentObjective && encounter.state === 'resolved' && <strong>Conversation complete</strong>}
-      {encounter.state === 'failed' && <><strong>Out of hearts</strong><p>The gate is lost this time. Try it again from the start.</p></>}
+      {!encounter.currentObjective && encounter.state !== 'ongoing' && <strong>Conversation complete</strong>}
       {/* Round 154: a light exchange goes on to its third turn even when everything asked for has been said. */}
       {!encounter.currentObjective && encounter.state === 'ongoing' && <><strong>Keep talking</strong><p>You have said everything {name} needed. The conversation goes on a little: answer, or ask {name} something.</p></>}
       {encounter.currentObjective && !(open.length > 1) && <><strong>Current objective</strong><p>{encounter.currentObjective.prompt}</p></>}
@@ -46,7 +45,7 @@ function ObjectiveContent({ encounter, language, beginner, light }) {
       {/* Round 242: a gate is checked strictly whatever the setting; a mistake costs a heart and is said again. */}
       {encounter.gate && encounter.state === 'ongoing' && (
         <small className="gate-note">
-          The gate: every objective must be met. A mistake costs a heart, and you say it again; missed accents and small typos cost nothing.
+          The gate: every objective must be met. A mistake costs a heart, and you say it again; missed accents and small typos cost nothing. Hearts kept earn a bonus.
         </small>
       )}
       {beginner && !light && encounter.hearts && (
@@ -132,7 +131,7 @@ export default function DialoguePanel({ encounter, language, isLoading, onHelp, 
           <div className={`objective-bar${unfolded ? ' unfolded' : ''}`}>
             <button type="button" className="objective-toggle" aria-expanded={unfolded} onClick={() => setUnfolded(!unfolded)}>
               <span>Objective</span>
-              <small>{encounter.state === 'failed' ? 'out of hearts' : todo === 0 ? (encounter.state === 'ongoing' ? 'keep talking' : 'complete') : `${todo} to do`}</small>
+              <small>{todo === 0 ? (encounter.state === 'ongoing' ? 'keep talking' : 'complete') : `${todo} to do`}</small>
               <span aria-hidden="true">{unfolded ? '▴' : '▾'}</span>
             </button>
             {unfolded && <div className="objective-card objective-unfolded"><ObjectiveContent encounter={encounter} language={language} beginner={beginner} light={light} /></div>}

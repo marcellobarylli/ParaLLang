@@ -1,10 +1,10 @@
 // Round 242: the gates of the curriculum (the legacy dungeons' tests) are always strict. A real mistake costs a heart
 // and the objective stays open until the player says it right; a small slip (accents, a typo the grader forgives)
-// costs nothing; there is no limit of replies, and the gate is passed only with every objective met. With the last
-// heart gone the attempt is lost and the gate is started again with all its hearts.
+// costs nothing; there is no limit of replies, and the gate is passed only with every objective met. With no hearts
+// left it goes on all the same (the owner, amended); the hearts kept when it is passed earn a bonus.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { GATE_HEARTS, mendsAccents } from '../src/learning-service.js';
+import { GATE_BONUS, GATE_HEARTS, XP, gateBonusOf, mendsAccents } from '../src/learning-service.js';
 import { answer, fullAnswer, moveTo, road, roadRuntime, startHere, talkHere } from './road-helpers.js';
 
 // A streamlined road taken to its first gate (after three units), the gate's first conversation started.
@@ -39,7 +39,7 @@ test('a gate is strict whatever the setting: its own grader, its hearts and no l
   assert.match(gradingSystem(provider), /missing, extra or wrong accents/);
   assert.equal(first.encounter.state, 'ongoing');
   assert.deepEqual(first.encounter.hearts, { used: 1, limit: GATE_HEARTS }, 'one heart for the answer, however many mistakes');
-  assert.deepEqual(first.assessment.correction, { text: 'Corretto.', translation: 'Corrected.', heartLost: true, gate: true, heartsLeft: GATE_HEARTS - 1 });
+  assert.deepEqual(first.assessment.correction, { text: 'Corretto.', translation: 'Corrected.', heartLost: true, gate: true, mistake: true, heartsLeft: GATE_HEARTS - 1 });
   // The objective met closes; the two mistaken stay open, and are not marked corrected.
   assert.deepEqual(first.assessment.objectiveResults.map(({ objectiveId, passed, corrected }) => [objectiveId, passed, corrected ?? false]),
     objectives.map((objective, index) => [objective.id, index === 0, false]));
@@ -57,6 +57,7 @@ test('a gate is strict whatever the setting: its own grader, its hearts and no l
   const last = await answer(runtime, learnerId, idle.encounter, fullAnswer(runtime, learnerId));
   assert.equal(last.encounter.state, 'resolved');
   assert.equal(last.encounter.committedPlayerTurns, 4);
+  assert.deepEqual(last.assessment.heartBonus, { hearts: 1, of: GATE_HEARTS, xp: gateBonusOf(1), full: false });
   // Two of the three objectives cost a heart before they were met: they count half.
   assert.deepEqual([last.roadResult.kind, last.roadResult.score], ['gate', Math.round(((3 - 0.5 * 2) / 3) * 100) / 100]);
 });
@@ -87,36 +88,36 @@ test('a typo the grader passes but the words cannot verify closes without a hear
   assert.equal(turn.encounter.state, 'resolved');
 });
 
-test('the last heart lost ends the attempt; the gate is started again with all its hearts', async (t) => {
+test('with no hearts left the gate goes on: a mistake still has to be put right, and nothing resets', async (t) => {
   const { runtime, provider, learnerId, encounter, objectives } = await atGate(t);
   provider.spoil = new Set(objectives.map((objective) => objective.id));
+  provider.correct = true;
   let session = encounter;
-  for (let heart = 1; heart <= GATE_HEARTS; heart += 1) {
-    const turn = await answer(runtime, learnerId, session, fullAnswer(runtime, learnerId));
-    assert.equal(turn.encounter.hearts.used, heart);
-    assert.equal(turn.encounter.state, heart < GATE_HEARTS ? 'ongoing' : 'failed');
-    session = turn.encounter;
+  for (let turn = 1; turn <= GATE_HEARTS + 1; turn += 1) {
+    const result = await answer(runtime, learnerId, session, fullAnswer(runtime, learnerId));
+    assert.equal(result.encounter.state, 'ongoing');
+    assert.equal(result.encounter.hearts.used, Math.min(turn, GATE_HEARTS), 'never more than the hearts there are');
+    assert.equal(result.assessment.correction.mistake, true);
+    assert.equal(result.assessment.correction.heartLost, turn <= GATE_HEARTS);
+    assert.equal(result.assessment.correction.heartsLeft, Math.max(0, GATE_HEARTS - turn));
+    assert.equal(result.encounter.openObjectives.length, objectives.length, 'every mistaken objective stays open');
+    session = result.encounter;
   }
-  assert.match(told(provider).gate_note, /last heart/);
-  assert.equal(told(provider).encounterState, 'failed');
-  assert.equal(session.encounter_state, 'failed');
-  assert.equal(session.hints_available, false);
-  // Nothing more can be said, chat or not.
-  await assert.rejects(answer(runtime, learnerId, session, 'Ciao'), /No hearts left/);
-  await assert.rejects(answer(runtime, learnerId, session, 'Ciao', { chat: true }), /No hearts left/);
-  // The gate is still owed: nothing was recorded.
-  let view = (await road(runtime, learnerId)).data;
-  assert.equal(view.road.current.kind, 'gate');
-  assert.equal(view.curriculum.totals.unitsDone, 3);
-  // Started again, it has every heart, and can be passed.
-  const again = await startHere(runtime, learnerId, { restart: true });
-  assert.deepEqual([again.data.encounter.state, again.data.encounter.hearts.used, again.data.encounter.committedPlayerTurns], ['ongoing', 0, 0]);
+  assert.match(told(provider).gate_note, /stays open/);
   provider.spoil = new Set();
-  const passed = await answer(runtime, learnerId, again.data.encounter, fullAnswer(runtime, learnerId));
+  const passed = await answer(runtime, learnerId, session, fullAnswer(runtime, learnerId));
   assert.equal(passed.encounter.state, 'resolved');
-  assert.equal(passed.roadResult.score, 1);
-  view = (await road(runtime, learnerId)).data;
-  assert.ok(view.road.frontier.every((site) => site.offer.kind === 'gate' && /^The gate, 2 of 3/.test(site.offer.title)), 'on to the gate\'s second conversation');
+  assert.deepEqual(passed.assessment.heartBonus, { hearts: 0, of: GATE_HEARTS, xp: 0, full: false });
+  assert.equal(passed.xpGained, XP.objective * objectives.length + XP.resolve, 'no bonus with no hearts kept');
+  assert.equal(passed.roadResult.score, 0.5, 'every objective cost a heart before it was met: half each');
+});
+
+test('the hearts kept earn a bonus, and all of them more', async (t) => {
+  assert.deepEqual([0, 1, 2, 3].map(gateBonusOf), [0, GATE_BONUS.heart, 2 * GATE_BONUS.heart, 3 * GATE_BONUS.heart + GATE_BONUS.full]);
+  const { runtime, learnerId, encounter, objectives } = await atGate(t);
+  const clean = await answer(runtime, learnerId, encounter, fullAnswer(runtime, learnerId));
+  assert.deepEqual(clean.assessment.heartBonus, { hearts: GATE_HEARTS, of: GATE_HEARTS, xp: gateBonusOf(GATE_HEARTS), full: true });
+  assert.equal(clean.xpGained, XP.objective * objectives.length + XP.resolve + gateBonusOf(GATE_HEARTS));
 });
 
 test('a unit conversation outside the gates keeps the player\'s setting', async (t) => {

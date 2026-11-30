@@ -41,9 +41,12 @@ export const NARRATIVE_WORDS = Object.freeze({ max: 12, word: 40, meaning: 80 })
 export const BEGINNER_HEARTS = 3;
 // Round 242: a gate of the curriculum (the legacy dungeons' tests, `gate` and `checkpoint` on the road) is always
 // strict, whatever the player's setting. It has its own hearts: a real mistake costs one and the objective stays open
-// until the player says it right; a small slip (accents, a typo, punctuation) costs none. With the last heart gone the
-// attempt is over and the gate is started again. There is no limit of replies: it is passed when everything is met.
+// until the player says it right; a small slip (accents, a typo, punctuation) costs none. There is no limit of replies:
+// it is passed when everything is met. Round 242 (the owner, amended): with no hearts left it goes on all the same
+// (nothing resets); the hearts kept when it is passed earn a bonus, more for all of them.
 export const GATE_HEARTS = 3;
+export const GATE_BONUS = Object.freeze({ heart: 10, full: 20 }); // experience a heart kept, and for all of them
+export const gateBonusOf = (heartsLeft) => GATE_BONUS.heart * heartsLeft + (heartsLeft === GATE_HEARTS ? GATE_BONUS.full : 0);
 export const GATE_KINDS = Object.freeze(['gate', 'checkpoint']);
 export const isGateSession = (session) => GATE_KINDS.includes(session?.road?.activity?.kind);
 // The objectives of a gate's answer that cost a heart: tried and neither passed nor understood (a pass the grader gave
@@ -55,7 +58,6 @@ export function gateMistakes(assessment, objectives, trivial) {
   return objectives.filter((objective) => resultOf(objective)?.attempted === true && resultOf(objective)?.passed !== true && resultOf(objective)?.understood !== true);
 }
 const GATE_SLIP_NOTE = 'This is a gate: an objective not passed was a real mistake, and the player has been shown the right form. It stays open. Say that it was not quite right, kindly and in character, and invite the player to say it again. Do not say the answer for them.';
-const GATE_FAILED_NOTE = 'The player has used their last heart: this attempt at the gate is over, whatever is still open. Say so kindly and in character, and that they may come back and try again from the start. Ask nothing more.';
 // Round 159: the save's `told` keeps a character's revelation under this prefix and the encounter's id.
 export const REVELATION_PREFIX = 'revelation_';
 // Round 153: the quality recorded for a target the player wrote in a light turn: said, with nobody having checked how well.
@@ -870,7 +872,7 @@ export class LearningService {
       companionBriefing: definition.encounter.companion_briefing ?? null,
       version: encounter.version,
       state: encounter.state,
-      encounter_state: encounter.state === 'resolved' ? 'resolved' : encounter.state === 'failed' ? 'failed' : 'ongoing',
+      encounter_state: encounter.state === 'resolved' ? 'resolved' : 'ongoing',
       // Round 242: a gate of the curriculum, always checked strictly, with its own hearts and no limit of replies.
       ...(isGateSession(encounter) ? { gate: true } : {}),
       committedPlayerTurns: encounter.committedPlayerTurns,
@@ -1482,8 +1484,6 @@ export class LearningService {
       }
       const current = this.encounters.get(learnerId);
       this.validateVersion(current, request.encounterId, request.version);
-      // Round 242: a gate lost (no hearts left) is started again, not chatted on.
-      if (current.state === 'failed') throw validationError('No hearts left. Start the gate again.');
       if (current.state !== 'ongoing' && request.chat !== true) throw validationError('This encounter is already complete. Restart to play again.');
       if (immersion !== null) current.immersion = immersion; // the reply to this answer follows the slider as it stands
       const definition = this.definition(current);
@@ -1526,7 +1526,8 @@ export class LearningService {
       // one for the answer however many, and the objective stays open; a small slip costs nothing.
       const mistaken = gate ? gateMistakes(assessment, objectives, trivial) : [];
       const heartLimit = gate ? GATE_HEARTS : BEGINNER_HEARTS;
-      const heartLost = gate ? mistaken.length > 0 : corrected && !trivial && heartsUsed < BEGINNER_HEARTS;
+      // With none left a mistake costs nothing more, and the objective still stays open.
+      const heartLost = gate ? mistaken.length > 0 && heartsUsed < GATE_HEARTS : corrected && !trivial && heartsUsed < BEGINNER_HEARTS;
       // Round 177: understood (a pass whose words could not be verified) closes without a heart.
       const forgivenOf = (objective) => !passedOf(objective) && (resultOf(objective)?.understood === true || (((heartLost && !gate) || trivial) && resultOf(objective)?.attempted === true));
       const unordered = definition.encounter.objectives_unordered === true || current.loose === true;
@@ -1544,9 +1545,11 @@ export class LearningService {
         : definition.encounter.objectives.slice(nextObjectiveIndex);
       const nextTurns = current.committedPlayerTurns + 1;
       // Round 174: complete when every objective is met, or on the player's third reply whatever is open.
-      // Round 242: a gate only when every objective is met; it is lost when its last heart goes with something open.
-      const failed = gate && heartLost && heartsUsed + 1 >= heartLimit && remaining.length > 0;
+      // Round 242: a gate only when every objective is met, however many hearts are left.
       const resolved = remaining.length === 0 || (!gate && nextTurns >= this.exchangeLimit);
+      const heartsLeft = Math.max(0, heartLimit - heartsUsed - (heartLost ? 1 : 0));
+      // The hearts kept when the gate is passed earn a bonus.
+      const heartBonus = gate && resolved ? { hearts: heartsLeft, of: GATE_HEARTS, xp: gateBonusOf(heartsLeft), full: heartsLeft === GATE_HEARTS } : null;
       // Round 051 (backlog H1): in order, a pass after a failed objective does not close. It is `held`: not banked,
       // and the narrator is told not to treat it as done. The field is present only when true (pinned prompts).
       const closingIds = new Set(closing.map((objective) => objective.id));
@@ -1557,11 +1560,11 @@ export class LearningService {
       const correctedMark = (id) => (forgivenIds.has(id) ? { corrected: true } : {});
       const decision = {
         objectiveResults: assessment.objective_results.map(({ objective_id, passed }) => ({ objectiveId: objective_id, passed: passed || forgivenIds.has(objective_id), ...heldMark(objective_id), ...correctedMark(objective_id) })),
-        encounterState: resolved ? 'resolved' : failed ? 'failed' : 'ongoing',
-        nextObjectiveId: failed ? null : remaining[0]?.id ?? null,
+        encounterState: resolved ? 'resolved' : 'ongoing',
+        nextObjectiveId: remaining[0]?.id ?? null,
         ...(heldIds.size ? { held_note: HELD_NOTE } : {}),
         ...(forgivenIds.size ? { corrected_note: CORRECTED_NOTE } : {}),
-        ...(failed ? { gate_note: GATE_FAILED_NOTE } : mistaken.length ? { gate_note: GATE_SLIP_NOTE } : {}), // round 242
+        ...(mistaken.length ? { gate_note: GATE_SLIP_NOTE } : {}), // round 242
       };
       // Round 045 (critique 1.5): in an unordered encounter, help taken on the current objective may serve any open
       // objective, so a reveal caps the quality of every objective graded this turn (round 092: ordered ones too). Round 070 (critique 1.8): the
@@ -1583,7 +1586,8 @@ export class LearningService {
           })),
         })),
         // Round 129: what the player meant, in correct target language, and whether it cost a heart.
-        ...(corrected ? { correction: { text: correctionText, translation: typeof assessment.correction_translation === 'string' ? assessment.correction_translation.trim() : null, heartLost, ...(gate ? { gate: true, heartsLeft: Math.max(0, heartLimit - heartsUsed - (heartLost ? 1 : 0)) } : {}) } } : {}),
+        ...(corrected ? { correction: { text: correctionText, translation: typeof assessment.correction_translation === 'string' ? assessment.correction_translation.trim() : null, heartLost, ...(gate ? { gate: true, mistake: mistaken.length > 0, heartsLeft } : {}) } } : {}),
+        ...(heartBonus ? { heartBonus } : {}), // round 242: the gate passed, and the hearts kept
       };
       // Round 070: the verdict is readable through progress() while the reply is written; this run removes only its
       // own entry, inside the lock (critique 1.4).
@@ -1614,7 +1618,7 @@ export class LearningService {
         return await this.commitTurn({
           learnerId, request, fingerprint, envelope, current, definition, message, generated, closing, remaining, resolved,
           evidence, responseAssessment, correctedIds: forgivenIds, heartLost,
-          ...(gate ? { failed, slippedIds: new Set(mistaken.map((objective) => objective.id)) } : {}), // round 242
+          ...(gate ? { bonusXp: heartBonus?.xp ?? 0, slippedIds: new Set(mistaken.map((objective) => objective.id)) } : {}), // round 242
         });
       } finally {
         if (this.turnProgress.get(learnerId)?.run === run) this.turnProgress.delete(learnerId);
@@ -1625,7 +1629,7 @@ export class LearningService {
   // Round 153: what a turn does to the save and the session once its verdict and its reply are known. The strict turn
   // and the light one both end here. `evidence` is [{ objectiveId, vocabularyId, quality, passed }]; `correctedIds`
   // are the objectives this turn closed that the player did not say cleanly (the road's score reads them).
-  async commitTurn({ learnerId, request, fingerprint, envelope, current, definition, message, generated, closing, remaining, resolved, evidence, responseAssessment, correctedIds = new Set(), heartLost = false, failed = false, slippedIds = new Set(), sessionPatch = {} }) {
+  async commitTurn({ learnerId, request, fingerprint, envelope, current, definition, message, generated, closing, remaining, resolved, evidence, responseAssessment, correctedIds = new Set(), heartLost = false, bonusXp = 0, slippedIds = new Set(), sessionPatch = {} }) {
     const stagedEnvelope = clone(envelope);
     const stagedEncounter = clone(current);
     const timestamp = nowIso(this.clock);
@@ -1645,7 +1649,7 @@ export class LearningService {
     stagedEncounter.objectiveIndex = current.objectiveIndex + closing.length;
     stagedEncounter.passedObjectiveIds = [...(current.passedObjectiveIds ?? []), ...closing.map((objective) => objective.id)];
     stagedEncounter.committedPlayerTurns = current.committedPlayerTurns + 1;
-    stagedEncounter.state = resolved || current.state === 'resolved' ? 'resolved' : failed ? 'failed' : 'ongoing'; // round 174: a chat after the end stays resolved; round 242: a gate lost
+    stagedEncounter.state = resolved || current.state === 'resolved' ? 'resolved' : 'ongoing'; // round 174: a chat after the end stays resolved
     stagedEncounter.version += 1;
     Object.assign(stagedEncounter, sessionPatch);
     if (heartLost) stagedEncounter.heartsUsed = (current.heartsUsed ?? 0) + 1; // round 129
@@ -1682,7 +1686,8 @@ export class LearningService {
     }
     // Round 121: experience for the objectives this turn closed and for a resolve, in the same save as the turn
     // and its receipt, so a replayed attempt earns nothing again.
-    const xpGained = XP.objective * closing.length + (resolved ? XP.resolve : 0);
+    // Round 242: and the bonus for a gate's hearts kept.
+    const xpGained = XP.objective * closing.length + (resolved ? XP.resolve : 0) + bonusXp;
     stagedEnvelope.progression = { xp: (stagedEnvelope.progression?.xp ?? 0) + xpGained };
     const response = {
       encounter: this.serializeEncounter(stagedEncounter),

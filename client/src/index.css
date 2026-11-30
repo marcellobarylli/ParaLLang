@@ -294,6 +294,7 @@ textarea { font: inherit; font-size: 16px; resize: none; line-height: 1.35; over
 .settings-sheet .setting-choice input { flex: none; width: 24px; height: 24px; min-height: 0; padding: 0; margin: 0; accent-color: var(--gold); }
 .light-note { display: block; }
 .gate-note { display: block; } /* round 242 */
+.heart-bonus { color: #e0584f; font-weight: 700; }
 .exchange-count { display: block; }
 .chat-on { justify-self: start; margin: .4rem 0; }
 .chat-note { color: var(--dim); font-size: .86rem; margin: .6rem .9rem; }

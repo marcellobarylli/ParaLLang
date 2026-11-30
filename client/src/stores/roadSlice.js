@@ -396,8 +396,7 @@ export function createRoadSlice({ set, get, api, quiet, withSpellbook, takeProgr
 
     leaveRoadConversation: () => {
       const s = get();
-      // Round 242: a gate lost (out of hearts) is left as one under way is.
-      if (s.mode === 'road' && s.roadPhase === 'encounter' && ['ongoing', 'failed'].includes(s.encounter?.state) && !s.isLoading) set({ roadPhase: 'hub', assessment: null, error: null });
+      if (s.mode === 'road' && s.roadPhase === 'encounter' && s.encounter?.state === 'ongoing' && !s.isLoading) set({ roadPhase: 'hub', assessment: null, error: null });
     },
     // After a finished conversation, to the site's card (the map and the choices are there).
     toRoadHub: () => {

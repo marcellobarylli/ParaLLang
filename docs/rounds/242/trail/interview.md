@@ -18,3 +18,9 @@ testing to see what passes and what doesn't."
   is lost and the gate is started again with all its hearts); whether the correct form is shown after a mistake (yes,
   as in beginner mode, with no button that writes it into the reply box). To confirm with the owner (findings, open
   items).
+
+The owner, 2026-11-30, after the first build (verbatim): "As a failsafe, let's make sure you can still complete the
+dungeon with 0 hearts it doesnt reset. You just get a bonus for keeping hearts and extra for full hearts. Then deploy."
+
+- **Read as:** no failure and no reset: with no hearts left the gate goes on, and a mistake still has to be put right;
+  passing it earns experience for each heart kept, and more for all three. Then merged to `main` and deployed.

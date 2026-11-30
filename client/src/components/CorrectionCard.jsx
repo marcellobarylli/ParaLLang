@@ -61,12 +61,14 @@ export default function CorrectionCard({ correction, language, speaker = null, l
         {speaker?.supported && <button type="button" className="icon-button speak-button" onClick={() => speaker.speak({ text: correction.text, tag: language?.tag })} aria-label="Hear the corrected sentence" title="Hear it">🔊</button>}
       </div>
       {correction.translation && <SentenceText className="translation" text={correction.translation} sentences={pairs?.translation} />}
-      {/* Round 242: in a gate a mistake costs a heart and must still be put right; a small slip costs nothing. */}
+      {/* Round 242: in a gate a mistake costs a heart and must still be put right; a small slip costs nothing. With no
+          hearts left the gate goes on: the mistake is put right all the same. */}
       {correction.gate && (
         <p className="correction-note">
-          {correction.heartLost
-            ? (correction.heartsLeft > 0 ? `To get past, say it again in your reply. ${correction.heartsLeft} ${correction.heartsLeft === 1 ? 'heart' : 'hearts'} left.` : 'That was the last heart.')
-            : 'Only small slips: no heart lost.'}
+          {!correction.mistake ? 'Only small slips: no heart lost.'
+            : correction.heartLost && correction.heartsLeft > 0 ? `To get past, say it again in your reply. ${correction.heartsLeft} ${correction.heartsLeft === 1 ? 'heart' : 'hearts'} left.`
+              : correction.heartLost ? 'That was the last heart. To get past, say it again in your reply: the gate goes on without hearts.'
+                : 'No hearts left to lose. To get past, say it again in your reply.'}
         </p>
       )}
       {!correction.heartLost && !correction.light && !correction.gate && (

@@ -40,14 +40,27 @@ full pacing's checkpoints ([round 160](../160/architecture.md)), on top of begin
    button, so the player writes it. After a small slip: "Only small slips: no heart lost."
 6. **No limit of replies.** A gate is complete only when every objective is met (round 174's third-reply end does not
    apply); the client shows no "Reply 1 of 3".
-7. **Out of hearts.** With the last heart gone and something still open, the session's state is `failed`: the
-   narrator closes the attempt kindly, nothing is recorded on the road, the reply box goes, and the panel says "Out
-   of hearts" with **Try again**, which starts the gate's conversation afresh (the same objectives, all hearts).
-   Leave and Start over work as for a conversation under way; walking back to the site starts it afresh too.
+7. **Out of hearts** (amended, below). As first built, the last heart lost ended the attempt (a `failed` state and
+   **Try again**). Replaced the same day: the gate goes on with no hearts.
 8. **The score.** An objective that cost a heart before it was met counts as corrected (half) in the conversation's
    score (`slippedObjectiveIds`). A streamlined gate counts whatever the score, as before. A checkpoint keeps its pass
    at 80 % (docs/curriculum.md, rule 7): completing it is needed, not sufficient. (A version that passed any
    completed checkpoint was made and reverted, journal row 7.)
+
+## Amendment 2026-11-30: no reset at 0 hearts; a bonus for hearts kept
+
+On the owner's word ([`trail/interview.md`](trail/interview.md)): "make sure you can still complete the dungeon with 0
+hearts it doesnt reset. You just get a bonus for keeping hearts and extra for full hearts."
+
+- The `failed` state, its narrator note and the client's "Out of hearts" and Try again are removed. With no hearts
+  left a mistake costs nothing more (`heartsUsed` never passes 3) and its objective still stays open; the correction
+  card says "No hearts left to lose. To get past, say it again in your reply." (after the last heart: "That was the
+  last heart. To get past, say it again in your reply: the gate goes on without hearts."). The correction carries
+  `mistake`, so a mistake with no heart lost is not shown as a small slip.
+- Passing a gate's conversation earns `GATE_BONUS`: 10 XP for each heart kept, and 20 more for all three (0, 10, 20 or
+  50), added to the turn's experience and shown under the assessment ("All hearts kept: +50 XP bonus", "2 of 3 hearts
+  kept: +20 XP bonus", "Passed with no hearts left: no bonus this time"). For scale, a gate conversation of three
+  objectives earns 55 XP without it.
 
 ## Tests
 

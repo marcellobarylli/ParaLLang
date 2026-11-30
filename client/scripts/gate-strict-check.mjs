@@ -1,7 +1,7 @@
 // Round 242: a gate played in a real browser, with light checking on (the game's default) to show the gate ignores it.
 // The first three units are finished on the server, so the first gate (Ta Prohm) waits. Its first conversation: a
-// mistake costs a heart and its objective stays open; said right, the conversation is complete. Its second: three
-// mistakes and the gate is lost ("Out of hearts"); Try again starts it with all its hearts. The scripted grader
+// mistake costs a heart and its objective stays open; said right, the conversation is complete, with a bonus for the
+// hearts kept. Its second: four mistakes, the gate goes on with no hearts, and said right it is passed. The scripted grader
 // fails the objectives named in `spoil`; no model is called.
 //
 //   npm run build -w client
@@ -77,27 +77,29 @@ await game.run(async ({ page, check, shot, tap, runtime, dialogues }) => {
   const onward = page.getByRole('button', { name: /^(Continue|Enter |Walk on)/ });
   await onward.first().waitFor({ state: 'attached', timeout: 60000 });
   check(runtime.service.encounters.get(await learnerId()).state === 'resolved', 'said right, the conversation is complete');
-  await game.reveal(onward.first());
+  check(/2 of 3 hearts kept: \+20 XP bonus/.test(await lastTurn().innerText()), 'two hearts kept: a bonus');
+  await game.reveal(page.locator('.heart-bonus'));
   await shot('03-said-right-and-passed');
 
-  // The second conversation of the gate: three mistakes.
+  // The second conversation of the gate: four mistakes, then said right. Nothing resets with no hearts left.
   await tap(onward.first());
   await open();
   text = await page.locator('body').innerText();
   check(/The gate, 2 of 3/.test(text), 'the second gate conversation is open');
   grader.spoil = new Set(await objectives());
   grader.correct = true;
-  for (let n = 1; n <= 3; n += 1) await answer();
-  check(await page.getByText('Out of hearts', { exact: true }).isVisible(), 'out of hearts');
-  check(!(await page.getByRole('textbox', { name: 'Your response' }).count()), 'nothing more can be said');
-  check((await page.locator('.objective-toggle small').textContent().catch(() => 'out of hearts')) === 'out of hearts', 'the objective bar (when pinned) says out of hearts');
-  check(/That was the last heart\./.test(await lastTurn().innerText()), 'the last correction says it was the last heart');
-  const again = page.getByRole('button', { name: 'Try again' });
-  await game.reveal(again);
-  await shot('04-out-of-hearts');
-  await tap(again);
-  await page.waitForFunction(() => document.querySelectorAll('.player-message').length === 0 && document.querySelector('.dialogue-panel article.npc-message'), null, { timeout: 60000 });
-  check((await hearts()) === '♥♥♥', 'tried again: all three hearts');
-  check((await road(runtime, await learnerId())).data.road.current.kind === 'gate', 'the gate is still owed');
-  await shot('05-tried-again');
+  for (let n = 1; n <= 4; n += 1) await answer();
+  check((await hearts()) === '♡♡♡', 'no hearts left');
+  check(await page.getByRole('textbox', { name: 'Your response' }).isVisible(), 'the gate goes on with no hearts left');
+  check(/No hearts left to lose\. To get past, say it again in your reply\./.test(await lastTurn().innerText()), 'a mistake with none left says to put it right');
+  await game.reveal(lastTurn());
+  await shot('04-no-hearts-left-it-goes-on');
+  grader.spoil = new Set();
+  grader.correct = false;
+  await answer();
+  await page.getByRole('button', { name: /^(Continue|Enter |Walk on)/ }).first().waitFor({ state: 'attached', timeout: 60000 });
+  check(/Passed with no hearts left: no bonus this time/.test(await lastTurn().innerText()), 'passed with no hearts: no bonus');
+  check(runtime.service.encounters.get(await learnerId()).state === 'resolved', 'and the gate conversation is complete');
+  await game.reveal(page.locator('.heart-bonus'));
+  await shot('05-passed-with-no-hearts');
 });

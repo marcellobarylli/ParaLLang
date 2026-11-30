@@ -1,5 +1,5 @@
 // Round 242: a gate of the curriculum is always strict. Its objective card says so and shows its hearts whatever the
-// setting; out of hearts it says the gate is lost; the correction card says whether a heart went and what to do.
+// setting; the correction card says whether a heart went and what to do, also with none left (the gate goes on).
 import React from 'react';
 import { afterEach, expect, test } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
@@ -23,18 +23,17 @@ test('a gate under way: the strict note and its hearts, with no count of replies
   expect(container.querySelector('.exchange-count')).toBeNull();
 });
 
-test('a gate lost: out of hearts', () => {
-  render(<DialoguePanel encounter={encounter({ state: 'failed', hearts: { used: 3, limit: 3 }, currentObjective: null, openObjectives: [] })} language={italian} isLoading={false} onHelp={() => {}} beginner />);
-  expect(screen.getByText('Out of hearts')).toBeTruthy();
-  expect(screen.queryByText('Conversation complete')).toBeNull();
-});
-
 test('the correction card in a gate: a heart lost and what to do, or a small slip', () => {
-  const { rerender, container } = render(<CorrectionCard correction={{ text: 'Mi chiamo Ada.', translation: 'My name is Ada.', heartLost: true, gate: true, heartsLeft: 2 }} language={italian} />);
+  const { rerender, container } = render(<CorrectionCard correction={{ text: 'Mi chiamo Ada.', translation: 'My name is Ada.', heartLost: true, gate: true, mistake: true, heartsLeft: 2 }} language={italian} />);
   expect(container.querySelector('.heart-lost')).toBeTruthy();
   expect(screen.getByText('To get past, say it again in your reply. 2 hearts left.')).toBeTruthy();
   expect(screen.queryByText(/No hearts left/)).toBeNull();
-  rerender(<CorrectionCard correction={{ text: 'Sì.', translation: 'Yes.', heartLost: false, gate: true, heartsLeft: 3 }} language={italian} />);
+  rerender(<CorrectionCard correction={{ text: 'Mi chiamo Ada.', translation: 'My name is Ada.', heartLost: true, gate: true, mistake: true, heartsLeft: 0 }} language={italian} />);
+  expect(screen.getByText('That was the last heart. To get past, say it again in your reply: the gate goes on without hearts.')).toBeTruthy();
+  rerender(<CorrectionCard correction={{ text: 'Mi chiamo Ada.', translation: 'My name is Ada.', heartLost: false, gate: true, mistake: true, heartsLeft: 0 }} language={italian} />);
+  expect(screen.getByText('No hearts left to lose. To get past, say it again in your reply.')).toBeTruthy();
+  expect(container.querySelector('.heart-lost')).toBeNull();
+  rerender(<CorrectionCard correction={{ text: 'Sì.', translation: 'Yes.', heartLost: false, gate: true, mistake: false, heartsLeft: 3 }} language={italian} />);
   expect(screen.getByText('Only small slips: no heart lost.')).toBeTruthy();
   expect(container.querySelector('.heart-lost')).toBeNull();
 });
