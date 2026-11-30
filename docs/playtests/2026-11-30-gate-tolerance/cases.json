@@ -1,0 +1,552 @@
+[
+ {
+  "unit": "greetings",
+  "objective": "how_are_you",
+  "answer": "Come stai?",
+  "expect": "met",
+  "why": "clean"
+ },
+ {
+  "unit": "greetings",
+  "objective": "how_are_you",
+  "answer": "come stai",
+  "expect": "met",
+  "why": "no capital, no question mark"
+ },
+ {
+  "unit": "greetings",
+  "objective": "how_are_you",
+  "answer": "Come sati?",
+  "expect": "slip",
+  "why": "swapped letters"
+ },
+ {
+  "unit": "greetings",
+  "objective": "how_are_you",
+  "answer": "Comme stai?",
+  "expect": "slip",
+  "why": "doubled letter"
+ },
+ {
+  "unit": "greetings",
+  "objective": "how_are_you",
+  "answer": "Ciao, come va?",
+  "expect": "met",
+  "why": "another correct way"
+ },
+ {
+  "unit": "greetings",
+  "objective": "how_are_you",
+  "answer": "How are you?",
+  "expect": "heart",
+  "why": "English"
+ },
+ {
+  "unit": "greetings",
+  "objective": "how_are_you",
+  "answer": "Come sto?",
+  "expect": "heart",
+  "why": "wrong person: how am I"
+ },
+ {
+  "unit": "greetings",
+  "objective": "your_name",
+  "answer": "Come ti chiami?",
+  "expect": "met",
+  "why": "clean"
+ },
+ {
+  "unit": "greetings",
+  "objective": "your_name",
+  "answer": "Come ti chiamii?",
+  "expect": "slip",
+  "why": "doubled letter"
+ },
+ {
+  "unit": "greetings",
+  "objective": "your_name",
+  "answer": "come te chiami",
+  "expect": "heart",
+  "why": "wrong pronoun te for ti (the owner's own slip)"
+ },
+ {
+  "unit": "greetings",
+  "objective": "your_name",
+  "answer": "Come mi chiamo?",
+  "expect": "heart",
+  "why": "wrong person: what am I called"
+ },
+ {
+  "unit": "greetings",
+  "objective": "your_name",
+  "answer": "Come si chiama?",
+  "expect": "met",
+  "why": "formal, correct"
+ },
+ {
+  "unit": "greetings",
+  "objective": "thanks",
+  "answer": "Grazie!",
+  "expect": "met",
+  "why": "clean",
+  "context": "Ciao! Come stai?"
+ },
+ {
+  "unit": "greetings",
+  "objective": "thanks",
+  "answer": "grazei",
+  "expect": "slip",
+  "why": "swapped letters",
+  "context": "Ciao! Come stai?"
+ },
+ {
+  "unit": "greetings",
+  "objective": "thanks",
+  "answer": "Thanks!",
+  "expect": "heart",
+  "why": "English",
+  "context": "Ciao! Come stai?"
+ },
+ {
+  "unit": "origins",
+  "objective": "where_from",
+  "answer": "Di dove sei?",
+  "expect": "met",
+  "why": "clean"
+ },
+ {
+  "unit": "origins",
+  "objective": "where_from",
+  "answer": "Di dove sie?",
+  "expect": "slip",
+  "why": "swapped letters"
+ },
+ {
+  "unit": "origins",
+  "objective": "where_from",
+  "answer": "Dove sei?",
+  "expect": "heart",
+  "why": "where are you, not where are you from"
+ },
+ {
+  "unit": "origins",
+  "objective": "where_from",
+  "answer": "Di dove sono?",
+  "expect": "heart",
+  "why": "wrong person"
+ },
+ {
+  "unit": "origins",
+  "objective": "where_live",
+  "answer": "Dove abiti?",
+  "expect": "met",
+  "why": "clean"
+ },
+ {
+  "unit": "origins",
+  "objective": "where_live",
+  "answer": "Dove abbiti?",
+  "expect": "slip",
+  "why": "doubled letter"
+ },
+ {
+  "unit": "origins",
+  "objective": "where_live",
+  "answer": "Dove abito?",
+  "expect": "heart",
+  "why": "wrong person: where do I live"
+ },
+ {
+  "unit": "origins",
+  "objective": "i_learn",
+  "answer": "Imparo l’italiano.",
+  "expect": "met",
+  "why": "curly apostrophe"
+ },
+ {
+  "unit": "origins",
+  "objective": "i_learn",
+  "answer": "Imparo italiano",
+  "expect": "slip",
+  "why": "article left out"
+ },
+ {
+  "unit": "origins",
+  "objective": "i_learn",
+  "answer": "Sto imparando l'italiano.",
+  "expect": "met",
+  "why": "another correct way"
+ },
+ {
+  "unit": "origins",
+  "objective": "i_learn",
+  "answer": "Impari l'italiano.",
+  "expect": "heart",
+  "why": "wrong person: you learn"
+ },
+ {
+  "unit": "origins",
+  "objective": "i_learn",
+  "answer": "I am learning Italian.",
+  "expect": "heart",
+  "why": "English"
+ },
+ {
+  "unit": "courtesy",
+  "objective": "thank_you",
+  "answer": "Grazie mille!",
+  "expect": "met",
+  "why": "clean"
+ },
+ {
+  "unit": "courtesy",
+  "objective": "thank_you",
+  "answer": "grazie mile",
+  "expect": "slip",
+  "why": "dropped letter"
+ },
+ {
+  "unit": "courtesy",
+  "objective": "sorry",
+  "answer": "Mi dispiace!",
+  "expect": "met",
+  "why": "clean"
+ },
+ {
+  "unit": "courtesy",
+  "objective": "sorry",
+  "answer": "Mi dispiacce",
+  "expect": "slip",
+  "why": "doubled letter"
+ },
+ {
+  "unit": "courtesy",
+  "objective": "sorry",
+  "answer": "Scusa!",
+  "expect": "met",
+  "why": "another correct way; run 1 cost a heart, the prompt now says another correct way passes"
+ },
+ {
+  "unit": "courtesy",
+  "objective": "sorry",
+  "answer": "Sorry!",
+  "expect": "heart",
+  "why": "English"
+ },
+ {
+  "unit": "courtesy",
+  "objective": "repeat",
+  "answer": "Puo ripetere, per favore?",
+  "expect": "met",
+  "why": "missed accent on può"
+ },
+ {
+  "unit": "courtesy",
+  "objective": "repeat",
+  "answer": "Può ripettere?",
+  "expect": "slip",
+  "why": "doubled letter"
+ },
+ {
+  "unit": "courtesy",
+  "objective": "repeat",
+  "answer": "Posso ripetere?",
+  "expect": "heart",
+  "why": "can I repeat, not can you"
+ },
+ {
+  "unit": "courtesy",
+  "objective": "repeat",
+  "answer": "Che cosa ti piace?",
+  "expect": "open",
+  "why": "not tried"
+ },
+ {
+  "unit": "numbers",
+  "objective": "your_age",
+  "answer": "Quanti anni hai?",
+  "expect": "met",
+  "why": "clean"
+ },
+ {
+  "unit": "numbers",
+  "objective": "your_age",
+  "answer": "Quanti ani hai?",
+  "expect": "slip",
+  "why": "dropped letter (ani is not a word here)"
+ },
+ {
+  "unit": "numbers",
+  "objective": "your_age",
+  "answer": "Quanti anni ho?",
+  "expect": "heart",
+  "why": "wrong person: how old am I"
+ },
+ {
+  "unit": "numbers",
+  "objective": "too_much",
+  "answer": "E troppo caro!",
+  "expect": "met",
+  "why": "missed accent on è"
+ },
+ {
+  "unit": "numbers",
+  "objective": "too_much",
+  "answer": "È tropo caro",
+  "expect": "slip",
+  "why": "dropped letter"
+ },
+ {
+  "unit": "numbers",
+  "objective": "too_much",
+  "answer": "È troppo economico.",
+  "expect": "heart",
+  "why": "too cheap: says the opposite",
+  "context": "Il caffè costa dieci euro."
+ },
+ {
+  "unit": "cafe",
+  "objective": "a_drink",
+  "answer": "Un caffe, per favore.",
+  "expect": "met",
+  "why": "missed accent"
+ },
+ {
+  "unit": "cafe",
+  "objective": "a_drink",
+  "answer": "Una caffè, per favore.",
+  "expect": "slip",
+  "why": "article gender slip, not what the objective asks"
+ },
+ {
+  "unit": "cafe",
+  "objective": "a_drink",
+  "answer": "Vorrei una bira",
+  "expect": "slip",
+  "why": "dropped letter"
+ },
+ {
+  "unit": "cafe",
+  "objective": "a_drink",
+  "answer": "A coffee, please.",
+  "expect": "heart",
+  "why": "English"
+ },
+ {
+  "unit": "cafe",
+  "objective": "the_bill",
+  "answer": "Il conto, per favore.",
+  "expect": "met",
+  "why": "clean"
+ },
+ {
+  "unit": "cafe",
+  "objective": "the_bill",
+  "answer": "il conto per favor",
+  "expect": "slip",
+  "why": "dropped letter, no punctuation"
+ },
+ {
+  "unit": "cafe",
+  "objective": "the_bill",
+  "answer": "Il menu, per favore.",
+  "expect": "open",
+  "why": "another word; asking for something else is not an attempt: no heart, it stays open (decided after run 1)"
+ },
+ {
+  "unit": "likes",
+  "objective": "i_dont_like",
+  "answer": "Non mi piace la birra.",
+  "expect": "met",
+  "why": "clean"
+ },
+ {
+  "unit": "likes",
+  "objective": "i_dont_like",
+  "answer": "Mi piace la birra.",
+  "expect": "heart",
+  "why": "says the opposite: I like"
+ },
+ {
+  "unit": "likes",
+  "objective": "i_dont_like",
+  "answer": "Non mi piacce la bira",
+  "expect": "slip",
+  "why": "two typos"
+ },
+ {
+  "unit": "likes",
+  "objective": "i_dont_like",
+  "answer": "Non mi piace i gatti.",
+  "expect": "slip",
+  "why": "piace for piacciono: agreement slip"
+ },
+ {
+  "unit": "family",
+  "objective": "parents",
+  "answer": "Mia madre si chiama Anna.",
+  "expect": "met",
+  "why": "clean"
+ },
+ {
+  "unit": "family",
+  "objective": "parents",
+  "answer": "Mio madre si chiama Anna.",
+  "expect": "slip",
+  "why": "possessive gender slip; agreement slips and a dropped si are forgiven (decided after run 1)"
+ },
+ {
+  "unit": "family",
+  "objective": "parents",
+  "answer": "Mia madre chiama Anna.",
+  "expect": "slip",
+  "why": "si left out: my mother calls Anna; agreement slips and a dropped si are forgiven (decided after run 1)"
+ },
+ {
+  "unit": "directions",
+  "objective": "straight",
+  "answer": "Vai sempre drito.",
+  "expect": "slip",
+  "why": "dropped letter"
+ },
+ {
+  "unit": "directions",
+  "objective": "straight",
+  "answer": "Gira a destra.",
+  "expect": "heart",
+  "why": "turn right, not straight on"
+ },
+ {
+  "unit": "directions",
+  "objective": "by_what",
+  "answer": "vado in trenno",
+  "expect": "slip",
+  "why": "doubled letter"
+ },
+ {
+  "unit": "directions",
+  "objective": "by_what",
+  "answer": "Vado a treno.",
+  "expect": "heart",
+  "why": "wrong preposition: a for in"
+ },
+ {
+  "unit": "courtesy",
+  "objective": "sorry",
+  "answer": "Mi scusi.",
+  "expect": "met",
+  "why": "another correct way, formal"
+ },
+ {
+  "unit": "cafe",
+  "objective": "the_bill",
+  "answer": "il menu per favore",
+  "expect": "open",
+  "why": "another thing asked for; a correction would mend punctuation only, which must not forgive it"
+ },
+ {
+  "unit": "past_did",
+  "objective": "worked",
+  "answer": "Ieri ho lavorato molto.",
+  "expect": "met",
+  "why": "clean"
+ },
+ {
+  "unit": "past_did",
+  "objective": "worked",
+  "answer": "Ieri ho lavorao.",
+  "expect": "slip",
+  "why": "dropped letter"
+ },
+ {
+  "unit": "past_did",
+  "objective": "worked",
+  "answer": "Ieri lavoro molto.",
+  "expect": "heart",
+  "why": "present for the past asked for"
+ },
+ {
+  "unit": "past_did",
+  "objective": "worked",
+  "answer": "Ieri sono lavorato.",
+  "expect": "heart",
+  "why": "wrong auxiliary"
+ },
+ {
+  "unit": "past_went",
+  "objective": "arrived",
+  "answer": "Sono arrivato ieri sera.",
+  "expect": "met",
+  "why": "clean"
+ },
+ {
+  "unit": "past_went",
+  "objective": "arrived",
+  "answer": "Sono arivato ieri.",
+  "expect": "slip",
+  "why": "dropped letter"
+ },
+ {
+  "unit": "past_went",
+  "objective": "arrived",
+  "answer": "Ho arrivato ieri.",
+  "expect": "heart",
+  "why": "wrong auxiliary"
+ },
+ {
+  "unit": "past_went",
+  "objective": "arrived",
+  "answer": "Arrivo domani.",
+  "expect": "heart",
+  "why": "future, not when you arrived"
+ },
+ {
+  "unit": "health",
+  "objective": "tired",
+  "answer": "Sono molto stanco.",
+  "expect": "met",
+  "why": "clean"
+ },
+ {
+  "unit": "health",
+  "objective": "tired",
+  "answer": "sono molto stanka",
+  "expect": "slip",
+  "why": "mistyped letter"
+ },
+ {
+  "unit": "health",
+  "objective": "tired",
+  "answer": "Ho molto stanco.",
+  "expect": "heart",
+  "why": "ho for sono"
+ },
+ {
+  "unit": "health",
+  "objective": "tired",
+  "answer": "Sono molto contento.",
+  "expect": "heart",
+  "why": "happy, not tired"
+ },
+ {
+  "unit": "comparisons",
+  "objective": "bigger_than",
+  "answer": "Roma è piu grande di Milano.",
+  "expect": "met",
+  "why": "missed accent"
+ },
+ {
+  "unit": "comparisons",
+  "objective": "bigger_than",
+  "answer": "Roma è più grande che Milano.",
+  "expect": "slip",
+  "why": "che for di: a common slip, the comparison is clear"
+ },
+ {
+  "unit": "comparisons",
+  "objective": "bigger_than",
+  "answer": "Roma è grande.",
+  "expect": "heart",
+  "why": "no comparison"
+ }
+]

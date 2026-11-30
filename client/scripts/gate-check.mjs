@@ -2,11 +2,12 @@
 // A journey of some walks is made on the server and the units are put at the last unit of A1. Then, in a real
 // browser: that unit's conversation; Continue, which enters Angkor Wat (the gate that ends a level); the gate's three conversations, one
 // at each of three of its sites, the breathing played over every walk and every wait for a reply; Continue after the
-// last, which plays the world event (the pull); and the way on afterwards. Pictures along the way.
+// last, which plays the world event (the pull); and the way on afterwards. Pictures along the way. Round 242: the
+// meditation is chosen as the wait (Word Pop has been the default since round 231), and the gate is answered in full.
 //
 //   npm run build -w client
 //   node client/scripts/gate-check.mjs [outDir] [--desktop]
-import { RoadProvider, moveTo, road, talkHere } from '../../server/test/road-helpers.js';
+import { RoadProvider, fullAnswer, moveTo, road, talkHere } from '../../server/test/road-helpers.js';
 import { api } from '../../server/test/helpers.js';
 import { DESKTOP, PHONE, openGame } from './lib/play.mjs';
 
@@ -15,7 +16,7 @@ const out = (process.argv[2]?.startsWith('--') ? null : process.argv[2]) ?? 'doc
 const WALKS = 4;
 
 const game = await openGame({
-  device: desktop ? DESKTOP : PHONE, out, display: { breathing: true }, provider: (content) => new RoadProvider(content), serviceOptions: { seedSource: () => 4242, exchangeLimit: 2 },
+  device: desktop ? DESKTOP : PHONE, out, display: { breathing: true, wait: 'meditation' }, provider: (content) => new RoadProvider(content), serviceOptions: { seedSource: () => 4242, exchangeLimit: 2 },
   before: async (runtime) => {
     const { data: { learnerId } } = await api(runtime, '/api/learner', { method: 'POST', body: {} });
     for (let n = 0; n < WALKS; n += 1) {
@@ -50,9 +51,12 @@ await game.run(async ({ page, check, shot, tap, runtime }) => {
     await tap(page.getByRole('button', { name: 'Send' }));
     await breatheThrough(what);
   };
-  const talk = async (name) => {
+  // Round 242: a gate is passed only with every objective met (no limit of replies): its conversations are answered
+  // in full; the unit's conversation still ends on its second reply.
+  const talk = async (name, { gate = false } = {}) => {
     await page.locator('.dialogue-panel article.npc-message').first().waitFor({ timeout: 60000 });
-    for (let n = 1; n <= 2; n += 1) await say(n === 1 ? 'Non lo so.' : 'Boh.', `${name}, answer ${n}`);
+    if (gate) await say(fullAnswer(runtime, learnerId), `${name}, the answer`);
+    else for (let n = 1; n <= 2; n += 1) await say(n === 1 ? 'Non lo so.' : 'Boh.', `${name}, answer ${n}`);
     const onward = page.getByRole('button', { name: /^(Continue|Enter )/ });
     await onward.first().waitFor({ state: 'attached', timeout: 60000 });
     await game.reveal(onward.first());
@@ -82,7 +86,7 @@ await game.run(async ({ page, check, shot, tap, runtime }) => {
     const level = await page.evaluate(() => ({ status: document.querySelector('.level')?.className ?? null, name: window.__parallangLevel?.dungeon?.id ?? window.__parallangLevel?.name ?? null }));
     check(/level-ready/.test(level.status ?? ''), `the level is drawn behind it (${level.status})`);
     await shot(`04-${part}-the-gate-conversation`);
-    onward = await talk(`the gate's conversation ${part}`);
+    onward = await talk(`the gate's conversation ${part}`, { gate: true });
     await shot(`05-${part}-the-gate-conversation-finished`);
   }
 

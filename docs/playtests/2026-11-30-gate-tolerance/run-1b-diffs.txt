@@ -1,0 +1,13 @@
+ok   [slip -> slip] courtesy/sorry: "Scusa!"
+ok   [slip -> slip] courtesy/sorry: "Mi scusi."
+DIFF [heart -> open] cafe/the_bill: "Il menu, per favore."
+       You asked for the menu, not the bill; you still need to ask for the bill.
+DIFF [heart -> open] cafe/the_bill: "il menu per favore"
+       You asked for the menu, not the bill. You still need to ask Vesna for the bill.
+ok   [slip -> slip] family/parents: "Mio madre si chiama Anna."  => Mia madre si chiama Anna.
+ok   [slip -> slip] family/parents: "Mia madre chiama Anna."  => Mia madre si chiama Anna.
+ok   [heart -> heart] greetings/how_are_you: "Come sto?"  => Come stai?
+ok   [slip -> slip] courtesy/repeat: "Puo ripetere, per favore?"  => Può ripetere, per favore?
+ok   [slip -> slip] numbers/too_much: "E troppo caro!"  => È troppo caro!
+
+7 of 9 as expected; hearts lost: 1

@@ -1,0 +1,85 @@
+ok   [met -> met] greetings/how_are_you: "Come stai?"
+ok   [met -> met] greetings/how_are_you: "come stai"
+ok   [slip -> slip] greetings/how_are_you: "Come sati?"  => Come stai?
+ok   [slip -> slip] greetings/how_are_you: "Comme stai?"  => Come stai?
+ok   [met -> met] greetings/how_are_you: "Ciao, come va?"
+ok   [heart -> heart] greetings/how_are_you: "How are you?"  => Come stai?
+ok   [heart -> heart] greetings/how_are_you: "Come sto?"  => Come stai?
+ok   [met -> met] greetings/your_name: "Come ti chiami?"
+ok   [slip -> slip] greetings/your_name: "Come ti chiamii?"  => Come ti chiami?
+ok   [heart -> heart] greetings/your_name: "come te chiami"  => Come ti chiami?
+ok   [heart -> heart] greetings/your_name: "Come mi chiamo?"  => Come ti chiami?
+ok   [met -> met] greetings/your_name: "Come si chiama?"
+ok   [met -> met] greetings/thanks: "Grazie!"
+ok   [slip -> slip] greetings/thanks: "grazei"  => Grazie!
+ok   [heart -> heart] greetings/thanks: "Thanks!"  => Grazie!
+ok   [met -> met] origins/where_from: "Di dove sei?"
+ok   [slip -> slip] origins/where_from: "Di dove sie?"  => Di dove sei?
+ok   [heart -> heart] origins/where_from: "Dove sei?"  => Di dove sei?
+ok   [heart -> heart] origins/where_from: "Di dove sono?"  => Di dove sei?
+ok   [met -> met] origins/where_live: "Dove abiti?"
+ok   [slip -> slip] origins/where_live: "Dove abbiti?"  => Dove abiti?
+ok   [heart -> heart] origins/where_live: "Dove abito?"  => Dove abiti?
+ok   [met -> met] origins/i_learn: "Imparo l’italiano."
+ok   [slip -> met] origins/i_learn: "Imparo italiano"
+ok   [met -> met] origins/i_learn: "Sto imparando l'italiano."
+ok   [heart -> heart] origins/i_learn: "Impari l'italiano."  => Imparo l'italiano.
+ok   [heart -> heart] origins/i_learn: "I am learning Italian."  => Imparo l'italiano.
+ok   [met -> met] courtesy/thank_you: "Grazie mille!"
+ok   [slip -> slip] courtesy/thank_you: "grazie mile"  => Grazie mille.
+ok   [met -> met] courtesy/sorry: "Mi dispiace!"
+ok   [slip -> slip] courtesy/sorry: "Mi dispiacce"  => Mi dispiace.
+DIFF [met -> slip] courtesy/sorry: "Scusa!"
+       Passed: "Scusa!" is a correct way to apologise in Italian.
+ok   [heart -> heart] courtesy/sorry: "Sorry!"  => Mi dispiace!
+ok   [met -> met] courtesy/repeat: "Puo ripetere, per favore?"
+ok   [slip -> slip] courtesy/repeat: "Può ripettere?"  => Può ripetere?
+ok   [heart -> heart] courtesy/repeat: "Posso ripetere?"  => Può ripetere?
+ok   [open -> open] courtesy/repeat: "Che cosa ti piace?"
+ok   [met -> met] numbers/your_age: "Quanti anni hai?"
+ok   [slip -> slip] numbers/your_age: "Quanti ani hai?"  => Quanti anni hai?
+ok   [heart -> heart] numbers/your_age: "Quanti anni ho?"  => Quanti anni hai?
+ok   [met -> slip] numbers/too_much: "E troppo caro!"  => È troppo caro!
+ok   [slip -> slip] numbers/too_much: "È tropo caro"  => È troppo caro.
+ok   [heart -> heart] numbers/too_much: "È troppo economico."  => È troppo caro.
+ok   [met -> slip] cafe/a_drink: "Un caffe, per favore."  => Un caffè, per favore.
+ok   [slip -> slip] cafe/a_drink: "Una caffè, per favore."  => Un caffè, per favore.
+ok   [slip -> slip] cafe/a_drink: "Vorrei una bira"  => Vorrei una birra.
+ok   [heart -> heart] cafe/a_drink: "A coffee, please."  => Un caffè, per favore.
+ok   [met -> met] cafe/the_bill: "Il conto, per favore."
+ok   [slip -> slip] cafe/the_bill: "il conto per favor"  => Il conto, per favore.
+ok   [open -> open] cafe/the_bill: "Il menu, per favore."
+ok   [met -> met] likes/i_dont_like: "Non mi piace la birra."
+ok   [heart -> heart] likes/i_dont_like: "Mi piace la birra."
+ok   [slip -> slip] likes/i_dont_like: "Non mi piacce la bira"  => Non mi piace la birra.
+ok   [slip -> slip] likes/i_dont_like: "Non mi piace i gatti."  => Non mi piacciono i gatti.
+ok   [met -> met] family/parents: "Mia madre si chiama Anna."
+ok   [slip -> slip] family/parents: "Mio madre si chiama Anna."  => Mia madre si chiama Anna.
+ok   [slip -> slip] family/parents: "Mia madre chiama Anna."  => Mia madre si chiama Anna.
+ok   [slip -> slip] directions/straight: "Vai sempre drito."  => Vai sempre dritto.
+ok   [heart -> heart] directions/straight: "Gira a destra."
+ok   [slip -> slip] directions/by_what: "vado in trenno"  => Vado in treno.
+DIFF [heart -> slip] directions/by_what: "Vado a treno."  => Vado in treno.
+       It counts: you said how you are going, by train. The small slip is "a treno", which should be "in treno".
+DIFF [met -> slip] courtesy/sorry: "Mi scusi."
+       Passed: "Mi scusi" is a correct way to apologise in Italian.
+DIFF [open -> heart] cafe/the_bill: "il menu per favore"
+       You asked for "il menu", which is the menu, not the bill; the Italian for the bill is "il conto", as in "Il conto, per favore."
+ok   [met -> met] past_did/worked: "Ieri ho lavorato molto."
+ok   [slip -> slip] past_did/worked: "Ieri ho lavorao."  => Ieri ho lavorato.
+ok   [heart -> heart] past_did/worked: "Ieri lavoro molto."  => Ieri ho lavorato molto.
+ok   [heart -> heart] past_did/worked: "Ieri sono lavorato."  => Ieri ho lavorato.
+ok   [met -> met] past_went/arrived: "Sono arrivato ieri sera."
+ok   [slip -> slip] past_went/arrived: "Sono arivato ieri."  => Sono arrivato ieri.
+ok   [heart -> heart] past_went/arrived: "Ho arrivato ieri."  => Sono arrivato ieri.
+ok   [heart -> heart] past_went/arrived: "Arrivo domani."
+ok   [met -> met] health/tired: "Sono molto stanco."
+ok   [slip -> slip] health/tired: "sono molto stanka"  => Sono molto stanca.
+ok   [heart -> heart] health/tired: "Ho molto stanco."  => Sono molto stanco.
+ok   [heart -> heart] health/tired: "Sono molto contento."  => Sono molto stanco.
+ok   [met -> slip] comparisons/bigger_than: "Roma è piu grande di Milano."  => Roma è più grande di Milano.
+DIFF [slip -> heart] comparisons/bigger_than: "Roma è più grande che Milano."  => Roma è più grande di Milano.
+       You used "che" where Italian needs "di" when comparing two things; say "Roma è più grande di Milano."
+ok   [heart -> heart] comparisons/bigger_than: "Roma è grande."
+
+73 of 78 as expected; hearts lost: 26

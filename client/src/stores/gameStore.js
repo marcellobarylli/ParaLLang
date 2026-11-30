@@ -880,7 +880,7 @@ export function createGameStore({ api: givenApi, storage: baseStorage = browserS
         try {
           // Round 129: beginner mode travels with the answer (the server grades strictly without it).
           // Round 153: so does light mode, in which the server checks nothing; it takes the place of beginner mode.
-          const result = await api.sendDialogue(learnerId, { encounterId, version, attemptId: attemptId(), message: text, ...(chat ? { chat: true } : state.display?.light === true ? { light: true } : state.display?.beginner !== false ? { beginner: true } : {}), ...(immersionOf(state) !== null ? { immersion: immersionOf(state) } : {}) });
+          const result = await api.sendDialogue(learnerId, { encounterId, version, attemptId: attemptId(), message: text, ...(chat ? { chat: true } : state.encounter.gate === true ? { beginner: true } : state.display?.light === true ? { light: true } : state.display?.beginner !== false ? { beginner: true } : {}), /* round 242: a gate is always strict */ ...(immersionOf(state) !== null ? { immersion: immersionOf(state) } : {}) });
           if (epoch !== requestEpoch || get().learnerId !== learnerId || get().encounter?.version !== version) return;
           // A chat after the end: only the conversation grows.
           if (chat) { set({ encounter: result.encounter, spellbook: withSpellbook(result.spellbook), assessment: null, isLoading: false, pendingInput: null, draft: '' }); return; }

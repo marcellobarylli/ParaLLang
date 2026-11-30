@@ -61,7 +61,15 @@ export default function CorrectionCard({ correction, language, speaker = null, l
         {speaker?.supported && <button type="button" className="icon-button speak-button" onClick={() => speaker.speak({ text: correction.text, tag: language?.tag })} aria-label="Hear the corrected sentence" title="Hear it">🔊</button>}
       </div>
       {correction.translation && <SentenceText className="translation" text={correction.translation} sentences={pairs?.translation} />}
-      {!correction.heartLost && !correction.light && (
+      {/* Round 242: in a gate a mistake costs a heart and must still be put right; a small slip costs nothing. */}
+      {correction.gate && (
+        <p className="correction-note">
+          {correction.heartLost
+            ? (correction.heartsLeft > 0 ? `To get past, say it again in your reply. ${correction.heartsLeft} ${correction.heartsLeft === 1 ? 'heart' : 'hearts'} left.` : 'That was the last heart.')
+            : 'Only small slips: no heart lost.'}
+        </p>
+      )}
+      {!correction.heartLost && !correction.light && !correction.gate && (
         <p className="correction-note">
           No hearts left, so this one has to be said right to move on.
           {onUse && <> <button type="button" className="text-button" onClick={() => onUse(correction.text)}>Put it in the reply box</button></>}

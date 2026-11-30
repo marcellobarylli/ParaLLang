@@ -482,7 +482,8 @@ export const roadMethods = {
     const curriculum = this.curriculum();
     const definition = this.roadDefinition(session.road);
     const total = definition.encounter.objectives.length;
-    const corrected = new Set(session.correctedObjectiveIds ?? []);
+    // Round 242: in a gate an objective that cost a heart before it was met counts as corrected.
+    const corrected = new Set([...(session.correctedObjectiveIds ?? []), ...(session.slippedObjectiveIds ?? [])]);
     // Round 154: a light exchange may end with an objective never met; it is neither corrected nor hinted, it is missed.
     const passed = new Set(session.passedObjectiveIds ?? []);
     const missed = definition.encounter.objectives.filter((objective) => !passed.has(objective.id)).length;

@@ -484,6 +484,9 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
   }, [voicesOn, shownKey, language?.tag]);
   useEffect(() => () => speaker.stop(), [speaker]);
   const resolved = encounter?.state === 'resolved';
+  // Round 242: a gate of the curriculum is always strict, with its own hearts; with the last one gone it is lost.
+  const gate = encounter?.gate === true;
+  const failed = encounter?.state === 'failed';
   const chatting = resolved && state.chatKey !== null && state.chatKey === chatKeyOf(encounter); // round 174
   const name = encounter?.character?.name ?? (party || road ? null : site?.characterName) ?? 'them';
   const atGoal = !party && !road && site?.id === state.dungeon.goal;
@@ -562,12 +565,12 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
         )}
       </header>
       <div className="sheet-scroll" ref={scrollRef}>
-        <DialoguePanel encounter={encounter} language={language} isLoading={isLoading} onHelp={state.revealHelp} onSpeak={speaker.supported ? speakLine : null} onSayWord={voicesOn && speaker.supported ? sayWord : null} beginner={state.display?.beginner !== false} light={state.display?.light === true}
+        <DialoguePanel encounter={encounter} language={language} isLoading={isLoading} onHelp={state.revealHelp} onSpeak={speaker.supported ? speakLine : null} onSayWord={voicesOn && speaker.supported ? sayWord : null} beginner={gate || state.display?.beginner !== false} light={!gate && state.display?.light === true}
           afterAnswer={assessment && (
             <section className="assessment-banner" aria-live="polite">
               {/* Round 153: a light turn is not an assessment: what was understood, and what of the objectives it covered. */}
               <strong>{assessment.light ? 'Understood' : 'Assessment'}</strong><p>{assessment.overallFeedback}</p>
-              {assessment.correction && <CorrectionCard key={encounter?.version} correction={assessment.correction} language={language} speaker={speaker} listener={listener} onUse={resolved || assessment.light ? null : state.setDraft} />}
+              {assessment.correction && <CorrectionCard key={encounter?.version} correction={assessment.correction} language={language} speaker={speaker} listener={listener} onUse={resolved || failed || gate || assessment.light ? null : state.setDraft} />}
               {assessment.objectiveResults.filter((result) => !assessment.light || result.passed).map((result) => <p key={result.objectiveId}>{result.corrected ? '✎' : result.passed ? '✓' : '→'} {result.feedback}</p>)}
               {state.xpGained > 0 && <p className="xp-line">+{state.xpGained} XP{state.levelUp ? ` · Level ${state.levelUp}` : ''}</p>}
             </section>
@@ -585,6 +588,13 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
           </section>
         )}
         {resolved && !chatting && road && <section className="victory-banner road-banner"><RoadResolved state={state} encounter={encounter} /></section>}
+        {/* Round 242: out of hearts, the gate is played again from its start. */}
+        {failed && (
+          <section className="victory-banner gate-lost" role="status">
+            <p className="narrative">Out of hearts. {name} waits for you to try the gate again from the start.</p>
+            <button type="button" className="primary-button big-button" onClick={road ? state.restartRoadConversation : state.restartSite} disabled={isLoading || encounterLoading}>Try again</button>
+          </section>
+        )}
         {resolved && !chatting && !party && !road && (
           <section className="victory-banner" role="status">
             <p className="narrative">{encounter.resolvedMessage ?? `${name} lets you pass.`}</p>
@@ -603,7 +613,7 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
           : <button type="button" className="secondary-button chat-on" onClick={state.keepChatting} disabled={isLoading}>Keep chatting with {name} and you might learn a secret</button>)}
       </div>
       {/* Round 174: a complete conversation can go on as a chat that changes nothing. */}
-      {(!resolved || chatting) && (
+      {((!resolved && !failed) || chatting) && (
         <InputBar value={state.draft} onChange={state.setDraft} onSend={(text) => { speaker.stop(); if (String(text ?? '').trim()) startBreath(); state.sendMessage(text); }} name={name} loading={isLoading} disabled={isLoading || encounterLoading || !encounter}
           listener={listener} language={language} onListen={() => speaker.stop()} />
       )}

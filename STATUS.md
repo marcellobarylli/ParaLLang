@@ -34,6 +34,18 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-11-30: round 242, the gates always strict, with hearts
+
+The gates in the legacy dungeons (streamlined mode's gate, the full pacing's checkpoint) are now always checked
+strictly, whatever "How answers are checked" says. A gate has 3 hearts: a real mistake (the wrong word, person or
+tense, English, the opposite meaning) costs one, and the objective stays open until the player says it right (the
+correct form is shown); missed accents, typos, capitals and punctuation cost none. There is no limit of replies: a
+gate is passed only with every objective met; with the last heart gone it is lost, and **Try again** starts it
+afresh. Against the live model (78 answers, `server/scripts/gate-grading.js`), no small slip cost a heart and 24 of 25
+real mistakes did. Tests pass; played in headless Chromium at phone size with a scripted grader, **not on a phone**.
+On the session branch, **not merged or deployed**. [Architecture](docs/rounds/242/architecture.md),
+[findings](docs/rounds/242/findings.md), [playtest](docs/playtests/2026-11-30-gate-tolerance/README.md).
+
 ## Addendum 2026-11-29: round 241, the narration heard twice; Word Hockey's card says when it is played
 
 The narrator was sometimes heard reading a passage twice. The page asks for each passage once; the narrator's voice
@@ -2371,6 +2383,7 @@ Newest first.
 
 | Round | Date | Topic | Design record | Findings | Commits |
 |---|---|---|---|---|---|
+| 242 | 11-30 | The gates always strict: 3 hearts, a mistake costs one and is said again, small slips (accents, typos) cost none, passed only with every objective met, Try again when out of hearts; live grading check of 78 answers | [242](docs/rounds/242/architecture.md) | [findings](docs/rounds/242/findings.md) | on the session branch |
 | 241 | 11-29 | The narration heard twice: a clip's length bounded by its text (output cap, one retake, a second long clip left to the device's voice); Word Hockey's card says it is played while the reply loads; deployed | [241](docs/rounds/241/architecture.md) | [findings](docs/rounds/241/findings.md) | round 241 build, merged to `main` |
 | 240 | 11-29 | German, the sixth language: a pack mirroring the Italian, adapted; ß folds to ss; the road acts as Bavaria; the hosted server plays six languages; deployed | [240](docs/rounds/240/architecture.md) | [findings](docs/rounds/240/findings.md) | round 240 build, merged to `main` |
 | 239 | 11-29 | The fairy rings: after each pull great mushrooms (5× the tallest tree) rise out of the ground on the first unmoved sites once the land has sunk; they stay on the map and in the level; deployed | [239](docs/rounds/239/architecture.md) | [findings](docs/rounds/239/findings.md) | round 239 build, merged to `main` |

@@ -77,6 +77,12 @@ has one; the unit conversation asked for the first), as a review does: the words
 objective. Each counts whatever the score, and the next unit opens after the third. The rules below are the pacing
 with the mode switched off.
 
+**Gates are strict** (round 242), the streamlined gate and the checkpoint alike, whatever the checking setting: three
+hearts, a real mistake costs one and its objective stays open until it is said right, small slips (accents, typos,
+capitals, punctuation) cost none, and a gate is complete only with every objective met (no limit of replies). With
+the last heart gone the attempt is lost and the gate's conversation starts again. An objective that cost a heart
+counts half in the score.
+
 A conversation's **score** is the share of its objectives said cleanly; an objective closed by a correction (beginner
 mode) or after a hint counts half.
 

@@ -168,9 +168,13 @@ export function narrativeRatio(targetRatio) {
   return Math.min(NARRATIVE_SHARE.max, Math.max(0, Number(targetRatio) || 0) * NARRATIVE_SHARE.ofLine);
 }
 
-export function buildGradingMessages({ language, objectives, vocabularyById, conversationContext, playerInput, ordered = false, beginner = false }) {
+// Round 242: `gate` marks a gate of the curriculum (the legacy dungeons' tests): always strict, with a heart lost for
+// a real mistake and none for a small slip. Its grader answers in the beginner's schema.
+export function buildGradingMessages({ language, objectives, vocabularyById, conversationContext, playerInput, ordered = false, beginner = false, gate = false }) {
   const rubric = targetData(objectives, vocabularyById, { forms: true });
-  const system = beginner
+  const system = gate
+    ? fillTemplate(loadTemplate('language/grading_gate.txt'), { language: { ...language, writingRule: writingRule(language) }, rubric: JSON.stringify(rubric), order: beginnerOrderLine(objectives, ordered) })
+    : beginner
     ? fillTemplate(loadTemplate('language/grading_beginner.txt'), { language: { ...language, writingRule: writingRule(language) }, rubric: JSON.stringify(rubric), order: beginnerOrderLine(objectives, ordered) })
     : fillTemplate(loadTemplate('language/grading.txt'), { language: { ...language, writingRule: writingRule(language) }, rubric: JSON.stringify(rubric), order: orderLine(language, objectives, ordered) });
   return [

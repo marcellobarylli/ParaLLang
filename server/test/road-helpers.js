@@ -36,7 +36,7 @@ export class RoadProvider extends PassingProvider {
       return { objective_id: objective.id, passed, attempted: said, feedback: passed ? `Passed ${objective.id}.` : `Keep working on ${objective.id}.`, vocabulary_evidence: passed ? evidence : [] };
     });
     // The strict grader's schema has neither `attempted` nor a correction; the beginner's has both.
-    if (!/complete beginner/.test(system)) return { objective_results: results.map(({ attempted, ...result }) => result), overall_feedback: 'Fixture assessment applied.' };
+    if (!/complete beginner|gate of the curriculum/.test(system)) return { objective_results: results.map(({ attempted, ...result }) => result), overall_feedback: 'Fixture assessment applied.' };
     const corrected = this.correct && results.some((result) => result.attempted && !result.passed);
     return { objective_results: results, overall_feedback: 'Fixture assessment applied.', correction: corrected ? 'Corretto.' : null, correction_translation: corrected ? 'Corrected.' : null };
   }
