@@ -22,7 +22,7 @@
 //
 // Pure: no DOM, no canvas, no clock. The component (components/PullEvent.jsx) draws what this says.
 import { GRAPH } from '../../server/src/road/graph.js';
-import { ABYSS, abyssOf, seaDip, withPulls } from '../../server/src/road/pulls.js';
+import { abyssOf, seaAt, withPulls } from '../../server/src/road/pulls.js';
 import { ROAD_MAP, createMapView, prepareMap } from './roadMap.js';
 import { landOf } from './land.js';
 import { mushroomsOf } from '../../server/src/road/mushrooms.js';
@@ -150,13 +150,13 @@ function routeLine(graph, from, to) {
 /**
  * Where what is drawn at a point ([x, z, ground, dip, under]) stands, the ground a share of the way down: on the
  * ground, or on the water over it. Round 243: `under` is how far under the sea's level the surface the land had lies
- * before the pull (pulls.js `underAt`); with it the water is lower where the sea bends into the abyss, and a point in
- * the abyss stands on the abyss.
+ * before the pull (pulls.js `underAt`); with it the water is lower where the sea bends into the abyss, and gone in
+ * the abyss, where a point stands on its ground.
  */
 export function surfaceAt(point, share, waterY = 0) {
   const ground = point[2] + share * point[3];
   const under = point[4] === undefined ? -Infinity : point[4] - share * point[3];
-  return under >= ABYSS.depth ? waterY - under : Math.max(waterY - seaDip(under), ground);
+  return Math.max(ground, seaAt(under, ground, waterY));
 }
 
 /**

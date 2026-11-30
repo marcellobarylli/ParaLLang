@@ -37,6 +37,13 @@ test('the pack has the followers: one meeting a pull, the first naming the mushr
   followers.meetings.slice(0, -1).forEach((meeting) => assert.doesNotMatch(meeting.says.join(' '), /spores/i));
   assert.match(followers.meetings.at(-1).says.join(' '), /spores/i);
   assert.equal(new Set(followers.meetings.map((meeting) => meeting.name)).size, followers.meetings.length);
+  // A bit more each time: no saying is said twice, and the words that name things come in order (the void at the
+  // third meeting, the next world at the fourth, the spores at the fifth).
+  const all = followers.meetings.flatMap((meeting) => meeting.says);
+  assert.equal(new Set(all).size, all.length);
+  const firstWith = (pattern) => followers.meetings.findIndex((meeting) => pattern.test(meeting.says.join(' '))) + 1;
+  assert.deepEqual([firstWith(/mushrooms/i), firstWith(/\bvoid\b/i), firstWith(/next one|next world/i), firstWith(/spores/i)], [1, 3, 4, 5]);
+  assert.deepEqual([firstWith(/adds up/i), firstWith(/sea has left/i)], [2, 3], 'what they say of the land follows what is seen');
   assert.equal(PACING.hints.void, 1);
 });
 
@@ -70,6 +77,7 @@ test('a watched pull puts a follower of the void where the learner stands, every
   assert.match(system, /black hole opened in the ground/);
   assert.match(system, /The mushrooms have come up round it/);
   assert.match(system, /What Hub keeps back this time/);
+  assert.match(system, /have already told this foreigner: Nothing\. This is the first of them/);
   assert.doesNotMatch(system, /THE WORLD Hub LIVES IN/, 'not the people of the road\'s block');
   assert.doesNotMatch(system, /\{\{/, 'every placeholder is filled');
   // Its objectives are a review's: words met before, asked for without being said first, one hint each.
@@ -89,8 +97,16 @@ test('a watched pull puts a follower of the void where the learner stands, every
   // The second change of stage: another follower, the next meeting.
   view = await pullAfter(runtime, learnerId, units, 11, 2);
   assert.deepEqual([view.road.current.kind, view.road.current.character.name], ['void', 'Valley']);
+  // Each reveals a bit more: the second is told what the first let fall, as already said, and has sayings of its own.
+  provider.narrate = (messages) => { prompts.push(messages[0].content); return narrate(messages); };
+  assert.equal((await startHere(runtime, learnerId)).status, 200);
+  provider.narrate = narrate;
+  const second = prompts.at(-1);
+  assert.match(second, /have already told this foreigner: Hub said: .*The mushrooms have come up round it/);
+  assert.match(second, /one step further than they went, and nothing beyond it: \(1\) The valley is deeper/);
+  assert.doesNotMatch(second, /\{\{/);
   // Walking on leaves them behind, as any conversation may be left.
-  view = (await moveTo(runtime, learnerId, view.road.rails)).data;
+  view = (await moveTo(runtime, learnerId, view.road.rails, { leave: true })).data;
   assert.notEqual(view.road.current?.kind, 'void');
 });
 

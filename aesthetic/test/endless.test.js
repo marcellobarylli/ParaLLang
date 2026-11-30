@@ -83,7 +83,7 @@ describe('the endless level', () => {
       const [x, y, z] = [water.geometry.attributes.position.getX(k), water.geometry.attributes.position.getY(k), water.geometry.attributes.position.getZ(k)];
       assert.ok(Math.abs(y - pulled.waterAt(x, z)) < 1e-4 && y <= terrain.waterY && y > terrain.waterY - 8, `the water at ${y} m`);
     }
-    assert.equal(of(after, ['void']).length, 0, 'one pull of a site some metres over the sea makes no abyss');
+    assert.equal(of(after, ['mist']).length, 0, 'one pull of a site some metres over the sea makes no abyss and no fog');
     // The ground is the pulled ground, and some of it is under that water.
     let lowest = Infinity;
     for (const mesh of of(after, ['ground', 'rock', 'snow'])) {
@@ -99,49 +99,65 @@ describe('the endless level', () => {
     assert.deepEqual(shape(buildChunk(pulled, materials, cx + 40, cz + 40)), shape(buildChunk(terrain, materials, cx + 40, cz + 40)));
   });
 
-  test('round 243: the abyss is a black sheet where the land was drawn 25 m under the sea, and the sea bends down to its edge', () => {
+  test('round 243: in the abyss the sea is gone and the ground is there; the sea bends down to the pit\'s edge; a black fog lies in sheets at the bottom', () => {
     const graph = createGraph(terrain);
     const start = graph.node(graph.start);
-    const { terrain: pulled } = withPulls(terrain, graph, [{ step: 1, depth: PULL.depth, sites: [graph.start] }, { step: 2, depth: PULL.depth, sites: [] }]);
+    const pulls = (count) => Array.from({ length: count }, (unused, n) => ({ step: n + 1, depth: PULL.depth, sites: n === 0 ? [graph.start] : [] }));
+    const { terrain: pulled } = withPulls(terrain, graph, pulls(3));
     const world = createEndlessWorld({ terrain: pulled });
     const { materials } = world;
-    assert.ok(materials.void && materials.void.uniforms.uLit.value === 0 && materials.void.uniforms.uFogAmount.value === 0, 'the void takes no light and no fog');
+    assert.ok(materials.void.uniforms.uLit.value === 0 && materials.void.uniforms.uFogAmount.value === 0, 'the void takes no light and no fog');
+    assert.ok(materials.mist.transparent && Math.abs(materials.mist.uniforms.uOpacity.value - ABYSS.fog.opacity) < 1e-9, 'the fog is translucent, as the map paints it');
     const [cx, cz] = [Math.floor(start.x / 48), Math.floor(start.z / 48)];
     const chunk = buildChunk(pulled, materials, cx, cz);
     const of = (names) => meshes(chunk).filter((mesh) => names.includes(mesh.material.name));
-    const edge = terrain.waterY - ABYSS.depth;
-    const [sheet] = of(['void']);
-    assert.ok(sheet, 'the chunk of a site pulled twice has the abyss in it');
-    const { position, color } = sheet.geometry.attributes;
-    assert.ok(position.count >= 6 && position.count % 3 === 0);
-    for (let k = 0; k < position.count; k += 1) {
-      const [x, y, z] = [position.getX(k), position.getY(k), position.getZ(k)];
-      assert.deepEqual([color.getX(k), color.getY(k), color.getZ(k)], [0, 0, 0], 'the abyss is black and nothing else');
-      assert.ok(y <= edge + 1e-4, `the sheet is at or under the abyss's edge (${y})`);
-      assert.ok(Math.abs(y - (terrain.waterY - pulled.underAt(x, z))) < 0.6, 'and lies where the surface the land had was drawn to');
-    }
-    // The sea: never under the abyss's edge, and at the edge itself it is black.
-    const [water] = of(['water']);
-    assert.ok(water, 'the sea is still round it');
-    let lowest = Infinity;
-    let atEdge = 0;
-    for (let k = 0; k < water.geometry.attributes.position.count; k += 1) {
-      const y = water.geometry.attributes.position.getY(k);
-      assert.ok(y >= edge - 1e-4 && y <= terrain.waterY + 1e-9);
-      lowest = Math.min(lowest, y);
-      if (Math.abs(y - edge) < 1e-4) { atEdge += 1; assert.equal(water.geometry.attributes.color.getX(k), 0); }
-    }
-    assert.ok(atEdge > 0 && Math.abs(lowest - edge) < 1e-4, 'the water goes down to the abyss\'s edge and ends there');
-    // The ground is gone where every corner of a cell is abyss: no ground vertex stands in the middle of the abyss.
+    assert.equal(of(['void']).length, 0, 'nothing of the level is a black sheet');
+    // The ground: every cell of it, on the pulled terrain, down in the pit.
     const size = ENDLESS.chunk / ENDLESS.cells;
+    let [cells, lowest] = [0, Infinity];
     for (const mesh of of(['ground', 'rock', 'snow'])) {
       const at = mesh.geometry.attributes.position;
-      for (let k = 0; k < at.count; k += 6) {
-        const corners = [0, 1, 2, 5].map((n) => pulled.underAt(at.getX(k + n), at.getZ(k + n)));
-        assert.ok(corners.some((under) => under < ABYSS.depth), 'a cell of ground has a corner out of the abyss');
-        assert.ok(Math.abs(at.getX(k + 2) - at.getX(k)) <= size + 1e-9);
+      cells += at.count / 6;
+      for (let k = 0; k < at.count; k += 1) {
+        assert.ok(Math.abs(at.getY(k) - pulled.heightAt(at.getX(k), at.getZ(k))) < 1e-4);
+        lowest = Math.min(lowest, at.getY(k));
       }
     }
+    assert.equal(cells, ENDLESS.cells ** 2, 'the pit has its ground');
+    assert.ok(lowest < terrain.waterY - ABYSS.depth - 10, `the ground goes down to ${lowest} m`);
+    // The sea: never over the abyss, never under its bed, and at the pit's edge it is on the ground.
+    const [water] = of(['water']);
+    assert.ok(water, 'the sea is still round it');
+    let [atEdge, level] = [0, 0];
+    for (let k = 0; k < water.geometry.attributes.position.count; k += 1) {
+      const [x, y, z] = [water.geometry.attributes.position.getX(k), water.geometry.attributes.position.getY(k), water.geometry.attributes.position.getZ(k)];
+      assert.ok(pulled.underAt(x, z) <= ABYSS.depth + 0.5, 'no water over the abyss');
+      assert.ok(y <= terrain.waterY + 1e-9);
+      if (y === terrain.waterY) level += 1;
+      const bed = chunkHeightAt(pulled, x, z);
+      if (bed < terrain.waterY) assert.ok(y >= bed - 0.01, `the water is never under its bed (${y} over ${bed})`);
+      if (y < terrain.waterY - ABYSS.depth + ABYSS.lip && Math.abs(y - bed) < 0.01) atEdge += 1; // a point of the pit's edge: the water is on the ground
+    }
+    assert.ok(atEdge > 0, 'the water comes down to the pit\'s edge and ends there');
+    // The fog: sheets under one another from the fog's top down, each only over ground lower than itself, in the abyss.
+    const { fogTop, fog } = pulled.abyss;
+    assert.ok(fogTop !== null && fogTop < terrain.waterY - ABYSS.depth);
+    const [mist] = of(['mist']);
+    assert.ok(mist, 'the bottom of the pit has its fog');
+    const heights = new Set();
+    for (let k = 0; k < mist.geometry.attributes.position.count; k += 1) {
+      const [x, y, z] = [mist.geometry.attributes.position.getX(k), mist.geometry.attributes.position.getY(k), mist.geometry.attributes.position.getZ(k)];
+      heights.add(Math.round(y * 1000) / 1000);
+      assert.ok(y <= fogTop + 1e-3 && y > fogTop - fog.band);
+      assert.ok(chunkHeightAt(pulled, x, z) <= y + 0.05, 'a sheet lies over ground that is lower than it');
+      assert.equal(mist.geometry.attributes.color.getX(k), 0);
+    }
+    assert.ok(heights.size >= 2 && heights.size <= fog.layers, `${heights.size} sheets`);
+    // One more stitching: the fog is a pull lower. With one or two, the sea is still over the site and there is no fog.
+    const deeper = withPulls(terrain, graph, pulls(4)).terrain;
+    assert.ok(Math.abs(deeper.abyss.fogTop - (fogTop - PULL.depth)) < 1e-6);
+    const shallow = buildChunk(withPulls(terrain, graph, pulls(2)).terrain, materials, cx, cz);
+    assert.equal(meshes(shallow).filter((mesh) => mesh.material.name === 'mist').length, 0);
     // The level stays inside the budget with the abyss in it.
     while (world.streamTo(start.x, start.z, 12) > 0);
     assert.ok(world.triangleCount <= PS1_STYLE.geometry.maxTrianglesPerScene, `${world.triangleCount} triangles`);

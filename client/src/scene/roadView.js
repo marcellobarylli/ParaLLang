@@ -66,15 +66,15 @@ export function createRoadView(canvas, { seed, pulled = [], onArrive = () => {},
   // Round 219: the road is graded soft: tamer greens, gentler contrast, and warmth that follows the daylight.
   const GRADE = { soft: 1, green: 0.45, warm: 0.7 };
   const pipeline = createPS1Pipeline(renderer, { uniforms: world.uniforms, grade: { ...GRADE, warm: 0 } });
-  // Round 243: what stands or lies on the land is on its surface: the ground, the water over drowned ground (lower
-  // where the sea bends into the abyss), or the abyss's own black. The camera keeps over the same.
+  // Round 243: what stands or lies on the land is on its surface: the ground, or the water over drowned ground (lower
+  // where the sea bends into the abyss, and gone in it). The camera keeps over the same.
   const surface = (x, z) => terrain.surfaceAt(x, z);
   const director = createRoadDirector({ heightAt: surface, waterY: -Infinity });
   const markers = new Group();
   markers.name = 'road-markers';
   world.scene.add(markers);
   // Round 239: the fairy rings that came up after the pulls (server/src/road/mushrooms.js). They stay for good.
-  const rings = createMushrooms(world.materials, land.mushrooms, (x, z) => (terrain.abyssAt?.(x, z) ? surface(x, z) : terrain.heightAt(x, z)));
+  const rings = createMushrooms(world.materials, land.mushrooms, terrain.heightAt);
   world.scene.add(rings.group);
   // Round 146: the time of day and the weather (server/src/road/weather.js: the same clock and seed give the server
   // the same sky). The light is set a few times a second; the rain, the stars and the rest every frame.
@@ -109,7 +109,7 @@ export function createRoadView(canvas, { seed, pulled = [], onArrive = () => {},
   let sinking = null;
   let waiting = null;
   // Round 243: the hole a character goes down through lies on the ground as the chunk's mesh has it, or on the water
-  // or the abyss over it. `rising` is a follower of the void coming up at the player's site ({ site, t, hole }), and
+  // over it. `rising` is a follower of the void coming up at the player's site ({ site, t, hole }), and
   // `veiled` hides the figure there until it has.
   const lieOn = (x, z) => Math.max(chunkHeightAt(terrain, x, z), terrain.waterAt?.(x, z) ?? terrain.waterY);
   const openHole = (node) => { const hole = createHole(world.materials, node.x, node.z, lieOn); hole.group.scale.set(0.001, 1, 0.001); world.scene.add(hole.group); return hole; };
@@ -397,11 +397,11 @@ export function createRoadView(canvas, { seed, pulled = [], onArrive = () => {},
     get effects() { return { ...effects.state }; },
     /** What the scene holds now, for the playthrough script. */
     get stats() { return { mushrooms: rings.triangles, sinking: sinking ? Math.min(1, sinking.t / (HOLE.open + SINK.seconds + HOLE.close)) : null,
-      // Round 243: the hole (how far open, 0 to 1, or null), the follower coming up (seconds in, and how far up), and the abyss's triangles.
+      // Round 243: the hole (how far open, 0 to 1, or null), the follower coming up (seconds in, and how far up), and the triangles of the abyss's fog.
       hole: sinking?.hole ? sinking.hole.group.scale.x : rising ? rising.hole.group.scale.x : null,
       rising: rising ? { seconds: rising.t, up: smooth01((rising.t - HOLE.watch) / SINK.seconds), shown: figures.get(rising.site)?.group.visible === true } : null,
       veiled, follower: figures.get(at)?.group.name === 'follower',
-      abyss: (() => { let n = 0; world.scene.traverse((object) => { if (object.isMesh && object.material?.name === 'void' && object.name.startsWith('chunk:')) n += object.geometry.attributes.position.count / 3; }); return n; })(), chunks: world.chunkCount, triangles: world.triangleCount, figures: figures.size, tracks: tracks.length, mode: director.mode, high, farTiles: farLand?.built ?? 0, highClouds: effects.state.highClouds }; },
+      mist: (() => { let n = 0; world.scene.traverse((object) => { if (object.isMesh && object.material?.name === 'mist') n += object.geometry.attributes.position.count / 3; }); return n; })(), chunks: world.chunkCount, triangles: world.triangleCount, figures: figures.size, tracks: tracks.length, mode: director.mode, high, farTiles: farLand?.built ?? 0, highClouds: effects.state.highClouds }; },
     resize,
     step,
     dispose() {

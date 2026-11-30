@@ -38,8 +38,11 @@ export function createMaterials(uniforms, textures) {
     rock: m({ name: 'rock', map: textures.rock }),
     shaft: m({ name: 'light-shaft', lit: false, fog: 0.4, transparent: true, opacity: 0.16, doubleSided: true }),
     // Round 243: the void: its vertex colour and nothing else, with no light and no fog on it, so black is black at
-    // any hour and any distance (the abyss, the hole a character goes down, the followers of the void).
+    // any hour and any distance (the hole a character goes down, the followers of the void).
     void: Object.assign(m({ name: 'void', lit: false, fog: 0 }), { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }),
+    // And the black fog that lies in the lowest part of the abyss: sheets of translucent black, seen from over and
+    // from under (server/src/road/pulls.js ABYSS.fog has the same opacity, for the map).
+    mist: m({ name: 'mist', lit: false, fog: 0, transparent: true, opacity: 0.24, doubleSided: true }),
   };
 }
 

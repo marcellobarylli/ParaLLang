@@ -5,32 +5,32 @@
   "lines": [
     {
       "who": "Valley",
-      "narrative": "In the first hollow of the Lesser Glade, a light pioggia falls on a figure of nero, smooth as a mannequin, with a cap like a fungo. It is perfectly fermo and, un po', damp, and has plainly sat here since mattina. Behind it the ground has gone down into a buca, with a few piccoli white points on it.",
-      "text": "Buongiorno. La valle è più profonda adesso. In the deepest place there is nothing at all, and I find it restful. You have an accent, and I am being very polite about it. Dimmi come stai e dove abiti.",
-      "translation": "Good morning. The valley is deeper now. In the deepest place there is nothing at all, and I find it restful. You have an accent, and I am being very polite about it. Tell me how you are and where you live.",
-      "footnote": "The Lesser Glade is named for a Greater Glade that nobody has ever located, which the guild of assessors has a form for."
-    },
-    {
-      "who": "player",
-      "text": "Mi chiamo Marco. What is the black thing in the sea?"
-    },
-    {
-      "who": "Valley",
-      "narrative": "La pioggia taps softly on the cap, which takes no light and has not been asked to give any back. Valley turns its smooth head toward il mare, where the grigia water bends down at a nero edge, piano, and does not return. The few white points stay exactly where they are.",
-      "text": "Piacere, Marco. You ask about the black. Non è un buco, perché un buco ha un fondo. Normally I do not ask people how they are, but today I want to know. Come stai?",
-      "translation": "Pleased to meet you, Marco. You ask about the black. It is not a hole, because a hole has a bottom. Normally I do not ask people how they are, but today I want to know. How are you?",
+      "narrative": "It is notte, and the stelle are out, as few as a hazy sky can spare. In the Lesser Glade the terra has gone down into a buca, and in the buca sits a figure all in nero, smooth as a mannequin, wearing a cappello like a mushroom's. A few piccoli punti bianchi keep still on it, and a great silenzio sits beside it.",
+      "text": "Buonasera, straniero. Che bella notte. Il posto è buono, siediti. The valley is deeper: what went down once has gone down twice. You have an accent, and I am being polite. Dimmi come stai, and tell me how far your home is.",
+      "translation": "Good evening, stranger. What a lovely night. The place is good, sit down. The valley is deeper: what went down once has gone down twice. You have an accent, and I am being polite. Tell me how you are, and tell me how far your home is.",
       "footnote": null
     },
     {
       "who": "player",
-      "text": "Abito a Vienna. Is it dangerous?"
+      "text": "Mi chiamo Marco. What happened to the sea?"
     },
     {
       "who": "Valley",
-      "narrative": "The pioggia falls into the dark without a sound. Valley sits at the edge, its cap beaded, the white points unmoved. Behind you the strada has sunk a little more, and nobody has filled in the form.",
-      "text": "Abiti a Vienna, I see. Il nero non è pericoloso, è solo basso. An old book says the valley spirit never dies. Quanto dista Vienna da qui?",
-      "translation": "You live in Vienna, I see. The black is not dangerous, it is only low. An old book says the valley spirit never dies. How far is Vienna from here?",
-      "footnote": "Valley regards \"dangerous\" as a word for things that are going somewhere."
+      "narrative": "Valley turns its smooth, faceless head toward the mare, which is leaning, lento and polite, like a guest at a porta. Above, le stelle are out. On the black cap a few piccoli white points do not answer them. The buca is tranquilla, and Valley has not moved.",
+      "text": "Piacere, Marco. Il mare si china, toward the lowest place, and it has found something. Hai un accento, and I am being very polite about it. Parli la mia lingua?",
+      "translation": "Pleased to meet you, Marco. The sea leans down, toward the lowest place, and it has found something. You have an accent, and I am being very polite about it. Do you speak my language?",
+      "footnote": null
+    },
+    {
+      "who": "player",
+      "text": "Abito a Vienna. What do the mushrooms eat?"
+    },
+    {
+      "who": "Valley",
+      "narrative": "Valley turns its smooth testa toward the pale funghi, which stand in a cerchio and say niente. The few white points do not move. Under the cielo the hollow is, in its way, molto comodo, and the terra sits piano under you.",
+      "text": "Abiti a Vienna, allora. I funghi mangiano ciò che è finito. That is all they eat. A low place likes company, even when it says nothing. Dov'è Vienna, da qui?",
+      "translation": "You live in Vienna, then. The mushrooms eat what is finished. That is all they eat. A low place likes company, even when it says nothing. Where is Vienna, from here?",
+      "footnote": null
     }
   ],
   "state": "ongoing"

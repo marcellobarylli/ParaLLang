@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { loadGameContent } from '../src/content-loader.js';
 import { createTerrain, TALLEST_TREE } from '../src/road/terrain.js';
 import { createGraph, GRAPH } from '../src/road/graph.js';
-import { ABYSS, PULL, abyssOf, createPull, pullKey, pullPoints, seaDip, siteDepths, withPulls } from '../src/road/pulls.js';
+import { ABYSS, PULL, abyssOf, createPull, fogTopOf, pullKey, pullPoints, seaAt, seaShare, siteDepths, withPulls } from '../src/road/pulls.js';
 import { PACING, emptyProgress, gateDue, jumpProgress, levelAt, levelRose, plan, position, stageAt, stageLabel, stageRose } from '../src/road/pacing.js';
 import { api } from './helpers.js';
 import { moveTo, road, roadRuntime, talkHere } from './road-helpers.js';
@@ -91,7 +91,7 @@ test('round 215: the ground sinks and the sea does not: sunk ground under its le
     // Where it stands now: on its ground, or on the water when the ground is under it (round 243: the water's
     // surface there, which bends down near the abyss; a site in the abyss is not drowned, it stands on the black).
     const water = pulled.waterAt(node.x, node.z);
-    assert.ok(water <= terrain.waterY && water >= terrain.waterY - ABYSS.depth - 1e-9);
+    assert.ok(water <= terrain.waterY && water >= Math.min(node.ground, terrain.waterY) - 1e-9);
     assert.equal(node.drowned, node.ground <= water && !node.abyss);
     assert.equal(node.y, Math.max(node.ground, water));
     assert.equal(pulled.surfaceAt(node.x, node.z), node.y);
@@ -135,12 +135,13 @@ test('the same seed and the same pulls give the same ground; no pulls give the l
   assert.notEqual(pullKey(pulled), pullKey([]));
 });
 
-test('each later pull draws the earlier sites down again, to a limit', () => {
+test('each later pull draws the earlier sites down again, with no limit (round 243: the stitchings add up)', () => {
   const depths = siteDepths([{ step: 1, depth: 26, sites: ['0,0', '0,1'] }, { step: 9, depth: 26, sites: ['1,1'] }]);
   assert.deepEqual([...depths], [['1,1', 26], ['0,0', 52], ['0,1', 52]]);
+  // A site of the first stitching has sunk N times after N of them.
   const many = siteDepths(Array.from({ length: 6 }, (unused, n) => ({ step: n, depth: 26, sites: [`${n},0`] })));
-  assert.equal(many.get('0,0'), PULL.limit);
-  assert.equal(many.get('5,0'), 26);
+  assert.deepEqual([0, 1, 2, 3, 4, 5].map((n) => many.get(`${n},0`)), [156, 130, 104, 78, 52, 26]);
+  assert.equal(PULL.limit, undefined);
   const graph = createGraph(createTerrain(4242));
   const points = pullPoints(graph, [{ step: 1, depth: 26, sites: [graph.start, '9999999,9999999x'] }]);
   assert.deepEqual(points.map((point) => point.id), [graph.start], 'a site that does not exist is left out');
@@ -220,50 +221,67 @@ test('round 243: every change of stage is a pull, within a level too', async (t)
   assert.equal((await talkHere(other.runtime, other.learnerId)).roadResult.worldEvent, undefined);
 });
 
-test('round 243: the abyss: a surface pulled 25 m under the sea is black, and the sea bends down into it', () => {
-  // The sea's dip: nothing before the lip, all of the depth at the abyss's edge, never more than the depth it covers.
-  assert.equal(seaDip(0), 0);
-  assert.equal(seaDip(ABYSS.depth - ABYSS.lip), 0);
-  assert.ok(Math.abs(seaDip(ABYSS.depth) - ABYSS.depth) < 1e-12);
-  for (let under = 0; under <= ABYSS.depth; under += 0.25) {
-    assert.ok(seaDip(under) <= under + 1e-12 && seaDip(under) >= 0);
-    if (under > 0) assert.ok(seaDip(under) >= seaDip(under - 0.25) - 1e-12, 'it only goes down towards the edge');
-  }
+test('round 243: the abyss: where the land was pulled 50 m under the sea the sea is gone, it bends down to the pit\'s edge, and a fog lies at the bottom', () => {
+  // The sea's way down: nothing before the lip, all the way at the abyss's edge and beyond, and only downward.
+  assert.equal(seaShare(0), 0);
+  assert.equal(seaShare(ABYSS.depth - ABYSS.lip), 0);
+  assert.equal(seaShare(ABYSS.depth), 1);
+  assert.equal(seaShare(ABYSS.depth + 80), 1);
+  for (let under = 0.25; under <= ABYSS.depth; under += 0.25) assert.ok(seaShare(under) >= seaShare(under - 0.25) && seaShare(under) <= 1);
+  // The sea's surface is never under its bed, level before the lip, and on the bed in the abyss; dry land has none.
+  assert.equal(seaAt(10, -30, 0), 0);
+  assert.equal(seaAt(ABYSS.depth, -70, 0), -70);
+  assert.ok(seaAt(ABYSS.depth - 2, -60, 0) < 0 && seaAt(ABYSS.depth - 2, -60, 0) > -60);
+  assert.equal(seaAt(ABYSS.depth + 5, 3, 0), 0);
+  // The fog: a band over the lowest pulled site, and none while that site is not yet in the abyss.
+  assert.equal(fogTopOf(-40, 0), null);
+  assert.equal(fogTopOf(-70, 0), -70 + ABYSS.fog.band);
+  assert.equal(fogTopOf(-96, 0), fogTopOf(-70, 0) - 26, 'it sinks as far as the land does');
   const terrain = createTerrain(4242);
   const graph = createGraph(terrain);
   const sites = walkOf(graph, 12);
+  const start = graph.node(graph.start);
   // A land with no pulls has no abyss, and its sea is level.
   const plain = abyssOf(terrain);
-  const start = graph.node(graph.start);
-  assert.deepEqual([plain.abyssAt(start.x, start.z), plain.waterAt(start.x, start.z)], [false, terrain.waterY]);
+  assert.deepEqual([plain.abyssAt(start.x, start.z), plain.waterAt(start.x, start.z), plain.fogTop], [false, terrain.waterY, null]);
   assert.ok(plain.underAt(start.x, start.z) < 0, 'dry land is over the sea');
-  // One pull drowns the start (it stood 4 to 10 m over the sea) and leaves it water; two make it abyss.
-  const once = withPulls(terrain, graph, [{ step: 1, depth: PULL.depth, sites }]);
-  const twice = withPulls(terrain, graph, [{ step: 1, depth: PULL.depth, sites }, { step: 2, depth: PULL.depth, sites: [] }]);
-  assert.deepEqual([once.graph.node(graph.start).abyss, once.graph.node(graph.start).drowned], [false, true]);
-  const node = twice.graph.node(graph.start);
-  assert.deepEqual([node.abyss, node.drowned], [true, false]);
-  assert.ok(Math.abs(twice.terrain.underAt(start.x, start.z) - (2 * PULL.depth - (start.y - terrain.waterY))) < 1e-3);
-  assert.ok(Math.abs(node.y - (start.y - 2 * PULL.depth)) < 1e-3, 'the site stands on the abyss, where its ground went');
-  assert.ok(twice.terrain.abyssAt(start.x, start.z));
-  assert.equal(twice.terrain.surfaceAt(start.x, start.z), node.y);
-  // Along a line out of the abyss: the surface is continuous (the water meets the black at its edge, and comes up to
-  // the sea's level beyond the lip), it is never above the sea's level where the land was sea or has sunk under it,
-  // and the abyss is exactly where the surface the land had is ABYSS.depth under the sea.
+  // The pulls add up: the start, some metres over the sea, is drowned by one and by two, and in the abyss after three.
+  const lands = [1, 2, 3, 4].map((count) => withPulls(terrain, graph, Array.from({ length: count }, (unused, n) => ({ step: n + 1, depth: PULL.depth, sites: n === 0 ? sites : [] }))));
+  lands.forEach((land, n) => {
+    const node = land.graph.node(graph.start);
+    assert.ok(Math.abs(node.ground - (start.y - (n + 1) * PULL.depth)) < 1e-3, `after ${n + 1} pulls the first site's ground is ${n + 1} pulls lower`);
+    assert.ok(Math.abs(land.terrain.underAt(start.x, start.z) - ((n + 1) * PULL.depth - (start.y - terrain.waterY))) < 1e-3);
+  });
+  assert.deepEqual(lands.map((land) => land.graph.node(graph.start).abyss), [false, false, true, true]);
+  assert.deepEqual(lands.map((land) => land.graph.node(graph.start).drowned), [true, true, false, false]);
+  assert.deepEqual(lands.slice(0, 2).map((land) => land.terrain.abyss.fogTop), [null, null]);
+  const [third, fourth] = [lands[2], lands[3]];
+  const node = third.graph.node(graph.start);
+  assert.equal(node.y, node.ground, 'in the abyss a site stands on its ground: the sea is gone');
+  assert.equal(third.terrain.surfaceAt(start.x, start.z), node.y);
+  // The fog's top is a band over the lowest site, and a pull lower after the next stitching.
+  const lowest = Math.min(...sites.map((id) => third.graph.node(id).ground));
+  assert.ok(Math.abs(third.terrain.abyss.fogTop - (lowest + ABYSS.fog.band)) < 1e-3);
+  assert.ok(Math.abs(fourth.terrain.abyss.fogTop - (third.terrain.abyss.fogTop - PULL.depth)) < 1e-3, 'the fog sinks lower with each stitching');
+  assert.ok(third.terrain.abyss.fogTop < terrain.waterY - ABYSS.depth);
+  // Along a line out of the abyss: the surface is continuous (the water comes down to the ground at the pit's edge,
+  // and up to the sea's level beyond the lip), and the abyss is exactly where the land's surface is ABYSS.depth under.
   let previous = null;
   let [inAbyss, onLip, level] = [0, 0, 0];
   for (let d = 0; d <= 700; d += 0.5) {
     const [x, z] = [start.x + d * 0.8, start.z - d * 0.6];
-    const under = twice.terrain.underAt(x, z);
-    const surface = twice.terrain.surfaceAt(x, z);
-    assert.equal(twice.terrain.abyssAt(x, z), under >= ABYSS.depth);
-    if (under >= ABYSS.depth) { inAbyss += 1; assert.ok(Math.abs(surface - (terrain.waterY - under)) < 1e-9); }
-    else if (under > ABYSS.depth - ABYSS.lip) { onLip += 1; assert.ok(twice.terrain.waterAt(x, z) < terrain.waterY && twice.terrain.waterAt(x, z) >= terrain.waterY - under - 1e-9); }
-    else { level += 1; assert.equal(twice.terrain.waterAt(x, z), terrain.waterY); }
-    if (previous !== null) assert.ok(Math.abs(surface - previous) < 6, `no step in the surface at ${d} m (${previous} to ${surface})`);
+    const under = third.terrain.underAt(x, z);
+    const [ground, water, surface] = [third.terrain.heightAt(x, z), third.terrain.waterAt(x, z), third.terrain.surfaceAt(x, z)];
+    assert.equal(third.terrain.abyssAt(x, z), under >= ABYSS.depth);
+    assert.ok(water >= ground - 1e-9 || ground > terrain.waterY, 'the sea is never under its bed');
+    if (under >= ABYSS.depth) { inAbyss += 1; assert.equal(surface, ground); }
+    else if (under > ABYSS.depth - ABYSS.lip) { onLip += 1; assert.ok(water < terrain.waterY && surface === water); }
+    else { level += 1; assert.equal(water, terrain.waterY); }
+    // (At the pit's edge the sea falls steeply, as at a weir: some metres in half a metre, and no break.)
+    if (previous !== null) assert.ok(Math.abs(surface - previous) < 14, `no break in the surface at ${d} m (${previous} to ${surface})`);
     previous = surface;
   }
-  assert.ok(inAbyss > 20 && onLip > 5 && level > 100, `${inAbyss} in the abyss, ${onLip} on its lip, ${level} beyond`);
+  assert.ok(inAbyss > 20 && onLip > 3 && level > 100, `${inAbyss} in the abyss, ${onLip} on its lip, ${level} beyond`);
 });
 
 test('the conversation that takes the learner from A1 to A2 pulls the land at the sites of the walk, once; the event is the road\'s until it is seen', async (t) => {

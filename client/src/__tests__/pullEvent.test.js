@@ -3,7 +3,7 @@
 // sinks (roadMap.js prepareMap and paintMap). No canvas: what is drawn is checked in a browser (scripts/pull-check.mjs).
 import { describe, expect, test } from 'vitest';
 import { GRAPH } from '../../../server/src/road/graph.js';
-import { PULL } from '../../../server/src/road/pulls.js';
+import { ABYSS, PULL } from '../../../server/src/road/pulls.js';
 import { landKey, landOf } from '../land.js';
 import { PULL_EVENT, buckleShare, createPullEvent, createWebWave, hopSeconds, surfaceAt } from '../pullEvent.js';
 import { ROAD_MAP, createMapView, paintMap, prepareMap, renderMap } from '../roadMap.js';
@@ -58,32 +58,41 @@ describe('the map of land that sinks', () => {
     expect(same(paintMap(prepared, 0), paintMap(prepared, 1))).toBe(false);
   });
 
-  test('round 243: a second pull opens the abyss: black on the picture, more of it with every step down, and what is drawn there stands on it', () => {
+  test('round 243: a third pull opens the abyss: the sea leaves the deepest ground, a fog comes over the lowest of it, and what is drawn there stands on the ground', () => {
     const first = { step: 16, depth: PULL.depth, sites: walk };
-    const again = createPullEvent({ seed: SEED, pulled: [first], pull: { step: 30, depth: PULL.depth, sites: [] }, walk, at: walk.at(-1), aspect: 1.2, columns: 120 });
+    const second = { step: 30, depth: PULL.depth, sites: [] };
+    const again = createPullEvent({ seed: SEED, pulled: [first, second], pull: { step: 44, depth: PULL.depth, sites: [] }, walk, at: walk.at(-1), aspect: 1.2, columns: 120 });
     const { view, prepared } = again;
     expect(prepared.deep).toBe(true);
+    // Two pulls left the sea over the walk and no fog; the third brings the fog.
+    expect(prepared.fog.before).toBe(null);
+    expect(prepared.fog.after).toBeLessThan(-ABYSS.depth);
+    expect(again.after.abyss.fogTop).toBe(prepared.fog.after);
     // The first and last frames are still the two lands' own maps, to the pixel.
-    expect(same(paintMap(prepared, 0), renderMap(landOf(SEED, [first]).terrain, view, { columns: 120 }))).toBe(true);
+    expect(same(paintMap(prepared, 0), renderMap(landOf(SEED, [first, second]).terrain, view, { columns: 120 }))).toBe(true);
     expect(same(paintMap(prepared, 1), renderMap(again.after, view, { columns: 120 }))).toBe(true);
-    const black = (picture) => { let n = 0; for (let k = 0; k < picture.data.length; k += 4) if (picture.data[k] === 0 && picture.data[k + 1] === 0 && picture.data[k + 2] === 0) n += 1; return n; };
-    const counts = [0, 0.25, 0.5, 0.75, 1].map((share) => black(paintMap(prepared, share)));
-    expect(counts[0]).toBe(0);
-    for (let n = 1; n < counts.length; n += 1) expect(counts[n]).toBeGreaterThanOrEqual(counts[n - 1]);
-    expect(counts.at(-1)).toBeGreaterThan(40);
-    // Every pixel is painted, also where the abyss lies at the picture's far edge.
+    // The sea goes from the deepest ground: far more of the picture's samples are in the abyss at the end.
+    const gone = (values) => values.reduce((n, value) => n + (value >= ABYSS.depth ? 1 : 0), 0);
+    expect(gone(prepared.underAfter)).toBeGreaterThan(gone(prepared.under) + 100);
+    // The fog lies over the lowest of it: some of the abyss's samples are under the fog's top, and not all of them.
+    let [foggy, clear] = [0, 0];
+    prepared.after.forEach((height, index) => { if (prepared.underAfter[index] >= ABYSS.depth) { if (height < prepared.fog.after) foggy += 1; else clear += 1; } });
+    expect(foggy).toBeGreaterThan(5);
+    expect(clear).toBeGreaterThan(foggy);
+    expect(same(paintMap(prepared, 0.5), paintMap(prepared, 1))).toBe(false);
+    // Every pixel is painted, also where the pit lies at the picture's far edge.
     const last = paintMap(prepared, 1);
     for (let k = 3; k < last.data.length; k += 4) expect(last.data[k]).toBe(255);
     // A land with no pulls has nothing so deep: its picture is painted as it always was.
     expect(prepareMap(terrain, view, { columns: 120 }).deep).toBe(false);
-    // A point of the walk: on its ground, then on the sea, then on the sea as it bends down, then on the abyss.
-    const point = [0, 0, 6, -52, -6]; // 6 m over the sea, sinking 52 m
+    // A point of the walk: on its ground, then on the sea, then on the sea as it bends down, then on the dry ground.
+    const point = [0, 0, 6, -78, -6]; // 6 m over the sea, sinking 78 m
     expect(surfaceAt(point, 0)).toBe(6);
-    expect(surfaceAt(point, 0.2)).toBe(0); // 4.4 m under: water, level
-    const bent = surfaceAt(point, 0.5); // 20 m under: on the lip
+    expect(surfaceAt(point, 0.2)).toBe(0); // 9.6 m under: water, level
+    const bent = surfaceAt(point, 0.68); // 47 m under: on the lip
     expect(bent).toBeLessThan(0);
-    expect(bent).toBeGreaterThan(-20);
-    expect(surfaceAt(point, 1)).toBeCloseTo(-46, 9); // 46 m under: the abyss, where the ground went
+    expect(bent).toBeGreaterThan(-47);
+    expect(surfaceAt(point, 1)).toBeCloseTo(-72, 9); // 72 m under: the abyss, on its ground
     expect(again.here).toHaveLength(5);
   });
 

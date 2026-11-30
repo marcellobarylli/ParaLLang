@@ -87,7 +87,14 @@ function unitOf(curriculum, activity, currentUnitId) {
  * (prompts/system/void.txt): the people's beliefs, what this one knows, what it lets fall and what it keeps back.
  */
 export function voidWorld(knowledge, followers, meeting) {
+  // The owner: each meeting reveals a bit more. What the earlier meetings let fall is given as already said, so this
+  // one builds on it; a meeting that is met again (a pull beyond the last) has all the others before it.
+  const before = followers.meetings.slice(0, Math.max(0, followers.meetings.indexOf(meeting)));
+  const earlier = before.length
+    ? before.map((other) => `${other.name} said: ${other.says.join(' ')}`).join(' ')
+    : 'Nothing. This is the first of them the foreigner has met, and it gives little away.';
   return Object.freeze({
+    earlier,
     template: 'system/void.txt',
     global: knowledge?.global ?? 'The people of the road believe the roads were built long ago and that the place under the ground is hell.',
     figure: followers.figure,

@@ -74,6 +74,32 @@ session this round was built in: the records are written by hand in its form.
     the mushrooms are capped with) scaled to its head. All of it is black in the `void` material, cap included, with
     nine small white points on it.
 
+## Amendment (2026-11-30): the pulls add up; a dry pit with fog; each follower reveals more
+
+The owner, after the first build ([`trail/interview.md`](trail/interview.md)). It replaces decisions 2 to 6 where
+they speak of a black surface, and the limit in decision 1.
+
+1. **The stitchings add up without limit.** `PULL.limit` (three pulls, 78 m) is gone: a site of the first stitching
+   has sunk N pulls after N of them (130 m after the curriculum's five).
+2. **The abyss is where the sea is gone.** `ABYSS.depth` is 50 m ("remove the sea after 50m below sea level"); the
+   measure is the same `underAt`. There the pulled ground itself shows, dry: bare rock in the level, darker the
+   deeper it lies, and a bed's colour on the map, lit as land is and drawn as deep as it is. Nothing is a black
+   sheet. A site in the abyss stands on its ground.
+3. **The sea comes down to the ground at the pit's edge** (`seaShare`, `seaAt`): over the last 10 m before the abyss
+   its surface is drawn towards its bed, all the way at the edge, so it ends on the ground and not in the air. It
+   dims a little as it goes.
+4. **The fog.** Its top (`abyss.fogTop`, `fogTopOf`) is `ABYSS.fog.band` (5 m) over the lowest pulled site, so it
+   sinks a pull lower with every stitching; there is none until that site is in the abyss, and none under the sea.
+   In the level it is five translucent black sheets one under another (the `mist` material, 24 % each, seen from
+   over and from under), each over the ground lower than itself; on the map the same darkening by depth.
+5. **When it shows.** With starting sites 4 to 12 m over the sea: one pull drowns them; two leave the sea over them,
+   leaning down a little; from the third the sea is gone from them and the fog lies at the bottom.
+6. **The followers.** The five meetings are steps of one telling: `voidWorld` gives the model the earlier meetings'
+   sayings as already told to this foreigner, and the meeting's own as one step further; no saying is in two
+   meetings. What they say of the land follows what is now seen (the second: "What went down once has gone down
+   twice. It adds up."; the third: "The sea has left the deepest ground."). The hole and the follower are in the
+   `void` material as before; with no black sheet under them they are seen wherever they stand.
+
 ## Decided without the owner
 
 - **What a transition is** (decision 1), and that Angkor Wat stays where round 218 put it: at the gates that end a
@@ -83,8 +109,7 @@ session this round was built in: the records are written by hand in its form.
   followers call themselves is not settled in the lore book.
 - **What each meeting says and keeps back** (decision 9), within the lore book.
 - **The lip** of 10 m and the shape of the sea's dip; the hole's size and timings; that the cap is black.
-- **The player's own site can be in the abyss** right after a pull (a site less than a metre over the sea), and from
-  the third pull many are. There the hole and the follower are black on black: only the white points show.
+- **The fog's band** (5 m), its five sheets, and bare rock for the pit's floor.
 - **Reduce motion is not read** (CLAUDE.md's rule). Nothing flashes.
 
 ## Tests

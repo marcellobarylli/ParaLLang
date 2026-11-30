@@ -21,3 +21,16 @@ The mushroom rule should continue as is for each stitching, new ones appearing a
   that the player is on" is the site of the road they stand at, not the old place a gate is played in; "fully black"
   includes the cap; "minigame" is whatever is played while a reply is awaited, which every conversation has.
 - **Not asked, and not done:** a merge to `main` or a deploy.
+
+## The amendment
+
+The owner, 2026-11-30, after the first build (verbatim): "Oh yeah one thing I forgot: stitchings are additive: so a
+node traversed at the beginning will experience N altitude drops after N stitchings. We dont need to make the black
+completely opaque, it would be cool to just remove the sea after 50m below sea level and make a bit of black
+translucent fog at the very bottom that sinks lower with each stitching
+And void follower encounters should reveal a bit more each time"
+
+- **Read as:** no limit to how far a site sinks (round 213 stopped it at three pulls); the abyss is no longer a black
+  surface from 25 m but the pulled ground itself, dry from 50 m under the sea, with translucent black fog in its
+  lowest part; the five meetings were already ordered from little to much, and are now made steps of one telling
+  (each is told what the earlier ones said and goes further).

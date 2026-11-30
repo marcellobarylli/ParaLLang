@@ -1,16 +1,18 @@
 // Round 243: the abyss and the followers of the void, in a real browser. On the server a journey is made, the first
-// change of stage (A1.1 to A1.2) is played and watched, its follower talked to, and the second (A1.2 to A2.1) played
+// two changes of stage are played and watched and their followers talked to, and the third (A2.1 to A2.2) is played
 // but not watched. The browser then opens on that save and:
 //
-//   1. the way on leads to the pull's event: while the land sinks the deepest of it turns black (the abyss) and the
-//      sea round it darkens and bends down into it; the fairy ring comes up as before
+//   1. the way on leads to the pull's event: the land of the journey's first sites, already down twice, goes down a
+//      third time (the stitchings add up); the sea leaves its deepest ground and bends down into the pit at its edge;
+//      a dark fog comes over the lowest of it; the fairy ring comes up as before
 //   2. after the event nothing is on the screen but the level: a black hole opens where the player stands and is
 //      watched for five seconds; then a follower of the void (a black mannequin with a mushroom's cap and a few white
 //      points) rises out of it, and its conversation opens
 //   3. the conversation is an ordinary one; when it is finished and the player walks on, the follower goes down
 //      through a black hole, as every character of the road now does
-//   4. the map and the level show the abyss: black where the land was drawn 25 m under the sea, the sea bending to it
-//   5. a reload while a follower waits plays its coming again
+//   4. the map and the level show the abyss: dry ground where the land was drawn 50 m under the sea, the sea bending
+//      down to its edge, and translucent black fog in the lowest part
+//   5. a reload while a follower waits plays its coming again; and after a fourth pull the fog lies a pull lower
 //
 //   npm run build -w client
 //   node client/scripts/abyss-check.mjs [outDir]
@@ -36,25 +38,27 @@ const game = await openGame({
       if (view.road.frontier.find((site) => site.id === view.road.rails)?.offer.dungeon) view = (await jump(runtime, learnerId, { unitId: units[0].id })).data;
       await moveTo(runtime, learnerId, view.road.rails);
     }
-    // The first change of stage: its gate, its pull watched, and its follower talked to.
-    let view = (await jump(runtime, learnerId, { unitId: units[5].id, gate: true })).data;
-    await moveTo(runtime, learnerId, view.road.rails);
-    const first = await talkHere(runtime, learnerId);
-    if (first.roadResult.worldEvent?.to !== 'A1.2') throw new Error('the first change of stage did not pull the land');
-    view = (await seen(runtime, learnerId, 1)).data;
-    if (view.road.current?.character.name !== 'Hub') throw new Error('no follower after the first pull');
-    await talkHere(runtime, learnerId);
-    // Some more of the road, and the second change of stage, played and not yet watched.
-    for (let n = 0; n < 3; n += 1) {
-      view = (await jump(runtime, learnerId, { unitId: units[6].id })).data;
-      view = (await road(runtime, learnerId)).data;
+    // The first two changes of stage: each gate, its pull watched, and its follower talked to; some road between.
+    for (const [index, number, name] of [[5, 1, 'Hub'], [11, 2, 'Valley']]) {
+      let view = (await jump(runtime, learnerId, { unitId: units[index].id, gate: true })).data;
       await moveTo(runtime, learnerId, view.road.rails);
+      const turn = await talkHere(runtime, learnerId);
+      if (turn.roadResult.worldEvent?.number !== number) throw new Error(`the change of stage ${number} did not pull the land`);
+      view = (await seen(runtime, learnerId, number)).data;
+      if (view.road.current?.character.name !== name) throw new Error(`no follower after pull ${number}`);
       await talkHere(runtime, learnerId);
+      for (let n = 0; n < 2; n += 1) {
+        view = (await jump(runtime, learnerId, { unitId: units[index + 1].id })).data;
+        view = (await road(runtime, learnerId)).data;
+        await moveTo(runtime, learnerId, view.road.rails);
+        await talkHere(runtime, learnerId);
+      }
     }
-    view = (await jump(runtime, learnerId, { unitId: units[11].id, gate: true })).data;
+    // The third change of stage, played and not yet watched.
+    const view = (await jump(runtime, learnerId, { unitId: units[17].id, gate: true })).data;
     await moveTo(runtime, learnerId, view.road.rails);
-    const second = await talkHere(runtime, learnerId);
-    if (second.roadResult.worldEvent?.number !== 2) throw new Error('the second change of stage did not pull the land');
+    const third = await talkHere(runtime, learnerId);
+    if (third.roadResult.worldEvent?.number !== 3) throw new Error('the third change of stage did not pull the land');
     return learnerId;
   },
 });
@@ -62,14 +66,6 @@ const game = await openGame({
 const pull = (page) => page.evaluate(() => { const hook = window.__parallangPull; return hook ? { phase: hook.phase, share: hook.share, mushrooms: hook.mushrooms ?? null } : null; });
 const until = (page, phase, timeout = 180000) => page.waitForFunction((wanted) => window.__parallangPull?.phase === wanted, phase, { timeout });
 const stats = (page) => page.evaluate(() => window.__parallangRoad?.stats ?? null);
-// How many pixels of a canvas are black and nothing else, and how many it has.
-const blackOf = (page, selector) => page.evaluate((query) => {
-  const canvas = document.querySelector(query);
-  const { data } = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
-  let black = 0;
-  for (let n = 0; n < data.length; n += 4) if (data[n] === 0 && data[n + 1] === 0 && data[n + 2] === 0) black += 1;
-  return { black, all: data.length / 4 };
-}, selector);
 // What is written on the screen where it can be seen.
 const written = (page) => page.evaluate(() => [...document.querySelectorAll('.hud, .dock, .error-banner, .overlay')]
   .filter((element) => getComputedStyle(element).opacity !== '0' && element.getBoundingClientRect().height > 0).map((element) => element.innerText.trim()).filter(Boolean).join(' | '));
@@ -82,33 +78,22 @@ await game.run(async ({ page, check, shot, tap, say, runtime }) => {
   const daylight = async () => { await page.waitForFunction(() => window.__parallangRoad?.pinWeather, null, { timeout: 60000 }); await page.evaluate(() => window.__parallangRoad.pinWeather({ phase: 0.3, rain: 0, cloud: 0.15, wind: 0.15 })); };
   await daylight();
   let view = (await road(runtime, learnerId)).data;
-  check(view.road.event?.number === 2 && view.road.pulled.length === 1, 'the save has one pull watched and the second owed');
+  check(view.road.event?.number === 3 && view.road.pulled.length === 2, 'the save has two pulls watched and the third owed');
 
-  // 1. The second pull: the abyss opens while the land sinks.
+  // 1. The third pull: the abyss opens while the land sinks.
   const onward = page.getByRole('button', { name: 'Continue' });
   await onward.waitFor({ timeout: 60000 });
   await tap(onward);
   await page.locator('.pull-event').waitFor({ timeout: 30000 });
   await until(page, 'still');
-  const before = await blackOf(page, '.pull-event canvas');
-  check(before.black === 0, 'before the second pull nothing on the map is black: one pull made no abyss here');
-  await shot('01-before-the-second-pull');
+  await shot('01-before-the-third-pull');
   await until(page, 'buckle');
-  const growth = [];
-  for (let n = 0; n < 5; n += 1) {
-    await page.waitForTimeout(1250);
-    growth.push({ share: (await pull(page)).share, ...(await blackOf(page, '.pull-event canvas')) });
-    if (n === 2) await shot('02-the-abyss-opening');
-    if (n === 3) await shot('03-the-sea-running-in');
-  }
-  check(growth.every((reading, n) => n === 0 || reading.black >= growth[n - 1].black) && growth.at(-1).black > growth[0].black,
-    `the abyss grows as the land sinks: ${growth.map((reading) => `${reading.black} px at ${reading.share.toFixed(2)}`).join(', ')}`);
+  await page.waitForFunction(() => window.__parallangPull?.share > 0.55, null, { timeout: 60000 });
+  await shot('02-the-sea-leaving-the-deepest-ground');
   await until(page, 'after');
-  const sunk = await blackOf(page, '.pull-event canvas');
-  check(sunk.black > 150 && sunk.black < sunk.all * 0.5, `the abyss is on the map once the land is down: ${sunk.black} of ${sunk.all} pixels are black`);
-  check((await pull(page)).mushrooms.up === (await pull(page)).mushrooms.rising && (await pull(page)).mushrooms.rising > 0, 'the second fairy ring came up, as the first did');
+  check((await pull(page)).mushrooms.up === (await pull(page)).mushrooms.rising && (await pull(page)).mushrooms.rising > 0, 'the third fairy ring came up, as the others did');
   await page.waitForTimeout(600);
-  await shot('04-after-the-second-pull');
+  await shot('04-after-the-third-pull');
   const done = page.locator('.pull-event').getByRole('button', { name: 'Continue' });
   await done.waitFor({ timeout: 30000 });
   await tap(done);
@@ -117,7 +102,7 @@ await game.run(async ({ page, check, shot, tap, say, runtime }) => {
 
   // 2. The follower's coming: the level alone, the hole, the rise.
   view = (await road(runtime, learnerId)).data;
-  check(view.road.current?.kind === 'void' && view.road.current.character.name === 'Valley' && view.road.here.dungeon === null, 'the pull is seen and a follower of the void waits where the player stands, out on the road');
+  check(view.road.current?.kind === 'void' && view.road.current.character.name === 'Root' && view.road.here.dungeon === null, 'the pull is seen and the third follower of the void waits where the player stands, out on the road');
   await page.waitForFunction(() => window.__parallangRoad?.stats?.rising, null, { timeout: 60000 });
   await page.waitForFunction(() => window.__parallangRoad.stats.rising?.seconds > 2.4, null, { timeout: 30000 });
   let now = await stats(page);
@@ -138,7 +123,7 @@ await game.run(async ({ page, check, shot, tap, say, runtime }) => {
   check(waited > 8.5, `the conversation opened ${waited.toFixed(1)} s after the event: after the hole and the rise`);
   now = await stats(page);
   check(now.rising === null && now.hole === null && !now.veiled && now.follower, 'the hole has closed and the follower stands there');
-  check(await page.getByRole('region', { name: 'Another from below' }).count() === 1, 'the conversation is the follower\'s: "Another from below"');
+  check(await page.getByRole('region', { name: 'A follower of the void' }).count() === 1, 'the conversation is the follower\'s: "A follower of the void"');
   await page.waitForTimeout(1200);
   await shot('08-the-follower-talks');
 
@@ -149,7 +134,7 @@ await game.run(async ({ page, check, shot, tap, say, runtime }) => {
   const next = page.getByRole('button', { name: /^(Continue|Enter )/ });
   await next.waitFor({ state: 'attached', timeout: 60000 });
   view = (await road(runtime, learnerId)).data;
-  check(view.road.current === null && view.road.log[0].kind === 'void' && view.road.event === null && view.road.pulled.length === 2, 'the follower\'s conversation is finished: it is in the journal, and it pulled nothing');
+  check(view.road.current === null && view.road.log[0].kind === 'void' && view.road.event === null && view.road.pulled.length === 3, 'the follower\'s conversation is finished: it is in the journal, and it pulled nothing');
   check(await page.getByText(/said cleanly/).count() === 0, 'nothing is counted up after it');
   await game.reveal(next);
   await tap(next);
@@ -165,26 +150,26 @@ await game.run(async ({ page, check, shot, tap, say, runtime }) => {
   await tap(page.getByRole('button', { name: 'Show Journey so far' }));
   await page.locator('.map-journey').waitFor({ timeout: 30000 });
   await page.waitForTimeout(600);
-  const mapped = await blackOf(page, '.road-map canvas');
-  check(mapped.black > 100, `the abyss is on the road's map: ${mapped.black} of ${mapped.all} pixels are black`);
   await shot('10-the-map-with-the-abyss');
   await tap(page.getByRole('button', { name: /^Back to/ }));
-  const land = await page.evaluate(() => {
+  const landNow = () => page.evaluate(() => {
     const { graph, terrain } = window.__parallangRoad;
     const start = graph.node(graph.start);
-    return { abyss: start.abyss, drowned: start.drowned, y: start.y, under: terrain.underAt(start.x, start.z), waterY: terrain.waterY, plain: graph.base.node(graph.start).y };
+    return { abyss: start.abyss, drowned: start.drowned, y: start.y, ground: start.ground, under: terrain.underAt(start.x, start.z), waterY: terrain.waterY, plain: graph.base.node(graph.start).y, fogTop: terrain.abyss.fogTop, depth: terrain.abyss.depth };
   });
-  check(land.abyss && !land.drowned && Math.abs(land.y - (land.plain - 52)) < 0.01 && land.under > 25, `the journey's first site, ${land.plain.toFixed(1)} m over the sea, was drawn down twice: it is ${land.under.toFixed(1)} m under it, in the abyss`);
-  // The camera is put at that site by hand, with nothing over the level: first where a player would stand, inside the
-  // abyss (black all round: its own walls hide the land and most of the sky), then lifted 70 m and drawn back 80 m,
-  // to look down at the abyss and at the sea bending into it.
+  const land = await landNow();
+  check(Math.abs(land.ground - (land.plain - 78)) < 0.01, `the stitchings add up: the journey's first site, ${land.plain.toFixed(1)} m over the sea, has gone down three times, 78 m`);
+  check(land.abyss && !land.drowned && land.y === land.ground && land.under > land.depth, `it is ${land.under.toFixed(1)} m under the sea's level and the sea is gone from it: it stands on its dry ground`);
+  check(land.fogTop !== null && land.fogTop < land.waterY - land.depth && land.fogTop > land.ground - 6, `the fog's top is at ${land.fogTop?.toFixed(1)} m, over the lowest ground`);
+  // The camera is put at that site by hand, with nothing over the level: first where a player would stand, at the
+  // bottom of the pit, then lifted 70 m and drawn back 80 m, to look down at it and at the sea bending into it.
   const bare = (on) => page.evaluate((hidden) => { for (const element of document.querySelectorAll('.dock, .hud')) element.style.visibility = hidden ? 'hidden' : ''; }, on);
   await bare(true);
   await page.evaluate(() => { const view = window.__parallangRoad; view.setTalking(false); view.show({ at: view.graph.start, mode: 'stand' }); });
-  await page.waitForFunction(() => window.__parallangRoad.stats.abyss > 0 && window.__parallangRoad.director.arrived, null, { timeout: 60000 });
+  await page.waitForFunction(() => window.__parallangRoad.stats.mist > 0 && window.__parallangRoad.director.arrived, null, { timeout: 60000 });
   await page.waitForTimeout(2500);
-  check((await stats(page)).abyss > 20, `the level has the abyss: ${(await stats(page)).abyss} black triangles`);
-  await shot('11-the-level-in-the-abyss');
+  check((await stats(page)).mist > 20, `the level has the fog at the bottom of the pit: ${(await stats(page)).mist} translucent triangles`);
+  await shot('11-the-level-at-the-bottom-of-the-pit');
   await page.evaluate(() => {
     const view = window.__parallangRoad;
     const update = view.director.update.bind(view.director);
@@ -196,7 +181,7 @@ await game.run(async ({ page, check, shot, tap, say, runtime }) => {
     };
   });
   await page.waitForTimeout(3500);
-  // The picture as the level draws it: black, the sea's colours and the land's.
+  // The picture as the level draws it: the pit is not a black sheet any more.
   const fromAbove = await page.evaluate(() => {
     const canvas = document.querySelector('.level-canvas');
     const copy = Object.assign(document.createElement('canvas'), { width: 60, height: 130 });
@@ -208,23 +193,23 @@ await game.run(async ({ page, check, shot, tap, say, runtime }) => {
     for (let n = 0; n < data.length; n += 4) { if (data[n] + data[n + 1] + data[n + 2] < 60) black += 1; else other += 1; }
     return { black, other };
   });
-  check(fromAbove.black > 500 && fromAbove.other > 500, `from above, the abyss is black beside the sea and the land (${fromAbove.black} black samples, ${fromAbove.other} others)`);
+  check(fromAbove.other > fromAbove.black * 3, `from above the pit is ground and fog, not a black sheet (${fromAbove.black} black samples of ${fromAbove.black + fromAbove.other})`);
   await shot('12-the-abyss-from-above');
   await bare(false);
 
-  // 5. A reload while a follower waits: its coming is played again. (Another learner's page: the first pull just seen.)
-  view = (await jump(runtime, learnerId, { unitId: game.content.curriculum.units[17].id, gate: true })).data;
+  // 5. A fourth pull, seen: the fog lies a pull lower; and a reload while its follower waits plays the coming again.
+  view = (await jump(runtime, learnerId, { unitId: game.content.curriculum.units[23].id, gate: true })).data;
   await moveTo(runtime, learnerId, view.road.rails);
   await talkHere(runtime, learnerId);
-  view = (await seen(runtime, learnerId, 3)).data;
-  check(view.road.current?.character.name === 'Root', 'a third pull, seen: the third follower waits');
+  view = (await seen(runtime, learnerId, 4)).data;
+  check(view.road.current?.character.name === 'Vessel', 'a fourth pull, seen: the fourth follower waits');
   await page.reload();
   await daylight();
   await tap(page.getByRole('button', { name: 'The Journey 2: Journathan Returns (again)' }), { timeout: 60000 });
   await page.waitForFunction(() => window.__parallangRoad?.stats?.rising, null, { timeout: 90000 });
   check(await page.getByRole('button', { name: /^Talk to / }).count() === 0, 'after a reload the follower\'s coming is played again, without the site\'s card');
+  const deeper = await landNow();
+  check(Math.abs(deeper.ground - (land.ground - 26)) < 0.01 && Math.abs(deeper.fogTop - (land.fogTop - 26)) < 0.01, `after the fourth stitching the first site is a fourth pull lower (${deeper.under.toFixed(1)} m under the sea) and the fog has sunk with it (${deeper.fogTop.toFixed(1)} m)`);
   await page.locator('.dialogue-panel article.npc-message').first().waitFor({ timeout: 120000 });
   check(await page.getByRole('region', { name: 'A follower of the void' }).count() === 1, 'and its conversation opens');
-  await page.waitForTimeout(1000);
-  await shot('13-the-third-follower');
 });

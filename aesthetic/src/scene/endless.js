@@ -34,6 +34,7 @@ export const ENDLESS = Object.freeze({
 
 const SAND = [1.5, 1.22, 0.9]; // a tint over the grass texture, as the Angkor level tints its dirt
 const COVER_TINT = { shore: SAND, meadow: [1.06, 1.04, 0.86], forest: [0.82, 0.92, 0.74], highland: [1, 1, 1], snow: [1, 1, 1], water: [0.9, 0.86, 0.72] };
+const PIT_TINT = [0.74, 0.68, 0.6]; // round 243: the dry bed of the abyss, over the rock texture
 const COVER_KEY = { shore: 'ground', meadow: 'ground', forest: 'ground', water: 'ground', highland: 'rock', snow: 'snow' };
 
 function geometryFrom({ positions, normals, uvs, colors }) {
@@ -156,9 +157,9 @@ function flowers(leaves, petals, x, y, z, radius, color, turn) {
   }
 }
 
-// Round 243: the part of a triangle where the fourth number of its points ([x, y, z, f]) is not below nothing: no
-// points, the triangle, or what the line f = 0 leaves of it (three or four points, wound as the triangle was). A point
-// made on that line has a fifth number, 1.
+// Round 243: the part of a triangle where the fourth number of its points ([x, y, z, f, ...more]) is not below nothing:
+// no points, the triangle, or what the line f = 0 leaves of it (three or four points, wound as the triangle was). A
+// point made on that line has every number between its two ends', and is marked `cut`.
 function clipTri(points) {
   const out = [];
   for (let n = 0; n < 3; n += 1) {
@@ -166,7 +167,10 @@ function clipTri(points) {
     if (a[3] >= 0) out.push(a);
     if ((a[3] >= 0) !== (b[3] >= 0)) {
       const t = a[3] / (a[3] - b[3]);
-      out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t, 0, 1]);
+      const made = a.map((value, k) => value + (b[k] - value) * t);
+      made[3] = 0;
+      made.cut = true;
+      out.push(made);
     }
   }
   return out;
@@ -207,9 +211,10 @@ export function buildChunk(terrain, materials, cx, cz, { detail = true, models =
   const grounds = { ground: bucket(), rock: bucket(), snow: bucket() };
   const water = bucket();
   // Round 243: the abyss (server/src/road/pulls.js). Where the pulls have drawn the land's surface `abyss.depth`
-  // metres under the sea there is neither ground nor water but a black sheet, and over the `abyss.lip` metres before
-  // that the sea's surface bends down to it and darkens. `under` is how far under the sea each corner of the chunk's
-  // cells lies; a chunk no pull has drawn that low is built as it always was.
+  // metres under the sea, the sea is gone and the pulled ground lies dry; over the `abyss.lip` metres before that the
+  // sea's surface bends down to the ground and dims a little; and in the lowest part of the pit, under
+  // `abyss.fogTop`, lies a black fog. `under` is how far under the sea each corner of the chunk's cells lies; a chunk
+  // no pull has drawn that low is built as it always was.
   const abyss = terrain.abyss && terrain.underAt ? terrain.abyss : null;
   let under = null;
   if (abyss) {
@@ -222,61 +227,66 @@ export function buildChunk(terrain, materials, cx, cz, { detail = true, models =
     }
     if (deepest > abyss.depth - abyss.lip) under = rows;
   }
-  // How dark the sea and its bed are at a corner: as they were before the lip, black at the abyss's edge.
-  const fade = (i, j) => { if (!under) return 1; const u = Math.min(1, Math.max(0, (under[i][j] - (abyss.depth - abyss.lip)) / abyss.lip)); return 1 - u * u * (3 - 2 * u); };
-  const dark = bucket();
+  // How much of its light the sea keeps at a corner: all of it before the lip, some less at the abyss's edge.
+  const fade = (i, j) => { const u = Math.min(1, Math.max(0, (under[i][j] - (abyss.depth - abyss.lip)) / abyss.lip)); return 1 - 0.45 * u * u * (3 - 2 * u); };
+  const mist = bucket();
   let lowest = Infinity;
   for (let i = 0; i < cells; i += 1) {
     for (let j = 0; j < cells; j += 1) {
       const corners = [[i, j], [i, j + 1], [i + 1, j + 1], [i + 1, j]];
-      // A cell that is abyss at all four corners has no ground: the black sheet is all there is of it.
-      if (under && corners.every(([vi, vj]) => under[vi][vj] >= abyss.depth)) continue;
       const middle = (h(i, j) + h(i + 1, j) + h(i, j + 1) + h(i + 1, j + 1)) / 4;
       lowest = Math.min(lowest, h(i, j), h(i + 1, j), h(i, j + 1), h(i + 1, j + 1));
       const [mx, mz] = [x0 + (i + 0.5) * size, z0 + (j + 0.5) * size];
       const cover = terrain.coverAt(mx, mz, middle);
-      const out = grounds[COVER_KEY[cover]];
+      // Round 243: the ground of the abyss, which the sea has left, is bare rock, darker the deeper it lies.
+      const sunk = under ? (under[i][j] + under[i + 1][j] + under[i][j + 1] + under[i + 1][j + 1]) / 4 : -Infinity;
+      const pit = under !== null && sunk >= abyss.depth;
+      const out = grounds[pit ? 'rock' : COVER_KEY[cover]];
       // Round 160: the grass takes the tint of the biome it grows in (a terrain without biomes keeps the first look).
-      const tint = terrain.biomes?.[terrain.biomeAt(mx, mz)]?.tint?.[cover] ?? COVER_TINT[cover];
+      const tint = pit ? PIT_TINT : terrain.biomes?.[terrain.biomeAt(mx, mz)]?.tint?.[cover] ?? COVER_TINT[cover];
       // A chequer of two shades, the faceted look of a PS1 field.
-      const shade = (((cx * cells + i) + (cz * cells + j)) & 1 ? 0.94 : 1.03) * (middle < terrain.waterY ? 0.7 : 1);
+      const shade = (((cx * cells + i) + (cz * cells + j)) & 1 ? 0.94 : 1.03) * (pit ? 1 - 0.3 * Math.min(1, (sunk - abyss.depth) / 60) : middle < terrain.waterY ? 0.7 : 1);
       for (const k of [0, 1, 2, 0, 2, 3]) {
         const [vi, vj] = corners[k];
         out.positions.push(x0 + vi * size, h(vi, vj), z0 + vj * size);
         out.normals.push(...normal(vi, vj));
         out.uvs.push((x0 + vi * size) / 8, (z0 + vj * size) / 8);
-        const lit = shade * fade(vi, vj);
-        out.colors.push(tint[0] * lit, tint[1] * lit, tint[2] * lit);
+        out.colors.push(tint[0] * shade, tint[1] * shade, tint[2] * shade);
       }
     }
   }
   if (under) {
     // The sea of a chunk the abyss has reached, a cell at a time: its surface where the terrain says it is (bent down
-    // towards the abyss, darker as it goes), cut off at the abyss's edge; and the abyss itself, cut off at the same
-    // line, as a black sheet where the surface the land had now lies.
-    const edge = terrain.waterY - abyss.depth;
-    const put = (out, points, colourOf) => {
+    // towards the abyss), cut off at the abyss's edge, where it has come down to the ground. And the fog: sheets of
+    // translucent black one under another from `fogTop` down, each over the ground that lies lower than it, in the
+    // abyss only.
+    const put = (out, points, colourOf, y = null) => {
       for (let n = 2; n < points.length; n += 1) {
         for (const point of [points[0], points[n - 1], points[n]]) {
-          out.positions.push(point[0], point[1], point[2]);
+          out.positions.push(point[0], y ?? point[1], point[2]);
           out.normals.push(0, 1, 0);
           out.uvs.push(point[0] / 8, point[2] / 8);
           out.colors.push(...colourOf(point));
         }
       }
     };
+    const sheets = abyss.fogTop === null || abyss.fogTop === undefined || lowest >= abyss.fogTop ? []
+      : Array.from({ length: abyss.fog.layers }, (unused, k) => abyss.fogTop - (k * abyss.fog.band) / abyss.fog.layers);
     for (let i = 0; i < cells; i += 1) {
       for (let j = 0; j < cells; j += 1) {
         const corners = [[i, j], [i, j + 1], [i + 1, j + 1], [i + 1, j]];
-        const at = ([vi, vj]) => [x0 + vi * size, z0 + vj * size, under[vi][vj], fade(vi, vj), h(vi, vj)];
+        const at = ([vi, vj]) => ({ x: x0 + vi * size, z: z0 + vj * size, deep: under[vi][vj], light: fade(vi, vj), ground: h(vi, vj) });
         for (const three of [[0, 1, 2], [0, 2, 3]]) {
-          const [a, b, c] = three.map((k) => at(corners[k]));
-          // The sea: where it is not yet abyss. A point made on the edge is at the edge's height, and black.
-          const sea = clipTri([a, b, c].map(([x, z, deep, light, ground]) => [x, deep >= abyss.depth ? edge : terrain.waterAt(x, z, ground), z, abyss.depth - deep, 0, light]))
-            .map((point) => (point[4] ? [point[0], edge, point[2], 0, 1, 0] : point));
-          put(water, sea, (point) => [point[5], point[5], point[5]]);
-          // The abyss: where it is.
-          put(dark, clipTri([a, b, c].map(([x, z, deep]) => [x, terrain.waterY - deep, z, deep - abyss.depth])), () => [0, 0, 0]);
+          const tri3 = three.map((k) => at(corners[k]));
+          // The sea: where it is not yet abyss. A point made on the edge is on the ground there.
+          const sea = clipTri(tri3.map(({ x, z, deep, light, ground }) => [x, deep >= abyss.depth ? ground : terrain.waterAt(x, z, ground), z, abyss.depth - deep, light, ground]))
+            .map((point) => (point.cut ? [point[0], point[5], point[2], 0, point[4], point[5]] : point));
+          put(water, sea, (point) => [point[4], point[4], point[4]]);
+          // The fog: where the ground is under a sheet, and in the abyss.
+          for (const y of sheets) {
+            if (tri3.every(({ ground }) => ground >= y)) continue;
+            put(mist, clipTri(tri3.map(({ x, z, deep, ground }) => [x, y, z, Math.min(y - ground, deep - abyss.depth)])), () => [0, 0, 0], y);
+          }
         }
       }
     }
@@ -348,8 +358,8 @@ export function buildChunk(terrain, materials, cx, cz, { detail = true, models =
   add(bark, materials.bark);
   add(leaves, materials.leaves);
   add(solid, materials.plain);
-  add(dark, materials.void); // round 243: the abyss
   add(water, materials.water, 5);
+  add(mist, materials.mist, 6); // round 243: the black fog at the bottom of the abyss
   return group;
 }
 
