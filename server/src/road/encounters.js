@@ -109,7 +109,7 @@ export function voidWorld(knowledge, followers, meeting) {
  * null for a site of the open road. `town` is the site's ({ kind, name, place, feature }: graph.js); `first` the
  * character's first name. It says only what stands there (towns.js lays it out) and that the character is at home.
  */
-export function settingOf(town, biome, first) {
+export function settingOf(town, biome, first, { visitor = false } = {}) {
   if (!town) return null;
   const country = BIOMES[biome]?.name ? ` in the ${BIOMES[biome].name.toLowerCase()}` : '';
   const what = town.kind === 'town'
@@ -122,7 +122,12 @@ export function settingOf(town, biome, first) {
     market: ' The market stalls are set up at this corner.',
   }[town.feature] ?? '';
   const home = town.kind === 'town' ? 'a town' : 'a village';
-  return `This conversation takes place in the ${town.kind} of ${town.name}, at the corner where ${town.place.replace(' at ', ' meets ')}. ${what}${here} ${first} lives or works here, knows the streets, the neighbours and their business, and speaks as someone at home in ${home}, not as someone met on an empty road.`;
+  // The follower of the boids (round 245) is a person of the road who is met wherever the learner is: at a crossing
+  // he knows where he is standing, but he is not of the place.
+  const who = visitor
+    ? `${first} does not live here: ${first} is passing through, knows this is ${home} and what stands in it, and speaks as someone standing in its street, not on an empty road.`
+    : `${first} lives or works here, knows the streets, the neighbours and their business, and speaks as someone at home in ${home}, not as someone met on an empty road.`;
+  return `This conversation takes place in the ${town.kind} of ${town.name}, at the corner where ${town.place.replace(' at ', ' meets ')}. ${what}${here} ${who}`;
 }
 
 /**
@@ -220,9 +225,10 @@ export function buildRoadDefinition({ curriculum, language, seed, node, step, ac
   // Round 160: a gate in a legacy dungeon is set at that dungeon's first site.
   const place = dungeon ? `${dungeon.site.name}, ${dungeon.name}` : placeName(seed, node);
   // Round 246: a conversation at a crossing of a village or a town is set there, and its character is at home there.
-  // A gate is in its dungeon, and a follower of the void has come up from below: neither is of the settlement.
-  const town = !dungeon && !meeting ? (node.town ?? null) : null;
-  const setting = settingOf(town, node.biome, first);
+  // A gate is in its dungeon, and a follower of the void has come up from below: neither is of the settlement. The
+  // follower of the boids is met in its street as a visitor.
+  const town = !dungeon && (!meeting || activity.kind === 'boids') ? (node.town ?? null) : null;
+  const setting = settingOf(town, node.biome, first, { visitor: Boolean(meeting) });
   return Object.freeze({
     encounter: Object.freeze({
       id: `road_${activity.kind}_${activity.lessonId ?? activity.unitId ?? (activity.kind === 'void' ? activity.pull : null) ?? (activity.kind === 'boids' ? activity.meeting : null) ?? 'mixed'}`, // round 243: a follower's by its pull; round 245: the boidwatcher's by his meeting

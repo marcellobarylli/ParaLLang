@@ -312,6 +312,11 @@ test('what a conversation at a crossing is told of where it is', () => {
   assert.match(town, /a town in the desert: stone and timber houses with tiled roofs on a grid of cobbled streets, a market, and a temple of the one faith with stone towers\. The market stalls are set up at this corner\./);
   assert.doesNotMatch(settingOf({ kind: 'town', name: 'Gristlewick', place: 'Bell Street at Fish Gate', feature: null }, 'steppe', 'Dorcas'), /at this corner\./);
   assert.equal(settingOf(null, 'jungle', 'Mungo'), null);
+  // The follower of the boids is met in a street as a visitor: he knows where he stands and is not of the place.
+  const visitor = settingOf({ kind: 'village', name: 'Nether Wattle', place: 'Pudding Lane at Tallow Row', feature: 'well' }, 'jungle', 'Barnaby', { visitor: true });
+  assert.match(visitor, /village of Nether Wattle/);
+  assert.match(visitor, /does not live here/);
+  assert.doesNotMatch(visitor, /lives or works here/);
 });
 
 test('an arrival in a village or a town gets a passage of its own, before the country\'s, and no once-told passage of the open road', async (t) => {

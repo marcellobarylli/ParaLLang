@@ -161,3 +161,13 @@ Render). See [`findings.md`](findings.md) for the merged build's results. **Depl
 CI runs 46539445957 and 46539442761 and the Pages run 46539445964 succeeded, and Render's deployment "main -
 parallang" reports success (read from GitHub's API). The hosted check (`tools/check_hosted.py`) needs the server's
 token, which the session does not have, so the live page and server were not looked at.
+
+## Amendment 2026-11-30: the follower of the boids at a crossing (on the branch, not deployed)
+
+The boid flocks session answered a question of this round after the deploy: its follower of the boids (round 245) is
+a person of the road and should know when he stands in a village or a town; only a follower of the void should not.
+The merge had left both without a setting. `settingOf` takes `{ visitor }`: at a crossing the follower of the boids
+gets the scene (the corner, "the village of ...") and the setting with its last sentence changed: he does not live
+here, is passing through, and knows what kind of place it is and what stands in it. A follower of the void is as
+before. Server suite 684 of 684; his definition was built at a crossing of seed 4242's village and read. **On
+`claude/modest-euler-40z2rx` only**: the owner's word to deploy was for the build before it.
