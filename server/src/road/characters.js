@@ -150,3 +150,29 @@ export function characterFor({ seed, node, step, role, ratio, focus }) {
 export function roleFor(seed, node, step, roles) {
   return pickFrom(roles, hash(node.i * 53 + step, node.j * 59 - step, seed + 601));
 }
+
+/**
+ * Round 243: the follower of the void who comes up out of the ground after pull number `pull` (1 for the first), as a
+ * character sheet. `followers` is content/world/void.yaml: the meeting of that pull, or the last one for a later
+ * pull. There is no draw: a meeting is authored, and the same for every learner.
+ */
+export function followerFor({ followers, pull, node, step, ratio, focus }) {
+  const meeting = followers.meetings[Math.min(followers.meetings.length, Math.max(1, pull)) - 1];
+  return {
+    id: `road_void_${pull}_${node.i}_${node.j}_${step}`,
+    name: meeting.name,
+    species: meeting.role,
+    personality: { tone: meeting.tone, quirks: [...meeting.quirks], humour_style: 'In the manner of the style guide: the narrator dry and sparing, the character calm, literal and entirely in earnest' },
+    appearance: followers.figure,
+    combat_style: 'calm conversation',
+    difficulty: 1,
+    language_profile: { base_target_ratio: ratio, vocabulary_focus: [focus.vocabulary], grammar_focus: [focus.grammar] },
+    defeat_condition: { type: 'comprehension_and_response', description: focus.vocabulary },
+    saveable: false,
+    // Low and slow, the same at every meeting.
+    voice: { kind: 'creature', pick: 0.5, pitch: VOICE_SPACE.pitch[0], rate: VOICE_SPACE.rate[0] },
+    farewell: meeting.farewell,
+    hue: 0,
+    meeting,
+  };
+}

@@ -6,7 +6,7 @@
 
 import { worldFor } from '../content-loader.js';
 import { hash } from './terrain.js';
-import { CHECKPOINT_ROLES, REVIEW_ROLES, characterFor, placeName, roleFor } from './characters.js';
+import { CHECKPOINT_ROLES, REVIEW_ROLES, characterFor, followerFor, placeName, roleFor } from './characters.js';
 import { PACING } from './pacing.js';
 
 export const ROAD_PLACE = Object.freeze({ id: 'the_long_way', name: 'The Journey 2: Journathan Returns (again)' });
@@ -82,10 +82,37 @@ function unitOf(curriculum, activity, currentUnitId) {
   return byLesson ?? curriculum.units.find((unit) => unit.id === (activity.unitId ?? currentUnitId)) ?? curriculum.units.at(-1);
 }
 
+/**
+ * Round 243: what the follower of the void of a `void` activity knows, as the narrator's prompt takes it
+ * (prompts/system/void.txt): the people's beliefs, what this one knows, what it lets fall and what it keeps back.
+ */
+export function voidWorld(knowledge, followers, meeting) {
+  // The owner: each meeting reveals a bit more. What the earlier meetings let fall is given as already said, so this
+  // one builds on it; a meeting that is met again (a pull beyond the last) has all the others before it.
+  const before = followers.meetings.slice(0, Math.max(0, followers.meetings.indexOf(meeting)));
+  const earlier = before.length
+    ? before.map((other) => `${other.name} said: ${other.says.join(' ')}`).join(' ')
+    : 'Nothing. This is the first of them the foreigner has met, and it gives little away.';
+  return Object.freeze({
+    earlier,
+    template: 'system/void.txt',
+    global: knowledge?.global ?? 'The people of the road believe the roads were built long ago and that the place under the ground is hell.',
+    figure: followers.figure,
+    region: meeting.knows,
+    noticed: meeting.says.map((line, index) => `(${index + 1}) ${line}`).join(' '),
+    keeps: meeting.keeps,
+  });
+}
+
 /** What the map and the site card say of an activity at a site, without building its conversation. */
-export function describeActivity({ curriculum, seed, node, step, activity, currentUnitId, dungeons = null }) {
+export function describeActivity({ curriculum, seed, node, step, activity, currentUnitId, dungeons = null, followers = null }) {
   const unit = unitOf(curriculum, activity, currentUnitId);
   const stage = curriculum.stages.find((candidate) => candidate.id === unit.stageId);
+  // Round 243: after a pull, a follower of the void: an authored figure, not one of the road's drawn characters.
+  if (activity.kind === 'void' && followers) {
+    const character = followerFor({ followers, pull: activity.pull ?? 1, node, step, ratio: stage.ratio, focus: { vocabulary: unit.title, grammar: unit.grammar } });
+    return { unit, stage, lesson: null, role: { title: character.species, premise: '' }, title: character.meeting.title, character, dungeon: null };
+  }
   const lesson = activity.lessonId ? curriculum.lessonsById.get(activity.lessonId)?.lesson : null;
   const role = activity.kind === 'review' ? roleFor(seed, node, step, REVIEW_ROLES)
     : activity.kind === 'checkpoint' || activity.kind === 'gate' ? roleFor(seed, node, step, CHECKPOINT_ROLES)
@@ -111,8 +138,10 @@ export function describeActivity({ curriculum, seed, node, step, activity, curre
  *   activity               { kind, lessonId?, unitId?, picks? }
  *   currentUnitId          the unit the learner is in (a review speaks at its stage's share of target language)
  */
-export function buildRoadDefinition({ curriculum, language, seed, node, step, activity, currentUnitId, knowledge = null, dungeons = null }) {
-  const { unit, stage, lesson, title, character, dungeon } = describeActivity({ curriculum, seed, node, step, activity, currentUnitId, dungeons });
+export function buildRoadDefinition({ curriculum, language, seed, node, step, activity, currentUnitId, knowledge = null, dungeons = null, followers = null }) {
+  const { unit, stage, lesson, title, character: described, dungeon } = describeActivity({ curriculum, seed, node, step, activity, currentUnitId, dungeons, followers });
+  // Round 243: the follower's meeting is for the prompt (voidWorld), not part of the character's sheet.
+  const { meeting = null, ...character } = described;
   const first = character.name.split(' ')[0];
   const teaches = activity.kind === 'lesson' || activity.kind === 'repair' || activity.kind === 'unit';
   const source = objectivesOf(curriculum, activity);
@@ -156,7 +185,7 @@ export function buildRoadDefinition({ curriculum, language, seed, node, step, ac
   const place = dungeon ? `${dungeon.site.name}, ${dungeon.name}` : placeName(seed, node);
   return Object.freeze({
     encounter: Object.freeze({
-      id: `road_${activity.kind}_${activity.lessonId ?? activity.unitId ?? 'mixed'}`,
+      id: `road_${activity.kind}_${activity.lessonId ?? activity.unitId ?? (activity.kind === 'void' ? activity.pull : null) ?? 'mixed'}`, // round 243: a follower's by its pull
       character: 'generated',
       location: ROAD_PLACE.id,
       type: 'dialogue',
@@ -174,7 +203,7 @@ export function buildRoadDefinition({ curriculum, language, seed, node, step, ac
     ambientEntries: Object.freeze([]),
     // What sets a road conversation apart from an authored one (learning-service.js reads these).
     scope: curriculum.vocabulary.entries,
-    world: roadWorld(knowledge, language.code, { seed, node, step, cefr: stage.cefr }), // round 155
+    world: meeting ? voidWorld(knowledge, followers, meeting) : roadWorld(knowledge, language.code, { seed, node, step, cefr: stage.cefr }), // round 155; round 243: the follower's
     scene: Object.freeze({ name: dungeon ? dungeon.site.name : place, place: dungeon ? dungeon.name : ROAD_PLACE.name, seed }), // the seed gives the scene its weather (round 146)
     teachingNote: teaches
       ? `This is a first lesson. The player has never seen the ${language.name} words the learning data asks for. Model each of them naturally in ${first}'s own lines before expecting it back, about ${first}'s own situation; for this conversation that replaces the rule against using the words of an answer. Never tell the player what to say, and never put the words in a quoted reply or in what "people say".`

@@ -1,0 +1,37 @@
+{
+  "pull": 2,
+  "language": "it",
+  "model": "sonnet",
+  "lines": [
+    {
+      "who": "Valley",
+      "narrative": "It is notte, and the stelle are out, as few as a hazy sky can spare. In the Lesser Glade the terra has gone down into a buca, and in the buca sits a figure all in nero, smooth as a mannequin, wearing a cappello like a mushroom's. A few piccoli punti bianchi keep still on it, and a great silenzio sits beside it.",
+      "text": "Buonasera, straniero. Che bella notte. Il posto è buono, siediti. The valley is deeper: what went down once has gone down twice. You have an accent, and I am being polite. Dimmi come stai, and tell me how far your home is.",
+      "translation": "Good evening, stranger. What a lovely night. The place is good, sit down. The valley is deeper: what went down once has gone down twice. You have an accent, and I am being polite. Tell me how you are, and tell me how far your home is.",
+      "footnote": null
+    },
+    {
+      "who": "player",
+      "text": "Mi chiamo Marco. What happened to the sea?"
+    },
+    {
+      "who": "Valley",
+      "narrative": "Valley turns its smooth, faceless head toward the mare, which is leaning, lento and polite, like a guest at a porta. Above, le stelle are out. On the black cap a few piccoli white points do not answer them. The buca is tranquilla, and Valley has not moved.",
+      "text": "Piacere, Marco. Il mare si china, toward the lowest place, and it has found something. Hai un accento, and I am being very polite about it. Parli la mia lingua?",
+      "translation": "Pleased to meet you, Marco. The sea leans down, toward the lowest place, and it has found something. You have an accent, and I am being very polite about it. Do you speak my language?",
+      "footnote": null
+    },
+    {
+      "who": "player",
+      "text": "Abito a Vienna. What do the mushrooms eat?"
+    },
+    {
+      "who": "Valley",
+      "narrative": "Valley turns its smooth testa toward the pale funghi, which stand in a cerchio and say niente. The few white points do not move. Under the cielo the hollow is, in its way, molto comodo, and the terra sits piano under you.",
+      "text": "Abiti a Vienna, allora. I funghi mangiano ciò che è finito. That is all they eat. A low place likes company, even when it says nothing. Dov'è Vienna, da qui?",
+      "translation": "You live in Vienna, then. The mushrooms eat what is finished. That is all they eat. A low place likes company, even when it says nothing. Where is Vienna, from here?",
+      "footnote": null
+    }
+  ],
+  "state": "ongoing"
+}

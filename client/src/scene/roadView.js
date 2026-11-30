@@ -7,7 +7,7 @@
 // here: the seed the server sends, and from round 213 the pulls (pulls.js), are all the client needs to stand on the
 // same ground.
 import { Group, PerspectiveCamera, Vector3, WebGLRenderer } from 'three';
-import { ENDLESS, atmosphereFor, createCairn, createEndlessWorld, createLandmark, createMushrooms, createPS1Pipeline, createStandIn, createTrack, createWeatherEffects, loadModels } from '@parallang/aesthetic';
+import { ENDLESS, atmosphereFor, chunkHeightAt, createCairn, createEndlessWorld, createFollower, createHole, createLandmark, createMushrooms, createPS1Pipeline, createStandIn, createTrack, createWeatherEffects, loadModels } from '@parallang/aesthetic';
 import { landOf } from '../land.js';
 import { clearOfWays } from './wayClearance.js';
 import { currentWeather, onWeatherPin, pinWeather } from './weatherClock.js';
@@ -24,6 +24,10 @@ const smooth01 = (value) => { const u = Math.min(1, Math.max(0, value)); return 
 const FIGURE = { near: 1.4, far: 2.3, bob: 0.02, hop: 0.16 };
 // Round 211: a character whose conversation is complete sinks into the ground before the camera walks on.
 const SINK = { seconds: 3.2, depth: 2.4 };
+// Round 243 (the owner): a black hole opens in the ground under the character first, and closes after it. A follower
+// of the void comes the other way: the hole opens where the player stands and is watched, with nothing else on the
+// screen, until `watch` seconds have passed; then the follower rises out of it as the others go down.
+const HOLE = { open: 0.8, close: 0.7, watch: 5 };
 const easeTo = (current, target, dt, tau) => current + (target - current) * (1 - Math.exp(-dt / tau));
 
 /**
@@ -34,6 +38,10 @@ const easeTo = (current, target, dt, tau) => current + (target - current) * (1 -
  *                        'stand' (at once)
  *   setTalking(on)       whether somebody is being talked to at the site (else the camera wanders round it)
  *   setEncounter(...)    the conversation's progress, as the dungeon's host takes it
+ *   setVeiled(on)        round 243: whether the figure at the player's site is hidden (a follower of the void who has
+ *                        not come up yet)
+ *   appear()             round 243: a hole opens at the player's site, is watched, and the figure there rises out of
+ *                        it; `onRisen` is called once the hole has closed (at once when nobody is there)
  *   setTitle(at)         round 175: the title screen: the camera far over the site `at` (an id; the landscape's start
  *                        if it is not one), above the clouds, turning slowly. The next show({ mode: 'arrive' }) is the
  *                        zoom down from there. While the camera is high the fog and the clip planes stand back with
@@ -41,7 +49,7 @@ const easeTo = (current, target, dt, tau) => current + (target - current) * (1 -
  *                        landscape (farLand.js) fills the view beyond the built ground; once the camera is down
  *                        that sheet is thrown away.
  */
-export function createRoadView(canvas, { seed, pulled = [], onArrive = () => {}, onThunder = () => {}, reducedMotion = false, now = () => Date.now() } = {}) {
+export function createRoadView(canvas, { seed, pulled = [], onArrive = () => {}, onRisen = () => {}, onThunder = () => {}, reducedMotion = false, now = () => Date.now() } = {}) {
   // Round 213 (issue #23): the land with the pulls the learner has watched; a new pull is a new view.
   const land = landOf(seed, pulled);
   const { terrain, graph } = land;
@@ -59,7 +67,10 @@ export function createRoadView(canvas, { seed, pulled = [], onArrive = () => {},
   // Round 219: the road is graded soft: tamer greens, gentler contrast, and warmth that follows the daylight.
   const GRADE = { soft: 1, green: 0.45, warm: 0.7 };
   const pipeline = createPS1Pipeline(renderer, { uniforms: world.uniforms, grade: { ...GRADE, warm: 0 } });
-  const director = createRoadDirector({ heightAt: terrain.heightAt, waterY: terrain.waterY });
+  // Round 243: what stands or lies on the land is on its surface: the ground, or the water over drowned ground (lower
+  // where the sea bends into the abyss, and gone in it). The camera keeps over the same.
+  const surface = (x, z) => terrain.surfaceAt(x, z);
+  const director = createRoadDirector({ heightAt: surface, waterY: -Infinity });
   const markers = new Group();
   markers.name = 'road-markers';
   world.scene.add(markers);
@@ -100,6 +111,17 @@ export function createRoadView(canvas, { seed, pulled = [], onArrive = () => {},
   let kept = null;
   let sinking = null;
   let waiting = null;
+  // Round 243: the hole a character goes down through lies on the ground as the chunk's mesh has it, or on the water
+  // over it. `rising` is a follower of the void coming up at the player's site ({ site, t, hole }), and
+  // `veiled` hides the figure there until it has.
+  const lieOn = (x, z) => Math.max(chunkHeightAt(terrain, x, z), terrain.waterAt?.(x, z) ?? terrain.waterY);
+  const openHole = (node) => { const hole = createHole(world.materials, node.x, node.z, lieOn); hole.group.scale.set(0.001, 1, 0.001); world.scene.add(hole.group); return hole; };
+  const dropHole = (hole) => { if (!hole) return; world.scene.remove(hole.group); hole.group.traverse((object) => object.geometry?.dispose?.()); };
+  // How far open a hole is, `t` seconds in, when what passes through it takes from `from` to `to`.
+  const holeShare = (t, to) => Math.min(smooth01(t / HOLE.open), 1 - smooth01((t - to) / HOLE.close));
+  const figureOf = (who) => (who.kind === 'void' ? createFollower(world.materials) : createStandIn(world.materials, { hue: who.hue }));
+  let rising = null;
+  let veiled = false;
   const anchor = new Vector3();
 
   function resize() {
@@ -142,10 +164,10 @@ export function createRoadView(canvas, { seed, pulled = [], onArrive = () => {},
     // Round 211: moving on from a site whose conversation was completed keeps its figure, to sink before the walk.
     if (kept && kept.site !== road.at) {
       const left = figures.get(kept.site);
-      if (left?.kind === 'figure' && kept.site === previousAt && road.cleared.includes(kept.site) && !reducedMotion && !sinking) sinking = { group: left.group, site: kept.site, ground: left.ground, t: 0, cairn: null };
+      if (left?.kind === 'figure' && kept.site === previousAt && road.cleared.includes(kept.site) && !reducedMotion && !sinking) sinking = { group: left.group, site: kept.site, ground: left.ground, t: 0, cairn: null, hole: openHole(graph.node(kept.site)) };
       kept = null;
     }
-    if (road.current) kept = { site: road.at, hue: road.current.character.hue };
+    if (road.current) kept = { site: road.at, hue: road.current.character.hue, kind: road.current.kind };
     else if (kept && !road.cleared.includes(kept.site)) kept = null;
     dropMarkers();
     const place = (id, made, kind) => {
@@ -155,8 +177,9 @@ export function createRoadView(canvas, { seed, pulled = [], onArrive = () => {},
       markers.add(made.group);
       figures.set(id, { ...made, x: node.x, z: node.z, ground: node.y, hop: 0, kind });
     };
-    if (road.current) place(road.at, createStandIn(world.materials, { hue: road.current.character.hue }), 'figure');
-    else if (kept) place(kept.site, createStandIn(world.materials, { hue: kept.hue }), 'figure'); // round 211: complete, still there
+    // Round 243: a follower of the void (a conversation of kind 'void') is its own figure, not a stand-in.
+    if (road.current) place(road.at, figureOf({ kind: road.current.kind, hue: road.current.character.hue }), 'figure');
+    else if (kept) place(kept.site, figureOf(kept), 'figure'); // round 211: complete, still there
     // Round 160: a site ahead that is a legacy dungeon's node shows the dungeon's gate, not a figure.
     for (const site of road.frontier) place(site.id, site.offer.dungeon ? createLandmark(world.materials) : createStandIn(world.materials, { hue: site.offer.character.hue }), site.offer.dungeon ? 'landmark' : 'figure');
     for (const id of road.cleared) place(id, createCairn(world.materials), 'cairn');
@@ -168,7 +191,7 @@ export function createRoadView(canvas, { seed, pulled = [], onArrive = () => {},
       const points = graph.pathPoints(a, b);
       if (laid.has(pair) || !points) return;
       laid.add(pair);
-      const mesh = createTrack(world.materials, points, terrain.heightAt, { waterY: terrain.waterY });
+      const mesh = createTrack(world.materials, points, surface, { waterY: -Infinity });
       markers.add(mesh);
       tracks.push(mesh);
     };
@@ -184,6 +207,7 @@ export function createRoadView(canvas, { seed, pulled = [], onArrive = () => {},
     if (!sinking) return;
     markers.remove(sinking.group);
     sinking.group.traverse((object) => object.geometry?.dispose?.());
+    dropHole(sinking.hole);
     if (sinking.cairn) sinking.cairn.group.visible = true;
     sinking = null;
     if (waiting) { director.travel(waiting.points, waiting.node); notified = false; waiting = null; }
@@ -216,7 +240,7 @@ export function createRoadView(canvas, { seed, pulled = [], onArrive = () => {},
     clock += dt;
     resize();
     applyView(dt);
-    const engaged = talking || Boolean(sinking); // round 211: the camera stays on a sinking figure
+    const engaged = talking || Boolean(sinking) || Boolean(rising); // round 211: the camera stays on a sinking figure
     if (!engaged && director.arrived && director.mode === 'hold' && !reducedMotion) director.wander();
     if (engaged && director.mode === 'wander') director.face();
     director.look(lookSource?.look); // round 194: tilt to look, at a hold
@@ -258,6 +282,8 @@ export function createRoadView(canvas, { seed, pulled = [], onArrive = () => {},
     for (const [id, figure] of figures) {
       const away = Math.hypot(pose.position[0] - figure.x, pose.position[2] - figure.z);
       figure.group.visible = away < ENDLESS.fog.far + 20 && figure !== sinking?.cairn; // round 211: its cairn waits
+      // Round 243: a follower who has not come up yet is not there; one coming up is moved below.
+      if (id === at && figure.kind === 'figure' && (veiled || rising?.site === id)) { figure.group.visible = false; continue; }
       if (!figure.group.visible || figure.kind !== 'figure') continue;
       // A figure shrinks away as the camera passes through the place where it stands (a glide onwards starts there).
       const whole = Math.min(1, Math.max(0, (away - FIGURE.near) / (FIGURE.far - FIGURE.near)));
@@ -267,11 +293,35 @@ export function createRoadView(canvas, { seed, pulled = [], onArrive = () => {},
       figure.group.position.y = figure.ground + (reducedMotion ? 0 : FIGURE.bob * Math.sin(clock * 1.3 + figure.x) + (id === at ? FIGURE.hop * Math.sin(Math.PI * figure.hop) : 0));
     }
     if (sinking) {
-      // Round 211: down through the ground, slowly at first; it turns no more and does not bob.
-      sinking.t += dt / SINK.seconds;
-      const u = Math.min(1, sinking.t);
-      sinking.group.position.y = sinking.ground - SINK.depth * u * u * (3 - 2 * u);
-      if (u >= 1) endSink();
+      // Round 211: down through the ground, slowly at first; it turns no more and does not bob. Round 243: through a
+      // black hole that opens under it first and closes over it after.
+      sinking.t += dt;
+      const down = smooth01((sinking.t - HOLE.open) / SINK.seconds);
+      const open = Math.max(0.001, holeShare(sinking.t, HOLE.open + SINK.seconds));
+      sinking.hole?.group.scale.set(open, 1, open);
+      sinking.group.position.y = sinking.ground - SINK.depth * down;
+      sinking.group.visible = down < 1;
+      if (sinking.t >= HOLE.open + SINK.seconds + HOLE.close) endSink();
+    }
+    if (rising) {
+      // Round 243: the hole alone until HOLE.watch; then up out of it, as the others go down; then the hole closes.
+      rising.t += dt;
+      const up = smooth01((rising.t - HOLE.watch) / SINK.seconds);
+      const open = Math.max(0.001, holeShare(rising.t, HOLE.watch + SINK.seconds));
+      rising.hole.group.scale.set(open, 1, open);
+      const figure = figures.get(rising.site);
+      if (figure) {
+        figure.group.visible = rising.t > HOLE.watch;
+        figure.group.scale.setScalar(1);
+        figure.group.rotation.y = Math.atan2(pose.position[0] - figure.x, pose.position[2] - figure.z) - Math.PI / 2;
+        figure.group.position.y = figure.ground - SINK.depth * (1 - up);
+      }
+      if (rising.t >= HOLE.watch + SINK.seconds + HOLE.close) {
+        dropHole(rising.hole);
+        rising = null;
+        veiled = false;
+        onRisen();
+      }
     }
     boids.update(dt, camera);
     world.update(dt, camera);
@@ -303,6 +353,15 @@ export function createRoadView(canvas, { seed, pulled = [], onArrive = () => {},
     setRoad,
     show,
     setTalking(on) { talking = Boolean(on); },
+    /** Round 243: whether the figure at the player's site is hidden: a follower of the void who has not come up yet. */
+    setVeiled(on) { veiled = Boolean(on); },
+    /** Round 243: the hole opens at the player's site, is watched, and the figure there rises out of it; then `onRisen`. */
+    appear() {
+      if (rising) return;
+      const [figure, node] = [figures.get(at), graph.node(at)];
+      if (!figure || figure.kind !== 'figure' || !node || reducedMotion) { veiled = false; onRisen(); return; }
+      rising = { site: at, t: 0, hole: openHole(node) };
+    },
     /** Round 194: the source of the tilt (tilt.js's createTilt), or null. */
     setLook(source) { lookSource = source ?? null; },
     /** Round 175: the title screen, far over the site `siteId` (or the landscape's start). */
@@ -345,7 +404,12 @@ export function createRoadView(canvas, { seed, pulled = [], onArrive = () => {},
     get boids() { return boids.boids; },
     get boidStats() { return boids.stats; },
     /** What the scene holds now, for the playthrough script. */
-    get stats() { return { mushrooms: rings.triangles, sinking: sinking ? Math.min(1, sinking.t) : null, chunks: world.chunkCount, triangles: world.triangleCount, figures: figures.size, tracks: tracks.length, mode: director.mode, high, farTiles: farLand?.built ?? 0, highClouds: effects.state.highClouds }; },
+    get stats() { return { mushrooms: rings.triangles, sinking: sinking ? Math.min(1, sinking.t / (HOLE.open + SINK.seconds + HOLE.close)) : null,
+      // Round 243: the hole (how far open, 0 to 1, or null), the follower coming up (seconds in, and how far up), and the triangles of the abyss's fog.
+      hole: sinking?.hole ? sinking.hole.group.scale.x : rising ? rising.hole.group.scale.x : null,
+      rising: rising ? { seconds: rising.t, up: smooth01((rising.t - HOLE.watch) / SINK.seconds), shown: figures.get(rising.site)?.group.visible === true } : null,
+      veiled, follower: figures.get(at)?.group.name === 'follower',
+      mist: (() => { let n = 0; world.scene.traverse((object) => { if (object.isMesh && object.material?.name === 'mist') n += object.geometry.attributes.position.count / 3; }); return n; })(), chunks: world.chunkCount, triangles: world.triangleCount, figures: figures.size, tracks: tracks.length, mode: director.mode, high, farTiles: farLand?.built ?? 0, highClouds: effects.state.highClouds }; },
     resize,
     step,
     dispose() {

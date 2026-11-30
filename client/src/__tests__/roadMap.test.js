@@ -3,7 +3,8 @@
 import { describe, expect, test } from 'vitest';
 import { createTerrain } from '../../../server/src/road/terrain.js';
 import { createGraph } from '../../../server/src/road/graph.js';
-import { ROAD_MAP, createMapView, renderMap } from '../roadMap.js';
+import { ROAD_MAP, createMapView, drawnHeight, renderMap } from '../roadMap.js';
+import { ABYSS } from '../../../server/src/road/pulls.js';
 
 const TAN30 = Math.tan(Math.PI / 6);
 const pixel = (picture, [sx, sy], view) => {
@@ -26,8 +27,13 @@ describe('the map\'s view', () => {
     expect(view.lift / (Math.hypot(east[0] - origin[0], east[1] - origin[1]) / 100)).toBeCloseTo(ROAD_MAP.relief, 9);
   });
 
-  test('a place under the water is drawn on the water, and a position of the picture leads back to its ground', () => {
-    expect(view.project(50, 80, -12)).toEqual(view.project(50, 80, 0));
+  test('a height under the sea is drawn under it (round 243: the abyss), and a position of the picture leads back to its ground', () => {
+    // What is drawn on the water passes the water's height: the map's sites stand at their `y`, which is the surface.
+    expect(view.project(50, 80, -12)[0]).toBe(view.project(50, 80, 0)[0]);
+    expect(view.project(50, 80, -12)[1]).toBeCloseTo(view.project(50, 80, 0)[1] + 12 * ROAD_MAP.sunk * view.lift, 9);
+    // The abyss is drawn no deeper than its edge, so that its black is not hidden behind its own rim.
+    expect(view.project(50, 80, -120)).toEqual(view.project(50, 80, -ABYSS.depth));
+    expect(drawnHeight(7)).toBe(7);
     const [sx, sy] = view.project(123, -45);
     const back = view.ground(sx, sy);
     expect(back.x).toBeCloseTo(123, 6);

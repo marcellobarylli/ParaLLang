@@ -44,6 +44,23 @@ walk leaves behind is replaced by a new one in the fog. Tests pass; seen in head
 Pushed to the session branch, **not merged to `main`** (round 243, another session, lands first).
 [Architecture](docs/rounds/244/architecture.md), [findings](docs/rounds/244/findings.md).
 
+## Addendum 2026-11-30: round 243, a pull at every stage, the abyss, the followers of the void
+
+The pull now comes at every change of stage (A1.1 to A1.2 and so on: five where there were two), and the pulls add up
+without limit: a site of the first stitching has sunk N times after N of them. Where they have drawn the land 50 m
+under the sea there is the abyss: the sea is gone and the ground lies dry, the sea bends down to the pit's edge, and a
+little translucent black fog lies at the very bottom, a pull lower after every stitching (the owner's amendment of
+the same day; the first build had it black from 25 m). On the map it is black (the owner's second amendment), the
+web of the pull's event is cut off where it drops into it, and a later stitching traces in black only the walk since
+the one before. A character who is left goes down through a black hole that
+opens under it. After every pull, always, the screen shows the level alone: a hole opens where the player stands, is
+watched for 5 seconds, and a follower of the void rises out of it (a black mannequin with the mushroom's cap and a few
+white points) and holds an ordinary conversation about the lore, one authored meeting a pull
+(`content/world/void.yaml`), each revealing a bit more than the one before; the first names the mushrooms and keeps
+the rest back. Tests pass; seen in headless Chromium at phone size, **not on a phone**; four followers played against
+the live model (Italian, Sonnet). **On the branch `claude/youthful-dijkstra-acw4yn`, not merged or deployed**: the
+owner has not asked. [Architecture](docs/rounds/243/architecture.md), [findings](docs/rounds/243/findings.md).
+
 ## Addendum 2026-11-30: round 242, the gates always strict, with hearts
 
 The gates in the legacy dungeons (streamlined mode's gate, the full pacing's checkpoint) are now always checked
@@ -2394,6 +2411,7 @@ Newest first.
 | Round | Date | Topic | Design record | Findings | Commits |
 |---|---|---|---|---|---|
 | 244 | 11-30 | Boid flocks over the road: 3 flocks, sizes from N(20, 10), one pastel colour and one solid per flock, slow, swooping low, round the trees and mushrooms; not merged | [244](docs/rounds/244/architecture.md) | [findings](docs/rounds/244/findings.md) | round 244 build, session branch |
+| 243 | 11-30 | A pull at every change of stage, adding up without limit; the abyss (from 50 m under the sea the sea is gone and the ground dry, the sea bending down to the pit's edge, translucent black fog at the very bottom, lower with every pull) on the map and in the level; a black hole under a character who goes down; after every pull a follower of the void rises out of a hole and talks about the lore, each revealing a bit more (five authored meetings; a black mannequin with the mushroom's cap); on its branch, not deployed | [243](docs/rounds/243/architecture.md) | [findings](docs/rounds/243/findings.md) | round 243 build, on `claude/youthful-dijkstra-acw4yn` |
 | 242 | 11-30 | The gates always strict: 3 hearts, a mistake costs one and is said again, small slips (accents, typos) cost none, passed only with every objective met, going on with no hearts, a bonus for hearts kept; live grading check of 78 answers; deployed | [242](docs/rounds/242/architecture.md) | [findings](docs/rounds/242/findings.md) | round 242 build, merged to `main` |
 | 241 | 11-29 | The narration heard twice: a clip's length bounded by its text (output cap, one retake, a second long clip left to the device's voice); Word Hockey's card says it is played while the reply loads; deployed | [241](docs/rounds/241/architecture.md) | [findings](docs/rounds/241/findings.md) | round 241 build, merged to `main` |
 | 240 | 11-29 | German, the sixth language: a pack mirroring the Italian, adapted; ß folds to ss; the road acts as Bavaria; the hosted server plays six languages; deployed | [240](docs/rounds/240/architecture.md) | [findings](docs/rounds/240/findings.md) | round 240 build, merged to `main` |

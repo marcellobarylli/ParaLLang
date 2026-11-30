@@ -3,9 +3,9 @@
 // sinks (roadMap.js prepareMap and paintMap). No canvas: what is drawn is checked in a browser (scripts/pull-check.mjs).
 import { describe, expect, test } from 'vitest';
 import { GRAPH } from '../../../server/src/road/graph.js';
-import { PULL } from '../../../server/src/road/pulls.js';
+import { ABYSS, PULL } from '../../../server/src/road/pulls.js';
 import { landKey, landOf } from '../land.js';
-import { PULL_EVENT, buckleShare, createPullEvent, createWebWave, hopSeconds, surfaceAt } from '../pullEvent.js';
+import { PULL_EVENT, buckleShare, createPullEvent, createWebWave, dropped, hopSeconds, surfaceAt } from '../pullEvent.js';
 import { ROAD_MAP, createMapView, paintMap, prepareMap, renderMap } from '../roadMap.js';
 
 const SEED = 4242;
@@ -56,6 +56,70 @@ describe('the map of land that sinks', () => {
     expect(same(paintMap(prepared, 0), renderMap(terrain, view, { columns: 120 }))).toBe(true);
     expect(same(paintMap(prepared, 1), renderMap(event.after, view, { columns: 120 }))).toBe(true);
     expect(same(paintMap(prepared, 0), paintMap(prepared, 1))).toBe(false);
+  });
+
+  test('round 243: a third pull opens the abyss: black on the picture, more of it with every step down, and what is drawn there has dropped out of sight', () => {
+    const first = { step: 16, depth: PULL.depth, sites: walk };
+    const second = { step: 30, depth: PULL.depth, sites: [] };
+    const again = createPullEvent({ seed: SEED, pulled: [first, second], pull: { step: 44, depth: PULL.depth, sites: [] }, walk, at: walk.at(-1), aspect: 1.2, columns: 120 });
+    const { view, prepared } = again;
+    expect(prepared.deep).toBe(true);
+    // The first and last frames are still the two lands' own maps, to the pixel.
+    expect(same(paintMap(prepared, 0), renderMap(landOf(SEED, [first, second]).terrain, view, { columns: 120 }))).toBe(true);
+    expect(same(paintMap(prepared, 1), renderMap(again.after, view, { columns: 120 }))).toBe(true);
+    // The abyss is black and nothing else, and there is more of it the further down the land is.
+    const black = (picture) => { let n = 0; for (let k = 0; k < picture.data.length; k += 4) if (picture.data[k] === 0 && picture.data[k + 1] === 0 && picture.data[k + 2] === 0) n += 1; return n; };
+    const counts = [0, 0.25, 0.5, 0.75, 1].map((share) => black(paintMap(prepared, share)));
+    for (let n = 1; n < counts.length; n += 1) expect(counts[n]).toBeGreaterThanOrEqual(counts[n - 1]);
+    expect(counts.at(-1)).toBeGreaterThan(counts[0] + 15);
+    // Every pixel is painted, also where the abyss lies at the picture's far edge.
+    const last = paintMap(prepared, 1);
+    for (let k = 3; k < last.data.length; k += 4) expect(last.data[k]).toBe(255);
+    // A land with no pulls has nothing so deep: its picture is painted as it always was.
+    expect(prepareMap(terrain, view, { columns: 120 }).deep).toBe(false);
+    // A point of the walk: on its ground, then on the sea, then on the sea as it bends down, then on the abyss's ground.
+    const point = [0, 0, 6, -78, -6]; // 6 m over the sea, sinking 78 m
+    expect(surfaceAt(point, 0)).toBe(6);
+    expect(surfaceAt(point, 0.2)).toBe(0); // 9.6 m under: water, level
+    const bent = surfaceAt(point, 0.68); // 47 m under: on the lip
+    expect(bent).toBeLessThan(0);
+    expect(bent).toBeGreaterThan(-47);
+    expect(surfaceAt(point, 1)).toBeCloseTo(-72, 9); // 72 m under: the abyss
+    expect(again.here).toHaveLength(5);
+    // The web and the journey are cut off where the surface drops: drawn on the land and on the level sea, not on
+    // the sea's fall or in the abyss.
+    expect([0, 0.2, 0.5].map((share) => dropped(point, share))).toEqual([false, false, false]);
+    expect([0.68, 0.8, 1].map((share) => dropped(point, share))).toEqual([true, true, true]);
+    expect(PULL_EVENT.brink).toBeGreaterThan(0);
+    // The sites of the first pull, three pulls down: every one of them has dropped by the end, none at the start.
+    const firstSites = walk.map((id) => { const node = graph.node(id); return [node.x, node.z, ...again.lift(node.x, node.z)]; });
+    expect(firstSites.filter((site) => dropped(site, 0, again.waterY)).length).toBe(0);
+    expect(firstSites.filter((site) => dropped(site, 1, again.waterY)).length).toBe(firstSites.length);
+  });
+
+  test('round 243: the first stitching draws the whole journey; a later one only the walks since the stitching before it', () => {
+    // The first: all of it.
+    expect(event.journey).toHaveLength(walk.length - 1);
+    expect(event.sites).toHaveLength(walk.length);
+    // The second: the journey went on for some sites after the first pull, which was made at the walk's tenth site.
+    const firstPull = { step: 10, depth: PULL.depth, sites: walk.slice(0, 10) };
+    const later = createPullEvent({ seed: SEED, pulled: [firstPull], pull: { step: 16, depth: PULL.depth, sites: walk.slice(10) }, walk, at: walk.at(-1), aspect: 1.2, columns: 120 });
+    expect(later.journey.map((hop) => hop.from)).toEqual(walk.slice(9, -1));
+    expect(later.journey[0].from).toBe(walk[9]);
+    expect(later.journey.at(-1).to).toBe(walk.at(-1));
+    expect(later.sites).toHaveLength(walk.length - 9);
+    // The frame still holds the whole journey: its first site is in the picture.
+    const startNode = graph.node(walk[0]);
+    const [sx, sy] = later.view.project(startNode.x, startNode.z, 0);
+    expect(sx).toBeGreaterThan(0);
+    expect(sx).toBeLessThan(later.view.width);
+    expect(sy).toBeGreaterThan(0);
+    expect(sy).toBeLessThan(later.view.height);
+    // The third: since the second. A pull that named no sites is passed over for the one before it.
+    const third = createPullEvent({ seed: SEED, pulled: [firstPull, { step: 12, depth: PULL.depth, sites: walk.slice(10, 13) }], pull: { step: 16, depth: PULL.depth, sites: walk.slice(13) }, walk, at: walk.at(-1), aspect: 1.2, columns: 120 });
+    expect(third.journey.map((hop) => hop.from)).toEqual(walk.slice(12, -1));
+    const empty = createPullEvent({ seed: SEED, pulled: [firstPull, { step: 12, depth: PULL.depth, sites: [] }], pull: { step: 16, depth: PULL.depth, sites: walk.slice(10) }, walk, at: walk.at(-1), aspect: 1.2, columns: 120 });
+    expect(empty.journey.map((hop) => hop.from)).toEqual(walk.slice(9, -1));
   });
 
   test('round 215: the sea closes over ground that sinks under it, a little more of it with every step down', () => {

@@ -23,6 +23,8 @@ export const KIND = Object.freeze({
   checkpoint: { label: 'Gate', mark: 'G', what: 'The gate of the unit, without hints' },
   // Round 185: streamlined mode's gate, after every three units: one conversation for each, in an old place.
   gate: { label: 'Gate', mark: 'G', what: 'The gate of the last three units, one conversation for each' },
+  // Round 243: after a pull, someone who came up out of the ground where the player stood.
+  void: { label: 'From below', mark: '●', what: 'Someone who came up out of the ground' },
 });
 /** Round 160: " · Ta Prohm in 3 conversations or more": how far the unit's gate is, and the dungeon it stands in. */
 export function gateLine(gate) {
@@ -182,7 +184,7 @@ export function HubCard({ state }) {
         <>
           <p className="who"><strong>{waiting.character.name}</strong>, {waiting.character.role}</p>
           <p className="description">{waiting.character.description}</p>
-          <p className="what"><span className={`kind-tag kind-${waiting.kind}`}>{KIND[waiting.kind].label}</span> {waiting.title} <small>· {waiting.unitTitle}</small></p>
+          <p className="what"><span className={`kind-tag kind-${waiting.kind}`}>{KIND[waiting.kind]?.label ?? waiting.kind}</span> {waiting.title}{waiting.kind !== 'void' && <small> · {waiting.unitTitle}</small>}</p>
           <button type="button" className="primary-button big-button" onClick={() => state.roadTalk()} disabled={loading || state.roadTravelling}>{talkLabel}</button>
         </>
       ) : (
@@ -219,7 +221,7 @@ export function RoadResolved({ state, encounter }) {
   return (
     <>
       <p className="narrative">{encounter.resolvedMessage ?? `${encounter.character?.name ?? 'They'} lets you pass.`}</p>
-      {result && (
+      {result && result.kind !== 'void' && ( /* round 243: nothing is counted up after a follower of the void */
         <p className="road-result" role="status">
           {result.kind === 'checkpoint'
             ? (result.passed ? `Through the gate, with ${percent(result.score)}.` : `Not through the gate yet: ${percent(result.score)}, and it opens at ${percent(result.needed)}. A lesson again first, then another try with other questions.`)
@@ -278,13 +280,13 @@ export function RoadMap({ state, onClose, closeLabel = 'Back to the road' }) {
   const at = (node) => { const [x, y] = place(node); return `translate(${x.toFixed(2)} ${y.toFixed(2)})`; };
   // A way lies on the ground: every point of it is drawn at its own height.
   const line = (a, b) => (graph.pathPoints(a, b) ?? [[graph.node(a).x, graph.node(a).z], [graph.node(b).x, graph.node(b).z]])
-    .map(([x, z]) => view.project(x, z, terrain.heightAt(x, z)).map((value) => value.toFixed(2)).join(',')).join(' ');
+    .map(([x, z]) => view.project(x, z, terrain.surfaceAt(x, z)).map((value) => value.toFixed(2)).join(',')).join(' '); // round 243: on the water, or the abyss
   // Round 239: the fairy rings that came up after the pulls, five times a tree's height on the map, in the frame or
   // standing up into it; the farther drawn first.
   const rings = useMemo(() => {
     const tall = (MUSHROOM_PIXELS * view.width) / ROAD_MAP.columns;
     const paths = mushroomPaths(tall);
-    const shown = land.mushrooms.map((item) => ({ item, at: view.project(item.x, item.z, terrain.heightAt(item.x, item.z)) }))
+    const shown = land.mushrooms.map((item) => ({ item, at: view.project(item.x, item.z, terrain.surfaceAt(item.x, item.z)) }))
       .filter(({ at: [x, y] }) => x > -tall && x < view.width + tall && y > 0 && y < view.height + tall)
       .sort((a, b) => a.at[1] - b.at[1]);
     return { paths, shown };

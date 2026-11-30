@@ -103,7 +103,9 @@ export function buildNarrationMessages({
   const dialogueRules = fillTemplate(loadTemplate(full ? 'system/dialogue_full.txt' : 'system/dialogue_mixed.txt'), {
     language: { name: language.name, targetRatio: Math.round(targetRatio * 100), wordsPer20: Math.round(targetRatio * 20) },
   }).trimEnd();
-  const worldBlock = world ? fillTemplate(loadTemplate('system/world.txt'), { enemy: { name: character.name }, world }).trimEnd() : '';
+  // Round 243: a world that names its own template (`world.template`: the follower of the void's, system/void.txt)
+  // is told with it; any other with system/world.txt, as before.
+  const worldBlock = world ? fillTemplate(loadTemplate(world.template ?? 'system/world.txt'), { enemy: { name: character.name }, world }).trimEnd() : '';
   const system = fillTemplate(loadTemplate('system/base.txt'), {
     worldBlock,
     conversation,

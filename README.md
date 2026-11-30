@@ -371,6 +371,23 @@ it calls Claude through the owner's subscription (the `claude-cli` adapter).
   the map and the level are the pulled land. Settings has "Developer": developer mode, and a jump to any unit or to a
   gate's last conversation (`POST /api/road/jump`), which is how the event is reached without playing a level.
   `node client/scripts/pull-check.mjs` plays it.
+  From round 243 the pull comes at every change of stage (A1.1 to A1.2, A1.2 to A2.1, and so on: `stageAt`,
+  `stageRose` in `server/src/road/pacing.js`) and the pulls add up without limit. Where they have drawn the land's
+  surface 50 m under the sea's level there is the abyss (`ABYSS`, `seaAt`, `fogTopOf`, and the pulled terrain's
+  `underAt`, `waterAt`, `abyssAt` and `abyss.fogTop` in `pulls.js`): the sea is gone and the ground lies dry (bare
+  rock in the level), the sea's surface bends down to the ground at the pit's edge, and a translucent black fog lies
+  in the lowest 5 m, a pull lower after every stitching (the `mist` material in the level). The map paints the abyss black
+  (`paintMap`; depths under the sea are drawn shallower, `drawnHeight`), and the pull's event cuts the web and the
+  journey off where the surface drops (`dropped` in `client/src/pullEvent.js`) and traces in black only the walks
+  since the stitching before. Once a pull is seen, a follower of the void waits where the learner stands: `road.current` is a conversation
+  of kind `void`, a review's objectives asked for by an authored figure (`content/world/void.yaml`, one meeting a
+  pull, each told what the earlier ones said; given to the model with `prompts/system/void.txt`). The page plays its
+  coming before the conversation (`roadPhase: 'apparition'`): a black hole on the ground, watched for five seconds,
+  and the follower rising out of it (`createFollower`, `createHole` in `aesthetic/src/scene/endless.js`; `appear` in
+  `client/src/scene/roadView.js`); every character of the road now goes down through such a hole when it is left.
+  `node client/scripts/abyss-check.mjs` plays the third pull, the follower and the abyss;
+  `node server/scripts/void-talk.js --pull 1 "..."` plays a follower's conversation against the live model (the
+  claude CLI).
   From round 162 the client ships one file of pulled 3D models, `client/public/models/nature.glb` (34 kB: palms,
   broad-leaved trees, pines, bushes and stones, CC0, by flo-bit); `client/public/models/ASSETS.md` records each
   asset's source and licence, and `client/scripts/make-models.mjs` makes the file from the sources. It is loaded

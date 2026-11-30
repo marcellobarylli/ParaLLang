@@ -41,14 +41,20 @@ test('the places to jump to are every unit and, streamlined, the gate after ever
   expect(streamlined.filter((target) => target.value.startsWith('gate:'))).toHaveLength(12);
   expect(streamlined[0]).toEqual({ value: 'unit:greetings', label: 'A1 · 1. Hello and goodbye' });
   expect(streamlined.filter((target) => /the land is pulled/.test(target.label)).map((target) => target.label)).toEqual([
-    'A1 · the gate after 12, its last conversation (then A2: the land is pulled)',
-    'A2 · the gate after 24, its last conversation (then B1: the land is pulled)',
+    'A1 · the gate after 6, its last conversation (then A1.2: the land is pulled)',
+    'A1 · the gate after 12, its last conversation (then A2.1: the land is pulled)',
+    'A2 · the gate after 18, its last conversation (then A2.2: the land is pulled)',
+    'A2 · the gate after 24, its last conversation (then B1.1: the land is pulled)',
+    'B1 · the gate after 30, its last conversation (then B1.2: the land is pulled)',
   ]);
   // The full pacing has a gate to every unit: only the two that end a level are offered.
   const full = jumpTargets(s().curriculum, false);
   expect(full.filter((target) => target.value.startsWith('gate:')).map((target) => target.label)).toEqual([
-    'A1 · the gate after 12 (then A2: the land is pulled)',
-    'A2 · the gate after 24 (then B1: the land is pulled)',
+    'A1 · the gate after 6 (then A1.2: the land is pulled)',
+    'A1 · the gate after 12 (then A2.1: the land is pulled)',
+    'A2 · the gate after 18 (then A2.2: the land is pulled)',
+    'A2 · the gate after 24 (then B1.1: the land is pulled)',
+    'B1 · the gate after 30 (then B1.2: the land is pulled)',
   ]);
   expect(jumpTargets(null)).toEqual([]);
 });
@@ -117,8 +123,17 @@ test('from Settings to the gate that ends A1, through it, and Continue leads to 
   expect(speech.speaker.say.mock.calls.length + speech.speaker.narrate.mock.calls.length).toBe(spoken); // nothing is read over it
   await user.click(await within(event).findByRole('button', { name: 'Continue' }));
   await vi.waitFor(() => expect(screen.queryByRole('dialog', { name: 'The land is pulled' })).toBe(null), { timeout: 10_000 });
-  expect(speech.speaker.say.mock.calls.length + speech.speaker.narrate.mock.calls.length).toBe(spoken); // nor after it
-  expect([s().road.event, s().road.pulled.length, s().roadPhase]).toEqual([null, 1, 'hub']);
+  // (Round 243: what is read after it is the first line of the follower who comes up, once it is up.)
+  expect([s().road.event, s().road.pulled.length, s().road.current.kind]).toEqual([null, 1, 'void']);
+  // Round 243: a follower of the void has come up where the player stands (with no 3D view its coming is over at
+  // once), and its conversation is on the screen: nothing of the site's card was shown for it.
+  await vi.waitFor(() => expect(s().roadPhase).toBe('encounter'), { timeout: 20_000 });
+  expect(s().encounter.character.name).toBe('Hub');
+  expect(screen.queryByRole('button', { name: /^Talk to / })).toBe(null);
+  expect(await screen.findByRole('region', { name: 'Someone from below' })).toBeTruthy();
+  await s().sendMessage(server.fullAnswer(s().learnerId));
+  await vi.waitFor(() => expect(s().road.current).toBe(null), { timeout: 20_000 });
+  expect(screen.queryByText(/said cleanly/)).toBe(null); // nothing is counted up after it
   // The road again: the way on walks now.
   expect(await screen.findByRole('button', { name: /^(Continue|Enter )/ })).toBeTruthy();
   expect(screen.getByRole('button', { name: 'Map' })).toBeTruthy();
