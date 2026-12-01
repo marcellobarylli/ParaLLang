@@ -34,6 +34,17 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-12-01: round 254, the narration halved
+
+The narrator's text around a conversation is half as long: the scene set at the start, the narration between lines
+and at the goodbye are one or two short sentences (about 20 words; 41 before), the footnote under 15 words, and the
+written arrival passages 31 words to 17 on average. Over four live playtests (40 replies) the narrative averaged 20.8
+words, none over 25; **the dialogue is unchanged**. The goodbye's narration now sees the player off, and the narrator
+is shown its earlier narratives (`earlier_narration`), so a word or phrase no longer comes back in every line; an image
+still recurs now and then. Played by subagents against Sonnet through the claude CLI, **not on a phone**. **Merged to
+`main` and deployed** on the owner's word, with rounds 252 and 253.
+[Architecture](docs/rounds/254/architecture.md), [findings](docs/rounds/254/findings.md).
+
 ## Addendum 2026-12-01: round 253, special characters; Celery Man; the Micromort wine festival
 
 Round 249's easter eggs are a framework (`SPECIALS` in `server/src/road/eggs.js`): a special character is a list of
@@ -2509,6 +2520,7 @@ Newest first.
 
 | Round | Date | Topic | Design record | Findings | Commits |
 |---|---|---|---|---|---|
+| 254 | 12-01 | The narration halved: one or two short sentences (20.8 words a reply over 40 live replies, from 41.3), footnotes under 15 words, the written passages 31 to 17 words; the goodbye sees the player off; earlier narratives shown to the narrator against repetition; dialogue unchanged | [254](docs/rounds/254/architecture.md) | [findings](docs/rounds/254/findings.md) | round 254 build, merged to `main` |
 | 253 | 12-01 | Special characters as a framework (parts by chance, ground, walks after or at once on the rails); Celery Man, twice; the Micromort wine festival after Eduardo, the camera walking up; road-only encounters (The Last Wall off the market's map) | [253](docs/rounds/253/architecture.md) | [findings](docs/rounds/253/findings.md) | round 253 build, merged into `main` locally |
 | 252 | 12-01 | "Choose next destination from map": the second button after a conversation, worded as the owner asked (round 249 had removed the rails switch); stale off-rails comments and a vacuous test assertion removed | [252](docs/rounds/252/architecture.md) | [findings](docs/rounds/252/findings.md) | round 252 build, merged to `main` (not pushed) |
 | 251 | 12-01 | Angkor Wat's gate, the gate that ends a level: five conversations over the level's units, on a route from outside the moat to the top of the Bakan (open gallery passages, stairs climbed, a site's camera stand); a jump to a level gate's first conversation | [243](docs/rounds/251/architecture.md) | [findings](docs/rounds/251/findings.md) | round 251 build, merged to `main` |
