@@ -8,6 +8,7 @@
 // same ground.
 import { Group, PerspectiveCamera, Vector3, WebGLRenderer } from 'three';
 import { ENDLESS, atmosphereFor, chunkHeightAt, createCairn, createEndlessWorld, createFollower, createHole, createLandmark, createMushrooms, createPS1Pipeline, createStandIn, createTrack, createWeatherEffects, loadModels } from '@parallang/aesthetic';
+import { linesFor } from './lines.js';
 import { landOf } from '../land.js';
 import { clearOfWays } from './wayClearance.js';
 import { currentWeather, onWeatherPin, pinWeather } from './weatherClock.js';
@@ -132,7 +133,7 @@ export function createRoadView(canvas, { seed, pulled = [], onArrive = () => {},
     Object.assign(size, { width, height });
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
-    pipeline.resize();
+    pipeline.setLines(linesFor(width, height)); // finer on a larger screen (lines.js); resizes the target
     if (director.mode === 'title') director.setTitleDistance(titleDistance(camera.aspect, FOV));
   }
 
