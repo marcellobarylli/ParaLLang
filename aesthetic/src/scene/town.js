@@ -328,13 +328,17 @@ export function buildSettlement(pieces, heightAt, { bucket, tri }, { detail = tr
     const steps = Math.max(1, Math.round(length / 6));
     const half = width / 2;
     const data = into(paved ? 'cobble' : 'plain');
-    const y = (x, z) => Math.max(heightAt(x, z), waterY) + 0.09;
     for (let n = 0; n < steps; n += 1) {
       const [t0, t1] = [n / steps, (n + 1) / steps];
       const corners = alongX
         ? [[x0 + length * t0, z0 - half], [x0 + length * t0, z0 + half], [x0 + length * t1, z0 + half], [x0 + length * t1, z0 - half]]
         : [[x0 + half, z0 + length * t0], [x0 - half, z0 + length * t0], [x0 - half, z0 + length * t1], [x0 + half, z0 + length * t1]];
-      const points = corners.map(([x, z]) => [x, y(x, z), z]);
+      // On the ground, wherever it is. A length whose ground has all gone under the sea's level is left out, as a
+      // house there is: the first build laid it at the sea's level, so over a village that a pull had sunk the
+      // streets lay on the water, and hung in the air over a sea dragged down or an abyss (round 243).
+      const ground = corners.map(([x, z]) => heightAt(x, z));
+      if (ground.every((h) => h <= waterY + 0.05)) continue;
+      const points = corners.map(([x, z], k) => [x, ground[k] + 0.09, z]);
       const uv = corners.map(([x, z]) => [x / 2.4, z / 2.4]);
       // The same ground has the same shade whichever street's ribbon lies on it, so a crossing shows no patch.
       const tone = paved ? [1, 1, 1] : shadeOf(EARTH, 0.94 + 0.1 * ((Math.floor(points[0][0] / 6) + Math.floor(points[0][2] / 6)) & 1));

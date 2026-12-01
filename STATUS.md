@@ -47,8 +47,9 @@ Angkor level; both holy places are the one faith's and carry a gilded disc (this
 by its corner ("Pudding Lane at Tallow Row, Nether Wattle") and its characters are told where they are. **Games under
 way get the new land** (site ids stay valid). Tests pass; seen in headless Chromium at phone size, a village walked
 to in the game and a town in the level alone, **not on a phone**; no model was called. **Merged to `main` and deployed** on
-the owner's word, with rounds 244 and 245 under it. One amendment since is **on the branch only, not deployed**: the
-follower of the boids is told a crossing's setting, as a visitor.
+the owner's word, with rounds 244 and 245 under it. Two amendments since are **on the branch only, not deployed**: the
+follower of the boids is told a crossing's setting, as a visitor; and a sunk village's streets no longer lie at the
+sea's level over drowned ground (they hung over the abyss).
 [Architecture](docs/rounds/246/architecture.md), [findings](docs/rounds/246/findings.md).
 ## Addendum 2026-11-30: round 245, the follower of the boids
 

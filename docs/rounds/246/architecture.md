@@ -171,3 +171,18 @@ gets the scene (the corner, "the village of ...") and the setting with its last 
 here, is passing through, and knows what kind of place it is and what stands in it. A follower of the void is as
 before. Server suite 684 of 684; his definition was built at a crossing of seed 4242's village and read. **On
 `claude/modest-euler-40z2rx` only**: the owner's word to deploy was for the build before it.
+
+## Amendment 2026-12-01: a sunk village's streets (on the branch, not deployed)
+
+The owner asked how what is built behaves when the land sinks. Measured on seed 4242's village (51 houses, its
+ground 18 m over the sea): a house stands on the pulled ground, lower by as much as its ground is, until that ground
+is under the sea's level, and from then on it is left out, as a tree is (`standsDry`); with two of its six crossings
+pulled once, 35 houses are left; with all six, none. On the map a roof rides down with its ground during the pull's
+event and is no longer painted once that ground is under. **A fault was found:** a street was laid at the sea's
+level over drowned ground, so after one pull the lanes lay on the water, after two they hung up to 20 m over the sea
+that round 243 drags down, and after three up to 67 m over the abyss. A street now lies on the ground only, and a
+length whose ground is all under the sea's level is left out (`aesthetic/src/scene/town.js`); `aesthetic/test/town.test.js`
+(4 tests, new) fails on the build that is deployed and passes with this. Aesthetic suite 110 of 110. Not seen in a
+browser. **Two things are as built and are the owner's to decide:** whether a drowned village should stay standing
+in the water (and on the abyss's bed) instead of vanishing; and that a conversation at a drowned crossing is still
+told it is in a village of thatched cottages.
