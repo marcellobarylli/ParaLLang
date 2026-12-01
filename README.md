@@ -222,7 +222,7 @@ walked along it. It is in the web client only.
   (`server/src/road/pacing.js`) recommends one; on the map the others wait at other sites.
 - **The characters** are generated for each site from the unit's roles and described in words; in the level each is a
   plain cloaked figure (`server/src/road/characters.js`).
-- **The way on** is always on rails (round 249): "Continue" walks to the pacing's own next site, and "See map" opens
+- **The way on** is always on rails (round 249): "Continue" walks to the pacing's own next site, and "Choose next destination from map" opens
   the map, where any site ahead can be picked and walked to.
 - **Special characters** (rounds 249 and 253, `server/src/road/eggs.js`): authored characters met once per save
   slot, each a list of parts (`SPECIALS`; a new one is an entry there and its `road_only` encounters). The first part
