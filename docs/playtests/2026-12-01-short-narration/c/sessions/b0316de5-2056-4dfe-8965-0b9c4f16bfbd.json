@@ -1,0 +1,23 @@
+{
+  "learnerId": "b0316de5-2056-4dfe-8965-0b9c4f16bfbd",
+  "encounterId": "316834a4-6044-43ee-8c90-54f43c079692",
+  "version": 4,
+  "mode": "beginner",
+  "immersion": null,
+  "unit": "weather",
+  "lesson": null,
+  "road": {
+    "node": "0,0",
+    "kind": "unit",
+    "title": "Weather and seasons",
+    "unitId": "weather",
+    "unitTitle": "Weather and seasons",
+    "stageId": "a2_1",
+    "cefr": "A2",
+    "lessonId": null,
+    "place": "The Reluctant Dell by the Old Stone",
+    "role": "Weather Clerk",
+    "description": "A round and unhurried shape in boots that disagree with each other, leaning on a staff with notches cut for every complaint. Perpetua is a Weather Clerk and issues the day's weather on a form and accepts complaints only in writing."
+  },
+  "complete": true
+}

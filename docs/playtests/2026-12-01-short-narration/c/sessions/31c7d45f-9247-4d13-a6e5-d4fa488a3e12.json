@@ -1,0 +1,23 @@
+{
+  "learnerId": "31c7d45f-9247-4d13-a6e5-d4fa488a3e12",
+  "encounterId": "808bb798-67ec-42fd-805d-bafa7683feef",
+  "version": 5,
+  "mode": "beginner",
+  "immersion": null,
+  "unit": "cafe",
+  "lesson": null,
+  "road": {
+    "node": "0,0",
+    "kind": "unit",
+    "title": "Ordering",
+    "unitId": "cafe",
+    "unitTitle": "Ordering",
+    "stageId": "a1_1",
+    "cefr": "A1",
+    "lessonId": null,
+    "place": "The Lower Hollow of No Fixed Purpose",
+    "role": "Landlady of the Travelling Inn",
+    "description": "A thin, anxious presence in a uniform that belongs to a different job, beside a folding table and a sign that is nearly spelled right. Eudora is a Landlady of the Travelling Inn and the inn follows its customers down the road at a discreet distance."
+  },
+  "complete": true
+}

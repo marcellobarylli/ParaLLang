@@ -73,6 +73,9 @@ export function buildNarrationMessages({
   objectives,
   vocabularyById,
   conversationHistory = [],
+  // Round 254: the narratives of the conversation so far, so that the narrator does not repeat them. Listed in the
+  // turn data of a reply (not the greeting); without them the turn data is byte for byte as before.
+  earlierNarration = [],
   playerInput = null,
   targetRatio,
   decision = null,
@@ -139,6 +142,7 @@ export function buildNarrationMessages({
     : light
       ? { task: 'light_turn', exchange: light, player_answer: playerInput, open_objectives: objectives.map(({ id, intent, reference_meaning }) => ({ id, intent, reference_meaning })), ...(weather ? { weather } : {}), ...(setting ? { setting } : {}), ...(teachingNote ? { teaching_note: teachingNote } : {}) }
       : { task: 'react_to_player', player_answer: playerInput, authoritative_decision: decision, ...(weather ? { weather } : {}), ...(setting ? { setting } : {}), ...(teachingNote ? { teaching_note: teachingNote } : {}) };
+  if (playerInput !== null && earlierNarration.length) turnData.earlier_narration = earlierNarration;
   // Round 197: the world shows after the conversation is complete, in the replies of "keep chatting"
   // (encounter/world_postscript.txt); the conversation itself is about the player. Replaces round 189's world moment.
   if (postscript && playerInput !== null) turnData.world_postscript = fillTemplate(loadTemplate('encounter/world_postscript.txt'), { enemy: { name: character.name } }).trim();
