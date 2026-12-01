@@ -97,7 +97,8 @@ test('a conversation on the road, then Continue takes the rails to the next one'
   const { server, user, s } = await mount();
   await user.click(await screen.findByRole('button', { name: /^Talk to / }));
   const sheet = await screen.findByRole('region', { name: 'Saying hello' });
-  expect(sheet.textContent).toContain(s().encounter.character.role);
+  expect(sheet.textContent).toContain(s().encounter.road.place); // the owner (2026-12-01): the place alone under the title
+  expect(sheet.textContent).not.toContain(s().encounter.character.role);
   await user.type(within(sheet).getByRole('textbox'), server.fullAnswer(s().learnerId));
   await user.click(within(sheet).getByRole('button', { name: /^Send/ }));
   await screen.findByText('New: 100 % said cleanly.');

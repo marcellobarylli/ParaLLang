@@ -970,7 +970,7 @@ export default function DungeonScreen({ useStore, speech = browserSpeech(), ambi
         {onRoad && state.roadPhase === 'travel' && <RoadCaption state={state} />}
         {onRoad && state.roadPhase === 'travel' && state.roadBreathing && <RoadBreath state={state} />}
         {roadTalking && <EncounterSheet state={state} site={null} sites={{}} speech={speech} height={sheetHeight} onHeight={setSheetHeight}
-          road={{ led, title: roadEncounter?.road.title ?? 'A conversation', subtitle: roadEncounter ? `${roadEncounter.character.name}, ${roadEncounter.character.role} · ${roadEncounter.road.place}` : '' }} />}
+          road={{ led, title: roadEncounter?.road.title ?? 'A conversation', subtitle: roadEncounter?.road.place ?? '' }} />}
         {atTitle && <TitleScreen state={state} gate={titleGate} />}
         {!onRoad && phase === 'world' && <WorldCard state={state} cleared={cleared} />}
         {!onRoad && phase === 'overview' && <OverviewCard state={state} sites={sites} />}
