@@ -371,3 +371,17 @@ The owner: "looks amazing. The trunks can be 2x as wide though" ([`trail/intervi
    farthest before a trunk (`clearestFacing` in `aesthetic/src/scene/hollow.js`). Claude's: with trunks this wide a
    tree straight ahead filled the crack ([before](shots/06-wide-trunks-a-tree-ahead.jpg),
    [after](shots/07-wide-trunks-the-crack-turned.jpg)). No tree is moved or left out.
+
+## Amendment (2026-12-01): the roots on the roof made to read (owner, after the wide trunks)
+
+The owner: "I dont see the inverted roots that follow the graph edges along the ceiling yet tho"
+([`trail/interview.md`](trail/interview.md), Q8). They were built (one a way between built sites) but 8 m thick
+against 60 m trunks and the same colour as the roof.
+
+1. **A root is 30 m thick where it leaves a tree and half that where the two halves meet**, sags 45 m and wanders
+   30 m, in a colour darker than the roof, so it shows against it
+   ([looking up](shots/08-the-roots-on-the-roof.jpg)).
+2. **A trunk's top flares less** (0.9 of its radius, the foot still 2.4): it runs into its roots rather than ending in
+   a cap.
+3. **The crack shot looks 1 m above the follower's middle**, so more of the crack and the roof shows over it
+   ([the shot](shots/09-crack-with-the-roots.jpg)); 2.2 m pushed the follower behind the conversation panel.

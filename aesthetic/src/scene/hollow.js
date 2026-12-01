@@ -30,19 +30,20 @@ export const HOLLOW = Object.freeze({
   wedge: 72 * DEG, // half the angle round the crack's facing in which trees are built
   turn: 30 * DEG, // how far the crack may turn from the facing asked for, towards the clearest line of sight
   trunk: Object.freeze({ radius: 30, vary: 0.3, // the owner: twice as wide (it was 15)
-    flare: 2.4, flareShare: 0.12, sides: 10, rows: 16, far: 1100 }),
-  roots: Object.freeze({ radius: 6, sag: 24, wander: 16, sides: 6, tubular: 10, reach: 2200 }),
+    flare: 2.4, flareTop: 0.9, flareShare: 0.12, sides: 10, rows: 16, far: 1100 }), // the top flares less: it runs into its roots
+  // The roots along the roof (the owner: they should read): thick where they leave a tree, thinner halfway, sagging.
+  roots: Object.freeze({ radius: 15, middle: 0.5, sag: 45, wander: 30, sides: 7, tubular: 8, reach: 2200 }),
   fog: Object.freeze({ near: 300, far: 3000, colour: Object.freeze([0.63, 0.75, 0.8]) }),
   floor: Object.freeze([0.2, 0.25, 0.28]), // the owner: the floor as dark as the trees; the light is the space between
   roof: Object.freeze([0.09, 0.12, 0.15]),
   bark: Object.freeze({ low: Object.freeze([0.24, 0.3, 0.34]), high: Object.freeze([0.07, 0.09, 0.12]) }),
-  rootColour: Object.freeze([0.1, 0.13, 0.16]),
+  rootColour: Object.freeze([0.045, 0.055, 0.07]), // darker than the roof, so they show against it
   writing: 0.125, // texture repeats per metre (a glyph a little over a metre tall)
   inside: Object.freeze({ radius: 10, wall: 2.2, sides: 48, colour: Object.freeze([0.025, 0.028, 0.032]), rim: Object.freeze([0.3, 0.4, 0.47]), glow: 0.7, writing: 0.3 }),
   crack: Object.freeze({ width: 8, height: 58, below: 9, rows: 48, jag: 0.35 }), // the owner: twice as wide
   // The inner root the player and the follower stand on, across the inside of the tree and out through the crack's
   // foot; the follower `talk` metres in front of the camera (the road's distance at a site, round 247).
-  root: Object.freeze({ radius: 1.8, talk: 6.5, camera: 0.7, eye: 1.55 }),
+  root: Object.freeze({ radius: 1.8, talk: 6.5, camera: 0.7, eye: 1.55, lookUp: 1 }), // `lookUp`: metres over the follower's middle the shot looks at, for more of the roof
   ledgeAt: 0.5, // of the cave's height: where the ledge (and the follower) is
   black: Object.freeze({ far: 160 }), // metres the black fog clears to before the blue comes
 });
@@ -85,13 +86,13 @@ export function hollowSites(graph, at, facing, { spread = 1, reach = HOLLOW.reac
 // A world tree's trunk, from the floor (y = 0) to the roof, flared at both ends.
 // Far trunks (beyond HOLLOW.trunk.far, deep in the fog) are coarser.
 function trunkGeometry(radius, far = false) {
-  const { flare, flareShare } = HOLLOW.trunk;
+  const { flare, flareTop, flareShare } = HOLLOW.trunk;
   const [sides, rows] = far ? [6, 8] : [HOLLOW.trunk.sides, HOLLOW.trunk.rows];
   const points = [];
   for (let k = 0; k <= rows; k += 1) {
     const t = k / rows;
-    const near = Math.max(0, 1 - t / flareShare) ** 2 + Math.max(0, 1 - (1 - t) / flareShare) ** 2;
-    points.push(new Vector2(radius * (1 + flare * near), t * HOLLOW.height));
+    const near = flare * Math.max(0, 1 - t / flareShare) ** 2 + flareTop * Math.max(0, 1 - (1 - t) / flareShare) ** 2;
+    points.push(new Vector2(radius * (1 + near), t * HOLLOW.height));
   }
   return new LatheGeometry(points, sides);
 }
@@ -220,18 +221,18 @@ export function createHollow({ graph, at, facing: asked, uniforms, spread = 1, s
       const end = byId.get(other);
       if (!end || end.distance > HOLLOW.roots.reach || other < site.id) continue;
       const r = HOLLOW.roots.radius * (0.7 + 0.6 * hash2(site.node.i + end.node.i, site.node.j + end.node.j, seed + 2));
-      const top = height - r * 0.6;
+      const top = height - r * 0.35;
       const [dx, dz] = [end.x - site.x, end.z - site.z];
       const span = Math.hypot(dx, dz) || 1;
       const [nx, nz] = [-dz / span, dx / span];
       const swing = (hash2(site.node.i * 3 + end.node.i, site.node.j * 5 + end.node.j, seed + 3) * 2 - 1) * HOLLOW.roots.wander;
-      const points = [0, 0.25, 0.5, 0.75, 1].map((t) => {
-        const bend = Math.sin(t * Math.PI);
-        return new Vector3(site.x + dx * t + nx * swing * bend, top - HOLLOW.roots.sag * bend * Math.min(1, span / 300), site.z + dz * t + nz * swing * bend);
-      });
-      const geometry = taperedTube(new CatmullRomCurve3(points), HOLLOW.roots.tubular, HOLLOW.roots.sides, r * 1.4, r * 1.4);
-      builder.add('root', geometry, { uv: 'box', uvScale: HOLLOW.writing, color: HOLLOW.rootColour, jitter: 0.08 });
-      geometry.dispose();
+      const at = (t) => { const bend = Math.sin(t * Math.PI); return new Vector3(site.x + dx * t + nx * swing * bend, top - HOLLOW.roots.sag * bend * Math.min(1, span / 300), site.z + dz * t + nz * swing * bend); };
+      // Two halves, each from a tree to the middle, thick at the tree and thinner where they meet.
+      for (const half of [[0, 0.17, 0.34, 0.5], [1, 0.83, 0.66, 0.5]]) {
+        const geometry = taperedTube(new CatmullRomCurve3(half.map(at)), HOLLOW.roots.tubular, HOLLOW.roots.sides, r, r * HOLLOW.roots.middle);
+        builder.add('root', geometry, { uv: 'box', uvScale: HOLLOW.writing, color: HOLLOW.rootColour, jitter: 0.08 });
+        geometry.dispose();
+      }
       roots += 1;
     }
   }
@@ -279,7 +280,7 @@ export function createHollow({ graph, at, facing: asked, uniforms, spread = 1, s
     follower: follower.position.clone(),
     // The crack shot: the camera at the far side of the shaft from the crack, at eye height, looking at the figure.
     eye: along(cameraAt, 0, ledge + eye),
-    look: along(followerAt, 0, ledge + focus * 0.8),
+    look: along(followerAt, 0, ledge + focus * 0.8 + HOLLOW.root.lookUp),
     // Where the camera comes into the tree from the shaft above, looking down.
     top: new Vector3(-fx * radius * 0.2, ledge + 70, -fz * radius * 0.2),
   });

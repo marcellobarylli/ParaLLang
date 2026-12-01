@@ -59,3 +59,6 @@ cheaply only when it is needed etc."
 
 ### Q7 (11:58): the owner on the inner root's shot
 - **Answer (verbatim):** "looks amazing. The trunks can be 2x as wide though"
+
+### Q8 (12:02): the owner on the roof
+- **Answer (verbatim):** "cool! I dont see the inverted roots that follow the graph edges along the ceiling yet tho"
