@@ -69,7 +69,7 @@ export function jumpTargets(curriculum, streamlined = true) {
     const next = units[index + 1];
     const rises = Boolean(next) && next.cefr !== unit.cefr;
     if (streamlined ? (index + 1) % GATE_EVERY === 0 : true) {
-      // Round 243: the gate that ends a level can also be jumped to at its first conversation, so its whole route is walked.
+      // Round 249: the gate that ends a level can also be jumped to at its first conversation, so its whole route is walked.
       if (streamlined && rises) targets.push({ value: `gatefirst:${unit.id}`, label: `${unit.cefr} · the gate after ${index + 1}, from its first conversation (Angkor Wat, all five)` });
       if (streamlined || rises) targets.push({ value: `gate:${unit.id}`, label: `${unit.cefr} · the gate after ${index + 1}${streamlined ? ', its last conversation' : ''}${rises ? ` (then ${next.cefr}: the land is pulled)` : ''}` });
     }

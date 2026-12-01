@@ -6,7 +6,7 @@
 # Coordinates are Angkor world units (about 2 m each; aesthetic/src/scene/layout.js): x across, z along the axis. The
 # temple faces +z, the way Angkor Wat faces west.
 #
-# Round 243: the level's gate is five conversations, one at each site below, in this order (the start, then the file's
+# Round 249: the level's gate is five conversations, one at each site below, in this order (the start, then the file's
 # order: server/src/road/encounters.js, legacyGateFor). The route climbs from outside the moat to the top of the temple:
 #
 #   1. The Lion Terrace     outside, on the landing by the naga heads: the whole west front across the moat
@@ -18,7 +18,7 @@
 #   5. The Top of the Bakan  up the steep stairs to the Bakan's west door, turned round in its doorway: the whole site
 #                           below, down the axis to the moat and the avenue (the keeper waits over the stairs)
 #
-# `stand` (round 243) is where the camera stands at a site, when that is not on its path short of it; `look_up` raises
+# `stand` (round 249) is where the camera stands at a site, when that is not on its path short of it; `look_up` raises
 # the point it looks at (metres above the character). Each walk climbs the stairs at the axis and goes through the
 # gallery pavilions' passages (|x| under 1 on the first two tiers).
 id: angkor_wat

@@ -10,7 +10,7 @@ export function toClientDungeon(file) {
     goal: file.goal,
     entrance: file.entrance.map((point) => [...point]),
     // Round 122: `figure` names the 3D figure of the site's character (null: the beacon).
-    // Round 243: `stand`, where the camera stands at the site (null: on its path, short of it); `lookUp`, metres above the character it looks.
+    // Round 249: `stand`, where the camera stands at the site (null: on its path, short of it); `lookUp`, metres above the character it looks.
     sites: file.sites.map((site) => Object.freeze({ id: site.id, encounterId: site.encounter, name: site.name, at: [...site.at], characterName: null, figure: site.figure ?? null, stand: site.stand ? [...site.stand] : null, lookUp: site.look_up ?? 0 })),
     paths: file.paths.map(({ between, via = [] }) => Object.freeze({ between: [...between], via: via.map((point) => [...point]) })),
   });

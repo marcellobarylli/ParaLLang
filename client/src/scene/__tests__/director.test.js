@@ -656,7 +656,7 @@ test('an entry from the road walks in at eye height outside the gate, then walks
   for (const [from, to] of [[0, 1], [1, 2]]) { d.walk(from, to); run(d, d.arrival + 2, check); expect([d.site, d.arrived]).toEqual([to, true]); }
 });
 
-// Round 243: Angkor Wat's level gate walks five sites from outside the moat to the Bakan's west door. A site with a
+// Round 249: Angkor Wat's level gate walks five sites from outside the moat to the Bakan's west door. A site with a
 // `stand` is held from there, looking at the site (and `lookUp` above it); the camera turns there on the spot. The
 // walks climb the stairs at a walking pace, measured along the ground.
 describe('Angkor Wat: stands, a turn, and stairs', async () => {

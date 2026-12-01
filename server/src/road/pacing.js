@@ -35,7 +35,7 @@ export const PACING = Object.freeze({
   checkpointGap: 1, // conversations between a unit's last lesson (or a failed try) and its checkpoint
   hints: Object.freeze({ lesson: 3, unit: 3, repair: 2, review: 1, checkpoint: 0, gate: 2 }),
   gateEvery: 3, // round 185: streamlined mode's gate comes after this many units
-  levelGateParts: 5, // round 243: the gate that ends a level (in Angkor Wat) has this many conversations, over all the level's units
+  levelGateParts: 5, // round 249: the gate that ends a level (in Angkor Wat) has this many conversations, over all the level's units
   escalation: 0.05, // the share of target language rises by this much per turn
   recent: 8, // scores kept
 });
@@ -96,7 +96,7 @@ export function gateDue(curriculum, progress) {
   const units = curriculum.units.slice(from, done);
   const gateId = units.at(-1).id;
   const part = progress.gates?.[gateId]?.parts ?? 0;
-  // Round 243: the gate that ends a level is the level's own: PACING.levelGateParts conversations over all its units.
+  // Round 249: the gate that ends a level is the level's own: PACING.levelGateParts conversations over all its units.
   if (endsLevel(curriculum, done - 1)) {
     const levelUnits = unitsOfLevel(curriculum, done - 1);
     const groups = levelGateGroups(levelUnits.map((unit) => unit.id));
@@ -115,17 +115,17 @@ export function endsLevel(curriculum, index) {
   const next = curriculum.units[index + 1];
   return Boolean(unit && next) && stageCefr(curriculum, unit) !== stageCefr(curriculum, next);
 }
-/** Round 243: the units of the level of the unit at `index`, in order. */
+/** Round 249: the units of the level of the unit at `index`, in order. */
 export function unitsOfLevel(curriculum, index) {
   const cefr = stageCefr(curriculum, curriculum.units[index]);
   return curriculum.units.filter((unit) => stageCefr(curriculum, unit) === cefr);
 }
-/** Round 243: a level's unit ids cut into PACING.levelGateParts runs in order, as even as they go (12 units: 2, 3, 2, 3, 2). */
+/** Round 249: a level's unit ids cut into PACING.levelGateParts runs in order, as even as they go (12 units: 2, 3, 2, 3, 2). */
 export function levelGateGroups(unitIds) {
   const parts = Math.min(PACING.levelGateParts, unitIds.length);
   return Array.from({ length: parts }, (_, p) => unitIds.slice(Math.round((p * unitIds.length) / parts), Math.round(((p + 1) * unitIds.length) / parts)));
 }
-/** Round 243: how many conversations the gate whose last unit is at `index` has. */
+/** Round 249: how many conversations the gate whose last unit is at `index` has. */
 export function gatePartsAt(curriculum, index) {
   if (endsLevel(curriculum, index)) return levelGateGroups(unitsOfLevel(curriculum, index)).length;
   return index + 1 - Math.floor(index / PACING.gateEvery) * PACING.gateEvery;
@@ -167,7 +167,7 @@ export function levelRose(curriculum, before, after) {
  * `index` is complete, with the marks it had or full marks, and its gates are played; the unit at `index` and all
  * after it are untouched. With `gate`, the learner stands before the gate that closes the unit at `index` instead:
  * streamlined, the last conversation of the gate of its three units; otherwise the unit's own gate, its lessons done.
- * Round 243: with `first` too (streamlined), the gate's first conversation, so all of it can be walked.
+ * Round 249: with `first` too (streamlined), the gate's first conversation, so all of it can be walked.
  */
 export function jumpProgress(curriculum, progress, { index, gate = false, first = false, streamlined = false, step = 0 }) {
   const lessons = {};
@@ -182,7 +182,7 @@ export function jumpProgress(curriculum, progress, { index, gate = false, first 
   for (let end = PACING.gateEvery; end <= complete; end += PACING.gateEvery) {
     const id = curriculum.units[end - 1].id;
     const owed = gate && streamlined && end === complete;
-    // Round 243: a gate that ends a level has more conversations; `first` stands before the gate's first of them.
+    // Round 249: a gate that ends a level has more conversations; `first` stands before the gate's first of them.
     const played = owed ? (first ? 0 : gatePartsAt(curriculum, end - 1) - 1) : gatePartsAt(curriculum, end - 1);
     if (played > 0) gates[id] = { parts: played, scores: new Array(played).fill(1), step };
   }
@@ -195,7 +195,7 @@ export function jumpProgress(curriculum, progress, { index, gate = false, first 
 }
 
 /**
- * Round 243: the objectives of one conversation of the gate that ends a level, over the units of its run: three, the
+ * Round 249: the objectives of one conversation of the gate that ends a level, over the units of its run: three, the
  * k-th from unit k (round the run) and its k-th lesson, so units and lessons mix. The third objective of each lesson,
  * which neither the unit's conversation (the first) nor an earlier gate (the second) asked for.
  */

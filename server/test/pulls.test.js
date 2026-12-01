@@ -149,7 +149,7 @@ test('the level is the stage of the unit the learner is in, and a gate owed belo
   assert.equal(a2, 12);
   assert.equal(levelAt(curriculum, emptyProgress(), { streamlined: true }), 'A1');
   // Streamlined: the last unit of A1 done, its gate owed: still A1. The gate's last conversation played: A2.
-  // Round 243: the gate that ends a level has PACING.levelGateParts conversations; the last is over units 11 and 12.
+  // Round 249: the gate that ends a level has PACING.levelGateParts conversations; the last is over units 11 and 12.
   const owed = jumpProgress(curriculum, emptyProgress(), { index: a2 - 1, gate: true, streamlined: true, step: 20 });
   assert.deepEqual([gateDue(curriculum, owed).part, gateDue(curriculum, owed).partUnitIds], [PACING.levelGateParts - 1, [curriculum.units[a2 - 2].id, curriculum.units[a2 - 1].id]]);
   assert.equal(levelAt(curriculum, owed, { streamlined: true }), 'A1');
@@ -269,7 +269,7 @@ test('the full pacing pulls at the gate of the last unit of a level', async (t) 
   assert.deepEqual(view.road.event.pull.sites, [view.road.at]);
 });
 
-// Round 243: the gate that ends a level is the level's own: five conversations over all its units (12 in A1: runs of
+// Round 249: the gate that ends a level is the level's own: five conversations over all its units (12 in A1: runs of
 // 2, 3, 2, 3, 2), three objectives each, from different units and lessons; the jump can stand before its first.
 test('the gate that ends a level has five conversations over all the level\'s units', () => {
   const { curriculum } = loadGameContent({ language: 'it' });

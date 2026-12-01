@@ -588,7 +588,7 @@ export const roadMethods = {
 
   // Round 213: the developer's jump (Settings, "Developer"): the learner is put down at a unit of the curriculum,
   // every unit before it complete, where they stand on the road. `gate` puts them before the gate that closes the
-  // unit instead (streamlined: its last conversation, or with `first` its first, round 243). `unpull` forgets the pulls, so that one can be watched again.
+  // unit instead (streamlined: its last conversation, or with `first` its first, round 249). `unpull` forgets the pulls, so that one can be watched again.
   // Nothing is pulled by a jump itself: a pull comes of the conversation that crosses a level.
   async jumpRoad(learnerId, request) {
     assertLearnerId(learnerId);
@@ -596,7 +596,7 @@ export const roadMethods = {
     const index = curriculum.units.findIndex((unit) => unit.id === request?.unitId);
     if (index < 0) throw validationError('Unknown unit.');
     const gate = request.gate === true;
-    const fromStart = gate && request.first === true; // round 243: before the gate's first conversation, not its last
+    const fromStart = gate && request.first === true; // round 249: before the gate's first conversation, not its last
     return this.serialized(learnerId, async () => {
       const envelope = await this.loadEnvelope(learnerId);
       const staged = clone(envelope);

@@ -165,7 +165,7 @@ test('the world file: places joined by paths, one of them this dungeon, and a fo
 // Round 218: Angkor Wat, where the gate that ends a level stands (the level `angkor`, aesthetic/src/scene/temple.js).
 // Only the road's gates open it. Every site and every point of every path and of the entrance is on dry ground, off
 // the libraries, and crosses the enclosure's west gopura only through its central passage.
-// Round 243: five sites, the level gate's five conversations, on a route from outside the moat to the Bakan's west
+// Round 249: five sites, the level gate's five conversations, on a route from outside the moat to the Bakan's west
 // door. In the temple a route keeps to the west stairs and the gallery pavilions' passages (temple.js, PASSAGE).
 test('Angkor Wat is bundled for the gates only, and walks on its plan', () => {
   expect(GATE_DUNGEONS).toEqual([ANGKOR_WAT]);
@@ -220,7 +220,7 @@ test('Angkor Wat is bundled for the gates only, and walks on its plan', () => {
   for (const [name, points] of lines) for (const point of along(points)) expect(problem(point), `${name} at ${point.map((v) => v.toFixed(1))}`).toBeNull();
   // The camera walks on the causeways and the terrace of honour.
   expect([angkorHeightAt(0, 63), angkorHeightAt(0, 40), angkorHeightAt(0, 30.5), angkorHeightAt(-9, 37), angkorHeightAt(0, 100)]).toEqual([0.82, 0.7, 1, 0, 0]);
-  // Round 243: and up the west stairs to the tiers: the first (2.4), the second (6.4) and the Bakan (12.9).
+  // Round 249: and up the west stairs to the tiers: the first (2.4), the second (6.4) and the Bakan (12.9).
   expect([angkorHeightAt(0, 22), angkorHeightAt(0, 18), angkorHeightAt(0, 14), angkorHeightAt(0, 10.75), angkorHeightAt(0, 7.2)].map((y) => Math.round(y * 100) / 100)).toEqual([2.4, 4.4, 6.4, 9.65, 12.9]);
   // Each walk climbs without a drop: along the route the ground never falls more than a stair's step at once.
   for (const [a, b] of [['terrace_of_honour', 'bakan_stair'], ['bakan_stair', 'bakan_summit']]) {

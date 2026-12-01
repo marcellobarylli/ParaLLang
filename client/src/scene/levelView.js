@@ -22,14 +22,14 @@ const LEVELS = {
   taprohm: { heightAt: taProhmHeightAt, box: { minX: -TA_PROHM.outer, maxX: TA_PROHM.outer, minZ: -TA_PROHM.outer, maxZ: TA_PROHM.outer } },
   // Round 133: The Kiln is Ta Prohm's plan under another theme: the same heights and the same box.
   kiln: { heightAt: taProhmHeightAt, box: { minX: -TA_PROHM.outer, maxX: TA_PROHM.outer, minZ: -TA_PROHM.outer, maxZ: TA_PROHM.outer } },
-  angkor: { heightAt: angkorHeightAt, box: { minX: -70, maxX: 70, minZ: -70, maxZ: 70 }, climb: true }, // round 243: its walks climb stairs
+  angkor: { heightAt: angkorHeightAt, box: { minX: -70, maxX: 70, minZ: -70, maxZ: 70 }, climb: true }, // round 249: its walks climb stairs
   // Round 133: the mountain climbs from the valley at +z to the summit plateau at -z; the orbit looks at its middle.
   micromort: { heightAt: micromortHeightAt, box: { minX: -100, maxX: 100, minZ: -200, maxZ: 100, centreY: 50 } },
 };
 // Round 218: the walking surfaces of Angkor Wat (aesthetic/src/scene/temple.js, buildCauseways), so the camera walks
 // on the causeways and the terrace of honour, not through them. Elsewhere the temple grounds are flat at 0. Each
 // surface is a rectangle of its height, eased to the ground over a unit at its edges.
-// Round 243: and the temple's west stairs and tiers (buildTemple), which the level gate's route climbs to the Bakan.
+// Round 249: and the temple's west stairs and tiers (buildTemple), which the level gate's route climbs to the Bakan.
 // A stair is a slope: `y` at z0 (its top) down to `y1` at z1 (its foot).
 const ANGKOR_SURFACES = [
   { x: 3.8, z0: 50, z1: 82, y: 0.82 }, // the naga causeway over the moat

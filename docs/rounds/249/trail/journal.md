@@ -1,4 +1,4 @@
-# Journal: round 243
+# Journal: round 249
 
 Append only. Times are UTC.
 
@@ -10,3 +10,4 @@ Append only. Times are UTC.
 | 4 | 2026-11-30 approx. | 12-01 05:48 | run | Claude (Opus 5.5) | Browser pane, real client, scripted server: the A1 gate 1 of 5 opens at The Lion Terrace; each stop stepped and shot. Four placements changed on sight (first stop to the landing, the pool to its north-west corner with the keeper over the water, the fourth to the second tier's court, the summit to the Bakan's west door mouth) | `../findings.md` |
 | 5 | 12-01 approx. | 12-01 05:48 | run | Claude (Opus 5.5) | Full suites stalled about 1,000 s at a time (the machine pausing), failing timing-bound tests at random; each failed file run again alone. Known failures on this Mac: `runner` timing, `@anthropic-ai/sdk` missing | `../findings.md` |
 | 6 | 12-01 06:23 | 06:23 | closed | Claude (Opus 5.5) | Every file that stalled passes alone (client 10 files, 110 tests; server CLI adapters 37; aesthetic 96; build ok); committed on `claude/angkor-summit`, not merged | `../findings.md` |
+| 7 | 12-01 08:43 | 08:43 | amended | Claude (Opus 5.5) | Renumbered from 243: another session's round 243 (a pull at every stage) is on `main`; this is round 249 | `../architecture.md` |

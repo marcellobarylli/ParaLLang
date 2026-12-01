@@ -34,7 +34,7 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
-## Addendum 2026-12-01: round 243, Angkor Wat's gate: five conversations up the temple
+## Addendum 2026-12-01: round 249, Angkor Wat's gate: five conversations up the temple
 
 The gate that ends a level (A1 to A2, A2 to B1) is now the level's own: five conversations over all its units (A1's
 twelve in runs of 2, 3, 2, 3, 2), three objectives each, played at five sites of Angkor Wat on a route that starts
@@ -46,7 +46,7 @@ level gate was three conversations over units 10 to 12 at ground level, and the 
 conversation" showed one; Settings now also jumps to a level gate's first conversation. Seen in the desktop app's
 browser pane at phone size with a scripted server, the walks stepped from the console; **not on a phone**. On branch
 `claude/angkor-summit`, **not merged or deployed**.
-[Architecture](docs/rounds/243/architecture.md), [findings](docs/rounds/243/findings.md).
+[Architecture](docs/rounds/249/architecture.md), [findings](docs/rounds/249/findings.md).
 
 ## Addendum 2026-11-30: round 242, the gates always strict, with hearts
 
@@ -2397,7 +2397,7 @@ Newest first.
 
 | Round | Date | Topic | Design record | Findings | Commits |
 |---|---|---|---|---|---|
-| 243 | 12-01 | Angkor Wat's gate, the gate that ends a level: five conversations over the level's units, on a route from outside the moat to the top of the Bakan (open gallery passages, stairs climbed, a site's camera stand); a jump to a level gate's first conversation | [243](docs/rounds/243/architecture.md) | [findings](docs/rounds/243/findings.md) | branch `claude/angkor-summit`, not merged |
+| 249 | 12-01 | Angkor Wat's gate, the gate that ends a level: five conversations over the level's units, on a route from outside the moat to the top of the Bakan (open gallery passages, stairs climbed, a site's camera stand); a jump to a level gate's first conversation | [243](docs/rounds/249/architecture.md) | [findings](docs/rounds/249/findings.md) | branch `claude/angkor-summit`, not merged |
 | 242 | 11-30 | The gates always strict: 3 hearts, a mistake costs one and is said again, small slips (accents, typos) cost none, passed only with every objective met, going on with no hearts, a bonus for hearts kept; live grading check of 78 answers; deployed | [242](docs/rounds/242/architecture.md) | [findings](docs/rounds/242/findings.md) | round 242 build, merged to `main` |
 | 241 | 11-29 | The narration heard twice: a clip's length bounded by its text (output cap, one retake, a second long clip left to the device's voice); Word Hockey's card says it is played while the reply loads; deployed | [241](docs/rounds/241/architecture.md) | [findings](docs/rounds/241/findings.md) | round 241 build, merged to `main` |
 | 240 | 11-29 | German, the sixth language: a pack mirroring the Italian, adapted; ß folds to ss; the road acts as Bavaria; the hosted server plays six languages; deployed | [240](docs/rounds/240/architecture.md) | [findings](docs/rounds/240/findings.md) | round 240 build, merged to `main` |

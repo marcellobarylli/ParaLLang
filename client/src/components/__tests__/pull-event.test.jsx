@@ -76,7 +76,7 @@ test('Settings has "Developer": the mode is off until ticked and kept; without a
   await user.click(screen.getByRole('button', { name: 'Jump' }));
   expect(onJump).toHaveBeenLastCalledWith({ unitId: 'three', gate: true, first: false, unpull: true });
   expect(await screen.findByText(/The gate is the next site/)).toBeTruthy();
-  // Round 243: the gate that ends a level, from its first conversation (its whole route in Angkor Wat).
+  // Round 249: the gate that ends a level, from its first conversation (its whole route in Angkor Wat).
   await user.selectOptions(screen.getByLabelText('Jump to'), 'gatefirst:three');
   await user.click(screen.getByRole('button', { name: 'Jump' }));
   expect(onJump).toHaveBeenLastCalledWith({ unitId: 'three', gate: true, first: true, unpull: true });

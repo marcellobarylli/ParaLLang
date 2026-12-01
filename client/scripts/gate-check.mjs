@@ -72,7 +72,7 @@ await game.run(async ({ page, check, shot, tap, runtime }) => {
   check(/Enter Angkor Wat/.test(label), `the way on after the last unit of A1 is "${label}"`);
   await shot('02-before-angkor-wat');
 
-  // Round 243: the gate that ends a level is five conversations, at the five sites of Angkor Wat's route.
+  // Round 249: the gate that ends a level is five conversations, at the five sites of Angkor Wat's route.
   for (let part = 1; part <= 5; part += 1) {
     await tap(onward);
     await page.waitForTimeout(3000);

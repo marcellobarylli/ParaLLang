@@ -24,7 +24,7 @@ export const LEGACY_ORDER = Object.freeze(['ta_prohm', 'the_kiln', 'micromort_mo
 // 213) stands in Angkor Wat, whatever the turn of LEGACY_ORDER would give. The other gates go round LEGACY_ORDER as
 // before, so none of them moves; Angkor Wat is in no turn.
 export const LEVEL_GATE = 'angkor_wat';
-// Round 243: endsLevel lives in pacing.js (the gate that ends a level has its own conversations there too).
+// Round 249: endsLevel lives in pacing.js (the gate that ends a level has its own conversations there too).
 const turnOf = (dungeons) => [...LEGACY_ORDER.filter((id) => dungeons?.has(id)), ...[...(dungeons?.keys() ?? [])].filter((id) => !LEGACY_ORDER.includes(id) && id !== LEVEL_GATE)];
 const placed = (dungeon, site) => Object.freeze({ id: dungeon.id, name: dungeon.name, level: dungeon.level, site: Object.freeze({ id: site.id, name: site.name }) });
 /** The dungeon a unit's gate stands in ({ id, name, level, site: { id, name } }, the site being its start), or null. */
@@ -41,7 +41,7 @@ export function legacyDungeonFor(dungeons, curriculum, unitId) {
  * Round 185: the dungeon a gate of streamlined mode stands in, at the site of its `part`-th conversation (the start
  * first, then the dungeon's other sites in order), in the same shape as legacyDungeonFor's. The gates go round
  * LEGACY_ORDER as the units' gates do: the first gate (after units 1 to 3) is Ta Prohm's.
- * Round 243: Angkor Wat's file lists its five sites in the order of its route, so the level gate's five
+ * Round 249: Angkor Wat's file lists its five sites in the order of its route, so the level gate's five
  * conversations walk it from outside the moat to the Bakan's west door.
  */
 export function legacyGateFor(dungeons, curriculum, gateId, part = 0) {
@@ -80,7 +80,7 @@ function unitOf(curriculum, activity, currentUnitId) {
   return byLesson ?? curriculum.units.find((unit) => unit.id === (activity.unitId ?? currentUnitId)) ?? curriculum.units.at(-1);
 }
 
-// Round 243: a conversation of a level's gate asks over a run of units: their titles, joined.
+// Round 249: a conversation of a level's gate asks over a run of units: their titles, joined.
 const partTitle = (curriculum, activity, unit) => (activity.partUnitIds?.length
   ? activity.partUnitIds.map((id) => curriculum.units.find((candidate) => candidate.id === id)?.title).filter(Boolean).join(', ')
   : unit.title);
