@@ -110,24 +110,22 @@ test('a conversation on the road, then Continue takes the rails to the next one'
   expect((await screen.findByRole('region', { name: next.offer.title })).textContent).toContain(next.offer.character.name);
 });
 
-test('after a conversation See map opens the map, which shows each site ahead and walks to the one picked', async () => {
+test('after a conversation "Choose next destination from map" opens the map, which shows each site ahead and walks to the one picked', async () => {
   const { server, user, s } = await mount();
   await user.click(await screen.findByRole('button', { name: /^Talk to / }));
   const sheet = await screen.findByRole('region', { name: 'Saying hello' });
   await user.type(within(sheet).getByRole('textbox'), server.fullAnswer(s().learnerId));
   await user.click(within(sheet).getByRole('button', { name: /^Send/ }));
   await screen.findByRole('button', { name: 'Continue' });
-  // Round 249 (the owner): Continue first, then See map, which opens the map to choose the next site there.
+  // Round 249 (the owner): Continue first, then the map choice (round 252: "Choose next destination from map"), which opens the map to choose the next site there.
   const [first, second] = screen.getByRole('button', { name: 'Continue' }).closest('.way-on').querySelectorAll('button');
-  expect([first.textContent, second.textContent]).toEqual(['Continue', 'See map']);
+  expect([first.textContent, second.textContent]).toEqual(['Continue', 'Choose next destination from map']);
   await user.click(second);
   const map = await screen.findByRole('main', { name: 'The map of the road' });
-  const ahead = within(map).getAllByRole('button', { pressed: false });
   expect(within(map).getAllByRole('button', { pressed: true })).toHaveLength(1);
   const target = s().road.frontier.find((site) => !site.recommended && site.offer.kind !== 'egg') ?? s().road.frontier[0];
   await user.click(map.querySelectorAll('.map-ahead')[s().road.frontier.indexOf(target)]);
   expect(map.textContent).toContain(target.offer.character.description);
-  expect(ahead.length).toBeGreaterThanOrEqual(0);
   await user.click(within(map).getByRole('button', { name: 'Walk here' }));
   await vi.waitFor(() => expect(s().road.at).toBe(target.id));
   expect(s().roadPanel).toBe(null);

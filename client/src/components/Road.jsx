@@ -107,7 +107,9 @@ function OfferLine({ offer }) {
 }
 
 // The way on after a conversation, or at a site where nobody waits. Round 249 (the owner): the road is always on rails.
-// Continue takes the pacing's choice; See map opens the map, where any site ahead can be picked and walked to.
+// Continue takes the pacing's choice; the second button opens the map, where any site ahead can be picked and walked
+// to (round 252: worded "Choose next destination from map", the owner's words).
+export const MAP_CHOICE = 'Choose next destination from map';
 function WayOn({ state }) {
   const { road } = state;
   const next = road.frontier.find((site) => site.id === road.rails) ?? null;
@@ -115,7 +117,7 @@ function WayOn({ state }) {
   // Round 213 (issue #23): a change of level has pulled the land. The way on leads to the map first, where it is seen.
   if (road.event) return <button type="button" className="primary-button big-button" onClick={state.playRoadEvent} disabled={busy || state.roadEventLoading}>{state.roadEventLoading ? 'One moment…' : 'Continue'}</button>;
   if (!road.frontier.length) return <p>The road ends here, which it is not supposed to do.</p>;
-  const seeMap = <button type="button" className={next ? 'secondary-button' : 'primary-button big-button'} onClick={() => state.openRoadPanel('map')} disabled={busy}>See map</button>;
+  const seeMap = <button type="button" className={next ? 'secondary-button' : 'primary-button big-button'} onClick={() => state.openRoadPanel('map')} disabled={busy}>{MAP_CHOICE}</button>;
   if (!next) return seeMap;
   return (
     <>

@@ -17,8 +17,8 @@
 //                { part: 2, seed, node, met } back, dying; { done: true }
 //
 // A placed egg that the player can no longer reach (a new landscape, or a site that has fallen out of the sites ahead)
-// is placed again on the next site that qualifies. An egg is never the rails' site: on rails the player finds it on
-// the map (the owner's choice), or by taking the rails off. Pure, like the rest of the road: the same save, road and
+// is placed again on the next site that qualifies. An egg is never the rails' site: the player finds it on the map,
+// chosen in place of Continue (the owner's choice). Pure, like the rest of the road: the same save, road and
 // frontier give the same eggs, so a read places them as the next write keeps them.
 
 import { hash } from './terrain.js';
