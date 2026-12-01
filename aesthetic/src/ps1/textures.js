@@ -524,6 +524,34 @@ function sand(seed) {
   return c;
 }
 
+// Round 250: the layered rock of a canyon's wall: level beds of pale, buff and dark stone, each of its own
+// thickness, their edges a little uneven, with grain and a few fallen blocks' dark notches. The texture is laid on a
+// wall with its rows by height, so the beds run level along the wall, as they do in a canyon.
+function strata(seed) {
+  const W = 64;
+  const c = canvas(W, W);
+  const r = createRandom(seed);
+  const beds = [];
+  for (let y = 0; y < W;) {
+    const thick = r.int(3, 9);
+    beds.push({ from: y, to: y + thick, col: [C.strataLight, C.strataBuff, C.strataDark][r.int(0, 2)], soft: r.chance(0.5) });
+    y += thick;
+  }
+  beds[beds.length - 1].to = W;
+  for (let y = 0; y < W; y++) {
+    for (let x = 0; x < W; x++) {
+      const yy = wrap(y + Math.round((valueNoise2(x / 8, 0, 8, seed) - 0.5) * 2), W);
+      const bed = beds.find((b) => yy >= b.from && yy < b.to);
+      let col = scale(bed.col, yy === bed.to - 1 ? 0.8 : 1);
+      if (bed.soft) col = add(col, (valueNoise2(x / 3, yy / 2, 22, seed + 1) - 0.5) * 18);
+      col = add(col, (valueNoise2(x, y, 64, seed + 2) - 0.5) * 16);
+      c.set(x, y, col);
+    }
+  }
+  for (let i = 0; i < 12; i++) { const [x, y] = [r.int(0, W - 2), r.int(0, W - 3)]; for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1], [0, 2]]) c.set(x + a, y + b, scale(C.strataDark, 0.62)); }
+  return c;
+}
+
 // Thatch: straw laid down the roof in courses, each course's lower edge in shadow, the strands of uneven colour.
 function thatch(seed) {
   const W = 32;
@@ -616,5 +644,6 @@ export function createTextures(seed = 7) {
     thatch: toTexture(thatch(seed + 20), 'thatch'),
     daub: toTexture(daub(seed + 21), 'daub'),
     cobble: toTexture(cobble(seed + 22), 'cobble'),
+    strata: toTexture(strata(seed + 23), 'strata'), // round 250
   };
 }

@@ -34,6 +34,18 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-12-01: round 250, chasm plateaus
+
+The endless land has **chasm plateaus** in any biome but the High Peaks (about a fifth of the land beyond 1.5 km of
+the origin): the land raised (or cut down) to one level in flat tiers, standing over the country round it in a cliff,
+and cut by long, meandering canyons about 470 m apart, down to a river, in two steps, with walls of layered rock.
+A plateau follows the land's rules: most are wooded, some bare highland over 36 m, a few under snow over 58 m. A desert
+on a plateau is the tenth biome, the **Red Rock Desert** (`mesa`): rust earth, red layered rock, cacti and scrub, no
+dunes, and never higher than 50 m, so never snow. A site on a plateau reads "Chasm Plateau · Woodland"; no settlement
+stands in a canyon. Tests pass; seen as pictures of the level and the map, **not played in the game, not on a phone**.
+On branch `claude/chasm-plateau`, **not merged or deployed**. [Architecture](docs/rounds/250/architecture.md),
+[findings](docs/rounds/250/findings.md).
+
 ## Addendum 2026-12-01: round 248, smoother flocks and hunters
 
 The boids steer round trees and mushrooms smoothly, 5 m clear (the 99th percentile of jerk among trees 9 m/s³, from
@@ -2460,6 +2472,7 @@ Newest first.
 
 | Round | Date | Topic | Design record | Findings | Commits |
 |---|---|---|---|---|---|
+| 250 | 12-01 | Chasm plateaus in any biome: land raised to one level in tiers, a cliff at its edge, long canyons cut to a river with layered rock walls; the Red Rock Desert (`mesa`), a desert plateau brown and red, never snow; not merged | [250](docs/rounds/250/architecture.md) | [findings](docs/rounds/250/findings.md) | round 250 build, on `claude/chasm-plateau` |
 | 248 | 12-01 | Smoother flocks: continuous avoidance 5 m clear of trees and mushrooms, eased steering (jerk among trees 193 to 9 m/s³); two hunters 3× the size and 1.3× as fast chase the flocks, which flee and scatter round them; not merged | [248](docs/rounds/248/architecture.md) | [findings](docs/rounds/248/findings.md) | round 248 build, merged to `main` |
 | 247 | 12-01 | The road's default view at a site framed by what it must hold (the figure, its ground, the sky), a gentle sway; a walk's camera at eye height over the ground (it flew up to 92 m over sunk land); no walk into sunk country (the frontier reaches through sunk sites, routes go round them) | [247](docs/rounds/247/architecture.md) | [findings](docs/rounds/247/findings.md) | round 247 build, merged to `main` |
 | 246 | 11-30 | Six more biomes (redwoods, emberwood, blossom, savanna, desert, the high peaks) chosen by two noises; villages and towns founded on flat enough ground, levelling their plot, their street grid hooked into the graph (sites at crossings, `street` ways); thatch and a shrine, stone, tiles and a temple of Angkor's towers; on the map; characters told where they are; deployed | [246](docs/rounds/246/architecture.md) | [findings](docs/rounds/246/findings.md) | round 246 build, merged to `main` |

@@ -109,11 +109,22 @@ export const BIOMES = Object.freeze({
     tint: Object.freeze({ meadow: [0.96, 1.0, 0.86], forest: [0.78, 0.9, 0.76] }),
     map: Object.freeze({ meadow: [[112, 140, 88], [160, 166, 120]], forest: [[60, 100, 70], [100, 126, 86]], wood: 0.16 }),
   }),
+  // Round 250: the desert on a chasm plateau: not sand and dunes but brown earth and red rock, as in a western.
+  // `strata`: its rock is banded in layers. (Every plateau's canyon walls are banded; this desert's most.)
+  mesa: Object.freeze({
+    name: 'Red Rock Desert', wet: 0.76, firs: false, strata: 1,
+    density: Object.freeze({ water: 0, shore: 0.12, meadow: 0.022, forest: 0.12, highland: 0.012, snow: 0 }),
+    trees: Object.freeze([[0.34, 'cactus'], [1, 'shrub']]),
+    treesBy: Object.freeze({ shore: Object.freeze([[0.7, 'round'], [1, 'shrub']]) }), // cottonwoods by the river
+    ground: Object.freeze({ meadow: 'sand', forest: 'sand' }),
+    tint: Object.freeze({ shore: [0.96, 0.84, 0.66], meadow: [0.98, 0.66, 0.46], forest: [0.9, 0.66, 0.46], highland: [1.22, 0.74, 0.5] }),
+    map: Object.freeze({ shore: [[176, 150, 108], [176, 150, 108]], meadow: [[178, 104, 62], [204, 132, 84]], forest: [[160, 104, 64], [184, 124, 78]], highland: [[166, 84, 52], [150, 76, 48]], wood: 0.06, crown: [104, 120, 70] }),
+  }),
 });
 export const BIOME = Object.freeze({
   // The first is the starting biome. The first three are round 160's; a point's biome is read from two very low
   // noises, how wet the country is and how warm (round 246), and a third that raises the high peaks.
-  order: Object.freeze(['jungle', 'woodland', 'steppe', 'redwood', 'emberwood', 'blossom', 'savanna', 'desert', 'peaks']),
+  order: Object.freeze(['jungle', 'woodland', 'steppe', 'redwood', 'emberwood', 'blossom', 'savanna', 'desert', 'peaks', 'mesa']),
   home: 620, // metres round the origin that are always the starting biome
   edge: 380, // and the width of the margin over which the noise takes over
   scale: 2400, // metres: the size of the noises that choose a biome
@@ -130,6 +141,20 @@ export const BIOME = Object.freeze({
   // (they come in over `margin` metres), so the country a road starts in is as it always was.
   peaks: Object.freeze({ scale: 2100, cut: 0.7, soft: 0.06, rise: 190, foot: 0.2, ridge: 640, clear: 1300, margin: 700, steep: 0.95 }),
   dunes: Object.freeze({ height: 7, across: 70, along: 190, soft: 0.035 }), // a desert's dunes
+  // Round 250: the chasm plateaus, in any biome. A fourth noise, `scale` metres across, over `cut` is plateau: the
+  // land there is raised (or cut down) to one level, between `level[0]` and `level[1]` metres and the same over a
+  // plateau's breadth (a noise `levelScale` across, in flat tiers `tier` metres apart, each stepping to the next over
+  // the last `step` of its share of the noise), with a cliff at its edge (`soft` is how sharply it comes in). In hot,
+  // dry country a plateau stands no higher than `dryTop`, under the snow. Long, deep river valleys are cut into it: where a warped noise `canyon.scale` across crosses its middle, down to
+  // `canyon.floor` (a river), in two steps, a wall to a bench and a wall to the river (`depth` of the cut is the lower
+  // wall's). `bed`, `bench` and `rim` are how far, in metres, from the canyon's middle the river's bed ends, the bench
+  // begins and ends and the rim is reached; the canyons' noise `reach`es a little beyond the plateau's (in `soft`s).
+  // There are none within `clear` metres of the origin (they come in over `margin`), and none in the high peaks.
+  plateau: Object.freeze({
+    scale: 1900, cut: 0.64, soft: 0.018, clear: 1500, margin: 600, level: Object.freeze([16, 66]), levelScale: 3200, tier: 12, step: 0.1, dryTop: 50,
+    canyon: Object.freeze({ scale: 470, long: 2.4, bend: 600, bendScale: 2400, wind: 80, windScale: 340, floor: -1.6, depth: 0.55, bed: 10, bench: [22, 36], rim: 50, reach: 0.4 }),
+    steep: 1.1, // a face steeper than this, rise over run, is bare rock
+  }),
 });
 // Round 192: the undergrowth: ferns, flowers and little bushes, for the look of the land alone (the server does not
 // read it). One candidate a `grid` metres square; the chance that one grows is by cover and kind, times the biome's
@@ -151,6 +176,7 @@ export const UNDERGROWTH = Object.freeze({
     savanna: Object.freeze({ fern: 0, flower: 0.5, bush: 1.2 }),
     desert: Object.freeze({ fern: 0, flower: 0.06, bush: 0.3 }),
     peaks: Object.freeze({ fern: 0.5, flower: 0.9, bush: 0.6 }),
+    mesa: Object.freeze({ fern: 0, flower: 0.08, bush: 0.5 }), // round 250
   }),
   size: Object.freeze({ fern: [0.55, 0.5], flower: [0.32, 0.22], bush: [0.6, 0.6] }), // [least, spread] radius, metres
 });
@@ -232,6 +258,9 @@ export function ridged(x, y, seed, octaves = 4) {
  *   slopeAt(x, z)    rise over run, from heights 3 m apart
  *   coverAt(x, z)    'water' | 'shore' | 'meadow' | 'forest' | 'highland' | 'snow'
  *   biomeAt(x, z)    the biome the point lies in: a key of BIOMES (round 160)
+ *   plateauAt(x, z)  round 250: how much of a chasm plateau the point is on, 0 to 1
+ *   canyonAt(x, z)   round 250: how far, in metres, the point is from the middle of a canyon (Infinity when far);
+ *                    a canyon is cut where plateauAt's noise reaches, a little beyond the plateau's own edge
  *   treesIn(cx, cz)  the trees of chunk (cx, cz): [{ x, z, y, height, kind, tint }], `kind` a key of TREE_HEIGHT
  *   surfaceAt(x, z)  round 213: the ground, or the water where the ground is under it
  *   towns            round 246: the villages and towns of the landscape (towns.js); `heightAt` is the land once
@@ -255,6 +284,52 @@ export function createTerrain(seed = 1) {
     const n = fbm(x / P.scale + 91.7, z / P.scale - 55.3, s + 101, 2);
     return n <= P.cut - P.soft ? 0 : smoothstep(P.cut - P.soft, P.cut + P.soft, n) * smoothstep(P.clear, P.clear + P.margin, r);
   }
+  // Round 250: the chasm plateaus. The noise that says where they lie, read once for a point: [the plateau's share,
+  // nothing to 1 on it; and the canyons' share, which reaches a little further, so a river valley runs on out of the
+  // plateau's foot before it fades]. The high peaks have none.
+  const L = BIOME.plateau;
+  function plateauMask(x, z, peak = peakOf(x, z)) {
+    const r = Math.hypot(x, z);
+    if (r <= L.clear || peak >= 1) return [0, 0];
+    const n = fbm(x / L.scale - 23.9, z / L.scale + 67.1, s + 131, 2);
+    const lo = L.cut - L.soft;
+    if (n <= lo - L.canyon.reach * L.soft) return [0, 0];
+    const k = smoothstep(L.clear, L.clear + L.margin, r) * (1 - peak);
+    return [n <= lo ? 0 : smoothstep(lo, L.cut + L.soft, n) * k, smoothstep(lo - L.canyon.reach * L.soft, L.cut, n) * k];
+  }
+  const plateauOf = (x, z) => plateauMask(x, z)[0];
+  // How far, in metres, a point is from the middle of a canyon: the line where a smooth noise crosses its middle,
+  // found from the point by Newton steps (each moves the point by the noise's offset over its slope, down the slope),
+  // so every canyon is as wide as every other. The noise is stretched `long` times along a direction of the seed's,
+  // and read through two warps, a broad one (`bend` metres, `bendScale` across) that swings the valleys round and a
+  // small one (`wind`, `windScale`) that makes them meander: so the line runs in long valleys rather than closing
+  // into rings.
+  const C0 = L.canyon;
+  const [cosC, sinC] = [Math.cos(hash2(7, 11, s + 143) * Math.PI), Math.sin(hash2(7, 11, s + 143) * Math.PI)];
+  function canyonNoise(x, z) {
+    const px = x + (valueNoise(x / C0.bendScale + 4.1, z / C0.bendScale - 7.7, s + 145) - 0.5) * 2 * C0.bend
+      + (fbm(x / C0.windScale - 1.3, z / C0.windScale + 2.9, s + 147, 2) - 0.5) * 2 * C0.wind;
+    const pz = z + (valueNoise(x / C0.bendScale - 13.3, z / C0.bendScale + 5.1, s + 149) - 0.5) * 2 * C0.bend
+      + (fbm(x / C0.windScale + 6.7, z / C0.windScale - 3.7, s + 151, 2) - 0.5) * 2 * C0.wind;
+    return valueNoise((px * cosC + pz * sinC) / (C0.scale * C0.long) + 8.3, (pz * cosC - px * sinC) / C0.scale + 29.9, s + 139) - 0.5;
+  }
+  function canyonOff(x, z) {
+    let n = canyonNoise(x, z);
+    if (Math.abs(n) > 0.16) return Infinity;
+    const e = 2;
+    let [qx, qz] = [x, z];
+    for (let step = 0; step < 3; step += 1) {
+      const [gx, gz] = [(canyonNoise(qx + e, qz) - n) / e, (canyonNoise(qx, qz + e) - n) / e];
+      const g2 = gx * gx + gz * gz;
+      if (g2 < 1e-12 || Math.abs(n) / Math.sqrt(g2) > C0.rim * 4) return Infinity;
+      qx -= (n * gx) / g2;
+      qz -= (n * gz) / g2;
+      if (Math.hypot(qx - x, qz - z) > C0.rim * 1.5) return Infinity;
+      n = canyonNoise(qx, qz);
+      if (Math.abs(n) < 0.0005) break;
+    }
+    return Math.abs(n) < 0.003 ? Math.hypot(qx - x, qz - z) : Infinity;
+  }
 
   // The land's own height, before a settlement levels its plot.
   function baseHeightAt(x, z) {
@@ -275,14 +350,42 @@ export function createTerrain(seed = 1) {
     // Round 246: the high peaks, far from the origin: a massif with sharp ridges, on the land's own shape.
     const peak = peakOf(x, z);
     if (peak > 0) h += land * peak * P.rise * (P.foot + (1 - P.foot) * ridged(wx / P.ridge + 13.1, wz / P.ridge - 7.9, s + 97, 5) ** 1.15);
+    const [plateau, canyons] = plateauMask(x, z, peak);
     // And a desert's dunes: long crests lying across the wind, on dry ground above the shore.
     if (h > 1) {
       const home = homeOf(x, z);
       const [dry, hot] = [BIOME.cuts[1] - wetOf(x, z, home), heatOf(x, z, home) - BIOME.heat[1]];
-      if (dry > 0 && hot > 0 && peak < 1) {
+      if (dry > 0 && hot > 0 && peak < 1 && plateau < 1) {
         const D = BIOME.dunes;
         const [u, v] = [x * 0.87 + z * 0.5, z * 0.87 - x * 0.5];
-        h += smoothstep(0, D.soft, dry) * smoothstep(0, D.soft, hot) * (1 - peak) * smoothstep(1, 4, h) * D.height * ridged(u / D.across, v / D.along, s + 113, 2);
+        h += smoothstep(0, D.soft, dry) * smoothstep(0, D.soft, hot) * (1 - peak) * (1 - plateau) * smoothstep(1, 4, h) * D.height * ridged(u / D.across, v / D.along, s + 113, 2);
+      }
+    }
+    // Round 250: a chasm plateau. The land is drawn to the plateau's level (a cliff where it comes in), keeping a
+    // little of its own shape; then the canyons are cut into it, down to their rivers, in two steps. Out at sea the
+    // plateau does not reach: at the coast it stands over the water in a cliff.
+    if (canyons > 0) {
+      if (plateau > 0) {
+        // Most plateaus are low enough to be wooded; some are bare highland and a few are under snow. The level comes
+        // in tiers `tier` metres apart, flat, each stepping up to the next in a cliff.
+        const rise = (L.level[1] - L.level[0]) * smoothstep(0.25, 0.8, fbm(x / L.levelScale + 61.7, z / L.levelScale - 4.3, s + 137, 2)) ** 1.8;
+        const tier = Math.floor(rise / L.tier);
+        let level = L.level[0] + L.tier * (tier + smoothstep(1 - L.step, 1, rise / L.tier - tier));
+        // A hot, dry plateau stays under the snow: its top is bare red rock at most (`dryTop`).
+        if (level > L.dryTop) {
+          const home = homeOf(x, z);
+          const [dry, hot] = [BIOME.cuts[1] - wetOf(x, z, home), heatOf(x, z, home) - BIOME.heat[1]];
+          if (dry > -BIOME.dunes.soft && hot > -BIOME.dunes.soft) level = lerp(level, L.dryTop, smoothstep(-BIOME.dunes.soft, 0, dry) * smoothstep(-BIOME.dunes.soft, 0, hot));
+        }
+        h = lerp(h, level + hills * 0.04 + detail * 0.6, plateau * smoothstep(0.02, 0.22, land));
+      }
+      const C = L.canyon;
+      if (h > C.floor) {
+        const off = canyonOff(x, z);
+        if (off < C.rim) {
+          const rise = C.depth * smoothstep(C.bed, C.bench[0], off) + (1 - C.depth) * smoothstep(C.bench[1], C.rim, off);
+          h = lerp(h, C.floor + (h - C.floor) * rise, canyons);
+        }
       }
     }
     return h;
@@ -290,14 +393,21 @@ export function createTerrain(seed = 1) {
 
   // Round 160: the biome of a point. Round the origin it is the starting biome; further out the noises choose.
   function biomeAt(x, z) {
-    if (peakOf(x, z) > 0.5) return 'peaks';
+    const peak = peakOf(x, z);
+    if (peak > 0.5) return 'peaks';
     const home = homeOf(x, z);
     const [wet, heat] = [wetOf(x, z, home), heatOf(x, z, home)];
-    return BIOME.table[wet > BIOME.cuts[0] ? 0 : wet > BIOME.cuts[1] ? 1 : 2][heat < BIOME.heat[0] ? 0 : heat > BIOME.heat[1] ? 2 : 1];
+    const biome = BIOME.table[wet > BIOME.cuts[0] ? 0 : wet > BIOME.cuts[1] ? 1 : 2][heat < BIOME.heat[0] ? 0 : heat > BIOME.heat[1] ? 2 : 1];
+    // Round 250: a plateau keeps the biome it lies in, but a desert raised into one is red rock and brown earth.
+    return biome === 'desert' && plateauMask(x, z, peak)[0] > 0.5 ? 'mesa' : biome;
   }
 
   // Round 246: the villages and towns, which level the ground they stand on.
-  const towns = createTowns({ seed: s, hash: hash2, heightAt: baseHeightAt, biomeAt, settles: (biome) => BIOMES[biome]?.settled !== false });
+  // Round 250: none stands in a canyon (its plot's heights are read 44 m apart, and would step over a river).
+  const towns = createTowns({
+    seed: s, hash: hash2, heightAt: baseHeightAt, biomeAt, settles: (biome) => BIOMES[biome]?.settled !== false,
+    open: (x, z) => plateauMask(x, z)[1] === 0 || canyonOff(x, z) > L.canyon.rim + 12,
+  });
   const heightAt = (x, z) => towns.settle(x, z, baseHeightAt(x, z));
 
   function slopeAt(x, z) {
@@ -310,9 +420,12 @@ export function createTerrain(seed = 1) {
   function coverAt(x, z, h = heightAt(x, z)) {
     if (h < TERRAIN.waterY) return 'water';
     if (h < 1.6) return 'shore';
-    // Round 246: in the high peaks a face too steep to hold snow is bare rock.
-    if (h > 58) return peakOf(x, z) > 0.5 && Math.hypot(heightAt(x + 4, z) - heightAt(x, z), heightAt(x, z + 4) - heightAt(x, z)) / 4 > P.steep ? 'highland' : 'snow';
+    // Round 246: in the high peaks a face too steep to hold snow is bare rock. Round 250: and on a chasm plateau a
+    // canyon's wall or the plateau's cliff is bare rock at any height (the trees keep off it already: treesIn).
+    const steep = () => Math.hypot(heightAt(x + 4, z) - h, heightAt(x, z + 4) - h) / 4;
+    if (h > 58) return (peakOf(x, z) > 0.5 && steep() > P.steep) || (plateauMask(x, z)[1] > 0.2 && steep() > L.steep) ? 'highland' : 'snow';
     if (h > 36) return 'highland';
+    if (plateauMask(x, z)[1] > 0.2 && steep() > L.steep) return 'highland';
     return moistureAt(x, z) > BIOMES[biomeAt(x, z)].wet ? 'forest' : 'meadow';
   }
 
@@ -384,5 +497,5 @@ export function createTerrain(seed = 1) {
 
   const surfaceAt = (x, z) => Math.max(heightAt(x, z), TERRAIN.waterY);
 
-  return Object.freeze({ seed: s, waterY: TERRAIN.waterY, heightAt, baseHeightAt, slopeAt, coverAt, biomeAt, biomes: BIOMES, moistureAt, treesIn, undergrowthIn, surfaceAt, towns });
+  return Object.freeze({ seed: s, waterY: TERRAIN.waterY, heightAt, baseHeightAt, slopeAt, coverAt, biomeAt, plateauAt: plateauOf, canyonAt: canyonOff, biomes: BIOMES, moistureAt, treesIn, undergrowthIn, surfaceAt, towns });
 }

@@ -403,6 +403,10 @@ it calls Claude through the owner's subscription (the `claude-cli` adapter).
   biome, a village, a town), `node client/scripts/map-shots.mjs` of the map's picture, and
   `node client/scripts/town-check.mjs` plays a walk to the village near the start (all need Playwright on
   `NODE_PATH` but the second).
+  From round 250 the land also has **chasm plateaus** in any biome (`BIOME.plateau` in `terrain.js`: a fourth noise
+  raises the land to one level in tiers, and canyons are cut where a sixth crosses its middle, `canyonAt` being the
+  true distance to that line), and a tenth biome, the Red Rock Desert (`mesa`), the desert on a plateau. Steep walls
+  are bare rock, laid in the level with the layered `strata` texture. `server/test/plateau.test.js` holds the rules.
   From round 162 the client ships one file of pulled 3D models, `client/public/models/nature.glb` (34 kB: palms,
   broad-leaved trees, pines, bushes and stones, CC0, by flo-bit); `client/public/models/ASSETS.md` records each
   asset's source and licence, and `client/scripts/make-models.mjs` makes the file from the sources. It is loaded

@@ -45,7 +45,9 @@ export function parseNodeId(id) {
 const ORTHOGONAL = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 
 export function createGraph(terrain) {
-  const { seed, heightAt, slopeAt, coverAt, biomeAt } = terrain;
+  const { seed, heightAt, slopeAt, coverAt, biomeAt, plateauAt } = terrain;
+  // Round 250: a site on a chasm plateau says so (`plateau: true`); elsewhere a site is as it was.
+  const onPlateau = (x, z) => (plateauAt && plateauAt(x, z) > 0.5 ? { plateau: true } : {});
   const towns = terrain.towns ?? null; // round 246
   const townOf = (i, j) => (towns ? towns.ofCell(i, j) : null);
   const nodes = new Map();
@@ -73,7 +75,7 @@ export function createGraph(terrain) {
       const y = heightAt(x, z);
       const { place, feature } = towns.crossingOf(town, i, j);
       return remember(nodes, id, Object.freeze({
-        id, i, j, x, z, y, cover: coverAt(x, z, y), biome: biomeAt ? biomeAt(x, z) : null,
+        id, i, j, x, z, y, cover: coverAt(x, z, y), biome: biomeAt ? biomeAt(x, z) : null, ...onPlateau(x, z),
         town: Object.freeze({ id: town.id, kind: town.kind, name: town.name, place, feature, crossings: town.w * town.h }),
       }));
     }
@@ -85,7 +87,7 @@ export function createGraph(terrain) {
       const score = slopeAt(x, z) * 10 + (y < 3 ? 0.6 : 0) + (y > 60 ? 1.5 : 0) + 0.2 * hash(i + k, j - k, seed + 403);
       if (!best || score < best.score) best = { score, x, z, y };
     }
-    const node = best ? Object.freeze({ id, i, j, x: best.x, z: best.z, y: best.y, cover: coverAt(best.x, best.z, best.y), biome: biomeAt ? biomeAt(best.x, best.z) : null }) : null; // `biome`: round 160
+    const node = best ? Object.freeze({ id, i, j, x: best.x, z: best.z, y: best.y, cover: coverAt(best.x, best.z, best.y), biome: biomeAt ? biomeAt(best.x, best.z) : null, ...onPlateau(best.x, best.z) }) : null; // `biome`: round 160
     return remember(nodes, id, node);
   }
 

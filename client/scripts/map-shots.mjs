@@ -4,7 +4,8 @@
 //
 //   node client/scripts/map-shots.mjs [seed ...]      (default: 4242 and 77)
 //
-// The pictures go to docs/rounds/246/shots/ as map-<seed>-<what>.png, each pixel of the map drawn 3 x 3.
+// The pictures go to docs/rounds/246/shots/ (or $MAP_SHOTS) as map-<seed>-<what>.png, each pixel of the map drawn
+// 3 x 3. Round 250: and a chasm plateau's canyons, and the Red Rock Desert.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { deflateSync } from 'node:zlib';
@@ -12,7 +13,7 @@ import { createTerrain } from '../../server/src/road/terrain.js';
 import { createGraph } from '../../server/src/road/graph.js';
 import { ROAD_MAP, createMapView, renderMap } from '../src/roadMap.js';
 
-const OUT = resolve(import.meta.dirname, '..', '..', 'docs', 'rounds', '246', 'shots');
+const OUT = process.env.MAP_SHOTS ? resolve(process.env.MAP_SHOTS) : resolve(import.meta.dirname, '..', '..', 'docs', 'rounds', '246', 'shots');
 const ZOOM = 3;
 
 // A PNG of RGBA pixels: the signature, a header, the rows deflated, an end. Each chunk carries its CRC.
@@ -79,7 +80,7 @@ for (const seed of seeds.length ? seeds : [4242, 77]) {
   const village = nearest.find((candidate) => candidate.kind === 'village' && candidate.id !== '0,0');
   if (village) shot('village', round(village.cx, village.cz, 200));
   // One place in each of the new biomes: the nearest point of a coarse scan whose surroundings are the same biome.
-  for (const biome of ['desert', 'redwood', 'emberwood', 'blossom', 'savanna', 'peaks']) {
+  for (const biome of ['desert', 'redwood', 'emberwood', 'blossom', 'savanna', 'peaks', 'mesa']) {
     let best = null;
     for (let x = -14000; x <= 14000; x += 350) {
       for (let z = -14000; z <= 14000; z += 350) {
@@ -91,4 +92,13 @@ for (const seed of seeds.length ? seeds : [4242, 77]) {
     if (best) shot(biome, round(best.x, best.z, biome === 'peaks' ? 800 : 420));
     else console.log(`  no ${biome} found within 14 km`);
   }
+  // Round 250: the nearest canyon of a wooded chasm plateau, near and from further off.
+  let canyon = null;
+  for (let r = 2000; r < 14000 && !canyon; r += 120) {
+    for (let a = 0; a < 6.28 && !canyon; a += 0.05) {
+      const [x, z] = [Math.cos(a) * r, Math.sin(a) * r];
+      if (terrain.plateauAt(x, z) === 1 && terrain.canyonAt(x, z) < 8 && !['mesa', 'desert'].includes(terrain.biomeAt(x, z)) && terrain.heightAt(x + 120, z) > 20) canyon = { x, z };
+    }
+  }
+  if (canyon) { shot('plateau-canyon', round(canyon.x, canyon.z, 300)); shot('plateau-far', round(canyon.x, canyon.z, 900)); }
 }

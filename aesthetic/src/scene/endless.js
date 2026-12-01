@@ -36,6 +36,10 @@ export const ENDLESS = Object.freeze({
 const SAND = [1.5, 1.22, 0.9]; // a tint over the grass texture, as the Angkor level tints its dirt
 const COVER_TINT = { shore: SAND, meadow: [1.06, 1.04, 0.86], forest: [0.82, 0.92, 0.74], highland: [1, 1, 1], snow: [1, 1, 1], water: [0.9, 0.86, 0.72] };
 const PIT_TINT = [0.74, 0.68, 0.6]; // round 243: the dry bed of the abyss, over the rock texture
+// Round 250: a chasm plateau's walls. A cell of bare rock this steep (its corners' heights differ by more than this
+// share of its side) on a plateau, or in a biome whose rock is layered, is laid with the layered rock, its rows by
+// height, `STRATA.metres` of height to the texture; its tint is the biome's for high ground, or this one.
+const STRATA = { steep: 0.8, metres: 14, tint: [1.02, 0.98, 0.92] };
 const COVER_KEY = { shore: 'ground', meadow: 'ground', forest: 'ground', water: 'ground', highland: 'rock', snow: 'snow' };
 
 function geometryFrom({ positions, normals, uvs, colors }) {
@@ -249,7 +253,7 @@ export function buildChunk(terrain, materials, cx, cz, { detail = true, models =
     const length = Math.hypot(dx, 2 * size, dz);
     return [-dx / length, (2 * size) / length, -dz / length];
   };
-  const grounds = { ground: bucket(), rock: bucket(), snow: bucket(), sand: bucket() }; // `sand`: round 246, the desert
+  const grounds = { ground: bucket(), rock: bucket(), snow: bucket(), sand: bucket(), strata: bucket() }; // `sand`: round 246, the desert; `strata`: round 250
   // Round 246: whether a settlement reaches into this chunk (its fields and yards tint the ground).
   const settled = terrain.towns?.inBox(x0, z0, x0 + chunk, z0 + chunk).length > 0;
   const water = bucket();
@@ -289,15 +293,21 @@ export function buildChunk(terrain, materials, cx, cz, { detail = true, models =
       // yards have their own tints.
       const biome = terrain.biomes?.[terrain.biomeAt(mx, mz)];
       const made = settled && !pit && (cover === 'meadow' || cover === 'forest') ? terrain.towns.groundAt(mx, mz) : null;
-      const out = grounds[pit ? 'rock' : made ? 'ground' : biome?.ground?.[cover] ?? COVER_KEY[cover]];
-      const tint = pit ? PIT_TINT : made?.kind === 'field' ? FIELD_TINT[made.crop] : made ? YARD_TINT : biome?.tint?.[cover] ?? COVER_TINT[cover];
+      // Round 250: the walls of a chasm plateau's canyons and cliffs are layered rock, the beds level along them.
+      const rise = Math.max(h(i, j), h(i + 1, j), h(i, j + 1), h(i + 1, j + 1)) - Math.min(h(i, j), h(i + 1, j), h(i, j + 1), h(i + 1, j + 1));
+      const layered = !pit && cover === 'highland' && rise > STRATA.steep * size && (biome?.strata || (terrain.plateauAt?.(mx, mz) ?? 0) > 0.05);
+      const out = grounds[pit ? 'rock' : layered ? 'strata' : made ? 'ground' : biome?.ground?.[cover] ?? COVER_KEY[cover]];
+      const tint = pit ? PIT_TINT : layered ? biome?.tint?.highland ?? STRATA.tint : made?.kind === 'field' ? FIELD_TINT[made.crop] : made ? YARD_TINT : biome?.tint?.[cover] ?? COVER_TINT[cover];
+      // Along the wall: the texture's columns follow whichever way across the ground the wall runs more nearly.
+      const along = layered && Math.abs(h(i + 1, j) + h(i + 1, j + 1) - h(i, j) - h(i, j + 1)) > Math.abs(h(i, j + 1) + h(i + 1, j + 1) - h(i, j) - h(i + 1, j)) ? 'z' : 'x';
       // A chequer of two shades, the faceted look of a PS1 field.
       const shade = (((cx * cells + i) + (cz * cells + j)) & 1 ? 0.94 : 1.03) * (pit ? 1 - 0.3 * Math.min(1, (sunk - abyss.depth) / 60) : middle < terrain.waterY ? 0.7 : 1);
       for (const k of [0, 1, 2, 0, 2, 3]) {
         const [vi, vj] = corners[k];
         out.positions.push(x0 + vi * size, h(vi, vj), z0 + vj * size);
         out.normals.push(...normal(vi, vj));
-        out.uvs.push((x0 + vi * size) / 8, (z0 + vj * size) / 8);
+        if (layered) out.uvs.push((along === 'x' ? x0 + vi * size : z0 + vj * size) / 8, h(vi, vj) / STRATA.metres);
+        else out.uvs.push((x0 + vi * size) / 8, (z0 + vj * size) / 8);
         out.colors.push(tint[0] * shade, tint[1] * shade, tint[2] * shade);
       }
     }

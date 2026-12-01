@@ -402,7 +402,7 @@ export function createBoids(world, { terrain = world.terrain, obstacles = [], fl
 
   let guarded = 0; // how many times the last guard moved a flier (it should hardly ever have to)
   // The last guard, as the ground's is: a flier is never inside a trunk, a stem or a cap (it is moved out to its side).
-  function clear(flier, near, extra) {
+  function clear(flier, near, extra, least = BOIDS.speed.least) {
     for (const obstacle of near) {
       if (flier.p[1] > obstacle.top + extra) continue;
       const capped = obstacle.cap && flier.p[1] > obstacle.cap.from - extra;
@@ -415,7 +415,13 @@ export function createBoids(world, { terrain = world.terrain, obstacles = [], fl
       flier.p[0] = obstacle.x + ux * side;
       flier.p[2] = obstacle.z + uz * side;
       const inward = flier.v[0] * ux + flier.v[2] * uz;
-      if (inward < 0) { flier.v[0] -= inward * ux; flier.v[2] -= inward * uz; }
+      if (inward < 0) {
+        flier.v[0] -= inward * ux;
+        flier.v[2] -= inward * uz;
+        // Round 250: and it keeps its least speed, along the trunk's side.
+        const speed = Math.hypot(flier.v[0], flier.v[1], flier.v[2]);
+        if (speed > 1e-6 && speed < least) for (let k = 0; k < 3; k += 1) flier.v[k] *= least / speed;
+      }
     }
   }
 
@@ -439,7 +445,13 @@ export function createBoids(world, { terrain = world.terrain, obstacles = [], fl
     const s = Math.min(speeds.most, Math.max(speeds.least, speed)) / speed;
     for (let k = 0; k < 3; k += 1) { flier.v[k] *= s; flier.p[k] += flier.v[k] * dt; }
     const least = surface(flier.p[0], flier.p[2]) + BOIDS.altitude.clear * 0.5 + extra;
-    if (flier.p[1] < least) { flier.p[1] = least; flier.v[1] = Math.max(0, flier.v[1]); }
+    if (flier.p[1] < least) {
+      flier.p[1] = least;
+      flier.v[1] = Math.max(0, flier.v[1]);
+      // Round 250: a flier diving onto rising ground (a canyon's wall) keeps its speed by climbing.
+      const level = Math.hypot(flier.v[0], flier.v[2]);
+      if (Math.hypot(level, flier.v[1]) < speeds.least) flier.v[1] = Math.sqrt(speeds.least ** 2 - Math.min(level, speeds.least) ** 2);
+    }
   }
 
   // Where a flier faces: its velocity, followed over BOIDS.turn seconds (round 248), and its bank into the turn.
@@ -596,7 +608,7 @@ export function createBoids(world, { terrain = world.terrain, obstacles = [], fl
     for (const obstacle of obstaclesNear(hunter.p)) avoid(want, hunter, obstacle, hunterExtra);
     clampLength(want, BOIDS.steer * 3 * H.agility);
     fly(hunter, want, dt, hunterSpeeds, hunterExtra);
-    clear(hunter, obstaclesNear(hunter.p), hunterExtra);
+    clear(hunter, obstaclesNear(hunter.p), hunterExtra, hunterSpeeds.least);
   }
 
   function drawHunter(hunter, dt) {

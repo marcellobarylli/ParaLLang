@@ -63,6 +63,7 @@ const smooth = (e0, e1, x) => { const t = Math.min(1, Math.max(0, (x - e0) / (e1
  *   heightAt(x, z)      the land's own height, before any settlement levels it
  *   biomeAt(x, z)       the biome of a point (a settlement keeps out of BIOMES[...].settled === false)
  *   settles(biome)      whether a biome can hold a settlement
+ *   open(x, z)          round 250: whether a settlement may stand at a point (none in a chasm plateau's canyons)
  *
  * Returns:
  *
@@ -80,7 +81,7 @@ const smooth = (e0, e1, x) => { const t = Math.min(1, Math.max(0, (x - e0) / (e1
  * x1, z1 (its outer crossings), cols, rows (its streets' names), main: [a, b] (the crossing its shrine or temple
  * square is at), biome }.
  */
-export function createTowns({ seed, hash, heightAt, biomeAt = null, settles = () => true }) {
+export function createTowns({ seed, hash, heightAt, biomeAt = null, settles = () => true, open = () => true }) {
   const { cell, region, margin } = TOWNS;
   const regions = new Map();
   const layouts = new Map();
@@ -105,8 +106,9 @@ export function createTowns({ seed, hash, heightAt, biomeAt = null, settles = ()
     let [low, high, sum, count] = [Infinity, -Infinity, 0, 0];
     for (let a = -1; a <= 2 * w - 1; a += 1) {
       for (let b = -1; b <= 2 * h - 1; b += 1) {
-        const y = heightAt((i0 + 0.5 + a / 2) * cell, (j0 + 0.5 + b / 2) * cell);
-        if (y < dry || y > top) return null;
+        const [x, z] = [(i0 + 0.5 + a / 2) * cell, (j0 + 0.5 + b / 2) * cell];
+        const y = heightAt(x, z);
+        if (y < dry || y > top || !open(x, z)) return null;
         low = Math.min(low, y);
         high = Math.max(high, y);
         if (high - low > most) return null;

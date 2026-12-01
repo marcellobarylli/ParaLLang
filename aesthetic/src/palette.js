@@ -44,6 +44,10 @@ export const PALETTE = {
   // Round 246: the desert, and the villages and towns of the road
   sand: '#d9bf86',
   sandDark: '#b8975f',
+  // Round 250: the layered rock of a chasm plateau's canyon walls (tinted by the biome over it)
+  strataLight: '#dccbb0',
+  strataBuff: '#bfa07c',
+  strataDark: '#8c6c56',
   thatch: '#c2a25a',
   thatchDark: '#7d6534',
   daub: '#d8ccb0',

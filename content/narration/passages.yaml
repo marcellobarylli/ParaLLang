@@ -10,8 +10,9 @@
 #                                                      (round 246: `street` is from one crossing of a village or a
 #                                                      town to the next),
 #                          cover: shore|meadow|forest|highland|snow     in that kind of country,
-#                          biome: jungle|woodland|steppe|redwood|emberwood|blossom|savanna|desert|peaks
-#                                                      (round 160; six more in round 246) in that biome,
+#                          biome: jungle|woodland|steppe|redwood|emberwood|blossom|savanna|desert|peaks|mesa
+#                                                      (round 160; six more in round 246; `mesa`, the red rock
+#                                                      desert of a chasm plateau, in round 250) in that biome,
 #                          town: village|town          (round 246) at a crossing of a village or of a town; a passage
 #                                                      that asks for it comes before any that asks only for the
 #                                                      country,
@@ -171,6 +172,10 @@ passages:
     text: >-
       Sand lies in long ridges, combed by a wind with a tidy mind. The path crosses them without sinking, which
       the sand allows it and does not allow you.
+  - id: mesa_red_rock
+    when: { event: road_arrive, way: path, biome: mesa }
+    text: >-
+      The land stops at the edge of a red cliff, as if cut with a knife. A river sulks far below.
   - id: peaks_needle
     when: { event: road_arrive, way: path, biome: peaks }
     text: >-

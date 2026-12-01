@@ -14,8 +14,9 @@ import { answer, fullAnswer, moveTo, road, roadRuntime, startHere, talkHere } fr
 const content = loadGameContent({ language: 'it' });
 
 test('a biome says how wooded the country is, which trees grow and what colour it is; the first is the jungle', () => {
-  // Round 246: nine biomes, the first three as round 160 had them.
-  assert.deepEqual(Object.keys(BIOMES), ['jungle', 'woodland', 'steppe', 'redwood', 'emberwood', 'blossom', 'savanna', 'desert', 'peaks']);
+  // Round 246: nine biomes, the first three as round 160 had them. Round 250: and a tenth, the desert of a chasm
+  // plateau (server/test/plateau.test.js).
+  assert.deepEqual(Object.keys(BIOMES), ['jungle', 'woodland', 'steppe', 'redwood', 'emberwood', 'blossom', 'savanna', 'desert', 'peaks', 'mesa']);
   assert.deepEqual([...BIOME.order], Object.keys(BIOMES));
   assert.equal(BIOME.order[0], 'jungle');
   for (const biome of Object.values(BIOMES)) {
@@ -28,14 +29,15 @@ test('a biome says how wooded the country is, which trees grow and what colour i
   }
   assert.ok(BIOMES.jungle.wet < BIOMES.woodland.wet && BIOMES.woodland.wet < BIOMES.steppe.wet, 'the jungle closes over drier ground than the steppe does');
   assert.ok(BIOMES.jungle.density.forest > BIOMES.steppe.density.forest);
-  // The table of wetness by warmth holds every biome but the peaks, once; the wet and mild country is the jungle.
-  assert.deepEqual(BIOME.table.flat().sort(), [...Object.keys(BIOMES).filter((key) => key !== 'peaks'), 'jungle'].sort());
+  // The table of wetness by warmth holds every biome but the peaks and the plateau's desert, once; the wet and mild
+  // country is the jungle.
+  assert.deepEqual(BIOME.table.flat().sort(), [...Object.keys(BIOMES).filter((key) => key !== 'peaks' && key !== 'mesa'), 'jungle'].sort());
   assert.equal(BIOME.table[0][1], 'jungle');
   // What only some biomes say: a desert's ground is sand and its oases are palms, the hot biomes have no firs on
   // their high ground, and nothing is founded in the peaks.
   assert.deepEqual(BIOMES.desert.ground, { shore: 'sand', meadow: 'sand', forest: 'sand' });
   assert.equal(BIOMES.desert.treesBy.forest[0][1], 'palm');
-  assert.deepEqual(Object.keys(BIOMES).filter((key) => BIOMES[key].firs === false), ['savanna', 'desert']);
+  assert.deepEqual(Object.keys(BIOMES).filter((key) => BIOMES[key].firs === false), ['savanna', 'desert', 'mesa']);
   assert.deepEqual(Object.keys(BIOMES).filter((key) => BIOMES[key].settled === false), ['peaks']);
   // A redwood is far taller than the tree a pull is measured in, and changes no pull.
   assert.equal(TALLEST_TREE, 13);
@@ -54,7 +56,7 @@ test('every road starts in the jungle, and far enough off the other biomes are f
     assert.equal(graph.node(graph.start).biome, 'jungle');
     const seen = new Set();
     for (let x = -12000; x <= 12000; x += 400) for (let z = -12000; z <= 12000; z += 400) seen.add(terrain.biomeAt(x, z));
-    assert.deepEqual([...seen].sort(), Object.keys(BIOMES).sort(), `seed ${seed} has all nine within 12 km`);
+    assert.deepEqual([...seen].sort(), Object.keys(BIOMES).sort(), `seed ${seed} has all ten within 12 km`);
   }
 });
 

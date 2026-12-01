@@ -360,7 +360,7 @@ export const roadMethods = {
     const curriculum = this.curriculum();
     const graph = graphOf(road.seed);
     const currentUnitId = position(curriculum, road.progress).unit?.id ?? null;
-    const site = (id) => { const node = graph.node(id); return { id, name: placeName(road.seed, node), cover: node.cover, biome: node.biome, biomeName: BIOMES[node.biome]?.name ?? null, at: [Math.round(node.x * 10) / 10, Math.round(node.z * 10) / 10],
+    const site = (id) => { const node = graph.node(id); return { id, name: placeName(road.seed, node), cover: node.cover, biome: node.biome, biomeName: BIOMES[node.biome] ? `${node.plateau ? 'Chasm Plateau · ' : ''}${BIOMES[node.biome].name}` : null, at: [Math.round(node.x * 10) / 10, Math.round(node.z * 10) / 10],
       town: node.town ? { kind: node.town.kind, name: node.town.name } : null }; }; // `town`: round 246, a crossing of a village or a town
     const offer = (node, step, activity) => {
       const { unit, stage, title, character, dungeon } = describeActivity({ curriculum, seed: road.seed, node, step, activity, currentUnitId, dungeons: this.content.dungeons, followers: this.content.followers, boidwatcher: this.content.boidwatcher });
