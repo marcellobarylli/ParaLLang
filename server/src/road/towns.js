@@ -14,7 +14,8 @@
 // (`settle`). The fractal landscape is still what decides where a settlement can be; the settlement then levels its
 // own plot.
 //
-// What it does to the graph (graph.js). Every cell of the rectangle has its site at the cell's middle, so the sites
+// What it does to the graph (graph.js; round 255: at 1x, and wider see graph.js's `spacing`). Every cell of the
+// rectangle has its site at the cell's middle, so the sites
 // are the crossings of a square grid of streets one cell apart. Inside the rectangle the ways are the grid: every
 // two crossings side by side are joined by a straight street, and no diagonal. At the rectangle's edge nothing is
 // rewired: the ways out are the ones the landscape's own rule gives a site (natural ways where the ground is easy,
@@ -27,7 +28,7 @@
 // under each comes from the terrain they are handed.
 
 export const TOWNS = Object.freeze({
-  cell: 88, // metres between two crossings: the graph's cell (graph.js checks that it is)
+  cell: 88, // metres between two crossings, at every spacing of the graph (round 255: at 1x also the graph's cell)
   region: 8, // cells a side: one settlement at most in each
   margin: 1, // cells a settlement keeps from its region's edge
   chance: 0.86, // of a region trying for a settlement

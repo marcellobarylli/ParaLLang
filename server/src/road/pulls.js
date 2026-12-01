@@ -220,7 +220,7 @@ export function createPull(points, seed = 1, { radius = PULL.radius * GRAPH.cell
 export function withPulls(terrain, graph, pulled = [], { extra = null } = {}) {
   const points = extra ?? pullPoints(graph, pulled);
   if (!points.length) return { terrain, graph, pull: null };
-  const pull = createPull(points, terrain.seed);
+  const pull = createPull(points, terrain.seed, { radius: PULL.radius * (graph.cell ?? GRAPH.cell) }); // round 255: the graph's own cell
   const { pullAt } = pull;
   const heightAt = (x, z) => terrain.heightAt(x, z) + pullAt(x, z);
   // Round 243: how far under the sea's level the surface the land had now lies. `h` is the pulled ground there, when

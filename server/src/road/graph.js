@@ -20,6 +20,15 @@
 //          Those ways are drawn straight, and a diagonal leaves a settlement only from one of its four corners, so
 //          no way runs through its houses.
 
+//   spacing Round 255: the graph's cell is a property of a road (`road.spacing`, a developer's setting): 1, 2 or 2.5
+//          times GRAPH.cell. A settlement keeps its streets TOWNS.cell apart at every spacing. At 1x its crossings are
+//          cells of the graph, as above. Wider, the graph's own cells hold the sites of the open country (none stands
+//          within GRAPH.keepOff of a settlement's outer streets, and no natural way runs through its houses), and a
+//          settlement's crossings are sites of their own among them (ids `t:i,j`, in its streets' cells): joined by
+//          their streets, and each country site within a cell of the settlement joined straight to its nearest crossing
+//          on the settlement's edge (`hooks`). A forced way that would run through a settlement its site is hooked to
+//          gives way to those hooks.
+
 import { TERRAIN, hash } from './terrain.js';
 import { TOWNS } from './towns.js';
 
@@ -32,58 +41,84 @@ export const GRAPH = Object.freeze({
   easy: 0.12, // a natural way costs at most this much more than its length in cells (about half of all ways do)
   reach: 40, // how many cells a forced way may cross to find the next site
   cache: 6000, // entries kept per cache before it is emptied
+  spacings: Object.freeze([1, 2, 2.5]), // round 255: a road's spacing, times `cell`; 1 is the players' (the owner's decision)
+  keepOff: 66, // round 255, wider spacings: metres a site of the open country keeps from a settlement's outer streets
 });
 
-if (TOWNS.cell !== GRAPH.cell) throw new Error('A settlement\'s streets are one graph cell apart: TOWNS.cell must equal GRAPH.cell.');
+/** Round 255: a road's spacing made whole: 1, 2 or 2.5 (anything else is 1, today's land). */
+export const spacingOf = (value) => (GRAPH.spacings.includes(Number(value)) ? Number(value) : 1);
 
 export const nodeId = (i, j) => `${i},${j}`;
+/** Round 255: the id of a settlement's crossing on a graph wider than its streets: (i, j) is its cell of TOWNS.cell. */
+export const crossingId = (i, j) => `t:${i},${j}`;
+const isCrossingId = (id) => typeof id === 'string' && id.startsWith('t:');
+/** [i, j] of a site's id (a crossing's are its streets' cell): numbers to hash with, or null. */
 export function parseNodeId(id) {
-  const match = /^(-?\d{1,7}),(-?\d{1,7})$/.exec(String(id ?? ''));
+  const match = /^(?:t:)?(-?\d{1,7}),(-?\d{1,7})$/.exec(String(id ?? ''));
   return match ? [Number(match[1]), Number(match[2])] : null;
 }
 
 const ORTHOGONAL = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 
-export function createGraph(terrain) {
+export function createGraph(terrain, { spacing: asked = 1 } = {}) {
   const { seed, heightAt, slopeAt, coverAt, biomeAt, plateauAt } = terrain;
+  // Round 255: the side of this graph's cells (a road's spacing). At 1x a settlement's crossings are the graph's own
+  // cells (`aligned`); wider, they are sites of their own among them.
+  const spacing = spacingOf(asked);
+  const cell = GRAPH.cell * spacing;
   // Round 250: a site on a chasm plateau says so (`plateau: true`); elsewhere a site is as it was.
   const onPlateau = (x, z) => (plateauAt && plateauAt(x, z) > 0.5 ? { plateau: true } : {});
   const towns = terrain.towns ?? null; // round 246
-  const townOf = (i, j) => (towns ? towns.ofCell(i, j) : null);
+  const aligned = !towns || cell === TOWNS.cell;
+  const townOf = (i, j) => (towns && aligned ? towns.ofCell(i, j) : null);
   const nodes = new Map();
   const edges = new Map();
   const forced = new Map();
+  const hooks = new Map();
   const remember = (cache, key, value) => { if (cache.size >= GRAPH.cache) cache.clear(); cache.set(key, value); return value; };
+
+  // Round 255, wider spacings: how far (x, z) is outside the rectangle of a settlement's outer crossings (0 inside).
+  const gap = (town, x, z) => Math.hypot(Math.max(town.x0 - x, 0, x - town.x1), Math.max(town.z0 - z, 0, z - town.z1));
+  // Whether a site of the open country may not stand at (x, z): too near a settlement's outer streets.
+  const builtUp = (x, z) => { if (aligned) return false; const town = towns.near(x, z); return Boolean(town && gap(town, x, z) < GRAPH.keepOff); };
+  // The settlement a line of points runs through (its streets and the houses along the outer ones), or null.
+  const crossedTown = (points) => {
+    if (aligned) return null;
+    for (const [x, z] of points) { const town = towns.near(x, z); if (town && gap(town, x, z) < TOWNS.pad) return town; }
+    return null;
+  };
 
   // The k-th point tried for the site of cell (i, j).
   const tried = (i, j, k) => [
-    (i + GRAPH.inset + (1 - 2 * GRAPH.inset) * hash(i * 31 + k, j, seed + 401)) * GRAPH.cell,
-    (j + GRAPH.inset + (1 - 2 * GRAPH.inset) * hash(i, j * 31 + k, seed + 402)) * GRAPH.cell,
+    (i + GRAPH.inset + (1 - 2 * GRAPH.inset) * hash(i * 31 + k, j, seed + 401)) * cell,
+    (j + GRAPH.inset + (1 - 2 * GRAPH.inset) * hash(i, j * 31 + k, seed + 402)) * cell,
   ];
   /** Round 213: the points tried for the site of cell (i, j), in order: [[x, z], ...] (the web's wave shows them). */
   // Round 246: a settlement's cell tries one point, its crossing.
-  const candidates = (i, j) => (townOf(i, j) ? [[(i + 0.5) * GRAPH.cell, (j + 0.5) * GRAPH.cell]] : Array.from({ length: GRAPH.candidates }, (unused, k) => tried(i, j, k)));
+  const candidates = (i, j) => (townOf(i, j) ? [[(i + 0.5) * cell, (j + 0.5) * cell]] : Array.from({ length: GRAPH.candidates }, (unused, k) => tried(i, j, k)));
 
-  /** The site of cell (i, j), or null when the cell has no dry ground. */
+  // A crossing of a settlement as a site: the cell (i, j) of its streets (TOWNS.cell; at 1x also the graph's).
+  function crossingNode(id, town, i, j, x, z) {
+    const y = heightAt(x, z);
+    const { place, feature } = towns.crossingOf(town, i, j);
+    return Object.freeze({
+      id, i, j, x, z, y, cover: coverAt(x, z, y), biome: biomeAt ? biomeAt(x, z) : null, ...onPlateau(x, z),
+      town: Object.freeze({ id: town.id, kind: town.kind, name: town.name, place, feature, crossings: town.w * town.h }),
+    });
+  }
+
+  /** The site of cell (i, j), or null when the cell has no dry ground. Wider than 1x: the open country's site. */
   function nodeAt(i, j) {
     const id = nodeId(i, j);
     if (nodes.has(id)) return nodes.get(id);
     // Round 246: a cell of a settlement has its site at its middle, a crossing of the streets.
     const town = townOf(i, j);
-    if (town) {
-      const [x, z] = [(i + 0.5) * GRAPH.cell, (j + 0.5) * GRAPH.cell];
-      const y = heightAt(x, z);
-      const { place, feature } = towns.crossingOf(town, i, j);
-      return remember(nodes, id, Object.freeze({
-        id, i, j, x, z, y, cover: coverAt(x, z, y), biome: biomeAt ? biomeAt(x, z) : null, ...onPlateau(x, z),
-        town: Object.freeze({ id: town.id, kind: town.kind, name: town.name, place, feature, crossings: town.w * town.h }),
-      }));
-    }
+    if (town) return remember(nodes, id, crossingNode(id, town, i, j, (i + 0.5) * cell, (j + 0.5) * cell));
     let best = null;
     for (let k = 0; k < GRAPH.candidates; k += 1) {
       const [x, z] = tried(i, j, k);
       const y = heightAt(x, z);
-      if (y < GRAPH.dry) continue;
+      if (y < GRAPH.dry || builtUp(x, z)) continue;
       const score = slopeAt(x, z) * 10 + (y < 3 ? 0.6 : 0) + (y > 60 ? 1.5 : 0) + 0.2 * hash(i + k, j - k, seed + 403);
       if (!best || score < best.score) best = { score, x, z, y };
     }
@@ -91,7 +126,20 @@ export function createGraph(terrain) {
     return remember(nodes, id, node);
   }
 
-  const node = (id) => { const at = parseNodeId(id); return at ? nodeAt(at[0], at[1]) : null; };
+  /** Round 255: a settlement's crossing at its streets' cell (i, j) on a graph wider than its streets, or null. */
+  function crossingAt(i, j) {
+    if (aligned) return null;
+    const id = crossingId(i, j);
+    if (nodes.has(id)) return nodes.get(id);
+    const town = towns.ofCell(i, j);
+    return remember(nodes, id, town ? crossingNode(id, town, i, j, (i + 0.5) * TOWNS.cell, (j + 0.5) * TOWNS.cell) : null);
+  }
+
+  const node = (id) => {
+    const at = parseNodeId(id);
+    if (!at) return null;
+    return isCrossingId(id) ? crossingAt(at[0], at[1]) : nodeAt(at[0], at[1]);
+  };
 
   // One line from a to b, bowed sideways by `bow` metres at its middle: its points and what the ground does to it.
   function line(a, b, bow) {
@@ -119,8 +167,9 @@ export function createGraph(terrain) {
       points.push([x, z]);
     }
     const wetShare = wet / (count + 1);
-    const extra = 5 * wetShare + 3 * Math.max(0, steepest - 0.45) + climb / 60;
-    return { points, length, wetShare, steepest, extra, cost: length / GRAPH.cell + extra };
+    // Round 255: the climb is counted per cell's length, so a wider graph's ways are as easy as 1x's.
+    const extra = 5 * wetShare + 3 * Math.max(0, steepest - 0.45) + climb / (60 * spacing);
+    return { points, length, wetShare, steepest, extra, cost: length / cell + extra };
   }
 
   /** The way between two sites as the ground allows it (whether or not the graph keeps it), or null. */
@@ -130,7 +179,9 @@ export function createGraph(terrain) {
     if (edges.has(key)) return edges.get(key);
     const [from, to] = a.id < b.id ? [a, b] : [b, a];
     const length = Math.hypot(to.x - from.x, to.z - from.z);
-    const adjacent = Math.abs(a.i - b.i) <= 1 && Math.abs(a.j - b.j) <= 1;
+    // Round 255: a way between a crossing and the open country on a wider graph (a hook) counts as between neighbours.
+    const hook = !aligned && Boolean(a.town) !== Boolean(b.town);
+    const adjacent = hook || (Math.abs(a.i - b.i) <= 1 && Math.abs(a.j - b.j) <= 1);
     // Round 246: two crossings of one settlement. Side by side they are joined by a street, whatever the ground;
     // across a block they are not joined at all.
     const sameTown = Boolean(a.town) && a.town.id === b.town?.id;
@@ -138,7 +189,7 @@ export function createGraph(terrain) {
       const street = a.i === b.i || a.j === b.j;
       const straight = line(from, to, 0);
       return remember(edges, key, Object.freeze({
-        between: [from.id, to.id], kind: street ? 'street' : 'path', cost: street ? length / GRAPH.cell : Infinity, length: straight.length,
+        between: [from.id, to.id], kind: street ? 'street' : 'path', cost: street ? length / cell : Infinity, length: straight.length,
         natural: street, points: Object.freeze(straight.points.map((point) => Object.freeze(point))),
       }));
     }
@@ -147,10 +198,13 @@ export function createGraph(terrain) {
     const best = (a.town || b.town ? [0] : [bend, 0, -bend]).map((bow) => line(from, to, bow)).reduce((x, y) => (y.cost < x.cost ? y : x));
     const kind = !adjacent ? (best.wetShare > 0.2 ? 'ferry' : 'pass')
       : best.wetShare > 0.12 ? 'ford' : best.steepest > 0.6 ? 'pass' : 'path';
+    // Round 255, wider spacings: a way of the open country through a settlement is not natural (`through` names it).
+    const through = aligned || hook ? null : crossedTown(best.points);
     return remember(edges, key, Object.freeze({
       between: [from.id, to.id], kind, cost: best.cost, length: best.length,
-      natural: adjacent && kind === 'path' && best.extra <= GRAPH.easy,
+      natural: adjacent && kind === 'path' && best.extra <= GRAPH.easy && !through,
       points: Object.freeze(best.points.map((point) => Object.freeze(point))),
+      ...(aligned ? {} : { through: through?.id ?? null }),
     }));
   }
 
@@ -162,10 +216,39 @@ export function createGraph(terrain) {
     return null;
   }
 
-  // The forced way of a site: the cheaper of the ways to the next site north and the next site east.
+  /**
+   * Round 255, wider spacings: the hooks of a settlement: [[crossing id, country site id]], each site of the open
+   * country within a cell of its outer streets joined to the crossing on its edge nearest to it.
+   */
+  function hooksOf(town) {
+    if (hooks.has(town.id)) return hooks.get(town.id);
+    const edge = [];
+    for (let a = 0; a < town.w; a += 1) {
+      for (let b = 0; b < town.h; b += 1) if (a === 0 || b === 0 || a === town.w - 1 || b === town.h - 1) edge.push(crossingAt(town.i0 + a, town.j0 + b));
+    }
+    const out = [];
+    const [i0, i1] = [Math.floor((town.x0 - cell) / cell), Math.floor((town.x1 + cell) / cell)];
+    const [j0, j1] = [Math.floor((town.z0 - cell) / cell), Math.floor((town.z1 + cell) / cell)];
+    for (let i = i0; i <= i1; i += 1) {
+      for (let j = j0; j <= j1; j += 1) {
+        const site = nodeAt(i, j);
+        if (!site || gap(town, site.x, site.z) > cell) continue;
+        const nearest = edge.reduce((x, y) => (Math.hypot(y.x - site.x, y.z - site.z) < Math.hypot(x.x - site.x, x.z - site.z) ? y : x));
+        out.push(Object.freeze([nearest.id, site.id]));
+      }
+    }
+    return remember(hooks, town.id, Object.freeze(out));
+  }
+  // The settlements whose hooks may reach a site of the open country.
+  const townsBy = (a) => (aligned ? [] : towns.inBox(a.x - 2 * cell, a.z - 2 * cell, a.x + 2 * cell, a.z + 2 * cell));
+  const hookedTo = (a, town) => hooksOf(town).some(([, site]) => site === a.id);
+
+  // The forced way of a site: the cheaper of the ways to the next site north and the next site east. Round 255: on a
+  // wider graph, not one through a settlement the site is hooked to (the hooks and its streets are the way on).
   function forcedOf(a) {
     if (forced.has(a.id)) return forced.get(a.id);
-    const options = [firstSite(a.i, a.j, 0, 1), firstSite(a.i, a.j, 1, 0)].filter(Boolean);
+    const options = [firstSite(a.i, a.j, 0, 1), firstSite(a.i, a.j, 1, 0)].filter(Boolean)
+      .filter((b) => { const through = way(a, b).through; return !through || !townsBy(a).some((town) => town.id === through && hookedTo(a, town)); });
     const best = options.map((b) => ({ b, cost: way(a, b).cost })).reduce((x, y) => (!x || y.cost < x.cost ? y : x), null);
     return remember(forced, a.id, best ? best.b.id : null);
   }
@@ -179,6 +262,13 @@ export function createGraph(terrain) {
     if (!a) return [];
     const out = [];
     const add = (b) => { if (b && b.id !== a.id && !out.includes(b.id)) out.push(b.id); };
+    // Round 255: a crossing on a wider graph: its streets, and the hooks of its settlement that end at it.
+    if (!aligned && a.town) {
+      for (const [di, dj] of ORTHOGONAL) { const b = crossingAt(a.i + di, a.j + dj); if (b && b.town.id === a.town.id) add(b); }
+      const town = towns.ofCell(a.i, a.j);
+      for (const [crossing, site] of hooksOf(town)) if (crossing === a.id) add(nodeAt(...parseNodeId(site)));
+      return out;
+    }
     for (const [di, dj] of ORTHOGONAL) {
       const b = nodeAt(a.i + di, a.j + dj);
       if (b && way(a, b).natural) add(b);
@@ -199,6 +289,8 @@ export function createGraph(terrain) {
       const b = firstSite(a.i, a.j, di, dj);
       if (b && forcedOf(b) === a.id) add(b);
     }
+    // Round 255: the hooks into the settlements round a site of the open country on a wider graph.
+    for (const town of townsBy(a)) for (const [crossing, site] of hooksOf(town)) if (site === a.id) add(node(crossing));
     return out;
   }
 
@@ -215,9 +307,24 @@ export function createGraph(terrain) {
     return found.between[0] === idA ? found.points : [...found.points].reverse();
   }
 
+  // Round 255: the crossings of the settlements reaching into a box, on a graph wider than their streets.
+  function crossingsIn(x0, z0, x1, z1) {
+    if (aligned) return [];
+    const out = [];
+    for (const town of towns.inBox(x0, z0, x1, z1)) {
+      for (let a = 0; a < town.w; a += 1) {
+        for (let b = 0; b < town.h; b += 1) {
+          const crossing = crossingAt(town.i0 + a, town.j0 + b);
+          if (crossing.x >= x0 && crossing.x < x1 && crossing.z >= z0 && crossing.z < z1) out.push(crossing);
+        }
+      }
+    }
+    return out;
+  }
+
   /** Every site whose cell lies within `cells` cells of (x, z). */
   function nodesNear(x, z, cells = 4) {
-    const [ci, cj] = [Math.floor(x / GRAPH.cell), Math.floor(z / GRAPH.cell)];
+    const [ci, cj] = [Math.floor(x / cell), Math.floor(z / cell)];
     const out = [];
     for (let i = ci - cells; i <= ci + cells; i += 1) {
       for (let j = cj - cells; j <= cj + cells; j += 1) {
@@ -225,8 +332,12 @@ export function createGraph(terrain) {
         if (found) out.push(found);
       }
     }
+    out.push(...crossingsIn((ci - cells) * cell, (cj - cells) * cell, (ci + cells + 1) * cell, (cj + cells + 1) * cell));
     return out;
   }
+
+  /** Round 255: every site standing in the graph's cell (i, j): its own site, and on a wider graph the crossings there. */
+  const sitesInCell = (i, j) => [nodeAt(i, j), ...crossingsIn(i * cell, j * cell, (i + 1) * cell, (j + 1) * cell)].filter(Boolean);
 
   // The start: the site of the origin's cell (dry by terrain.js's home rise), or the nearest one found.
   function start() {
@@ -282,16 +393,32 @@ export function createGraph(terrain) {
     return null;
   }
 
-  return Object.freeze({ seed, terrain, nodeAt, node, neighbours, edge, pathPoints, nodesNear, route, candidates, start: start() });
+  /**
+   * Round 255: the site of this graph nearest to (x, z) (for a save moved over from another spacing): its own cell's
+   * site or one round it, or a crossing there. Null only where no site stands for many cells (open sea).
+   */
+  function nearest(x, z) {
+    for (let cells = 1; cells <= 6; cells += 1) {
+      const found = nodesNear(x, z, cells);
+      if (found.length) return found.reduce((p, q) => (Math.hypot(q.x - x, q.z - z) < Math.hypot(p.x - x, p.z - z) ? q : p));
+    }
+    return null;
+  }
+
+  return Object.freeze({ seed, terrain, cell, spacing, nodeAt, node, neighbours, edge, pathPoints, nodesNear, sitesInCell, nearest, route, candidates, start: start() });
 }
 
-// A few graphs are kept by seed: each learner's road has its own, and a request needs only a handful of sites.
+// A few graphs are kept by seed and spacing: each learner's road has its own, and a request needs only a handful of
+// sites. Round 255: one landscape is read once for all its spacings.
 const graphs = new Map();
-export function graphFor(seed, createTerrainFor) {
-  const key = Number(seed) | 0;
+const terrains = new Map();
+export function graphFor(seed, createTerrainFor, spacing = 1) {
+  const key = `${Number(seed) | 0}@${spacingOf(spacing)}`;
   if (!graphs.has(key)) {
     if (graphs.size >= 40) graphs.delete(graphs.keys().next().value);
-    graphs.set(key, createGraph(createTerrainFor(key)));
+    const at = Number(seed) | 0;
+    if (!terrains.has(at)) { if (terrains.size >= 40) terrains.delete(terrains.keys().next().value); terrains.set(at, createTerrainFor(at)); }
+    graphs.set(key, createGraph(terrains.get(at), { spacing }));
   }
   return graphs.get(key);
 }
