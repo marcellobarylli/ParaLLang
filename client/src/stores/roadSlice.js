@@ -25,8 +25,8 @@
 // player in a conversation may walk on: the conversation is left unfinished (roadTravel).
 //
 // The server decides everything (server/src/road/service.js): where the player may walk, what waits at each site
-// and what a finished conversation does to the curriculum. `road` and `curriculum` are its view, as sent. On rails
-// (a display preference, on by default) the way on is the server's `road.rails`: the pacing's own choice.
+// and what a finished conversation does to the curriculum. `road` and `curriculum` are its view, as sent. The road is
+// always on rails (round 249): Continue takes the server's `road.rails`, the pacing's own choice; the map takes any other.
 
 import { immersionOf, waitModeOf } from '../display.js';
 import { NEW_GAME_KEY } from '../slots.js';

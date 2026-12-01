@@ -842,7 +842,6 @@ export function createGameStore({ api: givenApi, storage: baseStorage = browserS
       // Round 173: streamlined mode: kept in this browser and told to the server's road.
       setStreamlined: (on) => { set({ display: persist({ ...get().display, streamlined: on !== false }) }); return get().syncRoadMode(); },
       // Round 144: on The Journey 2, whether the way on is chosen for the player.
-      setRails: (on) => set({ display: persist({ ...get().display, rails: on !== false }) }),
       // Round 144: this browser's copy of the save as a file's text (a fresh copy when the server answers), and a
       // copy from a file put on the server in place of whatever it holds for that learner.
       exportCopy: async () => {

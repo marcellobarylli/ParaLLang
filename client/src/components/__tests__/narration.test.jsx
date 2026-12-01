@@ -29,7 +29,7 @@ const road = (extra = {}) => ({
   id: 'the_long_way', name: 'The Journey 2', seed: 7, step: 0, at: '0,0', here: { id: '0,0', name: 'The Patient Meadow', cover: 'meadow', at: [0, 0] },
   current: null, trail: ['0,0'], cleared: [], frontier: [], rails: null, log: [], narration: null, ...extra,
 });
-const state = (extra = {}) => ({ road: road(), curriculum: null, display: {}, openRoadPanel() {}, leaveRoad() {}, setRails() {}, ...extra });
+const state = (extra = {}) => ({ road: road(), curriculum: null, display: {}, openRoadPanel() {}, leaveRoad() {}, ...extra });
 
 test('the road\'s card tells the arrival, and an empty site is told in the narrator\'s voice', () => {
   render(<HubCard state={state({ road: road({ narration: { id: 'road_first_step', segments: [{ text: 'You step onto the road.' }] } }) })} />);

@@ -1,0 +1,14 @@
+# Round 249: The Last Wall, where Bambieshart from Zanzibart is found again, dying, as he promised at the High Gate
+# (round 113's greentext: a wanderer gives the player an item, vanishes, and is found ten hours later, collapsed
+# against a wall in a legacy dungeon). On the market's map it opens once he has been met at the High Gate. On the
+# road it is not a place: he is found there in The Kiln, at the Ash Gate (server/src/road/eggs.js).
+id: the_last_wall
+name: The Last Wall
+description: >
+  A wall at the end of a long scorched passage, warm to the touch, with soot on it in the shape of somebody who sat
+  down and did not get up again. Somebody has. A faded brocade is spread across the stones like a tablecloth laid for
+  a meal that will not be served, and above it a face like a kindly wet candle is guttering.
+vocabulary_focus: [help, friendship, farewells]
+encounter: bambieshart_last_wall
+requires_completed: [high_gate_bambieshart]
+map: { x: 0.97, y: 0.3 }

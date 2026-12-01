@@ -34,6 +34,14 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-12-01: round 252, "Choose next destination from map"
+
+The road is always on rails (round 249 removed the switch). After each conversation Continue takes the pacing's site,
+and the second button, now worded as the owner asked, **"Choose next destination from map"**, opens the map to pick any
+site ahead. The last comments that spoke of switching the rails off are gone. Seen in the browser pane at phone size,
+not on a phone. **Merged to `main`, not pushed**: the narration session (round 254) deploys.
+[Architecture](docs/rounds/252/architecture.md), [findings](docs/rounds/252/findings.md).
+
 ## Addendum 2026-12-01: round 251, Angkor Wat's gate: five conversations up the temple
 
 The gate that ends a level (A1 to A2, A2 to B1) is now the level's own: five conversations over all its units (A1's
@@ -47,6 +55,20 @@ conversation" showed one; Settings now also jumps to a level gate's first conver
 browser pane at phone size with a scripted server, the walks stepped from the console; **not on a phone**. **Merged to `main` and deployed**
 on the owner's word.
 [Architecture](docs/rounds/251/architecture.md), [findings](docs/rounds/251/findings.md).
+
+## Addendum 2026-12-01: round 249, two easter eggs on the road; always on rails
+
+Two easter eggs, once per save slot, kept on the save (`envelope.eggs`, `server/src/road/eggs.js`). The first site of
+mountain ground (the map's grey highland, or snow) among the sites ahead becomes **Micromort Mountain** (a mountain
+on the map): walking there enters the legacy dungeon, where Eduardo sits with his ankle. **Bambieshart from
+Zanzibart** (a wobbling candle-faced wanderer on the map) appears at a site ahead with a chance in five after each walk,
+plays the High Gate's conversation (the Brocade, the mountain) and vanishes; from ten walks later he is back, surely,
+collapsed against a wall in The Kiln, dying, in a new encounter in six languages (**The Last Wall**: water, friend,
+goodbye; five packs written by a subagent, **not read by native speakers**). The rails never lead to an egg; they
+are found on the map. They count on the road and mark nothing in the curriculum. On the owner's amendment the **On
+rails switch is gone**: under a finished conversation Continue comes first and See map second. Tests pass; the map
+seen in the browser pane, **not on a phone**. **Merged to `main` and deployed** on the owner's word, with rounds 243 to 251. [Architecture](docs/rounds/249/architecture.md),
+[findings](docs/rounds/249/findings.md).
 
 ## Addendum 2026-12-01: round 248, smoother flocks and hunters
 
@@ -2474,7 +2496,9 @@ Newest first.
 
 | Round | Date | Topic | Design record | Findings | Commits |
 |---|---|---|---|---|---|
+| 252 | 12-01 | "Choose next destination from map": the second button after a conversation, worded as the owner asked (round 249 had removed the rails switch); stale off-rails comments and a vacuous test assertion removed | [252](docs/rounds/252/architecture.md) | [findings](docs/rounds/252/findings.md) | round 252 build, merged to `main` (not pushed) |
 | 251 | 12-01 | Angkor Wat's gate, the gate that ends a level: five conversations over the level's units, on a route from outside the moat to the top of the Bakan (open gallery passages, stairs climbed, a site's camera stand); a jump to a level gate's first conversation | [243](docs/rounds/251/architecture.md) | [findings](docs/rounds/251/findings.md) | round 251 build, merged to `main` |
+| 249 | 12-01 | Two easter eggs on the road, once per save slot: Micromort Mountain on the first mountain site ahead (Eduardo), Bambieshart at a chance in five a walk and again, dying in The Kiln, ten walks after (The Last Wall, six packs); found on the map only; the On rails switch removed (Continue, See map) | [249](docs/rounds/249/architecture.md) | [findings](docs/rounds/249/findings.md) | round 249 build, merged to `main` |
 | 248 | 12-01 | Smoother flocks: continuous avoidance 5 m clear of trees and mushrooms, eased steering (jerk among trees 193 to 9 m/s³); two hunters 3× the size and 1.3× as fast chase the flocks, which flee and scatter round them; not merged | [248](docs/rounds/248/architecture.md) | [findings](docs/rounds/248/findings.md) | round 248 build, merged to `main` |
 | 247 | 12-01 | The road's default view at a site framed by what it must hold (the figure, its ground, the sky), a gentle sway; a walk's camera at eye height over the ground (it flew up to 92 m over sunk land); no walk into sunk country (the frontier reaches through sunk sites, routes go round them) | [247](docs/rounds/247/architecture.md) | [findings](docs/rounds/247/findings.md) | round 247 build, merged to `main` |
 | 246 | 11-30 | Six more biomes (redwoods, emberwood, blossom, savanna, desert, the high peaks) chosen by two noises; villages and towns founded on flat enough ground, levelling their plot, their street grid hooked into the graph (sites at crossings, `street` ways); thatch and a shrine, stone, tiles and a temple of Angkor's towers; on the map; characters told where they are; deployed | [246](docs/rounds/246/architecture.md) | [findings](docs/rounds/246/findings.md) | round 246 build, merged to `main` |

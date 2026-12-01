@@ -131,6 +131,20 @@ const RECIPES = {
       },
     };
   },
+  the_last_wall(n) {
+    // Round 249: still, warm air at the end of a scorched passage; embers ticking in the stones, and one slow, faint
+    // breath, out and in.
+    const air = normal(lowpass(lowpass(noise(91, n), 180), 260));
+    return {
+      bed: air.map((v, i) => 0.35 * v * (0.7 + 0.3 * swell(1, i / RATE, 0.25))),
+      events: (out) => {
+        const hiss = normal(lowpass(noise(92, RATE * 2), 1200));
+        event(out, 1.0, 1.8, (t, p) => Math.sin(Math.PI * p) ** 2 * hiss[Math.round(t * RATE)] * 0.22);
+        const ticks = noise(93, RATE);
+        for (const at of [0.6, 2.9, 3.05, 4.7, 5.5]) event(out, at, 0.025, (t) => Math.exp(-260 * t) * ticks[Math.round(t * RATE)] * 0.35);
+      },
+    };
+  },
   the_rift(n) {
     return {
       bed: Float64Array.from({ length: n }, (_, i) => {

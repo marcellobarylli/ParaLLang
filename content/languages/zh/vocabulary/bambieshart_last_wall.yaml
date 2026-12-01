@@ -1,0 +1,32 @@
+# Round 249: The Last Wall, Bambieshart found again, dying (friendship reuses Gerald's word). Reference URLs follow the
+# existing patterns and were not opened from the build session; listed for the owner's content review.
+# Chinese version authored by Claude, in pinyin only; awaits a native speaker's review.
+version: bambieshart-last-wall-zh-v1
+references:
+  - id: mdbg-shui
+    title: "MDBG Chinese Dictionary: shuǐ"
+    url: "https://www.mdbg.net/chinese/dictionary?page=worddict&wdrst=0&wdqb=shui"
+  - id: mdbg-yongbie
+    title: "MDBG Chinese Dictionary: yǒngbié"
+    url: "https://www.mdbg.net/chinese/dictionary?page=worddict&wdrst=0&wdqb=yongbie"
+entries:
+  - id: shui
+    kind: word
+    target: "shuǐ"
+    part_of_speech: noun
+    accepted_translations: ["water"]
+    surface_variants: ["shuǐ"]
+    accent_insensitive: true
+    example: { target: "Hē diǎn shuǐ ba.", english: "Have a little water." }
+    note: "Drinking water is hē shuǐ; yì bēi shuǐ is a glass of water. Water is often served hot (rè shuǐ, or kāishuǐ, boiled water)."
+    reference_ids: [mdbg-shui]
+  - id: yongbie
+    kind: word
+    target: "yǒngbié"
+    part_of_speech: verb
+    accepted_translations: ["farewell", "goodbye", "farewell forever"]
+    surface_variants: ["yǒngbié", "yǒng bié"]
+    accent_insensitive: true
+    example: { target: "Yǒngbié le, wǒ de péngyou.", english: "Farewell, my friend." }
+    note: "Literally 'part forever': the goodbye for good, said at a last parting or a death, usually as yǒngbié le. The everyday goodbye, zàijiàn ('see again'), expects to meet again."
+    reference_ids: [mdbg-yongbie]

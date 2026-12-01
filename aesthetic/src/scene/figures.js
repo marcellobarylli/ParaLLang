@@ -131,6 +131,23 @@ function wanderer(b) {
   box(C.staff, 0.05, 1.98, 0.05, 0.46, 0, 0.24);
 }
 
+// Round 249: Bambieshart found again, dying, as he said he would be: sitting on a fallen block, collapsed back against a
+// piece of wall, his legs out across the brocade he has spread on the floor, his staff fallen, and the candle of his
+// face tipped to one side and guttering. The wall is part of the figure, so he has one to lean on at any site.
+function fallen(b) {
+  const { box, gem } = tools(b);
+  box(C.stoneDark, 1.2, 1.55, 0.22, 0, 0, -0.5); // the wall
+  box(C.stone, 0.8, 0.4, 0.5, 0, 0, -0.2); // the block he sits on
+  box(C.band, 1.0, 0.05, 0.56, 0, 0, 0.32); // the brocade, spread like a tablecloth
+  for (const side of [-1, 1]) box(C.coat, 0.15, 0.15, 0.7, side * 0.13, 0.05, 0.3); // the long legs, stretched out
+  box(C.coat, 0.46, 0.62, 0.3, 0, 0.4, -0.25, { rx: -0.25 }); // the stoop, given up
+  for (const side of [-1, 1]) box(C.coat, 0.12, 0.5, 0.13, side * 0.32, 0.45, -0.18, { rz: side * 0.25 }); // the arms, limp
+  box(C.candle, 0.25, 0.32, 0.25, 0.06, 1.05, -0.28, { rz: 0.35 }); // the face, tipped over
+  box(C.mortar, 0.19, 0.025, 0.03, 0.08, 1.22, -0.15, { rz: 0.35 }); // the eyes, nearly shut
+  box(C.staff, 0.05, 0.05, 0.9, 0.35, 0.02, 0.2, { ry: 1.2 }); // the staff, fallen
+  gem(C.spark, 0.05, -0.08, 1.44, -0.24); // what is left of the flame
+}
+
 // Eduardo (round 133): a broad hiker in an expensive orange jacket and a bobble hat, sitting on a flat rock halfway up
 // Micromort Mountain, one boot off and the ankle swelling like a loaf of bread, holding it with the air of a man who
 // has decided it is fine.
@@ -178,6 +195,7 @@ export const FIGURES = Object.freeze({
   bookworm: Object.freeze({ build: bookworm, scale: 1, focus: 1.38, clearance: 0 }),
   wanderer: Object.freeze({ build: wanderer, scale: 0.86, focus: 1.44, clearance: 0 }),
   hiker: Object.freeze({ build: hiker, scale: 1, focus: 1.34, clearance: 0 }), // round 133: Eduardo, seated, with his hat at 1.7 m
+  fallen: Object.freeze({ build: fallen, scale: 1, focus: 1.22, clearance: 0 }), // round 249: Bambieshart, dying, on the road's easter egg
   erratum: Object.freeze({ build: erratum, scale: 0.84, focus: 1.47, clearance: 0.21 }),
 });
 

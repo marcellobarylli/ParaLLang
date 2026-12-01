@@ -783,17 +783,19 @@ export default function DungeonScreen({ useStore, speech = browserSpeech(), ambi
   // Round 185: a gate of streamlined mode has a conversation at each of several of the dungeon's sites (`siteId`).
   const legacyId = onRoad ? state.road?.here?.dungeon?.id ?? null : null;
   const legacySite = onRoad ? state.road?.here?.dungeon?.siteId ?? null : null;
+  // Round 249: an easter egg's character has a figure of its own (Eduardo, or Bambieshart fallen), which stands there.
+  const legacyFigure = onRoad ? state.road?.here?.dungeon?.figure ?? null : null;
   const legacy = useMemo(() => {
     const bundle = legacyId ? state.legacy?.[legacyId] : null;
     if (!bundle) return null;
     const at = bundle.sites.findIndex((entry) => entry.id === legacySite);
     const startIndex = at >= 0 ? at : Math.max(0, bundle.sites.findIndex((entry) => entry.id === bundle.start));
     return {
-      dungeon: { ...bundle, sites: bundle.sites.map((entry, index) => (index === startIndex ? { ...entry, figure: null } : entry)) },
+      dungeon: { ...bundle, sites: bundle.sites.map((entry, index) => (index === startIndex ? { ...entry, figure: legacyFigure } : entry)) },
       startIndex,
       sites: Object.fromEntries(bundle.sites.map((entry, index) => [entry.id, { state: index === startIndex ? 'current' : 'visited', cleared: false, reachable: false }])),
     };
-  }, [legacyId, legacySite, state.legacy]);
+  }, [legacyId, legacySite, legacyFigure, state.legacy]);
   // Round 191: the legacy dungeon's camera on rails, as the dungeon mode had it. It enters on foot, from outside the
   // gate, and from one of the gate's encounters to the next it walks the path between their sites at eye height
   // (director.walk), through the gate passages, in place of a drop from the sky to each. `legacyTrail` remembers the

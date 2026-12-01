@@ -42,7 +42,7 @@ test('by default the road is streamlined: one conversation a unit, and the next 
     assert.equal(view.curriculum.totals.unitsDone, index + 1);
     const next = units[index + 1];
     if (!next) break;
-    assert.ok(view.road.frontier.every((site) => site.offer.kind === 'unit' && site.offer.unitId === next), 'every site ahead offers the next unit');
+    assert.ok(view.road.frontier.filter((site) => site.offer.kind !== 'egg').every((site) => site.offer.kind === 'unit' && site.offer.unitId === next), 'every site ahead offers the next unit');
     view = (await moveTo(runtime, learnerId, view.road.frontier.at(-1).id)).data;
   }
 });
@@ -58,7 +58,7 @@ test('switching streamlined on completes a unit begun, and switching it off give
   view = (await setMode(runtime, learnerId, true)).data;
   assert.equal(view.road.streamlined, true);
   assert.equal(view.curriculum.position.unitId, 'origins', 'the unit one conversation covered is complete');
-  assert.ok(view.road.frontier.every((site) => site.offer.kind === 'unit' && site.offer.unitId === 'origins'));
+  assert.ok(view.road.frontier.filter((site) => site.offer.kind !== 'egg').every((site) => site.offer.kind === 'unit' && site.offer.unitId === 'origins'));
   view = (await moveTo(runtime, learnerId, view.road.rails)).data;
   assert.equal(view.road.current.unitId, 'origins');
   view = (await setMode(runtime, learnerId, false)).data;
@@ -102,7 +102,7 @@ test('on the road the gate is entered three times, at three sites of Ta Prohm, a
   assert.equal(view.road.gate.hops, 0);
   const sites = [];
   for (let part = 1; part <= 3; part += 1) {
-    assert.ok(view.road.frontier.every((site) => site.offer.kind === 'gate' && site.offer.dungeon?.name === 'Ta Prohm'), 'every way leads into the gate');
+    assert.ok(view.road.frontier.filter((site) => site.offer.kind !== 'egg').every((site) => site.offer.kind === 'gate' && site.offer.dungeon?.name === 'Ta Prohm'), 'every way leads into the gate');
     view = (await moveTo(runtime, learnerId, view.road.rails)).data;
     assert.equal(view.road.current.kind, 'gate');
     assert.match(view.road.current.title, new RegExp(`^The gate, ${part} of 3: `));
@@ -116,6 +116,6 @@ test('on the road the gate is entered three times, at three sites of Ta Prohm, a
   }
   assert.equal(new Set(sites).size, 3, 'three sites of the dungeon');
   assert.equal(sites[0], 'face_gate', 'the first at its start');
-  assert.ok(view.road.frontier.every((site) => site.offer.kind === 'unit' && site.offer.unitId === 'numbers'));
+  assert.ok(view.road.frontier.filter((site) => site.offer.kind !== 'egg').every((site) => site.offer.kind === 'unit' && site.offer.unitId === 'numbers'));
   assert.equal(view.road.gate.hops, 3);
 });
