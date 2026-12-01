@@ -14,3 +14,4 @@ Append only. Times are UTC. Occurred is when the event happened; Recorded is whe
 | 8 | 09:10 | 09:10 | closed | Claude (Opus 5.5) | Records written; to be committed on `claude/chasm-plateau`, not merged | `../findings.md` |
 | 9 | 09:19 | 09:19 | merged | Claude (Opus 5.5) | `main` (1582a3c, rounds 252 to 254) merged into the branch; the passage shortened to the new length beside the halved ones; the suites pass; still not merged to `main` | `../findings.md` |
 | 10 | 09:26 | 09:26 | deploy | Owner | "Yes, merge and deploy": `main` fast-forwarded to the branch and pushed; the push starts the deploy | `../architecture.md` |
+| 11 | 09:30 | 09:30 | deploy | Claude (Opus 5.5) | Pages deploy run 166 and CI run 426 succeeded on f1f77d1; Render not checked | `../findings.md` |

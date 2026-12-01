@@ -78,6 +78,9 @@ dry one, which stays under 50 m so that the desert plateaus are brown and red, a
   time in the game was not measured.
 - No Codex critique.
 
+**Deployed** (2026-12-01): `main` at `f1f77d1`; the Pages deploy (run 166) and CI (run 426) succeeded. Render's
+deploy of the server was not checked.
+
 ## Open items
 
 - A forced way across a canyon goes straight down and up its walls (slopes of 1 to 3). The graph has no rule against
