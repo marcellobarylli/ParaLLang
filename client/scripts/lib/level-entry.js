@@ -5,6 +5,7 @@ import { ENDLESS, atmosphereFor, createEndlessWorld, createPS1Pipeline, createWe
 import { createTerrain } from '../../../server/src/road/terrain.js';
 import { createGraph } from '../../../server/src/road/graph.js';
 import { weatherOf } from '../../../server/src/road/weather.js';
+import { withPulls } from '../../../server/src/road/pulls.js';
 import { clearOfWays } from '../../src/scene/wayClearance.js';
 
 const canvas = document.querySelector('canvas');
@@ -13,9 +14,10 @@ const camera = new PerspectiveCamera(60, 1, 0.3, 900);
 let level = null;
 
 /** Builds the level of `seed`. */
-window.openLevel = (seed) => {
-  const terrain = createTerrain(seed);
-  const graph = createGraph(terrain);
+window.openLevel = (seed, pulled = []) => {
+  const plain = createTerrain(seed);
+  // The land with a save's pulls, if any are given ([{ step, depth, sites }]: server/src/road/pulls.js).
+  const { terrain, graph } = withPulls(plain, createGraph(plain), pulled);
   const world = createEndlessWorld({ terrain: clearOfWays(terrain, graph, ENDLESS.chunk), seed: 7 });
   const pipeline = createPS1Pipeline(renderer, { uniforms: world.uniforms, grade: { soft: 1, green: 0.45, warm: 0.5 } });
   const effects = createWeatherEffects(world, { terrain });
@@ -34,8 +36,8 @@ window.shoot = ({ from, to, up = 1.7, lift = 1.6, weather = { phase: 0.3, rain: 
   camera.aspect = width / height;
   camera.updateProjectionMatrix();
   pipeline.resize();
-  camera.position.set(from[0], Math.max(terrain.heightAt(from[0], from[1]), terrain.waterY) + up, from[1]);
-  camera.lookAt(to[0], Math.max(terrain.heightAt(to[0], to[1]), terrain.waterY) + lift, to[1]);
+  camera.position.set(from[0], terrain.surfaceAt(from[0], from[1]) + up, from[1]);
+  camera.lookAt(to[0], terrain.surfaceAt(to[0], to[1]) + lift, to[1]);
   while (world.streamTo(from[0], from[1], 12) > 0);
   const now = weatherOf(weather);
   const light = atmosphereFor(now);

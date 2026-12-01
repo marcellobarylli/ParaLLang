@@ -220,7 +220,7 @@ describe('round 246: the map of the new land', () => {
     expect(asked).toBe(0);
   });
 
-  test('after a pull a settlement is still on the map, and a house whose ground has gone under the sea is gone', () => {
+  test('after a pull a settlement is still on the map, and a house whose ground is far under the sea is not seen', () => {
     const { terrain, town } = found;
     const graph = createGraph(terrain);
     const layout = terrain.towns.layoutOf(town);
@@ -242,5 +242,36 @@ describe('round 246: the map of the new land', () => {
     const near = [0, -0.5, -1, -1.4].some((dy) => roof(pixel(pulled, [at[0], at[1] + dy], view)));
     if (drowned) expect(near).toBe(false);
     for (let n = 3; n < pulled.data.length; n += 4) expect(pulled.data[n]).toBe(255);
+  });
+});
+
+// Round 246 (the owner, after the deploy): what is built stays where a pull has drawn its ground under the sea. On
+// the map a house in shallow water is still painted, as much of it as stands over the water; under deep water it is
+// not seen.
+describe('a village a pull has drowned', () => {
+  const terrain = createTerrain(4242);
+  const graph = createGraph(terrain);
+  const village = (() => { for (let i = -4; i <= 3; i += 1) for (let j = -4; j <= 3; j += 1) { const town = terrain.towns.ofCell(i, j); if (town) return town; } return null; })();
+  const crossings = [];
+  for (let i = village.i0; i < village.i0 + village.w; i += 1) for (let j = village.j0; j < village.j0 + village.h; j += 1) crossings.push(`${i},${j}`);
+  const view = createMapView([{ x: village.x0 - 150, z: village.z0 - 150, y: 0 }, { x: village.x1 + 150, z: village.z1 + 150, y: 0 }, { x: village.x0 - 150, z: village.z1 + 150, y: 0 }, { x: village.x1 + 150, z: village.z0 - 150, y: 0 }]);
+  // The pixels that are sea when nothing is built, and are something else with the village there.
+  const overTheWater = (pulls) => {
+    const pulled = withPulls(terrain, graph, Array.from({ length: pulls }, (unused, n) => ({ step: n + 1, depth: 26, sites: n === 0 ? crossings : [] }))).terrain;
+    const [bare, settled] = [renderMap({ ...pulled, towns: undefined }, view), renderMap(pulled, view)];
+    let differ = 0;
+    for (let k = 0; k < bare.data.length; k += 4) {
+      const sea = bare.data[k + 2] > bare.data[k] && bare.data[k + 2] >= bare.data[k + 1];
+      if (sea && (bare.data[k] !== settled.data[k] || bare.data[k + 1] !== settled.data[k + 1] || bare.data[k + 2] !== settled.data[k + 2])) differ += 1;
+    }
+    return differ;
+  };
+
+  test('after one pull its ground is 4 to 11 m under the sea, and its roofs stand out of the water on the map', () => {
+    expect(overTheWater(1)).toBeGreaterThan(20);
+  });
+
+  test('after two it is 26 m and more under, and nothing of it shows over the sea', () => {
+    expect(overTheWater(2)).toBe(0);
   });
 });

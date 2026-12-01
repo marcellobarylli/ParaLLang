@@ -187,21 +187,22 @@ const SETTLED = Object.freeze({
   furrow: 5, // metres between a field's furrows
 });
 // And what stands on it: [wall, roof, pixels over the ground]. The roof is the top pixel and the wall the rest. The
-// roof's left half is lit and its right half in shade, as a ridge is.
+// roof's left half is lit and its right half in shade, as a ridge is. `tall` is its height in metres: where a pull
+// has drawn its ground under the sea it still stands, and what of it is over the water is still drawn.
 const BUILT = Object.freeze([
   null,
-  { wall: [112, 92, 66], roof: [212, 176, 96], pixels: 2 }, // 1 a cottage: daub under thatch
-  { wall: [104, 88, 64], roof: [196, 158, 84], pixels: 3 }, // 2 a barn
-  { wall: [150, 132, 104], roof: [156, 82, 60], pixels: 3 }, // 3 a town house: stone and tiles
-  { wall: [146, 126, 98], roof: [142, 72, 56], pixels: 4 }, // 4 a tall town house
-  { wall: [134, 96, 70], roof: [214, 180, 100], pixels: 3 }, // 5 the shrine's plinth and eaves
-  { wall: [222, 190, 110], roof: [250, 214, 96], pixels: 6 }, // 6 the shrine's spire, gilded at the tip
-  { wall: [150, 110, 84], roof: [190, 166, 124], pixels: 2 }, // 7 the temple's platform: laterite under sandstone
-  { wall: [186, 162, 120], roof: [206, 184, 140], pixels: 5 }, // 8 a corner tower of the temple
-  { wall: [192, 168, 124], roof: [252, 216, 92], pixels: 9 }, // 9 its middle tower, gilded at the tip
-  { wall: [120, 112, 100], roof: [170, 164, 150], pixels: 1 }, // 10 a well, a fountain, a stone
-  { wall: [176, 140, 70], roof: [226, 190, 96], pixels: 1 }, // 11 a haystack
-  { wall: [120, 84, 60], roof: [196, 70, 62], pixels: 2 }, // 12 a market stall under its awning
+  { wall: [112, 92, 66], roof: [212, 176, 96], pixels: 2, tall: 5.5 }, // 1 a cottage: daub under thatch
+  { wall: [104, 88, 64], roof: [196, 158, 84], pixels: 3, tall: 7 }, // 2 a barn
+  { wall: [150, 132, 104], roof: [156, 82, 60], pixels: 3, tall: 8 }, // 3 a town house: stone and tiles
+  { wall: [146, 126, 98], roof: [142, 72, 56], pixels: 4, tall: 10.5 }, // 4 a tall town house
+  { wall: [134, 96, 70], roof: [214, 180, 100], pixels: 3, tall: 6 }, // 5 the shrine's plinth and eaves
+  { wall: [222, 190, 110], roof: [250, 214, 96], pixels: 6, tall: 11 }, // 6 the shrine's spire, gilded at the tip
+  { wall: [150, 110, 84], roof: [190, 166, 124], pixels: 2, tall: 4.6 }, // 7 the temple's platform: laterite under sandstone
+  { wall: [186, 162, 120], roof: [206, 184, 140], pixels: 5, tall: 13 }, // 8 a corner tower of the temple
+  { wall: [192, 168, 124], roof: [252, 216, 92], pixels: 9, tall: 23 }, // 9 its middle tower, gilded at the tip
+  { wall: [120, 112, 100], roof: [170, 164, 150], pixels: 1, tall: 2.5 }, // 10 a well, a fountain, a stone
+  { wall: [176, 140, 70], roof: [226, 190, 96], pixels: 1, tall: 3 }, // 11 a haystack
+  { wall: [120, 84, 60], roof: [196, 70, 62], pixels: 2, tall: 2.5 }, // 12 a market stall under its awning
 ]);
 
 /**
@@ -343,6 +344,9 @@ export function prepareMap(terrain, view, { columns = ROAD_MAP.columns, sunk = n
         toneAfter.set(land ? land.base : tone.subarray(index * 3, index * 3 + 3), index * 3);
         treesAfter[index] = land ? land.tree : trees[index];
       }
+      // What is built stays where a pull has drawn its ground under the sea (the owner, round 246): it is looked up
+      // there too, and painted for as much of it as stands over the water.
+      if (settled && !town && (h <= terrain.waterY || (sunk && later <= sunk.waterY))) town = settled.at(at.x, at.z, [0, 0, 0], 'water');
       if (town?.built) { built[index] = town.built | (town.lit ? 0 : 128); builtShade[index] = town.shade; }
     }
   }
@@ -391,6 +395,7 @@ export function paintMap(prepared, t = 0, into = null) {
       let light = 1;
       let tree = 0;
       let house = 0;
+      let standing = 0; // how many of its pixels show: all of them on land, those over the water in the sea
       if (gone) {
         red = 0; green = 0; blue = 0;
       } else if (below <= level) {
@@ -406,6 +411,12 @@ export function paintMap(prepared, t = 0, into = null) {
         red = (shallow[0] + (deepSea[0] - shallow[0]) * depth) * lit;
         green = (shallow[1] + (deepSea[1] - shallow[1]) * depth) * lit;
         blue = (shallow[2] + (deepSea[2] - shallow[2]) * depth) * lit;
+        // Round 246: a house whose ground is under the sea stands in it, as much of it as is over the water.
+        if (built && built[index]) {
+          const look = BUILT[built[index] & 127];
+          const over = 1 - (level - below) / look.tall;
+          if (over > 0) { house = built[index]; standing = Math.max(1, Math.ceil(look.pixels * over)); }
+        }
       } else {
         // The land's colour: as it was, as it will be, or between; land that is on its way under keeps its own.
         const [was, will] = [ground[index] > waterY, Boolean(after) && after[index] > waterY];
@@ -434,12 +445,13 @@ export function paintMap(prepared, t = 0, into = null) {
           const look = BUILT[house & 127];
           const far = r < height ? 0.26 * (1 - r / height) ** 2 : 0;
           const side = (house & 128 ? 0.78 : 1.08) * builtShade[index];
-          for (let row = Math.min(open, y) - 1; row >= Math.max(0, y - look.pixels); row -= 1) {
-            const [tr, tg, tb] = row === y - look.pixels ? look.roof.map((value) => value * side) : look.wall.map((value) => value * (house & 128 ? 0.8 : 1));
+          const tall = standing || look.pixels;
+          for (let row = Math.min(open, y) - 1; row >= Math.max(0, y - tall); row -= 1) {
+            const [tr, tg, tb] = row === y - tall ? look.roof.map((value) => value * side) : look.wall.map((value) => value * (house & 128 ? 0.8 : 1));
             const pixel = (row * columns + c) * 4;
             data[pixel] = tr + (hazeR - tr) * far; data[pixel + 1] = tg + (hazeG - tg) * far; data[pixel + 2] = tb + (hazeB - tb) * far; data[pixel + 3] = 255;
           }
-          open = Math.min(open, Math.max(0, y - look.pixels));
+          open = Math.min(open, Math.max(0, y - tall));
         }
         continue;
       }
@@ -460,9 +472,10 @@ export function paintMap(prepared, t = 0, into = null) {
       if (house) {
         const look = BUILT[house & 127];
         const side = (house & 128 ? 0.78 : 1.08) * builtShade[index];
-        for (let n = 0; n < look.pixels && open > 0; n += 1) {
+        const tall = standing || look.pixels;
+        for (let n = 0; n < tall && open > 0; n += 1) {
           open -= 1;
-          const top = n === look.pixels - 1;
+          const top = n === tall - 1;
           const [tr, tg, tb] = top ? look.roof.map((value) => value * side) : look.wall.map((value) => value * (house & 128 ? 0.8 : 1));
           const pixel = (open * columns + c) * 4;
           data[pixel] = tr + (hazeR - tr) * far; data[pixel + 1] = tg + (hazeG - tg) * far; data[pixel + 2] = tb + (hazeB - tb) * far; data[pixel + 3] = 255;

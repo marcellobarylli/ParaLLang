@@ -89,5 +89,17 @@ if (town) {
   await shot('town-from-above', { from: [town.cx - 150, town.cz - 150], to: [town.cx, town.cz], up: 110, lift: 0, fog: { near: 220, far: 700 } });
   await shot('town-at-dusk', { from: [mx, mz], to: [layout.temple.x, layout.temple.z], up: 1.8, lift: 10, weather: { phase: 0.49, rain: 0, cloud: 0.3, wind: 0.2 } });
 }
+// The same village once the pulls have drawn it under the sea: every crossing pulled once (its ground a few metres
+// under: the houses stand in the water), and three times (the abyss: they stand on its bed).
+if (village) {
+  const sites = [];
+  for (let i = village.i0; i < village.i0 + village.w; i += 1) for (let j = village.j0; j < village.j0 + village.h; j += 1) sites.push(`${i},${j}`);
+  const [mx, mz] = crossing(village, ...village.main);
+  for (const pulls of [1, 3]) {
+    await page.evaluate(([value, pulled]) => window.openLevel(value, pulled), [seed, Array.from({ length: pulls }, (unused, n) => ({ step: n + 1, depth: 26, sites: n === 0 ? sites : [] }))]);
+    await shot(`village-after-${pulls}-pull${pulls > 1 ? 's' : ''}-from-above`, { from: [village.cx - 90, village.cz - 90], to: [village.cx, village.cz], up: pulls > 1 ? 30 : 60, lift: 0, fog: { near: 150, far: 520 } });
+    await shot(`village-after-${pulls}-pull${pulls > 1 ? 's' : ''}-from-its-crossing`, { from: [mx, mz], to: [mx + (village.main[0] > 0 ? -40 : 40), mz], up: pulls > 1 ? 3 : 2.2, lift: 2 });
+  }
+}
 await browser.close();
 server.close();

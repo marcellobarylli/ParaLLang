@@ -1,7 +1,8 @@
 // Round 246: a village in the endless level, and what a pull does to it. On the land as it is, the chunks of a
-// village hold its thatch, its walls and its lanes. Once the pulls have drawn its ground under the sea's level,
-// nothing built is left there: no house, and no lane lying on the water or hanging over a sea dragged down or an
-// abyss (the first build laid a drowned lane at the sea's level).
+// village hold its thatch, its walls and its lanes. Once the pulls have drawn its ground under the sea's level it is
+// still there (the owner: the houses stay): every house stands on the sunk ground, in the water or on the abyss's
+// bed, and every lane lies on that ground, none on the water or hanging over it (the first build laid a drowned lane
+// at the sea's level, and left the houses out).
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { ENDLESS, buildChunk, createEndlessWorld } from '../src/index.js';
@@ -42,19 +43,23 @@ describe('a village in the level', () => {
     assert.ok(lanes.length > 300, `${lanes.length} points of lane lie on the ground`);
   });
 
+  const whole = built(terrain);
+  // The points of the lanes (the plain material's points that are on a street) that lie on the ground of `land`.
+  // The points are read back as 32-bit numbers, hence the hair's breadth.
+  const onStreet = (plain) => plain.filter(([x, , z]) => terrain.towns.groundAt(x, z)?.kind === 'street');
+  const lanesOn = (land, plain) => onStreet(plain).filter(([x, y, z]) => Math.abs(y - land.heightAt(x, z) - 0.09) < 0.02).length;
   for (const pulls of [1, 2, 3]) {
-    test(`after ${pulls} pull${pulls > 1 ? 's' : ''} of every crossing its ground is under the sea's level, and nothing built is left over it`, () => {
+    test(`after ${pulls} pull${pulls > 1 ? 's' : ''} of every crossing its ground is under the sea's level, and the village still stands on it`, () => {
       const pulled = withPulls(terrain, graph, Array.from({ length: pulls }, (unused, n) => ({ step: n + 1, depth: PULL.depth, sites: n === 0 ? crossings : [] }))).terrain;
       for (const id of crossings) { const node = graph.node(id); assert.ok(pulled.heightAt(node.x, node.z) < terrain.waterY, `${id} is under the sea's level`); }
       const { count, plain } = built(pulled);
-      assert.equal(count.thatch ?? 0, 0, 'no roof');
-      assert.equal(count.daub ?? 0, 0, 'no wall');
-      // Nothing of the plain material (a lane, a door, a pole) stands over ground that is well under the sea's level,
-      // and nothing is far over the surface there (the sea, the sea dragged down, or the bed of the abyss).
-      for (const [x, y, z] of plain) {
-        assert.ok(pulled.heightAt(x, z) > terrain.waterY - 1.5, `something at ${x.toFixed(0)}, ${z.toFixed(0)} over ground ${pulled.heightAt(x, z).toFixed(1)} m`);
-        assert.ok(y < pulled.surfaceAt(x, z) + 3, `something ${(y - pulled.surfaceAt(x, z)).toFixed(1)} m over the surface at ${x.toFixed(0)}, ${z.toFixed(0)}`);
-      }
+      assert.equal(count.thatch, whole.count.thatch, 'every roof is still there');
+      assert.equal(count.daub, whole.count.daub, 'and every wall');
+      // Every lane lies on the sunk ground: as many points of lane on the ground as before the pull.
+      assert.equal(lanesOn(pulled, plain), onStreet(plain).length, 'every point of a lane is on the ground');
+      assert.equal(onStreet(plain).length, onStreet(whole.plain).length, 'and no lane is left out');
+      // Nothing built is left up where the ground was: all of it is within a spire's height of the ground under it.
+      for (const [x, y, z] of plain) assert.ok(y < pulled.heightAt(x, z) + 16, `something ${(y - pulled.heightAt(x, z)).toFixed(1)} m over the ground at ${x.toFixed(0)}, ${z.toFixed(0)}`);
     });
   }
 });

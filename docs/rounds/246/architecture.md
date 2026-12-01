@@ -186,3 +186,34 @@ length whose ground is all under the sea's level is left out (`aesthetic/src/sce
 browser. **Two things are as built and are the owner's to decide:** whether a drowned village should stay standing
 in the water (and on the abyss's bed) instead of vanishing; and that a conversation at a drowned crossing is still
 told it is in a village of thatched cottages.
+
+## Amendment 2026-12-01: a drowned village stays standing (the owner)
+
+The owner, on being told that a house was left out once its ground was under the sea's level: "would be cool if the
+houses stay and don't disappear once they are below sea level", and that the branches be deployed.
+
+- **In the level** (`aesthetic/src/scene/town.js`): nothing built is left out for the sea any more. A house, the
+  shrine, the temple and every feature stand on the pulled ground wherever it is: in the water after a pull (the
+  sea is see-through, so the village shows under it, its roofs out of the water where it is shallow), and on the bare
+  bed of the abyss once the sea is gone. Lanes lie on that ground too. The shrine's plinth and the temple's walls and
+  platform reach down to the lowest ground under them, since pulled ground tilts. Trees on drowned ground are still
+  gone (round 215's rule, unchanged).
+- **On the map** (`client/src/roadMap.js`): what is built is looked up under the sea too, and a building is painted
+  for as much of it as stands over the water (`BUILT[...].tall`, metres: a cottage 5.5, a town house 8 to 10.5, the
+  shrine's spire 11, the temple's middle tower 23); under deeper water, and in the abyss's black, it is not seen.
+  During a pull's event a roof rides down with its ground and goes under as the water rises over it.
+- **Tests:** `aesthetic/test/town.test.js` (after one, two and three pulls every roof, wall and lane of the village
+  is still there, on the sunk ground), `client/src/__tests__/roadMap.test.js` (after one pull roofs show over the
+  sea; after two nothing does). Server 684 of 684, client 449 of 449, aesthetic 110 of 110; `town-check.mjs` 6,
+  `pull-check.mjs` 30 and `abyss-check.mjs` 27 checks pass in headless Chromium.
+- **Seen** in the level alone, in headless Chromium: [after one pull, from above](shots/level-16-village-after-1-pull-from-above.jpg),
+  [from its crossing](shots/level-17-village-after-1-pull-from-its-crossing.jpg);
+  [after three, from above](shots/level-18-village-after-3-pulls-from-above.jpg),
+  [from its crossing, on the abyss's bed](shots/level-19-village-after-3-pulls-from-its-crossing.jpg). Not seen in the
+  game after a real pull, nor on a phone.
+- **Still as built:** a conversation at a drowned crossing is told it is in a village of thatched cottages, with no
+  word of the water.
+- **The other sessions' branches:** `claude/bold-ptolemy-luuggd` (rounds 244 and 245) and
+  `claude/youthful-dijkstra-acw4yn` (round 243) are wholly on `main` already; nothing of theirs was waiting. One older
+  branch has a commit that is not on `main` and was left alone: `claude/great-allen-839nz3`, round 234's sounds for
+  Word Pop, of 2026-11-29.

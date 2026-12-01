@@ -33,7 +33,8 @@ export const TOWN_MATERIALS = Object.freeze(['thatch', 'daub', 'tiles', 'stone',
  *   heightAt   the ground they stand on (the terrain the level was handed: pulled or not)
  *   kit        { bucket, tri }: the level's own bucket and flat triangle (scene/endless.js)
  *   detail     false for a chunk in the fog: no doors, windows or small things
- *   waterY     a piece whose ground is under the water is left out (a pull can drown a village)
+ *   waterY     the sea's level. Nothing is left out for it: where a pull has drawn a village's ground under the
+ *              sea, its houses stand in the water and its lanes lie on the bed (the owner, round 246)
  *
  * Returns { [material]: bucket }, only the materials that have something.
  */
@@ -132,7 +133,6 @@ export function buildSettlement(pieces, heightAt, { bucket, tri }, { detail = tr
   };
   // A lotus-bud tower (scene/temple.js's prang, the towers of Angkor Wat) with its foot at a point.
   const tower = (height, radius, tiers, at, color) => { const made = prangGeometry(height, radius, tiers); stamp('stone', made, ...at, color); made.dispose(); };
-  const standsDry = (x, z) => heightAt(x, z) > waterY + 0.05;
   // The ground under a footprint: its highest and lowest corners, so a house sits on a slope without a gap.
   const footing = (x, z, w, d, turn) => {
     const p = frame(x, 0, z, turn);
@@ -190,12 +190,14 @@ export function buildSettlement(pieces, heightAt, { bucket, tri }, { detail = tr
 
   // The village's shrine of the one faith. About 11 m to the tip of its spire.
   function shrine({ x, z, turn }) {
-    const y0 = Math.max(...[[-3.5, -3.5], [3.5, -3.5], [3.5, 3.5], [-3.5, 3.5], [0, 0]].map(([u, v]) => heightAt(x + u, z + v)));
+    const under = [[-3.7, -3.7], [3.7, -3.7], [3.7, 3.7], [-3.7, 3.7], [0, 5], [0, 0]].map(([u, v]) => heightAt(x + u, z + v));
+    const y0 = Math.max(...under);
+    const foot = Math.min(-1.6, Math.min(...under) - y0 - 0.6); // its plinth goes down to the lowest ground under it (a pull tilts it)
     const p = frame(x, y0, z, turn);
     const stone = [1.02, 0.98, 0.9];
-    block('laterite', p, 7.4, 7.4, -1.6, 0.5, [1, 0.96, 0.92], { bay: 3.7 });
+    block('laterite', p, 7.4, 7.4, foot, 0.5, [1, 0.96, 0.92], { bay: 3.7 });
     block('laterite', p, 6.2, 6.2, 0.5, 0.95, [1.05, 1, 0.95], { bay: 3.1 });
-    for (let n = 0; n < 3; n += 1) block('stone', p, 2.2, 0.5, -1.6, 0.95 - (n + 1) * 0.24, stone, { dv: 3.1 + 0.25 + n * 0.5, bay: 2.2 }); // the steps
+    for (let n = 0; n < 3; n += 1) block('stone', p, 2.2, 0.5, foot, 0.95 - (n + 1) * 0.24, stone, { dv: 3.1 + 0.25 + n * 0.5, bay: 2.2 }); // the steps
     walls('relief', p, 4.2, 4.2, 0.95, 2.1, stone, { bay: 2.1 });
     walls('stone', p, 4.2, 4.2, 2.1, 4.3, stone, { bay: 2.1 });
     opening(p, 0, 0.95, 3.2, 1.2, 2.1 + 0.05, [0.12, 0.1, 0.1]);
@@ -222,7 +224,9 @@ export function buildSettlement(pieces, heightAt, { bucket, tri }, { detail = tr
   // The town's temple of the one faith: a walled court, a stepped platform, and five towers in a quincunx, the
   // middle one the tallest (about 21 m over the street) with the gilded disc at its tip.
   function temple({ x, z, turn }) {
-    const y0 = Math.max(heightAt(x, z), heightAt(x - 12, z - 12), heightAt(x + 12, z - 12), heightAt(x - 12, z + 12), heightAt(x + 12, z + 12));
+    const under = [[0, 0], [-16, -16], [16, -16], [-16, 16], [16, 16], [0, -16], [0, 16], [-16, 0], [16, 0], [0, 12]].map(([u, v]) => heightAt(x + u, z + v));
+    const y0 = Math.max(...under);
+    const foot = Math.min(-2, Math.min(...under) - y0 - 0.6); // its walls and platform go down to the lowest ground under them
     const p = frame(x, y0, z, turn);
     const stone = [1, 0.97, 0.9];
     const laterite = [1.02, 0.98, 0.94];
@@ -230,20 +234,20 @@ export function buildSettlement(pieces, heightAt, { bucket, tri }, { detail = tr
     const half = 15.5;
     for (const [u, v, w, d] of [[0, -half, 2 * half + 1, 1], [-half, 0, 1, 2 * half], [half, 0, 1, 2 * half], [-half / 2 - 1.7, half, half - 3.4, 1], [half / 2 + 1.7, half, half - 3.4, 1]]) {
       const q = (a, y, b) => p(a + u, y, b + v);
-      block('laterite', q, w, d, -2, 2.4, laterite, { bay: 3.4 });
+      block('laterite', q, w, d, foot, 2.4, laterite, { bay: 3.4 });
       block('stone', q, w + 0.3, d + 0.3, 2.4, 2.7, stone, { bay: 3.4 });
     }
     // The gate: two piers, a lintel, a pediment and a small tower over it.
-    for (const side of [-1, 1]) block('stone', (a, y, b) => p(a + side * 2.5, y, b + half), 1.7, 2.2, -2, 4.4, stone, { bay: 1.7 });
+    for (const side of [-1, 1]) block('stone', (a, y, b) => p(a + side * 2.5, y, b + half), 1.7, 2.2, foot, 4.4, stone, { bay: 1.7 });
     block('relief', (a, y, b) => p(a, y, b + half), 6.9, 2.4, 4.4, 5.3, stone, { bay: 3.45 });
     gableRoof('tiles', (a, y, b) => p(a, y, b + half), 6.9, 2.6, 5.3, 1.3, [0.96, 0.9, 0.8], { over: 0.3, gableKey: 'relief', gableColor: stone });
     tower(3.4, 0.8, 4, p(0, 6.0, half), stone);
     // The platform, in three steps, and the stair up its front.
-    block('laterite', p, 21, 21, -2, 0.7, laterite, { bay: 3.5 });
+    block('laterite', p, 21, 21, foot, 0.7, laterite, { bay: 3.5 });
     block('stone', p, 19.4, 19.4, 0.7, 1.3, stone, { bay: 3.2 });
     block('relief', p, 18, 18, 1.3, 2.3, stone, { bay: 3 });
-    for (let n = 0; n < 5; n += 1) block('stone', p, 4.2, 0.6, -2, 2.3 - (n + 1) * 0.42, stone, { dv: 9 + 0.3 + n * 0.6, bay: 2.1 });
-    for (const side of [-1, 1]) block('stone', (a, y, b) => p(a + side * 2.5, y, b + 10.7), 0.7, 3.4, -2, 2.6, stone, { bay: 1.7 });
+    for (let n = 0; n < 5; n += 1) block('stone', p, 4.2, 0.6, foot, 2.3 - (n + 1) * 0.42, stone, { dv: 9 + 0.3 + n * 0.6, bay: 2.1 });
+    for (const side of [-1, 1]) block('stone', (a, y, b) => p(a + side * 2.5, y, b + 10.7), 0.7, 3.4, foot, 2.6, stone, { bay: 1.7 });
     // The five towers.
     tower(19, 3.1, 7, p(0, 2.3, 0), stone);
     for (const [u, v] of [[-6.3, -6.3], [6.3, -6.3], [6.3, 6.3], [-6.3, 6.3]]) tower(10.5, 1.9, 5, p(u, 2.3, v), shadeOf(stone, 0.96));
@@ -333,11 +337,9 @@ export function buildSettlement(pieces, heightAt, { bucket, tri }, { detail = tr
       const corners = alongX
         ? [[x0 + length * t0, z0 - half], [x0 + length * t0, z0 + half], [x0 + length * t1, z0 + half], [x0 + length * t1, z0 - half]]
         : [[x0 + half, z0 + length * t0], [x0 - half, z0 + length * t0], [x0 - half, z0 + length * t1], [x0 + half, z0 + length * t1]];
-      // On the ground, wherever it is. A length whose ground has all gone under the sea's level is left out, as a
-      // house there is: the first build laid it at the sea's level, so over a village that a pull had sunk the
-      // streets lay on the water, and hung in the air over a sea dragged down or an abyss (round 243).
+      // On the ground, wherever it is: on the sea's bed where a pull has drawn it under, and on the abyss's. (The
+      // first build laid a drowned lane at the sea's level, so it lay on the water and hung over the abyss.)
       const ground = corners.map(([x, z]) => heightAt(x, z));
-      if (ground.every((h) => h <= waterY + 0.05)) continue;
       const points = corners.map(([x, z], k) => [x, ground[k] + 0.09, z]);
       const uv = corners.map(([x, z]) => [x / 2.4, z / 2.4]);
       // The same ground has the same shade whichever street's ribbon lies on it, so a crossing shows no patch.
@@ -349,12 +351,10 @@ export function buildSettlement(pieces, heightAt, { bucket, tri }, { detail = tr
 
   for (const piece of pieces.streets ?? []) street(piece);
   for (const house of pieces.houses ?? []) {
-    if (!standsDry(house.x, house.z)) continue;
     if (house.style === 'townhouse') townhouse(house); else cottage(house);
   }
   const makers = { shrine, temple, well, haystack, fountain, stall, lion, stele };
   for (const feature of pieces.features ?? []) {
-    if (!standsDry(feature.x, feature.z)) continue;
     if (!detail && ['stall', 'lion', 'stele'].includes(feature.kind)) continue;
     makers[feature.kind]?.(feature);
   }
