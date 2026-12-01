@@ -37,23 +37,20 @@ join_runs() {
   ffmpeg -loglevel error -y -f concat -safe 0 -i "$list" -c copy "$WORK/$name.mp4"
 }
 
-seg landscape "$TAKE/landscape" 0 75 1  "fade=in:st=0:d=0.6"
+seg landscape "$TAKE/landscape" 0 56 1  "fade=in:st=0:d=0.6"
 seg boids    "$TAKE/boids"    0  75 1
 seg angkor   "$TAKE/angkor"   30 84 1
-# The stitching at the pace it was filmed (1.3 times the game's, the owner's choice): only still frames are cut, the
-# map before the web and the pause after it.
-seg stitch-a "$TAKE/stitch"   42 116 1
-seg stitch-b "$TAKE/stitch"   180 212 1
-printf "file '%s'\nfile '%s'\n" "$WORK/stitch-a.mp4" "$WORK/stitch-b.mp4" > "$WORK/stitch.txt"
-ffmpeg -loglevel error -y -f concat -safe 0 -i "$WORK/stitch.txt" -c copy "$WORK/stitch.mp4"
-seg rise     "$TAKE/follower" 78 62 1
+# The stitching at about 6.9 times the game's pace (the owner, after trying 1.3: "the stitching animation at 2.3 was
+# better after all", the cut of 2.3 times over a filming at 3); it is filmed at 1.3, so 5.3 here.
+seg stitch   "$TAKE/stitch"   42 350 5.3
+seg rise     "$TAKE/follower" 78 62 1.3
 # The conversation panel's text, about at its own size in the GIF: 560 x 315 CSS pixels of it.
 HUB=$(crop 1440 330 1120)
 join_runs hub "$TAKE/follower-talks" 18 20 "$HUB" "$TAKE/follower-translated" 0 62 "$HUB"
 # Vessel's line alone (the owner: only it, nothing else): from its arrival, word by word, to 2 s after "Follow me."
 VESSEL=$(crop 1742 906 756)
 join_runs vessel "$DESCENT/vessel-said" 0 30 "$VESSEL" "$DESCENT/vessel-translated" 0 44 "$VESSEL"
-seg descent  "$DESCENT/descent" 0 1000 1.3
+seg descent  "$DESCENT/descent" 0 1000 1.69 # 1.3 times 1.3 (the owner)
 # The end (the owner): the spores go on falling past in the shaft, and the name comes up slowly among them.
 ffmpeg -loglevel error -y -framerate "$FPS" -i "$DESCENT/shaft/%04d.jpg" -loop 1 -framerate "$FPS" -i "$TITLE" \
   -filter_complex "[0:v]setpts=PTS/1.3,scale=${W}:${H}:flags=lanczos,setsar=1[b];[1:v]scale=${W}:${H}:flags=lanczos,format=rgba,fade=in:st=0.6:d=2.6:alpha=1[t];[b][t]overlay=shortest=1,fps=${FPS},format=yuv420p" \

@@ -6,8 +6,8 @@
     "width": 640,
     "height": 360,
     "fps": 10,
-    "bytes": 16782116,
-    "seconds": 64.9,
+    "bytes": 14576192,
+    "seconds": 43.1,
     "loops": "forever",
     "use": "fallback only"
   },
@@ -16,8 +16,8 @@
     "width": 960,
     "height": 540,
     "fps": 30,
-    "bytes": 5416011,
-    "seconds": 64.9,
+    "bytes": 4582082,
+    "seconds": 43.1,
     "use": "play this: <video autoplay loop muted playsinline>"
   },
   "poster": "https://marcellobarylli.github.io/ParaLLang/trailer/parallang-trailer-poster.jpg",
