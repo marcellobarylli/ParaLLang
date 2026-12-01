@@ -463,7 +463,8 @@ export const roadMethods = {
     const lines = this.content.followerLines ?? {};
     const walk = road.walk.filter((id, n) => id !== road.walk[n - 1]);
     const most = ROAD.finaleWalk;
-    const thinned = walk.length <= most ? walk : [...Array.from({ length: most - 1 }, (unused, n) => walk[Math.floor((n * (walk.length - 1)) / (most - 1))]), walk.at(-1)];
+    // Codex critique 2, finding 8: the first two sites exact, so the broken road below is the first way walked.
+    const thinned = walk.length <= most ? walk : [walk[0], ...Array.from({ length: most - 2 }, (unused, n) => walk[1 + Math.floor((n * (walk.length - 2)) / (most - 2))]), walk.at(-1)];
     return { back: lines.back ?? null, began: lines.began ?? null, narration: this.toldView('finale_road'), walk: thinned };
   },
 
@@ -726,8 +727,10 @@ export const roadMethods = {
     const levels = { from: stageLabel(curriculum, stages.from), to: stageLabel(curriculum, stages.to) };
     const cleared = [...stored.cleared.filter((id) => id !== session.road.node), session.road.node].slice(-ROAD.walk);
     // Round 256 (the owner): the B2 test, the conversation that finishes the curriculum, is the last stitching. Its
-    // stage does not change (the last stage is the last), so it is a pull of its own, from that stage to B2.
-    const ending = !egg && !finished(curriculum, was, { streamlined }) && finished(curriculum, progress, { streamlined });
+    // stage does not change (the last stage is the last), so it is a pull of its own, from that stage to B2. Codex
+    // critique 2, finding 3: whatever finished it (Streamlined turned off before the last gate finishes it with no
+    // conversation), the first conversation after it, not a follower's, makes the pull, once.
+    const ending = !egg && activity.kind !== 'void' && finished(curriculum, progress, { streamlined }) && !pulledOf(stored).some(finalePull);
     const pull = stageRose(curriculum, stages.from, stages.to) ? nextPull({ ...stored, cleared }, { step, ...levels })
       : ending ? { ...nextPull({ ...stored, cleared }, { step, from: levels.to, to: FINALE_LEVEL }), finale: true } : null;
     const result = {

@@ -43,14 +43,15 @@ export const DESCENT = Object.freeze({
 });
 const loadHollow = () => import('@parallang/aesthetic/hollow');
 // Round 256: the finale after the B2 test (seconds, metres, radians). The follower rises from its site in the T-pose
-// (`lift`) and the camera after it (`join`), 50 m over the land as it was; both turn round to the way they came
+// (`lift`) and the camera after it (`join`), 50 m over the ground there (Codex critique 2, finding 6), and climb to the
+// flight's height (50 m over the land as it was) at `climb` metres a second once they fly; both turn round to the way they came
 // (`turn`), "Time to go back to the beginning" (`back`); they fly back over the journey side by side (finalePath.js);
 // over its first site the camera looks down (`look`), "This is where your journey began" (`began`); they go down
 // together for `sink` seconds, through the land's dark into black (the land is left `dark` seconds before the end of
 // its part), spores streaming up; the narrator; the broken road comes up out of the dark (`land`) and the follower
 // lands on it. `side` is where the follower flies beside the camera: ahead, to the right, below.
 export const FINALE = Object.freeze({
-  lift: 9, join: 7, turn: 6, back: 5, blend: 3, look: 4, began: 5,
+  lift: 9, join: 7, turn: 6, back: 5, blend: 3, climb: 5, look: 4, began: 5,
   sink: 60, worldFall: Object.freeze([8, 26]), dark: 3, shaftSpeed: 6, land: 10, landFrom: 24, reveal: 3, fade: 3,
   side: Object.freeze([7.5, 1.1, -1.1]), pitch: -0.32, lookDown: -0.95, // `side`: inside a phone's narrow view (about 15 degrees either way)
   fog: Object.freeze({ near: 260, far: 1500 }), far: 3000, sway: 0.006,
@@ -514,6 +515,7 @@ export function createRoadView(canvas, { seed, spacing = 1, pulled = [], onArriv
       fin.heading += Math.atan2(Math.sin(wanted - fin.heading), Math.cos(wanted - fin.heading)) * (1 - Math.exp(-dt / 1.2));
       const [dx, dz] = [Math.cos(fin.heading), Math.sin(fin.heading)];
       position = new Vector3(at.x, at.y, at.z).lerp(fin.joined, 1 - smooth01(t / FINALE.blend));
+      position.y = Math.max(fin.joined.y + (at.y - fin.joined.y) * smooth01(t / fin.climb), lieOn(position.x, position.z) + 12);
       quaternion = headingQuaternion(dx, dz, FINALE.pitch);
       figure.group.position.copy(besideAt(position, dx, dz)).add(new Vector3(0, 0.15 * Math.sin(clock * 0.8), 0));
       figure.group.rotation.y = facingOf(dx, dz);
@@ -589,7 +591,7 @@ export function createRoadView(canvas, { seed, spacing = 1, pulled = [], onArriv
       camera.quaternion.copy(quaternionLooking(camera.position, look, UP));
       // The follower comes down ahead of the camera and lands a little before it; then it stands, arms down.
       const landed = Math.min(1, t / (FINALE.land * 0.85));
-      const drop = FINALE.landFrom * (1 - (1 - (1 - landed) ** 3));
+      const drop = FINALE.landFrom * (1 - landed) ** 3;
       voidRoad.flying.group.position.copy(shot.follower).add(new Vector3(0, drop, 0));
       if (landed >= 1 && voidRoad.flying.group.visible) { voidRoad.flying.group.visible = false; voidRoad.standing.group.visible = true; }
       voidRoad.veil(Math.min(1, t / (FINALE.land * 0.5)));
@@ -873,8 +875,11 @@ export function createRoadView(canvas, { seed, spacing = 1, pulled = [], onArriv
       const aside = new Vector3();
       for (const m of caps) { const [ox, oz] = [node.x - m.x, node.z - m.z]; const d = Math.hypot(ox, oz); const reach = m.reach - 4; if (d < reach) aside.add(new Vector3((ox / (d || 1)) * (reach - d), 0, (oz / (d || 1)) * (reach - d))); }
       fin.aside = aside;
-      fin.top = new Vector3(node.x + aside.x, top.y, node.z + aside.z);
+      // 50 m over the ground there; the flight climbs from it to its own height.
+      const rise = fin.ground + FINALE_PATH.height;
+      fin.top = new Vector3(node.x + aside.x, rise + top.y - joined.y, node.z + aside.z);
       fin.joined = fin.top.clone().sub(besideAt(new Vector3(), away[0], away[1]));
+      fin.climb = Math.max(FINALE.blend, Math.abs(first.y - rise) / FINALE.climb);
       fin.figure = createFollower(world.materials, { pose: 'T' });
       fin.figure.group.position.set(node.x, fin.ground, node.z);
       markers.add(fin.figure.group);

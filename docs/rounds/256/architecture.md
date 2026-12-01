@@ -149,3 +149,33 @@ pull, Return, "Follow me", the rise, the turn and its caption, the 4.1 km flight
 is where your journey began" over a first site now 152 m down, the minute's fall (22 s through the pit, then black),
 the narrator, the landing, the final conversation ending on the pack's last line, the fade, the end card, back to the
 site with Continue. Not seen on a phone; not played against a live model.
+
+## Amendment (2026-12-01): Codex's critique 2 and the owner's decisions
+
+Critique 2 (`trail/critique-2.md`, on `plan-v2.md` and the code as built) gave 13 findings. The owner took the
+recommendations as they stood ("Yes, as recommended").
+
+### Second opinion
+
+| # | Type | Finding | +/−/0 | My recommendation | Owner disposition | Where it landed |
+|---|---|---|---|---|---|---|
+| 2.1 | Error, critical | Stitching a site the land round it had already lowered raises it (142.9 m down, back up to 81.9 m) | 0 | Accept: its previous real depth plus the pull | **Accepted** | `sunkBefore` in `pulls.js`: a newly stitched site keeps what it had really sunk (read off the land of the pulls before it, kept by terrain and list of pulls) and goes a pull lower. Reproduced (105.8 m before, 81.9 m after), fixed (131.8 m); over 60-site walks on three seeds no lowered site rises; six pulls about 29 ms (19 before) |
+| 2.2 | Error, critical | A failed start of the final conversation reopens the finished surface one at the landing | 0 | Accept | **Accepted** | The finale's start clears the encounter; the landing opens only the final part (`part: 'road'`), otherwise the card and its retry (`roadSlice.js`) |
+| 2.3 | Error, critical | Streamlined turned off before the last gate finishes the curriculum with no conversation: no finale | 0 | Accept, narrower fix | **Accepted as recommended** | The first conversation (not a follower's) once the curriculum is finished makes the pull if no finale pull exists yet (`service.js`); the mode switch untouched |
+| 2.4 | Error, critical | The follower rises during its landing | 0 | Reject: the expression equals landFrom·(1−l)³, which falls | **Rejected** | Written in that simpler form (`roadView.js`) |
+| 2.5 | Error, high | Back-and-forth walks leave reversal cusps in the way back | 0 | Accept | **Accepted** | A centroid the way turns back at by more than 1.75 rad goes, sharpest first (`finalePath.js`): ten times back and forth, the worst turn a sample 2.29 rad before, 0.10 after |
+| 2.6 | Error, high | Owner decision: "50 m above the ground" read as over the land as it was | 0 | Accept: rise to the ground there + 50, then climb | **Accepted** | The rise and join end 50 m over the ground's surface where Return stood; the flight climbs at 5 m/s to 50 m over the land as it was (`roadView.js`) |
+| 2.7 | Error, high | Owner decision: three failing server tests break "tests pass" | 0 | Reject: the `runner` timing tests fail on `main` on this Mac | **Rejected** | Criterion 4 stands |
+| 2.8 | Cut, critical | The journey's caps (20,000 ids, thinned to 4,000) lose the first way | − | Accept in part: the first two ids exact; defer the 20,000 cap | **Accepted in part** | `finaleView` keeps the first two sites exact (`service.js`); the cap deferred (findings, Open items) |
+| 2.9 | Cut, critical | One 4,000-site cap shared by the stitched sites and the spread | − | Accept | **Accepted** | Separate caps: `PULL.sites`, `SPREAD.sites` (4,000) |
+| 2.10 | Cut, medium | The flight's own far land, capped at 4.8 km | − | Defer | **Deferred** | Findings, Open items |
+| 2.11 | Cut, high | Owner decision: the end card needs a tap | − | Owner's call; keep the card | **Kept** | — |
+| 2.12 | Cut, medium | The 150 s cap flies a long journey fast | − | Owner's call; raise the cap to 240 s | **Cap raised to 240 s** | `FINALE_PATH.duration` 35 to 240 s |
+| 2.13 | Cut, medium | `finaleWas` notes the finale before the renderer is ready | − | Accept | **Accepted** | Noted only once acted on, and per renderer (`RoadView.jsx`) |
+
+Tests added: the no-rise test (`server/test/pulls.test.js`), the finale after Streamlined is turned off
+(`server/test/finale.test.js`), the failed start (`client/src/stores/__tests__/finaleStart.test.js`), the
+back-and-forth way back (`client/src/scene/__tests__/finalePath.test.js`). Replayed in the browser pane on a fresh
+road (a short journey, the developer's jump to the B2 test): the rise ends 50.0 m over the surface, the flight climbs
+to 70.5 m (50 over the land as it was) within about 4 s, every stage in order, the final conversation opens on
+landing, then the fade, the end card and the road again.

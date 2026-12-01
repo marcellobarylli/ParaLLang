@@ -38,9 +38,10 @@ The entry point for agents: the current state, how the project is logged, and th
 
 **The game has an ending.** The B2 test (the curriculum's last gate) is the last stitching (B1.2 to B2), and after it a
 sixth follower, **Return**, comes up as the others do, tells a little more (the dark has spread past the walk), says
-"Follow me" and rises in a T-pose; the camera joins it about 50 m over the land as it was, turns round to the way they
+"Follow me" and rises in a T-pose; the camera joins it 50 m over the ground there, turns round to the way they
 came ("Time to go back to the beginning", as a caption in the language and English), and flies beside it back over the
-whole journey on a smooth curve through the walk's aggregate centroids (`client/src/scene/finalePath.js`); over the
+whole journey on a smooth curve through the walk's aggregate centroids (`client/src/scene/finalePath.js`), 50 m over
+the land as it was, never doubling back where the walk went back and forth; over the
 journey's first site, "This is where your journey began"; a minute down together (into the pit, then black, the
 follower only its white spores); the narrator: "In the darkness, you find the road, or what is left of it. Tangled and
 broken root fragments are floating in the space around you."; a broken stretch of the first way walked comes up out of
@@ -49,7 +50,10 @@ book's Way, which is also its word for road; returning; not forcing) ends on "Re
 nothing is left undone." A fade, an end card ("Returning is how the Way moves"), and the road goes on as review. A
 reload during the final conversation opens on the road. **The void spreads**: each pull also lowers the sites round
 the stitched ones, by hops (0.25 of a pull one way out, less further) and by the depth of their deepest neighbour (the
-chain reaction), so after six pulls the rings round the first walk lie about 85, 63, 43, 24 m down. Return's text and
+chain reaction), so after six pulls the rings round the first walk lie about 85, 63, 43, 24 m down; a site stitched
+after it had sunk goes a pull lower, never back up. Codex's critique of the built code (13 findings) was taken on the
+owner's word as recommended: seven fixes, two rejected, one deferred, two of the owner's calls kept (the end card; the
+flight's cap raised to 240 s). Return's text and
 six packs' lines are Claude's, **not read by native speakers**. Tests pass (but for the `runner` timing tests that fail
 on this Mac on `main` too); played end to end in the browser pane with a scripted grader, frames stepped by hand,
 **not on a phone, not with a live model**. **Merged to `main` and deployed** on the owner's word, with round 255 (the

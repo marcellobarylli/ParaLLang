@@ -10,7 +10,7 @@ import { finalePull } from '../src/road/service.js';
 import { finished, jumpProgress, emptyProgress } from '../src/road/pacing.js';
 import { loadGameContent } from '../src/content-loader.js';
 import { api } from './helpers.js';
-import { moveTo, road, roadRuntime, startHere, talkHere } from './road-helpers.js';
+import { moveTo, road, roadRuntime, setMode, startHere, talkHere } from './road-helpers.js';
 
 const jump = (runtime, learnerId, body) => api(runtime, '/api/road/jump', { learnerId, method: 'POST', body });
 const seen = (runtime, learnerId, number) => api(runtime, '/api/road/event', { learnerId, method: 'POST', body: { number } });
@@ -94,4 +94,17 @@ test('the B2 test pulls the land and brings Return, who leads to the final conve
   assert.notEqual(view.road.current?.kind, 'void', 'no follower without a stitching');
   const after = await talkHere(runtime, learnerId);
   assert.equal(after.roadResult.worldEvent, undefined, 'nothing more is pulled once the curriculum is finished');
+});
+
+test('Streamlined turned off before the last gate still brings the finale, at the next conversation, once (Codex critique 2, finding 3)', async (t) => {
+  const { runtime, content, learnerId } = await roadRuntime(t, { streamlined: true });
+  await talkHere(runtime, learnerId);
+  let view = (await jump(runtime, learnerId, { unitId: content.curriculum.units.at(-1).id, gate: true })).data;
+  await setMode(runtime, learnerId, false);
+  view = (await road(runtime, learnerId)).data;
+  view = (await moveTo(runtime, learnerId, view.road.rails)).data;
+  const next = await talkHere(runtime, learnerId);
+  assert.deepEqual(next.roadResult.worldEvent, { kind: 'pull', number: 1, from: next.roadResult.worldEvent.from, to: 'B2', finale: true });
+  view = (await seen(runtime, learnerId, 1)).data;
+  assert.equal(view.road.current.character.name, 'Return');
 });

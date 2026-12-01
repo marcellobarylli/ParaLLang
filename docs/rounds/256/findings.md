@@ -11,9 +11,9 @@ spread at the origin?
 
 Yes, as built and played in the browser pane with a scripted grader. The curriculum's last gate now pulls the land
 (B1.2 to B2); Return, a sixth follower, comes up as the others do, says "Follow me" and rises in a T-pose; the camera
-joins it about 50 m over the land as it was, turns round to the way they came ("È ora di tornare all'inizio."), and
-flies beside it back over the journey through its aggregate centroids (76 walks became 17 points and a 4.1 km curve,
-150 s); over the journey's first site, now 152 m down, "This is where your journey began"; a minute's fall (22 s into
+joins it 50 m over the ground there, turns round to the way they came ("È ora di tornare all'inizio."), and
+flies beside it back over the journey through its aggregate centroids, 50 m over the land as it was (76 walks became
+17 points and a 4.1 km curve; flown in 150 s in the first play, about 190 s with the cap raised to 240 s since); over the journey's first site, now 152 m down, "This is where your journey began"; a minute's fall (22 s into
 the pit, the rest in black, the follower only its white spores); the narrator's passage; the broken road comes up out
 of the dark, the follower lands on it, and the final conversation ends on the pack's last line ("Rest now. The road
 does nothing, and yet nothing is left undone."). A fade, an end card ("Returning is how the Way moves"), and the road
@@ -21,7 +21,7 @@ goes on as review.
 
 The void spreads: after six pulls the rings round the first walk lie about 85, 63, 43 and 24 m down (one to four
 ways out; the walk itself 156 m), where before only the smooth hollow's reach (2.4 cells) lowered the land beside a
-walk.
+walk. A site stitched after it had sunk goes a pull lower and never back up (Codex's critique 2, finding 1).
 
 ## Method
 
@@ -41,9 +41,10 @@ walk.
 
 <table>
 <tr><th>Check</th><th>Result</th></tr>
-<tr><td>Server tests</td><td>717 pass; 3 fail, all <code>runner</code> timing tests that fail on this Mac on <code>main</code> too</td></tr>
+<tr><td>Server tests</td><td>720 pass; 2 fail, both <code>runner</code> timing tests that fail on this Mac on <code>main</code> too</td></tr>
 <tr><td>Aesthetic tests</td><td>124 pass</td></tr>
-<tr><td>Client tests</td><td>480 pass</td></tr>
+<tr><td>Client tests</td><td>483 pass</td></tr>
+<tr><td>Codex's critique 2 (13 findings)</td><td>Seven fixed, two rejected, one deferred, two kept as the owner's calls (architecture.md, its last Amendment); replayed in the pane after the fixes</td></tr>
 <tr><td>Build</td><td>passes; the broken road is its own chunk (6.1 kB, 2.9 kB gzipped), as the Hollow is</td></tr>
 <tr><td>The flight's cost</td><td>about 1.5 ms a frame stepped in the pane (not a phone)</td></tr>
 <tr><td>A reload during the final conversation</td><td>opens on the road out of black, the conversation with it</td></tr>
@@ -74,4 +75,6 @@ the timeline is in [`trail/journal.md`](trail/journal.md).
 - A pre-existing edge (rounds 249, 253): where every way ahead holds an easter egg, Continue has nowhere to go (the map
   still offers the eggs). Seen once in the play, in the mountains, with a boxed-in walk.
 - The flight's lines are shown, not voiced.
+- Deferred from Codex's critique 2: the journey's 20,000-site cap (a very long journey's first site is a later one)
+  and the flight's own far land (capped at 4.8 km round the way back).
 - Live-model play of Return's two conversations.

@@ -137,7 +137,7 @@ export function siteDepths(pulled = []) {
 // The spread is a field of its own (`reach` cells round each site it reaches, much less than a stitching's, so it stays
 // well conditioned however close the sites), added to the stitched one and closed off within `shut` cells of a
 // stitched site, where the stitching's own depth holds exactly.
-export const SPREAD = Object.freeze({ reach: 1.3, shut: 0.45, hops: 3, near: 0.25, fall: 0.45, chain: 0.15, most: 0.5, least: 0.02 });
+export const SPREAD = Object.freeze({ reach: 1.3, shut: 0.45, hops: 3, near: 0.25, fall: 0.45, chain: 0.15, most: 0.5, least: 0.02, sites: 4000 }); // sites: kept at most, apart from the stitched ones' cap
 
 /**
  * Round 256: how far every lowered site has sunk, stitched or spread to: Map(node id -> metres). A stitched site's
@@ -181,17 +181,48 @@ export function spreadDepths(graph, pulled = []) {
 }
 
 /**
- * The pulled sites of `graph` as points: [{ id, x, z, depth, spread }], at most PULL.sites of them: the stitched ones
- * first (the newest first, as siteDepths has them), then (round 256) the sites the void spread to, the deepest first,
- * each with the depth the spread gives it (withPulls adds that to the hollow the stitched sites make).
+ * The pulled sites of `graph` as points: [{ id, x, z, depth, spread }]: the stitched ones first (the newest first, as
+ * siteDepths has them, at most PULL.sites), then (round 256) the sites the void spread to, the deepest first (at most
+ * SPREAD.sites: the two kept apart, so a long walk never crowds out the spread), each with the depth the spread gives
+ * it (withPulls adds that to the hollow the stitched sites make). `sunk` (Map id -> metres), when given, is how far
+ * each site had really sunk when it was first stitched (sunkBefore); a stitched site's depth is that plus its pulls.
  */
-export function pullPoints(graph, pulled = []) {
+export function pullPoints(graph, pulled = [], { sunk = null } = {}) {
   const depths = spreadDepths(graph, pulled);
   const stitched = siteDepths(pulled);
   const pointOf = ([id, depth], spread) => { const node = graph.node(id); return node && depth > 0 ? { id, x: node.x, z: node.z, y: node.y, depth, ...(spread ? { spread: true } : {}) } : null; };
-  const own = [...stitched.keys()].map((id) => pointOf([id, depths.get(id) ?? 0], false)).filter(Boolean);
+  const own = [...stitched.keys()].map((id) => pointOf([id, sunk ? stitched.get(id) + (sunk.get(id) ?? 0) : depths.get(id) ?? 0], false)).filter(Boolean);
   const spread = [...depths].filter(([id]) => !stitched.has(id)).sort((x, y) => y[1] - x[1]).map((entry) => pointOf(entry, true)).filter(Boolean);
-  return [...own, ...spread].slice(0, PULL.sites);
+  return [...own.slice(0, PULL.sites), ...spread.slice(0, SPREAD.sites)];
+}
+
+// Round 256 (Codex critique 2, finding 1): a site stitched after the land round it had sunk (a neighbour's hollow, the
+// void's spread) keeps what it had sunk and goes a pull lower; its stitching never brings it back up. What it had sunk
+// is read off the land of the pulls before its own, so those lands are kept, by terrain and list of pulls.
+const earlier = new WeakMap();
+function landBefore(terrain, graph, pulled) {
+  if (!earlier.has(terrain)) earlier.set(terrain, new Map());
+  const lands = earlier.get(terrain);
+  const key = pullKey(pulled);
+  if (!lands.has(key)) {
+    if (lands.size >= 16) lands.clear();
+    lands.set(key, withPulls(terrain, graph, pulled));
+  }
+  return lands.get(key);
+}
+
+/** How far each site had sunk when it was first stitched: Map(id -> metres), only those that had. */
+export function sunkBefore(terrain, graph, pulled = []) {
+  const sunk = new Map();
+  for (let k = 1; k < pulled.length; k += 1) {
+    const land = landBefore(terrain, graph, pulled.slice(0, k));
+    for (const id of pulled[k].sites ?? []) {
+      const node = graph.node(id);
+      const metres = node ? -land.terrain.pullAt(node.x, node.z) : 0;
+      if (metres > 1e-6) sunk.set(id, metres);
+    }
+  }
+  return sunk;
 }
 
 /** What identifies a list of pulls: the same key, the same ground. */
@@ -281,7 +312,7 @@ export function createPull(points, seed = 1, { radius = PULL.radius * GRAPH.cell
  * in the abyss stands on its ground, the sea being gone there (`abyss`).
  */
 export function withPulls(terrain, graph, pulled = [], { extra = null } = {}) {
-  const all = extra ?? pullPoints(graph, pulled);
+  const all = extra ?? pullPoints(graph, pulled, { sunk: sunkBefore(terrain, graph, pulled) });
   if (!all.length) return { terrain, graph, pull: null };
   const cell = graph.cell ?? GRAPH.cell; // round 255: the graph's own cell
   // Round 256: the stitched sites' field, exact at each of them, and the spread's on top of it, shut at each of them.

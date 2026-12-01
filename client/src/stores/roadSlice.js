@@ -119,7 +119,8 @@ export function createRoadSlice({ set, get, api, quiet, withSpellbook, takeProgr
     // Round 256: the final conversation opens once the camera holds on the broken road.
     if (s.mode === 'road' && s.roadPhase === 'finale') {
       if (!s.roadFinaleLanded || s.roadFinale !== 'flight') return;
-      if (s.encounter?.road && s.encounter.road.node === s.road?.at) set({ roadPhase: 'encounter' });
+      // Codex critique 2, finding 2: only the final conversation itself, never the surface one that led here.
+      if (s.encounter?.road?.part === 'road' && s.encounter.road.node === s.road?.at) set({ roadPhase: 'encounter' });
       else if (!s.encounterLoading) set({ roadPhase: 'hub', roadFinale: null }); // the start failed: the card says why and offers it again
       return;
     }
@@ -538,7 +539,7 @@ export function createRoadSlice({ set, get, api, quiet, withSpellbook, takeProgr
     roadFinaleStart: ({ skip = false } = {}) => {
       const s = get();
       if (s.mode !== 'road' || s.roadFinale || s.road?.current?.part !== 'road') return undefined;
-      set({ ...quiet, roadPhase: 'finale', roadFinale: 'flight', roadFinaleSkip: skip, roadFinaleLine: null, roadFinaleLanded: false, roadPanel: null, roadError: null, roadResult: null });
+      set({ ...quiet, encounter: null, roadPhase: 'finale', roadFinale: 'flight', roadFinaleSkip: skip, roadFinaleLine: null, roadFinaleLanded: false, roadPanel: null, roadError: null, roadResult: null });
       return get().roadTalk();
     },
     onRoadFinaleLine: (line) => { if (get().roadFinale === 'flight') set({ roadFinaleLine: line ?? null }); },

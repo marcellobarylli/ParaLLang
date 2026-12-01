@@ -57,6 +57,23 @@ describe('the way back', () => {
     for (const sample of path.samples) if (Math.abs(sample.x - 2000) < 60) expect(sample.y).toBeGreaterThanOrEqual(120 + FINALE_PATH.height - 10);
   });
 
+  it('never doubles back where the journey went back and forth (Codex critique 2, finding 5)', () => {
+    // Ten times out east and back, 100 m a step, then on north.
+    const there = [];
+    for (let leg = 0; leg < 10; leg += 1) for (let n = 0; n < 15; n += 1) there.push([leg % 2 ? 1500 - n * 100 : n * 100, leg * 7]);
+    for (let n = 1; n <= 20; n += 1) there.push([0, 70 + n * 100]);
+    const path = createFinalePath([...there].reverse(), { heightAt: flat });
+    const { samples } = path;
+    let worst = 0;
+    for (let n = 2; n < samples.length; n += 1) {
+      const a = Math.atan2(samples[n - 1].z - samples[n - 2].z, samples[n - 1].x - samples[n - 2].x);
+      const b = Math.atan2(samples[n].z - samples[n - 1].z, samples[n].x - samples[n - 1].x);
+      worst = Math.max(worst, Math.abs(Math.atan2(Math.sin(b - a), Math.cos(b - a))));
+    }
+    expect(worst).toBeLessThan(0.12);
+    expect(path.at(path.duration).x).toBeCloseTo(0, 6);
+  });
+
   it('a journey of one site is a path of no length', () => {
     const path = createFinalePath([[5, 5]], { heightAt: flat });
     expect(path.length).toBe(0);

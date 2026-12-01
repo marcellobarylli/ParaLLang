@@ -184,6 +184,26 @@ test('round 256: the void spreads, by hops from the stitched sites first and by 
   }
 });
 
+test('round 256: a site stitched after the land round it had sunk goes a pull lower, never back up (Codex critique 2, finding 1)', () => {
+  const terrain = createTerrain(4242);
+  const graph = createGraph(terrain);
+  const [a, b] = [graph.start, graph.neighbours(graph.start)[0]];
+  const five = Array.from({ length: 5 }, (unused, k) => ({ step: k, depth: PULL.depth, sites: [a] }));
+  const before = withPulls(terrain, graph, five).graph.node(b).ground;
+  const after = withPulls(terrain, graph, [...five, { step: 5, depth: PULL.depth, sites: [b] }]).graph.node(b).ground;
+  assert.ok(graph.node(b).y - before > PULL.depth, `the neighbour had sunk ${graph.node(b).y - before} m`);
+  assert.ok(Math.abs(before - PULL.depth - after) < 1e-3, `stitched, it went from ${before} to ${after}`);
+  // Over a walk stitched a piece at a time, no lowered site ever comes back up.
+  const sites = walkOf(graph, 60);
+  const pulls = Array.from({ length: 5 }, (unused, k) => ({ step: k, depth: PULL.depth, sites: sites.slice(k * 12, (k + 1) * 12) }));
+  let was = new Map();
+  for (let k = 1; k <= pulls.length; k += 1) {
+    const made = withPulls(terrain, graph, pulls.slice(0, k));
+    for (const [id, ground] of was) assert.ok(made.graph.node(id).ground <= ground + 1e-6, `${id} rose ${made.graph.node(id).ground - ground} m at pull ${k}`);
+    was = new Map(made.pull.points.map((point) => [point.id, made.graph.node(point.id).ground]));
+  }
+});
+
 test('the level is the stage of the unit the learner is in, and a gate owed belongs to the units it closes', () => {
   const { curriculum } = loadGameContent({ language: 'it' });
   const a2 = curriculum.units.findIndex((unit) => curriculum.stages.find((stage) => stage.id === unit.stageId).cefr === 'A2');

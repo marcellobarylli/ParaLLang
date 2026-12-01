@@ -101,10 +101,14 @@ export default function RoadView({ road, seed: titleSeed = null, titlePulled = n
   }, [status, below]);
   useEffect(() => { if (status === 'ready' && road?.current?.descent) viewRef.current?.prefetchHollow?.(); }, [status, road?.current?.descent]);
   // Round 256: the finale: the flight and the road, the fade at the end, and home again.
-  const finaleWas = useRef(null);
+  // Codex critique 2, finding 13: what was played is noted only once it is acted on (not while the renderer loads), and
+  // a new renderer (a change of landscape) has played nothing.
+  const finaleWas = useRef({ view: null, finale: null });
   useEffect(() => {
-    const was = finaleWas.current;
-    finaleWas.current = finale;
+    if (status !== 'ready' && status !== 'unavailable') return;
+    const view = status === 'ready' ? viewRef.current : null;
+    const was = finaleWas.current.view === view ? finaleWas.current.finale : null;
+    finaleWas.current = { view, finale };
     if (finale === 'flight' && was !== 'flight') {
       if (status === 'ready') viewRef.current?.finale({ walk: finaleRefs.current.walk ?? [], skip: finaleSkip });
       else if (status === 'unavailable') finaleRefs.current.landed?.();

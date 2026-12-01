@@ -22,7 +22,8 @@ export const FINALE_PATH = Object.freeze({
   height: 50, // metres over the land as it was
   window: 160, // metres either way along the path whose highest land the height clears
   speed: 22, // metres a second, the steady part
-  duration: Object.freeze([35, 150]), // seconds, at least and at most
+  duration: Object.freeze([35, 240]), // seconds, at least and at most (Codex critique 2, finding 12: 150 flew a long journey too fast)
+  reverse: 1.75, // radians: a centroid the way turns back at more sharply than this goes (Codex critique 2, finding 5)
   ramp: 6, // seconds of easing in and out
   ahead: 40, // metres ahead the facing looks
 });
@@ -30,7 +31,7 @@ export const FINALE_PATH = Object.freeze({
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 
 /** The aggregate centroids of a walk ([x, z] points, in the order flown): its first and last points exact. Pure. */
-export function centroidsOf(points, { run = FINALE_PATH.run } = {}) {
+export function centroidsOf(points, { run = FINALE_PATH.run, reverse = FINALE_PATH.reverse } = {}) {
   const walk = points.filter((p, n) => n === 0 || dist(p, points[n - 1]) > 1e-6);
   if (walk.length < 2) return walk.map((p) => [...p]);
   const out = [[...walk[0]]];
@@ -52,7 +53,24 @@ export function centroidsOf(points, { run = FINALE_PATH.run } = {}) {
   for (const p of out.slice(1)) if (dist(p, kept.at(-1)) >= run / 2) kept.push(p);
   while (kept.length > 1 && dist(kept.at(-1), last) < run / 2) kept.pop();
   kept.push(last);
-  return kept;
+  // A back-and-forth leaves centroids the way doubles back at, which no smoothing takes out: the sharpest such turn
+  // goes, then the next, until the way turns back nowhere (the ends stay).
+  for (;;) {
+    let worst = 0;
+    let at = -1;
+    for (let n = 1; n < kept.length - 1; n += 1) {
+      const turn = turnAt(kept[n - 1], kept[n], kept[n + 1]);
+      if (turn > worst) { worst = turn; at = n; }
+    }
+    if (worst <= reverse) return kept;
+    kept.splice(at, 1);
+  }
+}
+
+/** The angle the way turns through at `b`, from `a` to `c` (0 straight on, π straight back). */
+function turnAt(a, b, c) {
+  const [ux, uz, vx, vz] = [b[0] - a[0], b[1] - a[1], c[0] - b[0], c[1] - b[1]];
+  return Math.abs(Math.atan2(ux * vz - uz * vx, ux * vx + uz * vz));
 }
 
 /** Points along a centripetal Catmull-Rom spline through `controls` ([x, z]), `per` a segment. */
