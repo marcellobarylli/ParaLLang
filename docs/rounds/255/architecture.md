@@ -391,3 +391,38 @@ against 60 m trunks and the same colour as the roof.
 Each roof root is one tube from tree to tree; its radius eases from full at each tree to half midway
 (`r · (0.5 + 0.5 · (2t − 1)²)`), so there is no join. `taperedTube` (`aesthetic/src/scene/geometry.js`) takes a
 function of the way along for its radius; its plain taper is unchanged. Tested, not looked at again in the pane.
+
+## Amendment (2026-12-01): as step 4b was built
+
+Claude's, in building step 4b (the graph's spacing) on its own branch, `claude/graph-spacing`; none changes what the
+owner asked for. Seen in the desktop app's browser pane at phone size (375 × 812) with the scripted server, the frames
+stepped from the console.
+
+1. **At 1× the graph is byte for byte today's.** A fingerprint of its sites, ways and a route (four seeds) is the same
+   before and after; a road at 1× stores no `spacing`, a session none, and the land's key is unchanged.
+2. **Wider, a settlement's crossings are sites of their own** among the graph's cells: ids `t:i,j` (`i, j` its streets'
+   88 m cell; `parseNodeId` reads both, the save's check takes both). No site of the open country stands within 66 m
+   of a settlement's outer streets (`GRAPH.keepOff`), and no natural way of the country runs through one (an edge
+   names the settlement it would cross, `through`). Each country site within a cell of a settlement is joined straight
+   to the crossing on its edge nearest to it (its **hooks**); a forced way through a settlement its site is hooked to
+   gives way to them. `graph.sitesInCell(i, j)` gives every site in a cell, crossings included; the pull's web draws
+   them. The Hollow (`hollowSites`) still asks `nodeAt`, so under a wider graph its trees stand at the country's sites
+   only, not at the crossings.
+3. **A way's climb is counted per cell's length** (`climb / (60 × spacing)`), so a wider graph's ways are as often
+   natural as 1×'s; the pulls' reach (2.4 cells) and the fairy rings' are cells of the graph's own.
+4. **A save moved over** (`respaceRoad`, `POST /api/road/spacing`): each site it names becomes the nearest site of the
+   new graph (`graph.nearest`); two that become one are kept once (the trail and the cleared sites keep the later, the
+   walk drops a repeat, a pull's site stays in the first pull that names it); the eggs move with it; a conversation
+   under way on the road is dropped and the one waiting starts again. A new road (Start over) keeps the spacing.
+5. **The walk's cap is 12 s times the spacing.** The next conversation was already started as the walk begins
+   (`roadTravel` calls `roadTalk` after the move); seen ready 15 to 23 ms after the move at each spacing.
+6. **The settings:** Settings' "Developer" has "Spacing of the road's sites" (the server's) and "Spread of the Hollow"
+   (this browser's, `parallang.hollowSpread`, read through `client/src/devSettings.js`'s `hollowSpread()`).
+
+Seen at each spacing: at 1× a walk of 222 m took 12.0 s (the cap); at 2× the map framed wider and the sites ahead
+included the start village's crossings, a walk of 272 m took 16.3 s; at 2.5× seven sites ahead on long ways, a walk of
+641 m (two ways) took 28.2 s. Pictures `shots/4b-*`. Back at 1× the view was rebuilt on the 88 m graph at the new site.
+
+7. **The Hollow's spread defaults to 2.5** (the owner's choice, passed on by the main session): `devSettings.js`'s
+   `HOLLOW_SPREAD`, and the setting always writes `parallang.hollowSpread`, which `roadView.js` reads itself (its own
+   `HOLLOW_SPREAD` fallback); `roadView.js` no longer imports the getter. The graph's spacing stays 1× for players.

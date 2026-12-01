@@ -32,7 +32,7 @@ const hashOf = (text) => {
  * The ring round `sites` (node ids that were pulled): the ids of the first sites out from them, over the ways, whose
  * ground is not moved by a pull of those sites. `radius` is the pull's reach in metres.
  */
-export function ringAround(graph, sites, { radius = PULL.radius * GRAPH.cell, limit = 20000 } = {}) {
+export function ringAround(graph, sites, { radius = PULL.radius * (graph.cell ?? GRAPH.cell), limit = 20000 } = {}) { // round 255: the graph's own cell
   const pulled = sites.map((id) => graph.node(id)).filter(Boolean);
   if (!pulled.length) return [];
   // The pulled sites by square of `radius`, so "is this site moved" asks only the squares round it.

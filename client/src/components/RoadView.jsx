@@ -35,7 +35,10 @@ export default function RoadView({ road, seed: titleSeed = null, titlePulled = n
   const [status, setStatus] = useState(() => (hasWebGL() ? 'loading' : 'unavailable'));
   // Round 213 (issue #23): the pulls the learner has watched lower the land; a new pull is another level too.
   const pulled = road?.pulled ?? (road ? null : titlePulled) ?? null; // before the road is read, the pulls this browser remembers
-  const land = seed === null ? null : landKey(seed, pulled ?? []);
+  const spacing = road?.spacing ?? 1; // round 255: the graph's spacing (a developer's setting)
+  const land = seed === null ? null : landKey(seed, pulled ?? [], spacing);
+  const spacingRef = useRef(spacing);
+  spacingRef.current = spacing;
   const pulledRef = useRef(pulled);
   pulledRef.current = pulled;
 
@@ -47,7 +50,7 @@ export default function RoadView({ road, seed: titleSeed = null, titlePulled = n
     setStatus('loading');
     import('../scene/roadView.js').then(({ createRoadView }) => {
       if (cancelled) return;
-      view = createRoadView(canvasRef.current, { seed, pulled: pulledRef.current ?? [], reducedMotion: prefersReducedMotion(), onArrive: (mode) => arriveRef.current?.(mode), onRisen: () => risenRef.current?.(), onThunder: () => thunderRef.current?.(), onDescended: () => descendedRef.current?.(), onAscended: () => ascendedRef.current?.() });
+      view = createRoadView(canvasRef.current, { seed, spacing: spacingRef.current, pulled: pulledRef.current ?? [], reducedMotion: prefersReducedMotion(), onArrive: (mode) => arriveRef.current?.(mode), onRisen: () => risenRef.current?.(), onThunder: () => thunderRef.current?.(), onDescended: () => descendedRef.current?.(), onAscended: () => ascendedRef.current?.() });
       viewRef.current = view;
       if (typeof window !== 'undefined') window.__parallangRoad = view; // for the screenshot script and the console
       setStatus('ready');

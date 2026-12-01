@@ -64,9 +64,9 @@ const hollowSpread = () => { try { const value = Number(globalThis.localStorage?
  *                        landscape (farLand.js) fills the view beyond the built ground; once the camera is down
  *                        that sheet is thrown away.
  */
-export function createRoadView(canvas, { seed, pulled = [], onArrive = () => {}, onRisen = () => {}, onThunder = () => {}, onDescended = () => {}, onAscended = () => {}, reducedMotion = false, now = () => Date.now() } = {}) {
+export function createRoadView(canvas, { seed, spacing = 1, pulled = [], onArrive = () => {}, onRisen = () => {}, onThunder = () => {}, onDescended = () => {}, onAscended = () => {}, reducedMotion = false, now = () => Date.now() } = {}) {
   // Round 213 (issue #23): the land with the pulls the learner has watched; a new pull is a new view.
-  const land = landOf(seed, pulled);
+  const land = landOf(seed, pulled, spacing); // round 255: the graph's spacing
   const { terrain, graph } = land;
   const renderer = new WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio || 1, 2));
@@ -85,7 +85,7 @@ export function createRoadView(canvas, { seed, pulled = [], onArrive = () => {},
   // Round 243: what stands or lies on the land is on its surface: the ground, or the water over drowned ground (lower
   // where the sea bends into the abyss, and gone in it). The camera keeps over the same.
   const surface = (x, z) => terrain.surfaceAt(x, z);
-  const director = createRoadDirector({ heightAt: surface, waterY: -Infinity });
+  const director = createRoadDirector({ heightAt: surface, waterY: -Infinity, spacing: graph.spacing }); // round 255: longer walks on a wider graph
   const markers = new Group();
   markers.name = 'road-markers';
   world.scene.add(markers);

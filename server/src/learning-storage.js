@@ -126,7 +126,7 @@ export function trimEvidence(spellbook, limit = EVIDENCE_LIMIT) {
 
 // Round 144: The Journey 2 (road/service.js). Only the container is checked: a road this server cannot read is
 // dropped and the save kept, and the learner starts a new road.
-const SITE_ID = /^-?\d{1,7},-?\d{1,7}$/;
+const SITE_ID = /^(?:t:)?-?\d{1,7},-?\d{1,7}$/; // round 255: `t:` a settlement's crossing on a wider graph
 function validRoad(road) {
   const ids = (list, max) => Array.isArray(list) && list.length <= max && list.every((id) => typeof id === 'string' && SITE_ID.test(id));
   const record = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
@@ -144,7 +144,8 @@ function validRoad(road) {
     // Round 213 (issue #23): the pulls, and how many of them were watched.
     && (road.pulled === undefined || (Array.isArray(road.pulled) && road.pulled.length <= 12
       && road.pulled.every((pull) => record(pull) && Number.isSafeInteger(pull.step) && Number.isFinite(pull.depth) && pull.depth > 0 && pull.depth <= 200 && ids(pull.sites, 20000))))
-    && (road.pullsSeen === undefined || (Number.isSafeInteger(road.pullsSeen) && road.pullsSeen >= 0));
+    && (road.pullsSeen === undefined || (Number.isSafeInteger(road.pullsSeen) && road.pullsSeen >= 0))
+    && (road.spacing === undefined || [1, 2, 2.5].includes(road.spacing)); // round 255: the graph's spacing (graph.js)
 }
 
 function validWorld(world) {
