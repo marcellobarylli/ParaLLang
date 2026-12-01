@@ -50,6 +50,9 @@ the level, the flocks and the PS1 pipeline as the game has them).
 Keep. Pushed to the session branch `claude/bold-ptolemy-luuggd`, with `main` (round 247) merged in; **not merged to
 `main`** until the owner says.
 
+**Merged to `main`** on the owner's word ("Deploy"), 2026-12-01, by fast-forward from the session branch; the push
+starts the Pages deploy and Render's auto-deploy.
+
 ## Open items
 
 - To confirm with the owner: two hunters; nothing is caught; the hunters' deeper colour; a 5 m margin.

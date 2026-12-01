@@ -11,3 +11,4 @@ Append only. Times are UTC.
 | 5 | 2026-12-01 07:58 approx. | 08:08 | run | Claude | A boid grazed a mushroom's stem in the test: a steeper push within the margin and a last guard; tests for the hunters and the jerk; all suites pass | `../findings.md` |
 | 6 | 2026-12-01 08:02 approx. | 08:08 | coordination | Claude | Round 247 had reached `main` (another session): this round renumbered 248, `main` merged in, the suites and both browser checks run again | `interview.md` |
 | 7 | 2026-12-01 08:08 | 08:08 | closed | Claude | Records written; committed and pushed to the session branch, not merged to `main` | `../findings.md` |
+| 8 | 2026-12-01 08:22 | 08:22 | deploy | Claude | On the owner's word ("Deploy"), `main` (23bfd7e) fast-forwarded to the session branch with round 248; the push starts the deploy | `../findings.md` |
