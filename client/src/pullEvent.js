@@ -82,16 +82,20 @@ export function hopSeconds(hops) {
  * the ground there.
  */
 export function createWebWave(graph, centre, { inside, bounds, limit = PULL_EVENT.web.cells, every = PULL_EVENT.web.every, lift = () => [] }) {
+  const cell = graph.cell ?? GRAPH.cell; // round 255: the graph's own cell (a road's spacing)
   const cells = [];
   for (let i = bounds.i0; i <= bounds.i1; i += 1) {
     for (let j = bounds.j0; j <= bounds.j1; j += 1) {
-      const [x, z] = [(i + 0.5) * GRAPH.cell, (j + 0.5) * GRAPH.cell];
-      if (inside(x, z)) cells.push({ i, j, distance: Math.hypot(x - centre.x, z - centre.z) });
+      const [x, z] = [(i + 0.5) * cell, (j + 0.5) * cell];
+      if (!inside(x, z)) continue;
+      cells.push({ i, j, distance: Math.hypot(x - centre.x, z - centre.z) });
+      // Round 255: on a graph wider than a settlement's streets its crossings are sites of their own in the cell.
+      for (const crossing of graph.sitesInCell?.(i, j) ?? []) if (crossing.id.startsWith('t:')) cells.push({ i, j, crossing: crossing.id, distance: Math.hypot(crossing.x - centre.x, crossing.z - centre.z) });
     }
   }
-  cells.sort((a, b) => a.distance - b.distance || a.i - b.i || a.j - b.j);
+  cells.sort((a, b) => a.distance - b.distance || a.i - b.i || a.j - b.j || (a.crossing ?? '').localeCompare(b.crossing ?? ''));
   cells.length = Math.min(cells.length, limit);
-  const within = new Set(cells.map((cell) => `${cell.i},${cell.j}`));
+  const within = new Set(cells.map((item) => item.crossing ?? `${item.i},${item.j}`));
   const made = new Set(); // the sites generated
   const drawn = new Set(); // the ways given
   const point = (x, z) => [x, z, ...lift(x, z)];
@@ -102,8 +106,8 @@ export function createWebWave(graph, centre, { inside, bounds, limit = PULL_EVEN
   let next = 0;
 
   function generate(cell) {
-    const tried = graph.candidates(cell.i, cell.j);
-    const node = graph.nodeAt(cell.i, cell.j);
+    const node = cell.crossing ? graph.node(cell.crossing) : graph.nodeAt(cell.i, cell.j);
+    const tried = cell.crossing ? [[node.x, node.z]] : graph.candidates(cell.i, cell.j);
     const item = { cell: [cell.i, cell.j], distance: cell.distance, tried: tried.map(([x, z]) => point(x, z)), chosen: -1, site: null, ways: [] };
     if (!node) return item;
     item.chosen = tried.findIndex(([x, z]) => x === node.x && z === node.z);
@@ -192,8 +196,8 @@ export const dropped = (point, share, waterY = 0) => veil(point, share, waterY) 
  *
  * `pulled` are the pulls the land already has, `pull` the new one ({ depth, sites }), `walk` the ids of the journey.
  */
-export function createPullEvent({ seed, pulled = [], pull, walk = [], at, aspect = ROAD_MAP.height / ROAD_MAP.width, columns = ROAD_MAP.columns }) {
-  const before = landOf(seed, pulled);
+export function createPullEvent({ seed, spacing = 1, pulled = [], pull, walk = [], at, aspect = ROAD_MAP.height / ROAD_MAP.width, columns = ROAD_MAP.columns }) {
+  const before = landOf(seed, pulled, spacing); // round 255: at the road's spacing
   const { plain } = before;
   const after = withPulls(plain.terrain, plain.graph, [...pulled, pull]);
   const pullBefore = before.terrain.pullAt ?? (() => 0);
@@ -232,14 +236,14 @@ export function createPullEvent({ seed, pulled = [], pull, walk = [], at, aspect
   const seen = new Set();
   const sites = recent.filter((id) => !seen.has(id) && seen.add(id)).map((id) => { const node = graph.node(id); return point(node.x, node.z); });
   // The cells of the web: every cell whose middle shows in the picture, a cell's width beyond its edges too.
-  const edge = GRAPH.cell * view.scale;
+  const edge = graph.cell * view.scale;
   const tall = ROAD_MAP.tallest * view.lift;
   const inside = (x, z) => {
     const [sx, sy] = view.project(x, z, 0);
     return sx > -edge && sx < view.width + edge && sy > -edge && sy < height + edge + tall;
   };
   const corners = [[-edge, -edge], [view.width + edge, -edge], [-edge, height + edge + tall], [view.width + edge, height + edge + tall]].map(([sx, sy]) => view.ground(sx, sy));
-  const cellOf = (value) => Math.floor(value / GRAPH.cell);
+  const cellOf = (value) => Math.floor(value / graph.cell);
   const bounds = {
     i0: cellOf(Math.min(...corners.map((corner) => corner.x))), i1: cellOf(Math.max(...corners.map((corner) => corner.x))),
     j0: cellOf(Math.min(...corners.map((corner) => corner.z))), j1: cellOf(Math.max(...corners.map((corner) => corner.z))),

@@ -439,6 +439,30 @@ export function createRoadSlice({ set, get, api, quiet, withSpellbook, takeProgr
       } finally { if (epoch === guard.epoch()) set({ devJumping: false }); }
     },
 
+    // Round 255: the developer's setting of the graph's spacing (Settings, "Developer"): the server moves the save over
+    // to it, and the player is at the card of the site they now stand at. Answers whether it was done.
+    devSpacing: async (spacing) => {
+      const s = get();
+      if (!s.learnerId || !api.setRoadSpacing || s.devJumping || s.isLoading) return false;
+      const learnerId = s.learnerId;
+      const epoch = guard.epoch();
+      set({ devJumping: true });
+      guard.bumpSite();
+      roadRequest += 1;
+      try {
+        const view = await api.setRoadSpacing(learnerId, spacing);
+        if (epoch !== guard.epoch() || get().learnerId !== learnerId || !usable(view)) return false;
+        roadRequest += 1;
+        takeRoad(view);
+        if (get().mode === 'road') set({ ...quiet, roadPhase: 'hub', roadPanel: null, roadResult: null, roadError: null, roadTravelling: false, roadFrom: null, roadArrival: 'stand', roadArrived: false, roadShown: get().roadShown + 1, roadEventOpen: false, roadEventWalk: null });
+        backup(learnerId);
+        return true;
+      } catch (error) {
+        if (epoch === guard.epoch()) set({ roadError: `The spacing could not be changed: ${error.message}` });
+        return false;
+      } finally { if (epoch === guard.epoch()) set({ devJumping: false }); }
+    },
+
     // Round 173: the server's road in the streamlined mode of this browser's setting, after the setting changed.
     // Only once the road is read; entering the road tells it too. A failed call is tried again on the next entry.
     syncRoadMode: async () => {

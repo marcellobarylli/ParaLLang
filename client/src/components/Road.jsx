@@ -308,7 +308,7 @@ const MAP_TILE = (half) => `${-half},0 0,${-half * 0.58} ${half},0 0,${half * 0.
 export function RoadMap({ state, onClose, closeLabel = 'Back to the road' }) {
   const { road } = state;
   // Round 213 (issue #23): the land with the pulls the player has watched.
-  const land = useMemo(() => landOf(road.seed, road.pulled ?? []), [road.seed, road.pulled]);
+  const land = useMemo(() => landOf(road.seed, road.pulled ?? [], road.spacing), [road.seed, road.pulled, road.spacing]); // `spacing`: round 255
   const { terrain, graph } = land;
   const canvasRef = useRef(null);
   const [picked, setPicked] = useState(road.rails ?? road.frontier[0]?.id ?? null);

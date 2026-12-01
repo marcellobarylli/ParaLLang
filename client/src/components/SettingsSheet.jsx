@@ -3,6 +3,7 @@ import { IMMERSION, NARRATOR_VOICES, PANEL_OPACITY, VOLUME, WAIT_MODES, clampImm
 import { BUILD_ID } from '../build.js';
 import { requestTiltPermission } from '../scene/tilt.js';
 import { describeViewport, latestBuild, measureViewport, reloadPage } from '../viewport.js';
+import { HOLLOW_SPREADS, SPACINGS, hollowSpread, setHollowSpread } from '../devSettings.js';
 import SaveGuide from './SaveGuide.jsx';
 
 // Round 118: which build runs, what the browser reports about its viewport (so a screenshot of Settings carries
@@ -81,7 +82,7 @@ export function jumpTargets(curriculum, streamlined = true) {
   return targets;
 }
 
-export default function SettingsSheet({ settings, onSave, onClose, dev = false, onDev = null, curriculum = null, onJump = null, jumping = false, panelOpacity = PANEL_OPACITY.default, onPanelOpacity, tiltLook = false, onTiltLook, beginner = true, onBeginner, light = true, onLight, follow = true, onFollow = null, waitMode = WAIT_MODES[0].id, onWaitMode = null, glitch = false, onGlitch = null, streamlined = true, onStreamlined, immersion = IMMERSION.default, onImmersion, immersionAuto = false, onImmersionAuto = null, languageName = null, music = true, onMusic, musicSupported = true, voices = true, onVoices, narrator = true, onNarrator = null, narratorVoice = NARRATOR_VOICES[0].id, onNarratorVoice = null, speechSupport = { speak: true, listen: true }, volume = null, onVolume = null, site = SITE, savedAt = null, onExportCopy = null, onImportCopy = null, saveStore = null }) {
+export default function SettingsSheet({ settings, onSave, onClose, dev = false, onDev = null, curriculum = null, onJump = null, jumping = false, spacing = 1, onSpacing = null, panelOpacity = PANEL_OPACITY.default, onPanelOpacity, tiltLook = false, onTiltLook, beginner = true, onBeginner, light = true, onLight, follow = true, onFollow = null, waitMode = WAIT_MODES[0].id, onWaitMode = null, glitch = false, onGlitch = null, streamlined = true, onStreamlined, immersion = IMMERSION.default, onImmersion, immersionAuto = false, onImmersionAuto = null, languageName = null, music = true, onMusic, musicSupported = true, voices = true, onVoices, narrator = true, onNarrator = null, narratorVoice = NARRATOR_VOICES[0].id, onNarratorVoice = null, speechSupport = { speak: true, listen: true }, volume = null, onVolume = null, site = SITE, savedAt = null, onExportCopy = null, onImportCopy = null, saveStore = null }) {
   const immersionPercent = Math.round(clampImmersion(immersion) * 100);
   const [serverUrl, setServerUrl] = useState(settings.serverUrl);
   const [token, setToken] = useState(settings.token);
@@ -134,6 +135,14 @@ export default function SettingsSheet({ settings, onSave, onClose, dev = false, 
     const done = await onJump({ unitId, gate: kind === 'gate' || kind === 'gatefirst', first: kind === 'gatefirst', unpull });
     setJumpNote(done ? (kind === 'gate' || kind === 'gatefirst' ? 'Done. The gate is the next site: walk on, and finish its conversation.' : 'Done. The unit\'s conversation waits where you stand.') : 'The jump failed. Is the road open, and the server connected?');
   };
+  // Round 255: the graph's spacing (the server's, the save moved over) and the Hollow's spread (this browser's).
+  const [spacingNote, setSpacingNote] = useState(null);
+  const respace = async (value) => {
+    setSpacingNote(null);
+    const done = await onSpacing(value);
+    setSpacingNote(done ? `Done. The road's sites are ${Math.round(88 * value)} m apart; you stand at the nearest one to where you were.` : 'The spacing could not be changed. Is the road open, and the server connected?');
+  };
+  const [spread, setSpread] = useState(() => hollowSpread());
   const volumes = volumesOf(volume);
   return (
     <div className="sheet-backdrop" role="presentation" onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
@@ -348,6 +357,25 @@ export default function SettingsSheet({ settings, onSave, onClose, dev = false, 
                 {jumpNote && <small role="status">{jumpNote}</small>}
               </>
             ) : <small>Open the road once (Set out), and the curriculum's units are listed here.</small>)}
+            {dev && onSpacing && (
+              <>
+                <label htmlFor="settings-spacing">Spacing of the road's sites</label>
+                <select id="settings-spacing" value={String(spacing)} onChange={(event) => respace(Number(event.target.value))} disabled={jumping}>
+                  {SPACINGS.map((value) => <option key={value} value={String(value)}>{`${value}× (${Math.round(88 * value)} m)`}</option>)}
+                </select>
+                <small>The graph the road is walked on, wider: longer walks, and room for the world trees under it. Villages and towns keep their streets. Your save moves over: every site it names becomes the nearest site of the new graph, and the pulls are drawn again there.</small>
+                {spacingNote && <small role="status">{spacingNote}</small>}
+              </>
+            )}
+            {dev && (
+              <>
+                <label htmlFor="settings-spread">Spread of the Hollow</label>
+                <select id="settings-spread" value={String(spread)} onChange={(event) => setSpread(setHollowSpread(Number(event.target.value)))}>
+                  {HOLLOW_SPREADS.map((value) => <option key={value} value={String(value)}>{`${value}×`}</option>)}
+                </select>
+                <small>Under the world the trees stand at the map's sites, this much further apart; the road above is unchanged. Kept in this browser, and read the next time the Hollow is built.</small>
+              </>
+            )}
           </Group>
         )}
         <Group title="This build" open={outdated}>

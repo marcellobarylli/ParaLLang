@@ -9,6 +9,7 @@
 import { CircleGeometry, Color, Group, Matrix4, Mesh, MeshBasicMaterial, PerspectiveCamera, Quaternion, Scene, Vector3, WebGLRenderer } from 'three';
 import { ENDLESS, atmosphereFor, chunkHeightAt, createCairn, createEndlessWorld, createFollower, createHole, createLandmark, createMushrooms, createPS1Pipeline, createStandIn, createTrack, createWeatherEffects, loadModels } from '@parallang/aesthetic';
 import { landOf } from '../land.js';
+import { hollowSpread } from '../devSettings.js'; // round 255: the developer's setting (Settings)
 import { clearOfWays } from './wayClearance.js';
 import { currentWeather, onWeatherPin, pinWeather } from './weatherClock.js';
 import { createRoadDirector, titleDistance } from './roadDirector.js';
@@ -41,7 +42,6 @@ export const DESCENT = Object.freeze({
 });
 const loadHollow = () => import('@parallang/aesthetic/hollow');
 const quaternionLooking = (eye, target, up) => new Quaternion().setFromRotationMatrix(new Matrix4().lookAt(eye, target, up));
-const hollowSpread = () => { try { const value = Number(globalThis.localStorage?.getItem('parallang.hollowSpread')); return [1, 2, 2.5].includes(value) ? value : 1; } catch { return 1; } };
 
 /**
  * Starts rendering the road of `seed` into `canvas`. Throws if WebGL is not available.
@@ -62,9 +62,9 @@ const hollowSpread = () => { try { const value = Number(globalThis.localStorage?
  *                        landscape (farLand.js) fills the view beyond the built ground; once the camera is down
  *                        that sheet is thrown away.
  */
-export function createRoadView(canvas, { seed, pulled = [], onArrive = () => {}, onRisen = () => {}, onThunder = () => {}, onDescended = () => {}, onAscended = () => {}, reducedMotion = false, now = () => Date.now() } = {}) {
+export function createRoadView(canvas, { seed, spacing = 1, pulled = [], onArrive = () => {}, onRisen = () => {}, onThunder = () => {}, onDescended = () => {}, onAscended = () => {}, reducedMotion = false, now = () => Date.now() } = {}) {
   // Round 213 (issue #23): the land with the pulls the learner has watched; a new pull is a new view.
-  const land = landOf(seed, pulled);
+  const land = landOf(seed, pulled, spacing); // round 255: the graph's spacing
   const { terrain, graph } = land;
   const renderer = new WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio || 1, 2));
@@ -83,7 +83,7 @@ export function createRoadView(canvas, { seed, pulled = [], onArrive = () => {},
   // Round 243: what stands or lies on the land is on its surface: the ground, or the water over drowned ground (lower
   // where the sea bends into the abyss, and gone in it). The camera keeps over the same.
   const surface = (x, z) => terrain.surfaceAt(x, z);
-  const director = createRoadDirector({ heightAt: surface, waterY: -Infinity });
+  const director = createRoadDirector({ heightAt: surface, waterY: -Infinity, spacing: graph.spacing }); // round 255: longer walks on a wider graph
   const markers = new Group();
   markers.name = 'road-markers';
   world.scene.add(markers);
