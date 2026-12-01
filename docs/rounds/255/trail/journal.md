@@ -1,0 +1,16 @@
+# Journal: round 255
+
+Append only. Times are UTC. Occurred is when the event happened; Recorded is when the row was written.
+
+| # | Occurred | Recorded | Event | Actor | What | Record |
+|---|---|---|---|---|---|---|
+| 1 | 2026-12-01, time unknown (before 09:30) | 09:31 | round-opened | Owner | Story progression: a follower after every stitching with certainty; after A2 to B1 a descent into the Hollow, a conversation inside a cracked world tree, and the rise back; first the order of work and how to render the Hollow cheaply | `interview.md` |
+| 2 | 09:32 | 09:32 | plan-drafted | Claude (claude-opus-5-5) | Draft: certainty fix, the descent keyed on the A2-to-B1 pull, a follow-on hollow conversation, the Hollow built from the graph in the crack's wedge on the road's renderer, loaded and built only during the descent; order: server, Hollow alone, crack shot, sequence, edges, checks | `../architecture.md` |
+| 3 | 09:34 | 09:34 | critique-dispatched | Claude (claude-opus-5-5) | Critique 1 sent to Codex, effort high, read-only; input `plan-v1.md` sha256 71493673b703fc7f9983f7dc1b6c0b346dcc4d7e37838c709500c50367596c4d, HEAD 9718927, working tree: docs/rounds/255/ untracked | `plan-v1.md` |
+| 4 | 09:36 | 09:36 | answer | Owner | Automatic follow and rise; trees at the map's spacing; the crack faces away from the journey (turning round is for the end of the game); the writing on the trees this round; the Hollow's conversation continues the surface one with no new greeting, a solid handoff | `interview.md` |
+| 5 | 09:46 | 09:46 | answer | Owner | Suggests spacing the graph's sites further apart in its generation so the trees keep their size; Claude weighs it against a Hollow-only spread | `interview.md` |
+| 6 | 09:49:36 | 09:50 | critique-returned | Codex, effort high | 15 findings: 8 Errors (map bypass of the descent, meeting chosen by pull number, loader schema, criterion 1 counts conversations, reload fields not projected, frame-rate check unverifiable, surface setting in the Hollow prompt, prefetch readiness), 7 Cuts (authored endings, extra inspection tools, second host, instancing, cached vista, far backdrop, floor roots) | `critique-1.md` |
+| 7 | 10:10 | 10:10 | disposition | Owner | "Accept all as recommended": all 15 findings accepted as Claude recommended (6 narrowed: before/after frame time in the browser pane; 9 authored closing lines spoken as the follower's last line in six packs; 10 with the browser pane in place of Playwright) | `../architecture.md` |
+| 8 | 10:11 | 10:11 | plan-revised | Claude (claude-opus-5-5) | Plan revised with the 15 accepted findings and the owner's Q1 answers (automatic follow and rise, crack away from the journey, writing, handoff); net: −1 module, −1 check script, −3 Hollow parts, +1 schema field, +2 authored lines in six packs, +handoff, +writing; spacing still open | `../architecture.md` |
+| 9 | 11:09 | 11:09 | answer | Owner | Widen the graph's spacing itself (not a Hollow-only spread) | `interview.md` |
+| 10 | 11:12 | 11:12 | answer | Owner | Both as developer settings to compare (graph spacing and Hollow-only spread, 2× and 2.5×); towns keep 88 m streets; saves are moved over to a new spacing; walks longer at the same speed, the next conversation loaded during the walk | `interview.md` |
