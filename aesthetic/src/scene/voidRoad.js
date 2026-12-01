@@ -30,11 +30,11 @@ export const VOID_ROAD = Object.freeze({
   eye: 1.55,
   shards: 8, // broken pieces drifting off the ends
   roots: 7, // clusters of tangled roots
-  fog: Object.freeze({ near: 8, far: 60 }),
+  fog: Object.freeze({ near: 10, far: 75 }),
   surface: Object.freeze([0.36, 0.33, 0.29]), // the road's dirt, the only pale thing down here
   rut: Object.freeze([0.27, 0.25, 0.22]),
   bed: Object.freeze([0.09, 0.08, 0.07]),
-  root: Object.freeze([0.2, 0.19, 0.18]),
+  root: Object.freeze([0.4, 0.37, 0.33]), // the roots catch what little there is, so they read against the black
   writing: 0.5,
 });
 
@@ -168,8 +168,8 @@ export function createVoidRoad({ uniforms, shape = null, seed = 256 }) {
   for (let k = 0; k < VOID_ROAD.roots; k += 1) {
     const cluster = new MeshBuilder(rng);
     const angle = (k / VOID_ROAD.roots) * Math.PI * 2 + rng.next() * 0.6;
-    const distance = 9 + 22 * rng.next();
-    const centre = new Vector3(Math.cos(angle) * distance, (rng.next() * 2 - 1) * 9, Math.sin(angle) * distance * 0.8);
+    const distance = 7 + 15 * rng.next();
+    const centre = new Vector3(Math.cos(angle) * distance, (rng.next() * 2 - 1) * 6 + 1.5, Math.sin(angle) * distance * 0.8);
     const strands = 2 + Math.floor(rng.next() * 3);
     const span = 5 + 12 * rng.next();
     const axis = new Vector3(rng.next() - 0.5, (rng.next() - 0.5) * 0.8, rng.next() - 0.5).normalize();

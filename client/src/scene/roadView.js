@@ -16,7 +16,7 @@ import { freeRect } from './insets.js';
 import { createFarLand } from './farLand.js';
 import { travelLine } from './roadPath.js';
 import { createBoids, createSpores } from '@parallang/aesthetic'; // round 244; round 255: the spores of the way down
-import { createFinalePath } from './finalePath.js';
+import { FINALE_PATH, createFinalePath } from './finalePath.js';
 
 const FOV = 60;
 // Round 175: how the view stands back with a high camera. `distance` is the camera's from what it looks at.
@@ -51,7 +51,7 @@ const loadHollow = () => import('@parallang/aesthetic/hollow');
 export const FINALE = Object.freeze({
   lift: 9, join: 7, turn: 6, back: 5, blend: 3, look: 4, began: 5,
   sink: 60, worldFall: Object.freeze([8, 26]), dark: 3, shaftSpeed: 6, land: 10, landFrom: 24, reveal: 3, fade: 3,
-  side: Object.freeze([6.5, 2.2, -0.9]), pitch: -0.24, lookDown: -0.95,
+  side: Object.freeze([7.5, 1.1, -1.1]), pitch: -0.32, lookDown: -0.95, // `side`: inside a phone's narrow view (about 15 degrees either way)
   fog: Object.freeze({ near: 260, far: 1500 }), far: 3000, sway: 0.006,
 });
 const loadVoidRoad = () => import('@parallang/aesthetic/voidRoad');
@@ -174,6 +174,7 @@ export function createRoadView(canvas, { seed, spacing = 1, pulled = [], onArriv
   // for the fades. Its stages over the land, and those in the dark (the road is paused there, as under the Hollow).
   let fin = null;
   let voidRoad = null;
+  let placed = false; // whether a frame has put the camera anywhere yet
   const FIN_BELOW = new Set(['shaft', 'land', 'still', 'reveal', 'fade', 'gone']);
   const blackSheet = new Mesh(new PlaneGeometry(4, 4), new MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0, depthTest: false, depthWrite: false, fog: false }));
   blackSheet.renderOrder = 9999;
@@ -480,7 +481,8 @@ export function createRoadView(canvas, { seed, spacing = 1, pulled = [], onArriv
     let quaternion;
     if (fin.stage === 'lift') {
       const up = smooth01(t / FINALE.lift);
-      figure.group.position.set(fin.x, fin.ground + (fin.top.y - fin.ground) * up, fin.z);
+      const across = smooth01(t / (FINALE.lift * 0.6)); // out from under a cap first, then up
+      figure.group.position.set(fin.x + fin.aside.x * across, fin.ground + (fin.top.y - fin.ground) * up, fin.z + fin.aside.z * across);
       figure.group.rotation.y = facingOf(fin.away[0], fin.away[1]);
       position = fin.p0.clone();
       const look = figure.group.position.clone().add(new Vector3(0, 1.2, 0));
@@ -655,6 +657,7 @@ export function createRoadView(canvas, { seed, spacing = 1, pulled = [], onArriv
     if (fin && FIN_BELOW.has(fin.stage)) return; // round 256: the same into the finale's dark
     if (scripted) { camera.position.copy(scripted.position); camera.quaternion.copy(scripted.quaternion); }
     else { camera.position.set(...pose.position); camera.lookAt(...pose.target); }
+    placed = true;
     // Round 175: how high the camera is over what it looks at, and how far from it: the fog and the clip planes
     // stand back with it (on the ground the sky's own fog is the farther, so nothing changes in play).
     const distance = Math.hypot(pose.position[0] - pose.target[0], pose.position[1] - pose.target[1], pose.position[2] - pose.target[2]);
@@ -846,7 +849,11 @@ export function createRoadView(canvas, { seed, spacing = 1, pulled = [], onArriv
       if (!node) { onFinaleLanded(); return; }
       const route = [...(ids.at(-1) === at ? ids : [...ids, at])].reverse();
       const plain = land.plain.terrain;
-      const path = createFinalePath(route.map((id) => { const site = graph.node(id); return [site.x, site.z]; }), { heightAt: (x, z) => Math.max(plain.heightAt(x, z), plain.waterY) });
+      // The height flown over: the land as it was, and over a fairy ring's mushroom (taller than the flight's 50 m) its
+      // cap, so the flight passes over them.
+      const caps = land.mushrooms.map((m) => ({ x: m.x, z: m.z, reach: m.cap + 12, top: terrain.heightAt(m.x, m.z) + m.height + 8 - FINALE_PATH.height }));
+      const clearOf = (x, z) => caps.reduce((most, m) => (Math.hypot(x - m.x, z - m.z) < m.reach ? Math.max(most, m.top) : most), -Infinity);
+      const path = createFinalePath(route.map((id) => { const site = graph.node(id); return [site.x, site.z]; }), { heightAt: (x, z) => Math.max(plain.heightAt(x, z), plain.waterY, clearOf(x, z)) });
       const first = path.at(0);
       const start = graph.node(route.at(-1)) ?? node;
       fin = { stage: skip ? 'reveal' : 'lift', t: 0, site: at, walk: ids.length ? ids : [at], path, start, x: node.x, z: node.z, ground: lieOn(node.x, node.z), endHeading: [first.dx, first.dz] };
@@ -857,9 +864,15 @@ export function createRoadView(canvas, { seed, spacing = 1, pulled = [], onArriv
       const joined = new Vector3(first.x, first.y, first.z);
       const top = besideAt(joined, away[0], away[1]);
       const turnFrom = Math.atan2(away[1], away[0]);
+      // The camera as the player last saw it; if no frame has placed it yet, where the director has it.
+      if (!placed) { const pose = director.update(0); camera.position.set(...pose.position); camera.lookAt(...pose.target); }
       fin = { ...fin, away, joined, top, turnFrom, turnBy: Math.PI, p0: camera.position.clone(), q0: camera.quaternion.clone() };
-      // The follower rises where it stood: it is moved over to its place beside the camera as the camera joins it.
-      fin.top = new Vector3(node.x, top.y, node.z);
+      // The follower rises where it stood, stepping aside from under any mushroom's cap on the way; the camera joins it
+      // beside it there.
+      const aside = new Vector3();
+      for (const m of caps) { const [ox, oz] = [node.x - m.x, node.z - m.z]; const d = Math.hypot(ox, oz); const reach = m.reach - 4; if (d < reach) aside.add(new Vector3((ox / (d || 1)) * (reach - d), 0, (oz / (d || 1)) * (reach - d))); }
+      fin.aside = aside;
+      fin.top = new Vector3(node.x + aside.x, top.y, node.z + aside.z);
       fin.joined = fin.top.clone().sub(besideAt(new Vector3(), away[0], away[1]));
       fin.figure = createFollower(world.materials, { pose: 'T' });
       fin.figure.group.position.set(node.x, fin.ground, node.z);
