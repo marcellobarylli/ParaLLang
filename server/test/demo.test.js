@@ -235,8 +235,46 @@ test('the friends\' route: a spent Claude credit is thrown at once; a friend\'s 
     await assert.rejects(requestContext.run({ access: 'friend', geminiKey: 'mine' }, () => runtime.service.callProvider([], { parse: (x) => x }, 'x', 'Someone')), (error) => error.code === 'MODEL_KEY_INVALID');
     assert.equal(runtime.service.spentRoute({ access: 'friend' }), false);
     // A friend on the server's key: the same refusal is the server's, so the guests' route is latched.
-    await assert.rejects(requestContext.run({ access: 'friend' }, () => runtime.service.callProvider([], { parse: (x) => x }, 'x', 'Someone')), (error) => error.code === 'MODEL_KEY_INVALID' && error.spent === true); // the server's key: the code kept, the route latched
+    await assert.rejects(requestContext.run({ access: 'friend' }, () => runtime.service.callProvider([], { parse: (x) => x }, 'x', 'Someone')), (error) => error.code === 'MODEL_KEY_INVALID' && error.failed === true); // the server's key: the code kept, the route latched
     assert.equal(runtime.service.spentRoute({ access: 'demo' }), true);
     assert.equal(runtime.service.spentRoute({ access: 'owner' }), false);
   } finally { await runtime.close(); }
+});
+
+// Round 257 (amendment, the owner): every failure of the model falls back to Word Pop on the road, not only a spent credit.
+test('any failure of the model plays Word Pop: out of reach (skipped a while), a broken reply (not skipped), past the deadline', async (t) => {
+  let now = new Date('2026-12-01T12:00:00Z');
+  const { runtime, learnerId } = await roadRuntime(t, { streamlined: true, clock: () => now, serviceOptions: { modelDeadlineMs: 200 } });
+  const real = runtime.provider.structuredChat.bind(runtime.provider);
+  let fail = null;
+  let asked = 0;
+  runtime.provider.structuredChat = async (...args) => { asked += 1; if (fail) return fail(); return real(...args); };
+  const start = async () => (await fetch(`${runtime.baseUrl}/api/encounter/start`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-ParaLLang-Token': runtime.token, 'X-Learner-Id': learnerId }, body: JSON.stringify({ road: true, restart: true }) })).json();
+  // Overloaded: Word Pop, and the model is not asked again for a while.
+  fail = () => { throw Object.assign(new Error('Overloaded'), { status: 529 }); };
+  assert.equal((await start()).encounter.pop.reason, 'offline');
+  const after = asked;
+  assert.equal((await start()).encounter.pop.reason, 'offline');
+  assert.equal(asked, after);
+  // Two minutes on, it is asked again; a reply that does not fit is Word Pop for this encounter only.
+  now = new Date(now.valueOf() + 3 * 60_000);
+  fail = () => ({ nonsense: true });
+  assert.equal((await start()).encounter.pop.reason, 'offline');
+  fail = null;
+  const spoken = await start();
+  assert.equal(spoken.encounter.pop, undefined);
+  // A model that does not answer within the deadline.
+  fail = () => new Promise(() => {});
+  const started = Date.now();
+  assert.equal((await start()).encounter.pop.reason, 'offline');
+  assert.ok(Date.now() - started < 5_000);
+});
+
+test('a market start (the iPhone app) keeps the provider\'s error when the model fails', async (t) => {
+  const { runtime, learnerId } = await roadRuntime(t, { streamlined: true });
+  runtime.provider.structuredChat = async () => { throw Object.assign(new Error('Overloaded'), { status: 529 }); };
+  const response = await fetch(`${runtime.baseUrl}/api/encounter/start`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-ParaLLang-Token': runtime.token, 'X-Learner-Id': learnerId }, body: '{}' });
+  const body = await response.json();
+  assert.equal(response.status, 503);
+  assert.equal(body.error.code, 'PROVIDER_FAILURE');
 });

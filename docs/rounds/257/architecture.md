@@ -106,6 +106,17 @@ from the encounter's own files.
   even when nothing had been entered: "just remove the whole line but keep the contact instruction". The line is gone
   in both its wordings (the first visit's "Enter the friend code you were given…" too); the contact line stays.
 
+- **2026-12-01 18:05:42 UTC, the owner, after the deploy.** "is the hockey-only mode also a good fallback for all cases when
+  LLM calls fail? So no API credits left, API cant reach models etc. We need this as a robust local-only fallback for
+  all cases." It was not: only a spent credit fell back. Now **every failed model call** is marked `failed` in
+  `callProvider`, and a road or dungeon start, or a turn under way there, goes on as Word Pop (a broken reply, an
+  error of any kind). A player's call has a deadline (`MODEL_DEADLINE_MS`, 90 s), raced so that a provider that
+  ignores its signal cannot hold the player. A model out of reach (`isDown`: unreachable, a 5xx or 408/429, a
+  timeout, the CLI unable to run) is skipped for `DOWN_LATCH_MS` (2 minutes) on the web's road and dungeon starts
+  only, so the iPhone app's market can still retry; a spent credit stays at 10 minutes everywhere. A broken reply skips
+  nothing. Not covered: the game server itself unreachable (the road's state lives on it). Tests: two more in
+  `demo.test.js`; two option-comparing tests allow the deadline's signal.
+
 ## Outcome (2026-12-01)
 
 Built and tested; seen in the browser pane at desktop and phone width. Merged to `main` with round 256 and deployed

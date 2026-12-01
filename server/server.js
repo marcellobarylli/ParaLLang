@@ -64,8 +64,9 @@ const flag = (name) => (process.env[name] || '').trim().toLowerCase() === 'on';
 const statsKey = (process.env.PARALLANG_STATS_SALT || '').trim() || null;
 const players = new PlayerLedger({ file: resolve(process.env.PARALLANG_SAVE_DIR || resolve(import.meta.dirname, 'data', 'saves'), 'players.json'), key: statsKey, remote, limits: demoLimits() });
 const spent = { owner: 0, guest: 0 };
+const down = { owner: 0, guest: 0 }; // round 257 (amendment): a model out of reach, one latch for every language
 const services = Object.fromEntries(contents.map((content) => [content.language.code,
-  new LearningService({ provider, storage: storageFor(content), content, atmosphere: flag('PARALLANG_ATMOSPHERE'), prefetch: flag('PARALLANG_PREFETCH'), players, spent })]));
+  new LearningService({ provider, storage: storageFor(content), content, atmosphere: flag('PARALLANG_ATMOSPHERE'), prefetch: flag('PARALLANG_PREFETCH'), players, spent, down })]));
 const [defaultLanguage] = Object.keys(services);
 const service = services[defaultLanguage];
 const storages = Object.values(services).map((each) => each.storage);

@@ -206,7 +206,7 @@ test('narrate with a signal: no retry when it is already aborted; an abort durin
   const kept = await runtime.service.narrate(messages, definition, 0.3, { signal: done });
   assert.equal(kept.dialogue.native, ENGLISH.native);
   assert.equal(narrations(runtime).length, 1);
-  assert.equal(narrations(runtime)[0].options.signal, done);
+  assert.equal(narrations(runtime)[0].options.signal.aborted, true); // round 257: the caller's signal, with the deadline's
   // A live signal: the first line is flagged, the retry is held; aborting the caller's signal ends the retry.
   runtime.provider.queue.push(ENGLISH, 'hold');
   const controller = new AbortController();

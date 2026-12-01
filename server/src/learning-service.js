@@ -9,7 +9,7 @@ import { foldWords, worldFor } from './content-loader.js';
 import { LINE_LIMIT, LINE_TEXT_LIMIT, assertLearnerId, createLearnerEnvelope } from './learning-storage.js';
 import { AppError, conflictError, retryableError, validationError } from './errors.js';
 import { characterExcuse } from './llm/excuse.js';
-import { ProviderError, isSpent } from './llm/provider-error.js';
+import { ProviderError, isDown, isSpent } from './llm/provider-error.js';
 import { DEMO, PlayerLedger } from './players.js';
 import { currentRequest } from './request-context.js';
 import { applyMove, currentLocationId, gateFor, sealedMessage, visitedSet, worldSnapshot } from './world.js';
@@ -31,6 +31,10 @@ export const XP = Object.freeze({ objective: 10, resolve: 25, review: 5 });
 export const POP_GOAL = 5;
 export const POP_WORDS = 8;
 export const SPENT_LATCH_MS = 10 * 60_000;
+// Round 257 (amendment): every failed model call falls back to Word Pop. A model that cannot be reached, is
+// overloaded or does not answer within MODEL_DEADLINE_MS is not asked again for DOWN_LATCH_MS.
+export const DOWN_LATCH_MS = 2 * 60_000;
+export const MODEL_DEADLINE_MS = 90_000;
 const routeOf = (access) => (access === 'owner' ? 'owner' : 'guest'); // the owner's subscription, or the API key of friends and the demo
 const TIMED_OUT = Symbol('timed out');
 // Round 097 (critique 1.4): the correction's first word, which play-market uses to tell a retry from a first call.
@@ -174,12 +178,16 @@ export const PREFETCH_MAX_GREETINGS = 100;
 const greetingKey = (learnerId, definitionId) => `${learnerId}\u0000${definitionId}`;
 
 export class LearningService {
-  constructor({ provider, storage, content, clock = () => new Date(), atmosphere = false, prefetch = false, prefetchDwellMs = PREFETCH_DWELL_MS, prefetchRetries = PREFETCH_RETRIES, narrationRetryMs = NARRATION_RETRY_MS, seedSource = null, exchangeLimit = EXCHANGE_LIMIT, players = null, demoLimits = DEMO, spent = null }) {
+  constructor({ provider, storage, content, clock = () => new Date(), atmosphere = false, prefetch = false, prefetchDwellMs = PREFETCH_DWELL_MS, prefetchRetries = PREFETCH_RETRIES, narrationRetryMs = NARRATION_RETRY_MS, seedSource = null, exchangeLimit = EXCHANGE_LIMIT, players = null, demoLimits = DEMO, spent = null, down = null, modelDeadlineMs = MODEL_DEADLINE_MS }) {
     this.provider = provider;
     // Round 257: the players and the demo's spending (players.js), shared by every language's service; and when the
     // model's credit was last found spent, by route ({ owner, guest }: until when it is not asked again).
     this.players = players ?? new PlayerLedger({ limits: demoLimits, logger: { error() {} } });
     this.spent = spent ?? { owner: 0, guest: 0 };
+    // Round 257 (amendment): when the model was last found out of reach, by route; only the web's road and dungeon
+    // starts go by it (a market start, the iPhone app's, may still try and show the provider's error).
+    this.down = down ?? { owner: 0, guest: 0 };
+    this.modelDeadlineMs = modelDeadlineMs;
     // Round 174: the player's replies after which a conversation is complete (the tests of long scenarios raise it).
     this.exchangeLimit = exchangeLimit;
     // Round 144: where a new road's seed comes from (a test fixes it), and one lookup for a vocabulary id: the pack's
@@ -919,27 +927,44 @@ export class LearningService {
     // Round 089 (decision 2): a player's call (not the greeting prefetch) on a serial provider aborts atmosphere calls.
     if (!background && this.provider.serial === true) this.abortAtmosphere();
     this.providerCallsInFlight += 1; // round 053: no atmosphere call starts meanwhile
+    // Round 257 (amendment): a player's call has a deadline; past it the call is given up and counts as failed.
+    // The race ends the wait even when a provider does not stop on its signal.
+    const deadline = new AbortController();
+    let timer = null;
+    const expired = background ? null : new Promise((_, reject) => {
+      timer = setTimeout(() => { deadline.abort(); reject(Object.assign(new Error('The model did not answer before the deadline.'), { name: 'TimeoutError' })); }, this.modelDeadlineMs);
+      timer.unref?.();
+    });
+    const signals = [signal, background ? null : deadline.signal].filter(Boolean);
     try {
-      const response = await this.provider.structuredChat(messages, schema, { schemaName, temperature: 0.2, ...(signal ? { signal } : {}) });
+      const call = this.provider.structuredChat(messages, schema, { schemaName, temperature: 0.2, ...(signals.length ? { signal: signals.length > 1 ? AbortSignal.any(signals) : signals[0] } : {}) });
+      if (expired) call.catch(() => {}); // a call left behind after the deadline fails unheard
+      const response = await (expired ? Promise.race([call, expired]) : call);
       return schema.parse(response);
     }
     catch (error) {
-      // Round 257: the server's credit (or key) is gone: Word Pop for a while. A friend playing on a Gemini key of their
-      // own is shown that key's steps (the MODEL_ codes) as before, and nobody else is latched by it.
-      // The provider's own error is kept (the iPhone app and the market show it as before), marked as spent.
-      if (isSpent(error) && !request?.geminiKey) {
-        this.spent[routeOf(request?.access)] = this.clock().valueOf() + SPENT_LATCH_MS;
-        throw Object.assign(error instanceof AppError ? error : this.unavailable(), { spent: true });
-      }
-      if (error instanceof ProviderError) throw error;
+      if (signal?.aborted) throw error; // the caller gave it up (a prefetch): not a failure of the model
+      // Round 257: every failure of the model is marked `failed`, and a road or dungeon encounter then goes on as Word
+      // Pop (openSession, submitDialogue); the provider's own error is kept for the rest (the iPhone app, the market).
+      // The route is not asked again for a while: SPENT_LATCH_MS when the server's credit or key is gone, DOWN_LATCH_MS
+      // when the model cannot be reached, is overloaded or missed the deadline. A friend playing on a Gemini key of
+      // their own is shown that key's steps (the MODEL_ codes) as before, and latches nobody.
+      const personal = Boolean(request?.geminiKey);
+      if (personal && error instanceof ProviderError && error.category.startsWith('model-')) throw error;
+      const timedOut = deadline.signal.aborted;
+      const route = routeOf(request?.access);
+      if (!personal && isSpent(error)) this.spent[route] = this.clock().valueOf() + SPENT_LATCH_MS;
+      else if (!personal && !background && (timedOut || isDown(error))) this.down[route] = this.clock().valueOf() + DOWN_LATCH_MS;
+      if (error instanceof AppError) throw Object.assign(error, { failed: true });
       // Round 182: the player is told what actually went wrong, after a joke (llm/excuse.js).
-      throw retryableError(characterExcuse(label, error, this.provider.providerName), 'PROVIDER_FAILURE');
+      throw Object.assign(retryableError(timedOut ? `${label} did not answer in time.` : characterExcuse(label, error, this.provider.providerName), 'PROVIDER_FAILURE'), { failed: true });
     }
-    finally { this.providerCallsInFlight -= 1; }
+    finally { clearTimeout(timer); this.providerCallsInFlight -= 1; }
   }
 
   spentRoute(request = currentRequest()) { return this.spent[routeOf(request?.access)] > this.clock().valueOf(); }
-  unavailable() { return Object.assign(new AppError('The characters have lost their voices for a while (the game\'s AI is unavailable).', { status: 503, code: 'LLM_UNAVAILABLE', retryable: false }), { spent: true }); }
+  downRoute(request = currentRequest()) { return this.down[routeOf(request?.access)] > this.clock().valueOf(); }
+  unavailable() { return Object.assign(new AppError('The characters have lost their voices for a while (the game\'s AI is unavailable).', { status: 503, code: 'LLM_UNAVAILABLE', retryable: false }), { failed: true }); }
 
   // Round 078 (prototype.md §11): an NPC line with no target language at all is written again, once: the same
   // messages, the rejected reply and a correction. A retry that fails, is still flagged or takes longer than
@@ -1193,7 +1218,7 @@ export class LearningService {
     const place = { locationId, dungeonId, siteId, road, immersion };
     const poppable = Boolean(road || dungeonId);
     const request = currentRequest();
-    if (poppable && this.spentRoute(request)) return this.openPop(learnerId, envelope, definition, place, 'offline');
+    if (poppable && (this.spentRoute(request) || this.downRoute(request))) return this.openPop(learnerId, envelope, definition, place, 'offline');
     let demo = null;
     if (request?.access === 'demo') {
       // The conversation by everything it is made of (critique 1.6), as _startRoad recognises its own.
@@ -1208,7 +1233,7 @@ export class LearningService {
     }
     try { return await this.openSpoken(learnerId, envelope, definition, place, demo); }
     catch (error) {
-      if (poppable && error.spent) return this.openPop(learnerId, envelope, definition, place, 'offline');
+      if (poppable && error.failed) return this.openPop(learnerId, envelope, definition, place, 'offline');
       throw error;
     }
   }
@@ -1739,7 +1764,7 @@ export class LearningService {
       catch (error) {
         // Round 257: the model's credit ran out under this turn: the conversation goes on as Word Pop where it stands.
         const current = this.encounters.get(learnerId);
-        if (!error.spent || !current || !(current.road || current.dungeonId) || current.pop || current.state !== 'ongoing' || current.id !== request.encounterId) throw error;
+        if (!error.failed || !current || !(current.road || current.dungeonId) || current.pop || current.state !== 'ongoing' || current.id !== request.encounterId) throw error;
         return this.toPop(learnerId, await this.loadEnvelope(learnerId), current, 'offline');
       }
     });

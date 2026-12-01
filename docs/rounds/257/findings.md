@@ -52,6 +52,14 @@ spoken conversation in the pane completed by the limit of replies. The real Anth
 matched by its message and status as documented, not provoked. Behind Cloudflare the address is `CF-Connecting-IP`,
 not checked on Render. The iPhone app gets no Word Pop: under a spent credit it shows the provider's error as before.
 
+## Amendment: every model failure (2026-12-01)
+
+After the owner's question, any failure of a model call falls back to Word Pop on the web's road and dungeons, with a
+90-second deadline per call and a 2-minute skip of a model out of reach. Tests: `demo.test.js` 12 of 12 (an
+overloaded model, a broken reply, a model that never answers, the iPhone app's market keeping its error); server 726 of
+734 in one run, the 8 failures all in the CLI test files, which pass 44 of 44 run alone; client 486 of 486. Not played
+in the browser pane again (the page is unchanged).
+
 ## Open items (owner)
 
 1. **Deploy**: merge `claude/public-demo` to `main` (Render and Pages follow); `PARALLANG_DEMO=on` comes with

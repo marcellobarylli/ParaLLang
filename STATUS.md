@@ -40,8 +40,9 @@ Visitors without the friend code can play: the code screen says "Contact Marcell
 offers **Play the Demo** (`PARALLANG_DEMO=on`). A demo game has three conversations with the model (also three per
 address a day, 100 a day in all, 12 answers each); every later encounter on the road and in the dungeons is **Word
 Pop** with words of that encounter's curriculum unit, five pops, then Continue, the story going on as after a
-conversation. The same Word Pop encounters carry every web player for ten minutes at a time when the model's credit
-is spent (a turn under way turns into Word Pop); the iPhone app keeps its errors. The friend code was audited: never
+conversation. The same Word Pop encounters carry every web player whenever a model call fails (a spent credit, a model out
+of reach or overloaded, no answer within 90 s, a broken reply; a turn under way turns into Word Pop; amended on the
+owner's question); the iPhone app keeps its errors. The friend code was audited: never
 in the repository, its history or the build (the repository is public). Players are counted by a keyed hash of their
 address (`PARALLANG_STATS_SALT`), never the address; the owner reads `GET /api/stats`. Run unattended on a scheduled
 start; one Codex critique, **dispositions made in the owner's absence and waiting for their review**. Tests pass (but

@@ -112,3 +112,15 @@ export function isSpent(error) {
   if ([400, 403, 429].includes(status)) return SPENT_WORDS.test(said) || /billing_error|permission_error/.test(said);
   return false;
 }
+
+// Round 257 (amendment): a failure that says the model is out of reach for now (not a bad reply): unreachable, timed
+// out, overloaded, rate limited, or the CLI unable to run. The server then skips that model for a while.
+const DOWN_CATEGORIES = new Set(['missing-cli', 'unsupported-configuration', 'model-unavailable', 'busy', 'timeout', 'interrupted', 'process', 'provider']);
+export function isDown(error) {
+  if (!error) return false;
+  if (error instanceof ProviderError) return DOWN_CATEGORIES.has(error.category);
+  const status = Number(error.status);
+  if (status >= 500 || status === 408 || status === 429) return true;
+  if (['APIConnectionError', 'APIConnectionTimeoutError', 'AbortError', 'TimeoutError'].includes(error.name)) return true;
+  return /timed? ?out|ECONNRE|ENOTFOUND|EAI_AGAIN|fetch failed|network|socket hang up/i.test(String(error.message ?? ''));
+}

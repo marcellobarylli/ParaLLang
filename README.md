@@ -487,10 +487,11 @@ Visitors without a friend code can play a demo. The friend-code screen says "Con
 code." and offers **Play the Demo**. A demo game has three conversations with the model; after that every encounter
 on the road (and in the dungeons) is **Word Pop** with words of that encounter's curriculum unit: five pops, then the
 road's Continue, as after any conversation. The whole story plays on with no more model calls. The same Word Pop
-encounters are the fallback for every web player when the model's credit is spent (Anthropic's "credit balance is
-too low", a billing or quota error, a refused key): the server stops asking that model for ten minutes, a
-conversation under way goes on as Word Pop where it stands, and the next start after the ten minutes tries the model
-again. The iPhone app's market keeps its errors as before.
+encounters are the fallback for every web player **whenever a model call fails**: a spent credit (Anthropic's
+"credit balance is too low", a billing or quota error, a refused key), a model out of reach or overloaded, no answer
+within 90 seconds, or a reply that does not fit. A conversation under way goes on as Word Pop where it stands. After a
+spent credit the server does not ask that model for ten minutes; after a model out of reach, for two. The iPhone
+app's market keeps its errors as before.
 
 Settings on the server (Render → Environment):
 

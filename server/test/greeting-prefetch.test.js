@@ -101,7 +101,10 @@ test('on: after the dwell the greeting is written, and the start takes it with t
   // Round 087: the prefetch's call also carries its abort signal; nothing else differs.
   const { signal, ...prefetchOptions } = greetings(runtime)[0].options;
   assert.ok(signal instanceof AbortSignal);
-  assert.deepEqual(prefetchOptions, greetings(plain)[0].options);
+  // Round 257: a player's call carries the deadline's signal too.
+  const { signal: deadline, ...plainOptions } = greetings(plain)[0].options;
+  assert.ok(deadline instanceof AbortSignal);
+  assert.deepEqual(prefetchOptions, plainOptions);
 });
 
 test('a start while the greeting is being written waits for it: one call', async (t) => {
