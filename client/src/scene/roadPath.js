@@ -7,7 +7,13 @@ export const ROAD_PATH = Object.freeze({
   spacing: 3, // metres between the points of the smoothed line
   smooth: 16, // metres: how far the rounding reaches (the spread of the smoothing)
   passes: 2,
+  // Round 247: a way into a site that a pull has sunk (its ground under the sea, or in the abyss) counts as this many
+  // times its length, so a walk goes round sunk country where there is a way round, and leaves it by the shortest way.
+  sunk: 6,
 });
+
+/** Round 247: whether a site of a pulled land's graph is sunk: its ground under the sea there, or in the abyss. */
+export const isSunk = (node) => Boolean(node && (node.drowned || node.abyss));
 
 const lengths = (points) => {
   const out = [0];
@@ -63,7 +69,8 @@ export function smoothPath(points, { spacing = ROAD_PATH.spacing, smooth = ROAD_
  * when no walk is found (the caller then goes straight over the country).
  */
 export function travelLine(graph, fromId, toId, options = {}) {
-  const walk = graph.route?.(fromId, toId);
+  // Round 247: round what the pulls have sunk, not through it (the site walked to is the walk's own business).
+  const walk = graph.route?.(fromId, toId, { weigh: (id) => (id !== toId && isSunk(graph.node(id)) ? ROAD_PATH.sunk : 1) });
   if (!walk || walk.length < 2) return null;
   const points = [];
   for (let n = 1; n < walk.length; n += 1) {

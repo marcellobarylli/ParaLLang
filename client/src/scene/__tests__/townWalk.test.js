@@ -30,10 +30,13 @@ describe('a walk through a settlement', () => {
         for (let a = 0; a < town.w; a += 1) {
           for (let b = 0; b < town.h; b += 1) {
             const [i, j] = [town.i0 + a, town.j0 + b];
-            // The camera turns round a crossing at the wander's radius.
-            for (let angle = 0; angle < Math.PI * 2; angle += 0.1) {
-              const [x, z] = [(i + 0.5) * 88 + Math.cos(angle) * ROAD_CAMERA.wander.radius, (j + 0.5) * 88 + Math.sin(angle) * ROAD_CAMERA.wander.radius];
-              expect(hit(x, z, 0.8), `seed ${seed} ${town.name}: the circle round ${i},${j}`).toBeNull();
+            // The camera stands, and turns, round a crossing at the frame's distance (round 247: 6.5 to 14 m, by how
+            // much of the screen is free), in whatever direction it came from: all of that disc is clear.
+            for (const radius of [ROAD_CAMERA.frame.near, 9, 11.5, ROAD_CAMERA.frame.far]) {
+              for (let angle = 0; angle < Math.PI * 2; angle += 0.1) {
+                const [x, z] = [(i + 0.5) * 88 + Math.cos(angle) * radius, (j + 0.5) * 88 + Math.sin(angle) * radius];
+                expect(hit(x, z, 0.5), `seed ${seed} ${town.name}: ${radius} m from ${i},${j}`).toBeNull();
+              }
             }
             // Every walk of two streets that turns here.
             for (const [di, dj] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) {

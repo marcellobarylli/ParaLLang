@@ -57,9 +57,9 @@ import { placeName } from './characters.js';
 import { ROAD_PLACE, buildRoadDefinition, describeActivity, legacyDungeonFor, legacyGateFor, objectivesOf } from './encounters.js';
 import { entriesFor, selectPassage } from '../narration.js';
 import { PACING, composeCheckpoint, composeGatePart, composeReview, composeUnit, emptyProgress, jumpProgress, nextGate, overview, plan, position, record, scoreOf, stageAt, stageLabel, stageRose, streamlineProgress } from './pacing.js';
-import { PULL } from './pulls.js';
+import { PULL, pullKey, withPulls } from './pulls.js';
 
-export const ROAD = Object.freeze({ ...ROAD_PLACE, trail: 300, frontierFrom: 40, log: 30, shownTrail: 80, definitions: 200, walk: 20000, pulls: 12 });
+export const ROAD = Object.freeze({ ...ROAD_PLACE, trail: 300, frontierFrom: 40, log: 30, shownTrail: 80, definitions: 200, walk: 20000, pulls: 12, through: 8 });
 
 // Round 213: the pulls of a road, and how many of them the learner has watched.
 const pulledOf = (road) => (Array.isArray(road?.pulled) ? road.pulled : []);
@@ -161,26 +161,67 @@ function commit(curriculum, progress, step, activity, isDueObjective) {
  * they stand at counts too when nobody waits there (a road just made whose first conversation is a gate's, a
  * developer's jump), or they could never set out.
  */
-export function frontierOf(graph, road) {
+export function frontierOf(graph, road, { sunk = null } = {}) {
   const own = new Set(road.cleared);
   if (!road.current) own.add(road.at);
-  const seen = new Set();
-  const out = [];
-  const collect = (sites) => {
-    for (const from of sites) {
-      for (const id of graph.neighbours(from)) {
-        if (own.has(id) || id === road.at || seen.has(id)) continue;
-        seen.add(id);
-        out.push({ id, from });
+  const collectAll = (under) => {
+    const seen = new Set();
+    const passed = new Set(); // sunk sites the frontier reached through
+    const out = [];
+    const collect = (sites) => {
+      for (const start of sites) {
+        // Round 247: a site the pulls have sunk is not walked to; the frontier reaches through it (and through the
+        // sunk sites beyond it, ROAD.through of them deep) to the first sites that stand on dry ground.
+        const queue = [[start, 0]];
+        while (queue.length) {
+          const [from, depth] = queue.shift();
+          for (const id of graph.neighbours(from)) {
+            if (own.has(id) || id === road.at || seen.has(id) || passed.has(id)) continue;
+            if (under && under(id)) {
+              passed.add(id);
+              if (depth < ROAD.through) queue.push([id, depth + 1]);
+              continue;
+            }
+            seen.add(id);
+            out.push({ id, from });
+          }
+        }
       }
-    }
+    };
+    const recent = road.cleared.slice(-ROAD.frontierFrom).reverse().filter((id) => id !== road.at);
+    collect([...(own.has(road.at) ? [road.at] : []), ...recent]);
+    // A walk can box itself in: every site near the learner already theirs. Then all of their country is searched. It
+    // always has a site ahead: its site furthest north-east keeps a forced way further north or east.
+    if (!out.length) collect([...road.cleared].reverse());
+    return out;
   };
-  const recent = road.cleared.slice(-ROAD.frontierFrom).reverse().filter((id) => id !== road.at);
-  collect([...(own.has(road.at) ? [road.at] : []), ...recent]);
-  // A walk can box itself in: every site near the learner already theirs. Then all of their country is searched. It
-  // always has a site ahead: its site furthest north-east keeps a forced way further north or east.
-  if (!out.length) collect([...road.cleared].reverse());
-  return out;
+  const dry = collectAll(sunk);
+  // Should everything within reach be sunk, the sunk sites are the way on after all: a walk is never boxed in.
+  return dry.length || !sunk ? dry : collectAll(null);
+}
+
+// Round 247: the land of a road with the pulls its learner has watched, kept for a while by seed and pulls (a pull's
+// field is solved once): what the frontier asks whether a site is sunk.
+const pulledLands = new Map();
+function seenLand(road) {
+  const pulled = pulledOf(road).slice(0, pullsSeenOf(road));
+  if (!pulled.length) return null;
+  const key = `${road.seed}#${pullKey(pulled)}`;
+  if (!pulledLands.has(key)) {
+    if (pulledLands.size >= 24) pulledLands.delete(pulledLands.keys().next().value);
+    const graph = graphOf(road.seed);
+    pulledLands.set(key, withPulls(graph.terrain, graph, pulled));
+  }
+  return pulledLands.get(key);
+}
+/**
+ * Round 247: whether a site is sunk on the land the learner has been shown: its ground under the sea there
+ * (`drowned`), or in the abyss. Null for a road with no pull watched (nothing is sunk). A sunk site is not walked to.
+ */
+export function sunkOn(road) {
+  const land = seenLand(road);
+  if (!land) return null;
+  return (id) => { const node = land.graph.node(id); return Boolean(node && (node.drowned || node.abyss)); };
 }
 
 /**
@@ -189,7 +230,7 @@ export function frontierOf(graph, road) {
  * nearest frontier site when the learner stands at a dead end. It holds the pacing's first choice.
  */
 export function offersFor(graph, road, curriculum, { boidwatcher = false } = {}) {
-  const frontier = frontierOf(graph, road);
+  const frontier = frontierOf(graph, road, { sunk: sunkOn(road) }); // round 247: no walk into sunk country
   const options = plan(curriculum, road.progress, road.step, modeOf(road));
   if (!frontier.length || !options.length) return { frontier, rails: null, offers: new Map() };
   const [i, j] = parseNodeId(road.at);

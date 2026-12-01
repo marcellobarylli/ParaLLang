@@ -36,9 +36,10 @@ test('it arrives from the sky and holds a few steps from the site, looking at it
   });
   expect([director.mode, director.arrived]).toEqual(['hold', true]);
   const pose = director.update(1 / 30);
-  expect(Math.hypot(pose.position[0] - start.x, pose.position[2] - start.z)).toBeCloseTo(ROAD_CAMERA.standoff, 0);
-  expect(pose.target[0]).toBeCloseTo(start.x, 5);
-  expect(pose.target[1]).toBeCloseTo(start.y + ROAD_CAMERA.focus, 5);
+  // Round 247: back by what the view must hold (ROAD_CAMERA.frame), looking over the figure's middle.
+  expect(Math.hypot(pose.position[0] - start.x, pose.position[2] - start.z)).toBeCloseTo(director.framing.distance, 0);
+  expect(pose.target[0]).toBeCloseTo(start.x, 0);
+  expect(pose.target[1]).toBeCloseTo(start.y + director.framing.aim, 0);
 });
 
 test('a glide follows the way, stays above the ground, takes a few seconds and ends at the next site without a jump', () => {
@@ -63,8 +64,8 @@ test('a glide follows the way, stays above the ground, takes a few seconds and e
   expect(highest).toBeLessThan(ROAD_CAMERA.eye + ROAD_CAMERA.bob.height + 4);
   run(director, 2.5, (pose, previous) => expect(distance(pose.position, previous.position)).toBeLessThan(1));
   const pose = director.update(1 / 30);
-  expect(Math.hypot(pose.position[0] - next.x, pose.position[2] - next.z)).toBeLessThan(ROAD_CAMERA.standoff + 0.8);
-  expect(pose.target[0]).toBeCloseTo(next.x, 5);
+  expect(Math.hypot(pose.position[0] - next.x, pose.position[2] - next.z)).toBeLessThan(director.framing.distance + 0.8);
+  expect(pose.target[0]).toBeCloseTo(next.x, 0);
 });
 
 test('closed objectives step the camera in; with nobody to talk to it wanders round the site and comes back', () => {
@@ -73,12 +74,12 @@ test('closed objectives step the camera in; with nobody to talk to it wanders ro
   const far = Math.hypot(director.pose.position[0] - start.x, director.pose.position[2] - start.z);
   director.engage(1);
   const near = run(director, 4);
-  expect(Math.hypot(near.position[0] - start.x, near.position[2] - start.z)).toBeLessThan(far * 0.8);
+  expect(Math.hypot(near.position[0] - start.x, near.position[2] - start.z)).toBeLessThan(far * 0.93); // round 247: a small step in
   director.engage(0);
   director.wander();
   expect(director.mode).toBe('wander');
   const turned = run(director, 6, (pose, previous) => { expect(distance(pose.position, previous.position)).toBeLessThan(1); expect(above(pose)).toBeGreaterThan(1.2); });
-  expect(Math.hypot(turned.position[0] - start.x, turned.position[2] - start.z)).toBeGreaterThan(ROAD_CAMERA.standoff);
+  expect(Math.hypot(turned.position[0] - start.x, turned.position[2] - start.z)).toBeGreaterThan(director.framing.distance - 0.5);
   director.face();
   run(director, 3, (pose, previous) => expect(distance(pose.position, previous.position)).toBeLessThan(1));
   expect(director.mode).toBe('hold');
@@ -114,7 +115,7 @@ test('the title stands far over the site and turns round it; the start zooms dow
   expect(worst).toBeGreaterThan(ROAD_CAMERA.eye - 0.01);
   expect(director.arrived).toBe(true);
   expect(director.mode).toBe('hold');
-  expect(distance(end.position, end.target)).toBeLessThan(ROAD_CAMERA.standoff + 1);
+  expect(distance(end.position, end.target)).toBeLessThan(director.framing.distance + 1);
 });
 
 // Round 176: a glide along a smoothed walk of several ways keeps clear of the ground and rises and sinks without jolts.
@@ -128,8 +129,8 @@ test('a glide along the shortest walk is smooth in height as well as in plan, an
   director.travel(points, graph.node(far));
   const heights = [];
   run(director, ROAD_CAMERA.travel.max + 3, (pose) => {
-    expect(above(pose)).toBeGreaterThan(ROAD_CAMERA.eye - 0.01);
-    if (director.mode === 'travel') heights.push(pose.position[1]);
+    expect(above(pose)).toBeGreaterThan(ROAD_CAMERA.eye - ROAD_CAMERA.clearance.dip - 0.01); // round 247: a little under eye height over a bump
+    if (director.mode === 'travel') { heights.push(pose.position[1]); expect(above(pose)).toBeLessThan(ROAD_CAMERA.eye + ROAD_CAMERA.clearance.cap + 0.3); }
   });
   // Vertical acceleration, per frame squared: a jolt would be a spike.
   let worst = 0;
@@ -187,4 +188,87 @@ test('at a hold a tilt turns the look, not the place; on a glide it does nothing
   plain.travel(graph.pathPoints(start.id, nextId), next);
   run(plain, ROAD_CAMERA.blend + 0.5);
   expect(distance(director.pose.target, plain.pose.target)).toBeLessThan(0.01);
+});
+
+// Round 247 (the owner): without the tilt, the view at a site holds the whole figure, the ground it stands on and
+// the sky behind it, in whatever part of the screen no panel covers; and the look sways a very little.
+test('the default view holds the figure\'s feet, its ground and the sky, whatever share of the screen is free', () => {
+  const half = Math.tan((ROAD_CAMERA.frame.fov * Math.PI) / 360); // the whole screen's half height, one metre out
+  const distances = [];
+  for (const share of [1, 0.7, 0.5, 0.4, 0.3]) {
+    const director = make();
+    director.frame({ share, tilt: true }); // the tilt's flag only stills the sway, so the frame is read exactly
+    director.stand(start);
+    const { position, target } = director.pose;
+    const flat = Math.hypot(position[0] - start.x, position[2] - start.z);
+    distances.push(flat);
+    expect(flat).toBeGreaterThanOrEqual(ROAD_CAMERA.frame.near - 1e-6);
+    expect(flat).toBeLessThanOrEqual(ROAD_CAMERA.frame.far + 1e-6);
+    // Angles as the camera sees them, as heights over its line of sight one metre out.
+    const reach = Math.hypot(flat, position[1] - target[1]);
+    const axis = (target[1] - position[1]) / flat;
+    const seen = (height) => ((start.y + height - position[1]) / flat - axis) / (1 + axis * axis); // small angles: close enough
+    const window = half * share;
+    expect(seen(0)).toBeGreaterThan(-window); // the feet, and the hole under them
+    expect(seen(-0.3)).toBeGreaterThan(-window * 1.02);
+    expect(seen(2)).toBeLessThan(window); // the head
+    expect(seen(ROAD_CAMERA.frame.above - 0.4)).toBeLessThan(window); // and sky over it
+    expect(-axis).toBeLessThan(window * 0.5); // the horizon is well inside the view: sky over it, ground under it
+    expect(-axis).toBeGreaterThan(-window * 0.5);
+    expect(position[1]).toBeGreaterThan(start.y + ROAD_CAMERA.eye); // seen from a little above: the hole is a disc
+    expect(reach).toBeGreaterThan(flat - 1e-9);
+  }
+  // The less of the screen is free, the further back; with all of it free, as near as it goes.
+  for (let n = 1; n < distances.length; n += 1) expect(distances[n]).toBeGreaterThanOrEqual(distances[n - 1] - 1e-9);
+  expect(distances[0]).toBeCloseTo(ROAD_CAMERA.frame.near, 5);
+  expect(distances.at(-1)).toBeCloseTo(ROAD_CAMERA.frame.far, 5);
+});
+
+test('without the tilt the look sways a very little; with it, not at all', () => {
+  const spread = (tilt) => {
+    const director = make();
+    director.frame({ share: 0.5, tilt });
+    director.stand(start);
+    const bearings = [];
+    run(director, 40, (pose) => bearings.push(Math.atan2(pose.target[2] - pose.position[2], pose.target[0] - pose.position[0]) - Math.atan2(start.z - pose.position[2], start.x - pose.position[0])));
+    return Math.max(...bearings) - Math.min(...bearings);
+  };
+  const [swaying, still] = [spread(false), spread(true)];
+  expect(still).toBeLessThan(1e-6);
+  expect(swaying).toBeGreaterThan(0.03); // it is there
+  expect(swaying).toBeLessThan(0.1); // and it is gentle: under six degrees from side to side
+});
+
+// Round 247: on land the pulls have sunk, a glide is still a walk on the ground: eye height over it at every step.
+test('on land three pulls have sunk, a glide keeps eye height over the ground all the way', async () => {
+  const { withPulls, PULL } = await import('../../../../server/src/road/pulls.js');
+  const { travelLine, isSunk } = await import('../roadPath.js');
+  const walked = [graph.start];
+  for (let at = graph.start; walked.length < 10;) { at = graph.neighbours(at).find((id) => !walked.includes(id)) ?? graph.neighbours(walked[0]).find((id) => !walked.includes(id)); walked.push(at); }
+  const land = withPulls(terrain, graph, [1, 2, 3].map((step) => ({ step, depth: PULL.depth, sites: step === 1 ? walked : [] })));
+  const surface = (x, z) => land.terrain.surfaceAt(x, z);
+  const around = [...new Set(walked.flatMap((id) => graph.neighbours(id)))].filter((id) => !walked.includes(id) && !isSunk(land.graph.node(id)));
+  expect(around.length).toBeGreaterThan(2);
+  let glides = 0;
+  for (const to of around.slice(0, 6)) {
+    for (const from of [walked.at(-1), around.at(-1)]) {
+      if (from === to) continue;
+      const line = travelLine(land.graph, from, to);
+      if (!line) continue;
+      const director = createRoadDirector({ heightAt: surface, waterY: -Infinity });
+      director.stand(land.graph.node(from));
+      director.travel(line.points, land.graph.node(to));
+      let time = 0;
+      run(director, ROAD_CAMERA.travel.max + 2, (pose) => {
+        time += 1 / 30;
+        const over = pose.position[1] - surface(pose.position[0], pose.position[2]);
+        expect(over).toBeGreaterThan(ROAD_CAMERA.eye - ROAD_CAMERA.clearance.dip - 0.02);
+        // Past the first moments (the camera is still leaving where it stood), within the cap of eye height.
+        if (director.mode === 'travel' && time > ROAD_CAMERA.blend + 0.2) expect(over).toBeLessThan(ROAD_CAMERA.eye + ROAD_CAMERA.clearance.cap + 0.4);
+      });
+      expect(director.mode).toBe('hold');
+      glides += 1;
+    }
+  }
+  expect(glides).toBeGreaterThan(3);
 });

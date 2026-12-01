@@ -5,15 +5,18 @@
 //   arrive(site)          down from the sky to the site, the first time the road is shown
 //   travel(points, site)  along a way to a site: a glide at eye height over the ground (round 191: it no longer
 //                         rises), faster than a walk, because the road is "on rails", with a slow low swell
-//   hold                  at a site: a few steps back from whoever stands there, with a slow sway; each objective
-//                         closed steps the camera in (engage), a verdict is a small push or pull (beat)
-//   wander                at a site where nobody waits: a slow turn around it, to look at the country
+//   hold                  at a site: back from whoever stands there, with a slow sway; each objective closed steps
+//                         the camera in a little (engage), a verdict is a small push or pull (beat). Round 247: how
+//                         far back follows from what the view must hold (ROAD_CAMERA.frame): the whole figure, the
+//                         ground it stands on (the hole it goes down through) and the sky and the country behind it
+//   wander                at a site where nobody waits: a slow turn around it, to look at the country, framed the same
 //   title(site)           round 175: the title screen: far over the site, above the clouds, turning slowly round it
 //   arrive(site) from the title  the zoom down from there to the site: the distance shrinks by the same share each
 //                         moment (it falls through the clouds quickly and settles slowly), the camera levels out and
 //                         turns a little round the site on the way
 //
-// The ground is the terrain's heightAt; the camera never goes under it or under the water.
+// The ground is the terrain's heightAt; the camera never goes under it or under the water. Round 247: nor far over
+// it: a glide is a walk, eye height over the ground at every step, whatever the pulls have done to the land.
 
 export const ROAD_CAMERA = Object.freeze({
   eye: 1.7, // metres above the ground
@@ -24,16 +27,31 @@ export const ROAD_CAMERA = Object.freeze({
   travel: Object.freeze({ min: 3.2, max: 12 }), // seconds (round 176: a walk of several ways may take longer)
   // Round 176: the height the camera keeps on a glide: the highest ground within `reach` metres before and after,
   // smoothed over `smooth` metres, so it rises and sinks with the land in long curves and not with every bump.
-  clearance: Object.freeze({ step: 2, reach: 8, smooth: 14 }),
+  // Round 247: that was the highest ground as far as the smoothing reached, which on a long glide is 190 m each way:
+  // the camera flew 14 to 25 m over ordinary valleys and up to 92 m over land the pulls had sunk. It is now the
+  // ground's own mean over a short stretch (`pace` seconds of the glide at its top speed, between `smooth[0]` and
+  // `smooth[1]` metres), which on a slope is the ground itself; and the camera keeps between `dip` metres under eye
+  // height (over a bump) and `cap` metres over it (across a dip), softly, so it rises and sinks without a jolt.
+  clearance: Object.freeze({ step: 2, smooth: Object.freeze([5, 18]), pace: 0.3, cap: 2, dip: 0.5 }),
   // Round 191: a glide no longer rises over the country (round 144's lift, up to 18 m): it keeps the height of the
   // conversation it left, eye height over the ground, as a walker would. It bobs a little as it goes: a long, low
   // swell of `height` metres every `length` metres, faded in and out over `fade` of the glide at each end.
   bob: Object.freeze({ height: 0.14, length: 22, fade: 0.18 }),
   arrive: 2.8, // seconds from the sky
   sky: 46, // metres above the site
-  blend: 0.9, // seconds to leave a hold
-  engageMax: 0.34,
-  wander: Object.freeze({ radius: 9, rise: 2.6, period: 70 }),
+  blend: 1.3, // seconds to leave a hold (round 247: 0.9 until the hold stood further back; the turn onto the way was sharp)
+  engageMax: 0.12, // round 247: was 0.34, which at the end of a conversation left the figure's feet out of the view
+  wander: Object.freeze({ radius: 9, rise: 0.6, period: 70 }), // `radius`: no longer used (round 247: the frame's distance)
+  // Round 247 (the owner): what the view holds when the phone's tilt does not turn it. From `below` metres under the
+  // figure's feet to `above` metres over them must fit the free part of the screen (what no panel covers: its share of
+  // the screen's height is `frame()`'s to say), so the camera stands back `(below + above) / the view's height at one
+  // metre`, between `near` and `far` metres: 6.5 m with the whole screen, 14 m when a panel leaves three tenths of
+  // it. It stands `rise` of that distance higher than eye height, so the ground round the figure is seen from a
+  // little above (the black hole under a character is a disc, not a line), and looks at the middle of that span, so
+  // about two fifths of the free view is over the horizon: the mushrooms behind, the flocks in the sky.
+  frame: Object.freeze({ fov: 60, below: 0.5, above: 4.6, near: 6.5, far: 14, rise: 0.09 }),
+  // And a very gentle sway of the look itself, a degree or two, when the tilt is not turning it.
+  sway: Object.freeze({ yaw: 0.03, pitch: 0.01, periods: Object.freeze([13, 29, 19]), fadeIn: 2.5 }),
   // Round 175: the title screen. `distance` is from the site, along a line `pitch` radians under the level; the
   // frame holds about `across` metres of land across its narrower side, the map's own width (about 1 km at its
   // closest) taken twice, within the distances given. One turn round the site takes `period` seconds, and the zoom
@@ -84,20 +102,17 @@ export function createRoadDirector({ heightAt, waterY = 0 }) {
   const ground = (x, z) => Math.max(heightAt(x, z), waterY);
   // Round 176: the smoothed height of the ground along `line` (see ROAD_CAMERA.clearance), as a function of the
   // distance along it.
-  function profile(line, length, smooth = ROAD_CAMERA.clearance.smooth) {
-    const { step, reach } = ROAD_CAMERA.clearance;
+  function profile(line, length, smooth = ROAD_CAMERA.clearance.smooth[0]) {
+    const { step } = ROAD_CAMERA.clearance;
     const count = Math.max(1, Math.ceil(length / step));
     const raw = Array.from({ length: count + 1 }, (_, n) => ground(...line.at(n * step)));
     const sigma = smooth / step;
     const r = Math.ceil(sigma * 2.5);
-    // The highest ground as far each way as the smoothing reaches: every sample the smoothing takes at a point is then
-    // at least that point's ground, so the smoothed height is never under it.
-    const wide = Math.max(Math.round(reach / step), r);
-    const envelope = raw.map((_, n) => Math.max(...raw.slice(Math.max(0, n - wide), n + wide + 1)));
-    const smoothed = envelope.map((_, n) => {
+    // Round 247: the ground's mean round each sample (it was the mean of the highest ground as far as this reached).
+    const smoothed = raw.map((_, n) => {
       let [sum, weight] = [0, 0];
       for (let k = -r; k <= r; k += 1) {
-        const value = envelope[Math.min(count, Math.max(0, n + k))];
+        const value = raw[Math.min(count, Math.max(0, n + k))];
         const w = Math.exp(-(k * k) / (2 * sigma * sigma));
         sum += value * w; weight += w;
       }
@@ -126,24 +141,35 @@ export function createRoadDirector({ heightAt, waterY = 0 }) {
   let arrived = true;
   let pose = { position: [0, 30, 30], target: [0, 0, 0] };
   let titleAt = { distance: ROAD_CAMERA.title.distance[0], angle: 0 }; // round 175
+  let free = 1; // round 247: the share of the screen's height that no panel covers
+  let tilting = false; // and whether the phone's tilt turns the look (then nothing else sways it)
+  // Round 247: where the camera stands at a site for what the view must hold: how far back, how high over the
+  // figure's feet, and the height over them it looks at.
+  const framing = () => {
+    const { fov, below, above, near, far, rise } = ROAD_CAMERA.frame;
+    const distance = clamp((below + above) / (2 * Math.tan((fov * Math.PI) / 360) * free), near, far);
+    return { distance, eye: ROAD_CAMERA.eye + rise * distance, aim: (above - below) / 2 };
+  };
   let descent = null; // round 175: { r0, r1, pitch0, pitch1, yaw0, yaw1, duration } of a zoom down from the title
 
-  const siteTarget = () => [site.x, heightAt(site.x, site.z) + ROAD_CAMERA.focus, site.z];
+  const siteTarget = () => [site.x, heightAt(site.x, site.z) + framing().aim, site.z];
   function holdPose(time) {
     const sway = 0.1 * Math.sin(time * 0.23) + 0.05 * Math.sin(time * 0.11 + 1.3);
     const [c, s] = [Math.cos(sway), Math.sin(sway)];
     const dir = [from[0] * c - from[1] * s, from[0] * s + from[1] * c];
     const push = (beat.t < 1 ? Math.sin(Math.PI * beat.t) * (BEAT[beat.kind] ?? 0) : 0);
-    const distance = ROAD_CAMERA.standoff * (1 - engage - push);
+    const frame = framing();
+    const distance = frame.distance * (1 - engage - push);
     const [x, z] = [site.x + dir[0] * distance, site.z + dir[1] * distance];
-    // Level with the figure's feet or above them, whatever the slope.
-    const y = Math.max(ground(x, z), heightAt(site.x, site.z) - 0.4) + ROAD_CAMERA.eye + 0.12 * Math.sin(time * 0.31);
+    // Over the figure's feet by the frame's height, and at eye height over its own ground or higher, whatever the slope.
+    const y = Math.max(ground(x, z) + ROAD_CAMERA.eye, heightAt(site.x, site.z) + frame.eye) + 0.12 * Math.sin(time * 0.31);
     return { position: [x, y, z], target: siteTarget() };
   }
   function wanderPose(time) {
     const angle = Math.atan2(from[1], from[0]) + (time / ROAD_CAMERA.wander.period) * Math.PI * 2;
-    const [x, z] = [site.x + Math.cos(angle) * ROAD_CAMERA.wander.radius, site.z + Math.sin(angle) * ROAD_CAMERA.wander.radius];
-    return { position: [x, Math.max(ground(x, z), heightAt(site.x, site.z)) + ROAD_CAMERA.eye + ROAD_CAMERA.wander.rise, z], target: siteTarget() };
+    const frame = framing();
+    const [x, z] = [site.x + Math.cos(angle) * frame.distance, site.z + Math.sin(angle) * frame.distance];
+    return { position: [x, Math.max(ground(x, z) + ROAD_CAMERA.eye, heightAt(site.x, site.z) + frame.eye + ROAD_CAMERA.wander.rise), z], target: siteTarget() };
   }
   function travelPose(u) {
     const s = ease(u) * way.total;
@@ -157,7 +183,12 @@ export function createRoadDirector({ heightAt, waterY = 0 }) {
     // Over the last fifth it settles onto the ground here, where the hold takes it up.
     const here = ground(x, z);
     const settle = ease(clamp((u - 0.8) / 0.2, 0, 1));
-    const y = here + (Math.max(way.floor(s), here) - here) * (1 - settle) + ROAD_CAMERA.eye + swell;
+    // Round 247: the ground's mean here, kept within the cap over eye height and the dip under it (softly: the
+    // nearer either, the less it gains).
+    const { cap, dip } = ROAD_CAMERA.clearance;
+    const over = way.floor(s) - here;
+    const lifted = over >= 0 ? cap * Math.tanh(over / cap) : -dip * Math.tanh(-over / dip);
+    const y = here + lifted * (1 - settle) + ROAD_CAMERA.eye + swell;
     const near = clamp((way.total - s) / ROAD_CAMERA.lookAhead, 0, 1); // towards the end the look settles on the site
     const ahead = [ax, ground(ax, az) + ROAD_CAMERA.eye * 0.8 + swell * 0.5, az];
     return { position: [x, y, z], target: lerp3(siteTarget(), ahead, near) };
@@ -241,13 +272,13 @@ export function createRoadDirector({ heightAt, waterY = 0 }) {
     /** Along `points` ([[x, z], ...], the last one the site) to `next`. */
     travel(points, next) {
       const line = measured(points);
-      const stop = Math.max(0, line.total - ROAD_CAMERA.standoff);
+      const stop = Math.max(0, line.total - framing().distance); // round 247: where the hold will stand
       const before = line.at(Math.max(0, stop - 2));
       setSite(next, before);
       const duration = clamp(stop / ROAD_CAMERA.speed, ROAD_CAMERA.travel.min, ROAD_CAMERA.travel.max);
       // The faster the glide, the longer the stretch of ground its height is smoothed over: about a second of it at
       // the glide's top speed (an eased glide's top speed is 1.5 times its mean).
-      const smooth = Math.max(ROAD_CAMERA.clearance.smooth, (1.5 * stop) / duration);
+      const smooth = clamp(ROAD_CAMERA.clearance.pace * ((1.5 * stop) / duration), ...ROAD_CAMERA.clearance.smooth);
       way = {
         total: stop, at: line.at, floor: profile(line, stop + ROAD_CAMERA.lookAhead, smooth),
         duration,
@@ -265,6 +296,12 @@ export function createRoadDirector({ heightAt, waterY = 0 }) {
     skip() { if (mode === 'arrive' || mode === 'travel' || mode === 'descend' || mode === 'title') { mode = 'hold'; t = 0; start = null; } arrived = true; pose = site ? (mode === 'wander' ? wanderPose(0) : holdPose(0)) : pose; },
 
     engage(level) { engageTarget = clamp(level, 0, 1) * ROAD_CAMERA.engageMax; },
+    /**
+     * Round 247: the share of the screen's height that no panel covers (0.3 to 1), from which the hold's distance
+     * follows; and whether the phone's tilt is turning the look (the gentle sway is the default view's alone).
+     */
+    frame({ share = free, tilt = tilting } = {}) { free = clamp(Number(share) || 1, 0.3, 1); tilting = Boolean(tilt); },
+    get framing() { return framing(); },
     /** Round 194: the turn of the line of sight a tilt asks for, in radians: `yaw` to the left, `pitch` up. It shapes a hold. */
     look({ yaw = 0, pitch = 0 } = {}) {
       tilt.look = { yaw: clamp(Number(yaw) || 0, -LOOK_MAX.yaw, LOOK_MAX.yaw), pitch: clamp(Number(pitch) || 0, -LOOK_MAX.pitch, LOOK_MAX.pitch) };
@@ -311,6 +348,13 @@ export function createRoadDirector({ heightAt, waterY = 0 }) {
       if (mode === 'hold' || mode === 'wander') {
         const weight = 1 - Math.exp(-t / LOOK_IN);
         pose = turned(pose, tilt.looked.yaw * weight, tilt.looked.pitch * weight);
+        // Round 247: without the tilt, the look sways a very little by itself.
+        if (!tilting) {
+          const { yaw, pitch, periods, fadeIn } = ROAD_CAMERA.sway;
+          const in_ = 1 - Math.exp(-t / fadeIn);
+          const turn = (period, phase) => Math.sin((2 * Math.PI * t) / period + phase);
+          pose = turned(pose, in_ * yaw * (turn(periods[0], 0) + 0.4 * turn(periods[1], 1)), in_ * pitch * turn(periods[2], 0.7));
+        }
       }
       return pose;
     },

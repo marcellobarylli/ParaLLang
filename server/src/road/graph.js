@@ -246,7 +246,7 @@ export function createGraph(terrain) {
    * straight distance as the estimate): the ids of the sites in walking order, both ends included. Null when either
    * site does not exist or no walk is found within `limit` sites looked at.
    */
-  function route(fromId, toId, { limit = 4000 } = {}) {
+  function route(fromId, toId, { limit = 4000, weigh = null } = {}) {
     const [a, b] = [node(fromId), node(toId)];
     if (!a || !b) return null;
     if (a.id === b.id) return [a.id];
@@ -268,7 +268,9 @@ export function createGraph(terrain) {
       done.add(id);
       for (const next of neighbours(id)) {
         if (done.has(next)) continue;
-        const cost = walked.get(id) + lengthOf(pathPoints(id, next));
+        // Round 247: `weigh(id)` (1 or more) makes the way into a site that much longer: a walk goes round such sites
+        // where it can, and through them where it must.
+        const cost = walked.get(id) + lengthOf(pathPoints(id, next)) * (weigh ? Math.max(1, weigh(next)) : 1);
         if (cost >= (walked.get(next) ?? Infinity)) continue;
         walked.set(next, cost);
         came.set(next, id);

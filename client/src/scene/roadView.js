@@ -246,6 +246,8 @@ export function createRoadView(canvas, { seed, pulled = [], onArrive = () => {},
     if (!engaged && director.arrived && director.mode === 'hold' && !reducedMotion) director.wander();
     if (engaged && director.mode === 'wander') director.face();
     director.look(lookSource?.look); // round 194: tilt to look, at a hold
+    // Round 247: the default view holds the figure, its ground and the sky in what no panel covers.
+    director.frame({ share: freeRect(insets, size.width, size.height).height / size.height, tilt: Boolean(lookSource) });
     const pose = director.update(dt);
     camera.position.set(...pose.position);
     camera.lookAt(...pose.target);
@@ -406,7 +408,7 @@ export function createRoadView(canvas, { seed, pulled = [], onArrive = () => {},
     get boids() { return boids.boids; },
     get boidStats() { return boids.stats; },
     /** What the scene holds now, for the playthrough script. */
-    get stats() { return { mushrooms: rings.triangles, sinking: sinking ? Math.min(1, sinking.t / (HOLE.open + SINK.seconds + HOLE.close)) : null,
+    get stats() { return { frame: { ...director.framing, free: freeRect(insets, size.width, size.height) }, mushrooms: rings.triangles, sinking: sinking ? Math.min(1, sinking.t / (HOLE.open + SINK.seconds + HOLE.close)) : null,
       // Round 243: the hole (how far open, 0 to 1, or null), the follower coming up (seconds in, and how far up), and the triangles of the abyss's fog.
       hole: sinking?.hole ? sinking.hole.group.scale.x : rising ? rising.hole.group.scale.x : null,
       rising: rising ? { seconds: rising.t, up: smooth01((rising.t - HOLE.watch) / SINK.seconds), shown: figures.get(rising.site)?.group.visible === true } : null,

@@ -388,6 +388,11 @@ it calls Claude through the owner's subscription (the `claude-cli` adapter).
   `node client/scripts/abyss-check.mjs` plays the third pull, the follower and the abyss;
   `node server/scripts/void-talk.js --pull 1 "..."` plays a follower's conversation against the live model (the
   claude CLI).
+  From round 247 the road's camera at a site is framed by what the view must hold (`ROAD_CAMERA.frame` in
+  `client/src/scene/roadDirector.js`: the figure, its ground and the sky, in the free part of the screen), a walk
+  keeps eye height over the ground (`ROAD_CAMERA.clearance`), and sunk country is not walked into (`frontierOf` and
+  `sunkOn` in `server/src/road/service.js`; routes weigh sunk sites, `client/src/scene/roadPath.js`).
+  `node client/scripts/view-check.mjs` reads the view at the hub and in a conversation.
   From round 246 the land has nine biomes (`BIOMES`, `BIOME.table` in `server/src/road/terrain.js`: two very low
   noises, how wet and how warm, choose among eight, and a third raises the High Peaks) and **villages and towns**
   (`server/src/road/towns.js`): a settlement is founded where the land's own heights are dry, low and flat enough,
