@@ -69,20 +69,42 @@ function SiteNumber({ index }) {
   return <span className="site-number" aria-hidden="true">{index + 1}</span>;
 }
 
-// Round 181: the language of the game. A new game's can be chosen on the title (the page reloads into it); a game
-// under way names its own.
+// Round 181: the language of the game. A game under way names its own; a new game's, once chosen, can be changed
+// (back to the question below).
 function TitleLanguage({ state, disabled }) {
-  const { languages, language, freshGame, chooseLanguage } = state;
+  const { languages, language, freshGame } = state;
   if (!language) return null;
-  if (!freshGame || !Array.isArray(languages) || languages.length < 2) return <p className="title-language">Learning {language.name}</p>;
+  const changeable = freshGame && Array.isArray(languages) && languages.length > 1;
   return (
-    <div className="title-language" role="group" aria-label="Language to learn">
-      <span>Learn</span>
-      {languages.map((entry) => (
-        <button key={entry.code} type="button" className={entry.code === language.code ? 'secondary-button chosen' : 'secondary-button'}
-          aria-pressed={entry.code === language.code} lang={entry.tag} disabled={disabled} onClick={() => chooseLanguage(entry.code)}>{entry.name}</button>
-      ))}
-    </div>
+    <p className="title-language">
+      Learning {language.name}
+      {changeable && <button type="button" className="secondary-button" disabled={disabled} onClick={state.changeLanguage}>Change</button>}
+    </p>
+  );
+}
+
+// A new game asks its language first, before the level (whose question names it). The languages are the server's,
+// so they are listed once it answers; a language other than the game's reloads the page into a new game in it.
+function TitleLanguageChoice({ state }) {
+  const { languages, language } = state;
+  const [busy, setBusy] = useState(null);
+  const choose = async (code) => {
+    setBusy(code);
+    const moved = await state.chooseLanguage(code);
+    if (!moved) setBusy(null);
+  };
+  return (
+    <fieldset className="title-level title-language-choice" aria-label="Language to learn" disabled={busy !== null}>
+      <legend>Which language do you want to learn?</legend>
+      {Array.isArray(languages) && (
+        <div className="title-languages">
+          {languages.map((entry) => (
+            <button key={entry.code} type="button" className={entry.code === busy ? 'secondary-button chosen' : 'secondary-button'} lang={entry.tag}
+              onClick={() => choose(entry.code)}>{entry.name}</button>
+          ))}
+        </div>
+      )}
+    </fieldset>
   );
 }
 
@@ -117,6 +139,11 @@ const AMBIENCE_HANDOVER = 1.5; // seconds: the title music's fade when the music
 function TitleScreen({ state, gate = 'open' }) {
   const { connection, serverProblem, journeyStarting } = state;
   const needsLevel = state.freshGame && !state.display?.level;
+  // A new game asks its language before anything else: while the server wakes (the languages are its) and then if it
+  // plays more than one. A server that lists none (before round 181) or cannot be reached is not waited for.
+  const languagesKnown = Array.isArray(state.languages);
+  const askLanguage = state.freshGame && !state.languageSaid
+    && (languagesKnown ? state.languages.length > 1 : ['idle', 'connecting'].includes(connection));
   const label = journeyStarting ? (connection === 'ready' ? 'Setting out…' : 'Waking the server…') : ROAD_NAME;
   if (gate !== 'open') {
     return (
@@ -129,9 +156,13 @@ function TitleScreen({ state, gate = 'open' }) {
   return (
     <section className="title-screen title-open" aria-label="ParaLLang" data-connection={connection}>
       <h1>ParaLLang</h1>
-      {state.freshGame && <TitleLevel state={state} disabled={journeyStarting} />}
-      <button type="button" className="primary-button big-button title-start" onClick={state.startJourney} disabled={journeyStarting || needsLevel}>{label}</button>
-      <TitleLanguage state={state} disabled={journeyStarting} />
+      {askLanguage ? <TitleLanguageChoice state={state} /> : (
+        <>
+          {state.freshGame && <TitleLevel state={state} disabled={journeyStarting} />}
+          <button type="button" className="primary-button big-button title-start" onClick={state.startJourney} disabled={journeyStarting || needsLevel}>{label}</button>
+          <TitleLanguage state={state} disabled={journeyStarting} />
+        </>
+      )}
       {!journeyStarting && connection === 'connecting' && <p className="connection-note" role="status">Waking the server…</p>}
       {connection === 'offline' && serverProblem && (
         <div className="problem" role="alert"><p>{serverProblem}</p><button type="button" className="secondary-button" onClick={state.openSettings}>Open Settings</button></div>
@@ -566,7 +597,7 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
       </header>
       <div className="sheet-scroll" ref={scrollRef}>
         <DialoguePanel encounter={encounter} language={language} isLoading={isLoading} onHelp={state.revealHelp} onSpeak={speaker.supported ? speakLine : null} onSayWord={voicesOn && speaker.supported ? sayWord : null} beginner={gate || state.display?.beginner !== false} light={!gate && state.display?.light === true}
-          afterAnswer={assessment && (
+          wordReveal={state.display?.wordReveal !== false} afterAnswer={assessment && (
             <section className="assessment-banner" aria-live="polite">
               {/* Round 153: a light turn is not an assessment: what was understood, and what of the objectives it covered. */}
               <strong>{assessment.light ? 'Understood' : 'Assessment'}</strong><p>{assessment.overallFeedback}</p>
@@ -962,7 +993,7 @@ export default function DungeonScreen({ useStore, speech = browserSpeech(), ambi
       {state.settingsOpen && <SettingsSheet settings={state.settings} onSave={state.saveSettings} onClose={state.closeSettings} panelOpacity={state.display?.panelOpacity} onPanelOpacity={state.setPanelOpacity} tiltLook={state.display?.tiltLook === true} onTiltLook={state.setTiltLook}
         beginner={state.display?.beginner !== false} onBeginner={state.setBeginner}
         light={state.display?.light === true} onLight={state.setLight}
-        follow={state.display?.follow !== false} onFollow={state.setFollow} waitMode={state.display?.breathing === false ? 'none' : waitModeOf(state.display?.waitMode)} onWaitMode={state.setWaitMode} glitch={state.display?.glitch === true} onGlitch={state.setGlitch}
+        follow={state.display?.follow !== false} onFollow={state.setFollow} wordReveal={state.display?.wordReveal !== false} onWordReveal={state.setWordReveal} waitMode={state.display?.breathing === false ? 'none' : waitModeOf(state.display?.waitMode)} onWaitMode={state.setWaitMode} glitch={state.display?.glitch === true} onGlitch={state.setGlitch}
         dev={state.display?.dev === true} onDev={state.setDev} curriculum={state.curriculum} onJump={state.devJump} jumping={state.devJumping} spacing={state.road?.spacing ?? 1} onSpacing={state.devSpacing}
         streamlined={state.display?.streamlined !== false} onStreamlined={state.setStreamlined}
         immersion={state.display?.immersion} onImmersion={state.setImmersion} immersionAuto={state.display?.immersionAuto !== false} onImmersionAuto={state.setImmersionAuto} languageName={state.language?.name}

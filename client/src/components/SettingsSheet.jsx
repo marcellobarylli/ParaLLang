@@ -82,7 +82,7 @@ export function jumpTargets(curriculum, streamlined = true) {
   return targets;
 }
 
-export default function SettingsSheet({ settings, onSave, onClose, dev = false, onDev = null, curriculum = null, onJump = null, jumping = false, spacing = 1, onSpacing = null, panelOpacity = PANEL_OPACITY.default, onPanelOpacity, tiltLook = false, onTiltLook, beginner = true, onBeginner, light = true, onLight, follow = true, onFollow = null, waitMode = WAIT_MODES[0].id, onWaitMode = null, glitch = false, onGlitch = null, streamlined = true, onStreamlined, immersion = IMMERSION.default, onImmersion, immersionAuto = false, onImmersionAuto = null, languageName = null, music = true, onMusic, musicSupported = true, voices = true, onVoices, narrator = true, onNarrator = null, narratorVoice = NARRATOR_VOICES[0].id, onNarratorVoice = null, speechSupport = { speak: true, listen: true }, volume = null, onVolume = null, site = SITE, savedAt = null, onExportCopy = null, onImportCopy = null, saveStore = null }) {
+export default function SettingsSheet({ settings, onSave, onClose, dev = false, onDev = null, curriculum = null, onJump = null, jumping = false, spacing = 1, onSpacing = null, panelOpacity = PANEL_OPACITY.default, onPanelOpacity, tiltLook = false, onTiltLook, beginner = true, onBeginner, light = true, onLight, follow = true, onFollow = null, wordReveal = true, onWordReveal = null, waitMode = WAIT_MODES[0].id, onWaitMode = null, glitch = false, onGlitch = null, streamlined = true, onStreamlined, immersion = IMMERSION.default, onImmersion, immersionAuto = false, onImmersionAuto = null, languageName = null, music = true, onMusic, musicSupported = true, voices = true, onVoices, narrator = true, onNarrator = null, narratorVoice = NARRATOR_VOICES[0].id, onNarratorVoice = null, speechSupport = { speak: true, listen: true }, volume = null, onVolume = null, site = SITE, savedAt = null, onExportCopy = null, onImportCopy = null, saveStore = null }) {
   const immersionPercent = Math.round(clampImmersion(immersion) * 100);
   const [serverUrl, setServerUrl] = useState(settings.serverUrl);
   const [token, setToken] = useState(settings.token);
@@ -247,7 +247,7 @@ export default function SettingsSheet({ settings, onSave, onClose, dev = false, 
             )}
           </Group>
         )}
-        {(onPanelOpacity || onTiltLook || onFollow || onWaitMode || onGlitch) && (
+        {(onPanelOpacity || onTiltLook || onFollow || onWordReveal || onWaitMode || onGlitch) && (
           <Group title="Display and controls">
             {onFollow && (
               <>
@@ -259,6 +259,14 @@ export default function SettingsSheet({ settings, onSave, onClose, dev = false, 
                 <small>{follow
                   ? 'Follow the reply: when the reply comes, the conversation moves to the box under your answer (what was understood, or its correction), with the character\'s new line below it.'
                   : 'Stay where I am: the conversation stays where you left it; scroll down to the new line yourself.'}</small>
+              </>
+            )}
+            {onWordReveal && (
+              <>
+                <label className="setting-check"><input type="checkbox" checked={wordReveal} onChange={(event) => onWordReveal(event.target.checked)} /><span>Words one at a time, in both languages</span></label>
+                <small>{wordReveal
+                  ? 'A new line and its translation appear word by word, together, each sentence in its colour in both languages. Tap the line to see the rest at once.'
+                  : 'A new line and its translation appear whole.'}</small>
               </>
             )}
             {onPanelOpacity && (

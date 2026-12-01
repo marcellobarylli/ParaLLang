@@ -22,7 +22,7 @@ export const DESKTOP = { viewport: { width: 1440, height: 900 }, deviceScaleFact
 
 // Round 228: `delays` holds an API path's answer back for that many milliseconds, as a model's would be; `arrived`
 // counts the answers each such path has had.
-export async function openGame({ provider, out, language = 'it', display = {}, device = PHONE, serviceOptions = {}, before = null, welcomed = true, delays = {} }) {
+export async function openGame({ provider, out, language = 'it', display = {}, device = PHONE, serviceOptions = {}, before = null, welcomed = true, delays = {}, launch = null }) {
   const problems = [];
   const check = (ok, text) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${text}`); if (!ok) problems.push(text); };
   const content = loadGameContent({ language });
@@ -31,7 +31,8 @@ export async function openGame({ provider, out, language = 'it', display = {}, d
   const learnerId = before ? await before(runtime, content) : null;
   const outDir = resolve(ROOT, out);
   await mkdir(outDir, { recursive: true });
-  const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  // The portfolio trailer: `launch` replaces the launch options (the trailer runs the installed Chrome on the Mac's GPU).
+  const browser = await chromium.launch(launch ?? { args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const context = await browser.newContext({ ...device, ignoreHTTPSErrors: true });
   const page = await context.newPage();
   page.on('pageerror', (error) => problems.push(`page error: ${error.message}`));

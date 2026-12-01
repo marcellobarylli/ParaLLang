@@ -18,7 +18,7 @@ function fakeTitleMusic(allowed) {
 
 async function showTitle(titleMusic) {
   vi.stubGlobal('fetch', vi.fn(async () => new Promise(() => {})));
-  useGameStore.setState({ settingsOpen: false, error: null, display: { panelOpacity: 0.7, music: true } });
+  useGameStore.setState({ settingsOpen: false, error: null, languageSaid: true, display: { panelOpacity: 0.7, music: true } });
   const { default: DungeonScreen } = await import('../DungeonScreen.jsx');
   render(<DungeonScreen useStore={useGameStore} speech={speech} ambience={ambience} titleMusic={titleMusic} />);
   await act(async () => { await titleMusic.audible; });
@@ -50,7 +50,7 @@ test('allowed: the title as it is, with no tap asked for', async () => {
 test('music off: no gate and no title music', async () => {
   const titleMusic = fakeTitleMusic(false);
   vi.stubGlobal('fetch', vi.fn(async () => new Promise(() => {})));
-  useGameStore.setState({ settingsOpen: false, error: null, display: { panelOpacity: 0.7, music: false } });
+  useGameStore.setState({ settingsOpen: false, error: null, languageSaid: true, display: { panelOpacity: 0.7, music: false } });
   const { default: DungeonScreen } = await import('../DungeonScreen.jsx');
   render(<DungeonScreen useStore={useGameStore} speech={speech} ambience={ambience} titleMusic={titleMusic} />);
   expect(screen.getByRole('button', { name: JOURNEY })).toBeTruthy();

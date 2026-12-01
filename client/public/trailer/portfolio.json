@@ -1,0 +1,32 @@
+{
+  "title": "ParaLLang",
+  "lede": "ParaLLang is a world written in words. Learn a new language by talking to those who live there, and pull at the threads of the Stitching.",
+  "gif": {
+    "src": "https://marcellobarylli.github.io/ParaLLang/trailer/parallang-trailer.gif",
+    "width": 640,
+    "height": 360,
+    "fps": 10,
+    "bytes": 14576192,
+    "seconds": 43.1,
+    "loops": "forever",
+    "use": "fallback only"
+  },
+  "mp4": {
+    "src": "https://marcellobarylli.github.io/ParaLLang/trailer/parallang-trailer.mp4",
+    "width": 960,
+    "height": 540,
+    "fps": 30,
+    "bytes": 4582082,
+    "seconds": 43.1,
+    "use": "play this: <video autoplay loop muted playsinline>"
+  },
+  "poster": "https://marcellobarylli.github.io/ParaLLang/trailer/parallang-trailer-poster.jpg",
+  "alt": "The ParaLLang trailer: the sun sets over a jungle canopy; from the ground, a flock of boids crosses the sky with a hunter on its tail; the camera arcs round Angkor Wat's west front and moat at golden hour; on the map a web of paths appears, the journey is traced and the land under it sinks into a lake ringed by mushrooms; a black hole opens on the road and a follower of the void climbs out and greets you in Spanish, its English translation appearing word by word as each Spanish sentence takes the matching colour; another follower's line appears one word at a time in Spanish and English together, ending \"Sígueme\" (follow me); it goes down its hole, the camera follows it into the dark, and the name ParaLLang comes up among the falling spores.",
+  "links": [
+    {
+      "label": "Play the game",
+      "href": "https://marcellobarylli.github.io/ParaLLang/"
+    }
+  ],
+  "notice": "© 2026 Marcello Barylli. All rights reserved. You are welcome to play ParaLLang and share it; it may not be copied, modified or used commercially."
+}

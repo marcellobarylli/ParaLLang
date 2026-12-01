@@ -349,6 +349,10 @@ textarea { font: inherit; font-size: 16px; resize: none; line-height: 1.35; over
 .sentence[data-sentence="4"] { color: #2fcb9c; }
 .sentence[data-sentence="5"] { color: #7f9cff; }
 .sentence[data-sentence="6"] { color: #ff8a50; }
+/* The owner (2026-12-01): a line revealed word by word (wordReveal.js). The words to come keep their place. */
+.sentence .word-hide { opacity: 0; }
+.sentence .word-plain { color: var(--ink); }
+.bilingual-text.revealing { cursor: pointer; }
 
 /* Round 144: The Journey 2. The hub card, the kind tags, the map and the curriculum panel, in the same PS1 menu
    look: hard corners, bevels, no rounding. */
@@ -565,6 +569,10 @@ textarea { font: inherit; font-size: 16px; resize: none; line-height: 1.35; over
 .title-language { margin: 0; display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; justify-content: center; color: #f0f1ec; text-shadow: 1px 1px 0 #000; } /* round 181 */
 .title-language .secondary-button { padding: .35rem .8rem; }
 .title-language .secondary-button.chosen { border-color: var(--gold); color: var(--gold); }
+.title-language-choice { width: min(22rem, 100%); }
+.title-languages { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem; }
+.title-languages .secondary-button { padding: .6rem .8rem; }
+.title-languages .secondary-button.chosen { border-color: var(--gold); color: var(--gold); }
 /* The title before the browser allows sound: only the name and "Tap to begin", which pulses; a tap brings in the rest. */
 .title-gate { min-height: 6rem; align-content: end; }
 .title-tap { background: none; border: 0; padding: .9rem 1.4rem; color: #f0f1ec; font: inherit; font-size: 1.05rem; letter-spacing: .2em; text-transform: uppercase; text-shadow: 2px 2px 0 #000; cursor: pointer; animation: title-tap 2.4s ease-in-out infinite; }

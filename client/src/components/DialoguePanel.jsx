@@ -97,7 +97,9 @@ export function narratedLine(encounter, message) {
 
 // Round 198: `afterAnswer` (what was understood of the player's last answer, and its correction) stands directly under
 // that answer, so the character's reply to it is the last thing before the box the player writes in.
-export default function DialoguePanel({ encounter, language, isLoading, onHelp, onSpeak = null, onSayWord = null, beginner = false, light = false, afterAnswer = null }) {
+// The owner (2026-12-01): `wordReveal`, the character's newest line and its translation appear one word at a time, in
+// both languages together (BilingualText.jsx).
+export default function DialoguePanel({ encounter, language, isLoading, onHelp, onSpeak = null, onSayWord = null, beginner = false, light = false, afterAnswer = null, wordReveal = false }) {
   const [box, setBox] = useState(null);
   const past = useScrolledPast(box, `${encounter?.id}:${encounter?.version}:${encounter?.transcript?.length}:${isLoading}`);
   const [unfolded, setUnfolded] = useState(false);
@@ -113,7 +115,7 @@ export default function DialoguePanel({ encounter, language, isLoading, onHelp, 
         <strong className="speaker">{message.dialogue.speaker}</strong>
         {onSpeak && <button type="button" className="icon-button speak-button" onClick={() => onSpeak(message)} aria-label={`Hear ${message.dialogue.speaker} say this line`} title="Hear this line">🔊</button>}
       </div>
-      <BilingualText message={message} language={language} onHelp={onHelp} disabled={isLoading || (message.protected && !encounter.hints_available)} />
+      <BilingualText message={message} language={language} onHelp={onHelp} disabled={isLoading || (message.protected && !encounter.hints_available)} reveal={wordReveal && message.id === newest} />
     </article>
   ) : (
     <p className="player-message" key={message.id}>{message.text}</p>
@@ -121,6 +123,7 @@ export default function DialoguePanel({ encounter, language, isLoading, onHelp, 
   // Round 221 (the owner): the narration frames a conversation. Only the character's first line and the line that
   // ends it carry the narrator's paragraph; the lines between are the character's alone.
   const told = (message) => narratedLine(encounter, message);
+  const newest = encounter.transcript.findLast((message) => message.role === 'npc')?.id ?? null;
   const [opening, ...rest] = encounter.transcript;
   const lastAnswer = rest.findLast((message) => message.role !== 'npc')?.id ?? null;
   return (

@@ -12,6 +12,7 @@ import {
   OctahedronGeometry, PerspectiveCamera, RingGeometry, Vector3, WebGLRenderer,
 } from 'three';
 import { ATMOSPHERE, PRESETS, TA_PROHM, atmosphereFor, createFigure, createPS1Pipeline, createWeatherEffects, createWorld, micromortHeightAt, taProhmHeightAt } from '@parallang/aesthetic';
+import { linesFor } from './lines.js';
 import { currentWeather, onWeatherPin } from './weatherClock.js';
 import { createDirector, pathPoints } from './director.js';
 import { freeRect } from './insets.js';
@@ -228,7 +229,7 @@ export function createLevelView(canvas, { dungeon, onArrive = () => {}, onThunde
     Object.assign(size, { width, height });
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
-    pipeline.resize();
+    pipeline.setLines(linesFor(width, height)); // finer on a larger screen (lines.js); resizes the target
   }
 
   // The camera's axis goes to the middle of the area the interface leaves free, and the director frames that area.

@@ -157,11 +157,12 @@ test('the title offers the journey alone; the map and the menu are at hand in a 
   const user = userEvent.setup();
   const s = () => useStore.getState();
   render(<DungeonScreen useStore={useStore} speech={silent} ambience={noMusic} />);
+  expect(screen.queryByRole('button', { name: 'Map' })).toBeNull(); // nothing to map yet
+  await vi.waitFor(() => expect(s().road).not.toBe(null), { timeout: 20_000 }); // the world is loaded behind the title
+  // This server lists no languages, so a new game is not asked one (title-language.test.jsx has the question).
   const title = screen.getByRole('region', { name: 'ParaLLang' });
   expect(within(title).getAllByRole('button').map((button) => button.textContent)).toEqual(['The Journey 2: Journathan Returns (again)']);
   expect(screen.queryByRole('button', { name: /^Enter / })).toBeNull();
-  expect(screen.queryByRole('button', { name: 'Map' })).toBeNull(); // nothing to map yet
-  await vi.waitFor(() => expect(s().road).not.toBe(null), { timeout: 20_000 }); // the world is loaded behind the title
   expect(s().mode).toBe('dungeon');
   // The menu on the title: the records, Settings and the other places; no way out of anything.
   await user.click(screen.getByRole('button', { name: /^Menu/ }));

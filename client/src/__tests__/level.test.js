@@ -74,3 +74,25 @@ test('a new game reloaded on its title before setting out is still new', () => {
   storage.values.delete(NEW_GAME_KEY); // the journey set out
   expect(store(storage).getState().freshGame).toBe(false);
 });
+
+// The title asks a new game's language before its level. Choosing the game's own language marks it chosen in the
+// slot, so a reload goes on to the level; "Change" asks again. A game under way is never asked.
+test('a new game\'s language is asked first, and once chosen a reload goes on to the level', async () => {
+  const { LANGUAGE_KEY, LANGUAGE_SAID_KEY } = await import('../slots.js');
+  const storage = memory();
+  storage.removeItem = (k) => storage.values.delete(k);
+  storage.setItem(LANGUAGE_KEY, 'it');
+  const first = store(storage);
+  expect(first.getState()).toMatchObject({ freshGame: true, languageSaid: false });
+  expect(await first.getState().chooseLanguage('it')).toBe(false); // the game's own: no reload
+  expect(first.getState().languageSaid).toBe(true);
+  expect(storage.values.get(LANGUAGE_SAID_KEY)).toBe('1');
+  expect(store(storage).getState().languageSaid).toBe(true);
+  first.getState().changeLanguage();
+  expect(first.getState().languageSaid).toBe(false);
+  expect(store(storage).getState().languageSaid).toBe(false);
+  // A game under way.
+  const begun = memory();
+  begun.setItem(LEARNER, 'learner-one');
+  expect(store(begun).getState()).toMatchObject({ freshGame: false, languageSaid: true });
+});
