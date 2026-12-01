@@ -557,7 +557,7 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
       <header className="sheet-header">
         {!party && !road && <SiteNumber index={state.siteIndex} />}
         <span className="site-text"><strong>{party ? name : road ? road.title : site?.name}</strong><small>{party ? 'your party' : road ? road.subtitle : name}</small></span>
-        {!resolved && (
+        {!resolved && !road?.led && ( /* round 255: the follower who leads the player down is not left, nor started over */
           <span className="sheet-actions">
             <button type="button" className="text-button" onClick={party ? state.restartParty : road ? state.restartRoadConversation : state.restartSite} disabled={isLoading || encounterLoading}>Start over</button>
             <button type="button" className="text-button" onClick={party ? state.leaveParty : road ? state.leaveRoadConversation : state.leaveConversation} disabled={isLoading || encounterLoading}>{party ? 'Leave for now' : 'Leave'}</button>
@@ -816,10 +816,18 @@ export default function DungeonScreen({ useStore, speech = browserSpeech(), ambi
   const followerKey = onRoad ? voidKey(state.road) : null;
   const followerComing = followerKey !== null && state.roadRisen !== followerKey;
   const apparitionNow = onRoad && state.roadPhase === 'apparition';
-  const shellPhase = onRoad ? ({ hub: 'site', travel: 'walk', encounter: 'encounter', apparition: followerComing ? 'apparition' : 'walk' }[state.roadPhase] ?? 'site') : phase;
+  const shellPhase = onRoad ? ({ hub: 'site', travel: 'walk', encounter: 'encounter', apparition: followerComing ? 'apparition' : 'walk', descent: 'apparition', ascent: 'apparition' }[state.roadPhase] ?? 'site') : phase; // round 255: the descent and the rise have nothing written over them
   useEffect(() => {
     if (followerComing && state.roadPhase === 'hub' && state.roadArrived && state.roadWelcomed && !state.roadEventOpen && !state.roadLoading) state.roadAppear?.();
   }, [followerComing, followerKey, state.roadPhase, state.roadArrived, state.roadWelcomed, state.roadEventOpen, state.roadLoading]);
+  // Round 255: the conversation below waits where the player stands (a reload after the follower led them down): the
+  // view opens on the crack, and the conversation there with it.
+  const belowWaiting = onRoad && state.road?.current?.part === 'hollow' && !state.roadBelow;
+  useEffect(() => {
+    if (belowWaiting && state.roadPhase === 'hub' && state.roadArrived && state.roadWelcomed && !state.roadEventOpen && !state.roadLoading) state.roadDescend?.({ skip: true });
+  }, [belowWaiting, state.roadPhase, state.roadArrived, state.roadWelcomed, state.roadEventOpen, state.roadLoading]);
+  // Round 255: from the follower who leads the player down until they are back up there is no map and no way out.
+  const led = onRoad && (Boolean(state.road?.current?.descent) || Boolean(state.roadBelow));
   const returnLabel = onRoad ? (roadTalking ? `Back to ${state.encounter?.character?.name ?? 'the conversation'}` : 'Back to the road')
     : inEncounter || inParty_ ? `Back to ${state.encounter?.character?.name ?? 'the conversation'}` : 'Back to the temple';
   // A site conversation under way that the store holds (the player left it for the site's card): Talk waits for it.
@@ -846,12 +854,12 @@ export default function DungeonScreen({ useStore, speech = browserSpeech(), ambi
   // Round 175: the map is always at hand. On the road it opens over whatever is on the screen, a conversation too;
   // in a place of the world map it is the place's own map (a conversation under way is left for it, and waits).
   const dungeonMap = !onRoad && !['attract', 'world', 'overview', 'victory'].includes(phase) && !inParty_;
-  const openMapNow = onRoad ? (state.road ? () => state.openRoadPanel('map') : null)
+  const openMapNow = onRoad ? (state.road && !led ? () => state.openRoadPanel('map') : null)
     : dungeonMap ? () => { if (inEncounter && state.encounter?.state === 'ongoing') state.leaveConversation(); state.openMap(); } : null;
   const mapName = onRoad ? 'Map' : 'Map of the place';
   // What the menu's way out of a conversation does: the conversation waits, unfinished, where it was left.
   const ongoing = state.encounter?.state === 'ongoing';
-  const leave = roadTalking && ongoing ? ['Leave the conversation', state.leaveRoadConversation]
+  const leave = roadTalking && ongoing && !led ? ['Leave the conversation', state.leaveRoadConversation] // round 255: not the follower who leads
     : !onRoad && inEncounter && ongoing ? ['Leave the conversation', state.leaveConversation]
     : inParty_ && ongoing ? ['Leave the conversation', state.leaveParty] : [null, null];
   const descending = onRoad && Boolean(state.road) && state.roadArrival === 'arrive' && !state.roadArrived && !state.roadError;
@@ -866,7 +874,8 @@ export default function DungeonScreen({ useStore, speech = browserSpeech(), ambi
         : onRoad || atTitle
         ? <RoadView road={state.road} seed={state.titleSeed} titlePulled={state.titlePulled} title={titleSite} shown={state.roadShown} arrival={state.roadArrival} from={state.roadFrom} talking={roadTalking || apparitionNow || (state.roadPhase === 'hub' && Boolean(state.road?.current))} insets={insets} onArrive={state.onRoadArrived} onThunder={() => { if (audioWanted) ambience.thunder?.(); }}
           closed={state.closedObjectives} resolved={state.encounter?.state === 'resolved'} beat={state.beat} tilt={state.display?.tiltLook === true}
-          veiled={followerComing} apparition={apparitionNow ? state.roadApparition : null} onRisen={state.onRoadRisen} />
+          veiled={followerComing} apparition={apparitionNow ? state.roadApparition : null} onRisen={state.onRoadRisen}
+          below={['descent', 'ascent'].includes(state.roadBelow) ? state.roadBelow : null} belowSkip={state.roadBelowSkip} onDescended={state.onRoadDescended} onAscended={state.onRoadAscended} />
         : <DungeonView dungeon={dungeon} phase={phase} siteIndex={siteIndex} walkFrom={state.walkFrom} sites={sites} insets={insets} onArrive={state.onCameraArrived}
           closed={state.closedObjectives} resolved={state.encounter?.state === 'resolved'} beat={state.beat} tilt={state.display?.tiltLook === true} glitch={state.display?.glitch === true} seed={skySeed} onThunder={() => { if (audioWanted) ambience.thunder?.(); }} />}
 
@@ -897,12 +906,12 @@ export default function DungeonScreen({ useStore, speech = browserSpeech(), ambi
             comes when it is there (on a phone the card would hide the whole descent). */}
         {onRoad && state.roadPhase === 'hub' && (descending ? <section className="caption" role="status"><span>Coming down to {state.road.here.name}…</span></section>
           : state.road && !state.roadWelcomed ? <WelcomeCard onClose={state.dismissWelcome} language={state.language} />
-          : followerComing && !state.roadError ? null /* round 243: its coming is played first, with nothing written */ : <HubCard state={state} />)}
+          : (followerComing || belowWaiting) && !state.roadError ? null /* round 243: its coming is played first, with nothing written; round 255: so is the way below */ : <HubCard state={state} />)}
         {apparitionNow && !followerComing && <section className="caption" role="status"><span>{state.roadError ?? 'Someone is about to speak…'}</span></section>}
         {onRoad && state.roadPhase === 'travel' && <RoadCaption state={state} />}
         {onRoad && state.roadPhase === 'travel' && state.roadBreathing && <RoadBreath state={state} />}
         {roadTalking && <EncounterSheet state={state} site={null} sites={{}} speech={speech} height={sheetHeight} onHeight={setSheetHeight}
-          road={{ title: roadEncounter?.road.title ?? 'A conversation', subtitle: roadEncounter ? `${roadEncounter.character.name}, ${roadEncounter.character.role} · ${roadEncounter.road.place}` : '' }} />}
+          road={{ led, title: roadEncounter?.road.title ?? 'A conversation', subtitle: roadEncounter ? `${roadEncounter.character.name}, ${roadEncounter.character.role} · ${roadEncounter.road.place}` : '' }} />}
         {atTitle && <TitleScreen state={state} gate={titleGate} />}
         {!onRoad && phase === 'world' && <WorldCard state={state} cleared={cleared} />}
         {!onRoad && phase === 'overview' && <OverviewCard state={state} sites={sites} />}

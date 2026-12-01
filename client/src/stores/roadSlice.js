@@ -6,6 +6,12 @@
 //   travel     the camera glides to a site; the conversation there is being written meanwhile
 //   encounter  the conversation (the dialogue sheet of the dungeon, with the road's way on under it)
 //
+//   descent    (round 255) after the stitching from A2 to B1 the follower's conversation ends "Follow me": once its
+//              last line has been read, the follower goes down its hole and the camera follows it into the Hollow
+//              (roadView.js `descend`); the conversation below is written meanwhile and opens at the crack.
+//   ascent     (round 255) that conversation ends with the question of the stitching: once read, the camera rises
+//              back out of the hole (roadView.js `ascend`) and the player is at the site's card again.
+//
 //   apparition (round 243) after a pull has been watched, a follower of the void comes up out of the ground where the
 //              player stands: nothing is on the screen but the level, where a black hole opens, is watched, and the
 //              follower rises out of it (roadView.js `appear`). Its conversation is being written meanwhile and opens
@@ -52,7 +58,17 @@ export function titleOf(storage, random = Math.random) {
  * Round 243: what names the follower of the void waiting at the player's site (the site and the conversations
  * finished), or null when the one waiting there is not one. Its coming is played once for each.
  */
-export const voidKey = (road) => (road?.current?.kind === 'void' ? `${road.at}#${road.step}` : null);
+export const voidKey = (road) => (road?.current?.kind === 'void' && road.current.part !== 'hollow' ? `${road.at}#${road.step}` : null); // round 255: not the conversation below
+
+/**
+ * Round 255: how long the last line of a conversation is left on the screen before the descent or the rise begins
+ * by itself (milliseconds): long enough to read it, or hear it read.
+ */
+export function readTime(encounter) {
+  const last = [...(encounter?.transcript ?? [])].reverse().find((item) => item.role === 'npc');
+  const characters = `${last?.narrative ?? ''} ${last?.dialogue?.native ?? ''}`.length;
+  return Math.min(16000, Math.max(6000, 2500 + 55 * characters));
+}
 
 export function createRoadSlice({ set, get, api, quiet, withSpellbook, takeProgression, guard, backup, takeGuide = () => {}, storage = null }) {
   const usable = (view) => typeof view?.road?.at === 'string' && Array.isArray(view.road.frontier) && Boolean(view.curriculum);
@@ -94,6 +110,13 @@ export function createRoadSlice({ set, get, api, quiet, withSpellbook, takeProgr
   // The conversation is on the screen once the camera is there and the conversation of this site is loaded.
   const maybeOpen = () => {
     const s = get();
+    // Round 255: the conversation below opens once the camera holds on the crack.
+    if (s.mode === 'road' && s.roadPhase === 'descent') {
+      if (!s.roadDescended) return;
+      if (s.encounter?.road && s.encounter.road.node === s.road?.at) set({ roadPhase: 'encounter' });
+      else if (!s.encounterLoading) set({ roadPhase: 'hub' }); // the start failed: the card says why and offers it again
+      return;
+    }
     // Round 243: a follower of the void's conversation opens once the follower has come up out of the ground.
     if (s.mode === 'road' && s.roadPhase === 'apparition') {
       if (s.roadRisen !== voidKey(s.road)) return;
@@ -145,6 +168,11 @@ export function createRoadSlice({ set, get, api, quiet, withSpellbook, takeProgr
     // Round 243: the follower of the void (voidKey) whose coming up out of the ground is being played or was played.
     roadApparition: null,
     roadRisen: null,
+    // Round 255: the descent into the Hollow: null, 'descent' (going down), 'below' (at the crack) or 'ascent'; `skip`
+    // when it opens on the crack at once (a reload); `roadDescended` once the camera holds there.
+    roadBelow: null,
+    roadBelowSkip: false,
+    roadDescended: false,
     devJumping: false, // round 213: the developer's jump is with the server
     journeyStarting: false, // round 175: the title's button was pressed and the road is not here yet
     // Round 180: false until the opening message, shown once the camera has come down, is closed (in this slot).
@@ -225,7 +253,7 @@ export function createRoadSlice({ set, get, api, quiet, withSpellbook, takeProgr
       if (s.mode !== 'road' || s.isLoading) return;
       guard.bumpSite();
       roadRequest += 1;
-      set({ ...quiet, mode: 'dungeon', phase: 'world', roadPhase: 'hub', roadPanel: null, roadError: null, roadResult: null, roadTravelling: false, roadLoading: false, cameraArrived: false, roadEventOpen: false, roadEventWalk: null, roadApparition: null });
+      set({ ...quiet, mode: 'dungeon', phase: 'world', roadPhase: 'hub', roadPanel: null, roadError: null, roadResult: null, roadTravelling: false, roadLoading: false, cameraArrived: false, roadEventOpen: false, roadEventWalk: null, roadApparition: null, roadBelow: null, roadDescended: false });
     },
 
     // The conversation waiting at the site the player stands at: a new one, or the one the store or the server holds.
@@ -267,7 +295,7 @@ export function createRoadSlice({ set, get, api, quiet, withSpellbook, takeProgr
         set({ encounter: result.encounter, spellbook: withSpellbook(result.spellbook), encounterLoading: false, roadAhead: false, assessment: null, closedObjectives: 0, draft: '', pendingInput: null, xpGained: 0, levelUp: null, roadResult: null });
         if (waitsBehind()) { set({ roadReady: result.encounter.road?.node ?? get().road?.at ?? null }); return; }
         set({ roadTalkWanted: false });
-        if (['travel', 'apparition'].includes(get().roadPhase)) maybeOpen(); // round 243: or once the follower is up
+        if (['travel', 'apparition', 'descent'].includes(get().roadPhase)) maybeOpen(); // round 243: or once the follower is up; round 255: or at the crack
         else set({ roadPhase: 'encounter' });
       } catch (error) {
         if (stale()) { dropped(); return; }
@@ -437,8 +465,33 @@ export function createRoadSlice({ set, get, api, quiet, withSpellbook, takeProgr
     // Round 216: the breathing over the walk has ended, on a breath out: the conversation opens if it is ready.
     roadBreathed: () => { if (!get().roadBreathing) return; set({ roadBreathing: false }); maybeOpen(); },
 
+    // Round 255: down into the Hollow with the follower (`skip`: straight to the crack, after a reload). The
+    // conversation below starts being written at once and opens when the camera holds on the crack.
+    roadDescend: ({ skip = false } = {}) => {
+      const s = get();
+      if (s.mode !== 'road' || s.roadBelow || s.road?.current?.part !== 'hollow') return undefined;
+      set({ ...quiet, roadPhase: 'descent', roadBelow: 'descent', roadBelowSkip: skip, roadDescended: false, roadPanel: null, roadError: null, roadResult: null });
+      return get().roadTalk();
+    },
+    onRoadDescended: () => {
+      if (get().roadBelow !== 'descent') return;
+      set({ roadBelow: 'below', roadDescended: true });
+      maybeOpen();
+    },
+    // Round 255: back up out of the hole, once the last line below has been read; then the site's card.
+    roadAscend: () => {
+      const s = get();
+      if (s.mode !== 'road' || s.roadBelow !== 'below') return;
+      set({ ...quiet, roadPhase: 'ascent', roadBelow: 'ascent', roadPanel: null });
+    },
+    onRoadAscended: () => {
+      if (get().roadBelow !== 'ascent') return;
+      set({ ...quiet, roadPhase: 'hub', roadBelow: null, roadDescended: false, roadBelowSkip: false, roadArrived: true, roadResult: null });
+    },
+
     leaveRoadConversation: () => {
       const s = get();
+      if (s.roadBelow) return; // round 255: there is no leaving the follower below
       if (s.mode === 'road' && s.roadPhase === 'encounter' && s.encounter?.state === 'ongoing' && !s.isLoading) set({ roadPhase: 'hub', assessment: null, error: null });
     },
     // After a finished conversation, to the site's card (the map and the choices are there).
@@ -502,6 +555,15 @@ export function createRoadSlice({ set, get, api, quiet, withSpellbook, takeProgr
       set({ roadResult: result.roadResult ?? null });
       await refreshRoad(learnerId);
       backup(learnerId);
+      // Round 255: after the follower's last words the descent (or the rise) begins by itself, once they are read.
+      const descent = result.roadResult?.descent;
+      if (!descent) return;
+      const epoch = guard.epoch();
+      setTimeout(() => {
+        if (epoch !== guard.epoch() || get().mode !== 'road' || get().learnerId !== learnerId) return;
+        if (descent === 'follow') get().roadDescend();
+        else get().roadAscend();
+      }, readTime(result.encounter));
     },
     refreshRoad: () => { const { learnerId } = get(); return learnerId ? refreshRoad(learnerId) : null; },
   };

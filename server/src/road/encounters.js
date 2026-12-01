@@ -91,7 +91,7 @@ const partTitle = (curriculum, activity, unit) => (activity.partUnitIds?.length
  * Round 243: what the follower of the void of a `void` activity knows, as the narrator's prompt takes it
  * (prompts/system/void.txt): the people's beliefs, what this one knows, what it lets fall and what it keeps back.
  */
-export function voidWorld(knowledge, followers, meeting, { part = null } = {}) {
+export function voidWorld(knowledge, followers, meeting, { part = null, closing = null } = {}) {
   // The owner: each meeting reveals a bit more. What the earlier meetings let fall is given as already said, so this
   // one builds on it; a meeting that is met again (a pull beyond the last) has all the others before it. Round 255: a
   // meeting's sayings under the ground count as said too, and under the ground its own surface sayings are earlier.
@@ -111,7 +111,10 @@ export function voidWorld(knowledge, followers, meeting, { part = null } = {}) {
   const sight = hollow
     ? `the black that takes no light, the cap like a mushroom's, the few white points, the stillness; the dark inside the tree, the crack, the pale blue haze of the cave beyond with its trees past counting and the roots along its roof, the spores drifting down, and the writing that covers everything down here`
     : 'the black that takes no light, the cap like a mushroom\'s, the few white points, the stillness, the hole it came out of and the sunken ground';
-  const last = (words, never) => `\n- HOW THIS CONVERSATION ENDS (this replaces the conversation rules' goodbye): in the reply that ends it, ${name} does not say goodbye and asks nothing. ${name} reacts to what the player said, then makes one short remark that leads towards ${never}. The game adds ${name}'s last words after that line: "${words}" Never write them, nor anything that says the same.`;
+  // `closing` is the pack's own line ({ native, translation }): its register (informal, in most packs) is kept all through.
+  const quoted = (words) => (closing ? `"${closing.native}" ("${words}")` : `"${words}"`);
+  const register = closing ? ` ${name} speaks to the player all through this conversation in the same register as those words (as they address the player: familiar or formal).` : '';
+  const last = (words, never) => `\n- HOW THIS CONVERSATION ENDS (this replaces the conversation rules' goodbye): in the reply that ends it, ${name} does not say goodbye and asks nothing. ${name} reacts to what the player said, then makes one short remark that leads towards ${never}. The game adds ${name}'s last words after that line: ${quoted(words)}. Never write them, nor anything that says the same.${register}`;
   const ending = !meeting.descent ? ''
     : hollow ? last('Do you wish to continue the stitching? Well, either way, you have no choice.', 'what the player will do next')
       : last('Follow me.', 'going below, without saying where');
@@ -174,7 +177,7 @@ export function describeActivity({ curriculum, seed, node, step, activity, curre
   const stage = curriculum.stages.find((candidate) => candidate.id === unit.stageId);
   // Round 243: after a pull, a follower of the void: an authored figure, not one of the road's drawn characters.
   if (activity.kind === 'void' && followers) {
-    const character = followerFor({ followers, pull: activity.pull ?? 1, descent: isDescent(activity), node, step, ratio: stage.ratio, focus: { vocabulary: unit.title, grammar: unit.grammar } }); // round 255: the descent's own meeting
+    const character = followerFor({ followers, pull: activity.pull ?? 1, descent: isDescent(activity), part: activity.part ?? null, node, step, ratio: stage.ratio, focus: { vocabulary: unit.title, grammar: unit.grammar } }); // round 255: the descent's own meeting
     return { unit, stage, lesson: null, role: { title: character.species, premise: '' }, title: character.meeting.title, character, dungeon: null };
   }
   // Round 245: the follower of the boids, by chance on the map and once more ten hops after.
@@ -280,7 +283,7 @@ export function buildRoadDefinition({ curriculum, language, seed, node, step, ac
     ambientEntries: Object.freeze([]),
     // What sets a road conversation apart from an authored one (learning-service.js reads these).
     scope: curriculum.vocabulary.entries,
-    world: meeting ? (activity.kind === 'boids' ? boidWorld(knowledge, boidwatcher, meeting) : voidWorld(knowledge, followers, meeting, { part: activity.part ?? null })) : roadWorld(knowledge, language.code, { seed, node, step, cefr: stage.cefr }), // round 155; round 243: the follower's
+    world: meeting ? (activity.kind === 'boids' ? boidWorld(knowledge, boidwatcher, meeting) : voidWorld(knowledge, followers, meeting, { part: activity.part ?? null, closing })) : roadWorld(knowledge, language.code, { seed, node, step, cefr: stage.cefr }), // round 155; round 243: the follower's
     // Round 255: under the ground there is no weather (no seed) and no village: the crack in the tree.
     scene: hollow ? Object.freeze({ name: HOLLOW_SCENE.name, place: HOLLOW_SCENE.place })
       : Object.freeze({ name: dungeon ? dungeon.site.name : town ? town.place : place, place: dungeon ? dungeon.name : town ? `the ${town.kind} of ${town.name}` : ROAD_PLACE.name, seed }), // the seed gives the scene its weather (round 146)
@@ -294,7 +297,7 @@ export function buildRoadDefinition({ curriculum, language, seed, node, step, ac
       : null,
     road: Object.freeze({
       kind: activity.kind, title, unitId: unit.id, unitTitle: unit.title, stageId: stage.id, cefr: stage.cefr,
-      lessonId: lesson?.id ?? null, place, role: character.species, description: character.appearance,
+      lessonId: lesson?.id ?? null, place: hollow ? HOLLOW_SCENE.place : place, role: character.species, description: character.appearance,
       ...(dungeon ? { dungeon: { id: dungeon.id, name: dungeon.name } } : {}),
       // Round 255: a follower's pull, and whether this is the descent's conversation and which of its two.
       ...(activity.kind === 'void' ? { pull: activity.pull ?? null, descent: isDescent(activity), part: activity.part ?? null } : {}),

@@ -6,7 +6,7 @@
 // The landscape and its graph are the server's own functions (server/src/road/terrain.js and graph.js), bundled
 // here: the seed the server sends, and from round 213 the pulls (pulls.js), are all the client needs to stand on the
 // same ground.
-import { Group, PerspectiveCamera, Vector3, WebGLRenderer } from 'three';
+import { CircleGeometry, Color, Group, Matrix4, Mesh, MeshBasicMaterial, PerspectiveCamera, Quaternion, Scene, Vector3, WebGLRenderer } from 'three';
 import { ENDLESS, atmosphereFor, chunkHeightAt, createCairn, createEndlessWorld, createFollower, createHole, createLandmark, createMushrooms, createPS1Pipeline, createStandIn, createTrack, createWeatherEffects, loadModels } from '@parallang/aesthetic';
 import { landOf } from '../land.js';
 import { clearOfWays } from './wayClearance.js';
@@ -15,7 +15,7 @@ import { createRoadDirector, titleDistance } from './roadDirector.js';
 import { freeRect } from './insets.js';
 import { createFarLand } from './farLand.js';
 import { travelLine } from './roadPath.js';
-import { createBoids } from '@parallang/aesthetic'; // round 244
+import { createBoids, createSpores } from '@parallang/aesthetic'; // round 244; round 255: the spores of the way down
 
 const FOV = 60;
 // Round 175: how the view stands back with a high camera. `distance` is the camera's from what it looks at.
@@ -29,6 +29,19 @@ const SINK = { seconds: 3.2, depth: 2.4 };
 // screen, until `watch` seconds have passed; then the follower rises out of it as the others go down.
 const HOLE = { open: 0.8, close: 0.7, watch: 5 };
 const easeTo = (current, target, dt, tau) => current + (target - current) * (1 - Math.exp(-dt / tau));
+// Round 255: the descent into the Hollow after the stitching from A2 to B1, and the rise back (seconds and metres).
+// The follower goes down a wider hole that stays open; the camera moves over it, looks straight down and sinks into
+// it; the black shaft with its spores lasts at least `shaft` seconds and until the Hollow is built; black fog clears
+// on the inside of a world tree, the camera comes down it and tilts up to the crack. The rise is the same backwards,
+// out of the hole into the day. The Hollow is loaded and built only here ('@parallang/aesthetic/hollow').
+export const DESCENT = Object.freeze({
+  hole: 2.5, sink: 0.8, over: [1.5, 5.5], down: [5.5, 10], above: 7, cut: 0.9,
+  shaft: 6, shaftSpeed: 7, clear: 3, trunk: 9, tilt: 3.5, sway: 0.006,
+  reveal: 3, untilt: 3, rise: 7, riseBy: 80, shaftUp: 4, emerge: 4,
+});
+const loadHollow = () => import('@parallang/aesthetic/hollow');
+const quaternionLooking = (eye, target, up) => new Quaternion().setFromRotationMatrix(new Matrix4().lookAt(eye, target, up));
+const hollowSpread = () => { try { const value = Number(globalThis.localStorage?.getItem('parallang.hollowSpread')); return [1, 2, 2.5].includes(value) ? value : 1; } catch { return 1; } };
 
 /**
  * Starts rendering the road of `seed` into `canvas`. Throws if WebGL is not available.
@@ -49,7 +62,7 @@ const easeTo = (current, target, dt, tau) => current + (target - current) * (1 -
  *                        landscape (farLand.js) fills the view beyond the built ground; once the camera is down
  *                        that sheet is thrown away.
  */
-export function createRoadView(canvas, { seed, pulled = [], onArrive = () => {}, onRisen = () => {}, onThunder = () => {}, reducedMotion = false, now = () => Date.now() } = {}) {
+export function createRoadView(canvas, { seed, pulled = [], onArrive = () => {}, onRisen = () => {}, onThunder = () => {}, onDescended = () => {}, onAscended = () => {}, reducedMotion = false, now = () => Date.now() } = {}) {
   // Round 213 (issue #23): the land with the pulls the learner has watched; a new pull is a new view.
   const land = landOf(seed, pulled);
   const { terrain, graph } = land;
@@ -124,6 +137,20 @@ export function createRoadView(canvas, { seed, pulled = [], onArrive = () => {},
   let rising = null;
   let veiled = false;
   const anchor = new Vector3();
+  // Round 255: the descent and the rise (`cine`: { stage, t, ... }), the scene of the black shaft (its spores, and the
+  // disc of daylight on the way up), and the Hollow once it is built.
+  let cine = null;
+  let hollow = null;
+  let hollowWanted = null; // the promise of the Hollow being built
+  let lastRoad = null;
+  const spores = createSpores();
+  const shaftScene = new Scene();
+  shaftScene.background = new Color(0, 0, 0);
+  const daylight = new Mesh(new CircleGeometry(DESCENT.hole, 24), new MeshBasicMaterial({ color: 0xffffff, fog: false }));
+  daylight.visible = false;
+  shaftScene.add(daylight);
+  const BELOW = new Set(['shaft', 'trunk', 'tilt', 'hold', 'load', 'reveal', 'untilt', 'rise', 'shaftUp']);
+  const UP = new Vector3(0, 1, 0);
 
   function resize() {
     const width = Math.max(1, canvas.clientWidth || canvas.width || 1);
@@ -144,7 +171,7 @@ export function createRoadView(canvas, { seed, pulled = [], onArrive = () => {},
 
   const dropMarkers = () => {
     for (const child of [...markers.children]) {
-      if (child === sinking?.group) continue;
+      if (child === sinking?.group || child === cine?.figure?.group) continue; // round 255: nor the descent's follower
       markers.remove(child);
       child.traverse((object) => object.geometry?.dispose?.());
     }
@@ -157,6 +184,7 @@ export function createRoadView(canvas, { seed, pulled = [], onArrive = () => {},
   // along each way of the trail and to each site ahead.
   function setRoad(road) {
     if (!road) return;
+    lastRoad = road;
     const key = JSON.stringify([road.at, road.step, Boolean(road.current), road.frontier.map((site) => site.id), road.trail.length]);
     const previousAt = at;
     at = road.at;
@@ -168,7 +196,7 @@ export function createRoadView(canvas, { seed, pulled = [], onArrive = () => {},
       if (left?.kind === 'figure' && kept.site === previousAt && road.cleared.includes(kept.site) && !reducedMotion && !sinking) sinking = { group: left.group, site: kept.site, ground: left.ground, t: 0, cairn: null, hole: openHole(graph.node(kept.site)) };
       kept = null;
     }
-    if (road.current) kept = { site: road.at, hue: road.current.character.hue, kind: road.current.kind };
+    if (road.current) kept = road.current.part === 'hollow' ? null : { site: road.at, hue: road.current.character.hue, kind: road.current.kind }; // round 255: the follower below is not left standing up here
     else if (kept && !road.cleared.includes(kept.site)) kept = null;
     dropMarkers();
     const place = (id, made, kind) => {
@@ -238,19 +266,176 @@ export function createRoadView(canvas, { seed, pulled = [], onArrive = () => {},
     }
   }
 
+  // Round 255: which way the crack faces: away from the journey (from the sites walked before towards this one).
+  function facingAway() {
+    const node = graph.node(at);
+    const before = (lastRoad?.trail ?? []).filter((id) => id !== at).slice(-8).map((id) => graph.node(id)).filter(Boolean);
+    if (!node || !before.length) return [1, 0];
+    const [mx, mz] = [before.reduce((sum, other) => sum + other.x, 0) / before.length, before.reduce((sum, other) => sum + other.z, 0) / before.length];
+    const [dx, dz] = [node.x - mx, node.z - mz];
+    return Math.hypot(dx, dz) > 1 ? [dx, dz] : [1, 0];
+  }
+
+  // Round 255: the Hollow, loaded and built once for a descent (in the dark of the shaft), or null if it failed.
+  function ensureHollow() {
+    if (hollowWanted) return hollowWanted;
+    const { site, facing } = cine;
+    hollowWanted = loadHollow()
+      .then(({ createHollow }) => new Promise((resolve) => { setTimeout(() => resolve(disposed ? null : createHollow({ graph, at: site, facing, uniforms: world.uniforms, spread: hollowSpread() })), 0); }))
+      .then((made) => { hollow = made; if (cine) cine.ready = true; return made; })
+      .catch((error) => { console.warn('The Hollow could not be built:', error?.message ?? error); if (cine) { cine.ready = true; cine.failed = true; } return null; });
+    return hollowWanted;
+  }
+
+  function dropHollow() {
+    hollow?.dispose();
+    hollow = null;
+    hollowWanted = null;
+    spores.object.parent?.remove(spores.object);
+    daylight.visible = false;
+  }
+
+  // Round 255: the camera on the surface while the follower leads the player down, or while the player comes back up.
+  function surfacePose(dt, pose) {
+    cine.t += dt;
+    const { t, x, z, ground } = cine;
+    if (cine.stage === 'follow') {
+      const open = Math.max(0.001, smooth01(t / HOLE.open));
+      cine.hole.group.scale.set(open, 1, open);
+      const down = smooth01((t - DESCENT.sink) / SINK.seconds);
+      cine.figure.group.position.set(x, ground - SINK.depth * down, z);
+      cine.figure.group.visible = down < 1;
+      cine.figure.group.rotation.y = Math.atan2(camera.position.x - x, camera.position.z - z) - Math.PI / 2;
+      const over = smooth01((t - DESCENT.over[0]) / (DESCENT.over[1] - DESCENT.over[0]));
+      const sink = smooth01((t - DESCENT.down[0]) / (DESCENT.down[1] - DESCENT.down[0]));
+      const above = new Vector3(x, ground + 0.2 + DESCENT.above - (DESCENT.above - DESCENT.cut) * sink, z);
+      const position = cine.p0.clone().lerp(above, over);
+      const quaternion = cine.q0.clone().slerp(cine.qDown, over);
+      if (t >= DESCENT.down[1]) {
+        // The hole fills the frame: the cut into the shaft, whose screen is black already.
+        cine.figure.group.visible = false;
+        Object.assign(cine, { stage: 'shaft', t: 0 });
+        camera.position.set(0, 0, 0);
+        camera.quaternion.copy(cine.qBelowDown);
+        ensureHollow();
+        return null;
+      }
+      return { position, quaternion };
+    }
+    // 'emerge': out of the hole, into the director's view of the site; the hole closes behind.
+    const share = smooth01(t / DESCENT.emerge);
+    const target = new Vector3(...pose.position);
+    const quaternion = cine.qUp.clone().slerp(quaternionLooking(target, new Vector3(...pose.target), UP), share);
+    const close = 1 - smooth01((t - (DESCENT.emerge - HOLE.close)) / HOLE.close);
+    cine.hole.group.scale.set(Math.max(0.001, close), 1, Math.max(0.001, close));
+    const position = new Vector3(x, ground + 0.5, z).lerp(target, share);
+    if (t >= DESCENT.emerge) {
+      dropHole(cine.hole);
+      cine = null;
+      onAscended();
+    }
+    return { position, quaternion };
+  }
+
+  // Round 255: under the ground: the shaft and the Hollow, drawn instead of the road (which is paused meanwhile).
+  function belowStep(dt) {
+    cine.t += dt;
+    const { t } = cine;
+    const before = camera.position.y;
+    const shot = hollow?.shot;
+    let scene = hollow?.scene ?? shaftScene;
+    const veil = (black, blue) => hollow?.veil(black, blue);
+    if (cine.stage === 'shaft' || cine.stage === 'load') {
+      scene = shaftScene;
+      camera.position.y -= (cine.stage === 'shaft' ? DESCENT.shaftSpeed : 1) * dt;
+      camera.quaternion.copy(cine.qBelowDown);
+      if (cine.ready && (cine.stage === 'load' || t >= DESCENT.shaft)) {
+        if (!hollow) { Object.assign(cine, { stage: 'hold', t: 0 }); onDescended(); } // the Hollow failed: the talk goes on in the dark
+        else {
+          Object.assign(cine, { stage: cine.stage === 'load' ? 'reveal' : 'trunk', t: 0 });
+          camera.position.copy(cine.stage === 'reveal' ? hollow.shot.eye : hollow.shot.top);
+          cine.qCrack = quaternionLooking(hollow.shot.eye, hollow.shot.look, UP);
+          veil(0, 0);
+        }
+      }
+    } else if (cine.stage === 'trunk') {
+      const share = 1 - (1 - Math.min(1, t / DESCENT.trunk)) ** 2;
+      camera.position.copy(shot.top).lerp(shot.eye, share);
+      camera.quaternion.copy(cine.qBelowDown);
+      veil(smooth01(t / DESCENT.clear), 0);
+      if (t >= DESCENT.trunk) Object.assign(cine, { stage: 'tilt', t: 0 });
+    } else if (cine.stage === 'tilt') {
+      camera.position.copy(shot.eye);
+      camera.quaternion.copy(cine.qBelowDown).slerp(cine.qCrack, smooth01(t / DESCENT.tilt));
+      veil(1, smooth01((t / DESCENT.tilt - 0.15) / 0.85));
+      if (t >= DESCENT.tilt) { Object.assign(cine, { stage: 'hold', t: 0 }); onDescended(); }
+    } else if (cine.stage === 'reveal') {
+      camera.position.copy(shot.eye);
+      camera.quaternion.copy(cine.qCrack);
+      veil(smooth01((t / DESCENT.reveal) * 1.6), smooth01((t / DESCENT.reveal - 0.3) / 0.7));
+      if (t >= DESCENT.reveal) { Object.assign(cine, { stage: 'hold', t: 0 }); onDescended(); }
+    } else if (cine.stage === 'hold') {
+      if (shot && cine.peek) { camera.position.copy(cine.peek.eye); camera.lookAt(cine.peek.look); veil(1, 1); } // the console's look round
+      else if (shot) {
+        camera.position.copy(shot.eye);
+        const sway = new Quaternion().setFromAxisAngle(UP, Math.sin(clock * 0.21) * DESCENT.sway).multiply(new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), Math.sin(clock * 0.17 + 1) * DESCENT.sway * 0.6));
+        camera.quaternion.copy(cine.qCrack).multiply(sway);
+        veil(1, 1);
+      } else { scene = shaftScene; camera.position.y -= 0.6 * dt; }
+    } else if (cine.stage === 'untilt') {
+      camera.quaternion.copy(cine.qFrom).slerp(cine.qBelowUp, smooth01(t / DESCENT.untilt));
+      veil(1, 1 - 0.4 * smooth01(t / DESCENT.untilt));
+      if (t >= DESCENT.untilt) Object.assign(cine, { stage: 'rise', t: 0, y0: camera.position.y });
+    } else if (cine.stage === 'rise') {
+      camera.position.y = cine.y0 + DESCENT.riseBy * (t / DESCENT.rise) ** 2;
+      camera.quaternion.copy(cine.qBelowUp);
+      veil(1 - smooth01((t - 3) / 3), 0.6 * (1 - smooth01(t / 3)));
+      if (t >= DESCENT.rise) { Object.assign(cine, { stage: 'shaftUp', t: 0 }); hollow && veil(0, 0); }
+    } else if (cine.stage === 'shaftUp') {
+      scene = shaftScene;
+      camera.position.y += DESCENT.shaftSpeed * dt;
+      camera.quaternion.copy(cine.qBelowUp);
+      daylight.visible = true;
+      daylight.material.color.copy(cine.sky);
+      daylight.position.set(camera.position.x, camera.position.y + 300 - (300 - DESCENT.cut * 0.8) * smooth01(t / DESCENT.shaftUp), camera.position.z);
+      daylight.rotation.set(Math.PI / 2, 0, 0);
+      if (t >= DESCENT.shaftUp) {
+        // Out into the day: the Hollow is thrown away, and the road comes back as it was left.
+        dropHollow();
+        const node = graph.node(cine.site);
+        director.stand(node, null);
+        const [fx, fz] = cine.facing;
+        const from = new Vector3(cine.x, cine.ground + 0.5, cine.z);
+        cine.qUp = quaternionLooking(from, from.clone().add(UP), new Vector3(-fx, 0, -fz).normalize());
+        Object.assign(cine, { stage: 'emerge', t: 0 });
+        sinceLight = Infinity;
+        return;
+      }
+    }
+    const velocity = dt > 0 ? (camera.position.y - before) / dt : 0;
+    if (spores.object.parent !== scene) { spores.object.parent?.remove(spores.object); scene.add(spores.object); }
+    spores.update(dt, camera, velocity);
+    if (camera.near !== 0.3 || camera.far !== 4000) { Object.assign(camera, { near: 0.3, far: 4000 }); camera.updateProjectionMatrix(); }
+    pipeline.render(scene, camera);
+  }
+
   function step(dt) {
     clock += dt;
     resize();
     applyView(dt);
-    const engaged = talking || Boolean(sinking) || Boolean(rising); // round 211: the camera stays on a sinking figure
+    if (cine && BELOW.has(cine.stage)) { belowStep(dt); return; } // round 255: under the ground the road is paused
+    const engaged = talking || Boolean(sinking) || Boolean(rising) || Boolean(cine); // round 211: the camera stays on a sinking figure
     if (!engaged && director.arrived && director.mode === 'hold' && !reducedMotion) director.wander();
     if (engaged && director.mode === 'wander') director.face();
     director.look(lookSource?.look); // round 194: tilt to look, at a hold
     // Round 247: the default view holds the figure, its ground and the sky in what no panel covers.
     director.frame({ share: freeRect(insets, size.width, size.height).height / size.height, tilt: Boolean(lookSource) });
     const pose = director.update(dt);
-    camera.position.set(...pose.position);
-    camera.lookAt(...pose.target);
+    // Round 255: on the surface the descent's and the rise's camera has the shot.
+    const scripted = cine ? surfacePose(dt, pose) : null;
+    if (cine && BELOW.has(cine.stage)) return; // the cut into the shaft: drawn from the next frame on
+    if (scripted) { camera.position.copy(scripted.position); camera.quaternion.copy(scripted.quaternion); }
+    else { camera.position.set(...pose.position); camera.lookAt(...pose.target); }
     // Round 175: how high the camera is over what it looks at, and how far from it: the fog and the clip planes
     // stand back with it (on the ground the sky's own fog is the farther, so nothing changes in play).
     const distance = Math.hypot(pose.position[0] - pose.target[0], pose.position[1] - pose.target[1], pose.position[2] - pose.target[2]);
@@ -287,7 +472,7 @@ export function createRoadView(canvas, { seed, pulled = [], onArrive = () => {},
       const away = Math.hypot(pose.position[0] - figure.x, pose.position[2] - figure.z);
       figure.group.visible = away < ENDLESS.fog.far + 20 && figure !== sinking?.cairn; // round 211: its cairn waits
       // Round 243: a follower who has not come up yet is not there; one coming up is moved below.
-      if (id === at && figure.kind === 'figure' && (veiled || rising?.site === id)) { figure.group.visible = false; continue; }
+      if (id === at && figure.kind === 'figure' && (veiled || rising?.site === id || cine)) { figure.group.visible = false; continue; } // round 255: the descent's own figure stands in
       if (!figure.group.visible || figure.kind !== 'figure') continue;
       // A figure shrinks away as the camera passes through the place where it stands (a glide onwards starts there).
       const whole = Math.min(1, Math.max(0, (away - FIGURE.near) / (FIGURE.far - FIGURE.near)));
@@ -366,6 +551,54 @@ export function createRoadView(canvas, { seed, pulled = [], onArrive = () => {},
       if (!figure || figure.kind !== 'figure' || !node || reducedMotion) { veiled = false; onRisen(); return; }
       rising = { site: at, t: 0, hole: openHole(node) };
     },
+    /**
+     * Round 255: the descent into the Hollow. The follower at the player's site goes down a hole that stays open and
+     * the camera follows it; `skip` (a reload while the conversation below waits) opens on the crack out of black.
+     * `onDescended` once the camera holds on the crack.
+     */
+    descend({ skip = false } = {}) {
+      if (cine) return;
+      const node = graph.node(at);
+      if (!node) { onDescended(); return; }
+      const facing = facingAway();
+      const [fx, fz] = [facing[0] / Math.hypot(...facing), facing[1] / Math.hypot(...facing)];
+      const base = {
+        t: 0, site: at, facing, x: node.x, z: node.z, ground: lieOn(node.x, node.z), ready: false,
+        qBelowDown: quaternionLooking(new Vector3(), new Vector3(0, -1, 0), new Vector3(fx, 0, fz)),
+        qBelowUp: quaternionLooking(new Vector3(), new Vector3(0, 1, 0), new Vector3(-fx, 0, -fz)),
+        sky: new Color(...world.uniforms.uFogColor.value.toArray()),
+      };
+      if (skip) { cine = { ...base, stage: 'load' }; camera.position.set(0, 0, 0); ensureHollow(); return; }
+      const ahead = new Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
+      const forward = Math.hypot(ahead.x, ahead.z) > 0.01 ? new Vector3(ahead.x, 0, ahead.z).normalize() : new Vector3(fx, 0, fz);
+      const above = new Vector3(node.x, base.ground + DESCENT.above, node.z);
+      const hole = createHole(world.materials, node.x, node.z, lieOn, { radius: DESCENT.hole });
+      hole.group.scale.set(0.001, 1, 0.001);
+      world.scene.add(hole.group);
+      const figure = createFollower(world.materials);
+      figure.group.position.set(node.x, base.ground, node.z);
+      markers.add(figure.group);
+      cine = { ...base, stage: 'follow', hole, figure, p0: camera.position.clone(), q0: camera.quaternion.clone(), qDown: quaternionLooking(above, new Vector3(node.x, base.ground, node.z), forward) };
+      loadHollow().catch(() => {});
+    },
+    /** Round 255: back up from the crack, through the dark, out of the hole into the day; then `onAscended`. */
+    ascend() {
+      if (!cine || !BELOW.has(cine.stage)) { onAscended(); return; }
+      if (cine.figure) { markers.remove(cine.figure.group); cine.figure.group.traverse((object) => object.geometry?.dispose?.()); cine.figure = null; }
+      Object.assign(cine, { stage: hollow ? 'untilt' : 'shaftUp', t: 0, qFrom: camera.quaternion.clone() });
+      if (!cine.hole) {
+        // After a reload the hole was never opened up here: it is, for the way out.
+        const hole = createHole(world.materials, cine.x, cine.z, lieOn, { radius: DESCENT.hole });
+        world.scene.add(hole.group);
+        cine.hole = hole;
+      }
+    },
+    /** Round 255: for the console and the check script: the camera at `eye` looking at `look` while it holds below (null: the crack shot). */
+    peek(eye = null, look = null) { if (cine) cine.peek = eye && look ? { eye: new Vector3(...eye), look: new Vector3(...look) } : null; return hollow?.shot ?? null; },
+    /** Round 255: the Hollow's module, fetched ahead (while the follower that leads down is talking). */
+    prefetchHollow() { loadHollow().catch(() => {}); },
+    /** Round 255: where the descent is: its stage, or null. */
+    get below() { return cine ? { stage: cine.stage, t: cine.t, hollow: hollow ? hollow.stats.trees : null } : null; },
     /** Round 194: the source of the tilt (tilt.js's createTilt), or null. */
     setLook(source) { lookSource = source ?? null; },
     /** Round 175: the title screen, far over the site `siteId` (or the landscape's start). */
@@ -422,6 +655,7 @@ export function createRoadView(canvas, { seed, pulled = [], onArrive = () => {},
       cancelAnimationFrame(raf);
       unpin();
       farLand?.dispose();
+      dropHollow(); spores.dispose(); daylight.geometry.dispose(); daylight.material.dispose(); // round 255
       canvas.removeEventListener('webglcontextlost', onContextLost);
       world.scene.traverse((object) => {
         object.geometry?.dispose?.();

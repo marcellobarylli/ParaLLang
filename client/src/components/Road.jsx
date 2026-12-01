@@ -218,6 +218,8 @@ export function RoadCaption({ state }) {
 export function RoadResolved({ state, encounter }) {
   const { road, roadResult: result } = state;
   const recorded = road && road.current === null; // the road has been read again after the last answer
+  // Round 255: the follower that leads the player down, and back up, needs no way on: what follows comes by itself.
+  if (result?.descent) return <p className="narrative">{encounter.resolvedMessage ?? `${encounter.character?.name ?? 'They'} waits.`}</p>;
   return (
     <>
       <p className="narrative">{encounter.resolvedMessage ?? `${encounter.character?.name ?? 'They'} lets you pass.`}</p>

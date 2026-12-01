@@ -201,6 +201,7 @@ const voidSchema = z.object({
       knows: z.string().min(1),
       says: z.array(z.string().min(1)).min(1),
       keeps: z.string().min(1),
+      farewell: z.string().min(1).optional(), // what the narration says as the player leaves it below
     }).strict().optional(),
   }).strict().refine((meeting) => Boolean(meeting.descent) === Boolean(meeting.hollow), 'A meeting with a descent has a hollow part, and only it.')).min(1)
     .refine((meetings) => meetings.filter((meeting) => meeting.descent).length <= 1, 'At most one meeting leads the player down.'),

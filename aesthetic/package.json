@@ -7,7 +7,8 @@
   "main": "src/index.js",
   "exports": {
     ".": "./src/index.js",
-    "./style": "./src/style.js"
+    "./style": "./src/style.js",
+    "./hollow": "./src/scene/hollow.js"
   },
   "scripts": {
     "dev": "vite",

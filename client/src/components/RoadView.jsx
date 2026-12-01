@@ -14,7 +14,9 @@ const hasWebGL = () => typeof window !== 'undefined' && Boolean(window.WebGL2Ren
 // Round 243: `veiled` hides the figure at the player's site (a follower of the void who has not come up yet), and
 // `apparition` (a key, or null) plays its coming: the black hole, watched, and the figure rising out of it; `onRisen`
 // is called when that is over (at once without WebGL).
-export default function RoadView({ road, seed: titleSeed = null, titlePulled = null, title = null, shown, arrival, from, talking, insets, onArrive, onThunder = null, closed = 0, resolved = false, beat = null, tilt = false, veiled = false, apparition = null, onRisen = null }) {
+// Round 255: `below` plays the descent into the Hollow ('descent', `belowSkip` for straight to the crack) and the rise
+// ('ascent'); `onDescended` and `onAscended` when each is over (at once without WebGL).
+export default function RoadView({ road, seed: titleSeed = null, titlePulled = null, title = null, shown, arrival, from, talking, insets, onArrive, onThunder = null, closed = 0, resolved = false, beat = null, tilt = false, veiled = false, apparition = null, onRisen = null, below = null, belowSkip = false, onDescended = null, onAscended = null }) {
   const canvasRef = useRef(null);
   const viewRef = useRef(null);
   const arriveRef = useRef(onArrive);
@@ -23,6 +25,10 @@ export default function RoadView({ road, seed: titleSeed = null, titlePulled = n
   thunderRef.current = onThunder;
   const risenRef = useRef(onRisen);
   risenRef.current = onRisen;
+  const descendedRef = useRef(onDescended);
+  descendedRef.current = onDescended;
+  const ascendedRef = useRef(onAscended);
+  ascendedRef.current = onAscended;
   const seed = road?.seed ?? titleSeed ?? null;
   const titleRef = useRef(title);
   titleRef.current = title;
@@ -41,7 +47,7 @@ export default function RoadView({ road, seed: titleSeed = null, titlePulled = n
     setStatus('loading');
     import('../scene/roadView.js').then(({ createRoadView }) => {
       if (cancelled) return;
-      view = createRoadView(canvasRef.current, { seed, pulled: pulledRef.current ?? [], reducedMotion: prefersReducedMotion(), onArrive: (mode) => arriveRef.current?.(mode), onRisen: () => risenRef.current?.(), onThunder: () => thunderRef.current?.() });
+      view = createRoadView(canvasRef.current, { seed, pulled: pulledRef.current ?? [], reducedMotion: prefersReducedMotion(), onArrive: (mode) => arriveRef.current?.(mode), onRisen: () => risenRef.current?.(), onThunder: () => thunderRef.current?.(), onDescended: () => descendedRef.current?.(), onAscended: () => ascendedRef.current?.() });
       viewRef.current = view;
       if (typeof window !== 'undefined') window.__parallangRoad = view; // for the screenshot script and the console
       setStatus('ready');
@@ -74,6 +80,17 @@ export default function RoadView({ road, seed: titleSeed = null, titlePulled = n
     if (status === 'ready') viewRef.current?.appear();
     else if (status === 'unavailable') risenRef.current?.();
   }, [status, apparition]);
+  // Round 255: the descent into the Hollow and the rise; the Hollow's module is fetched while its follower talks.
+  useEffect(() => {
+    if (below === 'descent') {
+      if (status === 'ready') viewRef.current?.descend({ skip: belowSkip });
+      else if (status === 'unavailable') descendedRef.current?.();
+    } else if (below === 'ascent') {
+      if (status === 'ready') viewRef.current?.ascend();
+      else if (status === 'unavailable') ascendedRef.current?.();
+    }
+  }, [status, below]);
+  useEffect(() => { if (status === 'ready' && road?.current?.descent) viewRef.current?.prefetchHollow?.(); }, [status, road?.current?.descent]);
   useEffect(() => {
     if (status === 'ready' && talking) viewRef.current?.setEncounter({ closed, resolved, beatId: beat?.id ?? null, beatKind: beat?.kind ?? null });
   }, [status, talking, closed, resolved, beat]);

@@ -17,6 +17,8 @@ export { TOWN_MATERIALS, buildSettlement } from './scene/town.js';
 export { ATMOSPHERE, atmosphereFor } from './scene/atmosphere.js';
 // Round 244: flocks of boids over the endless level.
 export { BOIDS, BOID_SHAPES, boidShape, createBoids, flockSize, pastel } from './scene/boids.js';
+// Round 255: the spores of the way down into the Hollow (the Hollow itself is '@parallang/aesthetic/hollow', loaded apart).
+export { SPORES, createSpores } from './scene/spores.js';
 // Round 162: models pulled from outside, stamped into the endless level's near chunks.
 export { MODEL_KINDS, MODEL_LIFT, loadModels, stampModel, templateFrom, templatesFrom } from './scene/models.js';
 export { MeshBuilder } from './scene/geometry.js';

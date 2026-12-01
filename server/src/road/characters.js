@@ -172,7 +172,7 @@ export function meetingFor(followers, { pull, descent = false }) {
  * character sheet. `followers` is content/world/void.yaml: the meeting of that pull, or the last one for a later
  * pull. There is no draw: a meeting is authored, and the same for every learner.
  */
-export function followerFor({ followers, pull, descent = false, node, step, ratio, focus }) {
+export function followerFor({ followers, pull, descent = false, part = null, node, step, ratio, focus }) {
   const meeting = meetingFor(followers, { pull, descent });
   return {
     id: `road_void_${pull}${descent ? '_descent' : ''}_${node.i}_${node.j}_${step}`,
@@ -187,7 +187,7 @@ export function followerFor({ followers, pull, descent = false, node, step, rati
     saveable: false,
     // Low and slow, the same at every meeting.
     voice: { kind: 'creature', pick: 0.5, pitch: VOICE_SPACE.pitch[0], rate: VOICE_SPACE.rate[0] },
-    farewell: meeting.farewell,
+    farewell: (part === 'hollow' ? meeting.hollow?.farewell : null) ?? meeting.farewell, // round 255: below, its own
     hue: 0,
     meeting,
   };
