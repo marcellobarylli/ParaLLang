@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 3,
+  "learnerId": "8fa0985f-a443-41b2-aa37-bd7e7ad5179e",
+  "spellbook": {
+    "words": {
+      "c_reservar": {
+        "vocabularyId": "c_reservar",
+        "contentVersion": "curriculum-a2-1-es-v1",
+        "discoveredAt": "2026-12-01T08:54:40.110Z",
+        "discoverySource": "encounter_exposure",
+        "schedule": {
+          "ease": 2.5,
+          "repetitions": 0,
+          "intervalDays": 0,
+          "dueAt": "2026-12-01T08:54:40.110Z",
+          "lastReviewedAt": null,
+          "lastQuality": null
+        },
+        "evidence": []
+      }
+    },
+    "phrases": {},
+    "processedAssessments": {}
+  },
+  "world": {
+    "currentLocationId": null,
+    "visitedLocationIds": [],
+    "completedEncounterIds": []
+  },
+  "party": [],
+  "dungeons": {},
+  "progression": {
+    "xp": 0
+  },
+  "guidebook": {
+    "the_road": {
+      "at": "2026-12-01T08:54:18.442Z",
+      "read": false
+    }
+  },
+  "told": {
+    "road_first_step": "2026-12-01T08:54:18.442Z"
+  },
+  "road": {
+    "seed": 2116121451,
+    "step": 0,
+    "at": "0,0",
+    "trail": [
+      "0,0"
+    ],
+    "cleared": [],
+    "current": {
+      "node": "0,0",
+      "step": 0,
+      "activity": {
+        "kind": "unit",
+        "unitId": "restaurant",
+        "picks": [
+          [
+            "restaurant_book",
+            "restaurant_book__book"
+          ],
+          [
+            "restaurant_order",
+            "restaurant_order__starter"
+          ],
+          [
+            "restaurant_wrong",
+            "restaurant_wrong__cold"
+          ]
+        ]
+      }
+    },
+    "progress": {
+      "lessons": {},
+      "checkpoints": {},
+      "gates": {},
+      "recent": [],
+      "sinceReview": 0
+    },
+    "log": [],
+    "walk": [
+      "0,0"
+    ],
+    "hops": 0,
+    "streamlined": false,
+    "narration": "road_first_step"
+  }
+}

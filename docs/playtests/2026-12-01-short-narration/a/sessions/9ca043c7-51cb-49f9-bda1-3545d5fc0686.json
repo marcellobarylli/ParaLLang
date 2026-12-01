@@ -1,0 +1,23 @@
+{
+  "learnerId": "9ca043c7-51cb-49f9-bda1-3545d5fc0686",
+  "encounterId": "7b38303d-82ca-4b16-8dbe-2c494879437c",
+  "version": 4,
+  "mode": "beginner",
+  "immersion": null,
+  "unit": "origins",
+  "lesson": null,
+  "road": {
+    "node": "0,0",
+    "kind": "unit",
+    "title": "Where you are from",
+    "unitId": "origins",
+    "unitTitle": "Where you are from",
+    "stageId": "a1_1",
+    "cefr": "A1",
+    "lessonId": null,
+    "place": "The Outer Glade",
+    "role": "Border Official",
+    "description": "A small, square figure wrapped in a scarf of regulation length, with a lantern that is lit in broad daylight, to be safe. Silas is a Border Official and administers a border that moved away one night and stamps papers so that it will know where to come back to."
+  },
+  "complete": true
+}

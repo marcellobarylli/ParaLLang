@@ -1,0 +1,1330 @@
+{
+  "schemaVersion": 3,
+  "learnerId": "41bffc7e-2d1f-4d5c-8572-529f340ec52b",
+  "spellbook": {
+    "words": {
+      "c_adoro": {
+        "vocabularyId": "c_adoro",
+        "contentVersion": "curriculum-a1-1-it-v1",
+        "discoveredAt": "2026-12-01T08:56:12.555Z",
+        "discoverySource": "encounter_exposure",
+        "schedule": {
+          "ease": 2.5,
+          "repetitions": 1,
+          "intervalDays": 1,
+          "dueAt": "2026-12-02T08:57:05.844Z",
+          "lastReviewedAt": "2026-12-01T08:57:05.844Z",
+          "lastQuality": 4
+        },
+        "evidence": [
+          {
+            "at": "2026-12-01T08:57:05.844Z",
+            "kind": "dialogue",
+            "objectiveId": "likes_love__i_love",
+            "quality": 4,
+            "passed": true
+          }
+        ]
+      },
+      "c_preferisco": {
+        "vocabularyId": "c_preferisco",
+        "contentVersion": "curriculum-a1-1-it-v1",
+        "discoveredAt": "2026-12-01T08:56:12.555Z",
+        "discoverySource": "encounter_exposure",
+        "schedule": {
+          "ease": 2.6,
+          "repetitions": 1,
+          "intervalDays": 1,
+          "dueAt": "2026-12-02T08:57:35.902Z",
+          "lastReviewedAt": "2026-12-01T08:57:35.902Z",
+          "lastQuality": 5
+        },
+        "evidence": [
+          {
+            "at": "2026-12-01T08:57:35.902Z",
+            "kind": "dialogue",
+            "objectiveId": "likes_prefer__i_prefer",
+            "quality": 5,
+            "passed": true
+          }
+        ]
+      },
+      "c_molto": {
+        "vocabularyId": "c_molto",
+        "contentVersion": "curriculum-a1-1-it-v1",
+        "discoveredAt": "2026-12-01T08:56:38.422Z",
+        "discoverySource": "encounter_exposure",
+        "schedule": {
+          "ease": 2.5,
+          "repetitions": 0,
+          "intervalDays": 0,
+          "dueAt": "2026-12-01T08:56:38.422Z",
+          "lastReviewedAt": null,
+          "lastQuality": null
+        },
+        "evidence": []
+      },
+      "c_amo": {
+        "vocabularyId": "c_amo",
+        "contentVersion": "curriculum-a1-1-it-v1",
+        "discoveredAt": "2026-12-01T08:56:38.422Z",
+        "discoverySource": "encounter_exposure",
+        "schedule": {
+          "ease": 2.6,
+          "repetitions": 1,
+          "intervalDays": 1,
+          "dueAt": "2026-12-02T08:57:05.844Z",
+          "lastReviewedAt": "2026-12-01T08:57:05.844Z",
+          "lastQuality": 5
+        },
+        "evidence": [
+          {
+            "at": "2026-12-01T08:57:05.844Z",
+            "kind": "dialogue",
+            "objectiveId": "likes_love__i_love",
+            "quality": 5,
+            "passed": true
+          }
+        ]
+      }
+    },
+    "phrases": {
+      "c_mi_piace": {
+        "vocabularyId": "c_mi_piace",
+        "contentVersion": "curriculum-a1-1-it-v1",
+        "discoveredAt": "2026-12-01T08:56:12.555Z",
+        "discoverySource": "encounter_exposure",
+        "schedule": {
+          "ease": 2.6,
+          "repetitions": 1,
+          "intervalDays": 1,
+          "dueAt": "2026-12-02T08:56:38.422Z",
+          "lastReviewedAt": "2026-12-01T08:56:38.422Z",
+          "lastQuality": 5
+        },
+        "evidence": [
+          {
+            "at": "2026-12-01T08:56:38.422Z",
+            "kind": "dialogue",
+            "objectiveId": "likes_like__i_like",
+            "quality": 5,
+            "passed": true
+          }
+        ]
+      }
+    },
+    "processedAssessments": {
+      "88c4e6d7-d93d-493c-b695-45a9256b6643": {
+        "kind": "dialogue",
+        "payloadHash": "26de17dd2c7709f9e22dc8a2e85f51cc99ea132732a979a82734f9dfb418cf8f",
+        "committedAt": "2026-12-01T08:56:38.422Z",
+        "response": {
+          "encounter": {
+            "id": "bc119744-b32c-4513-87ca-168c2c84ff25",
+            "encounterId": "road_unit_likes",
+            "location": "the_long_way",
+            "partyConversation": false,
+            "road": {
+              "node": "0,0",
+              "kind": "unit",
+              "title": "Likes and dislikes",
+              "unitId": "likes",
+              "unitTitle": "Likes and dislikes",
+              "stageId": "a1_1",
+              "cefr": "A1",
+              "lessonId": null,
+              "place": "The Greater Spinney",
+              "role": "Critic of Everything",
+              "description": "A long-limbed figure who has clearly been assembled in a hurry wearing a waistcoat the colour of old tea, guarding a teapot with their life. Leopold is a Critic of Everything and reviews sunsets, puddles and passers-by, and has given one thing five stars, once, by accident."
+            },
+            "character": {
+              "id": "road_0_0_0",
+              "name": "Leopold Blotting",
+              "saveable": false,
+              "voice": {
+                "kind": "male",
+                "pick": 0.046,
+                "pitch": 1.05,
+                "rate": 0.92
+              },
+              "role": "Critic of Everything",
+              "description": "A long-limbed figure who has clearly been assembled in a hurry wearing a waistcoat the colour of old tea, guarding a teapot with their life. Leopold is a Critic of Everything and reviews sunsets, puddles and passers-by, and has given one thing five stars, once, by accident."
+            },
+            "resolvedMessage": "Leopold makes a careful note, underlines it twice and steps out of your way.",
+            "revelation": null,
+            "companionBriefing": null,
+            "version": 2,
+            "state": "ongoing",
+            "encounter_state": "ongoing",
+            "committedPlayerTurns": 1,
+            "difficulty": 0.25,
+            "must_translate": true,
+            "hints_available": true,
+            "hints": {
+              "used": 0,
+              "remaining": 3,
+              "limit": 3,
+              "baseLimit": 3,
+              "strained": false
+            },
+            "currentObjective": {
+              "id": "likes_love__i_love",
+              "prompt": "Tell Leopold something that you love."
+            },
+            "openObjectives": [
+              {
+                "id": "likes_love__i_love",
+                "prompt": "Tell Leopold something that you love."
+              },
+              {
+                "id": "likes_prefer__i_prefer",
+                "prompt": "Tell Leopold which of two things you prefer."
+              }
+            ],
+            "hearts": {
+              "used": 0,
+              "limit": 3
+            },
+            "exchange": {
+              "turn": 1,
+              "min": 3,
+              "max": 3,
+              "limit": 3
+            },
+            "transcript": [
+              {
+                "id": "de0ffd8e-662d-4559-9e80-504ae3fd312f",
+                "role": "npc",
+                "narrative": "You find Leopold crouched under a vast ombrello at The Greater Spinney, writing a review of the notte with a damp pencil.",
+                "narrativeWords": [
+                  {
+                    "word": "ombrello",
+                    "meaning": "umbrella"
+                  },
+                  {
+                    "word": "notte",
+                    "meaning": "night"
+                  }
+                ],
+                "footnote": "He has reviewed the weather before. It received no stars and did not appeal.",
+                "dialogue": {
+                  "speaker": "Leopold Blotting",
+                  "native": "Buonasera! Mi piace la pioggia, though my pencil does not. Adoro questa pozzanghera. Preferisco questa to that identical one, I think. My pencil is ready: what do you like?",
+                  "translation": "Good evening! I like the rain, though my pencil does not. I love this puddle. I prefer this one to that identical one, I think. My pencil is ready: what do you like?",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_mi_piace",
+                      "target": "Mi piace",
+                      "canonicalTarget": "mi piace",
+                      "partOfSpeech": "phrase",
+                      "spans": [
+                        [
+                          11,
+                          19
+                        ]
+                      ],
+                      "meaning": "I like",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_adoro",
+                      "target": "Adoro",
+                      "canonicalTarget": "adoro",
+                      "partOfSpeech": "verb",
+                      "spans": [
+                        [
+                          59,
+                          64
+                        ]
+                      ],
+                      "meaning": "I love",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_preferisco",
+                      "target": "Preferisco",
+                      "canonicalTarget": "preferisco",
+                      "partOfSpeech": "verb",
+                      "spans": [
+                        [
+                          85,
+                          95
+                        ]
+                      ],
+                      "meaning": "I prefer",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              },
+              {
+                "id": "4b3b86d9-7c02-47ae-bb35-ca641155776c",
+                "role": "player",
+                "text": "Buonasera! Mi piace il caffè. Mi piace molto."
+              },
+              {
+                "id": "9089890e-90e0-4d85-8d3e-16cf9b27f214",
+                "role": "npc",
+                "narrative": "Leopold holds an ombrello over his quaderno and none over you. The pozzanghera between you ripples, unreviewed.",
+                "narrativeWords": [
+                  {
+                    "word": "ombrello",
+                    "meaning": "umbrella"
+                  },
+                  {
+                    "word": "quaderno",
+                    "meaning": "notebook"
+                  },
+                  {
+                    "word": "pozzanghera",
+                    "meaning": "puddle"
+                  }
+                ],
+                "dialogue": {
+                  "speaker": "Leopold Blotting",
+                  "native": "Molto, you say, and I write it down. Io amo la pioggia, but my pencil is now soaked and refuses to review anything. Il caffè è caldo?",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_molto",
+                      "target": "Molto",
+                      "canonicalTarget": "molto",
+                      "partOfSpeech": "adverb",
+                      "spans": [
+                        [
+                          0,
+                          5
+                        ]
+                      ],
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_amo",
+                      "target": "amo",
+                      "canonicalTarget": "amo",
+                      "partOfSpeech": "verb",
+                      "spans": [
+                        [
+                          40,
+                          43
+                        ]
+                      ],
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": true
+              }
+            ]
+          },
+          "assessment": {
+            "overallFeedback": "Lovely start! You greeted Leopold and told him you like coffee, all in correct Italian.",
+            "objectiveResults": [
+              {
+                "objectiveId": "likes_like__i_like",
+                "passed": true,
+                "feedback": "Well done: you told Leopold something you like, using \"Mi piace\" correctly.",
+                "vocabularyEvidence": [
+                  {
+                    "vocabularyId": "c_mi_piace",
+                    "evidence": "Mi piace il caffè.",
+                    "quality": 5,
+                    "effectiveQuality": 5
+                  }
+                ]
+              },
+              {
+                "objectiveId": "likes_love__i_love",
+                "passed": false,
+                "feedback": "This one wasn't covered yet: tell Leopold something you love, in Italian. Leopold will ask again later.",
+                "vocabularyEvidence": []
+              },
+              {
+                "objectiveId": "likes_prefer__i_prefer",
+                "passed": false,
+                "feedback": "This one wasn't covered yet: tell Leopold which of two things you prefer, in Italian. Leopold will ask again later.",
+                "vocabularyEvidence": []
+              }
+            ]
+          },
+          "xpGained": 10,
+          "replayed": false
+        }
+      },
+      "a66b8da3-a623-4a45-8650-54c1a9efaea1": {
+        "kind": "dialogue",
+        "payloadHash": "4ba3aeff93d2dff5790613f48bd208dd9a3d8f0d1fd46f1206ff81af8a6b20b4",
+        "committedAt": "2026-12-01T08:57:05.844Z",
+        "response": {
+          "encounter": {
+            "id": "bc119744-b32c-4513-87ca-168c2c84ff25",
+            "encounterId": "road_unit_likes",
+            "location": "the_long_way",
+            "partyConversation": false,
+            "road": {
+              "node": "0,0",
+              "kind": "unit",
+              "title": "Likes and dislikes",
+              "unitId": "likes",
+              "unitTitle": "Likes and dislikes",
+              "stageId": "a1_1",
+              "cefr": "A1",
+              "lessonId": null,
+              "place": "The Greater Spinney",
+              "role": "Critic of Everything",
+              "description": "A long-limbed figure who has clearly been assembled in a hurry wearing a waistcoat the colour of old tea, guarding a teapot with their life. Leopold is a Critic of Everything and reviews sunsets, puddles and passers-by, and has given one thing five stars, once, by accident."
+            },
+            "character": {
+              "id": "road_0_0_0",
+              "name": "Leopold Blotting",
+              "saveable": false,
+              "voice": {
+                "kind": "male",
+                "pick": 0.046,
+                "pitch": 1.05,
+                "rate": 0.92
+              },
+              "role": "Critic of Everything",
+              "description": "A long-limbed figure who has clearly been assembled in a hurry wearing a waistcoat the colour of old tea, guarding a teapot with their life. Leopold is a Critic of Everything and reviews sunsets, puddles and passers-by, and has given one thing five stars, once, by accident."
+            },
+            "resolvedMessage": "Leopold makes a careful note, underlines it twice and steps out of your way.",
+            "revelation": null,
+            "companionBriefing": null,
+            "version": 3,
+            "state": "ongoing",
+            "encounter_state": "ongoing",
+            "committedPlayerTurns": 2,
+            "difficulty": 0.30000000000000004,
+            "must_translate": true,
+            "hints_available": true,
+            "hints": {
+              "used": 0,
+              "remaining": 3,
+              "limit": 3,
+              "baseLimit": 3,
+              "strained": false
+            },
+            "currentObjective": {
+              "id": "likes_prefer__i_prefer",
+              "prompt": "Tell Leopold which of two things you prefer."
+            },
+            "openObjectives": [
+              {
+                "id": "likes_prefer__i_prefer",
+                "prompt": "Tell Leopold which of two things you prefer."
+              }
+            ],
+            "hearts": {
+              "used": 1,
+              "limit": 3
+            },
+            "exchange": {
+              "turn": 2,
+              "min": 3,
+              "max": 3,
+              "limit": 3
+            },
+            "transcript": [
+              {
+                "id": "de0ffd8e-662d-4559-9e80-504ae3fd312f",
+                "role": "npc",
+                "narrative": "You find Leopold crouched under a vast ombrello at The Greater Spinney, writing a review of the notte with a damp pencil.",
+                "narrativeWords": [
+                  {
+                    "word": "ombrello",
+                    "meaning": "umbrella"
+                  },
+                  {
+                    "word": "notte",
+                    "meaning": "night"
+                  }
+                ],
+                "footnote": "He has reviewed the weather before. It received no stars and did not appeal.",
+                "dialogue": {
+                  "speaker": "Leopold Blotting",
+                  "native": "Buonasera! Mi piace la pioggia, though my pencil does not. Adoro questa pozzanghera. Preferisco questa to that identical one, I think. My pencil is ready: what do you like?",
+                  "translation": "Good evening! I like the rain, though my pencil does not. I love this puddle. I prefer this one to that identical one, I think. My pencil is ready: what do you like?",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_mi_piace",
+                      "target": "Mi piace",
+                      "canonicalTarget": "mi piace",
+                      "partOfSpeech": "phrase",
+                      "spans": [
+                        [
+                          11,
+                          19
+                        ]
+                      ],
+                      "meaning": "I like",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_adoro",
+                      "target": "Adoro",
+                      "canonicalTarget": "adoro",
+                      "partOfSpeech": "verb",
+                      "spans": [
+                        [
+                          59,
+                          64
+                        ]
+                      ],
+                      "meaning": "I love",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_preferisco",
+                      "target": "Preferisco",
+                      "canonicalTarget": "preferisco",
+                      "partOfSpeech": "verb",
+                      "spans": [
+                        [
+                          85,
+                          95
+                        ]
+                      ],
+                      "meaning": "I prefer",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              },
+              {
+                "id": "4b3b86d9-7c02-47ae-bb35-ca641155776c",
+                "role": "player",
+                "text": "Buonasera! Mi piace il caffè. Mi piace molto."
+              },
+              {
+                "id": "9089890e-90e0-4d85-8d3e-16cf9b27f214",
+                "role": "npc",
+                "narrative": "Leopold holds an ombrello over his quaderno and none over you. The pozzanghera between you ripples, unreviewed.",
+                "narrativeWords": [
+                  {
+                    "word": "ombrello",
+                    "meaning": "umbrella"
+                  },
+                  {
+                    "word": "quaderno",
+                    "meaning": "notebook"
+                  },
+                  {
+                    "word": "pozzanghera",
+                    "meaning": "puddle"
+                  }
+                ],
+                "dialogue": {
+                  "speaker": "Leopold Blotting",
+                  "native": "Molto, you say, and I write it down. Io amo la pioggia, but my pencil is now soaked and refuses to review anything. Il caffè è caldo?",
+                  "translation": "Very much, you say, and I write it down. I love the rain, but my pencil is now soaked and refuses to review anything. Is the coffee hot?",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_molto",
+                      "target": "Molto",
+                      "canonicalTarget": "molto",
+                      "partOfSpeech": "adverb",
+                      "spans": [
+                        [
+                          0,
+                          5
+                        ]
+                      ],
+                      "meaning": "very much",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_amo",
+                      "target": "amo",
+                      "canonicalTarget": "amo",
+                      "partOfSpeech": "verb",
+                      "spans": [
+                        [
+                          40,
+                          43
+                        ]
+                      ],
+                      "meaning": "I love",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              },
+              {
+                "id": "1d20da2d-f06b-4845-be6b-390fb7879bbb",
+                "role": "player",
+                "text": "Si, caldo. Io amo la pizza! Adoro pizza."
+              },
+              {
+                "id": "544e8371-cd90-4083-ba31-64dd34d4307c",
+                "role": "npc",
+                "narrative": "Leopold holds up two identical tazze in the pioggia, one per hand. The pencil is apologised to, quietly, per sicurezza.",
+                "narrativeWords": [
+                  {
+                    "word": "tazze",
+                    "meaning": "cups"
+                  },
+                  {
+                    "word": "pioggia",
+                    "meaning": "rain"
+                  },
+                  {
+                    "word": "per sicurezza",
+                    "meaning": "to be safe"
+                  }
+                ],
+                "footnote": "Critics rarely hold both cups at once; it is considered showing off.",
+                "dialogue": {
+                  "speaker": "Leopold Blotting",
+                  "native": "Pizza! Caldo, as I suspected. Ho due tazze, and they look exactly the same. Quale tazza, per te?",
+                  "translationAvailable": true,
+                  "words": []
+                },
+                "protected": true
+              }
+            ]
+          },
+          "assessment": {
+            "overallFeedback": "Lovely! You answered Leopold's question about the coffee and told him you love pizza in Italian. Next, we'll practise choosing between two things.",
+            "objectiveResults": [
+              {
+                "objectiveId": "likes_love__i_love",
+                "passed": true,
+                "feedback": "You told Leopold what you love with \"amo\" and \"adoro\". Just remember the little word before pizza: \"la pizza\".",
+                "vocabularyEvidence": [
+                  {
+                    "vocabularyId": "c_amo",
+                    "evidence": "Io amo la pizza!",
+                    "quality": 5,
+                    "effectiveQuality": 5
+                  },
+                  {
+                    "vocabularyId": "c_adoro",
+                    "evidence": "Adoro pizza.",
+                    "quality": 4,
+                    "effectiveQuality": 4
+                  }
+                ]
+              },
+              {
+                "objectiveId": "likes_prefer__i_prefer",
+                "passed": false,
+                "feedback": "Not yet: Leopold wants you to say which of the two things he is holding you prefer. He will ask you again soon.",
+                "vocabularyEvidence": []
+              }
+            ],
+            "correction": {
+              "text": "Sì, caldo. Io amo la pizza! Adoro la pizza.",
+              "translation": "Yes, hot. I love pizza! I love pizza.",
+              "heartLost": true
+            }
+          },
+          "xpGained": 10,
+          "replayed": false
+        }
+      },
+      "2847a847-458e-4660-b49b-e0c65daedf1a": {
+        "kind": "dialogue",
+        "payloadHash": "97bfcbc2b247381e5110384234dfe5a94f4735d12081586e31d092d6c28146ee",
+        "committedAt": "2026-12-01T08:57:35.902Z",
+        "response": {
+          "encounter": {
+            "id": "bc119744-b32c-4513-87ca-168c2c84ff25",
+            "encounterId": "road_unit_likes",
+            "location": "the_long_way",
+            "partyConversation": false,
+            "road": {
+              "node": "0,0",
+              "kind": "unit",
+              "title": "Likes and dislikes",
+              "unitId": "likes",
+              "unitTitle": "Likes and dislikes",
+              "stageId": "a1_1",
+              "cefr": "A1",
+              "lessonId": null,
+              "place": "The Greater Spinney",
+              "role": "Critic of Everything",
+              "description": "A long-limbed figure who has clearly been assembled in a hurry wearing a waistcoat the colour of old tea, guarding a teapot with their life. Leopold is a Critic of Everything and reviews sunsets, puddles and passers-by, and has given one thing five stars, once, by accident."
+            },
+            "character": {
+              "id": "road_0_0_0",
+              "name": "Leopold Blotting",
+              "saveable": false,
+              "voice": {
+                "kind": "male",
+                "pick": 0.046,
+                "pitch": 1.05,
+                "rate": 0.92
+              },
+              "role": "Critic of Everything",
+              "description": "A long-limbed figure who has clearly been assembled in a hurry wearing a waistcoat the colour of old tea, guarding a teapot with their life. Leopold is a Critic of Everything and reviews sunsets, puddles and passers-by, and has given one thing five stars, once, by accident."
+            },
+            "resolvedMessage": "Leopold makes a careful note, underlines it twice and steps out of your way.",
+            "revelation": null,
+            "companionBriefing": null,
+            "version": 4,
+            "state": "resolved",
+            "encounter_state": "resolved",
+            "committedPlayerTurns": 3,
+            "difficulty": 0.35000000000000003,
+            "must_translate": false,
+            "hints_available": false,
+            "hints": {
+              "used": 0,
+              "remaining": 0,
+              "limit": 0,
+              "baseLimit": 0,
+              "strained": false
+            },
+            "currentObjective": null,
+            "openObjectives": [],
+            "hearts": {
+              "used": 2,
+              "limit": 3
+            },
+            "exchange": {
+              "turn": 3,
+              "min": 3,
+              "max": 3,
+              "limit": 3
+            },
+            "transcript": [
+              {
+                "id": "de0ffd8e-662d-4559-9e80-504ae3fd312f",
+                "role": "npc",
+                "narrative": "You find Leopold crouched under a vast ombrello at The Greater Spinney, writing a review of the notte with a damp pencil.",
+                "narrativeWords": [
+                  {
+                    "word": "ombrello",
+                    "meaning": "umbrella"
+                  },
+                  {
+                    "word": "notte",
+                    "meaning": "night"
+                  }
+                ],
+                "footnote": "He has reviewed the weather before. It received no stars and did not appeal.",
+                "dialogue": {
+                  "speaker": "Leopold Blotting",
+                  "native": "Buonasera! Mi piace la pioggia, though my pencil does not. Adoro questa pozzanghera. Preferisco questa to that identical one, I think. My pencil is ready: what do you like?",
+                  "translation": "Good evening! I like the rain, though my pencil does not. I love this puddle. I prefer this one to that identical one, I think. My pencil is ready: what do you like?",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_mi_piace",
+                      "target": "Mi piace",
+                      "canonicalTarget": "mi piace",
+                      "partOfSpeech": "phrase",
+                      "spans": [
+                        [
+                          11,
+                          19
+                        ]
+                      ],
+                      "meaning": "I like",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_adoro",
+                      "target": "Adoro",
+                      "canonicalTarget": "adoro",
+                      "partOfSpeech": "verb",
+                      "spans": [
+                        [
+                          59,
+                          64
+                        ]
+                      ],
+                      "meaning": "I love",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_preferisco",
+                      "target": "Preferisco",
+                      "canonicalTarget": "preferisco",
+                      "partOfSpeech": "verb",
+                      "spans": [
+                        [
+                          85,
+                          95
+                        ]
+                      ],
+                      "meaning": "I prefer",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              },
+              {
+                "id": "4b3b86d9-7c02-47ae-bb35-ca641155776c",
+                "role": "player",
+                "text": "Buonasera! Mi piace il caffè. Mi piace molto."
+              },
+              {
+                "id": "9089890e-90e0-4d85-8d3e-16cf9b27f214",
+                "role": "npc",
+                "narrative": "Leopold holds an ombrello over his quaderno and none over you. The pozzanghera between you ripples, unreviewed.",
+                "narrativeWords": [
+                  {
+                    "word": "ombrello",
+                    "meaning": "umbrella"
+                  },
+                  {
+                    "word": "quaderno",
+                    "meaning": "notebook"
+                  },
+                  {
+                    "word": "pozzanghera",
+                    "meaning": "puddle"
+                  }
+                ],
+                "dialogue": {
+                  "speaker": "Leopold Blotting",
+                  "native": "Molto, you say, and I write it down. Io amo la pioggia, but my pencil is now soaked and refuses to review anything. Il caffè è caldo?",
+                  "translation": "Very much, you say, and I write it down. I love the rain, but my pencil is now soaked and refuses to review anything. Is the coffee hot?",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_molto",
+                      "target": "Molto",
+                      "canonicalTarget": "molto",
+                      "partOfSpeech": "adverb",
+                      "spans": [
+                        [
+                          0,
+                          5
+                        ]
+                      ],
+                      "meaning": "very much",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_amo",
+                      "target": "amo",
+                      "canonicalTarget": "amo",
+                      "partOfSpeech": "verb",
+                      "spans": [
+                        [
+                          40,
+                          43
+                        ]
+                      ],
+                      "meaning": "I love",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              },
+              {
+                "id": "1d20da2d-f06b-4845-be6b-390fb7879bbb",
+                "role": "player",
+                "text": "Si, caldo. Io amo la pizza! Adoro pizza."
+              },
+              {
+                "id": "544e8371-cd90-4083-ba31-64dd34d4307c",
+                "role": "npc",
+                "narrative": "Leopold holds up two identical tazze in the pioggia, one per hand. The pencil is apologised to, quietly, per sicurezza.",
+                "narrativeWords": [
+                  {
+                    "word": "tazze",
+                    "meaning": "cups"
+                  },
+                  {
+                    "word": "pioggia",
+                    "meaning": "rain"
+                  },
+                  {
+                    "word": "per sicurezza",
+                    "meaning": "to be safe"
+                  }
+                ],
+                "footnote": "Critics rarely hold both cups at once; it is considered showing off.",
+                "dialogue": {
+                  "speaker": "Leopold Blotting",
+                  "native": "Pizza! Caldo, as I suspected. Ho due tazze, and they look exactly the same. Quale tazza, per te?",
+                  "translation": "Pizza! Hot, as I suspected. I have two cups, and they look exactly the same. Which cup, for you?",
+                  "translationAvailable": true,
+                  "words": []
+                },
+                "protected": false
+              },
+              {
+                "id": "2137059b-2b83-4d5d-9082-58780d1651d0",
+                "role": "player",
+                "text": "Preferisco questa tazza, the left one. È più bella."
+              },
+              {
+                "id": "a7ed7147-9f7b-4561-a348-461f0a7c1e40",
+                "role": "npc",
+                "narrative": "Leopold writes on a soaked page and apologises to it. In the notte, the left tazza steams and the pioggia goes unreviewed.",
+                "narrativeWords": [
+                  {
+                    "word": "notte",
+                    "meaning": "night"
+                  },
+                  {
+                    "word": "tazza",
+                    "meaning": "cup"
+                  },
+                  {
+                    "word": "pioggia",
+                    "meaning": "rain"
+                  }
+                ],
+                "dialogue": {
+                  "speaker": "Leopold Blotting",
+                  "native": "La tazza a sinistra, noted! My pencil gives it four stars, which is a lot for a pencil. Buon caffè, e buona pizza. Arrivederci!",
+                  "translation": "The cup on the left, noted! My pencil gives it four stars, which is a lot for a pencil. Good coffee, and good pizza. Goodbye!",
+                  "translationAvailable": true,
+                  "words": []
+                },
+                "protected": false
+              }
+            ]
+          },
+          "assessment": {
+            "overallFeedback": "Lovely, you told Leopold which cup you prefer and gave a reason too. Only \\\"the left one\\\" slipped into English.",
+            "objectiveResults": [
+              {
+                "objectiveId": "likes_prefer__i_prefer",
+                "passed": true,
+                "feedback": "Passed: \"Preferisco questa tazza\" is just right for saying which cup you prefer.",
+                "vocabularyEvidence": [
+                  {
+                    "vocabularyId": "c_preferisco",
+                    "evidence": "Preferisco questa tazza",
+                    "quality": 5,
+                    "effectiveQuality": 5
+                  }
+                ]
+              }
+            ],
+            "correction": {
+              "text": "Preferisco questa tazza, quella a sinistra. È più bella.",
+              "translation": "I prefer this cup, the one on the left. It is prettier.",
+              "heartLost": true
+            }
+          },
+          "xpGained": 35,
+          "roadResult": {
+            "kind": "unit",
+            "title": "Likes and dislikes",
+            "score": 1
+          },
+          "replayed": false
+        }
+      },
+      "a79115af-382c-46aa-82f6-48b4ad31a355": {
+        "kind": "dialogue",
+        "payloadHash": "6c5c50e2401a2b3a82f10e4ce8c3d96d0da42a997dbd89f2fdb72acd7a499fba",
+        "committedAt": "2026-12-01T08:57:52.733Z",
+        "response": {
+          "encounter": {
+            "id": "bc119744-b32c-4513-87ca-168c2c84ff25",
+            "encounterId": "road_unit_likes",
+            "location": "the_long_way",
+            "partyConversation": false,
+            "road": {
+              "node": "0,0",
+              "kind": "unit",
+              "title": "Likes and dislikes",
+              "unitId": "likes",
+              "unitTitle": "Likes and dislikes",
+              "stageId": "a1_1",
+              "cefr": "A1",
+              "lessonId": null,
+              "place": "The Greater Spinney",
+              "role": "Critic of Everything",
+              "description": "A long-limbed figure who has clearly been assembled in a hurry wearing a waistcoat the colour of old tea, guarding a teapot with their life. Leopold is a Critic of Everything and reviews sunsets, puddles and passers-by, and has given one thing five stars, once, by accident."
+            },
+            "character": {
+              "id": "road_0_0_0",
+              "name": "Leopold Blotting",
+              "saveable": false,
+              "voice": {
+                "kind": "male",
+                "pick": 0.046,
+                "pitch": 1.05,
+                "rate": 0.92
+              },
+              "role": "Critic of Everything",
+              "description": "A long-limbed figure who has clearly been assembled in a hurry wearing a waistcoat the colour of old tea, guarding a teapot with their life. Leopold is a Critic of Everything and reviews sunsets, puddles and passers-by, and has given one thing five stars, once, by accident."
+            },
+            "resolvedMessage": "Leopold makes a careful note, underlines it twice and steps out of your way.",
+            "revelation": null,
+            "companionBriefing": null,
+            "version": 5,
+            "state": "resolved",
+            "encounter_state": "resolved",
+            "committedPlayerTurns": 4,
+            "difficulty": 0.4,
+            "must_translate": false,
+            "hints_available": false,
+            "hints": {
+              "used": 0,
+              "remaining": 0,
+              "limit": 0,
+              "baseLimit": 0,
+              "strained": false
+            },
+            "currentObjective": null,
+            "openObjectives": [],
+            "hearts": {
+              "used": 2,
+              "limit": 3
+            },
+            "exchange": {
+              "turn": 4,
+              "min": 3,
+              "max": 3,
+              "limit": 3
+            },
+            "transcript": [
+              {
+                "id": "de0ffd8e-662d-4559-9e80-504ae3fd312f",
+                "role": "npc",
+                "narrative": "You find Leopold crouched under a vast ombrello at The Greater Spinney, writing a review of the notte with a damp pencil.",
+                "narrativeWords": [
+                  {
+                    "word": "ombrello",
+                    "meaning": "umbrella"
+                  },
+                  {
+                    "word": "notte",
+                    "meaning": "night"
+                  }
+                ],
+                "footnote": "He has reviewed the weather before. It received no stars and did not appeal.",
+                "dialogue": {
+                  "speaker": "Leopold Blotting",
+                  "native": "Buonasera! Mi piace la pioggia, though my pencil does not. Adoro questa pozzanghera. Preferisco questa to that identical one, I think. My pencil is ready: what do you like?",
+                  "translation": "Good evening! I like the rain, though my pencil does not. I love this puddle. I prefer this one to that identical one, I think. My pencil is ready: what do you like?",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_mi_piace",
+                      "target": "Mi piace",
+                      "canonicalTarget": "mi piace",
+                      "partOfSpeech": "phrase",
+                      "spans": [
+                        [
+                          11,
+                          19
+                        ]
+                      ],
+                      "meaning": "I like",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_adoro",
+                      "target": "Adoro",
+                      "canonicalTarget": "adoro",
+                      "partOfSpeech": "verb",
+                      "spans": [
+                        [
+                          59,
+                          64
+                        ]
+                      ],
+                      "meaning": "I love",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_preferisco",
+                      "target": "Preferisco",
+                      "canonicalTarget": "preferisco",
+                      "partOfSpeech": "verb",
+                      "spans": [
+                        [
+                          85,
+                          95
+                        ]
+                      ],
+                      "meaning": "I prefer",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              },
+              {
+                "id": "4b3b86d9-7c02-47ae-bb35-ca641155776c",
+                "role": "player",
+                "text": "Buonasera! Mi piace il caffè. Mi piace molto."
+              },
+              {
+                "id": "9089890e-90e0-4d85-8d3e-16cf9b27f214",
+                "role": "npc",
+                "narrative": "Leopold holds an ombrello over his quaderno and none over you. The pozzanghera between you ripples, unreviewed.",
+                "narrativeWords": [
+                  {
+                    "word": "ombrello",
+                    "meaning": "umbrella"
+                  },
+                  {
+                    "word": "quaderno",
+                    "meaning": "notebook"
+                  },
+                  {
+                    "word": "pozzanghera",
+                    "meaning": "puddle"
+                  }
+                ],
+                "dialogue": {
+                  "speaker": "Leopold Blotting",
+                  "native": "Molto, you say, and I write it down. Io amo la pioggia, but my pencil is now soaked and refuses to review anything. Il caffè è caldo?",
+                  "translation": "Very much, you say, and I write it down. I love the rain, but my pencil is now soaked and refuses to review anything. Is the coffee hot?",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_molto",
+                      "target": "Molto",
+                      "canonicalTarget": "molto",
+                      "partOfSpeech": "adverb",
+                      "spans": [
+                        [
+                          0,
+                          5
+                        ]
+                      ],
+                      "meaning": "very much",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_amo",
+                      "target": "amo",
+                      "canonicalTarget": "amo",
+                      "partOfSpeech": "verb",
+                      "spans": [
+                        [
+                          40,
+                          43
+                        ]
+                      ],
+                      "meaning": "I love",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              },
+              {
+                "id": "1d20da2d-f06b-4845-be6b-390fb7879bbb",
+                "role": "player",
+                "text": "Si, caldo. Io amo la pizza! Adoro pizza."
+              },
+              {
+                "id": "544e8371-cd90-4083-ba31-64dd34d4307c",
+                "role": "npc",
+                "narrative": "Leopold holds up two identical tazze in the pioggia, one per hand. The pencil is apologised to, quietly, per sicurezza.",
+                "narrativeWords": [
+                  {
+                    "word": "tazze",
+                    "meaning": "cups"
+                  },
+                  {
+                    "word": "pioggia",
+                    "meaning": "rain"
+                  },
+                  {
+                    "word": "per sicurezza",
+                    "meaning": "to be safe"
+                  }
+                ],
+                "footnote": "Critics rarely hold both cups at once; it is considered showing off.",
+                "dialogue": {
+                  "speaker": "Leopold Blotting",
+                  "native": "Pizza! Caldo, as I suspected. Ho due tazze, and they look exactly the same. Quale tazza, per te?",
+                  "translation": "Pizza! Hot, as I suspected. I have two cups, and they look exactly the same. Which cup, for you?",
+                  "translationAvailable": true,
+                  "words": []
+                },
+                "protected": false
+              },
+              {
+                "id": "2137059b-2b83-4d5d-9082-58780d1651d0",
+                "role": "player",
+                "text": "Preferisco questa tazza, the left one. È più bella."
+              },
+              {
+                "id": "a7ed7147-9f7b-4561-a348-461f0a7c1e40",
+                "role": "npc",
+                "narrative": "Leopold writes on a soaked page and apologises to it. In the notte, the left tazza steams and the pioggia goes unreviewed.",
+                "narrativeWords": [
+                  {
+                    "word": "notte",
+                    "meaning": "night"
+                  },
+                  {
+                    "word": "tazza",
+                    "meaning": "cup"
+                  },
+                  {
+                    "word": "pioggia",
+                    "meaning": "rain"
+                  }
+                ],
+                "dialogue": {
+                  "speaker": "Leopold Blotting",
+                  "native": "La tazza a sinistra, noted! My pencil gives it four stars, which is a lot for a pencil. Buon caffè, e buona pizza. Arrivederci!",
+                  "translation": "The cup on the left, noted! My pencil gives it four stars, which is a lot for a pencil. Good coffee, and good pizza. Goodbye!",
+                  "translationAvailable": true,
+                  "words": []
+                },
+                "protected": false
+              },
+              {
+                "id": "7345949c-2b9c-4635-9f15-2626531ee861",
+                "role": "player",
+                "text": "Grazie Leopold! Ti piace la pizza?"
+              },
+              {
+                "id": "49ea5bcd-2e07-49da-ba88-79155e8c5be5",
+                "role": "npc",
+                "narrative": "The pioggia drums on his notebook. He apologises to the pencil, then looks down the strada, frowning at something that isn't there.",
+                "narrativeWords": [
+                  {
+                    "word": "pioggia",
+                    "meaning": "rain"
+                  },
+                  {
+                    "word": "strada",
+                    "meaning": "road"
+                  }
+                ],
+                "footnote": "Critics are trained to notice potholes. Leopold is trained to notice when there are none.",
+                "dialogue": {
+                  "speaker": "Leopold Blotting",
+                  "native": "Sì, mi piace la pizza! Nobody has seen a road mended, yet the road to the baker has no holes. Preferisci la pizza calda?",
+                  "translation": "Yes, I like pizza! Nobody has seen a road mended, yet the road to the baker has no holes. Do you prefer hot pizza?",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_mi_piace",
+                      "target": "mi piace",
+                      "canonicalTarget": "mi piace",
+                      "partOfSpeech": "phrase",
+                      "spans": [
+                        [
+                          4,
+                          12
+                        ]
+                      ],
+                      "meaning": "I like",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              }
+            ]
+          },
+          "assessment": null,
+          "xpGained": 0,
+          "replayed": false
+        }
+      }
+    }
+  },
+  "world": {
+    "currentLocationId": null,
+    "visitedLocationIds": [],
+    "completedEncounterIds": []
+  },
+  "party": [],
+  "dungeons": {},
+  "progression": {
+    "xp": 55
+  },
+  "guidebook": {
+    "the_road": {
+      "at": "2026-12-01T08:55:55.251Z",
+      "read": false
+    }
+  },
+  "told": {
+    "road_first_step": "2026-12-01T08:55:55.251Z"
+  },
+  "road": {
+    "seed": 949719965,
+    "step": 1,
+    "at": "0,0",
+    "trail": [
+      "0,0"
+    ],
+    "cleared": [
+      "0,0"
+    ],
+    "current": null,
+    "progress": {
+      "lessons": {
+        "likes_like": {
+          "done": 1,
+          "best": 1,
+          "last": 1,
+          "step": 1,
+          "first": 1,
+          "seen": 1
+        },
+        "likes_love": {
+          "done": 1,
+          "best": 1,
+          "last": 1,
+          "step": 1,
+          "first": 1,
+          "seen": 1
+        },
+        "likes_prefer": {
+          "done": 1,
+          "best": 1,
+          "last": 1,
+          "step": 1,
+          "first": 1,
+          "seen": 1
+        }
+      },
+      "checkpoints": {
+        "likes": {
+          "tries": 1,
+          "best": 1,
+          "last": 1,
+          "passed": true,
+          "step": 1,
+          "streamlined": true
+        }
+      },
+      "gates": {},
+      "recent": [
+        1
+      ],
+      "sinceReview": 0
+    },
+    "log": [
+      {
+        "step": 1,
+        "node": "0,0",
+        "place": "The Greater Spinney",
+        "kind": "unit",
+        "title": "Likes and dislikes",
+        "unitTitle": "Likes and dislikes",
+        "character": "Leopold Blotting",
+        "role": "Critic of Everything",
+        "score": 1,
+        "at": "2026-12-01T08:57:35.904Z"
+      }
+    ],
+    "walk": [
+      "0,0"
+    ],
+    "hops": 0,
+    "streamlined": false,
+    "narration": "road_first_step"
+  }
+}

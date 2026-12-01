@@ -1,0 +1,23 @@
+{
+  "learnerId": "3b09fd0c-fd99-43d0-b006-0d083c46a544",
+  "encounterId": "6f68a966-b5d6-40a8-bf64-335bfef7ca92",
+  "version": 5,
+  "mode": "beginner",
+  "immersion": null,
+  "unit": "family",
+  "lesson": null,
+  "road": {
+    "node": "0,0",
+    "kind": "unit",
+    "title": "Family and people",
+    "unitId": "family",
+    "unitTitle": "Family and people",
+    "stageId": "a1_2",
+    "cefr": "A1",
+    "lessonId": null,
+    "place": "The Stubborn Crossroads",
+    "role": "Portrait Painter by the Yard",
+    "description": "Someone of no particular height, which they regard as a professional asset wearing a waistcoat the colour of old tea, beside a folding table and a sign that is nearly spelled right. Wilhelmina is a Portrait Painter by the Yard and paints families at a fixed rate per head and needs to know how many heads."
+  },
+  "complete": true
+}

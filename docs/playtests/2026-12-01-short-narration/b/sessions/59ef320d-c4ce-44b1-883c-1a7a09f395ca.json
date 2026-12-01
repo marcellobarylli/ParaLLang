@@ -1,0 +1,22 @@
+{
+  "learnerId": "59ef320d-c4ce-44b1-883c-1a7a09f395ca",
+  "encounterId": "95ef0dba-c046-4403-97e2-774afbde5371",
+  "version": 1,
+  "mode": "beginner",
+  "immersion": null,
+  "unit": "restaurant",
+  "lesson": null,
+  "road": {
+    "node": "0,0",
+    "kind": "unit",
+    "title": "At the restaurant",
+    "unitId": "restaurant",
+    "unitTitle": "At the restaurant",
+    "stageId": "a2_1",
+    "cefr": "A2",
+    "lessonId": null,
+    "place": "The Provisional Coppice on the Wrong Side",
+    "role": "Head Waiter of the Full House",
+    "description": "A small, square figure in a cloak patched with pieces of other cloaks, with a lantern that is lit in broad daylight, to be safe. Marigold is a Head Waiter of the Full House and every table has been booked since the place opened, by people who have never come."
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "learnerId": "10b04676-5c59-4061-a642-a3ba42109b19",
+  "encounterId": "3ca72614-5b16-4752-9001-3882d2ffe597",
+  "version": 5,
+  "mode": "beginner",
+  "immersion": null,
+  "unit": "restaurant",
+  "lesson": null,
+  "road": {
+    "node": "0,0",
+    "kind": "unit",
+    "title": "At the restaurant",
+    "unitId": "restaurant",
+    "unitTitle": "At the restaurant",
+    "stageId": "a2_1",
+    "cefr": "A2",
+    "lessonId": null,
+    "place": "The Third Coppice",
+    "role": "Head Waiter of the Full House",
+    "description": "A round and unhurried shape under a hat that has seen service, sitting on a trunk they will not discuss. Peregrine is a Head Waiter of the Full House and every table has been booked since the place opened, by people who have never come."
+  },
+  "complete": true
+}
