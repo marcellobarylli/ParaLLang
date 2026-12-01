@@ -234,7 +234,7 @@ test('a whole run on the screen: title, world map, temple map, seven conversatio
   await screen.findByText('Greet Portia in Italian.');
   expect(screen.getByLabelText('Conversation with Portia')).toBeTruthy();
   expect(screen.getByLabelText("Your companion's briefing").textContent).toContain('Portia only lets in people who greet her properly.');
-  expect(screen.getByText(/Italian target: 25%/)).toBeTruthy();
+  expect(screen.queryByText(/target: /)).toBeNull(); // the owner (2026-12-01): no grey lines in the box
   expect(screen.queryByText('Do you want a coffee? Without milk is civilized.')).toBeNull();
 
   // Help is paid from the hint allowance, never given by hover or touch.
@@ -243,11 +243,10 @@ test('a whole run on the screen: title, world map, temple map, seven conversatio
   fireEvent.touchStart(native);
   expect(server.paths.filter((path) => path === '/api/encounter/help')).toEqual([]);
   await user.click(screen.getByRole('button', { name: 'Translate word: café' }));
-  await screen.findByText(/Hints: 1\/2/);
+  await waitFor(() => expect(server.paths.filter((path) => path === '/api/encounter/help')).toHaveLength(1));
   await user.click(screen.getByRole('button', { name: 'Translate sentence' }));
   // Matched sentences are split into coloured spans (round 142), so the line is read as one paragraph.
   await waitFor(() => expect(document.querySelector('p.translation')?.textContent).toBe('Do you want a coffee? Without milk is civilized.'));
-  expect(screen.getByText(/Hints: 0\/2/)).toBeTruthy();
   expect(screen.getByRole('button', { name: 'Translate word: sin leche' }).disabled).toBe(true);
 
   // A failed send keeps the answer.
@@ -695,6 +694,6 @@ describe('pronunciation boundary', () => {
     expect(screen.getByRole('heading', { name: 'caffè' }).getAttribute('lang')).toBe('it-IT');
     book.unmount();
     render(<DialoguePanel encounter={encounter()} language={italianLanguage} isLoading={false} onHelp={() => {}} />);
-    expect(screen.getByText(/Italian target: 25%/)).toBeTruthy();
+    expect(screen.getByLabelText(/Conversation with/)).toBeTruthy();
   });
 });

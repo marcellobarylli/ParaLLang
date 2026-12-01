@@ -16,9 +16,9 @@ const encounter = (extra = {}) => ({
   currentObjective: OPEN[0], openObjectives: OPEN, transcript: [npc('n1', 'Ciao!')], ...extra,
 });
 
-test('a gate under way: the strict note and its hearts, with no count of replies', () => {
+test('a gate under way: its hearts, with no grey notes (the owner, 2026-12-01)', () => {
   const { container } = render(<DialoguePanel encounter={encounter()} language={italian} isLoading={false} onHelp={() => {}} beginner light={false} />);
-  expect(container.querySelector('.gate-note').textContent).toMatch(/A mistake costs a heart, and you say it again; missed accents and small typos cost nothing/);
+  expect(container.querySelector('.gate-note')).toBeNull();
   expect(container.querySelector('.hearts').textContent).toBe('♥♥♡');
   expect(container.querySelector('.exchange-count')).toBeNull();
 });
