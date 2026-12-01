@@ -11,7 +11,13 @@ import { createRandom } from '../util/random.js';
 // ground and the water, and steers round the trees and the great mushrooms. A flock's size is drawn from a normal
 // distribution (mean 20, SD 10, at least 1); its members share one pastel colour and one solid shape, and flocks
 // differ. A flock follows the camera loosely: its goal is picked near it, and a flock left far behind is replaced by
-// a new one (drawn afresh) in the fog round the camera. All of a flock is one mesh, its vertices written each frame (no instancing in the PS1 shader).
+// a new one (drawn afresh) in the fog round the camera. All of a flock is one mesh, its vertices written each frame (no
+// instancing in the PS1 shader).
+//
+// Round 248: the trees and mushrooms are kept further off (5 m) and steered round smoothly, every push growing from
+// nothing and the steering eased in, so a boid no longer jerks near a tree. And two hunters fly among the flocks:
+// single boids three times the size and 1.3 times as fast, which rest, then chase the nearest flock; the boids flee
+// them, so a flock opens round a hunter and closes again behind it.
 
 export const BOIDS = Object.freeze({
   flocks: 3,
@@ -22,7 +28,7 @@ export const BOIDS = Object.freeze({
   steer: 1.6, // the most acceleration, m/s²: gentle turns
   sight: 10, // a boid sees the flockmates within this many metres
   apart: 2.8, // and keeps this far from them
-  weights: Object.freeze({ cohesion: 0.4, alignment: 0.7, separation: 1.8, goal: 0.55, ground: 3, obstacle: 3.5 }),
+  weights: Object.freeze({ cohesion: 0.4, alignment: 0.7, separation: 1.8, goal: 0.55, ground: 3, obstacle: 2.6, flee: 5, chase: 1.2 }),
   // Height over the ground or the water: where a flock cruises, how low a swoop goes, and the least it keeps.
   altitude: Object.freeze({ cruise: Object.freeze([10, 28]), swoop: Object.freeze([2.5, 5]), clear: 1.8 }),
   swoop: Object.freeze({ every: Object.freeze([20, 45]), lasts: Object.freeze([10, 16]) }), // seconds
@@ -34,9 +40,34 @@ export const BOIDS = Object.freeze({
   behind: Object.freeze({ far: 130, angle: 1.75 }), // so does one this far off and this far (radians) round from the view
   jump: 45, // metres a second: a camera faster than this (the arrival from the sky, a cut) has the flocks placed again
   back: Object.freeze([120, 175]), // in the fog this far from the camera
-  margin: 2.5, // metres kept from a tree or a mushroom
+  // Round 248: the trees and the mushrooms are kept further off, and steered round smoothly (the owner: "they move
+  // jarringly when they get close to trees"). `margin` is kept clear of an obstacle's side and top; a gentle push
+  // begins `soft` metres beyond it; the path is looked along `look` seconds ahead.
+  margin: 5,
+  soft: 4,
   ahead: 1.4, // seconds of flight looked ahead for the ground
-  look: 3, // and for the obstacles
+  look: 4,
+  smooth: 0.3, // seconds: the steering is eased in over about this long, so no turn starts or stops at once
+  turn: 0.25, // seconds: and the way a boid faces, and its bank, follow its flight over about this long
+  // Round 248: the hunters (the owner: "single, larger boids (3x the size) that chase the boids, 1.3 times as fast").
+  // Each flies alone, rests a while, then picks the nearest flock and chases its nearest boid until it is close or
+  // tires; a boid flees one that comes near, so a flock opens round a hunter and closes again behind it.
+  hunters: Object.freeze({
+    count: 2,
+    scale: 3, // times a boid
+    speed: 1.3, // times a boid's speeds
+    agility: 1, // times a boid's acceleration: the same push at a higher speed turns wider, so a boid can out-turn it
+    sight: 90, // metres: a resting hunter picks a flock within this, else the nearest
+    catch: 4, // metres: as close as a chase gets before it breaks off (its momentum carries it a little closer)
+    chase: Object.freeze([10, 22]), // seconds a chase lasts at most, counted once it is within `strike` of its prey
+    strike: 35, // metres
+    approach: 40, // seconds it may take to come within `strike` before it gives up
+    rest: Object.freeze([8, 22]), // seconds between chases
+    altitude: Object.freeze([14, 34]), // where it rests, over the ground
+    apart: 12, // metres: hunters keep this far from each other
+    fear: 18, // metres: a boid flees a hunter this near
+    lead: 0.6, // seconds: a boid flees from where the hunter will be
+  }),
   chunk: 48, // the terrain's chunk (the trees are asked for per chunk)
 });
 
@@ -93,6 +124,8 @@ export function flockSize(next, { mean, sd, least } = BOIDS.size) {
   const z = Math.sqrt(-2 * Math.log(1 - next())) * Math.cos(2 * Math.PI * next()); // Box–Muller
   return Math.max(least, Math.round(mean + sd * z));
 }
+
+const smooth01 = (value) => { const u = Math.min(1, Math.max(0, value)); return u * u * (3 - 2 * u); };
 
 const clampLength = (v, most) => {
   const l = Math.hypot(v[0], v[1], v[2]);
@@ -228,48 +261,81 @@ export function createBoids(world, { terrain = world.terrain, obstacles = [], fl
       boid.p = [x + rng.range(-spread, spread), y + rng.range(-spread, spread) * 0.4, z + rng.range(-spread, spread)];
       const turn = heading + rng.range(-0.3, 0.3);
       boid.v = [Math.cos(turn) * BOIDS.speed.cruise, 0, Math.sin(turn) * BOIDS.speed.cruise];
+      boid.a = [0, 0, 0];
+      boid.f = null;
     }
     flock.swooping = false;
     flock.placed = true;
     pickGoal(flock, camera);
   }
 
-  // Steers a boid round an obstacle (a vertical cylinder, and a mushroom's cap) on its path: it looks along its
-  // velocity a few seconds ahead and turns aside, harder the sooner it would be in; one already in is pushed out.
-  function avoid(acc, boid, obstacle) {
-    const { p, v } = boid;
-    const now = inside(obstacle, p);
-    if (now > 0) {
-      const [dx, dz] = [p[0] - obstacle.x, p[2] - obstacle.z];
-      const d = Math.hypot(dx, dz) || 0.001;
-      const push = BOIDS.weights.obstacle * BOIDS.steer * (1 + now);
-      acc[0] += (dx / d) * push;
-      acc[2] += (dz / d) * push;
-      if (!obstacle.cap && obstacle.top - p[1] < 3) acc[1] += push * 0.5; // over a low tree's top
-      return;
-    }
-    for (let t = 0.5; t <= BOIDS.look; t += 0.5) {
-      const q = [p[0] + v[0] * t, p[1] + v[1] * t, p[2] + v[2] * t];
-      if (inside(obstacle, q) <= 0) continue;
-      // Aside: the part of "away from the middle" across the way it flies (to its right when heading dead on).
-      const speed = Math.hypot(v[0], v[2]) || 1;
-      const [fx, fz] = [v[0] / speed, v[2] / speed];
-      let [ax, az] = [q[0] - obstacle.x, q[2] - obstacle.z];
-      const along = ax * fx + az * fz;
-      [ax, az] = [ax - along * fx, az - along * fz];
-      let l = Math.hypot(ax, az);
-      if (l < 0.2) { [ax, az] = [fz, -fx]; l = 1; }
-      const push = BOIDS.weights.obstacle * BOIDS.steer * (1.3 - t / BOIDS.look);
-      // Under a mushroom's cap and rising into it: level off beneath it rather than go round it.
-      if (obstacle.cap && p[1] < obstacle.cap.from - BOIDS.margin && Math.hypot(p[0] - obstacle.x, p[2] - obstacle.z) < obstacle.cap.radius + BOIDS.margin) {
-        acc[1] -= push * 1.5;
-        return;
+  // Round 248: steers a flier (a boid or a hunter, `extra` metres wider than a boid) round an obstacle, a vertical
+  // cylinder to its top and a mushroom's cap above, smoothly: every push grows from nothing, so no turn starts at once.
+  // Two parts: a field that pushes out from the obstacle's side, from `soft` metres beyond the margin to full at the
+  // side; and a turn aside from the path, by how close the path will pass and how soon. Over a tree's top the push
+  // fades out within the margin, and near the top it also lifts.
+  function avoid(acc, { p, v }, obstacle, extra = 0) {
+    const margin = BOIDS.margin + extra;
+    const vertical = 1 - smooth01((p[1] - obstacle.top) / margin);
+    if (vertical <= 0) return;
+    // A mushroom's stem widens into its cap over the margin under the cap.
+    const radius = obstacle.cap
+      ? obstacle.radius + (obstacle.cap.radius - obstacle.radius) * smooth01((p[1] - obstacle.cap.from + margin) / margin)
+      : obstacle.radius;
+    const [rx, rz] = [p[0] - obstacle.x, p[2] - obstacle.z];
+    const d = Math.hypot(rx, rz) || 1e-3;
+    const reach = radius + margin;
+    if (d > reach + BOIDS.soft + Math.hypot(v[0], v[2]) * BOIDS.look) return;
+    const field = 1 - smooth01((d - radius) / (margin + BOIDS.soft));
+    // Within the margin the push steepens, so neither flockmates nor a goal can press a flier on into the side.
+    const deep = Math.max(0, 1 - (d - radius) / margin) ** 3 * 3;
+    let [ax, az] = [(rx / d) * (field * field + deep), (rz / d) * (field * field + deep)];
+    const s2 = v[0] * v[0] + v[2] * v[2];
+    if (s2 > 1e-4) {
+      const t = -(rx * v[0] + rz * v[2]) / s2; // seconds to the closest approach
+      if (t > 0 && t < BOIDS.look) {
+        const [cx, cz] = [rx + v[0] * t, rz + v[2] * t];
+        const m = Math.hypot(cx, cz);
+        if (m < reach) {
+          const sv = Math.sqrt(s2);
+          const [lx, lz] = m > 0.05 ? [cx / m, cz / m] : [v[2] / sv, -v[0] / sv]; // dead on: to its right
+          const w = (1 - m / reach) * (1 - smooth01(t / BOIDS.look)) * smooth01(t / 0.6);
+          ax += lx * w;
+          az += lz * w;
+        }
       }
-      acc[0] += (ax / l) * push;
-      acc[2] += (az / l) * push;
-      if (!obstacle.cap && obstacle.top - q[1] < 3) acc[1] += push * 0.6;
-      return;
     }
+    const k = BOIDS.weights.obstacle * BOIDS.steer * vertical;
+    acc[0] += ax * k;
+    acc[2] += az * k;
+    const near = Math.max(field, 1 - smooth01((d - radius) / margin));
+    if (!obstacle.cap) acc[1] += near * k * 0.5 * smooth01((p[1] - obstacle.top + 4) / 4); // up and over a top that is near
+    // Under a mushroom's cap and rising into it: level off beneath it.
+    else if (p[1] < obstacle.cap.from && d < obstacle.cap.radius + margin) acc[1] -= k * smooth01((p[1] - obstacle.cap.from + margin + BOIDS.soft) / BOIDS.soft);
+  }
+
+  // Round 248: a boid flees the hunters near it, from where each will be in a moment: the nearer, the harder (a
+  // chasing hunter more than a resting one), and a little upward.
+  function flee(acc, boid) {
+    for (const hunter of hunters) {
+      const lead = BOIDS.hunters.lead;
+      const d = [boid.p[0] - hunter.p[0] - hunter.v[0] * lead, boid.p[1] - hunter.p[1] - hunter.v[1] * lead, boid.p[2] - hunter.p[2] - hunter.v[2] * lead];
+      const l = Math.hypot(d[0], d[1], d[2]) || 1e-3;
+      if (l > BOIDS.hunters.fear) continue;
+      const w = (1 - l / BOIDS.hunters.fear) ** 2 * BOIDS.weights.flee * BOIDS.steer * (hunter.mode === 'chase' ? 1 : 0.5);
+      acc[0] += (d[0] / l) * w;
+      acc[1] += (d[1] / l) * w + w * 0.15;
+      acc[2] += (d[2] / l) * w;
+    }
+  }
+
+  // The ground and the water, under a flier and where it will be: pushed up within twice `clear` (plus `extra`).
+  function keepUp(acc, { p, v }, extra = 0) {
+    const ahead = [p[0] + v[0] * BOIDS.ahead, p[1] + v[1] * BOIDS.ahead, p[2] + v[2] * BOIDS.ahead];
+    const floor = Math.max(surface(p[0], p[2]), surface(ahead[0], ahead[2])) + extra;
+    const over = Math.min(p[1], ahead[1]) - floor;
+    const keep = BOIDS.altitude.clear * 2;
+    if (over < keep) acc[1] += (1 - Math.max(0, over) / keep) * BOIDS.weights.ground * BOIDS.steer;
   }
 
   function steer(flock, boid, near) {
@@ -297,14 +363,10 @@ export function createBoids(world, { terrain = world.terrain, obstacles = [], fl
     const g = [flock.goal[0] - boid.p[0], flock.goal[1] - boid.p[1], flock.goal[2] - boid.p[2]];
     const gl = Math.hypot(g[0], g[1], g[2]) || 1;
     for (let k = 0; k < 3; k += 1) acc[k] += ((g[k] / gl) * BOIDS.speed.cruise - boid.v[k]) * weights.goal;
-    // The ground and the water, under the boid and where it will be.
-    const ahead = [boid.p[0] + boid.v[0] * BOIDS.ahead, boid.p[1] + boid.v[1] * BOIDS.ahead, boid.p[2] + boid.v[2] * BOIDS.ahead];
-    const floor = Math.max(surface(boid.p[0], boid.p[2]), surface(ahead[0], ahead[2]));
-    const over = Math.min(boid.p[1], ahead[1]) - floor;
-    const keep = BOIDS.altitude.clear * 2;
-    if (over < keep) acc[1] += (1 - Math.max(0, over) / keep) * weights.ground * BOIDS.steer;
+    keepUp(acc, boid);
     for (const obstacle of near) avoid(acc, boid, obstacle);
-    return clampLength(acc, BOIDS.steer * 3);
+    flee(acc, boid);
+    return clampLength(acc, BOIDS.steer * 4);
   }
 
   function move(flock, dt, camera) {
@@ -331,48 +393,217 @@ export function createBoids(world, { terrain = world.terrain, obstacles = [], fl
       place(hatch(flocks.indexOf(flock)), camera, BOIDS.back);
       return;
     }
-    // The obstacles near the flock's middle (trees only when the flock is low enough to meet them).
-    const near = mushrooms.filter((m) => Math.hypot(m.x - middle[0], m.z - middle[2]) < m.cap.radius + 40);
-    if (middle[1] - surface(middle[0], middle[2]) < 26) near.push(...treesNear(middle[0], middle[2]));
-    for (const boid of flock.boids) boid.a = steer(flock, boid, near);
-    for (const boid of flock.boids) {
-      for (let k = 0; k < 3; k += 1) boid.v[k] += boid.a[k] * dt;
-      boid.v[1] *= 1 - Math.min(1, dt * 0.25); // level flight is the rest
-      const speed = Math.hypot(boid.v[0], boid.v[1], boid.v[2]) || 1;
-      const s = Math.min(BOIDS.speed.most, Math.max(BOIDS.speed.least, speed)) / speed;
-      for (let k = 0; k < 3; k += 1) { boid.v[k] *= s; boid.p[k] += boid.v[k] * dt; }
-      // Never under the ground or the water, whatever the steering did.
-      const least = surface(boid.p[0], boid.p[2]) + BOIDS.altitude.clear * 0.5;
-      if (boid.p[1] < least) { boid.p[1] = least; boid.v[1] = Math.max(0, boid.v[1]); }
+    // The obstacles near the flock's middle: the mushrooms, and the trees whatever the height (round 248: their push
+    // fades out over their tops, so none comes or goes at once).
+    const near = obstaclesNear(middle);
+    const raw = flock.boids.map((boid) => steer(flock, boid, near));
+    flock.boids.forEach((boid, i) => { fly(boid, raw[i], dt, BOIDS.speed, 0); clear(boid, near, 0); });
+  }
+
+  let guarded = 0; // how many times the last guard moved a flier (it should hardly ever have to)
+  // The last guard, as the ground's is: a flier is never inside a trunk, a stem or a cap (it is moved out to its side).
+  function clear(flier, near, extra) {
+    for (const obstacle of near) {
+      if (flier.p[1] > obstacle.top + extra) continue;
+      const capped = obstacle.cap && flier.p[1] > obstacle.cap.from - extra;
+      const side = (capped ? obstacle.cap.radius : obstacle.radius) + 0.4 + extra;
+      const [rx, rz] = [flier.p[0] - obstacle.x, flier.p[2] - obstacle.z];
+      const d = Math.hypot(rx, rz);
+      if (d >= side) continue;
+      const [ux, uz] = d > 1e-3 ? [rx / d, rz / d] : [1, 0];
+      guarded += 1;
+      flier.p[0] = obstacle.x + ux * side;
+      flier.p[2] = obstacle.z + uz * side;
+      const inward = flier.v[0] * ux + flier.v[2] * uz;
+      if (inward < 0) { flier.v[0] -= inward * ux; flier.v[2] -= inward * uz; }
     }
   }
 
-  // Each boid's corners, turned to face the way it flies (banked a little into its turn) and moved to where it is.
-  function draw(flock) {
-    const { positions, normals } = flock.base;
+  // The obstacles round a point: the mushrooms within reach of it and the trees of the chunks round it.
+  function obstaclesNear(at) {
+    const near = mushrooms.filter((m) => Math.hypot(m.x - at[0], m.z - at[2]) < m.cap.radius + 60);
+    near.push(...treesNear(at[0], at[2]));
+    return near;
+  }
+
+  // One step of a flier: its acceleration eased towards what the steering asks (round 248), its speed kept within
+  // `speeds`, and never under the ground or the water.
+  function fly(flier, wanted, dt, speeds, extra) {
+    const ease = 1 - Math.exp(-dt / BOIDS.smooth);
+    for (let k = 0; k < 3; k += 1) {
+      flier.a[k] += (wanted[k] - flier.a[k]) * ease;
+      flier.v[k] += flier.a[k] * dt;
+    }
+    flier.v[1] *= 1 - Math.min(1, dt * 0.25); // level flight is the rest
+    const speed = Math.hypot(flier.v[0], flier.v[1], flier.v[2]) || 1;
+    const s = Math.min(speeds.most, Math.max(speeds.least, speed)) / speed;
+    for (let k = 0; k < 3; k += 1) { flier.v[k] *= s; flier.p[k] += flier.v[k] * dt; }
+    const least = surface(flier.p[0], flier.p[2]) + BOIDS.altitude.clear * 0.5 + extra;
+    if (flier.p[1] < least) { flier.p[1] = least; flier.v[1] = Math.max(0, flier.v[1]); }
+  }
+
+  // Where a flier faces: its velocity, followed over BOIDS.turn seconds (round 248), and its bank into the turn.
+  function face(flier, dt) {
+    const speed = Math.hypot(flier.v[0], flier.v[1], flier.v[2]) || 1;
+    const ease = flier.f ? 1 - Math.exp(-dt / BOIDS.turn) : 1;
+    const f = (flier.f ?? [0, 0, 1]).map((value, k) => value + (flier.v[k] / speed - value) * ease);
+    const l = Math.hypot(f[0], f[1], f[2]) || 1;
+    flier.f = f.map((value) => value / l);
+    const bank = Math.max(-0.6, Math.min(0.6, (flier.a[0] * flier.f[2] - flier.a[2] * flier.f[0]) * 0.35));
+    flier.bank = (flier.bank ?? bank) + (bank - (flier.bank ?? bank)) * ease;
+  }
+
+  // A flier's corners written into `array` from `offset`: turned to face the way it faces and banked, moved to where it is.
+  function write(flier, base, pos, nor, offset) {
+    const { positions, normals } = base;
+    const f = flier.f;
+    // Right = up × forward, then up again from forward × right; the up leans with the bank.
+    let r = [f[2], 0, -f[0]];
+    const rl = Math.hypot(r[0], r[2]) || 1;
+    r = [r[0] / rl, 0, r[2] / rl];
+    let u = [f[1] * r[2] - f[2] * r[1], f[2] * r[0] - f[0] * r[2], f[0] * r[1] - f[1] * r[0]];
+    const [c, s] = [Math.cos(flier.bank), Math.sin(flier.bank)];
+    [r, u] = [r.map((v, k) => v * c + u[k] * s), u.map((v, k) => v * c - r[k] * s)];
+    for (let i = 0; i < positions.length; i += 3) {
+      const [x, y, z] = [positions[i], positions[i + 1], positions[i + 2]];
+      const [nx, ny, nz] = [normals[i], normals[i + 1], normals[i + 2]];
+      for (let k = 0; k < 3; k += 1) {
+        pos.array[offset + i + k] = flier.p[k] + r[k] * x + u[k] * y + f[k] * z;
+        nor.array[offset + i + k] = r[k] * nx + u[k] * ny + f[k] * nz;
+      }
+    }
+  }
+
+  function draw(flock, dt) {
     const pos = flock.mesh.geometry.attributes.position;
     const nor = flock.mesh.geometry.attributes.normal;
-    flock.boids.forEach((boid, b) => {
-      const speed = Math.hypot(boid.v[0], boid.v[1], boid.v[2]) || 1;
-      const f = [boid.v[0] / speed, boid.v[1] / speed, boid.v[2] / speed];
-      // Right = up × forward, then up again from forward × right; the up leans with the sideways pull.
-      const bank = Math.max(-0.6, Math.min(0.6, (boid.a[0] * f[2] - boid.a[2] * f[0]) * 0.35));
-      let r = [f[2], 0, -f[0]];
-      const rl = Math.hypot(r[0], r[2]) || 1;
-      r = [r[0] / rl, 0, r[2] / rl];
-      let u = [f[1] * r[2] - f[2] * r[1], f[2] * r[0] - f[0] * r[2], f[0] * r[1] - f[1] * r[0]];
-      const [c, s] = [Math.cos(bank), Math.sin(bank)];
-      [r, u] = [r.map((v, k) => v * c + u[k] * s), u.map((v, k) => v * c - r[k] * s)];
-      const offset = b * flock.corners * 3;
-      for (let i = 0; i < positions.length; i += 3) {
-        const [x, y, z] = [positions[i], positions[i + 1], positions[i + 2]];
-        const [nx, ny, nz] = [normals[i], normals[i + 1], normals[i + 2]];
-        for (let k = 0; k < 3; k += 1) {
-          pos.array[offset + i + k] = boid.p[k] + r[k] * x + u[k] * y + f[k] * z;
-          nor.array[offset + i + k] = r[k] * nx + u[k] * ny + f[k] * nz;
-        }
+    flock.boids.forEach((boid, b) => { face(boid, dt); write(boid, flock.base, pos, nor, b * flock.corners * 3); });
+    pos.needsUpdate = true;
+    nor.needsUpdate = true;
+  }
+
+  // ---- Round 248: the hunters ----
+  const H = BOIDS.hunters;
+  const hunterSpeeds = { least: BOIDS.speed.least * H.speed, cruise: BOIDS.speed.cruise * H.speed, most: BOIDS.speed.most * H.speed };
+  const hunterExtra = (BOIDS.scale * H.scale) / 2; // half its size: what it keeps clear beyond a boid's margin
+  const hunters = [];
+  function hatchHunter(h) {
+    const old = hunters[h];
+    if (old) {
+      group.remove(old.mesh);
+      old.mesh.geometry.dispose();
+      old.mesh.material.dispose();
+    }
+    const shape = names[Math.floor(rng.next() * names.length)];
+    const hue = rng.next();
+    const colour = pastel(hue, 0.6, 0.55); // deeper than a flock's: it is not one of them
+    const base = boidShape(shape, BOIDS.scale * H.scale);
+    const corners = base.positions.length / 3;
+    const geometry = new BufferGeometry();
+    geometry.setAttribute('position', new Float32BufferAttribute(new Float32Array(corners * 3), 3));
+    geometry.setAttribute('normal', new Float32BufferAttribute(new Float32Array(corners * 3), 3));
+    geometry.setAttribute('uv', new Float32BufferAttribute(new Float32Array(corners * 2), 2));
+    geometry.setAttribute('color', new Float32BufferAttribute(new Float32Array(corners * 3).fill(1), 3));
+    const mesh = new Mesh(geometry, createPS1Material(world.uniforms, { name: `hunter-${h}`, tint: colour.map((c) => c * BOIDS.bright) }));
+    mesh.name = `hunter:${h}`;
+    mesh.frustumCulled = false;
+    group.add(mesh);
+    hunters[h] = { shape, hue, colour, base, corners, mesh, p: [0, 0, 0], v: [0, 0, 0], a: [0, 0, 0], mode: 'rest', timer: 0, target: null, goal: [0, 0, 0], placed: false, chases: 0, passes: 0 };
+    return hunters[h];
+  }
+  for (let h = 0; h < (BOIDS.hunters.count ?? 0); h += 1) hatchHunter(h);
+
+  function restGoal(hunter, camera) {
+    const look = camera.getWorldDirection?.(new Vector3());
+    const facing = look && Math.hypot(look.x, look.z) > 0.1 ? Math.atan2(look.z, look.x) : null;
+    const a = facing !== null && rng.next() < BOIDS.facing ? facing + rng.range(-BOIDS.arc, BOIDS.arc) : rng.range(0, Math.PI * 2);
+    const d = rng.range(BOIDS.roam.least, BOIDS.roam.most);
+    const [x, z] = [camera.position.x + Math.cos(a) * d, camera.position.z + Math.sin(a) * d];
+    hunter.goal = [x, surface(x, z) + rng.range(...H.altitude), z];
+  }
+
+  function placeHunter(hunter, camera, [least, most]) {
+    const a = rng.range(0, Math.PI * 2);
+    const d = rng.range(least, most);
+    const [x, z] = [camera.position.x + Math.cos(a) * d, camera.position.z + Math.sin(a) * d];
+    const tops = treesNear(x, z).filter((t) => Math.hypot(x - t.x, z - t.z) < t.radius + BOIDS.margin + 4).map((t) => t.top + BOIDS.margin + hunterExtra);
+    hunter.p = [x, Math.max(surface(x, z) + rng.range(...H.altitude), ...tops), z];
+    const heading = rng.range(0, Math.PI * 2);
+    hunter.v = [Math.cos(heading) * hunterSpeeds.cruise, 0, Math.sin(heading) * hunterSpeeds.cruise];
+    hunter.a = [0, 0, 0];
+    hunter.f = null;
+    hunter.mode = 'rest';
+    hunter.timer = rng.range(2, H.rest[1] * 0.6); // the first chase comes soon
+    hunter.target = null;
+    hunter.placed = true;
+    restGoal(hunter, camera);
+  }
+
+  // A hunter's step: resting, it cruises to a goal near the camera; when its rest is over it picks the nearest flock
+  // within sight (else the nearest of all) and chases that flock's nearest boid, flying at where the boid will be,
+  // until it is within `catch` of one or the chase has lasted its time; then it rests again. It keeps off the ground
+  // and the obstacles as a boid does, wider by half its size.
+  function moveHunter(hunter, dt, camera) {
+    hunter.timer -= dt;
+    const flockMiddle = (flock) => [0, 1, 2].map((k) => flock.boids.reduce((sum, b) => sum + b.p[k], 0) / flock.size);
+    if (hunter.mode === 'rest' && hunter.timer <= 0 && flocks.some((f) => f.placed)) {
+      // A flock no other hunter is after, when there is one.
+      const taken = new Set(hunters.filter((other) => other !== hunter && other.mode === 'chase').map((other) => other.target));
+      const free = flocks.filter((f) => f.placed && !taken.has(f));
+      const placed = (free.length ? free : flocks.filter((f) => f.placed)).map((flock) => ({ flock, d: Math.hypot(...flockMiddle(flock).map((v, k) => v - hunter.p[k])) }));
+      const seen = placed.filter((entry) => entry.d < H.sight);
+      const pick = (seen.length ? seen : placed).sort((a, b) => a.d - b.d)[0];
+      Object.assign(hunter, { mode: 'chase', target: pick.flock, timer: rng.range(...H.chase), chases: hunter.chases + 1, closing: 0 });
+    }
+    const want = [0, 0, 0];
+    if (hunter.mode === 'chase') {
+      if (!flocks.includes(hunter.target)) hunter.target = null; // the flock was replaced
+      let prey = null;
+      let best = Infinity;
+      for (const boid of hunter.target?.boids ?? []) {
+        const d = Math.hypot(boid.p[0] - hunter.p[0], boid.p[1] - hunter.p[1], boid.p[2] - hunter.p[2]);
+        if (d < best) { best = d; prey = boid; }
       }
-    });
+      // Closing in from afar, the chase's time is not yet counted (but the approach has its own limit).
+      if (prey && best > H.strike) { hunter.timer += dt; hunter.closing = (hunter.closing ?? 0) + dt; }
+      if (!prey || best < H.catch || hunter.timer <= 0 || (hunter.closing ?? 0) > H.approach) {
+        // Close enough, or tired: away upward to rest.
+        if (prey && best < H.catch) hunter.passes += 1; // it reached the flock
+        Object.assign(hunter, { mode: 'rest', target: null, timer: rng.range(...H.rest), closing: 0 });
+        restGoal(hunter, camera);
+      } else {
+        const lead = Math.min(1.5, best / hunterSpeeds.most);
+        const aim = [0, 1, 2].map((k) => prey.p[k] + prey.v[k] * lead - hunter.p[k]);
+        const l = Math.hypot(aim[0], aim[1], aim[2]) || 1;
+        for (let k = 0; k < 3; k += 1) want[k] += ((aim[k] / l) * hunterSpeeds.most - hunter.v[k]) * BOIDS.weights.chase;
+      }
+    }
+    if (hunter.mode === 'rest') {
+      const g = [0, 1, 2].map((k) => hunter.goal[k] - hunter.p[k]);
+      const l = Math.hypot(g[0], g[1], g[2]) || 1;
+      if (Math.hypot(g[0], g[2]) < 12) restGoal(hunter, camera);
+      for (let k = 0; k < 3; k += 1) want[k] += ((g[k] / l) * hunterSpeeds.cruise - hunter.v[k]) * BOIDS.weights.goal;
+    }
+    // The other hunters: kept apart, as flockmates are, at a hunter's size.
+    for (const other of hunters) {
+      if (other === hunter) continue;
+      const d = [0, 1, 2].map((k) => hunter.p[k] - other.p[k]);
+      const l = Math.hypot(d[0], d[1], d[2]) || 1e-3;
+      const apart = H.apart;
+      if (l < apart) for (let k = 0; k < 3; k += 1) want[k] += (d[k] / l) * (1 - l / apart) ** 2 * BOIDS.weights.separation * BOIDS.steer * 2;
+    }
+    keepUp(want, hunter, hunterExtra);
+    for (const obstacle of obstaclesNear(hunter.p)) avoid(want, hunter, obstacle, hunterExtra);
+    clampLength(want, BOIDS.steer * 3 * H.agility);
+    fly(hunter, want, dt, hunterSpeeds, hunterExtra);
+    clear(hunter, obstaclesNear(hunter.p), hunterExtra);
+  }
+
+  function drawHunter(hunter, dt) {
+    const pos = hunter.mesh.geometry.attributes.position;
+    const nor = hunter.mesh.geometry.attributes.normal;
+    face(hunter, dt);
+    write(hunter, hunter.base, pos, nor, 0);
     pos.needsUpdate = true;
     nor.needsUpdate = true;
   }
@@ -383,15 +614,23 @@ export function createBoids(world, { terrain = world.terrain, obstacles = [], fl
     // A camera that moved too fast for any flock to follow (it came down from the sky, or cut): the flocks again round
     // where it is now, in front of it.
     const { x, z } = camera.position;
-    if (last && dt > 0 && Math.hypot(x - last[0], z - last[1]) / dt > BOIDS.jump) for (const flock of flocks) flock.placed = false;
+    if (last && dt > 0 && Math.hypot(x - last[0], z - last[1]) / dt > BOIDS.jump) for (const flier of [...flocks, ...hunters]) flier.placed = false;
     last = [x, z];
-    for (let f = 0; f < flocks.length; f += 1) {
-      if (!flocks[f].placed) place(flocks[f], camera, [30, 110]);
-      // Small steps, so a long frame does not throw a boid through a tree. (A step may replace the flock: slot f.)
-      const steps = Math.max(1, Math.ceil(dt / 0.05));
-      for (let n = 0; n < steps; n += 1) move(flocks[f], dt / steps, camera);
-      draw(flocks[f]);
+    // Small steps, so a long frame does not throw a boid through a tree. (A step may replace a flock: slot f.)
+    const steps = Math.max(1, Math.ceil(dt / 0.05));
+    for (let f = 0; f < flocks.length; f += 1) if (!flocks[f].placed) place(flocks[f], camera, [30, 110]);
+    for (const hunter of hunters) if (!hunter.placed) placeHunter(hunter, camera, [40, 120]);
+    for (let n = 0; n < steps; n += 1) {
+      for (let f = 0; f < flocks.length; f += 1) move(flocks[f], dt / steps, camera);
+      for (let h = 0; h < hunters.length; h += 1) {
+        // A hunter left behind is another, in the fog round the camera, as a flock is.
+        const far = Math.hypot(hunters[h].p[0] - x, hunters[h].p[2] - z);
+        if (far > BOIDS.away) placeHunter(hatchHunter(h), camera, BOIDS.back);
+        moveHunter(hunters[h], dt / steps, camera);
+      }
     }
+    for (const flock of flocks) draw(flock, dt);
+    for (const hunter of hunters) drawHunter(hunter, dt);
   }
 
   return {
@@ -401,8 +640,14 @@ export function createBoids(world, { terrain = world.terrain, obstacles = [], fl
     update,
     /** For tests and the playthrough script: every boid's place and velocity, by flock. */
     get boids() { return flocks.map((flock) => flock.boids.map(({ p, v }) => ({ p: [...p], v: [...v] }))); },
+    /** Round 248: the hunters: each one's shape, colour, place, velocity, mode ('rest' or 'chase'), chases so far, and how many of them reached their flock. */
+    get hunters() { return hunters.map(({ shape, hue, colour, p, v, mode, chases, passes }) => ({ shape, hue, colour, p: [...p], v: [...v], mode, chases, passes })); },
     get stats() {
-      return { flocks: flocks.length, boids: flocks.reduce((n, f) => n + f.size, 0), swooping: flocks.filter((f) => f.swooping).length, triangles: flocks.reduce((n, f) => n + (f.size * f.corners) / 3, 0) };
+      return {
+        flocks: flocks.length, boids: flocks.reduce((n, f) => n + f.size, 0), swooping: flocks.filter((f) => f.swooping).length,
+        hunters: hunters.length, chasing: hunters.filter((h) => h.mode === 'chase').length, guarded,
+        triangles: flocks.reduce((n, f) => n + (f.size * f.corners) / 3, 0) + hunters.reduce((n, h) => n + h.corners / 3, 0),
+      };
     },
   };
 }

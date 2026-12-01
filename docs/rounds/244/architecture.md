@@ -59,3 +59,8 @@ then drifted behind the hub's camera, 100 to 190 m off in the fog. Now: three go
 the camera (`BOIDS.facing`); a camera moving faster than 45 m/s (the arrival from the sky, a cut) has every flock
 placed again in front of where it is (`BOIDS.jump`); and a flock more than 130 m off and more than 100° round from
 the way the camera looks is replaced by a new one in the fog ahead (`BOIDS.behind`), as one left 240 m behind is.
+
+## Amendment 2026-12-01 (round 248): smoother avoidance and hunters
+
+Round 248 replaces decision 9's avoidance (a 2.5 m margin, half-second samples of the path) with a continuous one, 5 m
+clear, and eases the steering in; and adds two hunters that chase the flocks. See [round 248](../248/architecture.md).

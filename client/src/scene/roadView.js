@@ -407,6 +407,7 @@ export function createRoadView(canvas, { seed, pulled = [], onArrive = () => {},
     get flocks() { return boids.flocks; },
     get boids() { return boids.boids; },
     get boidStats() { return boids.stats; },
+    get hunters() { return boids.hunters; }, // round 248
     /** What the scene holds now, for the playthrough script. */
     get stats() { return { frame: { ...director.framing, free: freeRect(insets, size.width, size.height) }, mushrooms: rings.triangles, sinking: sinking ? Math.min(1, sinking.t / (HOLE.open + SINK.seconds + HOLE.close)) : null,
       // Round 243: the hole (how far open, 0 to 1, or null), the follower coming up (seconds in, and how far up), and the triangles of the abyss's fog.

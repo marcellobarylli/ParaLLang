@@ -72,7 +72,7 @@ describe('the boid flocks', () => {
   test('each flock is one mesh, one colour and one shape; the flocks differ', () => {
     const world = createEndlessWorld({ terrain });
     const boids = createBoids(world, { seed: 3, flocks: 6 });
-    const meshes = world.scene.getObjectByName('boids').children;
+    const meshes = world.scene.getObjectByName('boids').children.filter((mesh) => mesh.name.startsWith('flock:'));
     assert.equal(meshes.length, 6);
     boids.update(0.016, cameraAt(spot('open')));
     boids.flocks.forEach((flock, f) => {
@@ -97,8 +97,19 @@ describe('the boid flocks', () => {
       const surface = (x, z) => Math.max(terrain.heightAt(x, z), 0);
       let lowest = Infinity;
       const faults = { under: 0, tree: 0, mushroom: 0, speed: 0, apart: 0 };
+      // Round 248: how smoothly they fly: the jerk (the change of acceleration, m/s³) of every boid at every frame.
+      const jerks = [];
+      let before = null;
       for (let frame = 0; frame < 90 * 20; frame += 1) {
         boids.update(1 / 20, camera);
+        const now = boids.boids.flat();
+        if (before?.length === now.length) {
+          now.forEach((boid, i) => {
+            boid.acc = boid.v.map((value, k) => (value - before[i].v[k]) * 20);
+            if (before[i].acc) jerks.push(Math.hypot(...boid.acc.map((value, k) => value - before[i].acc[k])) * 20);
+          });
+        }
+        before = now;
         if (frame % 5) continue;
         for (const flock of boids.boids) {
           const middle = [0, 1, 2].map((k) => flock.reduce((sum, b) => sum + b.p[k], 0) / flock.length);
@@ -108,7 +119,7 @@ describe('the boid flocks', () => {
             if (over < BOIDS.altitude.clear * 0.5 - 1e-6) faults.under += 1;
             const speed = Math.hypot(...v);
             if (speed < BOIDS.speed.least - 1e-6 || speed > BOIDS.speed.most + 1e-6) faults.speed += 1;
-            if (Math.hypot(p[0] - middle[0], p[1] - middle[1], p[2] - middle[2]) > 40) faults.apart += 1;
+            if (Math.hypot(p[0] - middle[0], p[1] - middle[1], p[2] - middle[2]) > 50) faults.apart += 1; // round 248: a hunter may split a flock for a while
             for (const t of treesAround(p[0], p[2])) {
               if (p[1] < t.y + t.height * 0.9 && Math.hypot(p[0] - t.x, p[2] - t.z) < Math.max(0.6, t.height * 0.15)) faults.tree += 1;
             }
@@ -121,6 +132,11 @@ describe('the boid flocks', () => {
         }
       }
       assert.deepEqual(faults, { under: 0, tree: 0, mushroom: 0, speed: 0, apart: 0 });
+      // Round 248: no jarring turns. Before the round, among trees, one boid-frame in a hundred had a jerk over 190.
+      jerks.sort((a, b) => a - b);
+      const p99 = jerks[Math.floor(jerks.length * 0.99)];
+      assert.ok(p99 < 15, `the 99th percentile of jerk is ${p99.toFixed(1)} m/s³`);
+      assert.ok(boids.stats.guarded <= 3, `the last guard moved a flier ${boids.stats.guarded} times`);
       // A swoop comes low: within a few metres of open ground, or just over the treetops.
       assert.ok(lowest < (where === 'open' ? 7 : 12), `lowest ${lowest}`);
       assert.ok(boids.stats.boids > 0);
@@ -145,8 +161,72 @@ describe('the boid flocks', () => {
       const middle = [0, 2].map((k) => flock.reduce((sum, b) => sum + b.p[k], 0) / flock.length);
       assert.ok(Math.hypot(middle[0] - camera.position.x, middle[1] - camera.position.z) <= BOIDS.away + 10);
     }
-    assert.equal(world.scene.getObjectByName('boids').children.length, BOIDS.flocks, 'the old meshes are gone');
+    assert.equal(world.scene.getObjectByName('boids').children.length, BOIDS.flocks + BOIDS.hunters.count, 'the old meshes are gone');
   });
+});
+
+// Round 248: the hunters: single boids three times the size and 1.3 times as fast, that chase the flocks; the boids
+// flee them, so a flock opens round a hunter and closes again behind it.
+describe('the hunters', () => {
+  test('two, alone, three times a boid\'s size, one colour and shape each, deeper than a flock\'s', () => {
+    const world = createEndlessWorld({ terrain });
+    const boids = createBoids(world, { seed: 3 });
+    boids.update(0.05, cameraAt(spot('open')));
+    const meshes = world.scene.getObjectByName('boids').children.filter((mesh) => mesh.name.startsWith('hunter:'));
+    assert.equal(meshes.length, BOIDS.hunters.count);
+    assert.deepEqual([BOIDS.hunters.scale, BOIDS.hunters.speed], [3, 1.3]);
+    boids.hunters.forEach((hunter, h) => {
+      const reach = Math.max(...boidShape(hunter.shape, BOIDS.scale * 3).positions.map(Math.abs));
+      const small = Math.max(...boidShape(hunter.shape).positions.map(Math.abs));
+      assert.ok(Math.abs(reach / small - 3) < 1e-6, 'three times the size of a boid of its shape');
+      assert.equal(meshes[h].geometry.attributes.position.count, boidShape(hunter.shape).positions.length / 3, 'one solid');
+      assert.ok(Math.min(...hunter.colour) < 0.6, 'deeper than a pastel flock');
+    });
+  });
+
+  for (const where of ['open', 'forest']) {
+    test(`over ${where} ground: up to 1.3 times as fast, they chase and reach the flocks, which flee; nothing hits a tree, a mushroom or the ground`, () => {
+      const at = spot(where);
+      const camera = cameraAt(at);
+      const mushrooms = [{ x: at[0] + 40, z: at[1], height: 65, cap: 23, stem: 5 }];
+      const world = createEndlessWorld({ terrain });
+      const boids = createBoids(world, { seed: 6, obstacles: mushrooms });
+      const surface = (x, z) => Math.max(terrain.heightAt(x, z), 0);
+      const most = BOIDS.speed.most * BOIDS.hunters.speed;
+      let fastest = 0;
+      let fleeing = 0; // boids within a chasing hunter's fear, faster than cruising
+      const faults = { under: 0, tree: 0, mushroom: 0, speed: 0, together: 0 };
+      for (let frame = 0; frame < 120 * 20; frame += 1) {
+        boids.update(1 / 20, camera);
+        if (frame % 4) continue;
+        const hunters = boids.hunters;
+        for (const { p, v, mode } of hunters) {
+          const speed = Math.hypot(...v);
+          fastest = Math.max(fastest, speed);
+          if (speed > most + 1e-6 || speed < BOIDS.speed.least * BOIDS.hunters.speed - 1e-6) faults.speed += 1;
+          if (p[1] - surface(p[0], p[2]) < BOIDS.altitude.clear * 0.5) faults.under += 1;
+          for (const t of treesAround(p[0], p[2])) if (p[1] < t.y + t.height * 0.9 && Math.hypot(p[0] - t.x, p[2] - t.z) < Math.max(0.6, t.height * 0.15)) faults.tree += 1;
+          const ground = terrain.heightAt(mushrooms[0].x, mushrooms[0].z);
+          const radius = p[1] > ground + 65 * 0.68 ? 23 : 5;
+          if (p[1] < ground + 65 && Math.hypot(p[0] - mushrooms[0].x, p[2] - mushrooms[0].z) < radius) faults.mushroom += 1;
+          if (mode !== 'chase') continue;
+          for (const flock of boids.boids) for (const boid of flock) {
+            if (Math.hypot(...boid.p.map((value, k) => value - p[k])) < BOIDS.hunters.fear && Math.hypot(...boid.v) > BOIDS.speed.cruise + 0.4) fleeing += 1;
+          }
+        }
+        const [a, b] = hunters;
+        if (b && Math.hypot(...a.p.map((value, k) => value - b.p[k])) < 3) faults.together += 1;
+      }
+      assert.deepEqual(faults, { under: 0, tree: 0, mushroom: 0, speed: 0, together: 0 });
+      assert.ok(fastest > most * 0.97, `a chase reaches 1.3 times a boid's top speed (${fastest.toFixed(2)} of ${most.toFixed(2)} m/s)`);
+      const chases = boids.hunters.reduce((n, h) => n + h.chases, 0);
+      const passes = boids.hunters.reduce((n, h) => n + h.passes, 0);
+      assert.ok(chases >= 4, `${chases} chases in two minutes`);
+      assert.ok(passes >= chases / 2, `${passes} of ${chases} chases reached their flock`);
+      assert.ok(fleeing > 50, `boids fled a hunter (${fleeing} readings)`);
+      assert.ok(boids.stats.guarded <= 3, `the last guard moved a flier ${boids.stats.guarded} times`);
+    });
+  }
 });
 
 // Round 245: the follower of the boids is the follower of the void's figure dressed for a safari.

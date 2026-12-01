@@ -21,6 +21,9 @@ await game.run(async ({ page, check, shot }) => {
   const stats = await page.evaluate(() => window.__parallangRoad.boidStats);
   const flocks = await page.evaluate(() => window.__parallangRoad.flocks);
   check(stats.flocks === 3, `three flocks (${flocks.map((f) => `${f.size} ${f.shape}`).join(', ')})`);
+  // Round 248: the hunters.
+  const hunters = await page.evaluate(() => window.__parallangRoad.hunters);
+  check(stats.hunters === 2 && hunters.length === 2, `two hunters (${hunters.map((h) => h.shape).join(', ')})`);
   check(flocks.every((f) => Number.isInteger(f.size) && f.size >= 1), 'every flock has a whole number of boids, at least one');
   check(new Set(flocks.map((f) => f.hue.toFixed(3))).size === flocks.length, 'each flock its own colour');
   // Read for thirty seconds: the boids' height over the ground, their speed, and how many are on the screen (the
