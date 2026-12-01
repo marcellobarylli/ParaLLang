@@ -128,7 +128,7 @@ export function buildNarrationMessages({
       wordsPer20: Math.round(targetRatio * 20),
       // Round 130: the narration's own share of target-language words, half the line's and at most 30%.
       narrativeRatio: Math.round(narrativeRatio(targetRatio) * 100),
-      narrativePer40: Math.max(1, Math.round(narrativeRatio(targetRatio) * 40)),
+      narrativePer20: Math.max(1, Math.round(narrativeRatio(targetRatio) * 20)), // round 254: the narration is about 20 words
       dialogueRules,
       learningData: JSON.stringify(targetData(objectives, vocabularyById)),
       ambientVocabulary: ambientLine(language, ambientEntries),

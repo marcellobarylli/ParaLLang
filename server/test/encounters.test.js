@@ -12,7 +12,7 @@ import { buildNarrationMessages } from '../src/llm/prompt-builder.js';
 import { FixtureProvider, fixedNow } from './helpers.js';
 
 const contentRoot = resolve(import.meta.dirname, '..', '..', 'content');
-const golden = JSON.parse(await readFile(resolve(import.meta.dirname, 'fixtures', 'gerald-prompts-r236.json'), 'utf8'));
+const golden = JSON.parse(await readFile(resolve(import.meta.dirname, 'fixtures', 'gerald-prompts-r254.json'), 'utf8'));
 
 const character = {
   id: 'charcutier_fixture', name: 'Bernard', species: 'Charcutier',
@@ -125,7 +125,8 @@ async function runtime(t, contentDir) {
 // Round 197: for the conversation after the greeting (follow-up questions, the bridge to an open objective, the closing).
 // Round 236: for questions about something on the table, the greeting that sets up and ends on its invitation, and an
 // objective with no bridge raised through its setup, after the playtest of nonsensical questions.
-test("Gerald's narration prompts match the round 236 fixture and carry the style guide", () => {
+// Round 254: for the narration halved (one or two short sentences, about 20 words) and the footnote with it.
+test("Gerald's narration prompts match the round 254 fixture and carry the style guide", () => {
   for (const code of ['it', 'es']) {
     const c = loadGameContent({ language: code });
     const base = { language: c.language, character: c.character, styleGuide: c.styleGuide, locationName: 'The Coffee Cart', vocabularyById: c.vocabularyById };
@@ -139,7 +140,7 @@ test("Gerald's narration prompts match the round 236 fixture and carry the style
     assert.match(greeting[0].content, /- The narrator may add a footnote \(the footnote field\)/);
     assert.match(greeting[0].content, /Delivers a verdict on every translation like a wine taster addressing a court/);
     assert.doesNotMatch(greeting[0].content, /word-level breakdowns/);
-    assert.match(greeting[0].content, /about 13% of its words \(in a 40-word narrative, about 5\)/);
+    assert.match(greeting[0].content, /about 13% of its words \(in a 20-word narrative, about 3\)/);
     // Round 156: the narrator's voice, its rules, and what it knows and never says, between the style and the language rules.
     assert.match(greeting[0].content, /Narrator: a storybook narrator telling the player their own story, in the second person and the present tense/);
     assert.doesNotMatch(greeting[0].content, /inclined to explain a thing by making it worse/);

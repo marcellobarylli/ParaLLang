@@ -7,7 +7,7 @@ NOW: {{state}}
 WITH THE PLAYER: {{party}}
 
 RULES:
-- One or two sentences, at most 40 words, in English only. Write no word of {{language.name}} or of any language other than English, not even a greeting, and do not repeat a non-English word from the description.
+- One short sentence, at most 20 words, in English only. Write no word of {{language.name}} or of any language other than English, not even a greeting, and do not repeat a non-English word from the description.
 - Narration only: no dialogue, no quotations, no signs or plaques read aloud.
 - Add one small, passing detail of this moment: {{detail}}, drawn from something already in the description or under NOW. If that kind of detail does not fit this place, use a sound instead. Do not repeat the description, and do not contradict it or the facts under NOW and WITH THE PLAYER.
 - Find the joke in this place itself: its objects, its trade, its keeper, or a comparison in the spirit of its description. Avoid generic office humour: no approvals, complaints, forms, applications, fees, budgets or paperwork.

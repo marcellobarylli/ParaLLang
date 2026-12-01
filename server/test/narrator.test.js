@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { loadGameContent } from '../src/content-loader.js';
-import { matches, passageView, selectPassage, toSegments } from '../src/narration.js';
+import { TRUTH, matches, passageView, selectPassage, toSegments } from '../src/narration.js';
 import { api, createRuntime } from './helpers.js';
 import { moveTo, road, roadRuntime, talkHere } from './road-helpers.js';
 
@@ -29,7 +29,8 @@ test('the written passages keep the voice: told to "you", in the present, and no
     assert.match(passage.text, /\b[Yy]ou(r)?\b|^The |^A |^Snow /, `${passage.id} is told to the player or describes what they see`);
     assert.doesNotMatch(passage.text, /\b(web|graph|stitched to|other worlds?|are threads)\b/i, `${passage.id} explains nothing`);
     assert.doesNotMatch(passage.text, /\byou (think|feel|decide|realise|realize|understand|wonder)\b/i, `${passage.id} does not speak for the player`);
-    assert.ok(passage.text.split(/\s+/).length <= 60, `${passage.id} is short`);
+    // Round 254: halved on the owner's word; a passage is one or two short sentences (it was at most 60 words).
+    assert.ok(passage.text.replace(TRUTH, '').split(/\s+/).length <= 30, `${passage.id} is short`);
   }
   // Some hint, with a word for sewing where a word for a road is expected; most do not.
   const hinting = content.passages.filter((passage) => /\b(thread|hem|seam|string|pulled tight|sleeve)\b/.test(passage.text));
@@ -53,7 +54,7 @@ test('choosing a passage: a once-only one first, then the most particular, and t
 
 test('a passage is sent as segments, the shape that later holds spans of other kinds', () => {
   assert.deepEqual(toSegments('  You  walk.\n  The road goes on. '), [{ text: 'You walk. The road goes on.' }]);
-  assert.deepEqual(passageView(byId('path_snow')), { id: 'path_snow', segments: [{ text: 'Snow lies on everything but the road. The road is clear, though nobody clears it.' }] });
+  assert.deepEqual(passageView(byId('path_snow')), { id: 'path_snow', segments: [{ text: 'Snow lies on everything but the road. Nobody clears it.' }] });
   assert.equal(passageView(null), null);
 });
 

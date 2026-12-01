@@ -34,9 +34,9 @@ test('the narration share is half the line\'s, capped, and the prompt states it 
   const c = loadGameContent({ language: 'it' });
   const base = { language: c.language, character: c.character, styleGuide: c.styleGuide, locationName: 'The Coffee Cart', vocabularyById: c.vocabularyById, objectives: c.encounter.objectives };
   const at = (ratio) => buildNarrationMessages({ ...base, targetRatio: ratio })[0].content;
-  assert.match(at(0.25), /Narrative text is English prose with a few Italian words dropped in: about 13% of its words \(in a 40-word narrative, about 5\)/);
-  assert.match(at(0.5), /about 25% of its words \(in a 40-word narrative, about 10\)/);
-  assert.match(at(0.9), /about 30% of its words \(in a 40-word narrative, about 12\)/);
+  assert.match(at(0.25), /Narrative text is English prose with a few Italian words dropped in: about 13% of its words \(in a 20-word narrative, about 3\)/);
+  assert.match(at(0.5), /about 25% of its words \(in a 20-word narrative, about 5\)/);
+  assert.match(at(0.9), /about 30% of its words \(in a 20-word narrative, about 6\)/);
   assert.match(at(0.25), /never a word the learning data below asks the player to say/);
   assert.match(at(0.25), /List every Italian word or phrase of the narrative in `narrative_words`/);
   assert.match(at(0.25), /- Narrative text is English prose; the few target-language words in it are the ones the language rules ask for/);

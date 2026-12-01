@@ -32,7 +32,7 @@ export function correctionNote(language, ratio) {
 }
 
 export const ATMOSPHERE_MAX_LENGTH = 300;
-export const FOOTNOTE_MAX_LENGTH = 200; // round 081
+export const FOOTNOTE_MAX_LENGTH = 120; // round 081; round 254 (a footnote of under 15 words) from 200
 // Round 129: beginner mode. A conversation's hearts, each of which pays for one corrected answer, and the longest
 // correction kept. CORRECTED_NOTE is told to the narrator when a correction closed an objective.
 // Round 130: the narration's tappable words. A listed word is kept when it is short, has a short meaning and stands
