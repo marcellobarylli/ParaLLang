@@ -34,6 +34,15 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-12-01: the two languages in parallel (the owner, no round)
+
+A character's colour-matched line and its translation now start at the same edge (the translation's grey left rule and
+indent are gone) and two white parallel lines stand between them (`client/src/index.css`, `.bilingual-text`); the
+word-by-word reveal of both together is unchanged. The portfolio trailer shows it: Hub's line is filmed at full
+immersion so its translation comes with it and both are written together (`capture.mjs`), and the last card is
+animated (`title.mjs`): two alike white lines are drawn, part, and "ParaLLang" appears between them. The trailer's
+words are unchanged. Seen in the trailer's frames (headless Chrome), not on a phone.
+
 ## Addendum 2026-12-01: round 258, the run's first line said plainly
 
 The greeting of a run's first conversation on the road (the road's `step` 0) has its own turn prompt,

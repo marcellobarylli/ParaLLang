@@ -338,16 +338,16 @@ await game.run(async ({ page, tap, say, runtime, check }) => {
   await page.evaluate(() => { window.__parallangPull.speed = 1.3; });
   await record(page, 'stitch', { until: () => window.__parallangPull?.phase === 'after', most: 60 });
   await record(page, 'stitch-after', { seconds: 1.5 });
+  // The owner (2026-12-01): both languages are written at the same time. At full immersion the translation comes with
+  // the line (learning-service.js, round 148), so Hub's line and its translation appear word by word together.
+  await page.evaluate(() => window.__parallang.store.getState().setImmersion(1));
   await page.locator('.pull-event').getByRole('button', { name: 'Continue' }).evaluate((button) => button.click());
 
-  // 5. The follower of the void comes up out of the hole and talks; its line is translated, in matching colours.
+  // 5. The follower of the void comes up out of the hole and talks; its line and its translation appear together, in
+  // matching colours.
   const greeted = () => Boolean(document.querySelector('main[aria-label="Conversation with Hub"] article.npc-message'));
   // The line and its translation alone: the unit's word help and the note on hints are not part of the shot.
   await page.addStyleTag({ content: '.word-actions, .protected-note { visibility: hidden !important; }' });
   await record(page, 'follower', { until: greeted, most: 40 });
-  await record(page, 'follower-talks', { seconds: 2.5 });
-  const translate = page.getByRole('button', { name: 'Translate sentence' }).first();
-  await translate.waitFor({ timeout: 30000 });
-  await translate.evaluate((button) => button.click());
-  await record(page, 'follower-translated', { seconds: 5 });
+  await record(page, 'follower-talks', { seconds: 7 });
 });

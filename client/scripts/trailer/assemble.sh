@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # The portfolio trailer: cuts the frames of capture.mjs (<take>) and descent.mjs (<descent>) into one loop, with the
-# title (title.mjs, <title.png>, transparent) over the spores at the end, and writes <out>/parallang-trailer.gif and .mp4.
+# title (title.mjs: <title>/NNNN.png, transparent, at the source rate) over the spores at the end, and writes
+# <out>/parallang-trailer.gif and .mp4.
 #
-#   client/scripts/trailer/assemble.sh <take> <descent> <title.png> <out> [source fps, 30]
+#   client/scripts/trailer/assemble.sh <take> <descent> <title> <out> [source fps, 30]
 #
 # The frames are 2560 x 1440 (1280 x 720 drawn twice over), filmed at the source rate (capture.mjs --fps); the frame
 # numbers below are counted at 15 a second and scaled to it. The cut is made at 1280 x 720 at the source rate. The MP4
@@ -49,14 +50,16 @@ ffmpeg -loglevel error -y -i "$WORK/stitch.mp4" -vf "tpad=stop_mode=clone:stop_d
 seg rise     "$TAKE/follower" 78 62 1.3
 # The conversation panel's text, about at its own size in the GIF: 560 x 315 CSS pixels of it.
 HUB=$(crop 1440 330 1120)
-join_runs hub "$TAKE/follower-talks" 18 20 "$HUB" "$TAKE/follower-translated" 0 62 "$HUB"
+# The owner (2026-12-01): Hub's line and its translation are written at the same time, word by word, then held.
+seg hub "$TAKE/follower-talks" 0 82 1 "$HUB"
 # Vessel's line alone (the owner: only it, nothing else): from its arrival, word by word, to 3 s after "Follow me."
 VESSEL="$(crop 1742 936 756),fillborders=bottom=6:mode=smear" # the edge of the box under it smeared out
 join_runs vessel "$DESCENT/vessel-said" 0 30 "$VESSEL" "$DESCENT/vessel-translated" 0 59 "$VESSEL"
 seg descent  "$DESCENT/descent" 0 1000 1.69 # 1.3 times 1.3 (the owner)
-# The end (the owner): the spores go on falling past in the shaft, and the name comes up slowly among them.
-ffmpeg -loglevel error -y -framerate "$FPS" -i "$DESCENT/shaft/%04d.jpg" -loop 1 -framerate "$FPS" -i "$TITLE" \
-  -filter_complex "[0:v]setpts=PTS/1.3,scale=${W}:${H}:flags=lanczos,setsar=1[b];[1:v]scale=${W}:${H}:flags=lanczos,format=rgba,fade=in:st=0.6:d=2.6:alpha=1[t];[b][t]overlay=shortest=1,fps=${FPS},format=yuv420p" \
+# The end (the owner): the spores go on falling past in the shaft, and the name comes up among them: two parallel
+# lines are drawn, part, and the name appears between them (title.mjs times it; its last frame is held).
+ffmpeg -loglevel error -y -framerate "$FPS" -i "$DESCENT/shaft/%04d.jpg" -framerate "$FPS" -i "$TITLE/%04d.png" \
+  -filter_complex "[0:v]setpts=PTS/1.3,scale=${W}:${H}:flags=lanczos,setsar=1[b];[1:v]scale=${W}:${H}:flags=lanczos,format=rgba[t];[b][t]overlay=eof_action=repeat,fps=${FPS},format=yuv420p" \
   -c:v libx264 -crf 12 "$WORK/shaft.mp4"
 printf "file '%s'\nfile '%s'\n" "$WORK/descent.mp4" "$WORK/shaft.mp4" > "$WORK/tail.txt"
 ffmpeg -loglevel error -y -f concat -safe 0 -i "$WORK/tail.txt" -c copy "$WORK/tail.mp4"

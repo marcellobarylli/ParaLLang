@@ -249,6 +249,10 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 /* Round 149: the line and its translation stand together; the words come after. */
 .bilingual-text .native-line { margin-bottom: .45rem; }
 .bilingual-text .native-line + .translation { margin-top: 0; }
+/* The owner (2026-12-01): ParaLLang's two languages run in parallel. A character's line and its translation start at
+   the same edge, with no indent, and two white parallel lines stand between them. */
+.bilingual-text .translation { border-left: 0; padding-left: 0; }
+.bilingual-text .translation::before { content: ''; display: block; height: 3px; margin: 0 0 .55rem; border-block: 1.5px solid #fff; }
 .word-help { font-size: .85rem; }
 .protected-note { display: block; margin-top: .55rem; }
 .player-message { margin: 1rem 0 1rem auto; max-width: 78%; width: fit-content; padding: .6rem .85rem; background: rgb(255 255 255 / .13); border: 2px solid; border-color: rgb(255 255 255 / .45) rgb(0 0 0 / .65) rgb(0 0 0 / .65) rgb(255 255 255 / .45); }
