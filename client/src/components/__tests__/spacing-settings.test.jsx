@@ -27,8 +27,8 @@ test('the spacing and the spread are shown in developer mode only; the spacing a
   expect(await screen.findByText(/could not be changed/)).toBeTruthy();
 
   const spread = screen.getByLabelText('Spread of the Hollow');
+  expect(spread.value).toBe('2.5'); // the owner's default
+  await user.selectOptions(spread, '1');
+  expect(hollowSpread()).toBe(1);
   expect(spread.value).toBe('1');
-  await user.selectOptions(spread, '2');
-  expect(hollowSpread()).toBe(2);
-  expect(spread.value).toBe('2');
 });

@@ -4,7 +4,7 @@
 import { describe, expect, test } from 'vitest';
 import { landKey, landOf } from '../land.js';
 import { createWebWave } from '../pullEvent.js';
-import { HOLLOW_SPREADS, SPACINGS, hollowSpread, setHollowSpread } from '../devSettings.js';
+import { HOLLOW_SPREAD, HOLLOW_SPREADS, SPACINGS, hollowSpread, setHollowSpread } from '../devSettings.js';
 import { ROAD_CAMERA, createRoadDirector } from '../scene/roadDirector.js';
 
 const SEED = 4242;
@@ -57,14 +57,15 @@ test('a walk on a wider graph glides as fast and may take as much longer as the 
   expect(durations[2]).toBeGreaterThan(durations[1]);
 });
 
-test('the Hollow\'s spread is kept in this browser: 1, 2 or 2.5, 1 when none is kept or it cannot be read', () => {
+test('the Hollow\'s spread is kept in this browser: 1, 2 or 2.5, the owner\'s 2.5 when none is kept or it cannot be read', () => {
   const storage = memory();
   expect(HOLLOW_SPREADS).toEqual([1, 2, 2.5]);
-  expect(hollowSpread(storage)).toBe(1);
-  expect(setHollowSpread(2.5, storage)).toBe(2.5);
-  expect(storage.values.get('parallang.hollowSpread')).toBe('2.5'); // the key roadView.js has read since step 2
+  expect(HOLLOW_SPREAD).toBe(2.5);
   expect(hollowSpread(storage)).toBe(2.5);
-  expect(setHollowSpread(7, storage)).toBe(1);
-  expect(storage.values.has('parallang.hollowSpread')).toBe(false);
-  expect(hollowSpread({ getItem() { throw new Error('private'); } })).toBe(1);
+  expect(setHollowSpread(1, storage)).toBe(1);
+  expect(storage.values.get('parallang.hollowSpread')).toBe('1'); // the key roadView.js reads
+  expect(hollowSpread(storage)).toBe(1);
+  expect(setHollowSpread(7, storage)).toBe(2.5);
+  expect(hollowSpread(storage)).toBe(2.5);
+  expect(hollowSpread({ getItem() { throw new Error('private'); } })).toBe(2.5);
 });

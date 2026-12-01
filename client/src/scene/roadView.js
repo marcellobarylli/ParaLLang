@@ -9,7 +9,6 @@
 import { CircleGeometry, Color, Group, Matrix4, Mesh, MeshBasicMaterial, PerspectiveCamera, Quaternion, Scene, Vector3, WebGLRenderer } from 'three';
 import { ENDLESS, atmosphereFor, chunkHeightAt, createCairn, createEndlessWorld, createFollower, createHole, createLandmark, createMushrooms, createPS1Pipeline, createStandIn, createTrack, createWeatherEffects, loadModels } from '@parallang/aesthetic';
 import { landOf } from '../land.js';
-import { hollowSpread } from '../devSettings.js'; // round 255: the developer's setting (Settings)
 import { clearOfWays } from './wayClearance.js';
 import { currentWeather, onWeatherPin, pinWeather } from './weatherClock.js';
 import { createRoadDirector, titleDistance } from './roadDirector.js';
@@ -42,6 +41,9 @@ export const DESCENT = Object.freeze({
 });
 const loadHollow = () => import('@parallang/aesthetic/hollow');
 const quaternionLooking = (eye, target, up) => new Quaternion().setFromRotationMatrix(new Matrix4().lookAt(eye, target, up));
+// The owner (2026-12-01): 2.5 by default; the developer's setting (`parallang.hollowSpread`: 1, 2 or 2.5) overrides it.
+export const HOLLOW_SPREAD = 2.5;
+const hollowSpread = () => { try { const value = Number(globalThis.localStorage?.getItem('parallang.hollowSpread')); return [1, 2, 2.5].includes(value) ? value : HOLLOW_SPREAD; } catch { return HOLLOW_SPREAD; } };
 
 /**
  * Starts rendering the road of `seed` into `canvas`. Throws if WebGL is not available.

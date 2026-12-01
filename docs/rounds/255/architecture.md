@@ -372,3 +372,7 @@ stepped from the console.
 Seen at each spacing: at 1× a walk of 222 m took 12.0 s (the cap); at 2× the map framed wider and the sites ahead
 included the start village's crossings, a walk of 272 m took 16.3 s; at 2.5× seven sites ahead on long ways, a walk of
 641 m (two ways) took 28.2 s. Pictures `shots/4b-*`. Back at 1× the view was rebuilt on the 88 m graph at the new site.
+
+7. **The Hollow's spread defaults to 2.5** (the owner's choice, passed on by the main session): `devSettings.js`'s
+   `HOLLOW_SPREAD`, and the setting always writes `parallang.hollowSpread`, which `roadView.js` reads itself (its own
+   `HOLLOW_SPREAD` fallback); `roadView.js` no longer imports the getter. The graph's spacing stays 1× for players.
