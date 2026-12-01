@@ -179,3 +179,12 @@ back-and-forth way back (`client/src/scene/__tests__/finalePath.test.js`). Repla
 road (a short journey, the developer's jump to the B2 test): the rise ends 50.0 m over the surface, the flight climbs
 to 70.5 m (50 over the land as it was) within about 4 s, every stage in order, the final conversation opens on
 landing, then the fade, the end card and the road again.
+
+## Outcome (2026-12-01)
+
+Built as planned, in the planned order, with the changes in the Amendments above: the spread a field of its own;
+the mushrooms' caps cleared; the follower placed in a phone's view; and Codex's critique 2 taken as the owner decided
+(seven fixes; 2.4 and 2.7 rejected; 2.10 deferred; the end card kept; the flight's cap 240 s). Acceptance criteria 1
+to 3 met as played in the browser pane. Criterion 4: the tests pass but for the `runner` timing tests that fail on
+`main` on this Mac; CI on `main` passed. Merged to `main` with `main`'s latest (the trailer, the hunters) and deployed
+to GitHub Pages, round 255 under it. Not seen on a phone, not played with a live model: [findings.md](findings.md).
