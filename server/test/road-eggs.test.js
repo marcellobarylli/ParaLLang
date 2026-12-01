@@ -158,6 +158,7 @@ test('on the road: Eduardo, then the festival by Continue; Bambieshart twice; Ce
   const celery = await plant(runtime, learnerId, (node, seed) => ({ celery_man: { part: 1, seed, node } }));
   view = (await moveTo(runtime, learnerId, celery)).data;
   assert.deepEqual([view.road.current.egg, view.road.current.character.name, view.road.current.title], ['celery_man', 'Celery Man', 'A man in a silver suit']);
+  assert.equal(view.road.current.character.look, 'celery');
   turn = await talkHere(runtime, learnerId);
   assert.equal(turn.encounter.encounterId, 'celery_man_demo');
   save = await runtime.storage.load(learnerId);
@@ -166,6 +167,7 @@ test('on the road: Eduardo, then the festival by Continue; Bambieshart twice; Ce
   view = (await road(runtime, learnerId)).data;
   const end = view.road.frontier.find((site) => site.offer.egg === 'celery_man');
   assert.deepEqual([end.offer.part, end.offer.mark, end.offer.title], [2, 'celery-fading', 'The demonstration ends']);
+  assert.equal(end.offer.character.look, 'celery', 'drawn as himself (the owner, 2026-12-01), not a stand-in');
   await moveTo(runtime, learnerId, end.id);
   turn = await talkHere(runtime, learnerId);
   assert.equal(turn.encounter.encounterId, 'celery_man_final');

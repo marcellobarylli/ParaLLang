@@ -7,7 +7,7 @@
 // here: the seed the server sends, and from round 213 the pulls (pulls.js), are all the client needs to stand on the
 // same ground.
 import { CircleGeometry, Color, Euler, Group, Matrix4, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Quaternion, Scene, Vector3, WebGLRenderer } from 'three';
-import { ENDLESS, atmosphereFor, chunkHeightAt, createCairn, createEndlessWorld, createFollower, createHole, createLandmark, createMushrooms, createPS1Pipeline, createStandIn, createTrack, createWeatherEffects, loadModels } from '@parallang/aesthetic';
+import { ENDLESS, atmosphereFor, chunkHeightAt, createCairn, createEndlessWorld, createCeleryMan, createFollower, createHole, createLandmark, createMushrooms, createPS1Pipeline, createStandIn, createTrack, createWeatherEffects, loadModels } from '@parallang/aesthetic';
 import { linesFor } from './lines.js';
 import { landOf } from '../land.js';
 import { clearOfWays } from './wayClearance.js';
@@ -153,8 +153,11 @@ export function createRoadView(canvas, { seed, spacing = 1, pulled = [], onArriv
   const dropHole = (hole) => { if (!hole) return; world.scene.remove(hole.group); hole.group.traverse((object) => object.geometry?.dispose?.()); };
   // How far open a hole is, `t` seconds in, when what passes through it takes from `from` to `to`.
   const holeShare = (t, to) => Math.min(smooth01(t / HOLE.open), 1 - smooth01((t - to) / HOLE.close));
-  // Round 245: the follower of the boids is the follower's figure dressed for a safari.
-  const figureOf = (who) => (who.kind === 'void' ? createFollower(world.materials) : who.kind === 'boids' ? createFollower(world.materials, { look: 'safari' }) : createStandIn(world.materials, { hue: who.hue }));
+  // Round 245: the follower of the boids is the follower's figure dressed for a safari. A special character with a
+  // `look` of its own has its own figure (2026-12-01: Celery Man's, the owner's word).
+  const LOOKS = { celery: () => createCeleryMan(world.materials) };
+  const figureOf = (who) => (who.kind === 'void' ? createFollower(world.materials) : who.kind === 'boids' ? createFollower(world.materials, { look: 'safari' })
+    : LOOKS[who.look]?.() ?? createStandIn(world.materials, { hue: who.hue }));
   let rising = null;
   let veiled = false;
   const anchor = new Vector3();
@@ -234,7 +237,7 @@ export function createRoadView(canvas, { seed, spacing = 1, pulled = [], onArriv
       if (left?.kind === 'figure' && kept.site === previousAt && road.cleared.includes(kept.site) && !reducedMotion && !sinking) sinking = { group: left.group, site: kept.site, ground: left.ground, t: 0, cairn: null, hole: openHole(graph.node(kept.site)) };
       kept = null;
     }
-    if (road.current) kept = road.current.part === 'hollow' ? null : { site: road.at, hue: road.current.character.hue, kind: road.current.kind }; // round 255: the follower below is not left standing up here
+    if (road.current) kept = road.current.part === 'hollow' ? null : { site: road.at, hue: road.current.character.hue, kind: road.current.kind, look: road.current.character.look }; // round 255: the follower below is not left standing up here
     else if (kept && !road.cleared.includes(kept.site)) kept = null;
     dropMarkers();
     const place = (id, made, kind) => {
@@ -245,10 +248,10 @@ export function createRoadView(canvas, { seed, spacing = 1, pulled = [], onArriv
       figures.set(id, { ...made, x: node.x, z: node.z, ground: node.y, hop: 0, kind });
     };
     // Round 243: a follower of the void (a conversation of kind 'void') is its own figure, not a stand-in.
-    if (road.current) place(road.at, figureOf({ kind: road.current.kind, hue: road.current.character.hue }), 'figure');
+    if (road.current) place(road.at, figureOf({ kind: road.current.kind, hue: road.current.character.hue, look: road.current.character.look }), 'figure');
     else if (kept) place(kept.site, figureOf(kept), 'figure'); // round 211: complete, still there
     // Round 160: a site ahead that is a legacy dungeon's node shows the dungeon's gate, not a figure.
-    for (const site of road.frontier) place(site.id, site.offer.dungeon ? createLandmark(world.materials) : figureOf({ kind: site.offer.kind === 'boids' ? 'boids' : 'figure', hue: site.offer.character.hue }), site.offer.dungeon ? 'landmark' : 'figure');
+    for (const site of road.frontier) place(site.id, site.offer.dungeon ? createLandmark(world.materials) : figureOf({ kind: site.offer.kind === 'boids' ? 'boids' : 'figure', hue: site.offer.character.hue, look: site.offer.character.look }), site.offer.dungeon ? 'landmark' : 'figure');
     for (const id of road.cleared) place(id, createCairn(world.materials), 'cairn');
     // The cairn where the figure sinks comes up once it is gone.
     if (sinking) { const cairn = figures.get(sinking.site); if (cairn?.kind === 'cairn') { cairn.group.visible = false; sinking.cairn = cairn; } }

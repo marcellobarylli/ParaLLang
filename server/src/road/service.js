@@ -453,7 +453,8 @@ export const roadMethods = {
     return {
       kind: 'egg', egg: id, part: number, mark: part.mark, title: part.title, unitId: null, unitTitle: null, cefr: null, why: null,
       dungeon: dungeon ? { id: dungeon.id, name: dungeon.name, siteName: dungeon.site.name } : null,
-      character: { name: character.name, role: character.species, description: part.appearance ?? character.appearance, hue: part.hue },
+      // `look`: the figure the road draws for the character (the owner, 2026-12-01: Celery Man's own), else a stand-in.
+      character: { name: character.name, role: character.species, description: part.appearance ?? character.appearance, hue: part.hue, look: part.look ?? null },
     };
   },
 

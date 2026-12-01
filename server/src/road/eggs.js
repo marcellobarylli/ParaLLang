@@ -73,12 +73,12 @@ export const SPECIALS = Object.freeze({
     salt: 2451,
     parts: Object.freeze([
       Object.freeze({
-        encounterId: 'celery_man_demo', hue: 0.6, mark: 'celery',
+        encounterId: 'celery_man_demo', hue: 0.6, mark: 'celery', look: 'celery',
         title: 'A man in a silver suit',
         result: 'Off the curriculum: nothing is marked. Somewhere, a demonstration has been saved.',
       }),
       Object.freeze({
-        encounterId: 'celery_man_final', hue: 0.6, mark: 'celery-fading', after: 10,
+        encounterId: 'celery_man_final', hue: 0.6, mark: 'celery-fading', look: 'celery', after: 10,
         title: 'The demonstration ends',
         result: 'Off the curriculum: nothing is marked. He has been switched off, politely, and the road is a little less shiny.',
       }),
