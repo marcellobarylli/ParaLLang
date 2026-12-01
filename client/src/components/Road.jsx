@@ -54,7 +54,6 @@ export function gateLine(gate) {
   if (!gate?.dungeon) return '';
   return gate.hops > 0 ? ` · ${gate.dungeon.name} in ${gate.hops} ${gate.hops === 1 ? 'conversation' : 'conversations'} or more` : ` · ${gate.dungeon.name} is near`;
 }
-const WAY = Object.freeze({ path: 'a path', ford: 'a ford through water', pass: 'a steep pass', ferry: 'a ferry across the water', street: 'a street' }); // `street`: round 246
 const percent = (value) => `${Math.round((value ?? 0) * 100)} %`;
 const firstName = (character) => character?.name?.split(' ')[0] ?? 'them';
 
@@ -92,11 +91,11 @@ function WeatherLine({ seed }) {
   return <p className="weather-line" aria-label={`The weather: ${weather.label}`}><span aria-hidden="true">{mark}</span> {weather.label}</p>;
 }
 
+// The owner (2026-12-01): the title alone; the character's name, role and the unit's title again were too many words.
 function OfferLine({ offer }) {
   return (
     <span className="site-text">
       <strong><span className={`kind-tag kind-${offer.kind}`}>{KIND[offer.kind].label}</span> {offer.title}</strong>
-      <small>{offer.character.name}, {offer.character.role}{offer.unitTitle ? ` · ${offer.unitTitle}` : ''}{offer.dungeon ? ` · in ${offer.dungeon.name}` : ''}</small>
     </span>
   );
 }
@@ -449,14 +448,14 @@ export function RoadMap({ state, onClose, closeLabel = 'Back to the road' }) {
           <OdysseyChart />
         </aside>
       )}
+      {/* The owner (2026-12-01): the legend ends at the gate; the rest of its words were not needed. */}
       <p className="map-legend"><small>
-        {road.streamlined && <><span className="kind-tag kind-unit">U</span> a whole unit in one conversation (streamlined, in Settings) · </>}<span className="kind-tag kind-lesson">N</span> new words · <span className="kind-tag kind-review">R</span> review · <span className="kind-tag kind-repair">A</span> a lesson again · <span className="kind-tag kind-checkpoint">G</span> {road.streamlined ? 'the gate of the last three units, three conversations (the gate that ends a level, A1 or A2, is five, over all its units, in Angkor Wat)' : 'the unit\'s gate'}, which stands in an old place (the stepped gate on the map).{road.gate?.dungeon ? ` The next is ${road.gate.dungeon.name}${road.gate.hops > 0 ? `, in ${road.gate.hops} ${road.gate.hops === 1 ? 'conversation' : 'conversations'} or more` : ', and it is near'}.` : ''}{road.frontier.some((site) => site.offer.kind === 'boids') ? ' The bird is somebody watching the boids.' : ''} The ringed sign is the pacing's choice; the small tiles are where you have been, and the white post is where you stand. Heights are drawn taller than they are.
+        {road.streamlined && <><span className="kind-tag kind-unit">U</span> a whole unit in one conversation (streamlined, in Settings) · </>}<span className="kind-tag kind-lesson">N</span> new words · <span className="kind-tag kind-review">R</span> review · <span className="kind-tag kind-repair">A</span> a lesson again · <span className="kind-tag kind-checkpoint">G</span> {road.streamlined ? 'the gate of the last three units' : 'the unit\'s gate'}.
       </small></p>
       {chosen && !walked && (
         <section className="map-choice" aria-live="polite">
           <OfferLine offer={chosen.offer} />
           <p className="description">{chosen.offer.character.description}</p>
-          <small className="way-why">{chosen.offer.dungeon ? `${chosen.offer.dungeon.name}, beyond ${chosen.name}` : chosen.name}, by {WAY[chosen.way] ?? 'a way'}{chosen.offer.why ? ` · ${chosen.offer.why}` : ''}</small>
           {/* Round 175: from a conversation under way too: it is left unfinished, as Leave leaves it. */}
           <button type="button" className="primary-button big-button" onClick={() => state.roadTravel(chosen.id)} disabled={busy || state.roadEventLoading}>{leaving ? 'Leave the conversation and walk here' : chosen.offer.dungeon ? `Enter ${chosen.offer.dungeon.name}` : 'Walk here'}</button>
           {leaving && <small className="way-why">{state.encounter.character?.name ?? 'They'} will not have let you pass; the conversation can be had again later.</small>}

@@ -45,7 +45,7 @@ function useWordReveal(message, pairs, reveal) {
   };
 }
 
-export default function BilingualText({ message, language, onHelp, disabled = false, reveal = false }) {
+export default function BilingualText({ message, language, onHelp, disabled = false, reveal = false, free = false }) {
   const { dialogue, protected: isProtected } = message;
   const pairs = pairSentences(dialogue.native, dialogue.translation); // round 142: matched sentences share a colour
   const words = useWordReveal(message, pairs, reveal);
@@ -81,7 +81,7 @@ export default function BilingualText({ message, language, onHelp, disabled = fa
           </div>
         ))}
       </div>
-      {isProtected && <small className="protected-note">{dialogue.translation ? 'Word translations use your companion hint allowance.' : 'Active-message translations use your companion hint allowance.'}</small>}
+      {isProtected && !free && <small className="protected-note">{dialogue.translation ? 'Word translations use your companion hint allowance.' : 'Active-message translations use your companion hint allowance.'}</small>}
     </div>
   );
 }

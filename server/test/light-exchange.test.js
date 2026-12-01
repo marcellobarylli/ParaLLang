@@ -90,14 +90,31 @@ test('the model is asked to follow up on what was said, to answer questions and 
   assert.match(prompt, /`exchange\.ending`; follow it exactly/);
 });
 
-test('with every objective met and the exchange still going there is nothing to hint at, and a strict answer is read lightly', async (t) => {
+test('with every objective met and the exchange still going its lines are translated freely, and a strict answer is read lightly', async (t) => {
   const { runtime, learnerId, encounter, say } = await open(t, [all, none]);
   const first = await say('Ciao, mi chiamo Ada. E tu?', encounter);
-  assert.deepEqual(first.encounter.hints, { used: 0, remaining: 0, limit: 0, baseLimit: 0, strained: false });
+  // The owner (2026-12-01): "keep talking" left the line behind an allowance of none; it is now translated freely.
+  assert.deepEqual(first.encounter.hints, { used: 0, remaining: 0, limit: 0, baseLimit: 0, strained: false, free: true });
+  assert.equal(first.encounter.hints_available, true);
   const line = first.encounter.transcript.at(-1);
-  await assert.rejects(() => runtime.service.revealEncounterHelp(learnerId, { encounterId: first.encounter.id, version: first.encounter.version, kind: 'sentence', messageId: line.id }), (error) => error.code === 'HINTS_EXHAUSTED');
+  assert.equal(line.protected, true);
+  assert.equal(line.dialogue.translation, undefined);
+  const sentence = await runtime.service.revealEncounterHelp(learnerId, { encounterId: first.encounter.id, version: first.encounter.version, kind: 'sentence', messageId: line.id });
+  assert.equal(sentence.charged, false);
+  assert.ok(sentence.reveal.value);
+  assert.equal(sentence.encounter.transcript.at(-1).dialogue.translation, sentence.reveal.value);
+  assert.equal(sentence.encounter.hints_available, true);
+  const word = sentence.encounter.transcript.at(-1).dialogue.words[0];
+  assert.ok(word);
+  {
+    const told = await runtime.service.revealEncounterHelp(learnerId, { encounterId: sentence.encounter.id, version: sentence.encounter.version, kind: 'word', messageId: line.id, vocabularyId: word.vocabularyId });
+    assert.equal(told.charged, false);
+    assert.ok(told.encounter.transcript.at(-1).dialogue.words[0].meaning);
+  }
+  // No objective counts these reveals.
+  assert.deepEqual(Object.keys(runtime.service.encounters.get(learnerId).reveals).filter((id) => id !== '_free'), []);
   // The player switched back to Strict: there is no objective to mark, so the turn is a light one all the same.
-  const second = await say('E poi?', first.encounter, {});
+  const second = await say('E poi?', runtime.service.serializeEncounter(runtime.service.encounters.get(learnerId)), {});
   assert.equal(second.assessment.light, true);
   assert.equal(runtime.provider.calls.filter((call) => call.options.schemaName === 'dialogue_assessment').length, 0);
 });

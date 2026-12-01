@@ -115,7 +115,7 @@ export default function DialoguePanel({ encounter, language, isLoading, onHelp, 
         <strong className="speaker">{message.dialogue.speaker}</strong>
         {onSpeak && <button type="button" className="icon-button speak-button" onClick={() => onSpeak(message)} aria-label={`Hear ${message.dialogue.speaker} say this line`} title="Hear this line">🔊</button>}
       </div>
-      <BilingualText message={message} language={language} onHelp={onHelp} disabled={isLoading || (message.protected && !encounter.hints_available)} reveal={wordReveal && message.id === newest} />
+      <BilingualText message={message} language={language} onHelp={onHelp} free={Boolean(encounter.hints?.free)} disabled={isLoading || (message.protected && !encounter.hints_available)} reveal={wordReveal && message.id === newest} />
     </article>
   ) : (
     <p className="player-message" key={message.id}>{message.text}</p>
