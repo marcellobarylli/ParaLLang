@@ -1,0 +1,45 @@
+# Round 253: the end of Celery Man's demonstration. Reference URLs follow the existing patterns and were not opened
+# from the build session; listed for the owner's content review.
+# Spanish version authored by Claude; awaits a native speaker's review.
+version: celery-man-final-es-v1
+references:
+  - id: rae-quedar
+    title: "RAE, Diccionario de la lengua española: quedar"
+    url: "https://dle.rae.es/quedar"
+  - id: rae-fantastico
+    title: "RAE, Diccionario de la lengua española: fantástico"
+    url: "https://dle.rae.es/fant%C3%A1stico"
+  - id: rae-luego
+    title: "RAE, Diccionario de la lengua española: luego (hasta luego)"
+    url: "https://dle.rae.es/luego"
+entries:
+  - id: quedarse
+    kind: word
+    target: "quedarse"
+    part_of_speech: verb
+    accepted_translations: ["to stay", "stay", "to remain"]
+    surface_variants: ["quedarse", "quédate", "quedarte", "quédese", "quedaos", "quédense", "te quedas", "te quedes"]
+    accent_insensitive: false
+    example: { target: "¡Quédate un poco más!", english: "Stay a little longer!" }
+    note: "'Quedarse' is to stay; '¡quédate!' asks one friend to stay, '¡quédese!' asks politely (usted), '¿puedes quedarte?' asks gently. The te (or se) goes with it: me quedo is I stay."
+    reference_ids: [rae-quedar]
+  - id: fantastico
+    kind: word
+    target: "fantástico"
+    part_of_speech: adjective
+    accepted_translations: ["fantastic", "wonderful", "great"]
+    surface_variants: ["fantástico", "fantástica", "fantásticos", "fantásticas"]
+    accent_insensitive: false
+    example: { target: "¡Ha sido fantástico!", english: "It was fantastic!" }
+    note: "'Fantástico' agrees with what it describes: fantástica for a feminine noun, fantásticos in the plural."
+    reference_ids: [rae-fantastico]
+  - id: hasta_luego
+    kind: phrase
+    target: "hasta luego"
+    part_of_speech: interjection
+    accepted_translations: ["goodbye", "see you later", "see you again"]
+    surface_variants: ["hasta luego", "hasta pronto"]
+    accent_insensitive: false
+    example: { target: "Hasta luego, y gracias.", english: "Goodbye, and thank you." }
+    note: "'Hasta luego' (until later) and 'hasta pronto' (until soon) are goodbyes that expect to meet again; 'adiós' is the goodbye for good, or for a long time."
+    reference_ids: [rae-luego]

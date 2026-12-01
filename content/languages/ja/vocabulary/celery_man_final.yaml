@@ -1,0 +1,45 @@
+# Round 253: the end of Celery Man's demonstration. Reference URLs follow the existing patterns and were not opened
+# from the build session; listed for the owner's content review.
+# Japanese version authored by Claude, in rōmaji only; awaits a native speaker's review.
+version: celery-man-final-ja-v1
+references:
+  - id: jisho-iru
+    title: "Jisho: iru"
+    url: "https://jisho.org/search/iru"
+  - id: jisho-sugoi
+    title: "Jisho: sugoi"
+    url: "https://jisho.org/search/sugoi"
+  - id: jisho-mata-ne
+    title: "Jisho: mata ne"
+    url: "https://jisho.org/search/mata%20ne"
+entries:
+  - id: ite
+    kind: word
+    target: "ite"
+    part_of_speech: verb
+    accepted_translations: ["stay", "to stay", "be here"]
+    surface_variants: ["ite", "iru"]
+    accent_insensitive: true
+    example: { target: "Mō sukoshi ite!", english: "Stay a little longer!" }
+    note: "The te form of 'iru' (to be, for people and animals), said to a friend as a request: (koko ni) ite, stay (here); 'ite kudasai' is politer, 'ite kuremasu ka?' asks a favour. Ikanaide, don't go, is the same plea."
+    reference_ids: [jisho-iru]
+  - id: sugoi
+    kind: word
+    target: "sugoi"
+    part_of_speech: adjective
+    accepted_translations: ["fantastic", "amazing", "wonderful", "great"]
+    surface_variants: ["sugoi", "sugokatta", "sugoku"]
+    accent_insensitive: true
+    example: { target: "Sugokatta!", english: "That was amazing!" }
+    note: "Amazing, tremendous; it does not agree with anything. Sugokatta is the past (it was amazing). Subarashii (wonderful) is the more measured word."
+    reference_ids: [jisho-sugoi]
+  - id: mata_ne
+    kind: phrase
+    target: "mata ne"
+    part_of_speech: interjection
+    accepted_translations: ["goodbye", "see you", "see you again"]
+    surface_variants: ["mata ne", "mata nē", "jā mata", "jaa mata", "ja mata", "mata aimashō", "mata aimashou", "mata aimashoo"]
+    accent_insensitive: true
+    example: { target: "Mata ne, arigatō!", english: "See you, and thank you!" }
+    note: "Literally 'again, yes?': goodbye with the hope of meeting again, to a friend; mata aimashō (let's meet again) says it more fully. Sayōnara is for a real parting, often a final one."
+    reference_ids: [jisho-mata-ne]

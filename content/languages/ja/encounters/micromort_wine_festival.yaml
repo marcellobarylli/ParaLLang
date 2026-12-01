@@ -1,0 +1,83 @@
+# Round 253: the wine festival at the top of Micromort Mountain, the second part of the road's Micromort Mountain
+# (server/src/road/eggs.js): straight after Eduardo's ledge, the camera walks up the trail to the festival, where
+# Eduardo, who made it up on your shoulder, has promised the whole plateau a toast. The wine mission: get the wine
+# poured, make the toast, and tell him the wine is good.
+# Round 253: Japanese version authored by Claude, in rōmaji only; awaits a native speaker's review.
+id: micromort_wine_festival
+character: characters/enemies/hiker_eduardo.yaml
+road_only: true
+place: The Wine Festival, Micromort Mountain
+type: dialogue
+initial_prompt_template: encounter/greeting.txt
+turn_prompt_template: encounter/dialogue_turn.txt
+defeat_condition:
+  type: comprehension_and_response
+  description: "Player asks for wine for Eduardo, makes the festival's toast with him and tells him the wine is good, in Japanese"
+max_turns: 20
+resolved_message: "The whole plateau raises its glasses. Eduardo drinks to the risk table, to the ankle, and to you, in that order, and somewhere behind the marquees somebody starts a song that everybody knows the first line of. The bunting glows a little brighter."
+escalation:
+  target_ratio_increase_per_turn: 0.05
+objectives:
+  - id: ask_wine
+    prompt: "Eduardo has his bad foot up on a barrel and no glass. The barrel-keeper is waiting. Ask for wine for the two of you, using Japanese."
+    intent: "Eduardo welcomes the player to the festival from the end of a long table, his foot up on a barrel, says he promised the whole plateau a toast if he ever made it up, and remarks that he has made it up and has nothing in his hand; the barrel-keeper stands by with a jug, waiting to be asked. Eduardo never says \"wain\" (in dialogue or narration) before the player has, and he does not tell the player what to say."
+    target_vocabulary_ids: [wain]
+    required_target_groups:
+      - [wain]
+    grammar_constraints:
+      - "The player asks for wine, in their own words, with the Japanese word for wine (wain)."
+      - "Reject English-only requests, quotations, definitions of the word, and lines that report someone else's request."
+    accepted_examples:
+      - "Wain o ni-hai kudasai."
+      - "Eduardo ni wain o onegaishimasu."
+    negative_examples:
+      - text: "Two glasses of wine, please."
+        reason: "English-only; it does not use the Japanese word."
+      - text: "Wain means wine."
+        reason: "It discusses the word rather than asking for wine."
+    reference_meaning: "The player asks for wine for Eduardo and themselves."
+    hint_limit: 2
+    next_objective: make_toast
+    assessment_reference_ids: [jisho-wain]
+  - id: make_toast
+    prompt: "The glasses are full and the whole festival is looking at Eduardo, who is looking at you. Make the toast, using Japanese."
+    intent: "With full glasses, Eduardo stands on his good foot, clears his throat, loses his nerve in front of the crowd and turns to the player, hoping they will say the toast for both of them. He never says the Japanese toast (\"kanpai\"), in dialogue or narration, before the player has. He does not tell the player what to say."
+    target_vocabulary_ids: [kanpai]
+    required_target_groups:
+      - [kanpai]
+    grammar_constraints:
+      - "The player raises the toast, in their own words, with the Japanese toast (kanpai)."
+      - "Reject English-only toasts, quotations, and talk about the word."
+    accepted_examples:
+      - "Kanpai, Eduardo!"
+      - "Minna, kanpai!"
+    negative_examples:
+      - text: "Cheers, everyone!"
+        reason: "English-only; it does not use the Japanese toast."
+      - text: "Kanpai means cheers."
+        reason: "It discusses the toast rather than making it."
+    reference_meaning: "The player makes the festival's toast."
+    hint_limit: 2
+    next_objective: praise_wine
+    assessment_reference_ids: [jisho-kanpai]
+  - id: praise_wine
+    prompt: "Eduardo drinks, then watches you drink, waiting to hear what you think of the wine. Tell him it is good, using Japanese."
+    intent: "After the toast Eduardo drinks, sighs with deep satisfaction, reports that the wine is worth at least two hundred micromorts, and watches the player drink, waiting anxiously for their verdict on it. He never says the Japanese word for good (\"oishii\"), in dialogue or narration, before the player has. He does not tell the player what to say."
+    target_vocabulary_ids: [oishii]
+    required_target_groups:
+      - [oishii]
+    grammar_constraints:
+      - "The player tells Eduardo the wine is good, in their own words, with the Japanese word for good (oishii)."
+      - "Reject English-only praise, quotations, and talk about the word."
+    accepted_examples:
+      - "Kono wain wa oishii desu!"
+      - "Totemo oishii desu, Eduardo."
+    negative_examples:
+      - text: "The wine is good."
+        reason: "English-only; it does not use the Japanese word."
+      - text: "Kono chīzu wa oishii desu."
+        reason: "It praises something other than the wine."
+    reference_meaning: "The player tells Eduardo the wine is good."
+    hint_limit: 2
+    next_objective: null
+    assessment_reference_ids: [jisho-oishii]

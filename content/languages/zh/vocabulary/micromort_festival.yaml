@@ -1,0 +1,20 @@
+# Round 253: the wine festival at the top of Micromort Mountain (the toast reuses Gerald's "gānbēi", the praise his
+# "hǎohē"). Reference URLs follow the existing patterns and were not opened from the build session; listed for the
+# owner's content review.
+# Chinese version authored by Claude, in pinyin only; awaits a native speaker's review.
+version: micromort-festival-zh-v1
+references:
+  - id: mdbg-putaojiu
+    title: "MDBG Chinese Dictionary: pútaojiǔ"
+    url: "https://www.mdbg.net/chinese/dictionary?page=worddict&wdrst=0&wdqb=putaojiu"
+entries:
+  - id: putaojiu
+    kind: word
+    target: "pútaojiǔ"
+    part_of_speech: noun
+    accepted_translations: ["wine"]
+    surface_variants: ["pútaojiǔ", "pútao jiǔ", "hóngjiǔ", "hóng jiǔ"]
+    accent_insensitive: true
+    example: { target: "Qǐng gěi wǒmen liǎng bēi pútaojiǔ.", english: "Two glasses of wine, please." }
+    note: "Literally 'grape alcohol'. Hóngjiǔ, red wine, is often said for wine in general; jiǔ alone is any alcoholic drink. Glasses are counted with bēi: yì bēi, liǎng bēi."
+    reference_ids: [mdbg-putaojiu]

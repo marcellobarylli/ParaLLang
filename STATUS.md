@@ -34,6 +34,19 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-12-01: round 253, special characters; Celery Man; the Micromort wine festival
+
+Round 249's easter eggs are a framework (`SPECIALS` in `server/src/road/eggs.js`): a special character is a list of
+parts, the first by a chance after each walk (or the first mountain site ahead), each later one some walks after the
+part before, or at once on the rails. **Celery Man** (a man in a silver suit with dark brown hair, a demonstration
+loaded up by the road; a small dancing man on the map) comes with a chance in five, and ten walks later surely, for
+the demonstration's end. **Micromort Mountain** goes on: after Eduardo, Continue walks the camera up the trail to the
+**wine festival** on the summit (a new site of the level), where his toast is made (wine, the toast, "it is good").
+Encounters may now be `road_only` (no place on the market's map); The Last Wall is one, and its market location of
+round 249 is gone. Five packs written by a subagent, **not read by native speakers**. Tests pass; played in the browser
+pane with a scripted grader, **not on a phone**; **merged into `main` locally, the push left to round 254's session**.
+[Architecture](docs/rounds/253/architecture.md), [findings](docs/rounds/253/findings.md).
+
 ## Addendum 2026-12-01: round 252, "Choose next destination from map"
 
 The road is always on rails (round 249 removed the switch). After each conversation Continue takes the pacing's site,
@@ -2496,6 +2509,7 @@ Newest first.
 
 | Round | Date | Topic | Design record | Findings | Commits |
 |---|---|---|---|---|---|
+| 253 | 12-01 | Special characters as a framework (parts by chance, ground, walks after or at once on the rails); Celery Man, twice; the Micromort wine festival after Eduardo, the camera walking up; road-only encounters (The Last Wall off the market's map) | [253](docs/rounds/253/architecture.md) | [findings](docs/rounds/253/findings.md) | round 253 build, merged into `main` locally |
 | 252 | 12-01 | "Choose next destination from map": the second button after a conversation, worded as the owner asked (round 249 had removed the rails switch); stale off-rails comments and a vacuous test assertion removed | [252](docs/rounds/252/architecture.md) | [findings](docs/rounds/252/findings.md) | round 252 build, merged to `main` (not pushed) |
 | 251 | 12-01 | Angkor Wat's gate, the gate that ends a level: five conversations over the level's units, on a route from outside the moat to the top of the Bakan (open gallery passages, stairs climbed, a site's camera stand); a jump to a level gate's first conversation | [243](docs/rounds/251/architecture.md) | [findings](docs/rounds/251/findings.md) | round 251 build, merged to `main` |
 | 249 | 12-01 | Two easter eggs on the road, once per save slot: Micromort Mountain on the first mountain site ahead (Eduardo), Bambieshart at a chance in five a walk and again, dying in The Kiln, ten walks after (The Last Wall, six packs); found on the map only; the On rails switch removed (Continue, See map) | [249](docs/rounds/249/architecture.md) | [findings](docs/rounds/249/findings.md) | round 249 build, merged to `main` |

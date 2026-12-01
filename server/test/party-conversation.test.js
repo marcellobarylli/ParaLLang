@@ -157,8 +157,8 @@ test('the loader rejects broken party conversations', async (t) => {
     ['self', (dir, c) => { c.party_of = 'gerald_coffee_break'; }, /must name a location encounter/],
     ['wrong character', (dir, c) => { c.party_of = 'butchers_stall_charcutier'; }, /must use the character of butchers_stall_charcutier/],
     ['not saveable', (dir, c) => { c.party_of = 'market_entrance_tutorial'; c.character = 'characters/enemies/archway_portia.yaml'; }, /needs a saveable character; Portia is not/],
-    ['both', (dir, c) => { c.location = 'coffee_cart'; }, /either a location or party_of/],
-    ['neither', (dir, c) => { delete c.party_of; }, /either a location or party_of/],
+    ['both', (dir, c) => { c.location = 'coffee_cart'; }, /exactly one of a location, party_of or road_only/],
+    ['neither', (dir, c) => { delete c.party_of; }, /exactly one of a location, party_of or road_only/],
     ['two', async (dir, c) => {
       await writeFile(join(dir, 'languages/it/encounters/gerald_second_break.yaml'), yaml.dump({ ...c, id: 'gerald_second_break' }));
     }, /imp_coffee_greeting has more than one party conversation without after_conversations/],

@@ -1,0 +1,20 @@
+# Round 253: the wine festival at the top of Micromort Mountain (the toast reuses Gerald's "salud", the praise his
+# "bueno"). Reference URLs follow the existing patterns and were not opened from the build session; listed for the
+# owner's content review.
+# Spanish version authored by Claude; awaits a native speaker's review.
+version: micromort-festival-es-v1
+references:
+  - id: rae-vino
+    title: "RAE, Diccionario de la lengua española: vino"
+    url: "https://dle.rae.es/vino"
+entries:
+  - id: vino
+    kind: word
+    target: "vino"
+    part_of_speech: noun
+    accepted_translations: ["wine"]
+    surface_variants: ["vino", "vinos"]
+    accent_insensitive: false
+    example: { target: "Dos copas de vino, por favor.", english: "Two glasses of wine, please." }
+    note: "'Vino' is masculine: el vino, plural los vinos. 'Vino tinto' is red wine, 'vino blanco' white; a wine glass is una copa, not un vaso."
+    reference_ids: [rae-vino]

@@ -1,0 +1,20 @@
+# Round 253: Celery Man's demonstration (the greeting reuses the Market Entrance's "hallo", the request for more the
+# Marginalia's "noch einmal": Mortimer's "mehr" asks for more food, not another dance). Reference URLs follow the
+# existing patterns and were not opened from the build session; listed for the owner's content review.
+# German version authored by Claude; awaits a native speaker's review.
+version: celery-man-demo-de-v1
+references:
+  - id: duden-tanzen
+    title: "Duden, Rechtschreibung: tanzen"
+    url: "https://www.duden.de/rechtschreibung/tanzen"
+entries:
+  - id: tanzen
+    kind: word
+    target: "tanzen"
+    part_of_speech: verb
+    accepted_translations: ["to dance", "dance"]
+    surface_variants: ["tanzen", "tanz", "tanze", "tanzt"]
+    accent_insensitive: false
+    example: { target: "Kannst du für mich tanzen?", english: "Can you dance for me?" }
+    note: "'Tanzen' is to dance; 'tanz!' asks one friend to dance, 'tanzen Sie!' asks politely, 'kannst du tanzen?' asks gently. Der Tanz is the dance."
+    reference_ids: [duden-tanzen]

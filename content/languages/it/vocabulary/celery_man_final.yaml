@@ -1,0 +1,44 @@
+# Round 253: the end of Celery Man's demonstration. Reference URLs follow the existing patterns and were not opened
+# from the build session; listed for the owner's content review.
+version: celery-man-final-it-v1
+references:
+  - id: treccani-restare
+    title: "Treccani, Vocabolario: restare"
+    url: "https://www.treccani.it/vocabolario/restare/"
+  - id: treccani-fantastico
+    title: "Treccani, Vocabolario: fantastico"
+    url: "https://www.treccani.it/vocabolario/fantastico/"
+  - id: treccani-arrivederci
+    title: "Treccani, Vocabolario: arrivederci"
+    url: "https://www.treccani.it/vocabolario/arrivederci/"
+entries:
+  - id: restare
+    kind: word
+    target: "restare"
+    part_of_speech: verb
+    accepted_translations: ["to stay", "stay", "to remain"]
+    surface_variants: ["restare", "resta", "resti", "restate", "restiamo"]
+    accent_insensitive: false
+    example: { target: "Resta ancora un po'!", english: "Stay a little longer!" }
+    note: "'Restare' is to stay; 'resta!' asks one person to stay, 'puoi restare?' asks politely."
+    reference_ids: [treccani-restare]
+  - id: fantastico
+    kind: word
+    target: "fantastico"
+    part_of_speech: adjective
+    accepted_translations: ["fantastic", "wonderful", "great"]
+    surface_variants: ["fantastico", "fantastica", "fantastici", "fantastiche"]
+    accent_insensitive: false
+    example: { target: "È stato fantastico!", english: "It was fantastic!" }
+    note: "'Fantastico' agrees with what it describes: fantastica for a feminine noun, fantastici in the plural."
+    reference_ids: [treccani-fantastico]
+  - id: arrivederci
+    kind: word
+    target: "arrivederci"
+    part_of_speech: interjection
+    accepted_translations: ["goodbye", "see you again"]
+    surface_variants: ["arrivederci", "arrivederla"]
+    accent_insensitive: false
+    example: { target: "Arrivederci, e grazie!", english: "Goodbye, and thank you!" }
+    note: "'Arrivederci' is goodbye with the hope of seeing again; 'arrivederla' is the very formal form."
+    reference_ids: [treccani-arrivederci]

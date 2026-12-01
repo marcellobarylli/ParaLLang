@@ -1,6 +1,6 @@
 // @vitest-environment node
-// Round 133: Micromort Mountain, the minimal version. One site, Eduardo on a ledge halfway up; the summit a snowfield
-// with a wine festival. The dungeon file against the level (aesthetic/src/scene/micromort.js), and the store taking
+// Round 133: Micromort Mountain, the minimal version. Eduardo on a ledge halfway up; the summit a snowfield with a
+// wine festival, where (round 253) he has a toast to make. The dungeon file against the level (aesthetic/src/scene/micromort.js), and the store taking
 // the mountain over from Ta Prohm on the world map.
 import { expect, test, vi } from 'vitest';
 import { FIGURES, MICROMORT, WORLDS, micromortHeightAt } from '@parallang/aesthetic';
@@ -13,11 +13,15 @@ const MOUNTAIN = DUNGEONS.find((entry) => entry.id === 'micromort_mountain');
 const byId = (id) => DUNGEONS.find((entry) => entry.id === id);
 const identity = { learnerId: '22222222-2222-4222-8222-222222222222', recovered: true, language: { code: 'it', name: 'Italian', tag: 'it-IT' } };
 
-test('the bundled mountain: one site, Eduardo\'s ledge, on a level and a figure aesthetic knows', () => {
-  expect(MOUNTAIN).toMatchObject({ id: 'micromort_mountain', level: 'micromort', start: 'ankle_ledge', goal: 'ankle_ledge' });
+test('the bundled mountain: Eduardo\'s ledge, then (round 253) the wine festival up the trail, on a level and a figure aesthetic knows', () => {
+  expect(MOUNTAIN).toMatchObject({ id: 'micromort_mountain', level: 'micromort', start: 'ankle_ledge', goal: 'wine_festival' });
   expect(WORLDS[MOUNTAIN.level]).toBeTruthy();
-  expect(MOUNTAIN.sites.map((site) => [site.id, site.encounterId, site.figure])).toEqual([['ankle_ledge', 'micromort_eduardo', 'hiker']]);
-  expect(MOUNTAIN.paths).toEqual([]);
+  expect(MOUNTAIN.sites.map((site) => [site.id, site.encounterId, site.figure])).toEqual([['ankle_ledge', 'micromort_eduardo', 'hiker'], ['wine_festival', 'micromort_wine_festival', 'hiker']]);
+  expect(MOUNTAIN.paths.map((path) => path.between)).toEqual([['ankle_ledge', 'wine_festival']]);
+  // The festival stands on the summit plateau, near the festival's middle, above the ledge.
+  const [fx, fz] = MOUNTAIN.sites[1].at;
+  expect(Math.hypot(fx - MICROMORT.festival[0], fz - MICROMORT.festival[1])).toBeLessThan(40);
+  expect(micromortHeightAt(fx, fz)).toBeGreaterThan(0.95 * MICROMORT.summitY);
   expect(FIGURES.hiker).toBeTruthy();
   expect(MICROMORT.site).toEqual(MOUNTAIN.sites[0].at);
   expect(DUNGEONS.map((entry) => entry.id)).toContain(MOUNTAIN.id);

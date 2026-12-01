@@ -1,0 +1,45 @@
+# Round 253: the end of Celery Man's demonstration. Reference URLs follow the existing patterns and were not opened
+# from the build session; listed for the owner's content review.
+# German version authored by Claude; awaits a native speaker's review.
+version: celery-man-final-de-v1
+references:
+  - id: duden-bleiben
+    title: "Duden, Rechtschreibung: bleiben"
+    url: "https://www.duden.de/rechtschreibung/bleiben"
+  - id: duden-fantastisch
+    title: "Duden, Rechtschreibung: fantastisch"
+    url: "https://www.duden.de/rechtschreibung/fantastisch"
+  - id: duden-wiedersehen
+    title: "Duden, Rechtschreibung: Wiedersehen"
+    url: "https://www.duden.de/rechtschreibung/Wiedersehen"
+entries:
+  - id: bleiben
+    kind: word
+    target: "bleiben"
+    part_of_speech: verb
+    accepted_translations: ["to stay", "stay", "to remain"]
+    surface_variants: ["bleiben", "bleib", "bleibst", "bleibt"]
+    accent_insensitive: false
+    example: { target: "Bleib noch ein bisschen!", english: "Stay a little longer!" }
+    note: "'Bleiben' is to stay; 'bleib!' asks one friend to stay, 'bleiben Sie!' asks politely, 'kannst du bleiben?' asks gently. Ich bleibe is I stay."
+    reference_ids: [duden-bleiben]
+  - id: fantastisch
+    kind: word
+    target: "fantastisch"
+    part_of_speech: adjective
+    accepted_translations: ["fantastic", "wonderful", "great"]
+    surface_variants: ["fantastisch", "fantastische", "fantastischer", "fantastisches", "fantastischen"]
+    accent_insensitive: false
+    example: { target: "Es war fantastisch!", english: "It was fantastic!" }
+    note: "After war or ist it takes no ending: es war fantastisch. Before a noun it agrees: ein fantastischer Tanz, eine fantastische Vorführung."
+    reference_ids: [duden-fantastisch]
+  - id: auf_wiedersehen
+    kind: phrase
+    target: "auf Wiedersehen"
+    part_of_speech: interjection
+    accepted_translations: ["goodbye", "see you again"]
+    surface_variants: ["auf Wiedersehen", "Wiedersehen", "auf Wiederschauen"]
+    accent_insensitive: false
+    example: { target: "Auf Wiedersehen, und danke!", english: "Goodbye, and thank you!" }
+    note: "'Auf Wiedersehen' is goodbye with the hope of seeing again (literally 'until the seeing again'); in the south and in Austria, auf Wiederschauen. 'Leb wohl' is a goodbye for good, and 'tschüss' the casual one among friends."
+    reference_ids: [duden-wiedersehen]

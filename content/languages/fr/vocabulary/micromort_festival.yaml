@@ -1,0 +1,20 @@
+# Round 253: the wine festival at the top of Micromort Mountain (the toast reuses Gerald's "tchin-tchin", the praise
+# his "bon"). Reference URLs follow the existing patterns and were not opened from the build session; listed for the
+# owner's content review.
+# French version authored by Claude; awaits a native speaker's review.
+version: micromort-festival-fr-v1
+references:
+  - id: larousse-vin
+    title: "Larousse, Dictionnaire de français: vin"
+    url: "https://www.larousse.fr/dictionnaires/francais/vin"
+entries:
+  - id: vin
+    kind: word
+    target: "vin"
+    part_of_speech: noun
+    accepted_translations: ["wine"]
+    surface_variants: ["vin", "vins"]
+    accent_insensitive: false
+    example: { target: "Deux verres de vin, s'il vous plaît.", english: "Two glasses of wine, please." }
+    note: "'Vin' is masculine: le vin, plural les vins. 'Du vin' is some wine; 'vin rouge' is red wine, 'vin blanc' white."
+    reference_ids: [larousse-vin]

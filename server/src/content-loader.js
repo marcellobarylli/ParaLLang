@@ -86,6 +86,10 @@ const encounterSchema = z.object({
   // no map location; every other encounter has a location.
   location: z.string().min(1).optional(),
   party_of: z.string().min(1).optional(),
+  // Round 253: an encounter of the road only (a special character's, server/src/road/eggs.js, or a legacy dungeon's
+  // site): it has no place on the market's map, and `place` names where it is set.
+  road_only: z.literal(true).optional(),
+  place: z.string().min(1).optional(),
   type: z.literal('dialogue'),
   initial_prompt_template: z.string().min(1),
   turn_prompt_template: z.string().min(1),
@@ -114,8 +118,11 @@ const encounterSchema = z.object({
   if (encounter.after_conversations !== undefined && !encounter.party_of) {
     context.addIssue({ code: z.ZodIssueCode.custom, message: 'Only a party conversation can set after_conversations' });
   }
-  if (Boolean(encounter.location) === Boolean(encounter.party_of)) {
-    context.addIssue({ code: z.ZodIssueCode.custom, message: 'An encounter has either a location or party_of, not both or neither' });
+  if ([encounter.location, encounter.party_of, encounter.road_only].filter(Boolean).length !== 1) {
+    context.addIssue({ code: z.ZodIssueCode.custom, message: 'An encounter has exactly one of a location, party_of or road_only' });
+  }
+  if (Boolean(encounter.road_only) !== Boolean(encounter.place)) {
+    context.addIssue({ code: z.ZodIssueCode.custom, message: 'A road_only encounter names its place, and only it does' });
   }
   if (encounter.party_of && encounter.drill_before) {
     context.addIssue({ code: z.ZodIssueCode.custom, message: 'A party conversation cannot require a drill' });
@@ -410,7 +417,9 @@ export function loadGameContent({ contentDir = defaultContentDir, language: code
     // Round 019: ambient entries join one by one, not their whole file.
     const fileEntries = vocabularyFiles.filter((file) => files.has(file)).flatMap((file) => file.entries);
     const narrationEntries = Object.freeze([...fileEntries, ...ambientEntries.filter((entry) => !fileEntries.includes(entry))]);
-    encounters.set(encounter.id, Object.freeze({ encounter, character, narrationEntries, ambientEntries }));
+    // Round 253: a road-only encounter's scene is its `place` (it has no location to name it).
+    const scene = encounter.road_only ? { scene: Object.freeze({ name: encounter.place }) } : {};
+    encounters.set(encounter.id, Object.freeze({ encounter, character, narrationEntries, ambientEntries, ...scene }));
   }
   validatePartyConversations(encounters);
   unique([...encounters.values()].flatMap(({ encounter: e }) => (e.containment_file ? [e.containment_file.designation] : [])), 'Containment file designations');
@@ -659,7 +668,7 @@ export function loadWorld(contentDir, encounters) {
     }
   }
   for (const { encounter } of encounters.values()) {
-    if (encounter.party_of) continue; // round 022: party conversations are not on the map
+    if (encounter.party_of || encounter.road_only) continue; // round 022: party conversations are not on the map; round 253: nor the road's own
     if (byId.get(encounter.location)?.encounter !== encounter.id) {
       throw new Error(`Encounter ${encounter.id} must be held by its location ${encounter.location}`);
     }

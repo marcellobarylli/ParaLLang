@@ -793,7 +793,11 @@ export default function DungeonScreen({ useStore, speech = browserSpeech(), ambi
     return {
       dungeon: { ...bundle, sites: bundle.sites.map((entry, index) => (index === startIndex ? { ...entry, figure: legacyFigure } : entry)) },
       startIndex,
-      sites: Object.fromEntries(bundle.sites.map((entry, index) => [entry.id, { state: index === startIndex ? 'current' : 'visited', cleared: false, reachable: false }])),
+      // Round 253: where a special character stands, it is the only figure in the level: the other sites are hidden
+      // (on the road that hides only their figures), so Eduardo leaves the ledge when the camera walks up to the
+      // festival, and no Bambieshart stands deeper in The Kiln while he lies at its gate. The level builds its figures
+      // once, so each site keeps its own and the fog says which is seen.
+      sites: Object.fromEntries(bundle.sites.map((entry, index) => [entry.id, { state: index === startIndex ? 'current' : legacyFigure ? 'hidden' : 'visited', cleared: false, reachable: false }])),
     };
   }, [legacyId, legacySite, legacyFigure, state.legacy]);
   // Round 191: the legacy dungeon's camera on rails, as the dungeon mode had it. It enters on foot, from outside the
