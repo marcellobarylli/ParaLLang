@@ -66,3 +66,6 @@ cheaply only when it is needed etc."
 ### Q9 (12:07): the seam where a roof root's two halves meet
 - **Options offered:** blend the join (offered in passing)
 - **Answer (verbatim):** "pls blend"
+
+### Q10 (13:02): the spores on the way into the hole (asked in the trailer session, relayed by it)
+- **Answer (verbatim, as the trailer session quoted it):** "1/2 the number of particles when entering the hole"

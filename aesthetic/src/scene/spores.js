@@ -7,7 +7,7 @@ import { AdditiveBlending, BufferGeometry, Float32BufferAttribute, Points, Point
 import { createRandom } from '../util/random.js';
 
 export const SPORES = Object.freeze({
-  count: 150,
+  count: 75, // the owner (2026-12-01): half the 150 there were
   box: Object.freeze([9, 14, 9]), // metres: half-extents round the camera (x, y, z)
   fall: 0.35, // metres per second: their own slow fall
   sway: 0.25, // metres: how far one wanders sideways

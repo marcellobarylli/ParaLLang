@@ -426,3 +426,9 @@ included the start village's crossings, a walk of 272 m took 16.3 s; at 2.5× se
 7. **The Hollow's spread defaults to 2.5** (the owner's choice, passed on by the main session): `devSettings.js`'s
    `HOLLOW_SPREAD`, and the setting always writes `parallang.hollowSpread`, which `roadView.js` reads itself (its own
    `HOLLOW_SPREAD` fallback); `roadView.js` no longer imports the getter. The graph's spacing stays 1× for players.
+
+## Amendment (2026-12-01): half the spores (owner, in the trailer session)
+
+The owner, in the session filming the trailer, which relayed it: "1/2 the number of particles when entering the
+hole" ([`trail/interview.md`](trail/interview.md), Q10). The spores of the shaft and the Hollow are 75 (`SPORES.count`
+in `aesthetic/src/scene/spores.js`; they were 150).
