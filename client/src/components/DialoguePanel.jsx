@@ -11,9 +11,9 @@ import NarrativeText from './NarrativeText.jsx';
 // out of the top of the text, a one-line bar is pinned there: a tap unfolds the objectives, another folds them.
 
 // What the box and the unfolded bar both show: the objectives open now.
-// The owner (2026-12-01): no grey lines under them (the advice, the target and hints, light mode, the count of replies,
-// the gate's rules): only the objectives and, in beginner mode, the hearts.
-function ObjectiveContent({ encounter, beginner, light }) {
+// The owner (2026-12-01): under them only one small line (answer in the language as far as you can) and, in beginner
+// mode, the hearts; the advice, the target and hints, light mode, the count of replies and the gate's rules are gone.
+function ObjectiveContent({ encounter, language, beginner, light }) {
   const open = encounter.openObjectives ?? [];
   const name = encounter.character?.name?.split(' ')[0] ?? 'them';
   return (
@@ -29,6 +29,8 @@ function ObjectiveContent({ encounter, beginner, light }) {
           <ol className="objective-list">{open.map((objective) => <li key={objective.id}>{objective.prompt}</li>)}</ol>
         </>
       )}
+      {/* The owner (2026-12-01): the one small line under the objectives. English is the game's own language. */}
+      {encounter.state === 'ongoing' && <small className="objective-advice">Try to answer as much as possible in {language?.name ?? 'the language you are learning'}. You can say the rest in English.</small>}
       {beginner && !light && encounter.hearts && (
         <small className="hearts" aria-label={`${encounter.hearts.limit - encounter.hearts.used} of ${encounter.hearts.limit} hearts left`}>
           {'♥'.repeat(Math.max(0, encounter.hearts.limit - encounter.hearts.used))}{'♡'.repeat(Math.min(encounter.hearts.limit, encounter.hearts.used))}

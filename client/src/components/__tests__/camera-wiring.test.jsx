@@ -700,6 +700,7 @@ test('the objective card lists every open objective; one alone reads as before',
   expect(screen.getByText('In your answer')).toBeTruthy();
   expect([...document.querySelectorAll('.objective-list li')].map((item) => item.textContent)).toEqual(open.map((objective) => objective.prompt));
   expect(screen.queryByText(/Answer in a few sentences/)).toBeNull(); // the owner (2026-12-01): no grey advice
+  expect(screen.getByText('Try to answer as much as possible in Italian. You can say the rest in English.')).toBeTruthy();
   expect(screen.queryByText('Current objective')).toBeNull();
   act(() => store.setState({ encounter: { ...store.getState().encounter, currentObjective: open[2], openObjectives: [open[2]] } }));
   expect(screen.getByText('Current objective')).toBeTruthy();

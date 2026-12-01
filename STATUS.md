@@ -48,7 +48,8 @@ line of place, way and why are gone (`client/src/components/Road.jsx`). Tests pa
 **No grey lines in the objective box.** The box (and the unfolded bar) shows the objectives and, in beginner mode, the
 hearts only: the advice ("Answer in a few sentences…"), the target and hints line, the light-mode note, the count of
 replies and the gate's rules are gone, and so is the "hint allowance" note under the character's line
-(`DialoguePanel.jsx`, `BilingualText.jsx`). The iPhone app keeps them.
+(`DialoguePanel.jsx`, `BilingualText.jsx`). The iPhone app keeps them. In their place one small line, while the
+conversation goes on: "Try to answer as much as possible in <language>. You can say the rest in English."
 **The place alone under a road conversation's title.** The header of a conversation on the road shows the title and,
 under it, the place only; the character's name and role are gone (`DungeonScreen.jsx`). On the arrival's card the unit's title
 follows the exercise's only where the exercise's title does not already hold it ("Please, thank you, sorry · Please,
