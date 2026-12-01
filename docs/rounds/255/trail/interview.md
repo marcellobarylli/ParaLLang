@@ -56,3 +56,6 @@ cheaply only when it is needed etc."
 
 ### Q6 (11:48): the owner on the crack shot (unprompted, with a picture of it)
 - **Answer (verbatim):** "looks good but the crack should be 2x as wide and there should be a platform that is made of an inner root inside the tree, pls make the shape organic. the follower should stand inside the tree in front of the player, at normal encounter distance. both you and the follower are on the inner root, with more hollow tree below. also I see the ground that the trees are on is bright, it should be as dark as the trees, with only the space inbetween illuminated (already looks good lighting wise), ceiling is good too"
+
+### Q7 (11:58): the owner on the inner root's shot
+- **Answer (verbatim):** "looks amazing. The trunks can be 2x as wide though"

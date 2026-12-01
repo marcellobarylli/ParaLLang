@@ -28,7 +28,9 @@ export const HOLLOW = Object.freeze({
   height: 700, // metres from the floor to the roof
   reach: 3200, // metres: the farthest tree built (the fog is full before it)
   wedge: 72 * DEG, // half the angle round the crack's facing in which trees are built
-  trunk: Object.freeze({ radius: 15, vary: 0.3, flare: 2.4, flareShare: 0.12, sides: 10, rows: 16, far: 1100 }),
+  turn: 30 * DEG, // how far the crack may turn from the facing asked for, towards the clearest line of sight
+  trunk: Object.freeze({ radius: 30, vary: 0.3, // the owner: twice as wide (it was 15)
+    flare: 2.4, flareShare: 0.12, sides: 10, rows: 16, far: 1100 }),
   roots: Object.freeze({ radius: 6, sag: 24, wander: 16, sides: 6, tubular: 10, reach: 2200 }),
   fog: Object.freeze({ near: 300, far: 3000, colour: Object.freeze([0.63, 0.75, 0.8]) }),
   floor: Object.freeze([0.2, 0.25, 0.28]), // the owner: the floor as dark as the trees; the light is the space between
@@ -160,9 +162,33 @@ function insideGeometry(theta0, ledge, seed) {
  * `shot` has the points the camera needs ({ ledge, eye, look, top }), in the scene's frame (the player's tree at the
  * origin, the floor at y = 0).
  */
-export function createHollow({ graph, at, facing, uniforms, spread = 1, seed = 255 }) {
-  const length = Math.hypot(facing[0], facing[1]) || 1;
-  const [fx, fz] = [facing[0] / length, facing[1] / length];
+/**
+ * Round 255: which way the crack looks: within HOLLOW.turn of `facing`, the direction whose line of sight runs
+ * farthest before it meets a trunk (a near tree straight ahead would fill the crack), the nearer to `facing` on a tie.
+ * `sites` are hollowSites' (round `facing`, wide enough); `radiusOf(site)` a trunk's radius. Returns [x, z].
+ */
+export function clearestFacing(sites, facing, radiusOf, { turn = HOLLOW.turn, steps = 12 } = {}) {
+  const base = Math.atan2(facing[1], facing[0]);
+  let best = { clear: -1, angle: base };
+  for (let k = 0; k <= 2 * steps; k += 1) {
+    const offset = ((k - steps) / steps) * turn;
+    const [dx, dz] = [Math.cos(base + offset), Math.sin(base + offset)];
+    let clear = HOLLOW.reach;
+    for (const site of sites) {
+      const ahead = site.x * dx + site.z * dz;
+      if (ahead <= 0 || ahead >= clear) continue;
+      if (Math.abs(site.x * dz - site.z * dx) < radiusOf(site) * 1.3 + HOLLOW.crack.width) clear = ahead;
+    }
+    if (clear > best.clear + 1 || (Math.abs(clear - best.clear) <= 1 && Math.abs(offset) < Math.abs(best.angle - base))) best = { clear, angle: base + offset };
+  }
+  return [Math.cos(best.angle), Math.sin(best.angle)];
+}
+
+export function createHollow({ graph, at, facing: asked, uniforms, spread = 1, seed = 255 }) {
+  const radiusOf = (site) => HOLLOW.trunk.radius * (1 + (hash2(site.node.i * 7 + 3, site.node.j * 11 + 5, seed) * 2 - 1) * HOLLOW.trunk.vary);
+  const around = hollowSites(graph, at, asked, { spread, wedge: HOLLOW.wedge + HOLLOW.turn });
+  const facing = clearestFacing(around, asked, radiusOf);
+  const [fx, fz] = facing;
   const theta0 = Math.atan2(fz, fx);
   const writing = writingTexture(seed);
   const material = (options) => createPS1Material(uniforms, { lit: false, ...options });
@@ -177,10 +203,10 @@ export function createHollow({ graph, at, facing, uniforms, spread = 1, seed = 2
   const rng = createRandom(seed);
   const builder = new MeshBuilder(rng);
   const { height } = HOLLOW;
-  const sites = hollowSites(graph, at, [fx, fz], { spread });
+  const sites = around.filter((site) => Math.acos(Math.max(-1, Math.min(1, (site.x * fx + site.z * fz) / site.distance))) <= HOLLOW.wedge);
   const barkAt = (x, y) => mixColour(HOLLOW.bark.low, HOLLOW.bark.high, smooth01(y / height));
   for (const site of sites) {
-    const radius = HOLLOW.trunk.radius * (1 + (hash2(site.node.i * 7 + 3, site.node.j * 11 + 5, seed) * 2 - 1) * HOLLOW.trunk.vary);
+    const radius = radiusOf(site);
     const geometry = trunkGeometry(radius, site.distance > HOLLOW.trunk.far);
     builder.add('bark', geometry, { matrix: M(site.x, 0, site.z, hash2(site.node.i, site.node.j, seed + 1) * Math.PI * 2), uvScale: HOLLOW.writing, color: barkAt, jitter: 0.06 });
     geometry.dispose();
@@ -275,7 +301,7 @@ export function createHollow({ graph, at, facing, uniforms, spread = 1, seed = 2
     scene,
     shot,
     veil,
-    stats: Object.freeze({ trees: sites.length, roots, sites: sites.map((site) => site.id) }),
+    stats: Object.freeze({ trees: sites.length, roots, sites: sites.map((site) => site.id), facing: [fx, fz] }),
     dispose() {
       scene.traverse((object) => object.geometry?.dispose?.());
       for (const each of Object.values(materials)) each.dispose();

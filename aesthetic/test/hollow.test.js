@@ -65,3 +65,12 @@ test('the spores stream past the camera the other way, and stay round it', () =>
   for (let i = 1; i < after.length; i += 3) assert.ok(Math.abs(after[i] - 100) <= 14 + 1e-6);
   spores.dispose();
 });
+
+test('the crack turns, a little, away from a trunk straight ahead', async () => {
+  const { clearestFacing } = await import('../src/scene/hollow.js');
+  const blocked = [{ x: 200, z: 0 }, { x: 200, z: 300 }];
+  const facing = clearestFacing(blocked, [1, 0], () => 30);
+  const angle = Math.atan2(facing[1], facing[0]);
+  assert.ok(Math.abs(angle) > 0.1 && Math.abs(angle) <= HOLLOW.turn + 1e-9, `turned by ${angle}`);
+  assert.deepEqual(clearestFacing([], [1, 0], () => 30).map((v) => Math.round(v * 1000) / 1000), [1, 0], 'nothing ahead: straight on');
+});

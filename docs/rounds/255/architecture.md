@@ -361,3 +361,13 @@ dark as the trees, with only the space inbetween illuminated (already looks good
 4. **The follower stands on the root 6.5 m in front of the camera** (the road's distance at a site, round 247),
    facing the player, between the player and the crack; the camera at eye height on the root.
 5. **The floor is as dark as the trunks' feet**; the pale blue is the fog between the trees. The roof is unchanged.
+
+## Amendment (2026-12-01): trunks twice as wide (owner, after the inner root's shot)
+
+The owner: "looks amazing. The trunks can be 2x as wide though" ([`trail/interview.md`](trail/interview.md), Q7).
+
+1. **The world trees' trunks are 60 m across** (radius 30, it was 15), flared at floor and roof as before.
+2. **The crack may turn up to 30° from "away from the journey"** towards the direction whose line of sight runs
+   farthest before a trunk (`clearestFacing` in `aesthetic/src/scene/hollow.js`). Claude's: with trunks this wide a
+   tree straight ahead filled the crack ([before](shots/06-wide-trunks-a-tree-ahead.jpg),
+   [after](shots/07-wide-trunks-the-crack-turned.jpg)). No tree is moved or left out.
