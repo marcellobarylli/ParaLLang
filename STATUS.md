@@ -44,8 +44,8 @@ towers in the water), The Terrace of Honour, The Foot of the Bakan (its corner t
 stairs are walked at a walking pace, and a site can name where the camera stands (`stand`, `look_up`). Before, the
 level gate was three conversations over units 10 to 12 at ground level, and the developer's jump "its last
 conversation" showed one; Settings now also jumps to a level gate's first conversation. Seen in the desktop app's
-browser pane at phone size with a scripted server, the walks stepped from the console; **not on a phone**. On branch
-`claude/angkor-summit`, **not merged or deployed**.
+browser pane at phone size with a scripted server, the walks stepped from the console; **not on a phone**. **Merged to `main` and deployed**
+on the owner's word.
 [Architecture](docs/rounds/251/architecture.md), [findings](docs/rounds/251/findings.md).
 
 ## Addendum 2026-12-01: round 248, smoother flocks and hunters
@@ -2474,7 +2474,7 @@ Newest first.
 
 | Round | Date | Topic | Design record | Findings | Commits |
 |---|---|---|---|---|---|
-| 251 | 12-01 | Angkor Wat's gate, the gate that ends a level: five conversations over the level's units, on a route from outside the moat to the top of the Bakan (open gallery passages, stairs climbed, a site's camera stand); a jump to a level gate's first conversation | [243](docs/rounds/251/architecture.md) | [findings](docs/rounds/251/findings.md) | branch `claude/angkor-summit`, not merged |
+| 251 | 12-01 | Angkor Wat's gate, the gate that ends a level: five conversations over the level's units, on a route from outside the moat to the top of the Bakan (open gallery passages, stairs climbed, a site's camera stand); a jump to a level gate's first conversation | [243](docs/rounds/251/architecture.md) | [findings](docs/rounds/251/findings.md) | round 251 build, merged to `main` |
 | 248 | 12-01 | Smoother flocks: continuous avoidance 5 m clear of trees and mushrooms, eased steering (jerk among trees 193 to 9 m/s³); two hunters 3× the size and 1.3× as fast chase the flocks, which flee and scatter round them; not merged | [248](docs/rounds/248/architecture.md) | [findings](docs/rounds/248/findings.md) | round 248 build, merged to `main` |
 | 247 | 12-01 | The road's default view at a site framed by what it must hold (the figure, its ground, the sky), a gentle sway; a walk's camera at eye height over the ground (it flew up to 92 m over sunk land); no walk into sunk country (the frontier reaches through sunk sites, routes go round them) | [247](docs/rounds/247/architecture.md) | [findings](docs/rounds/247/findings.md) | round 247 build, merged to `main` |
 | 246 | 11-30 | Six more biomes (redwoods, emberwood, blossom, savanna, desert, the high peaks) chosen by two noises; villages and towns founded on flat enough ground, levelling their plot, their street grid hooked into the graph (sites at crossings, `street` ways); thatch and a shrine, stone, tiles and a temple of Angkor's towers; on the map; characters told where they are; deployed | [246](docs/rounds/246/architecture.md) | [findings](docs/rounds/246/findings.md) | round 246 build, merged to `main` |

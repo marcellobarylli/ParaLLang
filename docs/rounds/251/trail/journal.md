@@ -12,3 +12,5 @@ Append only. Times are UTC.
 | 6 | 12-01 06:23 | 06:23 | closed | Claude (Opus 5.5) | Every file that stalled passes alone (client 10 files, 110 tests; server CLI adapters 37; aesthetic 96; build ok); committed on `claude/angkor-summit`, not merged | `../findings.md` |
 | 7 | 12-01 08:43 | 08:43 | amended | Claude (Opus 5.5) | Renumbered from 243: another session's round 243 (a pull at every stage) is on `main`; this is round 249 | `../architecture.md` |
 | 8 | 12-01 08:44 | 08:44 | amended | Claude (Opus 5.5) | Renumbered again, 249 to 251: the Micromort/Bambieshart session has 249 and the chasm plateau session 250 | `../architecture.md` |
+| 9 | 12-01 08:46 | 08:46 | run | Claude (Opus 5.5) | After the merge with `main`: server 682 pass (3 known failures), client 455, aesthetic 113, build ok | `../findings.md` |
+| 10 | 12-01 08:46 | 08:46 | deploy | Claude (Opus 5.5) | Merged to `main` and pushed on the owner's word ("yes") | `../architecture.md` |

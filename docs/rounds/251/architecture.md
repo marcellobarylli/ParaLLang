@@ -75,4 +75,4 @@ route was walked in the desktop app's browser pane with the real client and a sc
 
 ## Status
 
-Built on branch `claude/angkor-summit`; not merged or deployed.
+Built on branch `claude/angkor-summit`, merged with `main` (rounds 243 to 248), renumbered 251, and merged to `main` on the owner's word ("yes"); GitHub Pages deploys the page and Render the server.
