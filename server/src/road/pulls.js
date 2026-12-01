@@ -121,14 +121,77 @@ export function siteDepths(pulled = []) {
   return depths;
 }
 
-/** The pulled sites of `graph` as points: [{ id, x, z, depth }], the last PULL.sites of them. */
-export function pullPoints(graph, pulled = []) {
-  const points = [];
-  for (const [id, depth] of siteDepths(pulled)) {
-    const node = graph.node(id);
-    if (node && depth > 0) points.push({ id, x: node.x, z: node.z, y: node.y, depth });
+// Round 256 (the owner): the void spreads. A pull lowers the sites it stitches by its depth, as before, and the sites
+// round them a little too: "the nodes adjacent to the ones that were lowered via encounter should experience a slight
+// lowering too. This causes a chain reaction with decreasing effect size. The lowerings should depend both on k-hop
+// proximity to stitched sites primarily, and secondarily to proximity to sites that are lowered." So, at each pull of
+// depth d, a site that is not stitched sinks
+//
+//   d * min(most, near * fall^(h - 1) + chain * (depth of its deepest neighbour) / d)
+//
+// where h (1 to `hops`) is its distance in ways from the nearest stitched site (nothing beyond `hops`), and the depths
+// are those the pulls before this one left (stitched and spread alike): a ring that sank at one pull pulls its own
+// outer neighbours at the next, so the dark goes out a ring a pull, fastest where it is deepest (beside ground that has
+// sunk several pulls' worth, a site sinks as much as `most` allows). Less than `least` of
+// a pull is nothing, which is where the chain dies out.
+// The spread is a field of its own (`reach` cells round each site it reaches, much less than a stitching's, so it stays
+// well conditioned however close the sites), added to the stitched one and closed off within `shut` cells of a
+// stitched site, where the stitching's own depth holds exactly.
+export const SPREAD = Object.freeze({ reach: 1.3, shut: 0.45, hops: 3, near: 0.25, fall: 0.45, chain: 0.15, most: 0.5, least: 0.02 });
+
+/**
+ * Round 256: how far every lowered site has sunk, stitched or spread to: Map(node id -> metres). A stitched site's
+ * depth is what siteDepths gives it, plus whatever it had sunk by spreading before it was stitched itself (the ground
+ * never comes back up). `graph` gives the ways (`neighbours`); a site it does not know is passed over.
+ */
+export function spreadDepths(graph, pulled = []) {
+  const depth = new Map();
+  const stitched = new Set();
+  const neighbours = new Map();
+  const around = (id) => { if (!neighbours.has(id)) neighbours.set(id, graph.neighbours?.(id) ?? []); return neighbours.get(id); };
+  for (const entry of pulled) {
+    const d = Number(entry.depth) || 0;
+    for (const id of entry.sites ?? []) if (graph.node(id)) stitched.add(id);
+    if (!d || !stitched.size) continue;
+    // Hops from the stitched sites, out to SPREAD.hops.
+    const hop = new Map([...stitched].map((id) => [id, 0]));
+    let ring = [...stitched];
+    for (let h = 1; h <= SPREAD.hops; h += 1) {
+      const next = [];
+      for (const id of ring) for (const other of around(id)) if (!hop.has(other)) { hop.set(other, h); next.push(other); }
+      ring = next;
+    }
+    // The sites that may sink besides: those near the stitched ones, and those beside any site already lowered.
+    const candidates = new Set([...hop.keys()].filter((id) => hop.get(id) > 0));
+    for (const id of depth.keys()) for (const other of around(id)) if (!stitched.has(other)) candidates.add(other);
+    const sinks = [];
+    for (const id of candidates) {
+      if (stitched.has(id)) continue;
+      const h = hop.get(id);
+      const primary = h ? SPREAD.near * SPREAD.fall ** (h - 1) : 0;
+      const beside = around(id);
+      const secondary = (SPREAD.chain * Math.max(0, ...beside.map((other) => depth.get(other) ?? 0))) / d;
+      const share = Math.min(SPREAD.most, primary + secondary);
+      if (share >= SPREAD.least) sinks.push([id, share * d]);
+    }
+    for (const id of stitched) depth.set(id, (depth.get(id) ?? 0) + d);
+    for (const [id, metres] of sinks) depth.set(id, (depth.get(id) ?? 0) + metres);
   }
-  return points.slice(0, PULL.sites);
+  return depth;
+}
+
+/**
+ * The pulled sites of `graph` as points: [{ id, x, z, depth, spread }], at most PULL.sites of them: the stitched ones
+ * first (the newest first, as siteDepths has them), then (round 256) the sites the void spread to, the deepest first,
+ * each with the depth the spread gives it (withPulls adds that to the hollow the stitched sites make).
+ */
+export function pullPoints(graph, pulled = []) {
+  const depths = spreadDepths(graph, pulled);
+  const stitched = siteDepths(pulled);
+  const pointOf = ([id, depth], spread) => { const node = graph.node(id); return node && depth > 0 ? { id, x: node.x, z: node.z, y: node.y, depth, ...(spread ? { spread: true } : {}) } : null; };
+  const own = [...stitched.keys()].map((id) => pointOf([id, depths.get(id) ?? 0], false)).filter(Boolean);
+  const spread = [...depths].filter(([id]) => !stitched.has(id)).sort((x, y) => y[1] - x[1]).map((entry) => pointOf(entry, true)).filter(Boolean);
+  return [...own, ...spread].slice(0, PULL.sites);
 }
 
 /** What identifies a list of pulls: the same key, the same ground. */
@@ -218,10 +281,25 @@ export function createPull(points, seed = 1, { radius = PULL.radius * GRAPH.cell
  * in the abyss stands on its ground, the sea being gone there (`abyss`).
  */
 export function withPulls(terrain, graph, pulled = [], { extra = null } = {}) {
-  const points = extra ?? pullPoints(graph, pulled);
-  if (!points.length) return { terrain, graph, pull: null };
-  const pull = createPull(points, terrain.seed, { radius: PULL.radius * (graph.cell ?? GRAPH.cell) }); // round 255: the graph's own cell
-  const { pullAt } = pull;
+  const all = extra ?? pullPoints(graph, pulled);
+  if (!all.length) return { terrain, graph, pull: null };
+  const cell = graph.cell ?? GRAPH.cell; // round 255: the graph's own cell
+  // Round 256: the stitched sites' field, exact at each of them, and the spread's on top of it, shut at each of them.
+  const points = all.filter((point) => !point.spread);
+  const spreadPoints = all.filter((point) => point.spread);
+  const own = createPull(points, terrain.seed, { radius: PULL.radius * cell });
+  const spreadField = spreadPoints.length ? createPull(spreadPoints, terrain.seed + 256, { radius: SPREAD.reach * cell }) : null;
+  const shut = SPREAD.shut * cell;
+  const near = new Map();
+  for (const point of points) { const key = `${Math.floor(point.x / shut)},${Math.floor(point.z / shut)}`; if (!near.has(key)) near.set(key, []); near.get(key).push(point); }
+  const open = (x, z) => {
+    let gate = 1;
+    const [bx, bz] = [Math.floor(x / shut), Math.floor(z / shut)];
+    for (let i = -1; i <= 1; i += 1) for (let j = -1; j <= 1; j += 1) for (const point of near.get(`${bx + i},${bz + j}`) ?? []) { const r = Math.hypot(x - point.x, z - point.z) / shut; if (r < 1) gate *= 1 - bump(r); }
+    return gate;
+  };
+  const pullAt = spreadField ? (x, z) => { const extraDepth = spreadField.pullAt(x, z); return own.pullAt(x, z) + (extraDepth ? extraDepth * open(x, z) : 0); } : own.pullAt;
+  const pull = Object.freeze({ ...own, pullAt, points: all, spread: spreadField });
   const heightAt = (x, z) => terrain.heightAt(x, z) + pullAt(x, z);
   // Round 243: how far under the sea's level the surface the land had now lies. `h` is the pulled ground there, when
   // the caller has it already.
@@ -236,7 +314,7 @@ export function withPulls(terrain, graph, pulled = [], { extra = null } = {}) {
   const pulledTerrain = Object.freeze({
     ...terrain,
     base: terrain,
-    deepest: Math.max(...points.map((point) => point.depth)) * 1.4,
+    deepest: (Math.max(0, ...points.map((point) => point.depth)) + Math.max(0, ...spreadPoints.map((point) => point.depth))) * 1.4,
     pullAt,
     heightAt,
     abyss, underAt, waterAt, abyssAt,

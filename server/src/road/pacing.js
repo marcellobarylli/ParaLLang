@@ -178,6 +178,14 @@ export function stageRose(curriculum, before, after) {
   return ids.indexOf(after?.id) > ids.indexOf(before?.id);
 }
 
+/**
+ * Round 256: whether the curriculum is finished: every unit complete and, streamlined, its last gate played (the B2
+ * test, the owner calls it). The conversation that makes this true is the last stitching's.
+ */
+export function finished(curriculum, progress, { streamlined = false } = {}) {
+  return position(curriculum, progress).complete && !(streamlined && gateDue(curriculum, progress));
+}
+
 /** Round 213 (issue #23): the level the learner is playing at: the `cefr` of their stage (stageAt). */
 export function levelAt(curriculum, progress, options = {}) {
   return stageAt(curriculum, progress, options).cefr;

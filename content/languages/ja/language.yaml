@@ -9,3 +9,6 @@ default_encounter: imp_coffee_greeting
 follower_lines:
   follow: { native: "Tsuite kite.", translation: "Follow me." }
   stitching: { native: "Nuimono o tsuzuketai ka? Mā, dochira ni shite mo, kimi ni wa sentaku ga nai.", translation: "Do you wish to continue the stitching? Well, either way, you have no choice." }
+  back: { native: "Hajimari ni modoru toki da.", translation: "Time to go back to the beginning." }
+  began: { native: "Koko ga kimi no tabi no hajimatta basho da.", translation: "This is where your journey began." }
+  end: { native: "Ima wa yasunde. Michi wa nani mo shinai. Soredemo, nashitogerarenai koto wa nai.", translation: "Rest now. The road does nothing, and yet nothing is left undone." }

@@ -14,6 +14,8 @@ export { endsLevel };
 export const ROAD_PLACE = Object.freeze({ id: 'the_long_way', name: 'The Journey 2: Journathan Returns (again)' });
 // Round 255: where the conversation under the ground is, as the narrator is told it.
 export const HOLLOW_SCENE = Object.freeze({ name: 'a crack in one of the great trees', place: 'the cave under the world' });
+// Round 256: where the game's final conversation is held, after the B2 test: a broken piece of the road in the dark.
+export const FINALE_SCENE = Object.freeze({ name: 'what is left of the road', place: 'the dark under where the journey began' });
 
 const fill = (text, name) => String(text).replaceAll('{name}', name);
 
@@ -96,36 +98,45 @@ export function voidWorld(knowledge, followers, meeting, { part = null, closing 
   // one builds on it; a meeting that is met again (a pull beyond the last) has all the others before it. Round 255: a
   // meeting's sayings under the ground count as said too, and under the ground its own surface sayings are earlier.
   const before = followers.meetings.slice(0, Math.max(0, followers.meetings.indexOf(meeting)));
-  const said = (other) => [...other.says, ...(other.hollow?.says ?? [])].join(' ');
+  const said = (other) => [...other.says, ...(other.hollow?.says ?? []), ...(other.road?.says ?? [])].join(' ');
   const hollow = part === 'hollow' && meeting.hollow ? meeting.hollow : null;
-  const told = [...before.map((other) => `${other.name} said: ${said(other)}`), ...(hollow ? [`${meeting.name} itself, above ground a little earlier, said: ${meeting.says.join(' ')}`] : [])];
+  // Round 256: the game's final conversation, on what is left of the road (the finale's second part).
+  const end = part === 'road' && meeting.road ? meeting.road : null;
+  const below = hollow ?? end;
+  const told = [...before.map((other) => `${other.name} said: ${said(other)}`), ...(below ? [`${meeting.name} itself, above ground a little earlier, said: ${meeting.says.join(' ')}`] : [])];
   const earlier = told.length
     ? told.join(' ')
     : 'Nothing. This is the first of them the foreigner has met, and it gives little away.';
   const name = meeting.name;
   // Round 255: where the conversation is (prompts/system/void.txt), and how the descent's two conversations end: the
   // game adds the follower's last words (the pack's `follower_lines`), so the model leads up to them and no goodbye.
-  const arrival = hollow
+  const arrival = end
+    ? `${name} came up out of a black hole in the ground where the player stood and talked with them. Then, instead of going down, it rose into the air, and the player rose with it, high over the land. Side by side they flew back over the whole of the player's journey, over the dark it has left, to the place of the player's very first conversation, and went down there together, for a long time, through the dark. They have come down on a broken piece of the road, the first stretch of it the player ever walked, hanging in the dark with nothing under it. ${name} stands on it, facing the player.`
+    : hollow
     ? `${name} came up out of a black hole in the ground where the player stood, talked with them, and then led them down it: down a long dark shaft and down the inside of one of the great trees under the world. They are halfway down the tree now, in its dark, at a tall crack in the trunk. ${name} stands in the crack, a black shape against the pale blue light of the cave beyond.`
     : `A little after the land sank, a black hole opened in the ground where the player stands, and ${name} came up out of it.`;
-  const sight = hollow
+  const sight = end
+    ? `the black that takes no light, the cap like a mushroom's, the white points that are the only thing telling it from the dark; the broken road under their feet with nothing beneath it, its broken ends, the tangled, broken roots floating round it, and the spores drifting past`
+    : hollow
     ? `the black that takes no light, the cap like a mushroom's, the few white points, the stillness; the dark inside the tree, the crack, the pale blue haze of the cave beyond with its trees past counting and the roots along its roof, the spores drifting down, and the writing that covers everything down here`
     : 'the black that takes no light, the cap like a mushroom\'s, the few white points, the stillness, the hole it came out of and the sunken ground';
   // `closing` is the pack's own line ({ native, translation }): its register (informal, in most packs) is kept all through.
   const quoted = (words) => (closing ? `"${closing.native}" ("${words}")` : `"${words}"`);
   const register = closing ? ` ${name} speaks to the player all through this conversation in the same register as those words (as they address the player: familiar or formal).` : '';
   const last = (words, never) => `\n- HOW THIS CONVERSATION ENDS (this replaces the conversation rules' goodbye): in the reply that ends it, ${name} does not say goodbye and asks nothing. ${name} reacts to what the player said, then makes one short remark that leads towards ${never}. The game adds ${name}'s last words after that line: ${quoted(words)}. Never write them, nor anything that says the same.${register}`;
-  const ending = !meeting.descent ? ''
-    : hollow ? last('Do you wish to continue the stitching? Well, either way, you have no choice.', 'what the player will do next')
-      : last('Follow me.', 'going below, without saying where');
+  const ending = meeting.finale
+    ? (end ? last('Rest now. The road does nothing, and yet nothing is left undone.', 'resting, or the road, as the last thing said in the game') : last('Follow me.', 'going somewhere together, without saying where or how'))
+    : !meeting.descent ? ''
+      : hollow ? last('Do you wish to continue the stitching? Well, either way, you have no choice.', 'what the player will do next')
+        : last('Follow me.', 'going below, without saying where');
   return Object.freeze({
     earlier,
     template: 'system/void.txt',
     global: knowledge?.global ?? 'The people of the road believe the roads were built long ago and that the place under the ground is hell.',
     figure: followers.figure,
-    region: (hollow ?? meeting).knows,
-    noticed: (hollow ?? meeting).says.map((line, index) => `(${index + 1}) ${line}`).join(' '),
-    keeps: (hollow ?? meeting).keeps,
+    region: (below ?? meeting).knows,
+    noticed: (below ?? meeting).says.map((line, index) => `(${index + 1}) ${line}`).join(' '),
+    keeps: (below ?? meeting).keeps,
     arrival,
     sight,
     ending,
@@ -170,6 +181,10 @@ export function boidWorld(knowledge, boidwatcher, meeting) {
 
 /** Round 255: whether a follower's activity is the descent's (its surface conversation, or the one under the ground). */
 export const isDescent = (activity) => activity?.kind === 'void' && (activity.descent === true || activity.part === 'hollow');
+/** Round 256: whether a follower's activity is the finale's (after the B2 test: its surface conversation, or the final one on the road). */
+export const isFinale = (activity) => activity?.kind === 'void' && (activity.finale === true || activity.part === 'road');
+/** Round 256: whether a follower leads the player away and is not to be left (the descent's or the finale's). */
+export const isLed = (activity) => isDescent(activity) || isFinale(activity);
 
 /** What the map and the site card say of an activity at a site, without building its conversation. */
 export function describeActivity({ curriculum, seed, node, step, activity, currentUnitId, dungeons = null, followers = null, boidwatcher = null }) {
@@ -177,7 +192,7 @@ export function describeActivity({ curriculum, seed, node, step, activity, curre
   const stage = curriculum.stages.find((candidate) => candidate.id === unit.stageId);
   // Round 243: after a pull, a follower of the void: an authored figure, not one of the road's drawn characters.
   if (activity.kind === 'void' && followers) {
-    const character = followerFor({ followers, pull: activity.pull ?? 1, descent: isDescent(activity), part: activity.part ?? null, node, step, ratio: stage.ratio, focus: { vocabulary: unit.title, grammar: unit.grammar } }); // round 255: the descent's own meeting
+    const character = followerFor({ followers, pull: activity.pull ?? 1, descent: isDescent(activity), finale: isFinale(activity), part: activity.part ?? null, node, step, ratio: stage.ratio, focus: { vocabulary: unit.title, grammar: unit.grammar } }); // round 255: the descent's own meeting
     return { unit, stage, lesson: null, role: { title: character.species, premise: '' }, title: character.meeting.title, character, dungeon: null };
   }
   // Round 245: the follower of the boids, by chance on the map and once more ten hops after.
@@ -216,7 +231,10 @@ export function buildRoadDefinition({ curriculum, language, seed, node, step, ac
   const { meeting = null, ...character } = described;
   // Round 255: the descent's conversations (isDescent): `hollow` the one under the ground; `closing` their last words.
   const hollow = activity.kind === 'void' && activity.part === 'hollow';
-  const closing = isDescent(activity) && meeting?.descent ? followerLines?.[hollow ? 'stitching' : 'follow'] ?? null : null;
+  const end = activity.kind === 'void' && activity.part === 'road'; // round 256: the game's final conversation
+  const below = hollow || end;
+  const closing = isDescent(activity) && meeting?.descent ? followerLines?.[hollow ? 'stitching' : 'follow'] ?? null
+    : isFinale(activity) && meeting?.finale ? followerLines?.[end ? 'end' : 'follow'] ?? null : null;
   const first = character.name.split(' ')[0];
   const teaches = activity.kind === 'lesson' || activity.kind === 'repair' || activity.kind === 'unit';
   const source = objectivesOf(curriculum, activity);
@@ -265,11 +283,11 @@ export function buildRoadDefinition({ curriculum, language, seed, node, step, ac
   const setting = settingOf(town, node.biome, first, { visitor: Boolean(meeting) });
   return Object.freeze({
     encounter: Object.freeze({
-      id: `road_${activity.kind}_${activity.lessonId ?? activity.unitId ?? (activity.kind === 'void' ? activity.pull : null) ?? (activity.kind === 'boids' ? activity.meeting : null) ?? 'mixed'}${hollow ? '_hollow' : ''}`, // round 243: a follower's by its pull; round 245: the boidwatcher's by his meeting; round 255: under the ground apart
+      id: `road_${activity.kind}_${activity.lessonId ?? activity.unitId ?? (activity.kind === 'void' ? activity.pull : null) ?? (activity.kind === 'boids' ? activity.meeting : null) ?? 'mixed'}${hollow ? '_hollow' : ''}${end ? '_road' : ''}`, // round 243: a follower's by its pull; round 245: the boidwatcher's by his meeting; round 255: under the ground apart
       character: 'generated',
       location: ROAD_PLACE.id,
       type: 'dialogue',
-      initial_prompt_template: hollow ? 'encounter/continuation.txt' : 'encounter/greeting.txt', // round 255: under the ground, the conversation goes on
+      initial_prompt_template: below ? 'encounter/continuation.txt' : 'encounter/greeting.txt', // round 255: under the ground, the conversation goes on
       turn_prompt_template: 'encounter/dialogue_turn.txt',
       defeat_condition: { type: 'comprehension_and_response', description: `${title} (${unit.title})` },
       max_turns: 20,
@@ -285,22 +303,22 @@ export function buildRoadDefinition({ curriculum, language, seed, node, step, ac
     scope: curriculum.vocabulary.entries,
     world: meeting ? (activity.kind === 'boids' ? boidWorld(knowledge, boidwatcher, meeting) : voidWorld(knowledge, followers, meeting, { part: activity.part ?? null, closing })) : roadWorld(knowledge, language.code, { seed, node, step, cefr: stage.cefr }), // round 155; round 243: the follower's
     // Round 255: under the ground there is no weather (no seed) and no village: the crack in the tree.
-    scene: hollow ? Object.freeze({ name: HOLLOW_SCENE.name, place: HOLLOW_SCENE.place })
+    scene: below ? Object.freeze({ name: (end ? FINALE_SCENE : HOLLOW_SCENE).name, place: (end ? FINALE_SCENE : HOLLOW_SCENE).place })
       : Object.freeze({ name: dungeon ? dungeon.site.name : town ? town.place : place, place: dungeon ? dungeon.name : town ? `the ${town.kind} of ${town.name}` : ROAD_PLACE.name, seed }), // the seed gives the scene its weather (round 146)
-    ...(setting && !hollow ? { setting } : {}), // round 246
+    ...(setting && !below ? { setting } : {}), // round 246
     // Round 255: the descent's two conversations end on the follower's authored last words (the pack's
     // `follower_lines`, added to the reply that ends them), and the one under the ground goes on from the one above.
     ...(closing ? { closingLine: Object.freeze({ ...closing }) } : {}),
-    ...(hollow && activity.handoff?.lines?.length ? { continuation: Object.freeze({ lines: Object.freeze(activity.handoff.lines.map((line) => Object.freeze({ ...line }))) }) } : {}),
+    ...(below && activity.handoff?.lines?.length ? { continuation: Object.freeze({ lines: Object.freeze(activity.handoff.lines.map((line) => Object.freeze({ ...line }))) }) } : {}),
     teachingNote: teaches
       ? `This is a first lesson. The player has never seen the ${language.name} words the learning data asks for. Model each of them naturally in ${first}'s own lines before expecting it back, about ${first}'s own situation; for this conversation that replaces the rule against using the words of an answer. Never tell the player what to say, and never put the words in a quoted reply or in what "people say".`
       : null,
     road: Object.freeze({
       kind: activity.kind, title, unitId: unit.id, unitTitle: unit.title, stageId: stage.id, cefr: stage.cefr,
-      lessonId: lesson?.id ?? null, place: hollow ? HOLLOW_SCENE.place : place, role: character.species, description: character.appearance,
+      lessonId: lesson?.id ?? null, place: hollow ? HOLLOW_SCENE.place : end ? FINALE_SCENE.place : place, role: character.species, description: character.appearance,
       ...(dungeon ? { dungeon: { id: dungeon.id, name: dungeon.name } } : {}),
       // Round 255: a follower's pull, and whether this is the descent's conversation and which of its two.
-      ...(activity.kind === 'void' ? { pull: activity.pull ?? null, descent: isDescent(activity), part: activity.part ?? null } : {}),
+      ...(activity.kind === 'void' ? { pull: activity.pull ?? null, descent: isDescent(activity), finale: isFinale(activity), part: activity.part ?? null } : {}), // `finale`: round 256
     }),
   });
 }

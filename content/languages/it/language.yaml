@@ -7,3 +7,6 @@ default_encounter: imp_coffee_greeting
 follower_lines:
   follow: { native: "Seguimi.", translation: "Follow me." }
   stitching: { native: "Vuoi continuare la cucitura? Be', in ogni caso, non hai scelta.", translation: "Do you wish to continue the stitching? Well, either way, you have no choice." }
+  back: { native: "È ora di tornare all'inizio.", translation: "Time to go back to the beginning." }
+  began: { native: "Qui è dove è cominciato il tuo viaggio.", translation: "This is where your journey began." }
+  end: { native: "Riposa, adesso. La strada non fa nulla, eppure nulla resta incompiuto.", translation: "Rest now. The road does nothing, and yet nothing is left undone." }

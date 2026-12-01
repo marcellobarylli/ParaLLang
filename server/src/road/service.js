@@ -54,18 +54,20 @@ import { assertLearnerId } from '../learning-storage.js';
 import { BIOMES, hash, createTerrain } from './terrain.js';
 import { GRAPH, graphFor, parseNodeId, spacingOf } from './graph.js';
 import { placeName } from './characters.js';
-import { ROAD_PLACE, buildRoadDefinition, describeActivity, isDescent, legacyDungeonFor, legacyGateFor, objectivesOf } from './encounters.js';
+import { ROAD_PLACE, buildRoadDefinition, describeActivity, isDescent, isFinale, isLed, legacyDungeonFor, legacyGateFor, objectivesOf } from './encounters.js';
 import { entriesFor, selectPassage } from '../narration.js';
-import { PACING, composeCheckpoint, composeGatePart, composeLevelGatePart, composeReview, composeUnit, emptyProgress, jumpProgress, nextGate, overview, plan, position, record, scoreOf, stageAt, stageLabel, stageRose, streamlineProgress } from './pacing.js';
+import { PACING, composeCheckpoint, composeGatePart, composeLevelGatePart, composeReview, composeUnit, emptyProgress, finished, jumpProgress, nextGate, overview, plan, position, record, scoreOf, stageAt, stageLabel, stageRose, streamlineProgress } from './pacing.js';
 import { PULL, pullKey, withPulls } from './pulls.js';
 import { eggDefinition, eggDungeon, eggFinished, eggPart, eggSites, eggsOf, settleEggs } from './eggs.js';
 
-export const ROAD = Object.freeze({ ...ROAD_PLACE, trail: 300, frontierFrom: 40, log: 30, shownTrail: 80, definitions: 200, walk: 20000, pulls: 12, through: 8 });
+// Round 256: what the last stitching is said to lead to: the level after the curriculum's last.
+export const FINALE_LEVEL = 'B2';
+export const ROAD = Object.freeze({ ...ROAD_PLACE, trail: 300, frontierFrom: 40, log: 30, shownTrail: 80, definitions: 200, walk: 20000, finaleWalk: 4000, pulls: 12, through: 8 });
 
 // Round 213: the pulls of a road, and how many of them the learner has watched.
 const pulledOf = (road) => (Array.isArray(road?.pulled) ? road.pulled : []);
 const pullsSeenOf = (road) => Math.min(pulledOf(road).length, Math.max(0, Number.isSafeInteger(road?.pullsSeen) ? road.pullsSeen : 0));
-const pullView = ({ step, depth, sites, from = null, to = null }) => ({ step, depth, sites: [...sites], from, to });
+const pullView = ({ step, depth, sites, from = null, to = null, finale = false }) => ({ step, depth, sites: [...sites], from, to, ...(finale ? { finale: true } : {}) }); // `finale`: round 256
 /**
  * Round 213: the pull that a change of level makes of a road. Round 215: of the sites whose conversation was
  * finished (`cleared`) that no earlier pull named, in the order they were finished; a site only walked to is not
@@ -80,6 +82,8 @@ export function nextPull(road, { step, from, to }) {
 
 /** Round 255: whether a pull is the stitching from A2 to B1, after which the follower leads the player below. */
 export const descentPull = (pull) => /^A2(\.|$)/.test(pull?.from ?? '') && /^B1(\.|$)/.test(pull?.to ?? '');
+/** Round 256: whether a pull is the last stitching, made by the B2 test (the conversation that finishes the curriculum). */
+export const finalePull = (pull) => pull?.finale === true;
 
 /**
  * Round 255: objectives for a follower's review when composeReview finds none (no lesson marked done): one from each
@@ -453,6 +457,16 @@ export const roadMethods = {
     };
   },
 
+  // Round 256: the finale's lines and the journey, for the page (roadView's `finale`). `walk` is the journey's sites,
+  // the start first, with no site twice in a row, at most ROAD.finaleWalk of them (evenly thinned, its ends kept).
+  finaleView(road) {
+    const lines = this.content.followerLines ?? {};
+    const walk = road.walk.filter((id, n) => id !== road.walk[n - 1]);
+    const most = ROAD.finaleWalk;
+    const thinned = walk.length <= most ? walk : [...Array.from({ length: most - 1 }, (unused, n) => walk[Math.floor((n * (walk.length - 1)) / (most - 1))]), walk.at(-1)];
+    return { back: lines.back ?? null, began: lines.began ?? null, narration: this.toldView('finale_road'), walk: thinned };
+  },
+
   roadView(envelope, road = this.roadOf(envelope)) {
     const curriculum = this.curriculum();
     const graph = graphOf(road.seed, road.spacing);
@@ -468,7 +482,7 @@ export const roadMethods = {
         dungeon: dungeon ? { id: dungeon.id, name: dungeon.name, siteName: dungeon.site.name } : null,
         character: { name: character.name, role: character.species, description: character.appearance, hue: character.hue },
         // Round 255: a follower's pull, and whether it is the descent's conversation and which of its two.
-        ...(activity.kind === 'void' ? { pull: activity.pull ?? null, descent: isDescent(activity), part: activity.part ?? null } : {}),
+        ...(activity.kind === 'void' ? { pull: activity.pull ?? null, descent: isDescent(activity), finale: isFinale(activity), part: activity.part ?? null } : {}), // `finale`: round 256
       };
     };
     const { frontier, rails, offers } = offersFor(graph, road, curriculum, { boidwatcher: Boolean(this.content.boidwatcher), eggs: this.roadEggs(envelope, road, graph, curriculum).sites });
@@ -487,6 +501,9 @@ export const roadMethods = {
         event: pullsSeenOf(road) < pulledOf(road).length ? { kind: 'pull', number: pullsSeenOf(road) + 1, pull: pullView(pulledOf(road)[pullsSeenOf(road)]) } : null,
         hops: road.hops, // round 161: how many walks the journey is; the walk itself is asked for apart (getRoadWalk)
         current: road.current ? offer(graph.node(road.current.node), road.current.step, road.current.activity) : null,
+        // Round 256: while the finale's meeting is current, what the page plays after its "Follow me": the follower's
+        // two lines in flight, the narrator's passage as the road is found, and the journey to fly back over.
+        ...(isFinale(road.current?.activity) ? { finale: this.finaleView(road) } : {}),
         trail: road.trail.slice(-ROAD.shownTrail), cleared: road.cleared.slice(-ROAD.shownTrail),
         narration: this.toldView(road.narration ?? null), // round 156: what the narrator said of the last arrival
         frontier: frontier.map(({ id, from }) => ({
@@ -603,7 +620,7 @@ export const roadMethods = {
       }
       // Round 255: the follower of the descent is not left, from its surface conversation until the one under the
       // ground is finished (the map does not offer it either).
-      if (isDescent(road.current?.activity)) {
+      if (isLed(road.current?.activity)) { // round 256: nor the finale's
         const name = describeActivity({ curriculum, seed: road.seed, node: graph.node(road.current.node), step: road.current.step, activity: road.current.activity, currentUnitId: position(curriculum, road.progress).unit?.id ?? null, followers: this.content.followers }).character.name;
         throw conflictError(`${name} has not finished with you.`, 'FOLLOWER_LEADS');
       }
@@ -708,9 +725,13 @@ export const roadMethods = {
     const stages = { from: stageAt(curriculum, was, { streamlined }), to: stageAt(curriculum, progress, { streamlined }) };
     const levels = { from: stageLabel(curriculum, stages.from), to: stageLabel(curriculum, stages.to) };
     const cleared = [...stored.cleared.filter((id) => id !== session.road.node), session.road.node].slice(-ROAD.walk);
-    const pull = stageRose(curriculum, stages.from, stages.to) ? nextPull({ ...stored, cleared }, { step, ...levels }) : null;
+    // Round 256 (the owner): the B2 test, the conversation that finishes the curriculum, is the last stitching. Its
+    // stage does not change (the last stage is the last), so it is a pull of its own, from that stage to B2.
+    const ending = !egg && !finished(curriculum, was, { streamlined }) && finished(curriculum, progress, { streamlined });
+    const pull = stageRose(curriculum, stages.from, stages.to) ? nextPull({ ...stored, cleared }, { step, ...levels })
+      : ending ? { ...nextPull({ ...stored, cleared }, { step, from: levels.to, to: FINALE_LEVEL }), finale: true } : null;
     const result = {
-      ...(pull ? { worldEvent: { kind: 'pull', number: pulledOf(stored).length + 1, from: levels.from, to: levels.to } } : {}),
+      ...(pull ? { worldEvent: { kind: 'pull', number: pulledOf(stored).length + 1, from: pull.from, to: pull.to, ...(pull.finale ? { finale: true } : {}) } } : {}),
       kind: activity.kind, title: definition.road.title, score: Math.round(score * 100) / 100,
       ...(egg ? { egg: eggPart(activity)?.id ?? activity.egg, line: eggPart(activity)?.part.result ?? null } : {}), // round 249; `line`, round 253
       ...(activity.kind === 'checkpoint' ? { passed: score >= PACING.checkpointPass, needed: PACING.checkpointPass } : {}),
@@ -734,12 +755,16 @@ export const roadMethods = {
     // Round 255: the descent's surface conversation finished, the follower leads the learner below: the conversation
     // under the ground is current at once, at the same site, with the lines just said (the handoff). Its own end lets
     // the learner go. `descent` tells the page which of the two has ended ('follow', 'rise').
-    if (isDescent(activity)) {
-      result.descent = activity.part === 'hollow' ? 'rise' : 'follow';
-      if (activity.part !== 'hollow') {
+    // Round 256: the finale's the same way: its surface conversation finished, the follower takes the player up and
+    // back to where the journey began, and the final conversation, on the road there, is current at once. `finale`
+    // tells the page which has ended ('follow', 'end').
+    const led = isDescent(activity) ? { key: 'descent', below: 'hollow', ended: 'rise' } : isFinale(activity) ? { key: 'finale', below: 'road', ended: 'end' } : null;
+    if (led) {
+      result[led.key] = activity.part === led.below ? led.ended : 'follow';
+      if (activity.part !== led.below) {
         const reviewed = composeReview(curriculum, progress, step, this.isDueObjective(envelope));
         const picks = reviewed.length ? reviewed : followerPicks(curriculum, progress);
-        if (picks.length) envelope.road.current = { node: session.road.node, step, activity: { kind: 'void', pull: activity.pull, part: 'hollow', picks, handoff: handoffOf(session, definition.character.name) } };
+        if (picks.length) envelope.road.current = { node: session.road.node, step, activity: { kind: 'void', pull: activity.pull, part: led.below, picks, handoff: handoffOf(session, definition.character.name) } };
       }
     }
     return result;
@@ -845,7 +870,8 @@ export const roadMethods = {
     const picks = reviewed.length ? reviewed : followerPicks(curriculum, road.progress);
     if (!picks.length) return {};
     const descent = descentPull(pulledOf(stored)[number - 1]);
-    return { current: { node: road.at, step: road.step, activity: { kind: 'void', pull: number, picks, ...(descent ? { descent: true } : {}) } }, dungeon: null, dungeonSite: null, narration: null };
+    const finale = finalePull(pulledOf(stored)[number - 1]); // round 256
+    return { current: { node: road.at, step: road.step, activity: { kind: 'void', pull: number, picks, ...(descent ? { descent: true } : {}), ...(finale ? { finale: true } : {}) } }, dungeon: null, dungeonSite: null, narration: null };
   },
 
   // Round 213: the developer's jump (Settings, "Developer"): the learner is put down at a unit of the curriculum,

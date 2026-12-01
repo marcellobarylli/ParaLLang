@@ -9,3 +9,6 @@ default_encounter: imp_coffee_greeting
 follower_lines:
   follow: { native: "Gēn wǒ lái.", translation: "Follow me." }
   stitching: { native: "Nǐ xiǎng jìxù féng xiàqù ma? Bùguò, wúlùn rúhé, nǐ dōu méiyǒu xuǎnzé.", translation: "Do you wish to continue the stitching? Well, either way, you have no choice." }
+  back: { native: "Gāi huí dào kāishǐ de dìfang le.", translation: "Time to go back to the beginning." }
+  began: { native: "Zhèlǐ jiùshì nǐ de lǚchéng kāishǐ de dìfang.", translation: "This is where your journey began." }
+  end: { native: "Xiànzài xiūxi ba. Dào wú wéi, ér wú bù wéi.", translation: "Rest now. The road does nothing, and yet nothing is left undone." }

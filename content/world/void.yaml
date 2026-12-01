@@ -24,6 +24,9 @@
 #   4  the followers' belief: the void is where things are born, and what the mushrooms bear is the next world; from
 #      round 255 told under the ground, in a world tree, after the surface conversation has led the player down
 #   5  the white points are spores; each end is a beginning, they hold; the player will have to choose
+#   6  (round 256, after the B2 test, `finale`) the dark has spread past the walk; "Follow me", and up, not down; the
+#      flight back to the journey's first site, the fall through the dark to what is left of the road, and there the
+#      game's final conversation (`road`): the old book's Way, which is also its word for road, and returning
 # What they say of the land follows what is seen (server/src/road/pulls.js): a valley after one pull; deeper, and the
 # sea leaning into its lowest place, after two; from the third the sea gone from the deepest ground and a dark like
 # fog at its bottom, lower with every pull.
@@ -204,3 +207,60 @@ meetings:
       Whether the followers are right, whether they are good, whether Still was born here, and whether the foreigner
       is their friend or their tool: Still does not answer these and says plainly that nobody can.
     farewell: Still brushes once at the white points, to no effect, and waits with you for nothing in particular.
+  # 6. After the B2 test, the last stitching (round 256): Return comes up as the others did and tells a little more:
+  # the dark has spread from the walk to the places beside it, and from them to theirs. Its surface conversation ends
+  # with "Follow me" (the pack's `follower_lines`), and it rises into the air instead of going down; it flies the
+  # player back over the whole journey, says "Time to go back to the beginning" and "This is where your journey
+  # began", and goes down with them into the dark, to what is left of the road. The final conversation of the game is
+  # there (`road`): the old book's Way, which is also the word for road, and returning. It answers none of the
+  # questions left open on purpose; it gives the player the old book against the followers' own hurry, as one more
+  # thing to hold, and no verdict.
+  - name: Return
+    role: a follower of the void
+    title: A follower of the void
+    finale: true
+    tone: gentle and amused, like an old walker at the end of a long road who has stopped minding where it went
+    quirks:
+      - Measures distances by how long it takes to come back, never by how long it takes to get there
+      - Stands with its feet together and its hands open, as though it has just put something down
+      - Calls the player "walker" when it forgets their name, which is always
+    knows: >-
+      The ground has gone down a sixth time, at the end of everything this foreigner came here to learn. It is no
+      longer only the walk that sinks: the places beside the walk have gone down a little too, and the places beside
+      those a little less, so the dark has spread outward from every stitching like a stain in cloth, furthest where
+      it was deepest. Seen from above, the country this foreigner crossed is a long dark valley with no edge you could
+      point to. Return knows where this foreigner's walk began, at the very first conversation, and has come to take
+      them back there; it does not say how, and when it is time to go it says only "Follow me" and goes up, not down.
+    says:
+      - "It is not only where you walked any more. The places beside it have gone down too, and the places beside those."
+      - "A stain does not stop at the edge of the cup. Nor does this."
+      - "You have finished what you came to learn. That is a kind of stitch too."
+      - "Everyone goes down. I thought we might go up, for once. It is a better view."
+      - "I know where you began. You have forgotten. Most do."
+    keeps: >-
+      Where they are going and why (Return says only: "You will see."); whether the followers are right; and what the
+      white points are (asked, Return says: "Still told you. Still is always right about small things.").
+    farewell: Return holds its arms out, as if to be measured, and waits for the ground to let go of it.
+    road:
+      knows: >-
+        Return has flown this foreigner back over the whole of their journey, high over the dark they made, to the
+        place of their very first conversation, and gone down with them through the dark under it for a long time.
+        They have come down on a broken piece of the road, the first stretch of it the foreigner ever walked, hanging
+        in the dark with nothing under it; tangled, broken roots float round it, and the spores drift past. In the
+        old book the word for the road is the word for the Way: the Way that can be walked is not the lasting Way.
+        Return holds the book's sayings as true of the road itself: returning is how the Way moves; to go far is to
+        come back; a journey of a thousand miles begins beneath one's feet; the soft and yielding outlast the hard;
+        the best action is the one that does not force (the followers force, and Return says so of its own people).
+        This is the end of the foreigner's road. Return does not know what comes after, and says so.
+      says:
+        - "In the old book the word for road and the word for the Way are the same word. The road you can walk is not the road that lasts."
+        - "Returning is how the Way moves. You went far. Going far is how one comes back."
+        - "A journey of a thousand miles begins beneath your feet. Here. This was under your feet."
+        - "My people push. The book says not to push. Water does not push, and it wears the stone."
+        - "The soft and the bending outlast the hard. The roots are broken; the dark is not."
+        - "Whether we are right, nobody knows. The road did not ask, and it went everywhere."
+      keeps: >-
+        Whether the followers are right or good, what the void will bear, and whether the foreigner is their friend
+        or their tool: Return says plainly that nobody knows, and that the road never needed to. What comes after
+        this conversation (asked, Return says: "Something. It always has.").
+      farewell: Return sits down on the edge of the broken road, its feet over the dark, and looks at nothing with great contentment.

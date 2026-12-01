@@ -19,6 +19,8 @@
 #                          dungeon: <id>               (round 160) into a legacy dungeon, where a unit's gate stands
 #            site_arrive   dungeon, site               standing at a site of a dungeon
 #            journey_shown hops                        (round 163) the whole journey is shown on the map
+#            finale_road                               (round 256) the end of the game: after the long fall through the
+#                                                      dark, the broken road is reached (the server sends it by id)
 #   once   true: told once to a learner, and before any other passage that fits
 #   min_step   (round 158) the fewest conversations finished on the road before the passage can be told
 #   min_hops   (round 163) the fewest walks the journey must be for the passage to be told (the event's `hops`)
@@ -300,3 +302,11 @@ passages:
     text: >-
       You reach a ledge halfway up. Above, the summit is strung with lights; the trail drawn without lifting the
       pen.
+
+  # Round 256: the end of the game. After the B2 test the last follower flies the player back over the journey to its
+  # first site and goes down with them through the dark; this is told as the road comes into sight. The owner's words.
+  - id: finale_road
+    when: { event: finale_road }
+    text: >-
+      In the darkness, you find the road, or what is left of it. Tangled and broken root fragments are floating in the
+      space around you.

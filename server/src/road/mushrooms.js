@@ -12,7 +12,7 @@
 
 import { TALLEST_TREE } from './terrain.js';
 import { GRAPH } from './graph.js';
-import { PULL, siteDepths } from './pulls.js';
+import { PULL, SPREAD, siteDepths, spreadDepths } from './pulls.js';
 
 export const MUSHROOM = Object.freeze({
   height: 5 * TALLEST_TREE, // metres: five times the tallest tree (the owner's measure)
@@ -32,25 +32,28 @@ const hashOf = (text) => {
  * The ring round `sites` (node ids that were pulled): the ids of the first sites out from them, over the ways, whose
  * ground is not moved by a pull of those sites. `radius` is the pull's reach in metres.
  */
-export function ringAround(graph, sites, { radius = PULL.radius * (graph.cell ?? GRAPH.cell), limit = 20000 } = {}) { // round 255: the graph's own cell
-  const pulled = sites.map((id) => graph.node(id)).filter(Boolean);
-  if (!pulled.length) return [];
+export function ringAround(graph, sites, { radius = PULL.radius * (graph.cell ?? GRAPH.cell), spread = [], limit = 20000 } = {}) { // round 255: the graph's own cell
+  const stitched = sites.map((id) => graph.node(id)).filter(Boolean);
+  if (!stitched.length) return [];
+  // Round 256: the sites the void spread to (`spread`) move the ground SPREAD.reach cells round them, less than a
+  // stitched site's reach; each site keeps its own reach.
+  const pulled = [...stitched.map((node) => ({ node, reach: radius })), ...spread.map((id) => graph.node(id)).filter(Boolean).map((node) => ({ node, reach: SPREAD.reach * (graph.cell ?? GRAPH.cell) }))];
   // The pulled sites by square of `radius`, so "is this site moved" asks only the squares round it.
   const buckets = new Map();
   const keyOf = (bx, bz) => `${bx},${bz}`;
-  for (const node of pulled) {
-    const key = keyOf(Math.floor(node.x / radius), Math.floor(node.z / radius));
+  for (const entry of pulled) {
+    const key = keyOf(Math.floor(entry.node.x / radius), Math.floor(entry.node.z / radius));
     if (!buckets.has(key)) buckets.set(key, []);
-    buckets.get(key).push(node);
+    buckets.get(key).push(entry);
   }
   const moved = (node) => {
     const [bx, bz] = [Math.floor(node.x / radius), Math.floor(node.z / radius)];
     for (let i = -1; i <= 1; i += 1) for (let j = -1; j <= 1; j += 1) {
-      for (const other of buckets.get(keyOf(bx + i, bz + j)) ?? []) if (Math.hypot(node.x - other.x, node.z - other.z) < radius) return true;
+      for (const { node: other, reach } of buckets.get(keyOf(bx + i, bz + j)) ?? []) if (Math.hypot(node.x - other.x, node.z - other.z) < reach) return true;
     }
     return false;
   };
-  const seen = new Set(pulled.map((node) => node.id));
+  const seen = new Set(pulled.map((entry) => entry.node.id));
   const queue = [...seen];
   const ring = [];
   for (let n = 0; n < queue.length && n < limit; n += 1) {
@@ -92,11 +95,15 @@ export function mushroomsOf(graph, pulled = []) {
   const out = [];
   const taken = new Set();
   for (let k = 0; k < pulled.length; k += 1) {
-    const sites = [...siteDepths(pulled.slice(0, k + 1)).keys()];
+    // Round 256: every site the pulls have lowered, the void's spread too, so the ring is still on unmoved ground.
+    const stitched = siteDepths(pulled.slice(0, k + 1));
+    const lowered = [...spreadDepths(graph, pulled.slice(0, k + 1)).keys()];
+    const sites = [...stitched.keys()];
+    const spread = lowered.filter((id) => !stitched.has(id));
     const nodes = sites.map((id) => graph.node(id)).filter(Boolean);
     if (!nodes.length) continue;
     const centre = { x: nodes.reduce((sum, node) => sum + node.x, 0) / nodes.length, z: nodes.reduce((sum, node) => sum + node.z, 0) / nodes.length };
-    const ring = ringAround(graph, sites).filter((id) => !taken.has(id));
+    const ring = ringAround(graph, sites, { spread }).filter((id) => !taken.has(id));
     for (const id of ring) {
       taken.add(id);
       const node = graph.node(id);
