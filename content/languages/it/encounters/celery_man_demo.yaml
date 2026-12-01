@@ -1,0 +1,81 @@
+# Round 253: Celery Man's first meeting on the road (server/src/road/eggs.js, a chance in five after each walk until
+# he comes): a man in a silver suit, loaded up at the side of the road, offering a demonstration. The player greets
+# him, asks him to dance, and asks for another one.
+id: celery_man_demo
+character: characters/enemies/demo_celery_man.yaml
+road_only: true
+place: A Very Clean Spot by the Road
+type: dialogue
+initial_prompt_template: encounter/greeting.txt
+turn_prompt_template: encounter/dialogue_turn.txt
+defeat_condition:
+  type: comprehension_and_response
+  description: "Player greets Celery Man, asks him to dance and asks for another one, in Italian"
+max_turns: 20
+resolved_message: "Celery Man bows, holds the bow for exactly one second too long, and says the demonstration has been saved. Then he is not there. The spot by the road stays clean for a while, as if it expects him back."
+escalation:
+  target_ratio_increase_per_turn: 0.05
+objectives:
+  - id: greet_him
+    prompt: "A man in a silver suit is standing by the road, smiling as though he has just been loaded up for you. Greet him, using Italian."
+    intent: "Celery Man stands by the road in his silver suit, smiling as though somebody has just loaded him up, introduces himself as a demonstration and waits, perfectly still, to be greeted before the demonstration can begin. He never says \"ciao\" (in dialogue or narration) before the player has, and he does not tell the player what to say."
+    target_vocabulary_ids: [ciao]
+    required_target_groups:
+      - [ciao]
+    grammar_constraints:
+      - "The player greets Celery Man, in their own words, with the Italian greeting (ciao)."
+      - "Reject English-only greetings, quotations, definitions of the word, and lines that report someone else's greeting."
+    accepted_examples:
+      - "Ciao, Celery Man!"
+      - "Ciao! Chi sei?"
+    negative_examples:
+      - text: "Hello, Celery Man."
+        reason: "English-only; it does not use the Italian word."
+      - text: "Ciao means hello."
+        reason: "It discusses the word rather than greeting him."
+    reference_meaning: "The player greets Celery Man."
+    hint_limit: 2
+    next_objective: ask_dance
+    assessment_reference_ids: [treccani-ciao]
+  - id: ask_dance
+    prompt: "Celery Man says his best feature is a small, very precise dance, and he is waiting to be asked. Ask him to dance, using Italian."
+    intent: "Greeted, Celery Man lists his features with great pleasure (a wave, a turn, a short pause for effect) and says that his best feature of all is a small, very precise dance, which he will perform the moment he is asked, and not a moment before. He never says the Italian word for dancing (\"ballare\" or its forms), in dialogue or narration, before the player has. He does not tell the player what to say."
+    target_vocabulary_ids: [ballare]
+    required_target_groups:
+      - [ballare]
+    grammar_constraints:
+      - "The player asks Celery Man to dance, in their own words, with the Italian verb for dancing (ballare, balla)."
+      - "Reject English-only requests, quotations, and talk about the word."
+    accepted_examples:
+      - "Puoi ballare per me?"
+      - "Balla, Celery Man!"
+    negative_examples:
+      - text: "Can you dance for me?"
+        reason: "English-only; it does not use the Italian word."
+      - text: "Mi piace ballare."
+        reason: "It says the player likes dancing instead of asking him to dance."
+    reference_meaning: "The player asks Celery Man to dance."
+    hint_limit: 2
+    next_objective: ask_more
+    assessment_reference_ids: [treccani-ballare]
+  - id: ask_more
+    prompt: "The dance is over and Celery Man is holding his last pose, hoping. Ask him for another one, using Italian."
+    intent: "Celery Man performs his dance, which the narrator describes as short, exact and slightly too shiny, then holds the last pose, says he can do another one, exactly the same, if the operator or anybody else wishes, and waits. He never says the Italian word for more or again (\"ancora\"), in dialogue or narration, before the player has. He does not tell the player what to say."
+    target_vocabulary_ids: [ancora]
+    required_target_groups:
+      - [ancora]
+    grammar_constraints:
+      - "The player asks Celery Man for another one, in their own words, with the Italian word for more or again (ancora)."
+      - "Reject English-only requests, quotations, and talk about the word."
+    accepted_examples:
+      - "Ancora, per favore!"
+      - "Balla ancora!"
+    negative_examples:
+      - text: "Again, please!"
+        reason: "English-only; it does not use the Italian word."
+      - text: "Ancora means again."
+        reason: "It discusses the word rather than asking for more."
+    reference_meaning: "The player asks Celery Man for another dance."
+    hint_limit: 2
+    next_objective: null
+    assessment_reference_ids: [treccani-ancora]

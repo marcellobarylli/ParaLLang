@@ -6,7 +6,7 @@ import { cp, readFile, rm, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import yaml from 'js-yaml';
 import { foldWords, loadGameContent } from '../src/content-loader.js';
-import { ALLOWED, answerLeaks } from './answer-check.js';
+import { ALLOWED, answerLeaks, roadOnlyIds } from './answer-check.js';
 import { api, createLearnerAndEncounter, createRuntime, finishEncounter, makeTempDir } from './helpers.js';
 
 const root = resolve(import.meta.dirname, '..', '..');
@@ -17,8 +17,9 @@ const IDS = ['journey_proem', 'journey_first_stitch', 'journey_sirens', 'journey
 // Round 083: kept as the round 030 check; the wider answer check (answer-check.js) runs over every fragment too.
 function leaks(content, fragment) {
   const body = foldWords([fragment.text, ...fragment.glossary.map((entry) => entry.word)].join(' '));
-  const forms = content.vocabulary.entries.flatMap((entry) => entry.surface_variants.map((form) => [entry.id, foldWords(form)]));
-  const targetIds = new Set([...content.encounters.values()].flatMap(({ encounter }) => encounter.objectives.flatMap((o) => o.target_vocabulary_ids)));
+  const roadOnly = roadOnlyIds(content); // round 253: the road's own words, as answer-check.js leaves them out
+  const forms = content.vocabulary.entries.filter((entry) => !roadOnly.has(entry.id)).flatMap((entry) => entry.surface_variants.map((form) => [entry.id, foldWords(form)]));
+  const targetIds = new Set([...content.encounters.values()].flatMap(({ encounter }) => encounter.objectives.flatMap((o) => o.target_vocabulary_ids)).filter((id) => !roadOnly.has(id)));
   const meanings = new Set([...targetIds].flatMap((id) => content.vocabularyById.get(id).accepted_translations.map((m) => m.toLowerCase().trim())));
   return {
     forms: [...new Set(forms.filter(([, form]) => body.includes(form)).map(([id]) => id))],

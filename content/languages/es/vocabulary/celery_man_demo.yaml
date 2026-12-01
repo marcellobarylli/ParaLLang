@@ -1,0 +1,20 @@
+# Round 253: Celery Man's demonstration (the greeting reuses the Market Entrance's "hola", the request for more the
+# Marginalia's "otra vez": Mortimer's "un poco más" asks for a little more food, not another dance). Reference URLs
+# follow the existing patterns and were not opened from the build session; listed for the owner's content review.
+# Spanish version authored by Claude; awaits a native speaker's review.
+version: celery-man-demo-es-v1
+references:
+  - id: rae-bailar
+    title: "RAE, Diccionario de la lengua española: bailar"
+    url: "https://dle.rae.es/bailar"
+entries:
+  - id: bailar
+    kind: word
+    target: "bailar"
+    part_of_speech: verb
+    accepted_translations: ["to dance", "dance"]
+    surface_variants: ["bailar", "baila", "bailas", "baile", "bailen", "bailad", "bailamos", "bailarás"]
+    accent_insensitive: false
+    example: { target: "¿Puedes bailar para mí?", english: "Can you dance for me?" }
+    note: "'Bailar' is to dance; '¡baila!' asks one friend to dance, '¡baile!' asks politely (usted), '¿puedes bailar?' asks gently. El baile is the dance."
+    reference_ids: [rae-bailar]

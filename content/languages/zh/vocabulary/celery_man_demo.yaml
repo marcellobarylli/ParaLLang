@@ -1,0 +1,20 @@
+# Round 253: Celery Man's demonstration (the greeting reuses the Market Entrance's "nǐ hǎo", the request for more
+# Mortimer's "zài lái"). Reference URLs follow the existing patterns and were not opened from the build session;
+# listed for the owner's content review.
+# Chinese version authored by Claude, in pinyin only; awaits a native speaker's review.
+version: celery-man-demo-zh-v1
+references:
+  - id: mdbg-tiaowu
+    title: "MDBG Chinese Dictionary: tiàowǔ"
+    url: "https://www.mdbg.net/chinese/dictionary?page=worddict&wdrst=0&wdqb=tiaowu"
+entries:
+  - id: tiaowu
+    kind: word
+    target: "tiàowǔ"
+    part_of_speech: verb
+    accepted_translations: ["to dance", "dance"]
+    surface_variants: ["tiàowǔ", "tiào wǔ", "tiào ge wǔ", "tiào yí ge wǔ", "tiào yíge wǔ"]
+    accent_insensitive: true
+    example: { target: "Nǐ néng wèi wǒ tiàowǔ ma?", english: "Can you dance for me?" }
+    note: "Literally 'jump dance', a verb and its object, which can be split: tiào ge wǔ ba!, do a dance!; tiào yí ge wǔ, dance one dance. Wǔ alone is the dance."
+    reference_ids: [mdbg-tiaowu]

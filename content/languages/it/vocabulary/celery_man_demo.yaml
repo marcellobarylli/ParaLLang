@@ -1,0 +1,19 @@
+# Round 253: Celery Man's demonstration (the greeting reuses the Market Entrance's "ciao", the request for more
+# Mortimer's "ancora"). Reference URLs follow the existing patterns and were not opened from the build session;
+# listed for the owner's content review.
+version: celery-man-demo-it-v1
+references:
+  - id: treccani-ballare
+    title: "Treccani, Vocabolario: ballare"
+    url: "https://www.treccani.it/vocabolario/ballare/"
+entries:
+  - id: ballare
+    kind: word
+    target: "ballare"
+    part_of_speech: verb
+    accepted_translations: ["to dance", "dance"]
+    surface_variants: ["ballare", "balla", "balli", "ballo", "ballate", "balliamo", "ballerai", "ballarmi"]
+    accent_insensitive: false
+    example: { target: "Puoi ballare per me?", english: "Can you dance for me?" }
+    note: "'Ballare' is to dance; 'balla!' asks one person to dance, 'puoi ballare?' asks politely."
+    reference_ids: [treccani-ballare]

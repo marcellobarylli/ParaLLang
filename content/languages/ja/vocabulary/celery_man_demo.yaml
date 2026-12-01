@@ -1,0 +1,20 @@
+# Round 253: Celery Man's demonstration (the greeting reuses the Market Entrance's "konnichiwa", the request for more
+# the Marginalia's "mō ichido": Mortimer's "mō sukoshi" asks for a little more food, not another dance). Reference
+# URLs follow the existing patterns and were not opened from the build session; listed for the owner's content review.
+# Japanese version authored by Claude, in rōmaji only; awaits a native speaker's review.
+version: celery-man-demo-ja-v1
+references:
+  - id: jisho-odoru
+    title: "Jisho: odoru"
+    url: "https://jisho.org/search/odoru"
+entries:
+  - id: odotte
+    kind: word
+    target: "odotte"
+    part_of_speech: verb
+    accepted_translations: ["dance", "to dance"]
+    surface_variants: ["odotte", "odoru", "odorimasu", "odoremasu", "odoreru", "odori"]
+    accent_insensitive: true
+    example: { target: "Odotte kuremasu ka?", english: "Will you dance for me?" }
+    note: "The te form of 'odoru' (to dance), said to a friend as a request; 'odotte kudasai' is politer and 'odotte kuremasu ka?' asks a favour. Odoremasu ka? is can you dance?; odori is a dance."
+    reference_ids: [jisho-odoru]

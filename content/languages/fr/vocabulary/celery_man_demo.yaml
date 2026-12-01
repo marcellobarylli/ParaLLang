@@ -1,0 +1,20 @@
+# Round 253: Celery Man's demonstration (the greeting reuses the Market Entrance's "salut", the request for more
+# Mortimer's "encore"). Reference URLs follow the existing patterns and were not opened from the build session;
+# listed for the owner's content review.
+# French version authored by Claude; awaits a native speaker's review.
+version: celery-man-demo-fr-v1
+references:
+  - id: larousse-danser
+    title: "Larousse, Dictionnaire de français: danser"
+    url: "https://www.larousse.fr/dictionnaires/francais/danser"
+entries:
+  - id: danser
+    kind: word
+    target: "danser"
+    part_of_speech: verb
+    accepted_translations: ["to dance", "dance"]
+    surface_variants: ["danser", "danse", "danses", "dansez", "dansons", "danseras", "danserais"]
+    accent_insensitive: false
+    example: { target: "Tu peux danser pour moi ?", english: "Can you dance for me?" }
+    note: "'Danser' is to dance; 'danse !' asks one friend to dance, 'dansez !' asks politely or asks several, and 'tu peux danser ?' asks gently. La danse is the dance."
+    reference_ids: [larousse-danser]

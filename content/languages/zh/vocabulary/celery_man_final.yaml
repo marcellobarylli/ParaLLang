@@ -1,0 +1,45 @@
+# Round 253: the end of Celery Man's demonstration. Reference URLs follow the existing patterns and were not opened
+# from the build session; listed for the owner's content review.
+# Chinese version authored by Claude, in pinyin only; awaits a native speaker's review.
+version: celery-man-final-zh-v1
+references:
+  - id: mdbg-liuxia
+    title: "MDBG Chinese Dictionary: liúxià"
+    url: "https://www.mdbg.net/chinese/dictionary?page=worddict&wdrst=0&wdqb=liuxia"
+  - id: mdbg-liaobuqi
+    title: "MDBG Chinese Dictionary: liǎobuqǐ"
+    url: "https://www.mdbg.net/chinese/dictionary?page=worddict&wdrst=0&wdqb=liaobuqi"
+  - id: mdbg-zaijian
+    title: "MDBG Chinese Dictionary: zàijiàn"
+    url: "https://www.mdbg.net/chinese/dictionary?page=worddict&wdrst=0&wdqb=zaijian"
+entries:
+  - id: liuxia
+    kind: word
+    target: "liúxià"
+    part_of_speech: verb
+    accepted_translations: ["to stay", "stay", "to remain"]
+    surface_variants: ["liúxià", "liú xià", "liúxià lái", "liúxiàlái", "liú xià lái"]
+    accent_insensitive: true
+    example: { target: "Liúxià ba!", english: "Stay!" }
+    note: "Literally 'stay down': to stay on, not leave. Liúxià ba! asks someone to stay (ba softens it into a plea); liúxià lái adds 'here, with us'. Bié zǒu, don't go, is the same plea."
+    reference_ids: [mdbg-liuxia]
+  - id: liaobuqi
+    kind: word
+    target: "liǎobuqǐ"
+    part_of_speech: adjective
+    accepted_translations: ["fantastic", "amazing", "wonderful", "terrific"]
+    surface_variants: ["liǎobuqǐ", "liǎo bu qǐ"]
+    accent_insensitive: true
+    example: { target: "Tài liǎobuqǐ le!", english: "That was fantastic!" }
+    note: "Literally 'cannot be finished with': amazing, terrific. Tài liǎobuqǐ le! is that's amazing!; nǐ zhēn liǎobuqǐ, you're really something. It does not change for anything."
+    reference_ids: [mdbg-liaobuqi]
+  - id: zaijian
+    kind: word
+    target: "zàijiàn"
+    part_of_speech: interjection
+    accepted_translations: ["goodbye", "see you again"]
+    surface_variants: ["zàijiàn", "zài jiàn"]
+    accent_insensitive: true
+    example: { target: "Zàijiàn, xièxie nǐ!", english: "Goodbye, and thank you!" }
+    note: "Literally 'again see': the everyday goodbye, expecting to meet again. Yǒngbié is the goodbye for good."
+    reference_ids: [mdbg-zaijian]

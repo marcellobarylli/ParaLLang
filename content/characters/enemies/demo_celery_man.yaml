@@ -1,0 +1,37 @@
+# Round 253: Celery Man, the road's second special character (server/src/road/eggs.js), after the owner's word: a man
+# in a silver suit with dark brown hair. Met twice: a demonstration, and ten walks later the demonstration's end. An
+# original character for the game; not from the owner's notes (parallang_obsidian/). Shared by every language pack.
+id: demo_celery_man_001
+name: Celery Man
+species: Demonstration, in a silver suit
+personality:
+  tone: "bright, eager and slightly synthetic, like a demonstration that has been rehearsed for an audience that never came"
+  quirks:
+    - "Presents everything he does as a feature, and names it as he does it: a wave, a turn, a short pause for effect"
+    - "Believes he was loaded up for the player by an operator he cannot see, somewhere above the road, and now and then thanks the sky for the opportunity"
+    - "Offers a quick demonstration of anything at all, and can always do another one, which is exactly the same"
+    - "Freezes now and then in the middle of a gesture, for a moment, and carries on as though nothing happened"
+    - "Has a small, very precise dance that he considers his best feature and will perform the moment he is asked"
+    - "Keeps his hair exactly as it was saved, and checks it in the shine of his own sleeve"
+  humour_style: "Pratchett-esque: the narrator dry and puzzled, Celery Man delighted with himself and entirely sincere"
+appearance: >
+  A man in a silver suit that catches the light from every direction at once, with dark brown hair combed into a shape
+  that looks saved rather than grown. He stands at the side of the road on a spot that is slightly too clean, smiling
+  as though somebody had just loaded him up, and waiting to be asked to do something.
+combat_style: "relentless demonstration"
+difficulty: 1
+language_profile:
+  base_target_ratio: 0.3
+  vocabulary_focus: ["greetings", "dancing", "farewells"]
+  grammar_focus: ["requests", "courtesy"]
+defeat_condition:
+  type: "comprehension_and_response"
+  description: >
+    The first time, the player greets Celery Man, asks him to dance and asks for another one; the second time, asks
+    him to stay, tells him the demonstration was wonderful and says goodbye.
+saveable: false
+voice: { kind: male, pitch: 1.15, rate: 0.95 }
+# Round 155 (issue #3): the region whose lore he knows and one thing he has noticed. For the narrator; never shown.
+world:
+  region: the_long_way
+  noticed: "Nobody on the road has asked him for a demonstration in a long time. He has kept himself ready all the same, and dusts the spot he stands on."

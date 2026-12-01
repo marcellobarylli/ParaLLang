@@ -15,10 +15,20 @@ const meaningKey = (meaning) => meaning.replace(/\([^)]*\)/g, ' ').trim().toLowe
 
 // Every way an inscription could hand over an answer: a pack form, a word or 4-letter stem of any objective target's
 // forms (every target, location and party), or a glossary meaning that is a target's accepted translation.
+// Round 253: the words that only the road's own encounters ask for (`road_only`: its special characters) are left out,
+// as the curriculum's are: the lore is the market's and the old places', and these words are met on the road alone.
+export function roadOnlyIds(content) {
+  const targets = (road) => [...content.encounters.values()].filter(({ encounter }) => Boolean(encounter.road_only) === road)
+    .flatMap(({ encounter }) => encounter.objectives.flatMap((o) => o.target_vocabulary_ids));
+  const elsewhere = new Set(targets(false));
+  return new Set(targets(true).filter((id) => !elsewhere.has(id)));
+}
+
 export function answerLeaks(content, inscription, allowed = []) {
   const body = foldWords([inscription.text, ...inscription.glossary.map((g) => g.word)].join(' '));
-  const forms = content.vocabulary.entries.flatMap((entry) => entry.surface_variants.map((form) => [entry.id, foldWords(form)]));
-  const targetIds = [...new Set([...content.encounters.values()].flatMap(({ encounter }) => encounter.objectives.flatMap((o) => o.target_vocabulary_ids)))];
+  const roadOnly = roadOnlyIds(content);
+  const forms = content.vocabulary.entries.filter((entry) => !roadOnly.has(entry.id)).flatMap((entry) => entry.surface_variants.map((form) => [entry.id, foldWords(form)]));
+  const targetIds = [...new Set([...content.encounters.values()].flatMap(({ encounter }) => encounter.objectives.flatMap((o) => o.target_vocabulary_ids)))].filter((id) => !roadOnly.has(id));
   const targetWords = [...new Set(targetIds.flatMap((id) => content.vocabularyById.get(id).surface_variants)
     .flatMap((form) => foldWords(form).trim().split(' ')).filter((word) => word.length >= 3))];
   const meanings = new Set(targetIds.flatMap((id) => content.vocabularyById.get(id).accepted_translations.map(meaningKey)));

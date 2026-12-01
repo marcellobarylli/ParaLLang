@@ -27,14 +27,9 @@ export const KIND = Object.freeze({
   void: { label: 'From below', mark: '●', what: 'Someone who came up out of the ground' },
   // Round 245: the follower of the boids, a birdwatcher; on the map his sign shows a bird (BirdMark).
   boids: { label: 'Boidwatching', mark: 'B', what: 'Somebody looking at the sky' },
-  // Round 249: an easter egg (server/src/road/eggs.js): Micromort Mountain, or Bambieshart. Off the curriculum.
+  // Round 249: a special character (server/src/road/eggs.js): Micromort Mountain, Bambieshart, Celery Man. Off the
+  // curriculum; its sign on the map is its own (EggMark).
   egg: { label: 'Odd', mark: '?', what: 'Somebody who is not in the curriculum' },
-});
-// Round 249: what a finished easter egg leaves in place of a score.
-const EGG_RESULT = Object.freeze({
-  micromort: 'Off the curriculum: nothing is marked, but Eduardo is on his way to the festival, and you are the reason.',
-  bambieshart: 'Off the curriculum: nothing is marked. You are holding a brocade, and are not sure what it does.',
-  bambieshart_dying: 'Off the curriculum: nothing is marked. He was found, as he said he would be.',
 });
 /** Round 246: "Village of Nether Wattle" or "Town of Gristlewick": the settlement a site is a crossing of, or null. */
 export function townLine(town) {
@@ -119,10 +114,10 @@ function WayOn({ state }) {
   if (!next) return seeMap;
   return (
     <>
-      <p className="next-line">Next: <strong>{next.offer.title}</strong> ({KIND[next.offer.kind].what.toLowerCase()}) with {next.offer.character.name}, {next.offer.character.role}, {next.offer.dungeon ? `in ${next.offer.dungeon.name}, beyond ${next.name}` : `at ${next.name}`}.</p>
+      <p className="next-line">Next: <strong>{next.offer.title}</strong> ({KIND[next.offer.kind].what.toLowerCase()}) with {next.offer.character.name}, {next.offer.character.role}, {next.offer.dungeon ? (next.offer.dungeon.id === road.here?.dungeon?.id ? `at ${next.offer.dungeon.siteName}` : `in ${next.offer.dungeon.name}, beyond ${next.name}`) : `at ${next.name}`}.</p>
       <div className="button-row way-on">
         {/* Round 160: the next site is a legacy dungeon's node: the way on enters the dungeon. */}
-        <button type="button" className="primary-button big-button" onClick={state.roadContinue} disabled={busy}>{state.roadTravelling ? 'Setting off…' : next.offer.dungeon ? `Enter ${next.offer.dungeon.name}` : 'Continue'}</button>
+        <button type="button" className="primary-button big-button" onClick={state.roadContinue} disabled={busy}>{state.roadTravelling ? 'Setting off…' : next.offer.dungeon && next.offer.dungeon.id !== road.here?.dungeon?.id ? `Enter ${next.offer.dungeon.name}` : 'Continue'}</button>
         {seeMap}
       </div>
     </>
@@ -230,7 +225,7 @@ export function RoadResolved({ state, encounter }) {
             ? (result.passed ? `Through the gate, with ${percent(result.score)}.` : `Not through the gate yet: ${percent(result.score)}, and it opens at ${percent(result.needed)}. A lesson again first, then another try with other questions.`)
             : result.kind === 'gate'
               ? (result.part < result.of ? `The gate, ${result.part} of ${result.of}: ${percent(result.score)} said cleanly. Further in, someone else is waiting.` : `Through the gate: all ${result.of} conversations, the last with ${percent(result.score)} said cleanly.`)
-              : result.kind === 'egg' ? (EGG_RESULT[result.egg] ?? 'Off the curriculum: nothing is marked.') // round 249
+              : result.kind === 'egg' ? (result.line ?? 'Off the curriculum: nothing is marked.') // rounds 249, 253: the part's own line
               : `${KIND[result.kind].label}: ${percent(result.score)} said cleanly.`}
           {result.opened?.unitTitle && ` A new unit begins: ${result.opened.unitTitle}.`}
           {result.opened?.complete && ' That was the last unit of the curriculum. The road goes on as review.'}
@@ -242,23 +237,47 @@ export function RoadResolved({ state, encounter }) {
 }
 
 /**
- * Round 249: the map's mark of an easter egg, its foot at (0, 0). Micromort Mountain is a grey peak with snow and the
- * festival's pennant; Bambieshart a stooped figure in brocade with a candle for a face, which wobbles, and the second
- * time lies on its side with its flame guttering.
+ * Rounds 249 and 253: the map's sign of a special character's part (`offer.mark`), its foot at (0, 0). Micromort
+ * Mountain is a grey peak with snow and a pennant, and a glass of wine before it for the festival; Bambieshart a stooped
+ * figure in brocade with a candle for a face, which wobbles, and the second time lies on its side, guttering; Celery
+ * Man a little man in a silver suit with dark brown hair, dancing, and the second time fading in and out.
  */
-export function EggMark({ egg }) {
-  if (egg === 'micromort') {
+export function EggMark({ mark }) {
+  if (mark === 'mountain' || mark === 'festival') {
     return (
-      <g className="egg-mark egg-mountain">
+      <g className={`egg-mark egg-mountain${mark === 'festival' ? ' festival' : ''}`}>
         <polygon className="rock" points="-6,0 -2.2,-8 -0.8,-6.4 1.4,-11 6.2,0" />
         <polygon className="snow" points="-0.42,-7.2 1.4,-11 2.97,-7.4 2.1,-8.1 1.3,-7.3 0.5,-8" />
         <line className="pole" x1="1.4" y1="-11" x2="1.4" y2="-13.4" />
         <polygon className="pennant" points="1.4,-13.4 3.5,-12.8 1.4,-12.2" />
+        {mark === 'festival' && (
+          <g className="glass">
+            <path className="bowl" d="M-4.6,-5.6 h3 l-0.35,1.9 a1.15,1.15 0 0 1 -2.3,0 Z" />
+            <line className="glass-stem" x1="-3.1" y1="-2.6" x2="-3.1" y2="-0.9" />
+            <line className="glass-foot" x1="-4" y1="-0.8" x2="-2.2" y2="-0.8" />
+          </g>
+        )}
+      </g>
+    );
+  }
+  if (mark === 'celery' || mark === 'celery-fading') {
+    return (
+      <g className={`egg-mark egg-celery${mark === 'celery-fading' ? ' fading' : ''}`}>
+        <g className="dance">
+          <line className="leg" x1="-0.8" y1="0" x2="-0.5" y2="-3.8" />
+          <line className="leg" x1="0.9" y1="0" x2="0.5" y2="-3.8" />
+          <rect className="suit" x="-1.7" y="-8.2" width="3.4" height="4.6" rx="0.5" />
+          <path className="lapel" d="M-0.8,-8.2 L0,-6.4 L0.8,-8.2" />
+          <line className="arm" x1="-1.6" y1="-7.6" x2="-3.4" y2="-10.2" />
+          <line className="arm" x1="1.6" y1="-7.6" x2="3.2" y2="-6.2" />
+          <circle className="face" cx="0" cy="-9.8" r="1.35" />
+          <path className="hair" d="M-1.45,-10.1 C-1.5,-11.9 1.5,-11.9 1.45,-10.1 C0.9,-10.9 -0.4,-10.4 -1.45,-10.1 Z" />
+        </g>
       </g>
     );
   }
   return (
-    <g className={`egg-mark egg-wanderer${egg === 'bambieshart_dying' ? ' dying' : ''}`}>
+    <g className={`egg-mark egg-wanderer${mark === 'wanderer-fallen' ? ' dying' : ''}`}>
       <g className="wobble">
         <line className="staff" x1="3" y1="0.2" x2="3.4" y2="-10.2" />
         <polygon className="coat" points="-2.6,0 -1.4,-6 1.4,-6 2.6,0" />
@@ -363,9 +382,8 @@ export function RoadMap({ state, onClose, closeLabel = 'Back to the road' }) {
               onClick={() => setPicked(site.id)} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setPicked(site.id); } }}>
               <rect className="hit" x={site.offer.egg ? -6.4 : -4.4} y={site.offer.egg ? -13.8 : -10.4} width={site.offer.egg ? 12.8 : 8.8} height={site.offer.egg ? 15.4 : 12} />
               <ellipse className="foot" rx="2" ry="1.1" />
-              {/* Round 249: an easter egg has a mark of its own: a mountain with a flag, or a wobbling candle-faced
-                  wanderer (lying down, guttering, the second time). */}
-              {site.offer.egg ? <EggMark egg={site.offer.egg} /> : <line className="stem" y2="-3.2" />}
+              {/* Rounds 249, 253: a special character has a sign of its own (EggMark). */}
+              {site.offer.egg ? <EggMark mark={site.offer.mark} /> : <line className="stem" y2="-3.2" />}
               {/* Round 160: a legacy dungeon's node is a gate with a stepped top, not a sign. */}
               {site.offer.egg ? null : site.offer.dungeon
                 ? <polygon className="sign" points="-3.6,-3.2 -3.6,-8.4 -2,-8.4 -2,-10 -0.9,-10 -0.9,-11.4 0.9,-11.4 0.9,-10 2,-10 2,-8.4 3.6,-8.4 3.6,-3.2 1.3,-3.2 1.3,-6.2 -1.3,-6.2 -1.3,-3.2" />
