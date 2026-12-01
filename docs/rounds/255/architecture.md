@@ -309,3 +309,35 @@ Claude's, in building; none changes what the owner asked for.
    (descent meeting only) replaces the shared goodbye: no goodbye, no question, one remark towards going below (or
    towards what the player will do next); the game adds the line after it. Other meetings' prompts are byte for byte
    as before.
+
+## Amendment (2026-12-01): as steps 2 to 4 were built
+
+Claude's, in building; seen in the desktop app's browser pane at phone size (375 × 812), the frames stepped from the
+console (the pane was not on screen).
+
+1. **The spores are in the road's main bundle** (`aesthetic/src/scene/spores.js`, exported from the package): the
+   shaft is shown before the Hollow's module has loaded. The Hollow itself is `@parallang/aesthetic/hollow`, its own
+   chunk of 6.5 kB (3.1 kB gzipped).
+2. **The Hollow is built in one go** when its module has loaded, in the shaft: 1,323 to 1,397 trees and about 1,000
+   roots at the map's spacing (0.4 to 0.6 s in Node), 241 trees at a spread of 2.5; 7 draw calls. Far trunks
+   (beyond 1.1 km) are coarser. Spreading the build over frames is left until a phone shows the hitch.
+3. **The writing** is the inscriptions' own invented glyphs (`writingTexture`, sharing `glyphGrooves` with the
+   inscription texture, which is byte for byte as before), pale on the trunks' grey, finer inside the player's tree.
+4. **The crack shot, tuned on pictures:** the player's tree 10 m across inside, the camera near its far wall at eye
+   height; the inside near black, only the crack's very edge catching the blue; the follower on a small ledge.
+5. **The Hollow's spread** is read from the browser's `parallang.hollowSpread` (1, 2 or 2.5) until step 4b's
+   developer setting replaces it.
+6. **Below, the sheet has no Leave or Start over**, the menu no "Leave the conversation", and the header no map; its
+   subtitle names "the cave under the world". The follower below has its own farewell (`hollow.farewell`).
+7. **A console hook,** `peek(eye, look)`, looks round the Hollow while the camera holds (for pictures);
+   `client/scripts/descent-play.mjs` is a scripted server on which "ok" meets every objective (to play or film it).
+
+## Status 2026-12-01: built, the look to be judged
+
+Steps 1 to 4 are built on `claude/hollow-descent` (not merged, not pushed): the server and story, the Hollow, the
+crack shot, the descent and the rise; reload opens on the crack. Played end to end in the browser pane with the
+scripted server: follow, shaft, trunk, tilt, the conversation below, untilt, rise, the shaft up, emerge, the site's
+card with the map back. Pictures in [`shots/`](shots/). Open: the owner's look at the Hollow (trunk size, spread 1
+against 2.5, [`shots/02`](shots/02-out-of-the-crack-spread-1x.jpg) against
+[`shots/03`](shots/03-out-of-the-crack-spread-2.5x.jpg)); step 4b, the graph's spacing, proposed as a session of its
+own; the frame time before and after; the lore book; findings and the close. Not seen on a phone.
