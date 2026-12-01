@@ -65,4 +65,6 @@ See [`findings.md`](findings.md).
 
 ## Status
 
-Built on `claude/modest-euler-40z2rx`. To be merged to `main` and deployed on the owner's word ("Then deploy").
+Built on `claude/modest-euler-40z2rx`. **Merged to `main` and deployed** on the owner's word ("Then deploy"): `main`
+is at `1cf96af`; CI runs 46602848522 and 46602845500 and the Pages run 46602848434 succeeded, and Render's deployment
+"main - parallang" reports success (GitHub's API; the live page and server were not opened).

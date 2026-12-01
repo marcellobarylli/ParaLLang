@@ -52,7 +52,7 @@ the ground it stands on (the hole it goes down through) and sky over it, in the 
 ordinary valleys and up to 92 m over land the pulls had sunk. **Sunk country is not walked into**: a site whose
 ground is under the sea or in the abyss is no longer ahead (the frontier reaches through to dry sites beyond), and a
 walk is routed round such sites; the learner still walks out of sunk country they stand in. Tests pass; seen in
-headless Chromium at phone size, **not on a phone**.
+headless Chromium at phone size, **not on a phone**. **Merged to `main` and deployed** on the owner's word.
 [Architecture](docs/rounds/247/architecture.md), [findings](docs/rounds/247/findings.md).
 
 ## Addendum 2026-11-30: round 246, six more biomes, and villages and towns
@@ -2461,7 +2461,7 @@ Newest first.
 | Round | Date | Topic | Design record | Findings | Commits |
 |---|---|---|---|---|---|
 | 248 | 12-01 | Smoother flocks: continuous avoidance 5 m clear of trees and mushrooms, eased steering (jerk among trees 193 to 9 m/s³); two hunters 3× the size and 1.3× as fast chase the flocks, which flee and scatter round them; not merged | [248](docs/rounds/248/architecture.md) | [findings](docs/rounds/248/findings.md) | round 248 build, session branch |
-| 247 | 12-01 | The road's default view at a site framed by what it must hold (the figure, its ground, the sky), a gentle sway; a walk's camera at eye height over the ground (it flew up to 92 m over sunk land); no walk into sunk country (the frontier reaches through sunk sites, routes go round them) | [247](docs/rounds/247/architecture.md) | [findings](docs/rounds/247/findings.md) | round 247 build |
+| 247 | 12-01 | The road's default view at a site framed by what it must hold (the figure, its ground, the sky), a gentle sway; a walk's camera at eye height over the ground (it flew up to 92 m over sunk land); no walk into sunk country (the frontier reaches through sunk sites, routes go round them) | [247](docs/rounds/247/architecture.md) | [findings](docs/rounds/247/findings.md) | round 247 build, merged to `main` |
 | 246 | 11-30 | Six more biomes (redwoods, emberwood, blossom, savanna, desert, the high peaks) chosen by two noises; villages and towns founded on flat enough ground, levelling their plot, their street grid hooked into the graph (sites at crossings, `street` ways); thatch and a shrine, stone, tiles and a temple of Angkor's towers; on the map; characters told where they are; deployed | [246](docs/rounds/246/architecture.md) | [findings](docs/rounds/246/findings.md) | round 246 build, merged to `main` |
 | 245 | 11-30 | The follower of the boids (Cuthbert Plover): the follower's figure in a safari's khaki and pith helmet, by chance 0.1 a hop on an ordinary site with a bird for a sign, boidwatching talk, again exactly 10 hops later, sad, wondering whether to follow the boids into the void; round 244's flocks kept in view; merged to `main` | [245](docs/rounds/245/architecture.md) | [findings](docs/rounds/245/findings.md) | round 245 build, merged to `main` |
 | 244 | 11-30 | Boid flocks over the road: 3 flocks, sizes from N(20, 10), one pastel colour and one solid per flock, slow, swooping low, round the trees and mushrooms; merged to `main` | [244](docs/rounds/244/architecture.md) | [findings](docs/rounds/244/findings.md) | round 244 build, merged to `main` |
