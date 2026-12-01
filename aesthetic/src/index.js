@@ -10,9 +10,13 @@ export { createTaProhmWorld, createKilnWorld, TA_PROHM, TA_PROHM_TOUR, taProhmHe
 export { createMicromortWorld, MICROMORT, MICROMORT_TOUR, micromortHeightAt } from './scene/micromort.js';
 export { createWorld, WORLDS } from './worlds.js';
 // Round 144: the endless level is not one of WORLDS: it has no fixed size and takes its landscape from the host.
-export { EFFECTS, ENDLESS, buildChunk, createCairn, createEndlessWorld, createLandmark, createMushrooms, createStandIn, createTrack, createWeatherEffects } from './scene/endless.js';
+export { EFFECTS, ENDLESS, buildChunk, chunkHeightAt, createCairn, createEndlessWorld, createFollower, FOLLOWER_LOOKS, createHole, createLandmark, createMushrooms, createStandIn, createTrack, createWeatherEffects } from './scene/endless.js';
+// Round 246: the villages and towns of the endless level.
+export { TOWN_MATERIALS, buildSettlement } from './scene/town.js';
 // Round 146: the endless level's sky and light at any time of day and in any weather.
 export { ATMOSPHERE, atmosphereFor } from './scene/atmosphere.js';
+// Round 244: flocks of boids over the endless level.
+export { BOIDS, BOID_SHAPES, boidShape, createBoids, flockSize, pastel } from './scene/boids.js';
 // Round 162: models pulled from outside, stamped into the endless level's near chunks.
 export { MODEL_KINDS, MODEL_LIFT, loadModels, stampModel, templateFrom, templatesFrom } from './scene/models.js';
 export { MeshBuilder } from './scene/geometry.js';

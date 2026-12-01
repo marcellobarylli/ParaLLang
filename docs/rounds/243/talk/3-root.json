@@ -1,0 +1,37 @@
+{
+  "pull": 3,
+  "language": "it",
+  "model": "sonnet",
+  "lines": [
+    {
+      "who": "Root",
+      "narrative": "Notte, and the stelle are out over the bosco. Beside a buca in the terra stands a figure like a wooden mannequin, nero all over, with a cap like a mushroom's and pochi white points. Its feet are ringed with funghi, in silenzio.",
+      "text": "Buonasera, straniero. All things go back to their root, and the going back is called stillness. Ho perso il conto dei funghi. Puoi contare dall'inizio?",
+      "translation": "Good evening, stranger. All things go back to their root, and the going back is called stillness. I have lost count of the mushrooms. Can you count from the beginning?",
+      "footnote": null
+    },
+    {
+      "who": "player",
+      "text": "Sto bene, grazie. Che cos'è il buio là sotto?"
+    },
+    {
+      "who": "Root",
+      "narrative": "Root non si muove, which is its way of nodding. Dietro, il buco waits, round and patient. Sul sentiero i funghi stand in a row, and one of them has plainly been counted twice.",
+      "text": "Il buio là sotto si chiama il vuoto, by those who fear it and by us. Stavo contando, and you spoke in the middle of a mushroom. Tu cosa dici quando interrompi qualcuno?",
+      "translation": "The dark down there is called the void, by those who fear it and by us. I was counting, and you spoke in the middle of a mushroom. What do you say when you interrupt someone?",
+      "footnote": null
+    },
+    {
+      "who": "player",
+      "text": "Ho trent'anni. Why does the ground go down?"
+    },
+    {
+      "who": "Root",
+      "narrative": "La notte lies over the terreno, and the stelle keep still. Root stands at the edge of its buco, cap black on a black that takes no light. Vicino a lui una fila di piccoli funghi waits, counted at least once, perhaps twice.",
+      "text": "Trent'anni, un'età buona. Something holds each place up, and it is drawn in a little when you finish. Ho perso di nuovo il conto dei funghi. Puoi contare dall'inizio, adesso?",
+      "translation": "Thirty years, a good age. Something holds each place up, and it is drawn in a little when you finish. I have lost count of the mushrooms again. Can you count from the beginning, now?",
+      "footnote": null
+    }
+  ],
+  "state": "ongoing"
+}

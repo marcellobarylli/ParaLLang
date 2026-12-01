@@ -5,7 +5,8 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import test from 'node:test';
 import { loadGameContent } from '../src/content-loader.js';
-import { BIOME, BIOMES, TERRAIN, createTerrain } from '../src/road/terrain.js';
+import { BIOME, BIOMES, TALLEST_TREE, TERRAIN, createTerrain } from '../src/road/terrain.js';
+import { PULL } from '../src/road/pulls.js';
 import { createGraph, graphFor } from '../src/road/graph.js';
 import { LEGACY_ORDER, LEVEL_GATE, endsLevel, legacyDungeonFor, legacyGateFor } from '../src/road/encounters.js';
 import { answer, fullAnswer, moveTo, road, roadRuntime, startHere, talkHere } from './road-helpers.js';
@@ -13,16 +14,32 @@ import { answer, fullAnswer, moveTo, road, roadRuntime, startHere, talkHere } fr
 const content = loadGameContent({ language: 'it' });
 
 test('a biome says how wooded the country is, which trees grow and what colour it is; the first is the jungle', () => {
-  assert.deepEqual(Object.keys(BIOMES), ['jungle', 'woodland', 'steppe']);
+  // Round 246: nine biomes, the first three as round 160 had them.
+  assert.deepEqual(Object.keys(BIOMES), ['jungle', 'woodland', 'steppe', 'redwood', 'emberwood', 'blossom', 'savanna', 'desert', 'peaks']);
+  assert.deepEqual([...BIOME.order], Object.keys(BIOMES));
   assert.equal(BIOME.order[0], 'jungle');
   for (const biome of Object.values(BIOMES)) {
     assert.ok(biome.name && biome.wet > 0 && biome.wet < 1);
     assert.deepEqual(Object.keys(biome.density).sort(), ['forest', 'highland', 'meadow', 'shore', 'snow', 'water']);
     assert.equal(biome.trees.at(-1)[0], 1, 'the last kind takes the rest of the draw');
+    for (const table of Object.values(biome.treesBy ?? {})) assert.equal(table.at(-1)[0], 1);
     assert.ok(biome.tint.meadow.length === 3 && biome.map.forest.length === 2);
+    assert.ok(biome.map.crown === undefined || biome.map.crown.length === 3);
   }
   assert.ok(BIOMES.jungle.wet < BIOMES.woodland.wet && BIOMES.woodland.wet < BIOMES.steppe.wet, 'the jungle closes over drier ground than the steppe does');
   assert.ok(BIOMES.jungle.density.forest > BIOMES.steppe.density.forest);
+  // The table of wetness by warmth holds every biome but the peaks, once; the wet and mild country is the jungle.
+  assert.deepEqual(BIOME.table.flat().sort(), [...Object.keys(BIOMES).filter((key) => key !== 'peaks'), 'jungle'].sort());
+  assert.equal(BIOME.table[0][1], 'jungle');
+  // What only some biomes say: a desert's ground is sand and its oases are palms, the hot biomes have no firs on
+  // their high ground, and nothing is founded in the peaks.
+  assert.deepEqual(BIOMES.desert.ground, { shore: 'sand', meadow: 'sand', forest: 'sand' });
+  assert.equal(BIOMES.desert.treesBy.forest[0][1], 'palm');
+  assert.deepEqual(Object.keys(BIOMES).filter((key) => BIOMES[key].firs === false), ['savanna', 'desert']);
+  assert.deepEqual(Object.keys(BIOMES).filter((key) => BIOMES[key].settled === false), ['peaks']);
+  // A redwood is far taller than the tree a pull is measured in, and changes no pull.
+  assert.equal(TALLEST_TREE, 13);
+  assert.equal(PULL.depth, 26);
 });
 
 test('every road starts in the jungle, and far enough off the other biomes are found', () => {
@@ -30,20 +47,24 @@ test('every road starts in the jungle, and far enough off the other biomes are f
     const terrain = createTerrain(seed);
     for (let angle = 0; angle < 6.28; angle += 0.4) {
       for (const far of [0, 200, 450, BIOME.home]) assert.equal(terrain.biomeAt(Math.cos(angle) * far, Math.sin(angle) * far), 'jungle', `seed ${seed}, ${far} m out`);
+      // Round 246: and no high peaks rise within BIOME.peaks.clear of the origin.
+      assert.notEqual(terrain.biomeAt(Math.cos(angle) * BIOME.peaks.clear, Math.sin(angle) * BIOME.peaks.clear), 'peaks');
     }
     const graph = createGraph(terrain);
     assert.equal(graph.node(graph.start).biome, 'jungle');
     const seen = new Set();
     for (let x = -12000; x <= 12000; x += 400) for (let z = -12000; z <= 12000; z += 400) seen.add(terrain.biomeAt(x, z));
-    assert.deepEqual([...seen].sort(), ['jungle', 'steppe', 'woodland'], `seed ${seed} has all three within 12 km`);
+    assert.deepEqual([...seen].sort(), Object.keys(BIOMES).sort(), `seed ${seed} has all nine within 12 km`);
   }
 });
 
 test('the biome is a pure function of the seed and the place, and so are the trees that grow in it', () => {
   const [a, b] = [createTerrain(99), createTerrain(99)];
-  const kinds = { jungle: new Set(), woodland: new Set(), steppe: new Set() };
-  const count = { jungle: 0, woodland: 0, steppe: 0 };
-  const chunks = { jungle: 0, woodland: 0, steppe: 0 };
+  const kinds = Object.fromEntries(Object.keys(BIOMES).map((key) => [key, new Set()]));
+  const high = Object.fromEntries(Object.keys(BIOMES).map((key) => [key, new Set()]));
+  const count = Object.fromEntries(Object.keys(BIOMES).map((key) => [key, 0]));
+  const chunks = { ...count };
+  let tallest = 0;
   for (let cx = -160; cx <= 160; cx += 7) {
     for (let cz = -160; cz <= 160; cz += 7) {
       const [x, z] = [(cx + 0.5) * TERRAIN.chunk, (cz + 0.5) * TERRAIN.chunk];
@@ -55,14 +76,28 @@ test('the biome is a pure function of the seed and the place, and so are the tre
       for (const tree of trees) {
         if (a.biomeAt(tree.x, tree.z) !== biome) continue; // a chunk on a border holds both sides' trees
         count[biome] += 1;
-        if (tree.y <= 30) kinds[biome].add(tree.kind);
+        (tree.y <= 30 ? kinds : high)[biome].add(tree.kind);
+        if (tree.kind === 'redwood') tallest = Math.max(tallest, tree.height);
       }
     }
   }
-  assert.deepEqual([...kinds.jungle].sort(), ['broad', 'palm']);
-  assert.deepEqual([...kinds.woodland].sort(), ['fir', 'round']);
-  assert.deepEqual([...kinds.steppe].sort(), ['round', 'shrub']);
+  const sorted = (set) => [...set].sort();
+  assert.deepEqual(sorted(kinds.jungle), ['broad', 'palm']);
+  assert.deepEqual(sorted(kinds.woodland), ['fir', 'round']);
+  assert.deepEqual(sorted(kinds.steppe), ['round', 'shrub']);
+  // Round 246.
+  assert.deepEqual(sorted(kinds.redwood), ['fir', 'redwood']);
+  assert.deepEqual(sorted(kinds.emberwood), ['ember', 'fir']);
+  assert.deepEqual(sorted(kinds.blossom), ['blossom', 'round']);
+  assert.deepEqual(sorted(kinds.savanna), ['acacia', 'shrub']);
+  assert.deepEqual(sorted(kinds.desert), ['cactus', 'palm', 'shrub'], 'cacti and scrub on the sand, palms at the oases and the shores');
+  assert.deepEqual(sorted(kinds.peaks), ['fir']);
+  // High ground is fir country, but not in the hot biomes.
+  for (const key of ['jungle', 'woodland', 'redwood', 'emberwood', 'blossom']) assert.deepEqual(sorted(high[key]), ['fir'], key);
+  for (const key of ['savanna', 'desert']) assert.ok(!high[key].has('fir'), key);
+  assert.ok(tallest > 2.5 * TALLEST_TREE && tallest <= 48, `the tallest redwood seen is ${tallest.toFixed(1)} m`);
   assert.ok(count.jungle / chunks.jungle > 2.5 * (count.steppe / chunks.steppe), 'the jungle is far more thickly wooded than the steppe');
+  assert.ok(count.desert / chunks.desert < count.steppe / chunks.steppe, 'and the desert barer than the steppe');
 });
 
 test('the questions of the issue: nothing in the road\'s generation draws from Math.random, and reading the graph is cheap', () => {

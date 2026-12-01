@@ -1242,6 +1242,7 @@ export class LearningService {
     return {
       ...(world ? { world } : {}),
       ...(definition.scene?.place ? { placeName: definition.scene.place } : {}),
+      ...(definition.setting ? { setting: definition.setting } : {}), // round 246: a village or a town of the road
       // Round 146: the time of day and the weather on the road, as the player sees them (the same clock and seed).
       ...(definition.scene?.seed !== undefined ? { weather: weather ?? this.sceneWeather(definition) } : {}),
       // Round 177: the note that the words are new, only while some taught objective's words are.

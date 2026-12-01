@@ -6,6 +6,11 @@
 //   travel     the camera glides to a site; the conversation there is being written meanwhile
 //   encounter  the conversation (the dialogue sheet of the dungeon, with the road's way on under it)
 //
+//   apparition (round 243) after a pull has been watched, a follower of the void comes up out of the ground where the
+//              player stands: nothing is on the screen but the level, where a black hole opens, is watched, and the
+//              follower rises out of it (roadView.js `appear`). Its conversation is being written meanwhile and opens
+//              once the follower is up.
+//
 //   world --enterRoad--> hub --roadTalk--> encounter --(resolved) roadContinue | roadTravel(id)--> travel --> encounter
 //   encounter (ongoing) --leaveRoadConversation--> hub        hub --leaveRoad--> world
 //
@@ -42,6 +47,12 @@ export function titleOf(storage, random = Math.random) {
   } catch { /* unreadable: a new one */ }
   return { seed: 1 + Math.floor(random() * (SEED_MAX - 1)), at: null, pulled: [] };
 }
+
+/**
+ * Round 243: what names the follower of the void waiting at the player's site (the site and the conversations
+ * finished), or null when the one waiting there is not one. Its coming is played once for each.
+ */
+export const voidKey = (road) => (road?.current?.kind === 'void' ? `${road.at}#${road.step}` : null);
 
 export function createRoadSlice({ set, get, api, quiet, withSpellbook, takeProgression, guard, backup, takeGuide = () => {}, storage = null }) {
   const usable = (view) => typeof view?.road?.at === 'string' && Array.isArray(view.road.frontier) && Boolean(view.curriculum);
@@ -83,6 +94,13 @@ export function createRoadSlice({ set, get, api, quiet, withSpellbook, takeProgr
   // The conversation is on the screen once the camera is there and the conversation of this site is loaded.
   const maybeOpen = () => {
     const s = get();
+    // Round 243: a follower of the void's conversation opens once the follower has come up out of the ground.
+    if (s.mode === 'road' && s.roadPhase === 'apparition') {
+      if (s.roadRisen !== voidKey(s.road)) return;
+      if (s.encounter?.road && s.encounter.road.node === s.road?.at) set({ roadPhase: 'encounter' });
+      else if (!s.encounterLoading) set({ roadPhase: 'hub' }); // the start failed: the hub says why and offers it again
+      return;
+    }
     if (s.mode !== 'road' || s.roadPhase !== 'travel' || !s.roadArrived || s.roadBreathing) return; // round 216: the breathing ends first
     if (s.encounter?.road && s.encounter.road.node === s.road?.at) set({ roadPhase: 'encounter' });
     else if (!s.encounterLoading) set({ roadPhase: 'hub' }); // the start failed: the hub says why and offers it again
@@ -124,6 +142,9 @@ export function createRoadSlice({ set, get, api, quiet, withSpellbook, takeProgr
     roadEventOpen: false,
     roadEventLoading: false,
     roadEventWalk: null,
+    // Round 243: the follower of the void (voidKey) whose coming up out of the ground is being played or was played.
+    roadApparition: null,
+    roadRisen: null,
     devJumping: false, // round 213: the developer's jump is with the server
     journeyStarting: false, // round 175: the title's button was pressed and the road is not here yet
     // Round 180: false until the opening message, shown once the camera has come down, is closed (in this slot).
@@ -204,7 +225,7 @@ export function createRoadSlice({ set, get, api, quiet, withSpellbook, takeProgr
       if (s.mode !== 'road' || s.isLoading) return;
       guard.bumpSite();
       roadRequest += 1;
-      set({ ...quiet, mode: 'dungeon', phase: 'world', roadPhase: 'hub', roadPanel: null, roadError: null, roadResult: null, roadTravelling: false, roadLoading: false, cameraArrived: false, roadEventOpen: false, roadEventWalk: null });
+      set({ ...quiet, mode: 'dungeon', phase: 'world', roadPhase: 'hub', roadPanel: null, roadError: null, roadResult: null, roadTravelling: false, roadLoading: false, cameraArrived: false, roadEventOpen: false, roadEventWalk: null, roadApparition: null });
     },
 
     // The conversation waiting at the site the player stands at: a new one, or the one the store or the server holds.
@@ -246,7 +267,7 @@ export function createRoadSlice({ set, get, api, quiet, withSpellbook, takeProgr
         set({ encounter: result.encounter, spellbook: withSpellbook(result.spellbook), encounterLoading: false, roadAhead: false, assessment: null, closedObjectives: 0, draft: '', pendingInput: null, xpGained: 0, levelUp: null, roadResult: null });
         if (waitsBehind()) { set({ roadReady: result.encounter.road?.node ?? get().road?.at ?? null }); return; }
         set({ roadTalkWanted: false });
-        if (get().roadPhase === 'travel') maybeOpen();
+        if (['travel', 'apparition'].includes(get().roadPhase)) maybeOpen(); // round 243: or once the follower is up
         else set({ roadPhase: 'encounter' });
       } catch (error) {
         if (stale()) { dropped(); return; }
@@ -265,6 +286,7 @@ export function createRoadSlice({ set, get, api, quiet, withSpellbook, takeProgr
       if (s.mode !== 'road' || s.roadPhase !== 'hub' || !s.learnerId || !s.road?.current || s.road?.event || s.encounterLoading || s.isLoading || s.roadTravelling || s.roadLoading) return undefined;
       if (s.encounter?.road?.node === s.road.at && s.encounter.state === 'ongoing') return undefined; // held, or ready
       if (s.roadAheadFailed === s.road.at) return undefined; // round 233: one try ahead per site; Talk tries again
+      if (voidKey(s.road) && s.roadRisen !== voidKey(s.road)) return undefined; // round 243: its coming is played first (roadAppear)
       return get().roadTalk({ ahead: true });
     },
 
@@ -341,6 +363,27 @@ export function createRoadSlice({ set, get, api, quiet, withSpellbook, takeProgr
       if (epoch !== guard.epoch() || get().learnerId !== learnerId) { set({ roadEventOpen: false, roadEventWalk: null }); return; }
       set({ ...(get().mode === 'road' ? { ...quiet, roadPhase: 'hub', roadFrom: null, roadArrival: 'stand', roadArrived: false, roadShown: get().roadShown + 1, roadResult: null } : {}), roadEventOpen: false, roadEventWalk: null, roadError: problem });
       backup(learnerId);
+      // Round 243: on the pulled land a follower of the void comes up where the player stands.
+      get().roadAppear();
+    },
+
+    // Round 243: the coming of the follower of the void who waits at the player's site: the level alone, a black hole,
+    // and the follower rising out of it (roadView.js). Its conversation starts being written at once and opens when
+    // the follower is up (onRoadRisen). Played once for each follower; a reload plays it again.
+    roadAppear: () => {
+      const s = get();
+      const key = voidKey(s.road);
+      if (s.mode !== 'road' || s.roadPhase !== 'hub' || !key || s.roadRisen === key || s.roadApparition === key || s.road?.event || s.roadEventOpen) return undefined;
+      set({ ...quiet, roadPhase: 'apparition', roadApparition: key, roadPanel: null, roadError: null, roadResult: null });
+      return get().roadTalk();
+    },
+    // Called by the 3D view when the follower stands on the ground and the hole has closed.
+    onRoadRisen: () => {
+      const s = get();
+      const key = voidKey(s.road);
+      if (!key || s.roadApparition !== key) return;
+      set({ roadRisen: key, roadApparition: null });
+      maybeOpen();
     },
 
     // Round 213: the developer's jump (Settings, "Developer"): the server puts the player down at a unit of the

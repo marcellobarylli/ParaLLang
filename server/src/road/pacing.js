@@ -18,6 +18,13 @@
 //               dungeon: one conversation for each of them, in turn, each asking for an objective of each of the
 //               unit's lessons (another than the unit conversation asked for), without the words said first. Each
 //               counts whatever the score; the next unit opens after the last of them.
+//   void        (round 243) after a pull has been watched, the conversation of the follower of the void who comes up
+//               out of the ground where the learner stands: a review's objectives (composeReview), asked for by
+//               someone who speaks of what is under the world (encounters.js). It is never planned: service.js puts
+//               it at the learner's site when the pull is seen. It records as a review does.
+//   boids       (round 245) the conversation of the follower of the boids, a birdwatcher: a review's objectives, at a
+//               site of the map he takes by chance (service.js, boidwatcherOffer), and once more ten hops after the
+//               first. Never planned. It records as a review does.
 //
 // How often a review comes depends on how the last conversations went: the target is about 85 % of objectives met
 // cleanly. Above PACING.easyAbove reviews thin out, below PACING.hardBelow each new lesson is followed by one.
@@ -33,7 +40,7 @@ export const PACING = Object.freeze({
   repairGap: 2, // ... once this many conversations have passed
   checkpointPass: 0.8,
   checkpointGap: 1, // conversations between a unit's last lesson (or a failed try) and its checkpoint
-  hints: Object.freeze({ lesson: 3, unit: 3, repair: 2, review: 1, checkpoint: 0, gate: 2 }),
+  hints: Object.freeze({ lesson: 3, unit: 3, repair: 2, review: 1, checkpoint: 0, gate: 2, void: 1, boids: 1 }), // round 243: `void`, the follower's conversation after a pull; round 245: `boids`, the boidwatcher's
   gateEvery: 3, // round 185: streamlined mode's gate comes after this many units
   escalation: 0.05, // the share of target language rises by this much per turn
   recent: 8, // scores kept
@@ -113,15 +120,35 @@ export function nextGate(curriculum, progress) {
 }
 
 /**
- * Round 213 (issue #23): the level the learner is playing at: the `cefr` of the stage of the unit they are in (the
- * last stage's once the curriculum is finished). In streamlined mode a gate still owed belongs to the units it closes,
- * so the level is its last unit's until the gate's last conversation is played.
+ * Round 243: the stage the learner is playing in: the stage of the unit they are in (the last stage once the
+ * curriculum is finished). In streamlined mode a gate still owed belongs to the units it closes, so the stage is its
+ * last unit's until the gate's last conversation is played.
  */
-export function levelAt(curriculum, progress, { streamlined = false } = {}) {
+export function stageAt(curriculum, progress, { streamlined = false } = {}) {
   const stageOf = (unit) => curriculum.stages.find((stage) => stage.id === unit?.stageId) ?? curriculum.stages.at(-1);
   const gate = streamlined ? gateDue(curriculum, progress) : null;
-  if (gate) return stageOf(curriculum.units.find((unit) => unit.id === gate.gateId)).cefr;
-  return stageOf(position(curriculum, progress).unit).cefr;
+  if (gate) return stageOf(curriculum.units.find((unit) => unit.id === gate.gateId));
+  return stageOf(position(curriculum, progress).unit);
+}
+
+/** Round 243: what a stage is called beside its level: 'A1.1', 'A1.2', 'A2.1' (its place among the stages of its level). */
+export function stageLabel(curriculum, stage) {
+  const same = curriculum.stages.filter((other) => other.cefr === stage.cefr);
+  return `${stage.cefr}.${same.findIndex((other) => other.id === stage.id) + 1}`;
+}
+
+/**
+ * Round 243: whether the stage `after` comes later in the curriculum than `before` (A1.1 to A1.2, A1.2 to A2.1, and
+ * so on). The owner: a stitching comes at every transition, within a level too; round 213 had it at a change of level.
+ */
+export function stageRose(curriculum, before, after) {
+  const ids = curriculum.stages.map((stage) => stage.id);
+  return ids.indexOf(after?.id) > ids.indexOf(before?.id);
+}
+
+/** Round 213 (issue #23): the level the learner is playing at: the `cefr` of their stage (stageAt). */
+export function levelAt(curriculum, progress, options = {}) {
+  return stageAt(curriculum, progress, options).cefr;
 }
 
 /** Round 213: whether `after` is a later level of the curriculum than `before` ('A1' to 'A2', and so on). */

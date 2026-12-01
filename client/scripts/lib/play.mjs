@@ -78,7 +78,13 @@ export async function openGame({ provider, out, language = 'it', display = {}, d
     // From the title to the first site of the road.
     async toRoad() {
       await game.open();
-      await tap(page.getByRole('button', { name: 'The Journey 2: Journathan Returns (again)' }), { timeout: 60000 }); // round 175
+      // Round 216: a new game's title asks the learner's level first, and the journey's button waits for the answer.
+      // Round 246: answered here ("comfortable": every line in the language, as the checks before round 216 had it).
+      const start = page.getByRole('button', { name: 'The Journey 2: Journathan Returns (again)' });
+      await start.waitFor({ timeout: 60000 });
+      await page.waitForSelector('.title-level:not([disabled]) input, .title-start:not([disabled])', { timeout: 60000 });
+      if (await start.isDisabled()) await tap(page.locator('.title-level label').last());
+      await tap(start, { timeout: 60000 }); // round 175
       await page.getByRole('button', { name: /^Talk to / }).waitFor({ timeout: 60000 });
     },
     // Brings a thing in the conversation's text into view as the player's own scrolling would (the sheet puts any

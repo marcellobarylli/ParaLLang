@@ -27,6 +27,7 @@ import { ROAD_NAME } from '../atlas.js';
 import Narration, { hasNarration } from './Narration.jsx';
 import Guidebook, { GuideNote } from './Guidebook.jsx';
 import { chatKeyOf, siteStatesOf } from '../stores/gameStore.js';
+import { voidKey } from '../stores/roadSlice.js';
 
 // Round 115: the web client's one screen, the dungeon. The level fills the screen; over it lie the top bar and the
 // dock, which holds the panel of the current phase: the title (attract), the world map (world), the temple map
@@ -805,7 +806,16 @@ export default function DungeonScreen({ useStore, speech = browserSpeech(), ambi
   else if (legacyTrail.current.index !== legacy.startIndex) legacyTrail.current = { id: legacyId, index: legacy.startIndex, from: legacyTrail.current.index };
   const legacyFrom = legacyTrail.current.from;
   const legacyPhase = { hub: 'enter', travel: legacyFrom !== null ? 'walk' : 'enter', encounter: 'encounter' }[state.roadPhase] ?? 'enter';
-  const shellPhase = onRoad ? ({ hub: 'site', travel: 'walk', encounter: 'encounter' }[state.roadPhase] ?? 'site') : phase;
+  // Round 243: a follower of the void waits where the player stands and has not come up yet: nothing is said of it.
+  // Its coming is played as soon as the camera is at the site (after a pull at once: roadSlice.js endRoadEvent), with
+  // the level alone on the screen; once it is up, a line says so while its first words are still being written.
+  const followerKey = onRoad ? voidKey(state.road) : null;
+  const followerComing = followerKey !== null && state.roadRisen !== followerKey;
+  const apparitionNow = onRoad && state.roadPhase === 'apparition';
+  const shellPhase = onRoad ? ({ hub: 'site', travel: 'walk', encounter: 'encounter', apparition: followerComing ? 'apparition' : 'walk' }[state.roadPhase] ?? 'site') : phase;
+  useEffect(() => {
+    if (followerComing && state.roadPhase === 'hub' && state.roadArrived && state.roadWelcomed && !state.roadEventOpen && !state.roadLoading) state.roadAppear?.();
+  }, [followerComing, followerKey, state.roadPhase, state.roadArrived, state.roadWelcomed, state.roadEventOpen, state.roadLoading]);
   const returnLabel = onRoad ? (roadTalking ? `Back to ${state.encounter?.character?.name ?? 'the conversation'}` : 'Back to the road')
     : inEncounter || inParty_ ? `Back to ${state.encounter?.character?.name ?? 'the conversation'}` : 'Back to the temple';
   // A site conversation under way that the store holds (the player left it for the site's card): Talk waits for it.
@@ -850,8 +860,9 @@ export default function DungeonScreen({ useStore, speech = browserSpeech(), ambi
         ? <DungeonView dungeon={legacy.dungeon} phase={legacyPhase} siteIndex={legacy.startIndex} walkFrom={legacyFrom} sites={legacy.sites} insets={insets} onArrive={state.onRoadArrived}
           closed={state.closedObjectives} resolved={state.encounter?.state === 'resolved'} beat={state.beat} tilt={state.display?.tiltLook === true} glitch={state.display?.glitch === true} seed={skySeed} onThunder={() => { if (audioWanted) ambience.thunder?.(); }} />
         : onRoad || atTitle
-        ? <RoadView road={state.road} seed={state.titleSeed} titlePulled={state.titlePulled} title={titleSite} shown={state.roadShown} arrival={state.roadArrival} from={state.roadFrom} talking={roadTalking || (state.roadPhase === 'hub' && Boolean(state.road?.current))} insets={insets} onArrive={state.onRoadArrived} onThunder={() => { if (audioWanted) ambience.thunder?.(); }}
-          closed={state.closedObjectives} resolved={state.encounter?.state === 'resolved'} beat={state.beat} tilt={state.display?.tiltLook === true} />
+        ? <RoadView road={state.road} seed={state.titleSeed} titlePulled={state.titlePulled} title={titleSite} shown={state.roadShown} arrival={state.roadArrival} from={state.roadFrom} talking={roadTalking || apparitionNow || (state.roadPhase === 'hub' && Boolean(state.road?.current))} insets={insets} onArrive={state.onRoadArrived} onThunder={() => { if (audioWanted) ambience.thunder?.(); }}
+          closed={state.closedObjectives} resolved={state.encounter?.state === 'resolved'} beat={state.beat} tilt={state.display?.tiltLook === true}
+          veiled={followerComing} apparition={apparitionNow ? state.roadApparition : null} onRisen={state.onRoadRisen} />
         : <DungeonView dungeon={dungeon} phase={phase} siteIndex={siteIndex} walkFrom={state.walkFrom} sites={sites} insets={insets} onArrive={state.onCameraArrived}
           closed={state.closedObjectives} resolved={state.encounter?.state === 'resolved'} beat={state.beat} tilt={state.display?.tiltLook === true} glitch={state.display?.glitch === true} seed={skySeed} onThunder={() => { if (audioWanted) ambience.thunder?.(); }} />}
 
@@ -881,7 +892,9 @@ export default function DungeonScreen({ useStore, speech = browserSpeech(), ambi
         {/* Round 175: while the camera comes down from the sky into the road, a line says where to; the site's card
             comes when it is there (on a phone the card would hide the whole descent). */}
         {onRoad && state.roadPhase === 'hub' && (descending ? <section className="caption" role="status"><span>Coming down to {state.road.here.name}…</span></section>
-          : state.road && !state.roadWelcomed ? <WelcomeCard onClose={state.dismissWelcome} language={state.language} /> : <HubCard state={state} />)}
+          : state.road && !state.roadWelcomed ? <WelcomeCard onClose={state.dismissWelcome} language={state.language} />
+          : followerComing && !state.roadError ? null /* round 243: its coming is played first, with nothing written */ : <HubCard state={state} />)}
+        {apparitionNow && !followerComing && <section className="caption" role="status"><span>{state.roadError ?? 'Someone is about to speak…'}</span></section>}
         {onRoad && state.roadPhase === 'travel' && <RoadCaption state={state} />}
         {onRoad && state.roadPhase === 'travel' && state.roadBreathing && <RoadBreath state={state} />}
         {roadTalking && <EncounterSheet state={state} site={null} sites={{}} speech={speech} height={sheetHeight} onHeight={setSheetHeight}

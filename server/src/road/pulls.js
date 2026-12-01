@@ -24,12 +24,28 @@
 // gone, the others stand lower. The graph does not move: sites and ways are read from the unpulled land, so every id,
 // way and saved walk stays valid. A site whose ground is drowned is still a site, at the water's surface (`drowned`).
 
+//
+// Round 243: the abyss (the lore book, "What a pull does, and where the pulls are going"). The owner's amendment of
+// the same day is how it stands: the pulls add up without limit (a site of the first stitching has sunk N times
+// after N of them), and where they have drawn the surface the land had (its ground, or the sea over ground that was
+// already under it) ABYSS.depth metres under the sea's level, the sea is gone: what is left is a dry pit, the pulled
+// ground itself, with a little black fog lying in its lowest part. The fog's top is ABYSS.fog.band metres over the
+// lowest pulled site, so it sinks with every stitching. The sea does not end in mid air beside the pit: over the
+// last ABYSS.lip metres before that depth its surface is dragged down with the land, to the ground at the pit's
+// edge, and ends there, so the water is seen to run into it. All of it is read from one number, `underAt`:
+//
+//   underAt(x, z)   metres the surface the land had lies under the sea's level now (less than nothing on dry land)
+//   waterAt(x, z)   the sea's surface there: its level, lower where it bends into the abyss, the ground in the abyss
+//   abyssAt(x, z)   whether the point is in the abyss (the sea is gone there)
+//
+// The pulled terrain also carries `abyss` (ABYSS below and `fogTop`, the height of the fog's top, or null while no
+// ground is that low), so that the level's builder, which does not read this file, knows the measures.
+
 import { TALLEST_TREE, fbm } from './terrain.js';
 import { GRAPH } from './graph.js';
 
 export const PULL = Object.freeze({
   depth: 2 * TALLEST_TREE, // metres one pull lowers a site: two of the tallest trees (the owner's measure)
-  limit: 6 * TALLEST_TREE, // a site sinks no further than this, however many pulls it has been in
   radius: 2.4, // cells of the graph: how far round a site its hollow reaches
   rough: 0.3, // how far the fractal noise moves the hollow between the sites, as a share of its depth there
   grain: 70, // metres: the size of that noise
@@ -38,19 +54,69 @@ export const PULL = Object.freeze({
   solve: Object.freeze({ tolerance: 1e-7, iterations: 400 }),
 });
 
+// Round 243: the abyss (above). `depth` is the owner's measure ("remove the sea after 50m below sea level"; the
+// first order of the day had the abyss black from 25 m).
+export const ABYSS = Object.freeze({
+  depth: 50, // metres under the sea's level: where the land's surface was pulled lower than this, the sea is gone
+  // Metres short of that over which the sea's surface is drawn down to the abyss's edge. Wide (the owner, on the
+  // third look: the land should warp smoothly, not look "cut with a knife"): the sea begins to sag where the land is
+  // 10 m under it and goes down with it in one long curve.
+  lip: 40,
+  // The black fog at the bottom: its top is `band` metres over the lowest pulled site and it thickens downward; it
+  // is drawn as `layers` translucent sheets, each `opacity` black.
+  fog: Object.freeze({ band: 5, layers: 5, opacity: 0.24 }),
+});
+
+/**
+ * Round 243: how far down towards its bed the sea's surface is drawn, as a share, where the surface the land had is
+ * `under` metres under the sea's level: nothing until the lip, all the way at the abyss's edge and beyond (the water
+ * meets the ground there and ends). The square of the way across the lip: it leaves the level without a crease and
+ * steepens steadily, so the sea is dragged down with the land in one curve.
+ */
+export function seaShare(under) {
+  const u = Math.min(1, Math.max(0, (under - (ABYSS.depth - ABYSS.lip)) / ABYSS.lip));
+  return u * u;
+}
+
+/** Round 243: the sea's surface over ground at `ground` metres, where the land's surface is `under` under the sea: never under the ground. */
+export function seaAt(under, ground, waterY = 0) {
+  return ground >= waterY ? waterY : waterY - (waterY - ground) * seaShare(under);
+}
+
+/**
+ * Round 243: the height of the black fog's top in a land whose lowest pulled site stands at `floor` metres, or null
+ * while that is not yet in the abyss: the fog lies only in the dry pit, never under the sea.
+ */
+export function fogTopOf(floor, waterY = 0) {
+  const top = floor + ABYSS.fog.band;
+  return Number.isFinite(top) && top < waterY - ABYSS.depth ? top : null;
+}
+
+/** Round 243: the answers above for a terrain that may have no pulls: { underAt, waterAt, abyssAt, fogTop }. */
+export function abyssOf(terrain) {
+  return {
+    underAt: terrain.underAt ?? ((x, z, h = terrain.heightAt(x, z)) => -Math.max(h - terrain.waterY, 0)),
+    waterAt: terrain.waterAt ?? (() => terrain.waterY),
+    abyssAt: terrain.abyssAt ?? (() => false),
+    fogTop: terrain.abyss?.fogTop ?? null,
+  };
+}
+
 const bump = (r) => (r >= 1 ? 0 : (1 - r) ** 4 * (4 * r + 1));
 
 /**
  * How far each site has sunk: Map(node id -> metres). `pulled` is the save's list, oldest first:
  * [{ step, depth, sites: [node ids] }]. An entry names the sites walked since the pull before it; every pull draws
  * the sites of the earlier entries down again, so a site's depth is the sum of its own pull and all later ones.
+ * Round 243 (the owner): with no limit. "Stitchings are additive: a node traversed at the beginning will experience N
+ * altitude drops after N stitchings." (Round 213 stopped a site at three pulls.)
  */
 export function siteDepths(pulled = []) {
   const depths = new Map();
   let later = 0;
   for (let n = pulled.length - 1; n >= 0; n -= 1) {
     later += Number(pulled[n].depth) || 0;
-    for (const id of pulled[n].sites ?? []) if (!depths.has(id)) depths.set(id, Math.min(PULL.limit, later));
+    for (const id of pulled[n].sites ?? []) if (!depths.has(id)) depths.set(id, later);
   }
   return depths;
 }
@@ -60,7 +126,7 @@ export function pullPoints(graph, pulled = []) {
   const points = [];
   for (const [id, depth] of siteDepths(pulled)) {
     const node = graph.node(id);
-    if (node && depth > 0) points.push({ id, x: node.x, z: node.z, depth });
+    if (node && depth > 0) points.push({ id, x: node.x, z: node.z, y: node.y, depth });
   }
   return points.slice(0, PULL.sites);
 }
@@ -148,7 +214,8 @@ export function createPull(points, seed = 1, { radius = PULL.radius * GRAPH.cell
  *   deepest          metres: no ground has sunk further than this
  *
  * The pulled graph is the same graph (ids, ways, routes). A site's `y` is where it stands now: its lowered ground,
- * or the water's surface when that ground is under it (`drowned`); `ground` is the ground itself.
+ * or the water's surface when that ground is under it (`drowned`); `ground` is the ground itself. Round 243: a site
+ * in the abyss stands on its ground, the sea being gone there (`abyss`).
  */
 export function withPulls(terrain, graph, pulled = [], { extra = null } = {}) {
   const points = extra ?? pullPoints(graph, pulled);
@@ -156,6 +223,14 @@ export function withPulls(terrain, graph, pulled = [], { extra = null } = {}) {
   const pull = createPull(points, terrain.seed);
   const { pullAt } = pull;
   const heightAt = (x, z) => terrain.heightAt(x, z) + pullAt(x, z);
+  // Round 243: how far under the sea's level the surface the land had now lies. `h` is the pulled ground there, when
+  // the caller has it already.
+  const underAt = (x, z, h = heightAt(x, z)) => { const pull = pullAt(x, z); return -pull - Math.max(h - pull - terrain.waterY, 0); };
+  const waterAt = (x, z, h = heightAt(x, z)) => seaAt(underAt(x, z, h), h, terrain.waterY);
+  const abyssAt = (x, z, h) => underAt(x, z, h) >= ABYSS.depth;
+  // The lowest pulled site, and the fog that lies over it once it is in the abyss.
+  const floor = Math.min(...points.map((point) => (point.y ?? terrain.heightAt(point.x, point.z)) - point.depth));
+  const abyss = Object.freeze({ ...ABYSS, fogTop: fogTopOf(floor, terrain.waterY) });
   // What stood on ground that is now under water is gone; the rest stands as much lower as its ground.
   const lower = (items) => items.map((item) => ({ ...item, y: item.y + pullAt(item.x, item.z) })).filter((item) => item.y > terrain.waterY);
   const pulledTerrain = Object.freeze({
@@ -164,7 +239,8 @@ export function withPulls(terrain, graph, pulled = [], { extra = null } = {}) {
     deepest: Math.max(...points.map((point) => point.depth)) * 1.4,
     pullAt,
     heightAt,
-    surfaceAt: (x, z) => Math.max(heightAt(x, z), terrain.waterY),
+    abyss, underAt, waterAt, abyssAt,
+    surfaceAt: (x, z) => { const h = heightAt(x, z); return Math.max(h, waterAt(x, z, h)); },
     slopeAt(x, z) {
       const e = 3;
       return Math.hypot(heightAt(x + e, z) - heightAt(x - e, z), heightAt(x, z + e) - heightAt(x, z - e)) / (2 * e);
@@ -179,7 +255,9 @@ export function withPulls(terrain, graph, pulled = [], { extra = null } = {}) {
     if (!lowered.has(node.id)) {
       if (lowered.size >= GRAPH.cache) lowered.clear();
       const ground = node.y + pullAt(node.x, node.z);
-      lowered.set(node.id, Object.freeze({ ...node, y: Math.max(ground, terrain.waterY), ground, drowned: ground <= terrain.waterY }));
+      const water = waterAt(node.x, node.z, ground);
+      const abyss = abyssAt(node.x, node.z, ground);
+      lowered.set(node.id, Object.freeze({ ...node, y: Math.max(ground, water), ground, drowned: ground <= water && !abyss, abyss }));
     }
     return lowered.get(node.id);
   };

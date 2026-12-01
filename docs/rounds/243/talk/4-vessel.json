@@ -1,0 +1,48 @@
+{
+  "pull": 4,
+  "language": "it",
+  "model": "sonnet",
+  "lines": [
+    {
+      "who": "Vessel",
+      "narrative": "It is mattina, and the cielo is chiaro over the Greater Hollow. You stop at the edge of the sunken terra, where a figure, tutto nero, in a cappello like a mushroom's stands beside a buco. It holds a ciotola vuota in one mano and a libro open in the other, with a few small punti bianchi on it.",
+      "text": "Buongiorno, straniero. Una pentola è utile per il vuoto, and we think a world is the same. Ecco il libro: c'è una riga vuota con il tuo nome. Tell me, how old are you?",
+      "translation": "Good morning, stranger. A pot is useful for the hollow, and we think a world is the same. Here is the book: there is a blank line with your name. Tell me, how old are you?",
+      "footnote": null
+    },
+    {
+      "who": "player",
+      "text": "Ieri ho mangiato la pasta e ho bevuto un caffè. Ma chi siete voi?"
+    },
+    {
+      "who": "Vessel",
+      "narrative": "Il cappello tilts verso you, nero on nero, the few white points holding still. A metà of the second saying, its voce sinks into the ciotola it carries and stays there. Dietro, la terra is still lower than it was.",
+      "text": "Io sono Vessel. Siamo del vuoto, and the void is in no hurry. Il buio non è la fine, mm mm nasce mm mm. Un caffè e una pasta: a full day, and we admire the empty plate. Era buona la pasta?",
+      "translation": "I am Vessel. We are of the void, and the void is in no hurry. The dark is not the end, mm mm is born mm mm. A coffee and a pasta: a full day, and we admire the empty plate. Was the pasta good?",
+      "footnote": null
+    },
+    {
+      "who": "player",
+      "text": "Why do you want the land to sink? People live here."
+    },
+    {
+      "who": "Vessel",
+      "narrative": "Vessel tilts its smooth head verso you, and the terra behind it sits a little più bassa than a moment ago. The few white points do not move. The ciotola stays vuota, and the voice drops quasi to nothing.",
+      "text": "Io non voglio niente: a hollow wants nothing, and that is its charm. Chi dice \"salviamo la terra\" ci crede, and they also live on it. Ma la gente, mm mm mm, sul vuoto. Hai sentito?",
+      "translation": "I want nothing: a hollow wants nothing, and that is its charm. Those who say \"let us save the land\" believe it, and they also live on it. But the people, mm mm mm, on the void. Did you hear?",
+      "footnote": null
+    },
+    {
+      "who": "player",
+      "text": "Non lo so. Devo pensarci."
+    },
+    {
+      "who": "Vessel",
+      "narrative": "Vessel chiude il libro, riga vuota, e resta fermo con grande calma. The cap stays black over the smooth head, the few white points hold, and the empty ciotola rests in one jointed arm. Dietro, il buco è quieto in the clear mattina, as a hole should be.",
+      "text": "Devi pensarci, e noi lodiamo il pensiero ancora vuoto. Qui nessuno può fare quello che fa il tuo parlare, and we think it takes someone who speaks two ways. Buon viaggio, e ancora pasta e caffè per te. Arrivederci, straniero.",
+      "translation": "You must think about it, and we praise a thought still empty. Here nobody can do what your talking does, and we think it takes someone who speaks two ways. Safe travels, and more pasta and coffee for you. Goodbye, stranger.",
+      "footnote": null
+    }
+  ],
+  "state": "resolved"
+}
