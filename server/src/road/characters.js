@@ -156,14 +156,29 @@ export function roleFor(seed, node, step, roles) {
 }
 
 /**
+ * Round 255: the meeting of a follower of the void. The stitching from A2 to B1 (`descent`) has the meeting marked
+ * `descent` in void.yaml, whatever its pull's number; every other pull takes the others in order by its number, the
+ * last for any pull beyond them. So a jump or a reset that makes A2 to B1 the first pull still meets the descent's.
+ */
+export function meetingFor(followers, { pull, descent = false, finale = false }) {
+  const lead = followers.meetings.find((meeting) => meeting.descent);
+  if (descent && lead) return lead;
+  // Round 256: the B2 test's pull has the meeting marked `finale`, and no other pull has it.
+  const last = followers.meetings.find((meeting) => meeting.finale);
+  if (finale && last) return last;
+  const others = followers.meetings.filter((meeting) => !meeting.descent && !meeting.finale);
+  return others[Math.min(others.length, Math.max(1, pull)) - 1];
+}
+
+/**
  * Round 243: the follower of the void who comes up out of the ground after pull number `pull` (1 for the first), as a
  * character sheet. `followers` is content/world/void.yaml: the meeting of that pull, or the last one for a later
  * pull. There is no draw: a meeting is authored, and the same for every learner.
  */
-export function followerFor({ followers, pull, node, step, ratio, focus }) {
-  const meeting = followers.meetings[Math.min(followers.meetings.length, Math.max(1, pull)) - 1];
+export function followerFor({ followers, pull, descent = false, finale = false, part = null, node, step, ratio, focus }) {
+  const meeting = meetingFor(followers, { pull, descent, finale });
   return {
-    id: `road_void_${pull}_${node.i}_${node.j}_${step}`,
+    id: `road_void_${pull}${descent ? '_descent' : ''}${finale ? '_finale' : ''}_${node.i}_${node.j}_${step}`,
     name: meeting.name,
     species: meeting.role,
     personality: { tone: meeting.tone, quirks: [...meeting.quirks], humour_style: 'In the manner of the style guide: the narrator dry and sparing, the character calm, literal and entirely in earnest' },
@@ -175,7 +190,7 @@ export function followerFor({ followers, pull, node, step, ratio, focus }) {
     saveable: false,
     // Low and slow, the same at every meeting.
     voice: { kind: 'creature', pick: 0.5, pitch: VOICE_SPACE.pitch[0], rate: VOICE_SPACE.rate[0] },
-    farewell: meeting.farewell,
+    farewell: (part === 'hollow' ? meeting.hollow?.farewell : part === 'road' ? meeting.road?.farewell : null) ?? meeting.farewell, // round 255: below, its own; round 256: on the road at the end
     hue: 0,
     meeting,
   };

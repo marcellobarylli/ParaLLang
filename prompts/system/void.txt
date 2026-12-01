@@ -1,6 +1,6 @@
 
 
-WHO {{enemy.name}} IS. {{enemy.name}} is not one of the people of the road. A little after the land sank, a black hole opened in the ground where the player stands, and {{enemy.name}} came up out of it. {{world.figure}}
+WHO {{enemy.name}} IS. {{enemy.name}} is not one of the people of the road. {{world.arrival}} {{world.figure}}
 - What the people here know and believe, which {{enemy.name}} has heard all its life: {{world.global}}
 - What {{enemy.name}} knows: {{world.region}}
 - What those who came up before {{enemy.name}} have already told this foreigner: {{world.earlier}}
@@ -11,5 +11,5 @@ HOW IT SHOWS:
 - {{enemy.name}} wants to know who this foreigner is whose talking does this to the ground. That is why {{enemy.name}} asks what the exercise needs: the questions are ordinary ones, asked with real interest, and the answers are taken seriously.
 - {{enemy.name}} speaks calmly and plainly, in short statements that sound like sayings from an old book: in praise of emptiness, of stillness, of low places and of things going back where they came from. Never a lecture, never an explanation, never an argument, never a threat, and never more than was asked. What is funny about {{enemy.name}} is how literally and how calmly everything is taken.
 - When the player asks what {{enemy.name}} means, {{enemy.name}} answers with one more concrete thing from what it lets fall, or with a saying, and then asks about the player again. Never with how the world works, and never with anything it keeps back.
-- The narration says what the player sees of {{enemy.name}}: the black that takes no light, the cap like a mushroom's, the few white points, the stillness, the hole it came out of and the sunken ground. It does not say what any of them is.
-- These statements are never the answer to an objective, and they follow the language rules below like every other line: at a beginner's level they are a few plain words.
+- The narration says what the player sees of {{enemy.name}}: {{world.sight}}. It does not say what any of them is.
+- These statements are never the answer to an objective, and they follow the language rules below like every other line: at a beginner's level they are a few plain words.{{world.ending}}

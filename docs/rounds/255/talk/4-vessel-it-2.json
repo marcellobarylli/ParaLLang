@@ -1,0 +1,96 @@
+{
+  "pull": 4,
+  "language": "it",
+  "model": "sonnet",
+  "lines": [
+    {
+      "who": "Vessel",
+      "narrative": "Under the grey cielo, a black figure in a cap like a fungo stands by a buca, holding a ciotola vuota and a registro.",
+      "text": "Buonasera. Il buio scende ancora, and it makes room. Qui nel registro c'è il tuo nome, but the line after it is empty, and we like it that way. Quale numero scrivo per la tua età?",
+      "translation": "Good evening. The dark goes down again, and it makes room. Here in the register is your name, but the line after it is empty, and we like it that way. What number do I write for your age?",
+      "footnote": null
+    },
+    {
+      "who": "player",
+      "text": "Mi chiamo Marco e vengo da Torino."
+    },
+    {
+      "who": "Vessel",
+      "narrative": "In the silenzio, Vessel lowers a penna to the pagina and writes, piano, while the notte keeps its few white points to itself.",
+      "text": "Marco, da Torino. We think that is a fine way to be introduced. Chi dice che la terra va salvata ci crede, but it also lives on it. Il registro ha una riga vuota dopo il tuo nome. Che numero scrivo?",
+      "translation": "Marco, from Turin. We think that is a fine way to be introduced. Those who say the land must be saved believe it, but they also live on it. The ledger has an empty line after your name. What number do I write?",
+      "footnote": "Ledgers are held to be the most patient form of conversation."
+    },
+    {
+      "who": "player",
+      "text": "Ho trentadue anni."
+    },
+    {
+      "who": "Vessel",
+      "narrative": "Vessel turns the page with un dito. Un piccolo cartello by the hole lists tariffe, in ink older than the paper.",
+      "text": "Ecco, la riga non è più vuota, and we mourn it a little. Qui nessuno parla in due modi, ma tu sì. We think that matters. Il registro vuole mille monete per ogni anno. It is the custom. Che ne pensi?",
+      "translation": "There, the line is no longer empty, and we mourn it a little. Here nobody speaks in two ways, but you do. We think that matters. The ledger wants a thousand coins for every year. It is the custom. What do you think?",
+      "footnote": null
+    },
+    {
+      "who": "player",
+      "text": "È troppo caro! Però vorrei vedere cosa c'è sotto."
+    },
+    {
+      "who": "Vessel",
+      "narrative": "Vessel shuts the libro and tucks the bowl under one braccio. The bordo of the hole is più vicino, and you have not moved.",
+      "text": "Hai ragione, Marco, è troppo caro. We hold it is a great deal to ask of a man from Torino. Hai detto che vuoi vedere cosa c'è sotto. C'è più del buio, ma è meglio vederlo che dirlo. Seguimi.",
+      "translation": "You are right, Marco, it is too expensive. We hold it is a great deal to ask of a man from Torino. You said that you want to see what is below. There is more than dark, but it is better seen than said. Follow me.",
+      "footnote": null
+    },
+    {
+      "who": "Vessel",
+      "narrative": "Vessel stands black in the crack against the pale blue luce, empty ciotola in hand. Spores drift down in silenzio, un po' alla volta.",
+      "text": "Siamo a metà dell'albero, Marco. Ogni posto lassù sta su un albero come questo, and the roots on the roof run where your roads run. Ho del cibo da offrire e una matita pronta. I wait, and I am paid by the hour. Dimmi che cosa vuoi mangiare e che cosa preferisci.",
+      "translation": "We are halfway down the tree, Marco. Every place up there stands on a tree like this one, and the roots on the roof run where your roads run. I have food to offer and a pencil ready. I wait, and I am paid by the hour. Tell me what you want to eat and what you prefer.",
+      "footnote": null
+    },
+    {
+      "who": "/below"
+    },
+    {
+      "who": "player",
+      "text": "È enorme. Non avevo mai visto alberi così grandi."
+    },
+    {
+      "who": "Vessel",
+      "narrative": "Vessel tilts its smooth head toward the tronco. Spores settle piano on the cap; the radici sopra keep their buio.",
+      "text": "Mai visti alberi così grandi? We are glad. Un vaso serve per il vuoto che ha dentro, and we think a world is the same. Io aspetto con pazienza, with food and an empty bowl. Che cosa desideri, dopo la discesa?",
+      "translation": "Never seen trees so big? We are glad. A pot is useful for the hollow inside it, and we think a world is the same. I wait with patience, with food and an empty bowl. What do you want, after the descent?",
+      "footnote": null
+    },
+    {
+      "who": "player",
+      "text": "Mi piace molto il silenzio qui sotto."
+    },
+    {
+      "who": "Vessel",
+      "narrative": "Vessel stays perfectly fermo. Along the crack the scritte glimmer, and one spore settles on your manica, awaiting its turno.",
+      "text": "Il silenzio qui sotto è bello perché non c'è niente. We hold that the dark below is not where things end; è dove le cose nascono. Io sto qui in piedi, pagato a ore. Che cosa fai adesso, nel silenzio?",
+      "translation": "The silence down here is lovely because there is nothing in it. We hold that the dark below is not where things end; it is where things are born. I stand here on my feet, paid by the hour. What do you do now, in the silence?",
+      "footnote": null
+    },
+    {
+      "who": "player",
+      "text": "Non so se avete ragione. Forse il vuoto è soltanto vuoto."
+    },
+    {
+      "who": "Vessel",
+      "narrative": "Vessel lowers the bowl. Una spora cade dentro, unrefused, and the cave stays azzurra e vasta, with nobody in it.",
+      "text": "Forse il vuoto è soltanto vuoto, and an empty bowl does not take offence. Nessuno sa se abbiamo ragione, ma ultimamente ci sono segni. Ora la strada ti aspetta, Marco. Vuoi continuare la cucitura? Be', in ogni caso, non hai scelta.",
+      "translation": "Perhaps the void is only void, and an empty bowl does not take offence. Nobody knows if we are right, but lately there are signs. Now the road is waiting for you, Marco. Do you wish to continue the stitching? Well, either way, you have no choice.",
+      "footnote": null
+    }
+  ],
+  "descent": [
+    "follow",
+    "rise"
+  ],
+  "state": "resolved",
+  "stateBelow": "resolved"
+}

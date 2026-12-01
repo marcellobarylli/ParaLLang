@@ -71,6 +71,8 @@ export function createLearningApi({ getSettings = () => loadSettings(), getGemin
     seeRoadEvent: (learnerId, number) => request('/api/road/event', { learnerId, method: 'POST', body: { number } }),
     // Round 213: the developer's jump to a unit ({ unitId, gate?, unpull? }); answers with the road's view.
     jumpRoad: (learnerId, body) => request('/api/road/jump', { learnerId, method: 'POST', body }),
+    // Round 255: the graph's spacing ({ spacing: 1, 2 or 2.5 }), the save moved over to it; answers with the road's view.
+    setRoadSpacing: (learnerId, spacing) => request('/api/road/spacing', { learnerId, method: 'POST', body: { spacing } }),
     // Round 144: the whole save, for the copy this browser keeps, and the copy put back on a server that lost it.
     exportSave: (learnerId) => request('/api/save', { learnerId }),
     // Round 179: a save slot deleted or started over removes its learner's save on the server (round 039's route).

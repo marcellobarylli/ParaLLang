@@ -98,7 +98,7 @@ function measured(points) {
   return { total, at };
 }
 
-export function createRoadDirector({ heightAt, waterY = 0 }) {
+export function createRoadDirector({ heightAt, waterY = 0, spacing = 1 }) {
   const ground = (x, z) => Math.max(heightAt(x, z), waterY);
   // Round 176: the smoothed height of the ground along `line` (see ROAD_CAMERA.clearance), as a function of the
   // distance along it.
@@ -275,7 +275,8 @@ export function createRoadDirector({ heightAt, waterY = 0 }) {
       const stop = Math.max(0, line.total - framing().distance); // round 247: where the hold will stand
       const before = line.at(Math.max(0, stop - 2));
       setSite(next, before);
-      const duration = clamp(stop / ROAD_CAMERA.speed, ROAD_CAMERA.travel.min, ROAD_CAMERA.travel.max);
+      // Round 255: on a wider graph (a road's spacing) the cap grows with it: the glide keeps its speed, the walk is longer.
+      const duration = clamp(stop / ROAD_CAMERA.speed, ROAD_CAMERA.travel.min, ROAD_CAMERA.travel.max * spacing);
       // The faster the glide, the longer the stretch of ground its height is smoothed over: about a second of it at
       // the glide's top speed (an eased glide's top speed is 1.5 times its mean).
       const smooth = clamp(ROAD_CAMERA.clearance.pace * ((1.5 * stop) / duration), ...ROAD_CAMERA.clearance.smooth);

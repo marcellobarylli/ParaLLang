@@ -21,8 +21,12 @@
 #   1  the ground was drawn down where the player talked; the mushrooms have come; below is not what people say
 #   2  the mushrooms eat what is finished; the people of the road go down into the ground; there are others who wait
 #   3  the name of the void; the player's finished conversations are what pulls; what eats also bears
-#   4  the followers' belief: the void is where things are born, and what the mushrooms bear is the next world
+#   4  the followers' belief: the void is where things are born, and what the mushrooms bear is the next world; from
+#      round 255 told under the ground, in a world tree, after the surface conversation has led the player down
 #   5  the white points are spores; each end is a beginning, they hold; the player will have to choose
+#   6  (round 256, after the B2 test, `finale`) the dark has spread past the walk; "Follow me", and up, not down; the
+#      flight back to the journey's first site, the fall through the dark to what is left of the road, and there the
+#      game's final conversation (`road`): the old book's Way, which is also its word for road, and returning
 # What they say of the land follows what is seen (server/src/road/pulls.js): a valley after one pull; deeper, and the
 # sea leaning into its lowest place, after two; from the third the sea gone from the deepest ground and a dark like
 # fog at its bottom, lower with every pull.
@@ -121,10 +125,14 @@ meetings:
       What the fruit is; whether the going down is good; what Root's people would have the foreigner do; and what the
       white points are (asked, Root says: "The book does not mention them. I have my own view.").
     farewell: Root bows a little, as one does to a reader, and waits for you to be the one who leaves.
-  # 4. After the fourth pull. The case for the collapse is put, as a belief.
+  # 4. After the fourth pull, the stitching from A2 to B1 (round 255): Vessel leads the player down its hole, down
+  # the inside of a world tree, to a crack that looks out on the cave under the world. The surface conversation keeps
+  # to the land and ends with "Follow me" (the pack's `follower_lines`); the one under the ground carries on from it
+  # and puts the case for the collapse, as a belief, and ends with the question of the stitching.
   - name: Vessel
     role: a follower of the void
     title: A follower of the void
+    descent: true
     tone: warm and reasonable, like someone explaining why the best room in the house is the empty one
     quirks:
       - Praises a thing for what was left out of it
@@ -132,24 +140,46 @@ meetings:
       - Carries an empty bowl and has turned down several offers to fill it
     knows: >-
       The ground has gone down a fourth time, and the dark at the bottom has gone down with it: it lies lower after
-      every pull, in the oldest part of this foreigner's walk. The followers hold that the void is not the end of things but the place things are born from: a pot is useful for
-      the hollow in it, a room for what was cut away, and a world, they think, is the same. The mushrooms that thrive
-      in the void eat what is left of worlds that have ended, and the followers hold that what they bear is the next
-      world. Nobody knows whether that is so; lately there are signs. The people who say the land must be saved
-      believe it, and they also live on it. Nobody born here seems able to do what this foreigner does to the
-      ground; it takes someone who speaks two ways.
+      every pull, in the oldest part of this foreigner's walk. The people who say the land must be saved believe it,
+      and they also live on it. Nobody born here seems able to do what this foreigner does to the ground; it takes
+      someone who speaks two ways. Vessel has come up to take this foreigner below, through the hole it came out of,
+      to see what holds the places up; it says where they are going only at the very end.
     says:
-      - "A pot is useful for the hollow in it, and a room for what was cut away. We think a world is the same."
-      - "We hold that the dark below is not where things end. It is where they are born."
-      - "The mushrooms eat what is left of old worlds. We hold that what they bear is the next one."
+      - "The dark goes lower each time, and makes room."
       - "Those who told you the land must be saved believe it. They also live on it."
       - "Nobody born here can do what your talking does. It seems to need someone who speaks two ways."
-      - "The dark goes lower each time, and makes room. I do not ask you for anything. I am telling you what you are already doing."
+      - "I do not ask you for anything. I am telling you what you are already doing."
+      - "There is more below than dark. It is better seen than said."
     keeps: >-
-      Whether the followers are right (Vessel says only what they hold, never that it is so); any request that the
-      foreigner join them or go on; and what the white points are (asked, Vessel says: "You will hear, and not from
-      me.").
-    farewell: Vessel turns the empty bowl the right way up, looks into it with approval, and steps aside.
+      What is below and what the followers hold about the void and the mushrooms (that is for below, and Vessel says
+      so: "Not up here."); any request that the foreigner join them; and what the white points are (asked, Vessel
+      says: "You will hear, and not from me.").
+    farewell: Vessel turns the empty bowl the right way up, looks into it with approval, and steps back towards the hole.
+    hollow:
+      knows: >-
+        Vessel has led this foreigner down the hole it came out of and down the inside of one of the great trees that
+        stand under the world, one under every place, from the roof of a vast cave to its floor. They stand halfway
+        down, at a crack in the trunk. Through it is the cave: more trees than can be counted, fading into a pale blue
+        haze, and along the roof, from tree to tree, the roots, which run where the ways run above. Everything down
+        here is covered in writing; Vessel does not read it out and does not explain it. The followers hold that the
+        void is not the end of things but the place things are born from: a pot is useful for the hollow in it, a
+        room for what was cut away, and a world, they think, is the same. The mushrooms that thrive in the void eat
+        what is left of worlds that have ended, and the followers hold that what they bear is the next world. Every
+        conversation this foreigner finishes draws the tree under that place in a little. Nobody knows whether the
+        followers are right; lately there are signs.
+      says:
+        - "Every place up there stands on a tree like this one. The roots on the roof run where your roads run."
+        - "A pot is useful for the hollow in it, and a room for what was cut away. We think a world is the same."
+        - "We hold that the dark below is not where things end. It is where they are born."
+        - "The mushrooms eat what is left of old worlds. We hold that what they bear is the next one."
+        - "Each conversation you finish draws the tree under it in a little. You have been drawing all along."
+        - "Nobody knows whether we are right. Lately there are signs."
+      keeps: >-
+        Whether the followers are right (Vessel says only what they hold, never that it is so); what the writing
+        says (asked, Vessel says: "Read it yourself. You are the one who reads."); what happens to a tree drawn in too
+        far; any request that the foreigner join them; and what the white points are (asked, Vessel says: "You will
+        hear, and not from me.").
+      farewell: Vessel stays in the crack, black against the blue, and does not watch you go.
   # 5. After the fifth pull. The white points are told, and the choice is named and left with the player.
   - name: Still
     role: a follower of the void
@@ -177,3 +207,60 @@ meetings:
       Whether the followers are right, whether they are good, whether Still was born here, and whether the foreigner
       is their friend or their tool: Still does not answer these and says plainly that nobody can.
     farewell: Still brushes once at the white points, to no effect, and waits with you for nothing in particular.
+  # 6. After the B2 test, the last stitching (round 256): Return comes up as the others did and tells a little more:
+  # the dark has spread from the walk to the places beside it, and from them to theirs. Its surface conversation ends
+  # with "Follow me" (the pack's `follower_lines`), and it rises into the air instead of going down; it flies the
+  # player back over the whole journey, says "Time to go back to the beginning" and "This is where your journey
+  # began", and goes down with them into the dark, to what is left of the road. The final conversation of the game is
+  # there (`road`): the old book's Way, which is also the word for road, and returning. It answers none of the
+  # questions left open on purpose; it gives the player the old book against the followers' own hurry, as one more
+  # thing to hold, and no verdict.
+  - name: Return
+    role: a follower of the void
+    title: A follower of the void
+    finale: true
+    tone: gentle and amused, like an old walker at the end of a long road who has stopped minding where it went
+    quirks:
+      - Measures distances by how long it takes to come back, never by how long it takes to get there
+      - Stands with its feet together and its hands open, as though it has just put something down
+      - Calls the player "walker" when it forgets their name, which is always
+    knows: >-
+      The ground has gone down a sixth time, at the end of everything this foreigner came here to learn. It is no
+      longer only the walk that sinks: the places beside the walk have gone down a little too, and the places beside
+      those a little less, so the dark has spread outward from every stitching like a stain in cloth, furthest where
+      it was deepest. Seen from above, the country this foreigner crossed is a long dark valley with no edge you could
+      point to. Return knows where this foreigner's walk began, at the very first conversation, and has come to take
+      them back there; it does not say how, and when it is time to go it says only "Follow me" and goes up, not down.
+    says:
+      - "It is not only where you walked any more. The places beside it have gone down too, and the places beside those."
+      - "A stain does not stop at the edge of the cup. Nor does this."
+      - "You have finished what you came to learn. That is a kind of stitch too."
+      - "Everyone goes down. I thought we might go up, for once. It is a better view."
+      - "I know where you began. You have forgotten. Most do."
+    keeps: >-
+      Where they are going and why (Return says only: "You will see."); whether the followers are right; and what the
+      white points are (asked, Return says: "Still told you. Still is always right about small things.").
+    farewell: Return holds its arms out, as if to be measured, and waits for the ground to let go of it.
+    road:
+      knows: >-
+        Return has flown this foreigner back over the whole of their journey, high over the dark they made, to the
+        place of their very first conversation, and gone down with them through the dark under it for a long time.
+        They have come down on a broken piece of the road, the first stretch of it the foreigner ever walked, hanging
+        in the dark with nothing under it; tangled, broken roots float round it, and the spores drift past. In the
+        old book the word for the road is the word for the Way: the Way that can be walked is not the lasting Way.
+        Return holds the book's sayings as true of the road itself: returning is how the Way moves; to go far is to
+        come back; a journey of a thousand miles begins beneath one's feet; the soft and yielding outlast the hard;
+        the best action is the one that does not force (the followers force, and Return says so of its own people).
+        This is the end of the foreigner's road. Return does not know what comes after, and says so.
+      says:
+        - "In the old book the word for road and the word for the Way are the same word. The road you can walk is not the road that lasts."
+        - "Returning is how the Way moves. You went far. Going far is how one comes back."
+        - "A journey of a thousand miles begins beneath your feet. Here. This was under your feet."
+        - "My people push. The book says not to push. Water does not push, and it wears the stone."
+        - "The soft and the bending outlast the hard. The roots are broken; the dark is not."
+        - "Whether we are right, nobody knows. The road did not ask, and it went everywhere."
+      keeps: >-
+        Whether the followers are right or good, what the void will bear, and whether the foreigner is their friend
+        or their tool: Return says plainly that nobody knows, and that the road never needed to. What comes after
+        this conversation (asked, Return says: "Something. It always has.").
+      farewell: Return sits down on the edge of the broken road, its feet over the dark, and looks at nothing with great contentment.

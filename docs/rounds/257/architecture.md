@@ -108,5 +108,5 @@ from the encounter's own files.
 
 ## Outcome (2026-12-01)
 
-Built and tested; seen in the browser pane at desktop and phone width, **not deployed**: merging to `main` deploys
-Render and Pages, which waits for the owner. See [findings](findings.md).
+Built and tested; seen in the browser pane at desktop and phone width. Merged to `main` with round 256 and deployed
+on the owner's word ("Merge and deploy"). See [findings](findings.md).

@@ -104,6 +104,10 @@ export function buildNarrationMessages({
   level = 'A1',
   // Round 197: true for a reply after the conversation is complete (keep chatting), where the world shows.
   postscript = false,
+  // Round 255: a conversation that goes on from an earlier one (the follower of the void's, under the ground):
+  // { lines: [{ speaker, line, translation? }] }, said a moment before. Its opening carries on instead of greeting,
+  // and every turn has the lines. Without it the prompt is byte for byte as before.
+  continuation = null,
 }) {
   const conversation = conversationRules(level, { enemy: { name: character.name }, language: { name: language.name } });
   const dialogueRules = fillTemplate(loadTemplate(full ? 'system/dialogue_full.txt' : 'system/dialogue_mixed.txt'), {
@@ -142,11 +146,16 @@ export function buildNarrationMessages({
     : light
       ? { task: 'light_turn', exchange: light, player_answer: playerInput, open_objectives: objectives.map(({ id, intent, reference_meaning }) => ({ id, intent, reference_meaning })), ...(weather ? { weather } : {}), ...(setting ? { setting } : {}), ...(teachingNote ? { teaching_note: teachingNote } : {}) }
       : { task: 'react_to_player', player_answer: playerInput, authoritative_decision: decision, ...(weather ? { weather } : {}), ...(setting ? { setting } : {}), ...(teachingNote ? { teaching_note: teachingNote } : {}) };
+  if (continuation && playerInput === null) {
+    turnData.task = 'continuation';
+    turnData.scene = `${character.name} and the player are at ${locationName} in ${placeName}.`;
+  }
+  if (continuation) turnData.earlier_conversation = continuation.lines;
   if (playerInput !== null && earlierNarration.length) turnData.earlier_narration = earlierNarration;
   // Round 197: the world shows after the conversation is complete, in the replies of "keep chatting"
   // (encounter/world_postscript.txt); the conversation itself is about the player. Replaces round 189's world moment.
   if (postscript && playerInput !== null) turnData.world_postscript = fillTemplate(loadTemplate('encounter/world_postscript.txt'), { enemy: { name: character.name } }).trim();
-  const turnTemplate = playerInput === null ? 'encounter/greeting.txt' : light ? 'encounter/light_turn.txt' : 'encounter/dialogue_turn.txt';
+  const turnTemplate = playerInput === null ? (continuation ? 'encounter/continuation.txt' : 'encounter/greeting.txt') : light ? 'encounter/light_turn.txt' : 'encounter/dialogue_turn.txt';
 
   return [
     { role: 'system', content: system },

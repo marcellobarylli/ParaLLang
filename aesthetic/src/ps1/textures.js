@@ -117,6 +117,42 @@ function inscription(seed) {
   const W = 64;
   const c = canvas(W, W);
   const r = createRandom(seed);
+  const groove = glyphGrooves(r, W);
+  for (let y = 0; y < W; y++) {
+    for (let x = 0; x < W; x++) {
+      let col = scale(C.sandstoneLight, 0.92);
+      col = add(col, (valueNoise2(x / 4, y / 4, 16, seed) - 0.5) * 16);
+      const g = groove[y * W + x];
+      const lit = !g && groove[wrap(y - 1, W) * W + wrap(x - 1, W)];
+      if (lit) col = scale(col, 1.16);
+      if (g) col = scale(col, 0.5);
+      c.set(x, y, col, g ? 0 : 255);
+    }
+  }
+  return c;
+}
+
+/**
+ * Round 255: the writing that covers everything under the world (the trees, the roots): rows of the same invented
+ * glyphs as the inscriptions, pale on a grey that the vertex colour tints. Legible as writing, not as words.
+ */
+export function writingTexture(seed = 29) {
+  const W = 64;
+  const c = canvas(W, W);
+  const r = createRandom(seed);
+  const groove = glyphGrooves(r, W);
+  for (let y = 0; y < W; y++) {
+    for (let x = 0; x < W; x++) {
+      let col = add([150, 154, 158], (valueNoise2(x / 4, y / 8, 16, seed) - 0.5) * 26);
+      if (groove[y * W + x]) col = add(col, 52);
+      c.set(x, y, col);
+    }
+  }
+  return toTexture(c, 'writing');
+}
+
+// Rows of invented glyphs on a W-pixel square, as a mask (1 where a stroke is).
+function glyphGrooves(r, W) {
   // Rounded letter bodies with a "hair" stroke on top: Brahmic-flavoured, but invented.
   const span = (g, y, x0, x1) => {
     for (let x = x0; x <= x1; x++) g[y][x] = 1;
@@ -153,18 +189,7 @@ function inscription(seed) {
       for (let gy = 0; gy < 7; gy++) for (let gx = 0; gx < 5; gx++) if (g[gy][gx]) groove[(y0 + gy) * W + x0 + gx] = 1;
     }
   }
-  for (let y = 0; y < W; y++) {
-    for (let x = 0; x < W; x++) {
-      let col = scale(C.sandstoneLight, 0.92);
-      col = add(col, (valueNoise2(x / 4, y / 4, 16, seed) - 0.5) * 16);
-      const g = groove[y * W + x];
-      const lit = !g && groove[wrap(y - 1, W) * W + wrap(x - 1, W)];
-      if (lit) col = scale(col, 1.16);
-      if (g) col = scale(col, 0.5);
-      c.set(x, y, col, g ? 0 : 255);
-    }
-  }
-  return c;
+  return groove;
 }
 
 function laterite(seed) {

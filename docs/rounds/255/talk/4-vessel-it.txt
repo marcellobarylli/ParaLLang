@@ -1,0 +1,71 @@
+The follower of pull 4: Vessel, a follower of the void ("A follower of the void"). Level B1, Italian.
+Asked of the player: Ask Vessel to say that again. | Tell Vessel how old you are. | Vessel names a price: say that it is too expensive.
+
+VESSEL
+  (Vessel stands still beside a new buco, a fungo for a cap, a libro open in one hand, a ciotola vuota in the other.)
+  Buon pomeriggio. Il buio va più in basso ogni volta, e fa spazio. We think that is a fine thing. Qui c'è il suo nome, e la riga è vuota. Will you fill it in for me, with how old you are?
+  = Good afternoon. The dark goes lower each time, and makes room. We think that is a fine thing. Here is your name, and the line is empty. Will you fill it in for me, with how old you are?
+
+PLAYER
+  Mi chiamo Marco e vengo da Torino. Ho imparato l'italiano per due anni.
+
+VESSEL
+  (Vessel lowers a pennino over the pagina and waits. Behind it, the terra sits un poco lower, piano, like a guest.)
+  Marco, da Torino. Chi dice che la terra va salvata ci crede, e ci vive sopra. Qual è la sua età, Marco, per la riga vuota?
+  = Marco, from Turin. The ledger is pleased. Whoever says the land must be saved believes it, and lives on it. We think two years is a fine amount: it leaves so much room. What is your age, Marco, for the empty line?
+  * Ledgers are patient. It is the only thing about them anyone admires.
+
+PLAYER
+  Di solito la mattina bevo un caffè e poi vado al lavoro in bicicletta.
+
+VESSEL
+  (Vessel turns toward the strada, where a cancello leans beside a cassetta for monete. The sole is out.)
+  Un caffè, poi una bicicletta: una buona mattina. We hold that. Nobody born here can do what your talking does. Sulla strada la bicicletta paga un pedaggio: mille monete per ogni ruota. Che cosa pensa del prezzo, Marco?
+  = A coffee, then a bicycle: a good morning. We hold that. Nobody born here can do what your talking does. On the road the bicycle pays a toll: a thousand coins for each wheel. What do you think of the price, Marco?
+
+PLAYER
+  Mi piacerebbe vedere cosa c'è sotto, anche se ho un po' di paura.
+
+VESSEL
+  (At the orlo, Vessel stays nero and very still, its punti bianchi fermi. The silenzio goes giù a long way.)
+  Un po' di paura va bene, Marco. We think a little fear travels light. Sotto c'è più del buio: è meglio vederlo che dirlo. Il buco è qui, e non ha pedaggio. Seguimi.
+  = A little fear is fine, Marco. We think a little fear travels light. Below there is more than dark: it is better seen than said. The hole is here, and it has no toll. Follow me.
+  [the descent: follow]
+
+The conversation is resolved.
+
+--- Under the ground ---
+Asked of the player: Tell Vessel politely that you would like to order. | Tell Vessel something that you like. | Order something to eat.
+
+VESSEL
+  (Vessel stands in the fessura, black against the pale azzurro, holding its ciotola vuota, patient as someone paid by the ora.)
+  Eccoci, Marco, halfway down. Ogni luogo lassù sta su un albero come questo, and the roots on the roof run where your roads run. Qui c'è da mangiare, and I have all the time. Che cosa desidera ordinare?
+  = Here we are, Marco, halfway down. Every place up there stands on a tree like this one, and the roots on the roof run where your roads run. Here there is food to eat, and I have all the time. What would you like to order?
+
+PLAYER
+  È enorme. Non avevo mai visto alberi così grandi.
+
+VESSEL
+  (Spores drift piano down through the buio. Vessel takes a matita from somewhere that is not the bowl, and waits con calma.)
+  Dentro sono vuoti, e per questo reggono. We think a pot is useful for its hollow, and a world the same. Ho la matita pronta per la sua opinione. Quale parte dell'albero preferisce, Marco?
+  = Hollow inside, and that is why they hold. We think a pot is useful for its hollow, and a world the same. I have the pencil ready for your opinion. Which part of the tree do you prefer, Marco?
+
+PLAYER
+  Sì, ho finito molte conversazioni lungo la strada. Non sapevo che tirassero gli alberi.
+
+VESSEL
+  (A spora lands on Vessel's cappello and stays. The scritte on the corteccia go on, tidy and piccole, in every direzione.)
+  Molte conversazioni, e ogni volta più spazio. We hold that the dark below is not where things end, but where they are born. Ho del cibo da offrire, ma la mia ciotola resta vuota. Dopo tanta strada, che cosa le porto, Marco?
+  = Many conversations, and each time more room. We hold that the dark below is not where things end, but where they are born. I have food to offer, but my bowl stays empty. After so much road, what shall I bring you, Marco?
+  * Food is rarely refused in a conversation this far underground, and rarely eaten either.
+
+PLAYER
+  Non lo so se avete ragione. Forse il vuoto è soltanto vuoto.
+
+VESSEL
+  (Vessel tilts its smooth testa, and the few white points hold still. Somewhere above, the tronco creaks like a vecchia porta, in no hurry.)
+  Forse il vuoto è soltanto vuoto, e a noi va bene così. Nobody knows whether we are right, and we think that is roomy. Ma ultimamente ci sono dei segni. Sopra la aspettano la strada, il caffè e la bicicletta. Vuoi continuare la cucitura? Be', in ogni caso, non hai scelta.
+  = Perhaps the void is only void, and that suits us fine. Nobody knows whether we are right, and we think that is roomy. But lately there are signs. Up there the road, the coffee and the bicycle are waiting for you. Do you wish to continue the stitching? Well, either way, you have no choice.
+  [the descent: rise]
+
+The conversation under the ground is resolved.

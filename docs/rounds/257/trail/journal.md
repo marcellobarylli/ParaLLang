@@ -14,3 +14,5 @@ Append only. Times are UTC. Occurred is when the event happened; Recorded is whe
 | 8 | 17:20 approx. | 17:25:39 | run | Claude (claude-opus-5-5) | Browser pane: scripted server with one demo conversation; the gate, Play the Demo, a spoken conversation, two Word Pop encounters (five pops, Continue), the gate at 375 px | `../findings.md` |
 | 9 | 17:25:39 | 17:25:39 | amended | Owner | "it shows 'that code didn't work' even when nothing was entered. just remove the whole line but keep the contact instruction": the line removed in both wordings | `../architecture.md` |
 | 10 | 17:25:39 | 17:25:39 | result | Claude (claude-opus-5-5) | Server 715 of 717 (the 2 CLI-runner timing tests that fail on this Mac on `main`), client 471 of 471, `demo.test.js` 10 of 10 | `../findings.md` |
+| 11 | 17:40:55 | 17:40:55 | answer | Owner | "Merge and deploy" | — |
+| 12 | 17:40:55 | 17:40:55 | built | Claude (claude-opus-5-5) | "Merge origin/main (round 256) into claude/public-demo": STATUS.md kept both addenda and index rows; server 731 of 732 (the CLI-runner timing test), client 486 of 486 | `../../../../STATUS.md` |

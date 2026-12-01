@@ -4,3 +4,11 @@ name: Japanese
 tag: ja-JP
 writing: "Write every Japanese word in Hepburn rōmaji (Latin letters) and never in kana or kanji: long vowels with macrons (ō, ū: arigatō, kōhī), particles as separate words and spelled as said (watashi wa, kōhī o, Tōkyō e), the syllabic n as n (san, hon; n' before a vowel or y: kin'en), loanwords in their Japanese form (kōhī, not coffee)."
 default_encounter: imp_coffee_greeting
+# Round 255: the follower of the void's closing lines at the A2 to B1 stitching (written by Claude, not read by a
+# native speaker): `follow` ends the conversation on the surface, `stitching` the one under the ground.
+follower_lines:
+  follow: { native: "Tsuite kite.", translation: "Follow me." }
+  stitching: { native: "Nuimono o tsuzuketai ka? Mā, dochira ni shite mo, kimi ni wa sentaku ga nai.", translation: "Do you wish to continue the stitching? Well, either way, you have no choice." }
+  back: { native: "Hajimari ni modoru toki da.", translation: "Time to go back to the beginning." }
+  began: { native: "Koko ga kimi no tabi no hajimatta basho da.", translation: "This is where your journey began." }
+  end: { native: "Ima wa yasunde. Michi wa nani mo shinai. Soredemo, nashitogerarenai koto wa nai.", translation: "Rest now. The road does nothing, and yet nothing is left undone." }

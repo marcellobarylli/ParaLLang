@@ -179,6 +179,11 @@ function gameRoutes(service, languages) {
     try { res.json(await service.seeRoadEvent(req.get('X-Learner-Id'), req.body ?? {})); }
     catch (error) { next(error); }
   });
+  // Round 255: the graph's spacing (Settings, "Developer"); the save is moved over to it.
+  app.post('/api/road/spacing', async (req, res, next) => {
+    try { res.json(await service.setRoadSpacing(req.get('X-Learner-Id'), req.body ?? {})); }
+    catch (error) { next(error); }
+  });
   // Round 213: the developer's jump to a unit of the curriculum: { unitId, gate?, unpull? }.
   app.post('/api/road/jump', async (req, res, next) => {
     try { res.json(await service.jumpRoad(req.get('X-Learner-Id'), req.body ?? {})); }

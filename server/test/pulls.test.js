@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { loadGameContent } from '../src/content-loader.js';
 import { createTerrain, TALLEST_TREE } from '../src/road/terrain.js';
 import { createGraph, GRAPH } from '../src/road/graph.js';
-import { ABYSS, PULL, abyssOf, createPull, fogTopOf, pullKey, pullPoints, seaAt, seaShare, siteDepths, withPulls } from '../src/road/pulls.js';
+import { ABYSS, PULL, abyssOf, createPull, fogTopOf, pullKey, pullPoints, seaAt, seaShare, siteDepths, SPREAD, spreadDepths, withPulls } from '../src/road/pulls.js';
 import { PACING, composeLevelGatePart, emptyProgress, gateDue, jumpProgress, levelAt, levelRose, plan, position, record, stageAt, stageLabel, stageRose } from '../src/road/pacing.js';
 import { api } from './helpers.js';
 import { moveTo, road, roadRuntime, talkHere } from './road-helpers.js';
@@ -38,7 +38,7 @@ test('every pulled site is exactly its depth lower, the land between is lowered 
   const graph = createGraph(terrain);
   const sites = walkOf(graph, 60);
   const made = withPulls(terrain, graph, [{ step: 12, depth: PULL.depth, sites }]);
-  assert.equal(made.pull.points.length, 60);
+  assert.equal(made.pull.points.filter((point) => !point.spread).length, 60); // round 256: and the sites the void spread to
   for (const id of sites) {
     const [before, after] = [graph.node(id), made.graph.node(id)];
     assert.ok(Math.abs(after.ground - (before.y - PULL.depth)) < 1e-3, `the ground of ${id} is ${before.y - after.ground} m lower`);
@@ -144,7 +144,64 @@ test('each later pull draws the earlier sites down again, with no limit (round 2
   assert.equal(PULL.limit, undefined);
   const graph = createGraph(createTerrain(4242));
   const points = pullPoints(graph, [{ step: 1, depth: 26, sites: [graph.start, '9999999,9999999x'] }]);
-  assert.deepEqual(points.map((point) => point.id), [graph.start], 'a site that does not exist is left out');
+  assert.deepEqual(points.filter((point) => !point.spread).map((point) => point.id), [graph.start], 'a site that does not exist is left out');
+});
+
+test('round 256: the void spreads, by hops from the stitched sites first and by what has sunk beside them second', () => {
+  const terrain = createTerrain(4242);
+  const graph = createGraph(terrain);
+  const walk = walkOf(graph, 12);
+  const first = { step: 1, depth: PULL.depth, sites: walk };
+  const hops = new Map(walk.map((id) => [id, 0]));
+  let ring = [...walk];
+  for (let h = 1; h <= 6; h += 1) { const next = []; for (const id of ring) for (const other of graph.neighbours(id)) if (!hops.has(other)) { hops.set(other, h); next.push(other); } ring = next; }
+  const mean = (depths, h) => { const ids = [...hops].filter(([, value]) => value === h).map(([id]) => id); return ids.reduce((sum, id) => sum + (depths.get(id) ?? 0), 0) / ids.length; };
+  // One pull: the stitched sites by its depth, their neighbours by SPREAD.near of it, less with each hop, none past SPREAD.hops.
+  const one = spreadDepths(graph, [first]);
+  for (const id of walk) assert.equal(one.get(id), PULL.depth);
+  const byHop = [1, 2, 3, 4].map((h) => mean(one, h));
+  assert.ok(Math.abs(byHop[0] - SPREAD.near * PULL.depth) < 1e-9 && byHop[0] > byHop[1] && byHop[1] > byHop[2] && byHop[2] > 0, `${byHop}`);
+  assert.equal(byHop[3], 0, 'nothing four hops out after one pull');
+  // Later pulls elsewhere: the ring beside the first walk goes on sinking (the chain), and the dark goes further out.
+  const far = { step: 2, depth: PULL.depth, sites: [] };
+  const three = spreadDepths(graph, [first, far, { ...far, step: 3 }, { ...far, step: 4 }, { ...far, step: 5 }]);
+  for (const id of walk) assert.equal(three.get(id), 5 * PULL.depth, 'a stitched site keeps exactly its pulls');
+  assert.ok(mean(three, 1) > mean(one, 1) && mean(three, 2) > mean(one, 2), 'the chain deepens the rings');
+  assert.ok(mean(three, 4) > 0, 'the dark has gone out past SPREAD.hops by the fifth pull');
+  assert.ok([1, 2, 3, 4].every((h) => mean(three, h) < mean(three, h - 1)), 'deepest nearest the walk');
+  // The points of the field: the stitched first, then the spread, exact at each; deterministic.
+  const points = pullPoints(graph, [first, far]);
+  assert.deepEqual(points.slice(0, walk.length).map((point) => point.spread ?? false), walk.map(() => false));
+  assert.ok(points.slice(walk.length).every((point) => point.spread));
+  assert.deepEqual(pullPoints(graph, [first, far]), points);
+  const land = withPulls(terrain, graph, [first, far]);
+  // Exact at each stitched site; at a site the void spread to, the spread on top of the stitched sites' hollow.
+  const stitchedOnly = withPulls(terrain, graph, [first, far].map((pull) => pull), { extra: points.filter((point) => !point.spread) });
+  for (const point of points) {
+    const dip = land.terrain.pullAt(point.x, point.z);
+    if (!point.spread) assert.ok(Math.abs(dip + point.depth) < 1e-3, `${point.id} ${dip} ${point.depth}`);
+    else assert.ok(dip < stitchedOnly.terrain.pullAt(point.x, point.z) - point.depth * 0.5, `${point.id}: the spread takes it lower`);
+  }
+});
+
+test('round 256: a site stitched after the land round it had sunk goes a pull lower, never back up (Codex critique 2, finding 1)', () => {
+  const terrain = createTerrain(4242);
+  const graph = createGraph(terrain);
+  const [a, b] = [graph.start, graph.neighbours(graph.start)[0]];
+  const five = Array.from({ length: 5 }, (unused, k) => ({ step: k, depth: PULL.depth, sites: [a] }));
+  const before = withPulls(terrain, graph, five).graph.node(b).ground;
+  const after = withPulls(terrain, graph, [...five, { step: 5, depth: PULL.depth, sites: [b] }]).graph.node(b).ground;
+  assert.ok(graph.node(b).y - before > PULL.depth, `the neighbour had sunk ${graph.node(b).y - before} m`);
+  assert.ok(Math.abs(before - PULL.depth - after) < 1e-3, `stitched, it went from ${before} to ${after}`);
+  // Over a walk stitched a piece at a time, no lowered site ever comes back up.
+  const sites = walkOf(graph, 60);
+  const pulls = Array.from({ length: 5 }, (unused, k) => ({ step: k, depth: PULL.depth, sites: sites.slice(k * 12, (k + 1) * 12) }));
+  let was = new Map();
+  for (let k = 1; k <= pulls.length; k += 1) {
+    const made = withPulls(terrain, graph, pulls.slice(0, k));
+    for (const [id, ground] of was) assert.ok(made.graph.node(id).ground <= ground + 1e-6, `${id} rose ${made.graph.node(id).ground - ground} m at pull ${k}`);
+    was = new Map(made.pull.points.map((point) => [point.id, made.graph.node(point.id).ground]));
+  }
 });
 
 test('the level is the stage of the unit the learner is in, and a gate owed belongs to the units it closes', () => {

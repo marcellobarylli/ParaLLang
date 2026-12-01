@@ -17,6 +17,17 @@ const languageSchema = z.object({
   // in pinyin). Every prompt that writes or grades the language carries it as a rule.
   writing: z.string().min(1).optional(),
   default_encounter: z.string().min(1),
+  // Round 255: the follower of the void's authored closing lines at the A2 to B1 stitching, in this language with an
+  // English translation: `follow` ends the conversation on the surface, `stitching` the one under the ground.
+  follower_lines: z.object({
+    follow: z.object({ native: z.string().min(1), translation: z.string().min(1) }).strict(),
+    stitching: z.object({ native: z.string().min(1), translation: z.string().min(1) }).strict(),
+    // Round 256: the finale after the B2 test: the two lines said in flight, and the last words of the final
+    // conversation, on the broken road in the dark.
+    back: z.object({ native: z.string().min(1), translation: z.string().min(1) }).strict().optional(),
+    began: z.object({ native: z.string().min(1), translation: z.string().min(1) }).strict().optional(),
+    end: z.object({ native: z.string().min(1), translation: z.string().min(1) }).strict().optional(),
+  }).strict().optional(),
 }).strict();
 const exampleSchema = z.object({ target: z.string().min(1), english: z.string().min(1) }).strict();
 const vocabularyEntrySchema = z.object({
@@ -188,7 +199,29 @@ const voidSchema = z.object({
     says: z.array(z.string().min(1)).min(1),
     keeps: z.string().min(1),
     farewell: z.string().min(1),
-  }).strict()).min(1),
+    // Round 255: the meeting of the A2 to B1 stitching, which leads the player down into the Hollow, and what it
+    // knows, lets fall and keeps back there (the second conversation, under the ground).
+    descent: z.literal(true).optional(),
+    hollow: z.object({
+      knows: z.string().min(1),
+      says: z.array(z.string().min(1)).min(1),
+      keeps: z.string().min(1),
+      farewell: z.string().min(1).optional(), // what the narration says as the player leaves it below
+    }).strict().optional(),
+    // Round 256: the meeting after the B2 test, the last stitching, which flies the player back to where their journey
+    // began and down to what is left of the road, and its part there (the game's final conversation).
+    finale: z.literal(true).optional(),
+    road: z.object({
+      knows: z.string().min(1),
+      says: z.array(z.string().min(1)).min(1),
+      keeps: z.string().min(1),
+      farewell: z.string().min(1).optional(), // what the narration says as the game ends
+    }).strict().optional(),
+  }).strict().refine((meeting) => Boolean(meeting.descent) === Boolean(meeting.hollow), 'A meeting with a descent has a hollow part, and only it.')
+    .refine((meeting) => Boolean(meeting.finale) === Boolean(meeting.road), 'A meeting with a finale has a road part, and only it.')
+    .refine((meeting) => !(meeting.finale && meeting.descent), 'One meeting cannot be both the descent and the finale.')).min(1)
+    .refine((meetings) => meetings.filter((meeting) => meeting.descent).length <= 1, 'At most one meeting leads the player down.')
+    .refine((meetings) => meetings.filter((meeting) => meeting.finale).length <= 1, 'At most one meeting is the finale.'),
 }).strict();
 
 /**
@@ -345,7 +378,7 @@ export function loadGameContent({ contentDir = defaultContentDir, language: code
     throw new Error(`Unknown target language: ${code}. Available: ${available.join(', ')}`);
   }
   const pack = `languages/${code}`;
-  const { default_encounter: defaultEncounterId, ...language } = languageSchema.parse(parseYaml(contentDir, `${pack}/language.yaml`));
+  const { default_encounter: defaultEncounterId, follower_lines: followerLines = null, ...language } = languageSchema.parse(parseYaml(contentDir, `${pack}/language.yaml`)); // round 255: `followerLines` apart
   if (language.code !== code) throw new Error(`content/${pack}/language.yaml must declare code ${code}`);
   const styleGuide = styleGuideSchema.parse(parseYaml(contentDir, 'narration/style_guide.yaml'));
   const allPassages = existsSync(resolve(contentDir, 'narration/passages.yaml'))
@@ -455,6 +488,7 @@ export function loadGameContent({ contentDir = defaultContentDir, language: code
       return curriculum;
     },
     defaultEncounterId,
+    followerLines: followerLines ? Object.freeze(followerLines) : null, // round 255
     // The default encounter, for callers that know only one (the web client's start, verify:cli).
     encounter, character,
     entryVersion: (id) => versionById.get(id),

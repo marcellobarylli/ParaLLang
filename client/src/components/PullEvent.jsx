@@ -47,7 +47,7 @@ export default function PullEvent({ road, walk = null, onDone }) {
       const columns = Math.min(PULL_EVENT.columns.most, Math.max(PULL_EVENT.columns.least, Math.round(width / PULL_EVENT.columns.pixels)));
       // The journey as the server keeps it; without it, the sites the pulls name, in their order.
       const ids = walk?.length ? walk : [...(road.pulled ?? []).flatMap((entry) => entry.sites), ...pull.sites];
-      const event = createPullEvent({ seed: road.seed, pulled: road.pulled ?? [], pull, walk: ids, at: road.at, aspect: height / width, columns });
+      const event = createPullEvent({ seed: road.seed, spacing: road.spacing, pulled: road.pulled ?? [], pull, walk: ids, at: road.at, aspect: height / width, columns });
       const { view, prepared, wave } = event;
       Object.assign(picture, { width: prepared.width, height: prepared.height });
       Object.assign(overlay, { width: Math.round(width * ratio), height: Math.round(height * ratio) });

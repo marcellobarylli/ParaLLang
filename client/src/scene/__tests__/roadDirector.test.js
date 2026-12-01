@@ -247,7 +247,11 @@ test('on land three pulls have sunk, a glide keeps eye height over the ground al
   for (let at = graph.start; walked.length < 10;) { at = graph.neighbours(at).find((id) => !walked.includes(id)) ?? graph.neighbours(walked[0]).find((id) => !walked.includes(id)); walked.push(at); }
   const land = withPulls(terrain, graph, [1, 2, 3].map((step) => ({ step, depth: PULL.depth, sites: step === 1 ? walked : [] })));
   const surface = (x, z) => land.terrain.surfaceAt(x, z);
-  const around = [...new Set(walked.flatMap((id) => graph.neighbours(id)))].filter((id) => !walked.includes(id) && !isSunk(land.graph.node(id)));
+  // Round 256: the void spreads, so the dry sites may be a few ways out from the walk.
+  let ring = [...walked];
+  const reached = new Set(walked);
+  for (let hop = 0; hop < 3; hop += 1) { ring = [...new Set(ring.flatMap((id) => graph.neighbours(id)))].filter((id) => !reached.has(id)); ring.forEach((id) => reached.add(id)); }
+  const around = [...reached].filter((id) => !walked.includes(id) && !isSunk(land.graph.node(id)));
   expect(around.length).toBeGreaterThan(2);
   let glides = 0;
   for (const to of around.slice(0, 6)) {

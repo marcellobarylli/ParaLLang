@@ -5,13 +5,21 @@
 //
 //   node scripts/void-talk.js [--pull 1] [--language it] [--model sonnet] [--out file.json] "reply" "reply" "reply"
 //
+// Round 255: at the descent's pull (the stitching from A2 to B1, pull 4 on a whole journey), the replies after a
+// lone `/below` are given in the conversation under the ground, which goes on from the first once it is finished:
+//
+//   node scripts/void-talk.js --pull 4 "reply" "reply" "reply" /below "reply" "reply" "reply"
+//
 // It uses the claude CLI signed in on this machine (as scripts/playtest.js does); never for the game's server.
 import { writeFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 
 const args = process.argv.slice(2);
 const option = (name, fallback = null) => { const index = args.indexOf(`--${name}`); return index >= 0 ? args[index + 1] : fallback; };
-const replies = args.filter((arg, index) => !arg.startsWith('--') && !(index > 0 && args[index - 1].startsWith('--')));
+const given = args.filter((arg, index) => !arg.startsWith('--') && !(index > 0 && args[index - 1].startsWith('--')));
+const split = given.indexOf('/below');
+const replies = split < 0 ? given : given.slice(0, split);
+const belowReplies = split < 0 ? [] : given.slice(split + 1);
 const pull = Number(option('pull', 1));
 const language = option('language', 'it');
 
@@ -58,15 +66,35 @@ try {
   // The line as the server holds it (the page is sent the translation of the current line only once it is asked for).
   const lastNpc = () => [...runtime.service.encounters.get(learnerId).transcript].reverse().find((entry) => entry.role === 'npc');
   say(waiting.character.name, lineOf(lastNpc()));
-  for (const reply of replies) {
-    say('player', { text: reply });
-    const turn = await runtime.service.submitDialogue(learnerId, { encounterId: encounter.id, version: encounter.version, attemptId: randomUUID(), message: reply, ...(encounter.state === 'resolved' ? { chat: true } : { light: true }) });
-    encounter = turn.encounter;
-    say(waiting.character.name, lineOf(lastNpc()));
-    if (turn.assessment?.player) console.log(`  [the player's line as it should be: ${turn.assessment.player.target ?? ''}]`);
-  }
+  const talk = async (list) => {
+    for (const reply of list) {
+      if (encounter.state === 'resolved' && belowReplies.length && list === replies) break; // round 255: on below
+      say('player', { text: reply });
+      const turn = await runtime.service.submitDialogue(learnerId, { encounterId: encounter.id, version: encounter.version, attemptId: randomUUID(), message: reply, ...(encounter.state === 'resolved' ? { chat: true } : { light: true }) });
+      encounter = turn.encounter;
+      say(waiting.character.name, lineOf(lastNpc()));
+      if (turn.assessment?.player) console.log(`  [the player's line as it should be: ${turn.assessment.player.target ?? ''}]`);
+      if (turn.roadResult?.descent) { out.descent = [...(out.descent ?? []), turn.roadResult.descent]; console.log(`  [the descent: ${turn.roadResult.descent}]`); }
+    }
+  };
+  await talk(replies);
   out.state = encounter.state;
   console.log(`\nThe conversation is ${encounter.state}.`);
+  // Round 255: under the ground, the conversation goes on.
+  const below = belowReplies.length ? (await road(runtime, learnerId)).data.road.current : null;
+  if (belowReplies.length && below?.part !== 'hollow') console.log('Nobody leads the player below (the surface conversation did not end, or this is not the descent\'s pull).');
+  if (below?.part === 'hollow') {
+    console.log('\n--- Under the ground ---');
+    const startedBelow = await startHere(runtime, learnerId);
+    if (startedBelow.status !== 200) throw new Error(`the start below failed: ${JSON.stringify(startedBelow.data.error)}`);
+    ({ encounter } = startedBelow.data);
+    console.log(`Asked of the player: ${encounter.openObjectives.map((objective) => objective.prompt).join(' | ')}`);
+    say(below.character.name, lineOf(lastNpc()));
+    out.lines.push({ who: '/below' });
+    await talk(belowReplies);
+    out.stateBelow = encounter.state;
+    console.log(`\nThe conversation under the ground is ${encounter.state}.`);
+  }
 } finally {
   if (option('out')) writeFileSync(option('out'), `${JSON.stringify(out, null, 2)}\n`);
   await runtime.close();

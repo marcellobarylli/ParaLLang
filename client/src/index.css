@@ -644,3 +644,10 @@ textarea { font: inherit; font-size: 16px; resize: none; line-height: 1.35; over
 .wait-game.word-pop { cursor: grab; background: none; }
 .sheet.popping > :not(.word-pop) { opacity: 0; pointer-events: none; }
 .wait-game.word-pop:active { cursor: grabbing; }
+
+/* Round 256: the finale's words in flight, the narrator over the road, and the end card. */
+.finale-line { flex-direction: column; align-items: flex-start; gap: .2rem; }
+.finale-line p { margin: 0; }
+.finale-words span { color: var(--gold-hi); }
+.finale-translation { color: var(--ink); opacity: .8; font-style: italic; }
+.finale-backdrop { background: rgb(0 0 0 / .55); }

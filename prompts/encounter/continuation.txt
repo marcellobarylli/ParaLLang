@@ -1,0 +1,3 @@
+Use this turn data to carry on the conversation between {{enemy.name}} and the player at {{location.name}}. It is not a new meeting: `earlier_conversation` is what the two of them said a moment ago, above ground, before {{enemy.name}} led the player down here. {{enemy.name}} does not greet the player, does not introduce itself and repeats nothing said there; this line picks up where that conversation stopped, with where they now are, and ends with the one invitation the conversation rules ask for: the exercise. Do not decide the encounter outcome.
+
+TURN DATA: {{turnData}}

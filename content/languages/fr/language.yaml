@@ -2,3 +2,11 @@ code: fr
 name: French
 tag: fr-FR
 default_encounter: imp_coffee_greeting
+# Round 255: the follower of the void's closing lines at the A2 to B1 stitching (written by Claude, not read by a
+# native speaker): `follow` ends the conversation on the surface, `stitching` the one under the ground.
+follower_lines:
+  follow: { native: "Suis-moi.", translation: "Follow me." }
+  stitching: { native: "Veux-tu continuer la couture ? Enfin, de toute façon, tu n'as pas le choix.", translation: "Do you wish to continue the stitching? Well, either way, you have no choice." }
+  back: { native: "Il est temps de retourner au commencement.", translation: "Time to go back to the beginning." }
+  began: { native: "C'est ici que ton voyage a commencé.", translation: "This is where your journey began." }
+  end: { native: "Repose-toi, maintenant. La route ne fait rien, et pourtant rien ne reste inachevé.", translation: "Rest now. The road does nothing, and yet nothing is left undone." }

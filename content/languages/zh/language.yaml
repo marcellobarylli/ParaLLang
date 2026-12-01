@@ -4,3 +4,11 @@ name: Chinese
 tag: zh-CN
 writing: "Write every Chinese word in Hanyu Pinyin with tone marks (nǐ hǎo, xièxie) and never in Chinese characters: Mandarin as spoken in mainland China, the syllables of one word joined (xuésheng, kāfēi, Zhōngguó), words apart (wǒ yào yì bēi kāfēi), ü where it belongs (lǜ, nǚ), an apostrophe before a syllable that starts with a vowel inside a word (Xī'ān), and tone changes written as said (yì bēi, bú shì)."
 default_encounter: imp_coffee_greeting
+# Round 255: the follower of the void's closing lines at the A2 to B1 stitching (written by Claude, not read by a
+# native speaker): `follow` ends the conversation on the surface, `stitching` the one under the ground.
+follower_lines:
+  follow: { native: "Gēn wǒ lái.", translation: "Follow me." }
+  stitching: { native: "Nǐ xiǎng jìxù féng xiàqù ma? Bùguò, wúlùn rúhé, nǐ dōu méiyǒu xuǎnzé.", translation: "Do you wish to continue the stitching? Well, either way, you have no choice." }
+  back: { native: "Gāi huí dào kāishǐ de dìfang le.", translation: "Time to go back to the beginning." }
+  began: { native: "Zhèlǐ jiùshì nǐ de lǚchéng kāishǐ de dìfang.", translation: "This is where your journey began." }
+  end: { native: "Xiànzài xiūxi ba. Dào wú wéi, ér wú bù wéi.", translation: "Rest now. The road does nothing, and yet nothing is left undone." }
