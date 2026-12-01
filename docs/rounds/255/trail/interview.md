@@ -62,3 +62,7 @@ cheaply only when it is needed etc."
 
 ### Q8 (12:02): the owner on the roof
 - **Answer (verbatim):** "cool! I dont see the inverted roots that follow the graph edges along the ceiling yet tho"
+
+### Q9 (12:07): the seam where a roof root's two halves meet
+- **Options offered:** blend the join (offered in passing)
+- **Answer (verbatim):** "pls blend"

@@ -227,12 +227,11 @@ export function createHollow({ graph, at, facing: asked, uniforms, spread = 1, s
       const [nx, nz] = [-dz / span, dx / span];
       const swing = (hash2(site.node.i * 3 + end.node.i, site.node.j * 5 + end.node.j, seed + 3) * 2 - 1) * HOLLOW.roots.wander;
       const at = (t) => { const bend = Math.sin(t * Math.PI); return new Vector3(site.x + dx * t + nx * swing * bend, top - HOLLOW.roots.sag * bend * Math.min(1, span / 300), site.z + dz * t + nz * swing * bend); };
-      // Two halves, each from a tree to the middle, thick at the tree and thinner where they meet.
-      for (const half of [[0, 0.17, 0.34, 0.5], [1, 0.83, 0.66, 0.5]]) {
-        const geometry = taperedTube(new CatmullRomCurve3(half.map(at)), HOLLOW.roots.tubular, HOLLOW.roots.sides, r, r * HOLLOW.roots.middle);
-        builder.add('root', geometry, { uv: 'box', uvScale: HOLLOW.writing, color: HOLLOW.rootColour, jitter: 0.08 });
-        geometry.dispose();
-      }
+      // One tube, thick at each tree and thinner midway, the radius easing between them (no seam).
+      const radiusAt = (t) => r * (HOLLOW.roots.middle + (1 - HOLLOW.roots.middle) * (2 * t - 1) ** 2);
+      const geometry = taperedTube(new CatmullRomCurve3([0, 0.17, 0.34, 0.5, 0.66, 0.83, 1].map(at)), 2 * HOLLOW.roots.tubular, HOLLOW.roots.sides, radiusAt);
+      builder.add('root', geometry, { uv: 'box', uvScale: HOLLOW.writing, color: HOLLOW.rootColour, jitter: 0.08 });
+      geometry.dispose();
       roots += 1;
     }
   }

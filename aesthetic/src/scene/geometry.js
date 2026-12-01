@@ -196,7 +196,10 @@ function paint(g, options, rng, shade, MOSS) {
   g.setAttribute('color', new BufferAttribute(out, 3));
 }
 
-/** A tube whose radius tapers from r0 to r1 along a curve. Low radial counts read as PS1. */
+/**
+ * A tube whose radius tapers from r0 to r1 along a curve. Low radial counts read as PS1. Round 255: `r0` may instead
+ * be a function of the way along (0 to 1) giving the radius there; `r1` is then not read.
+ */
 export function taperedTube(curve, tubular, radial, r0, r1, vRepeat = 1) {
   const frames = curve.computeFrenetFrames(tubular, false);
   const positions = [];
@@ -208,7 +211,7 @@ export function taperedTube(curve, tubular, radial, r0, r1, vRepeat = 1) {
   for (let i = 0; i <= tubular; i++) {
     const t = i / tubular;
     curve.getPointAt(t, p);
-    const r = r0 + (r1 - r0) * t;
+    const r = typeof r0 === 'function' ? r0(t) : r0 + (r1 - r0) * t;
     const N = frames.normals[i];
     const B = frames.binormals[i];
     for (let j = 0; j <= radial; j++) {

@@ -74,3 +74,15 @@ test('the crack turns, a little, away from a trunk straight ahead', async () => 
   assert.ok(Math.abs(angle) > 0.1 && Math.abs(angle) <= HOLLOW.turn + 1e-9, `turned by ${angle}`);
   assert.deepEqual(clearestFacing([], [1, 0], () => 30).map((v) => Math.round(v * 1000) / 1000), [1, 0], 'nothing ahead: straight on');
 });
+
+test('a tube can take its radius from a function of the way along it (a roof root: thick at both ends)', async () => {
+  const { CatmullRomCurve3, Vector3 } = await import('three');
+  const { taperedTube } = await import('../src/scene/geometry.js');
+  const curve = new CatmullRomCurve3([new Vector3(0, 0, 0), new Vector3(50, 0, 0), new Vector3(100, 0, 0)]);
+  const tube = taperedTube(curve, 8, 6, (t) => 10 * (0.5 + 0.5 * (2 * t - 1) ** 2));
+  const position = tube.attributes.position;
+  const radiusAtRing = (ring) => Math.hypot(position.getY(ring * 7), position.getZ(ring * 7));
+  assert.ok(Math.abs(radiusAtRing(0) - 10) < 1e-6 && Math.abs(radiusAtRing(8) - 10) < 1e-6, 'thick at both ends');
+  assert.ok(Math.abs(radiusAtRing(4) - 5) < 1e-6, 'half midway');
+  assert.equal(taperedTube(curve, 8, 6, 4, 2).attributes.position.count, position.count, 'the plain taper is as before');
+});

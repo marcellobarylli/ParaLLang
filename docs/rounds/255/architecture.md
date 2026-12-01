@@ -385,3 +385,9 @@ against 60 m trunks and the same colour as the roof.
    a cap.
 3. **The crack shot looks 1 m above the follower's middle**, so more of the crack and the roof shows over it
    ([the shot](shots/09-crack-with-the-roots.jpg)); 2.2 m pushed the follower behind the conversation panel.
+
+## Amendment (2026-12-01): the roof roots without a seam (owner: "pls blend")
+
+Each roof root is one tube from tree to tree; its radius eases from full at each tree to half midway
+(`r · (0.5 + 0.5 · (2t − 1)²)`), so there is no join. `taperedTube` (`aesthetic/src/scene/geometry.js`) takes a
+function of the way along for its radius; its plain taper is unchanged. Tested, not looked at again in the pane.
