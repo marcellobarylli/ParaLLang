@@ -51,7 +51,8 @@ Keep. Pushed to the session branch `claude/bold-ptolemy-luuggd`, with `main` (ro
 `main`** until the owner says.
 
 **Merged to `main`** on the owner's word ("Deploy"), 2026-12-01, by fast-forward from the session branch; the push
-starts the Pages deploy and Render's auto-deploy.
+started the deploy: Pages deploy run 161 and CI runs 416 and 417 succeeded. Render's auto-deploy of the server was not
+checked (the client-side flocks do not need it).
 
 ## Open items
 
