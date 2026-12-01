@@ -96,3 +96,19 @@ const categoryCodes = new Map([
 export function providerErrorFromMachineCode(code, fields = {}) {
   return new ProviderError(categoryCodes.get(String(code ?? '').toLowerCase()) ?? 'provider', fields);
 }
+
+// Round 257: a failure that says the model's credit or access is gone (not a passing overload): the server then
+// plays encounters as Word Pop for a while (LearningService.callProvider, `SPENT_LATCH_MS`). Anthropic answers a
+// spent credit with 400 "Your credit balance is too low…", a billing error with 402; Google a spent quota with 429
+// RESOURCE_EXHAUSTED; a revoked key is 401 or 403.
+const SPENT_WORDS = /credit balance|billing|insufficient|quota|resource_exhausted|spend limit|usage limit/i;
+const SPENT_CATEGORIES = new Set(['quota', 'authentication', 'model-setup', 'model-key-invalid', 'model-quota']);
+export function isSpent(error) {
+  if (!error) return false;
+  if (error instanceof ProviderError) return SPENT_CATEGORIES.has(error.category);
+  const status = Number(error.status);
+  const said = `${error.apiMessage ?? ''} ${error.error?.message ?? ''} ${error.error?.error?.message ?? ''} ${error.error?.status ?? ''} ${error.type ?? ''} ${error.message ?? ''}`;
+  if (status === 401 || status === 402) return true;
+  if ([400, 403, 429].includes(status)) return SPENT_WORDS.test(said) || /billing_error|permission_error/.test(said);
+  return false;
+}

@@ -36,6 +36,11 @@ export function createEncounterRouter(service) {
     try { res.json(service.progress(learnerId(req), req.query.attemptId)); }
     catch (error) { next(error); }
   });
+  // Round 257: an encounter played as Word Pop, finished ({ encounterId, version, attemptId, popped }).
+  router.post('/pop', async (req, res, next) => {
+    try { res.json(await service.finishPop(learnerId(req), req.body ?? {})); }
+    catch (error) { next(error); }
+  });
   router.post('/help', async (req, res, next) => {
     try { res.json(await service.revealEncounterHelp(learnerId(req), req.body ?? {})); }
     catch (error) { next(error); }

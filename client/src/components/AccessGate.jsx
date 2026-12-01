@@ -13,8 +13,11 @@ const MODEL_TEXT = {
 };
 
 export function initialGate({ sameOrigin = SAME_ORIGIN_API, settings = loadSettings() } = {}) {
-  return !sameOrigin && !settings.token ? { kind: 'code', first: true } : null;
+  return !sameOrigin && !settings.token && !settings.demo ? { kind: 'code', first: true } : null;
 }
+
+// Round 257: who to ask for a code, and the public demo for everyone else.
+export const CONTACT_LINE = 'Contact Marcello Barylli for the friend code.';
 
 export default function AccessGate({ reload = reloadPage }) {
   const [gate, setGate] = useState(() => initialGate());
@@ -35,7 +38,7 @@ export default function AccessGate({ reload = reloadPage }) {
     event.preventDefault();
     const entered = value.trim();
     if (!entered) return;
-    if (gate.kind === 'code') saveSettings({ ...loadSettings(), token: entered });
+    if (gate.kind === 'code') saveSettings({ ...loadSettings(), token: entered, demo: false });
     else saveGeminiKey(entered);
     reload();
   };
@@ -45,13 +48,15 @@ export default function AccessGate({ reload = reloadPage }) {
       <div className="sheet-backdrop access-gate">
         <form className="settings-sheet" role="dialog" aria-modal="true" aria-labelledby="access-title" onSubmit={submit}>
           <h2 id="access-title">Welcome to ParaLLang</h2>
-          <p>{gate.first ? 'Enter the friend code you were given to start playing.' : 'That code did not work. Check it and enter it again.'}</p>
+          <p className="access-contact">{CONTACT_LINE}</p>
           <label htmlFor="access-code">Friend code</label>
           <input id="access-code" type="password" autoComplete="current-password" spellCheck="false" autoFocus
             value={value} onChange={(event) => setValue(event.target.value)} />
           <div className="button-row">
             <button type="submit" className="primary-button">Play</button>
+            <button type="button" className="secondary-button" onClick={() => { saveSettings({ ...loadSettings(), token: '', demo: true }); reload(); }}>Play the Demo</button>
           </div>
+          <small>No code? The demo has three conversations with the characters, then Word Hockey with the words of each lesson, all the way through the game.</small>
         </form>
       </div>
     );

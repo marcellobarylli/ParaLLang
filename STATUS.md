@@ -34,6 +34,21 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-12-01: round 257, the public demo; Word Pop when the credit is spent; players counted
+
+Visitors without the friend code can play: the code screen says "Contact Marcello Barylli for the friend code." and
+offers **Play the Demo** (`PARALLANG_DEMO=on`). A demo game has three conversations with the model (also three per
+address a day, 100 a day in all, 12 answers each); every later encounter on the road and in the dungeons is **Word
+Pop** with words of that encounter's curriculum unit, five pops, then Continue, the story going on as after a
+conversation. The same Word Pop encounters carry every web player for ten minutes at a time when the model's credit
+is spent (a turn under way turns into Word Pop); the iPhone app keeps its errors. The friend code was audited: never
+in the repository, its history or the build (the repository is public). Players are counted by a keyed hash of their
+address (`PARALLANG_STATS_SALT`), never the address; the owner reads `GET /api/stats`. Run unattended on a scheduled
+start; one Codex critique, **dispositions made in the owner's absence and waiting for their review**. Tests pass (but
+for the CLI-runner timing tests that fail on this Mac); played in the browser pane against the scripted server, **not
+deployed, not on a phone**. On branch `claude/public-demo`. [Architecture](docs/rounds/257/architecture.md),
+[findings](docs/rounds/257/findings.md).
+
 ## Addendum 2026-12-01: words one at a time, in both languages; the portfolio trailer
 
 **A character's new line now appears one word at a time, in both languages together** (the owner: "that is the
@@ -2543,6 +2558,7 @@ Newest first.
 
 | Round | Date | Topic | Design record | Findings | Commits |
 |---|---|---|---|---|---|
+| 257 | 12-01 | The public demo: Play the Demo beside the friend code (and the owner's contact line); three conversations with the model a game, then Word Pop encounters from the unit's words (five pops, the story going on); the same Word Pop for everyone on the web while the model's credit is spent; the friend code audited; players counted by a keyed hash of their address (`/api/stats`) | [257](docs/rounds/257/architecture.md) | [findings](docs/rounds/257/findings.md) | round 257 build, on `claude/public-demo` (not merged) |
 | 254 | 12-01 | The narration halved: one or two short sentences (20.8 words a reply over 40 live replies, from 41.3), footnotes under 15 words, the written passages 31 to 17 words; the goodbye sees the player off; earlier narratives shown to the narrator against repetition; dialogue unchanged | [254](docs/rounds/254/architecture.md) | [findings](docs/rounds/254/findings.md) | round 254 build, merged to `main` |
 | 253 | 12-01 | Special characters as a framework (parts by chance, ground, walks after or at once on the rails); Celery Man, twice; the Micromort wine festival after Eduardo, the camera walking up; road-only encounters (The Last Wall off the market's map) | [253](docs/rounds/253/architecture.md) | [findings](docs/rounds/253/findings.md) | round 253 build, merged into `main` locally |
 | 252 | 12-01 | "Choose next destination from map": the second button after a conversation, worded as the owner asked (round 249 had removed the rails switch); stale off-rails comments and a vacuous test assertion removed | [252](docs/rounds/252/architecture.md) | [findings](docs/rounds/252/findings.md) | round 252 build, merged to `main` (not pushed) |

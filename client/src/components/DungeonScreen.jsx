@@ -516,6 +516,8 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
   }, [voicesOn, shownKey, language?.tag]);
   useEffect(() => () => speaker.stop(), [speaker]);
   const resolved = encounter?.state === 'resolved';
+  // Round 257: an encounter played as Word Pop (the demo's spoken conversations used up, or the model unavailable).
+  const pop = encounter?.pop ?? null;
   // Round 242: a gate of the curriculum is always strict, with its own hearts (none left, it goes on all the same).
   const gate = encounter?.gate === true;
   const chatting = resolved && state.chatKey !== null && state.chatKey === chatKeyOf(encounter); // round 174
@@ -582,7 +584,7 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
     pin.current = { top: element.scrollTop, until: 0 }; // as far as the text allows
   }, [shownKey, encounter?.id, follow]);
   return (
-    <section className={`sheet${breath === 'breathing' ? ' breathing' : ''}${breath === 'pop' ? ' popping' : ''}`} aria-label={party ? `${name}, your party` : road ? road.title : site?.name ?? 'Conversation'} style={height === null ? undefined : { '--sheet-h': `${height}px` }}>
+    <section className={`sheet${breath === 'breathing' ? ' breathing' : ''}${breath === 'pop' || (pop && !resolved) ? ' popping' : ''}`} aria-label={party ? `${name}, your party` : road ? road.title : site?.name ?? 'Conversation'} style={height === null ? undefined : { '--sheet-h': `${height}px` }}>
       {/* Round 132: the panel drags from the top bar's edge down to this strip alone. */}
       <SheetHandle height={height} onHeight={onHeight} />
       <header className="sheet-header">
@@ -596,7 +598,8 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
         )}
       </header>
       <div className="sheet-scroll" ref={scrollRef}>
-        <DialoguePanel encounter={encounter} language={language} isLoading={isLoading} onHelp={state.revealHelp} onSpeak={speaker.supported ? speakLine : null} onSayWord={voicesOn && speaker.supported ? sayWord : null} beginner={gate || state.display?.beginner !== false} light={!gate && state.display?.light === true}
+        {encounter?.demo && !pop && <p className="demo-note">Demo: {encounter.demo.left} of {encounter.demo.limit} spoken conversations left after this one.</p>}
+        {pop ? <PopNote pop={pop} name={name} resolved={resolved} failed={Boolean(state.error) && !isLoading} onRetry={() => state.finishPop({ popped: pop.goal })} /> : <DialoguePanel encounter={encounter} language={language} isLoading={isLoading} onHelp={state.revealHelp} onSpeak={speaker.supported ? speakLine : null} onSayWord={voicesOn && speaker.supported ? sayWord : null} beginner={gate || state.display?.beginner !== false} light={!gate && state.display?.light === true}
           wordReveal={state.display?.wordReveal !== false} afterAnswer={assessment && (
             <section className="assessment-banner" aria-live="polite">
               {/* Round 153: a light turn is not an assessment: what was understood, and what of the objectives it covered. */}
@@ -607,7 +610,7 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
               {assessment.heartBonus && <p className="heart-bonus">{assessment.heartBonus.full ? `All hearts kept: +${assessment.heartBonus.xp} XP bonus` : assessment.heartBonus.hearts > 0 ? `${assessment.heartBonus.hearts} of ${assessment.heartBonus.of} hearts kept: +${assessment.heartBonus.xp} XP bonus` : 'Passed with no hearts left: no bonus this time'}</p>}
               {state.xpGained > 0 && <p className="xp-line">+{state.xpGained} XP{state.levelUp ? ` · Level ${state.levelUp}` : ''}</p>}
             </section>
-          )} />
+          )} />}
         {/* Round 159 (issue #7): what the character utters once the conversation is over, told by the narrator. */}
         {resolved && !chatting && encounter.revelation && (
           <section className="revelation" aria-label={`What ${name} utters`}>
@@ -630,7 +633,7 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
           </section>
         )}
         {/* Round 174: after the end, the player may go on talking; nothing more is counted. */}
-        {resolved && (chatting
+        {resolved && !pop && !encounter.demo && (chatting
           ? (
             <p className="chat-note" role="status">Chatting on with {name}. The conversation is complete: nothing more is counted.{' '}
               <button type="button" className="text-button" onClick={state.stopChatting} disabled={isLoading}>Done chatting</button>
@@ -639,7 +642,7 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
           : <button type="button" className="secondary-button chat-on" onClick={state.keepChatting} disabled={isLoading}>Keep chatting with {name} and you might learn a secret</button>)}
       </div>
       {/* Round 174: a complete conversation can go on as a chat that changes nothing. */}
-      {(!resolved || chatting) && (
+      {(!resolved || chatting) && !pop && (
         <InputBar value={state.draft} onChange={state.setDraft} onSend={(text) => { speaker.stop(); if (String(text ?? '').trim()) startBreath(); state.sendMessage(text); }} name={name} loading={isLoading} disabled={isLoading || encounterLoading || !encounter}
           listener={listener} language={language} onListen={() => speaker.stop()} />
       )}
@@ -647,7 +650,22 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
       {breath === 'pop-telling' && toldRef.current && <BreathIntro entry={toldRef.current} onBegin={() => setBreath('pop')} />}
       {breath === 'breathing' && <BreathGame ready={!isLoading} onDone={() => setBreath(null)} />}
       {breath === 'invaders' && <WaitGame ready={!isLoading} name={name} onDone={() => setBreath(null)} />}
+      {pop && !resolved && <WordPop key={encounter.id} goal={pop.goal} note={(POP_NOTES[pop.reason] ?? POP_NOTES.offline)(name)} ready={false} name={name} load={() => pop.words} seen={state.popSeen} onPop={state.markPopped} onDone={(score) => state.finishPop(score)} onEmpty={() => state.finishPop({ popped: pop.goal })} />}
       {breath === 'pop' && <WordPop ready={!isLoading} name={name} load={state.loadWaitWords} seen={state.popSeen} onPop={state.markPopped} onDone={() => setBreath(null)} onEmpty={meditate} />}
+    </section>
+  );
+}
+
+// Round 257: why this encounter is Word Pop, above the game; once it is played, the road's way on follows below.
+const POP_NOTES = {
+  demo: (name) => `The demo's spoken conversations are used up. ${name} plays Word Hockey with you instead: pop five words of this lesson to move on.`,
+  offline: (name) => `The characters have lost their voices for a while. Pop five words of this lesson with ${name} to move on.`,
+};
+function PopNote({ pop, name, resolved, failed = false, onRetry }) {
+  return (
+    <section className="pop-note" role="status">
+      <p className="narrative">{resolved ? `${pop.goal} words popped. ${name} nods you on.` : (POP_NOTES[pop.reason] ?? POP_NOTES.offline)(name)}</p>
+      {failed && !resolved && <button type="button" className="primary-button" onClick={onRetry}>Send the score again</button>}
     </section>
   );
 }

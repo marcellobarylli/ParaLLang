@@ -32,6 +32,7 @@ export function createRoadServer({ seed = 4242, titleSeeds = false } = {}) {
     startEncounter: (learnerId, { restart = false, encounterId = null, dungeonId = null, road = false, immersion = null } = {}) => service.startEncounter(learnerId, { restart, encounterId, dungeonId, road, immersion }),
     currentEncounter: (learnerId) => service.currentEncounter(learnerId),
     sendDialogue: (learnerId, payload) => service.submitDialogue(learnerId, payload),
+    finishPop: (learnerId, payload) => service.finishPop(learnerId, payload), // round 257
     revealHelp: (learnerId, payload) => service.revealEncounterHelp(learnerId, payload),
     getSpellbook: (learnerId) => service.getSpellbook(learnerId),
     createReview: (learnerId, vocabularyId) => service.createReviewChallenge(learnerId, vocabularyId ?? null),

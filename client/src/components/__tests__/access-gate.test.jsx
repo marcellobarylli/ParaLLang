@@ -23,7 +23,8 @@ test('the friend code is kept with the server URL and the page reloads', async (
   render(<AccessGate reload={reload} />);
   expect(screen.queryByRole('dialog')).toBeNull(); // the test page is same-origin
   announce('code', 'UNAUTHORIZED');
-  expect(screen.getByText(/That code did not work/)).toBeTruthy();
+  expect(screen.queryByText(/did not work|Enter the friend code/)).toBeNull(); // round 257: the owner: only the contact line
+  expect(screen.getByText('Contact Marcello Barylli for the friend code.')).toBeTruthy();
   await userEvent.type(screen.getByLabelText('Friend code'), ' road-friends ');
   await userEvent.click(screen.getByRole('button', { name: 'Play' }));
   expect(loadSettings()).toEqual({ serverUrl: 'https://server.example', token: 'road-friends' });
@@ -61,4 +62,29 @@ test('requests carry the friend\'s key, and a refused code or a missing model is
   globalThis.removeEventListener(ACCESS_EVENT, listen);
   expect(fetchImpl.mock.calls[0][1].headers['X-Gemini-Key']).toBe('AIza-my-key');
   expect(seen).toEqual([{ kind: 'code', code: 'UNAUTHORIZED' }, { kind: 'model', code: 'MODEL_SETUP_REQUIRED' }]);
+});
+
+// Round 257: the public demo.
+test('the code screen names who to ask, and Play the Demo keeps the demo and reloads', async () => {
+  localStorage.setItem(SETTINGS_KEY, JSON.stringify({ serverUrl: 'https://server.example', token: '' }));
+  const reload = vi.fn();
+  render(<AccessGate reload={reload} />);
+  announce('code', 'UNAUTHORIZED');
+  expect(screen.getByText('Contact Marcello Barylli for the friend code.')).toBeTruthy();
+  await userEvent.click(screen.getByRole('button', { name: 'Play the Demo' }));
+  expect(loadSettings()).toEqual({ serverUrl: 'https://server.example', token: '', demo: true });
+  expect(reload).toHaveBeenCalledOnce();
+  expect(initialGate({ sameOrigin: false, settings: loadSettings() })).toBeNull();
+});
+
+test('a demo page sends the demo header until a friend code is saved', async () => {
+  const fetchImpl = vi.fn(async () => ({ ok: true, status: 200, json: async () => ({}) }));
+  let settings = { serverUrl: '', token: '', demo: true };
+  const api = createLearningApi({ getSettings: () => settings, getGeminiKey: () => '', fetchImpl });
+  await api.createLearner(null);
+  expect(fetchImpl.mock.calls[0][1].headers['X-ParaLLang-Demo']).toBe('1');
+  settings = { serverUrl: '', token: 'road-friends', demo: true };
+  await api.createLearner(null);
+  expect(fetchImpl.mock.calls[1][1].headers['X-ParaLLang-Demo']).toBeUndefined();
+  expect(fetchImpl.mock.calls[1][1].headers['X-ParaLLang-Token']).toBe('road-friends');
 });

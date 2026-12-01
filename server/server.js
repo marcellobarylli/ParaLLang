@@ -9,6 +9,7 @@ import { saveSummary } from './src/road/service.js';
 import { LearningService } from './src/learning-service.js';
 import { createApp } from './src/app.js';
 import { createNarratorVoice } from './src/narrator-voice.js';
+import { PlayerLedger, demoLimits } from './src/players.js';
 
 loadRootEnv();
 
@@ -31,8 +32,10 @@ const curriculumLine = (content) => (content.curriculum
 // Round 171: with PARALLANG_FRIEND_CODE set, friends' turns run on Gemini (their own key, or GEMINI_API_KEY) and the
 // owner's on LLM_PROVIDER. Round 183: with CLAUDE_API_KEY, friends without a key of their own play on Claude.
 const friendCode = (process.env.PARALLANG_FRIEND_CODE || '').trim() || null;
+// Round 257: PARALLANG_DEMO=on opens the public demo to visitors without a code; their turns take the friends' route.
+const demo = (process.env.PARALLANG_DEMO || '').trim().toLowerCase() === 'on';
 const primaryProvider = createLLMAdapter();
-const provider = friendCode
+const provider = friendCode || demo
   ? new FriendRouter({ primary: primaryProvider, geminiKey: (process.env.GEMINI_API_KEY || '').trim() || null, geminiModel: (process.env.GEMINI_MODEL || '').trim() || null, geminiFallbackModel: (process.env.GEMINI_FALLBACK_MODEL || '').trim() || undefined,
     claudeKey: (process.env.CLAUDE_API_KEY || '').trim() || null, claudeModel: (process.env.FRIENDS_CLAUDE_MODEL || '').trim() || null })
   : primaryProvider;
@@ -55,8 +58,14 @@ const storageFor = (content) => {
 // Round 076: PARALLANG_PREFETCH=on writes an open encounter's greeting while the player reads the map card (off by
 // default: one call per arrival where the player stays 1.5 s).
 const flag = (name) => (process.env[name] || '').trim().toLowerCase() === 'on';
+// Round 257: the players by a keyed hash of their address, and the demo's spending, one ledger for every language;
+// kept next to the saves and, with the GitHub saves, on their branch. The hash's key is PARALLANG_STATS_SALT (without
+// it, one made for this run). And when the model's credit was found spent, one latch for every language.
+const statsKey = (process.env.PARALLANG_STATS_SALT || '').trim() || null;
+const players = new PlayerLedger({ file: resolve(process.env.PARALLANG_SAVE_DIR || resolve(import.meta.dirname, 'data', 'saves'), 'players.json'), key: statsKey, remote, limits: demoLimits() });
+const spent = { owner: 0, guest: 0 };
 const services = Object.fromEntries(contents.map((content) => [content.language.code,
-  new LearningService({ provider, storage: storageFor(content), content, atmosphere: flag('PARALLANG_ATMOSPHERE'), prefetch: flag('PARALLANG_PREFETCH') })]));
+  new LearningService({ provider, storage: storageFor(content), content, atmosphere: flag('PARALLANG_ATMOSPHERE'), prefetch: flag('PARALLANG_PREFETCH'), players, spent })]));
 const [defaultLanguage] = Object.keys(services);
 const service = services[defaultLanguage];
 const storages = Object.values(services).map((each) => each.storage);
@@ -66,11 +75,15 @@ const savesStatus = () => (github ? { ...service.storage.status } : { kind: 'dis
 // Round 202: the narrator reads in a hosted voice (Gemini text-to-speech) when the server has GEMINI_API_KEY or a
 // friend sends their own; NARRATOR_TTS_MODEL and NARRATOR_VOICE change the model and the voice.
 const narratorVoice = createNarratorVoice({ apiKey: (process.env.GEMINI_API_KEY || '').trim() || null, model: (process.env.NARRATOR_TTS_MODEL || '').trim() || undefined, voice: (process.env.NARRATOR_VOICE || '').trim() || undefined });
-const app = createApp({ services, narratorVoice, defaultLanguage, token: (process.env.PARALLANG_TOKEN || '').trim() || null, friendCode, saves: savesStatus });
+const app = createApp({ services, narratorVoice, defaultLanguage, token: (process.env.PARALLANG_TOKEN || '').trim() || null, friendCode, saves: savesStatus,
+  demo, players, cloudflare: Boolean(process.env.RENDER) || (process.env.PARALLANG_TRUST_PROXY || '').trim().toLowerCase() === 'cloudflare' }); // round 257
 
 if (process.env.NODE_ENV !== 'test') {
+  players.load(); // round 257: the counts kept on GitHub, when the disk has lost them
   const server = app.listen(port, host, () => {
     console.log(`ParaLLang server listening on http://${host}:${port}`);
+    if (demo) console.log(`Public demo on (PARALLANG_DEMO): ${players.limits.conversations} conversations with the model a game and an address a day, ${players.limits.dailyCap} a day in all; then Word Pop`);
+    if (!statsKey) console.log('Players are counted with a key made for this run (no PARALLANG_STATS_SALT): counts do not join across restarts');
     console.log(`LLM provider: ${selectedProvider}`);
     if (friendCode && process.env.CLAUDE_API_KEY) console.log(`Friends (PARALLANG_FRIEND_CODE): Claude (${process.env.FRIENDS_CLAUDE_MODEL || 'claude-sonnet-5-5'}) on CLAUDE_API_KEY${process.env.GEMINI_API_KEY ? ', Gemini when Claude fails' : ''}; Gemini when they add their own key`);
     else if (friendCode) console.log(`Friends (PARALLANG_FRIEND_CODE): Gemini, ${process.env.GEMINI_API_KEY ? 'on the server\'s GEMINI_API_KEY or their own key' : 'on their own key only (no GEMINI_API_KEY)'}`);
@@ -87,6 +100,7 @@ if (process.env.NODE_ENV !== 'test') {
     if (stopping) return;
     stopping = true;
     server.close();
+    await players.flush(); // round 257
     for (const storage of storages) await storage.flush?.(); // round 145: the copies to GitHub still waiting are written before the process ends
     for (const each of Object.values(services)) await each.shutdown();
   };

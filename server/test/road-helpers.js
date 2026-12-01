@@ -43,10 +43,10 @@ export class RoadProvider extends PassingProvider {
 }
 
 // Round 173: streamlined mode is on by default; the tests of the full pacing switch it off (`streamlined: true` keeps it).
-export async function roadRuntime(t, { language = 'it', seed = 4242, streamlined = false, serviceOptions = {} } = {}) {
+export async function roadRuntime(t, { language = 'it', seed = 4242, streamlined = false, serviceOptions = {}, appOptions = {}, clock } = {}) {
   const content = loadGameContent({ language });
   const provider = new RoadProvider(content);
-  const runtime = await createRuntime({ language, content, provider, serviceOptions: { seedSource: () => seed, ...serviceOptions } });
+  const runtime = await createRuntime({ language, content, provider, serviceOptions: { seedSource: () => seed, ...serviceOptions }, appOptions, ...(clock ? { clock } : {}) });
   t?.after(runtime.close);
   const { data: { learnerId } } = await api(runtime, '/api/learner', { method: 'POST', body: {} });
   if (!streamlined) await setMode(runtime, learnerId, false);

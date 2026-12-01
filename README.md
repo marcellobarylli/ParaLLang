@@ -481,6 +481,45 @@ the prompts to improve its products. `server/src/llm/friend-router.js` routes th
 `client/src/components/AccessGate.jsx` is the page's side. `GEMINI_MODEL` changes the model (default
 `gemini-3.8-flash`).
 
+### The public demo, the Word Pop fallback and the player count (round 257)
+
+Visitors without a friend code can play a demo. The friend-code screen says "Contact Marcello Barylli for the friend
+code." and offers **Play the Demo**. A demo game has three conversations with the model; after that every encounter
+on the road (and in the dungeons) is **Word Pop** with words of that encounter's curriculum unit: five pops, then the
+road's Continue, as after any conversation. The whole story plays on with no more model calls. The same Word Pop
+encounters are the fallback for every web player when the model's credit is spent (Anthropic's "credit balance is
+too low", a billing or quota error, a refused key): the server stops asking that model for ten minutes, a
+conversation under way goes on as Word Pop where it stands, and the next start after the ten minutes tries the model
+again. The iPhone app's market keeps its errors as before.
+
+Settings on the server (Render → Environment):
+
+| Setting | Value |
+|---|---|
+| `PARALLANG_DEMO` | `on` opens the demo (in `render.yaml`) |
+| `PARALLANG_STATS_SALT` | Any long random string: the key of the hash players are counted by. Without it the server makes one per run, and counts do not join across restarts |
+| `DEMO_CONVERSATIONS` | Conversations with the model per demo game, and per address a day (default 3) |
+| `DEMO_DAILY_CAP` | Demo conversations a day for all visitors together (default 100) |
+| `DEMO_TURNS` | Answers to the model in one demo conversation, before it goes on as Word Pop (default 12) |
+
+Demo turns go the friends' route (Claude on `CLAUDE_API_KEY`; Gemini only when Claude fails for another reason than
+a spent credit). The demo reads with the device's voice, never the hosted narrator, and has no "Keep chatting".
+
+**Players.** The server counts the players it sees by `HMAC-SHA256(PARALLANG_STATS_SALT, address)`, 16 hex
+characters; the address is never stored or logged (behind Cloudflare on Render the address is `CF-Connecting-IP`).
+Read the counts with your own token:
+
+```bash
+curl -s -H "X-ParaLLang-Token: $PARALLANG_TOKEN" https://parallang.onrender.com/api/stats
+```
+
+It answers the unique players in all, by access (owner, friend, demo), by first day, by conversations finished, the
+furthest step on the road, and today's demo spending. The counts and the demo's spending are kept in `players.json`
+next to the saves, and with the GitHub saves (below) also on their branch (`stats/players.json`). **On Render's free
+plan without the GitHub saves they start again whenever the server sleeps or is deployed**, and so does the demo's
+per-address count. `server/src/players.js` keeps them; `LearningService.openSession` decides between a conversation
+and Word Pop.
+
 ## Learning data and saves
 
 The browser keeps a server-issued opaque learner ID in local storage, and the iPhone app keeps its own in the app's storage. The server writes that learner's Spellbook and durable attempt receipts as one atomic JSON document under `server/data/saves/` by default. Override the directory with `PARALLANG_SAVE_DIR`. Each language has its own Spellbook: Spanish saves stay directly in the save directory (where they were before language packs existed), and every other language saves to a subdirectory named after its code, such as `server/data/saves/it/`. The same learner ID starts with an empty Spellbook in a new language and finds its earlier cards again when that language is selected. The directory is resolved independently of the shell's working directory and is gitignored.

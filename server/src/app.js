@@ -4,6 +4,7 @@ import { createHash, randomUUID, timingSafeEqual } from 'node:crypto';
 import { createEncounterRouter } from './routes/encounter.js';
 import { AppError, OUTDATED_CLIENT, requireClient } from './errors.js';
 import { currentRequest, requestContext } from './request-context.js';
+import { clientAddress } from './players.js';
 
 const digest = (value) => createHash('sha256').update(String(value)).digest();
 
@@ -16,7 +17,9 @@ const isHealth = (path) => path.toLowerCase().replace(/\/+$/, '') === '/api/heal
 // on Gemini (llm/friend-router.js); the request's access ('owner' or 'friend') and the friend's own Gemini key, if they
 // sent one as X-Gemini-Key, are kept in the request context for the rest of the request.
 const matches = (given, expected) => Boolean(given && expected && timingSafeEqual(digest(given), expected));
-function requireToken(token, friendCode) {
+// Round 257: with `demo` on, a request with no valid code but X-ParaLLang-Demo: 1 plays the public demo
+// (access 'demo': a few conversations with the model, then Word Pop; LearningService.openSession).
+function requireToken(token, friendCode, demo = false) {
   const expected = digest(token);
   const friend = friendCode ? digest(friendCode) : null;
   return (req, res, next) => {
@@ -24,9 +27,11 @@ function requireToken(token, friendCode) {
     const given = req.get('X-ParaLLang-Token');
     if (matches(given, expected)) return requestContext.run({ access: 'owner' }, next);
     if (matches(given, friend)) return requestContext.run({ access: 'friend', geminiKey: req.get(GEMINI_KEY_HEADER)?.trim() || null }, next);
+    if (demo && !given && req.get(DEMO_HEADER) === '1') return requestContext.run({ access: 'demo' }, next);
     return next(new AppError('A valid X-ParaLLang-Token header is required.', { status: 401, code: 'UNAUTHORIZED' }));
   };
 }
+export const DEMO_HEADER = 'X-ParaLLang-Demo';
 export const GEMINI_KEY_HEADER = 'X-Gemini-Key';
 
 // Round 181: one server plays several languages. Each language has its own service (content, saves, Spellbook), and a
@@ -34,7 +39,7 @@ export const GEMINI_KEY_HEADER = 'X-Gemini-Key';
 // every client before round 181 did. A language the server does not play is refused, not swapped for another.
 export const LANGUAGE_HEADER = 'X-ParaLLang-Language';
 
-export function createApp({ service, services: given = null, defaultLanguage = null, logger = console, token = null, friendCode = null, saves = null, narratorVoice = null }) {
+export function createApp({ service, services: given = null, defaultLanguage = null, logger = console, token = null, friendCode = null, saves = null, narratorVoice = null, demo = false, players = null, cloudflare = false }) {
   // A service without content (a test's stub) plays under its own key and lists no language.
   const services = new Map(given ? Object.entries(given) : [[service.content?.language?.code ?? 'default', service]]);
   const fallback = defaultLanguage && services.has(defaultLanguage) ? defaultLanguage : services.keys().next().value;
@@ -46,14 +51,23 @@ export function createApp({ service, services: given = null, defaultLanguage = n
   // check says so, so the owner can see from outside that the store is the one they set up.
   // Round 181: the languages are public, as the health check is, so a page can offer them before it has a token.
   app.get('/api/health', (req, res) => res.json({ status: 'ok', languages, defaultLanguage: fallback, ...(saves ? { saves: saves() } : {}), ...(narratorVoice?.status ? { narrator: narratorVoice.status() } : {}) })); // round 202: whether the narrator has a hosted voice, and how its last call went
-  if (token) app.use(requireToken(token, friendCode));
+  if (token) app.use(requireToken(token, friendCode, demo));
   else app.use((req, res, next) => requestContext.run({ access: 'owner' }, next));
+  // Round 257: who is playing, by a keyed hash of their address (players.js); the address is not kept.
+  if (players) app.use((req, res, next) => { const context = currentRequest(); if (context) context.player = players.seen(clientAddress(req, { cloudflare }), context.access); next(); });
+  // Round 257: the owner's count of players (owner's token only).
+  app.get('/api/stats', (req, res, next) => {
+    if (currentRequest()?.access !== 'owner' || !token) return next(new AppError('The player counts are the owner\'s.', { status: 403, code: 'OWNER_ONLY' }));
+    if (!players) return next(new AppError('This server does not count players.', { status: 404, code: 'NO_STATS' }));
+    return res.json(players.stats());
+  });
   // Round 202: the narrator's hosted voice. The text to read comes in, a sound file goes out; a friend's own Gemini
   // key is used when they sent one. Without a voice (no key on the server) the answer is NARRATOR_UNAVAILABLE and the
   // page reads with the device's voice.
   app.post('/api/narrate', express.json({ limit: '16kb' }), async (req, res, next) => {
     try {
-      if (!narratorVoice) throw new AppError('The narrator has no hosted voice on this server.', { status: 503, code: 'NARRATOR_UNAVAILABLE', details: { pause: false } });
+      // Round 257: the demo reads with the device's voice; the hosted voice is paid for.
+      if (!narratorVoice || currentRequest()?.access === 'demo') throw new AppError('The narrator has no hosted voice on this server.', { status: 503, code: 'NARRATOR_UNAVAILABLE', details: { pause: false } });
       const clip = await narratorVoice.speak(req.body?.text, { apiKey: currentRequest()?.geminiKey ?? null, voice: req.body?.voice ?? null });
       res.set({ 'Content-Type': clip.type, 'Cache-Control': 'private, max-age=86400' }).send(clip.audio);
     } catch (error) { next(error); }

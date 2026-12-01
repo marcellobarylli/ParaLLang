@@ -1,7 +1,7 @@
 import { currentRequest } from '../request-context.js';
 import { GeminiAdapter } from './adapters/gemini.js';
 import { AnthropicAdapter } from './adapters/anthropic.js';
-import { ProviderError } from './provider-error.js';
+import { ProviderError, isSpent } from './provider-error.js';
 
 // Round 171: the hosted server serves the owner on the owner's provider (claude-cli) and friends on Gemini: the
 // friend's own key when they sent one (X-Gemini-Key), else the server's GEMINI_API_KEY. Without either, a friend's
@@ -20,7 +20,8 @@ class ClaudeThenGemini {
     try { return await this.claude[method](...args); }
     catch (error) {
       const signal = args.at(-1)?.signal;
-      if (!this.gemini || signal?.aborted) throw error;
+      // Round 257: a spent Claude credit is not covered by Gemini: the game plays Word Pop instead (learning-service.js).
+      if (!this.gemini || signal?.aborted || isSpent(error)) throw error;
       try { return await this.gemini[method](...args); }
       catch { throw error; }
     }
@@ -43,7 +44,7 @@ export class FriendRouter {
 
   forRequest() {
     const request = currentRequest();
-    if (request?.access !== 'friend') return this.primary;
+    if (request?.access !== 'friend' && request?.access !== 'demo') return this.primary; // round 257: the demo plays on the friends' route
     if (this.claude && !request.geminiKey) {
       this.claudeRoute ??= new ClaudeThenGemini(this.claude, this.serverGeminiKey ? this.geminiFor(this.serverGeminiKey) : null);
       return this.claudeRoute;

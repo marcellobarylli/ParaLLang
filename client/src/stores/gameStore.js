@@ -898,30 +898,53 @@ export function createGameStore({ api: givenApi, storage: baseStorage = browserS
           if (epoch !== requestEpoch || get().learnerId !== learnerId || get().encounter?.version !== version) return;
           // A chat after the end: only the conversation grows.
           if (chat) { set({ encounter: result.encounter, spellbook: withSpellbook(result.spellbook), assessment: null, isLoading: false, pendingInput: null, draft: '' }); return; }
-          // A held pass (said too early in an ordered encounter) closes nothing (round 051).
-          const closed = (result.assessment?.objectiveResults ?? []).filter((entry) => entry.passed && !entry.held).length;
-          const kind = result.encounter.state === 'resolved' ? 'resolved' : closed > 0 ? 'pass' : 'fail';
-          const levelUp = takeProgression(result.progression);
-          takeGuide(result.guidebook); // round 159: what a character uttered may have entered a guidebook entry
-          set({
-            encounter: result.encounter, spellbook: withSpellbook(result.spellbook), assessment: result.assessment, isLoading: false, pendingInput: null, draft: '',
-            closedObjectives: get().closedObjectives + closed, beat: { id: (get().beat?.id ?? 0) + 1, kind },
-            xpGained: Number.isInteger(result.xpGained) ? result.xpGained : 0, levelUp,
-          });
-          // A finished site conversation changes the map; a finished party conversation changes the party (critique 1.9).
-          const resolved = result.encounter.state === 'resolved';
-          // Round 144: a conversation of the road changes the road and the curriculum instead.
-          if (result.encounter.road) {
-            if (resolved) await get().roadFinished(result, learnerId);
-            return;
-          }
-          if (resolved) backup(learnerId);
-          const readsMap = resolved && !result.encounter.partyConversation;
-          // Round 121 (critique 1.1): a new level may open a seal, so the map is read again whatever earned it.
-          if (levelUp && !readsMap) refreshProgress(learnerId);
-          if (resolved) await (result.encounter.partyConversation ? refreshParty(learnerId) : refreshProgress(learnerId));
+          await get().takeTurn(result, learnerId);
         } catch (error) {
           if (epoch === requestEpoch && get().learnerId === learnerId) set({ error: error.message, isLoading: false, pendingInput: text, draft: text });
+        }
+      },
+
+      // A turn's answer taken in: the conversation, the Spellbook, experience, and what a resolution changes (the road,
+      // the map, the party). Round 257: shared with a Word Pop encounter's finish.
+      takeTurn: async (result, learnerId) => {
+        // A held pass (said too early in an ordered encounter) closes nothing (round 051).
+        const closed = (result.assessment?.objectiveResults ?? []).filter((entry) => entry.passed && !entry.held).length;
+        const kind = result.encounter.state === 'resolved' ? 'resolved' : closed > 0 ? 'pass' : 'fail';
+        const levelUp = takeProgression(result.progression);
+        takeGuide(result.guidebook); // round 159: what a character uttered may have entered a guidebook entry
+        set({
+          encounter: result.encounter, spellbook: withSpellbook(result.spellbook), assessment: result.assessment, isLoading: false, pendingInput: null, draft: '',
+          closedObjectives: get().closedObjectives + closed, beat: { id: (get().beat?.id ?? 0) + 1, kind },
+          xpGained: Number.isInteger(result.xpGained) ? result.xpGained : 0, levelUp,
+        });
+        // A finished site conversation changes the map; a finished party conversation changes the party (critique 1.9).
+        const resolved = result.encounter.state === 'resolved';
+        // Round 144: a conversation of the road changes the road and the curriculum instead.
+        if (result.encounter.road) {
+          if (resolved) await get().roadFinished(result, learnerId);
+          return;
+        }
+        if (resolved) backup(learnerId);
+        const readsMap = resolved && !result.encounter.partyConversation;
+        // Round 121 (critique 1.1): a new level may open a seal, so the map is read again whatever earned it.
+        if (levelUp && !readsMap) refreshProgress(learnerId);
+        if (resolved) await (result.encounter.partyConversation ? refreshParty(learnerId) : refreshProgress(learnerId));
+      },
+
+      // Round 257: a Word Pop encounter played to its goal is finished on the server like a resolving turn. (When the
+      // model's credit runs out mid-conversation, the server's answer to the turn is the same conversation as Word Pop.)
+      finishPop: async (score = {}) => {
+        const { learnerId, encounter, isLoading } = get();
+        if (!learnerId || !encounter?.pop || encounter.state !== 'ongoing' || isLoading) return;
+        const epoch = requestEpoch;
+        const version = encounter.version;
+        set({ isLoading: true, error: null });
+        try {
+          const result = await api.finishPop(learnerId, { encounterId: encounter.id, version, attemptId: attemptId(), popped: Number(score.popped) || 0 });
+          if (epoch !== requestEpoch || get().learnerId !== learnerId || get().encounter?.version !== version) return;
+          await get().takeTurn(result, learnerId);
+        } catch (error) {
+          if (epoch === requestEpoch && get().learnerId === learnerId) set({ error: error.message, isLoading: false });
         }
       },
 

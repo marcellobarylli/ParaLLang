@@ -1,4 +1,4 @@
-import { GEMINI_KEY_HEADER, TOKEN_HEADER, announceAccessProblem, loadGeminiKey, loadSettings } from './settings.js';
+import { DEMO_HEADER, GEMINI_KEY_HEADER, TOKEN_HEADER, announceAccessProblem, loadGeminiKey, loadSettings } from './settings.js';
 
 // Round 114: requests go to the server URL from the settings (empty: this page's origin, as with the dev proxy) and
 // carry the access token, when one is set, as X-ParaLLang-Token.
@@ -11,7 +11,7 @@ export const LANGUAGE_HEADER = 'X-ParaLLang-Language';
 
 export function createLearningApi({ getSettings = () => loadSettings(), getGeminiKey = () => loadGeminiKey(), getLanguage = () => null, fetchImpl } = {}) {
   async function request(path, { learnerId, method = 'GET', body, signal } = {}) {
-    const { serverUrl, token } = getSettings();
+    const { serverUrl, token, demo } = getSettings();
     const geminiKey = getGeminiKey();
     const language = getLanguage();
     const doFetch = fetchImpl ?? globalThis.fetch;
@@ -22,7 +22,7 @@ export function createLearningApi({ getSettings = () => loadSettings(), getGemin
         headers: {
           ...(body ? { 'Content-Type': 'application/json' } : {}),
           ...(learnerId ? { 'X-Learner-Id': learnerId } : {}),
-          ...(token ? { [TOKEN_HEADER]: token } : {}),
+          ...(token ? { [TOKEN_HEADER]: token } : demo ? { [DEMO_HEADER]: '1' } : {}),
           ...(geminiKey ? { [GEMINI_KEY_HEADER]: geminiKey } : {}),
           ...(language ? { [LANGUAGE_HEADER]: language } : {}),
         },
@@ -89,6 +89,8 @@ export function createLearningApi({ getSettings = () => loadSettings(), getGemin
     resetDungeon: (learnerId, dungeonId) => request(`/api/dungeons/${encodeURIComponent(dungeonId)}/reset`, { learnerId, method: 'POST', body: { client: CLIENT_CONTRACT } }),
     currentEncounter: (learnerId) => request('/api/encounter/current', { learnerId }),
     sendDialogue: (learnerId, payload) => request('/api/encounter/dialogue', { learnerId, method: 'POST', body: payload }),
+    // Round 257: an encounter played as Word Pop, finished ({ encounterId, version, attemptId, popped }).
+    finishPop: (learnerId, payload) => request('/api/encounter/pop', { learnerId, method: 'POST', body: payload }),
     revealHelp: (learnerId, payload) => request('/api/encounter/help', { learnerId, method: 'POST', body: payload }),
     // Round 157: the guidebook's entries, and their being read when it is opened.
     getGuidebook: (learnerId) => request('/api/guidebook', { learnerId }),

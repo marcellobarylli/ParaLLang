@@ -4,6 +4,8 @@
 // adds the token itself (round 105), so local development needs no settings.
 export const SETTINGS_KEY = 'parallang.settings';
 export const TOKEN_HEADER = 'X-ParaLLang-Token';
+// Round 257: a page playing the public demo says so on every request that carries no friend code.
+export const DEMO_HEADER = 'X-ParaLLang-Demo';
 
 // Vite replaces these in the build and in tests; plain Node (the server's contract test) has no import.meta.env.
 export const DEFAULT_SERVER_URL = String(import.meta.env?.VITE_API_BASE ?? '').trim();
@@ -24,11 +26,14 @@ export function loadSettings(storage = browserStorage()) {
   try { stored = JSON.parse(storage?.getItem?.(SETTINGS_KEY) ?? 'null'); } catch { stored = null; }
   const serverUrl = typeof stored?.serverUrl === 'string' ? stored.serverUrl : DEFAULT_SERVER_URL;
   const token = typeof stored?.token === 'string' ? stored.token : '';
-  return { serverUrl: normalizeServerUrl(serverUrl), token: token.trim() };
+  // Round 257: the public demo, chosen on the friend-code screen; a friend code, once entered, takes its place.
+  return { serverUrl: normalizeServerUrl(serverUrl), token: token.trim(), ...(stored?.demo === true ? { demo: true } : {}) };
 }
 
 export function saveSettings(settings, storage = browserStorage()) {
   const value = { serverUrl: normalizeServerUrl(settings.serverUrl), token: String(settings.token ?? '').trim() };
+  // Round 257: the demo is kept until a friend code is saved (a change of server URL alone keeps it).
+  if (!value.token && (settings.demo ?? loadSettings(storage).demo) === true) value.demo = true;
   try { storage?.setItem?.(SETTINGS_KEY, JSON.stringify(value)); } catch { /* private mode: kept for this page only */ }
   return value;
 }

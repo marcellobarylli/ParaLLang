@@ -51,6 +51,12 @@ services:
         sync: false
       - key: PARALLANG_GITHUB_REPO
         sync: false
+      # Round 257: the public demo (three conversations with the model a game, then Word Pop) and the key of the hash
+      # players are counted by (any long random string). README: "The public demo".
+      - key: PARALLANG_DEMO
+        value: "on"
+      - key: PARALLANG_STATS_SALT
+        sync: false
     # Paid plans only: keeps saves across deploys (PARALLANG_SAVE_DIR is /data/saves in the image).
     # disk:
     #   name: parallang-saves

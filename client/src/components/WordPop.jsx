@@ -214,7 +214,9 @@ function draw(context, game) {
   context.restore();
 }
 
-export default function WordPop({ ready, name = 'them', load, onDone, onEmpty, seen = {}, onPop = null, frames = null, random = Math.random }) {
+// Round 257: with `goal`, Word Pop is the encounter itself (the demo's and the fallback's): it ends after that many pops;
+// `note` (why it is Word Pop) is its status line until the first pop.
+export default function WordPop({ ready, name = 'them', load, onDone, onEmpty, seen = {}, onPop = null, frames = null, random = Math.random, goal = null, note = null }) {
   const rootRef = useRef(null);
   const canvasRef = useRef(null);
   const gameRef = useRef(null);
@@ -261,7 +263,7 @@ export default function WordPop({ ready, name = 'them', load, onDone, onEmpty, s
       measure();
       const dt = last === null ? 0 : (now - last) / 1000;
       last = now;
-      stepPop(game, { dt, ready: readyRef.current, random, width: size.width, height: size.height });
+      stepPop(game, { dt, ready: readyRef.current || (goal !== null && game.popped >= goal), random, width: size.width, height: size.height });
       if (grip.index >= 0 && !game.options[grip.index]?.held) grip.index = -1; // popped, or the round changed
       if (game.popIds.length) { const ids = game.popIds.splice(0); for (const id of ids) popRef.current?.(id); }
       if (context) draw(context, game);
@@ -336,7 +338,9 @@ export default function WordPop({ ready, name = 'them', load, onDone, onEmpty, s
     };
   }, []);
 
-  const status = !hud.started
+  const status = goal !== null
+    ? (!hud.started ? 'Gathering the words of this lesson…' : note && hud.popped === 0 ? note : `Pop ${goal} words with ${name} to move on: ${Math.min(hud.popped, goal)} of ${goal}.`)
+    : !hud.started
     ? 'Opening the Spellbook…'
     : ready ? `${name} has answered. Pop this one to read it.` : `Waiting for ${name}. Flick the right translation at the word.`;
   return (

@@ -9,7 +9,9 @@ import { foldWords, worldFor } from './content-loader.js';
 import { LINE_LIMIT, LINE_TEXT_LIMIT, assertLearnerId, createLearnerEnvelope } from './learning-storage.js';
 import { AppError, conflictError, retryableError, validationError } from './errors.js';
 import { characterExcuse } from './llm/excuse.js';
-import { ProviderError } from './llm/provider-error.js';
+import { ProviderError, isSpent } from './llm/provider-error.js';
+import { DEMO, PlayerLedger } from './players.js';
+import { currentRequest } from './request-context.js';
 import { applyMove, currentLocationId, gateFor, sealedMessage, visitedSet, worldSnapshot } from './world.js';
 import { cleared as clearedSite, freshRun, gateFor as gateOfSite, isComplete, moveProblem, moved, readRun, siteOf, siteStates } from './dungeon.js';
 import { roadMethods } from './road/service.js';
@@ -24,6 +26,12 @@ export const HELD_NOTE = 'A held objective was said correctly but does not count
 export const NARRATION_RETRY_MS = 20_000;
 // Round 121: what earns experience: an objective a turn closes, a conversation that resolves, a correct due review.
 export const XP = Object.freeze({ objective: 10, resolve: 25, review: 5 });
+// Round 257: an encounter played as Word Pop (the demo's conversations spent, or the model's credit) ends after this
+// many pops, and is played with at most POP_WORDS words. A spent model is not asked again for SPENT_LATCH_MS.
+export const POP_GOAL = 5;
+export const POP_WORDS = 8;
+export const SPENT_LATCH_MS = 10 * 60_000;
+const routeOf = (access) => (access === 'owner' ? 'owner' : 'guest'); // the owner's subscription, or the API key of friends and the demo
 const TIMED_OUT = Symbol('timed out');
 // Round 097 (critique 1.4): the correction's first word, which play-market uses to tell a retry from a first call.
 export const CORRECTION_PREFIX = 'CORRECTION:';
@@ -166,8 +174,12 @@ export const PREFETCH_MAX_GREETINGS = 100;
 const greetingKey = (learnerId, definitionId) => `${learnerId}\u0000${definitionId}`;
 
 export class LearningService {
-  constructor({ provider, storage, content, clock = () => new Date(), atmosphere = false, prefetch = false, prefetchDwellMs = PREFETCH_DWELL_MS, prefetchRetries = PREFETCH_RETRIES, narrationRetryMs = NARRATION_RETRY_MS, seedSource = null, exchangeLimit = EXCHANGE_LIMIT }) {
+  constructor({ provider, storage, content, clock = () => new Date(), atmosphere = false, prefetch = false, prefetchDwellMs = PREFETCH_DWELL_MS, prefetchRetries = PREFETCH_RETRIES, narrationRetryMs = NARRATION_RETRY_MS, seedSource = null, exchangeLimit = EXCHANGE_LIMIT, players = null, demoLimits = DEMO, spent = null }) {
     this.provider = provider;
+    // Round 257: the players and the demo's spending (players.js), shared by every language's service; and when the
+    // model's credit was last found spent, by route ({ owner, guest }: until when it is not asked again).
+    this.players = players ?? new PlayerLedger({ limits: demoLimits, logger: { error() {} } });
+    this.spent = spent ?? { owner: 0, guest: 0 };
     // Round 174: the player's replies after which a conversation is complete (the tests of long scenarios raise it).
     this.exchangeLimit = exchangeLimit;
     // Round 144: where a new road's seed comes from (a test fixes it), and one lookup for a vocabulary id: the pack's
@@ -893,10 +905,17 @@ export class LearningService {
       // Round 154: where a light conversation stands in its exchange of turns (the player's turns so far).
       exchange: { turn: encounter.committedPlayerTurns, ...this.lightExchange(), limit: Number.isFinite(this.exchangeLimit) && !isGateSession(encounter) ? this.exchangeLimit : null }, // round 174: the replies to completion
       transcript,
+      ...(encounter.pop ? { pop: clone(encounter.pop) } : {}), // round 257: played as Word Pop
+      ...(encounter.demo ? { demo: { left: encounter.demo.left, limit: encounter.demo.limit } } : {}),
     };
   }
 
   async callProvider(messages, schema, schemaName, label, { signal, background = false } = {}) {
+    // Round 257: a demo player's call is made only inside a conversation the demo granted (openSession); the model is
+    // not asked while its credit is known to be spent.
+    const request = currentRequest();
+    if (request?.access === 'demo' && !request.granted) throw new AppError('The demo has no conversation with the model open here.', { status: 409, code: 'DEMO_LIMIT' });
+    if (this.spentRoute(request)) throw this.unavailable();
     // Round 089 (decision 2): a player's call (not the greeting prefetch) on a serial provider aborts atmosphere calls.
     if (!background && this.provider.serial === true) this.abortAtmosphere();
     this.providerCallsInFlight += 1; // round 053: no atmosphere call starts meanwhile
@@ -905,12 +924,22 @@ export class LearningService {
       return schema.parse(response);
     }
     catch (error) {
+      // Round 257: the server's credit (or key) is gone: Word Pop for a while. A friend playing on a Gemini key of their
+      // own is shown that key's steps (the MODEL_ codes) as before, and nobody else is latched by it.
+      // The provider's own error is kept (the iPhone app and the market show it as before), marked as spent.
+      if (isSpent(error) && !request?.geminiKey) {
+        this.spent[routeOf(request?.access)] = this.clock().valueOf() + SPENT_LATCH_MS;
+        throw Object.assign(error instanceof AppError ? error : this.unavailable(), { spent: true });
+      }
       if (error instanceof ProviderError) throw error;
       // Round 182: the player is told what actually went wrong, after a joke (llm/excuse.js).
       throw retryableError(characterExcuse(label, error, this.provider.providerName), 'PROVIDER_FAILURE');
     }
     finally { this.providerCallsInFlight -= 1; }
   }
+
+  spentRoute(request = currentRequest()) { return this.spent[routeOf(request?.access)] > this.clock().valueOf(); }
+  unavailable() { return Object.assign(new AppError('The characters have lost their voices for a while (the game\'s AI is unavailable).', { status: 503, code: 'LLM_UNAVAILABLE', retryable: false }), { spent: true }); }
 
   // Round 078 (prototype.md §11): an NPC line with no target language at all is written again, once: the same
   // messages, the rejected reply and a correction. A retry that fails, is still flagged or takes longer than
@@ -1157,6 +1186,67 @@ export class LearningService {
   async openSession(learnerId, envelope, definition, { locationId, dungeonId, siteId, road, immersion = null } = {}) {
     // Round 087 (review R1.1): greetings for other encounters are no longer needed; they stop holding the provider.
     this.dropGreetings(learnerId, definition.encounter.party_of ? null : greetingKey(learnerId, definition.encounter.id));
+    // Round 257: Word Pop instead of the model when the model's credit is spent, or a demo game has had its
+    // conversations (the same conversation started over is not spent again).
+    // Only the web client's road and dungeons play Word Pop (critique 1.8): the iPhone app's market and a party
+    // member's conversation keep the provider's error, and the demo's are refused once spent.
+    const place = { locationId, dungeonId, siteId, road, immersion };
+    const poppable = Boolean(road || dungeonId);
+    const request = currentRequest();
+    if (poppable && this.spentRoute(request)) return this.openPop(learnerId, envelope, definition, place, 'offline');
+    let demo = null;
+    if (request?.access === 'demo') {
+      // The conversation by everything it is made of (critique 1.6), as _startRoad recognises its own.
+      const key = road ? `road:${createHash('sha256').update(JSON.stringify(road)).digest('hex').slice(0, 16)}` : `${dungeonId ?? 'world'}:${siteId ?? ''}:${definition.encounter.id}`;
+      const spend = this.players.demoSpend(learnerId, request.player, key, envelope.demo?.keys ?? []);
+      if (!spend.granted) {
+        if (poppable) return this.openPop(learnerId, envelope, definition, place, 'demo');
+        throw conflictError('The demo\'s conversations are used up.', 'DEMO_LIMIT');
+      }
+      request.granted = true;
+      demo = { key, keys: spend.keys, left: Math.max(0, this.players.limits.conversations - spend.keys.length), limit: this.players.limits.conversations };
+    }
+    try { return await this.openSpoken(learnerId, envelope, definition, place, demo); }
+    catch (error) {
+      if (poppable && error.spent) return this.openPop(learnerId, envelope, definition, place, 'offline');
+      throw error;
+    }
+  }
+
+  // Round 257: a conversation played as Word Pop: no model is asked. Its words are the encounter's own, then its
+  // curriculum unit's, then the Spellbook's; it is finished by finishPop.
+  async openPop(learnerId, envelope, definition, { locationId, dungeonId, siteId, road } = {}, reason) {
+    const encounter = {
+      id: randomUUID(), definitionId: definition.encounter.id, version: 1, state: 'ongoing', objectiveIndex: 0, passedObjectiveIds: [],
+      committedPlayerTurns: 0, transcript: [], reveals: {},
+      pop: { reason, goal: POP_GOAL, words: this.popWords(definition) },
+      ...(locationId ? { locationId } : {}),
+      ...(dungeonId ? { dungeonId, siteId } : {}),
+      ...(road ? { road } : {}),
+    };
+    this.encounters.set(learnerId, encounter);
+    return { encounter: this.serializeEncounter(encounter), spellbook: this.spellbookSnapshot(envelope), guidebook: this.guidebookNote(envelope) };
+  }
+
+  popWords(definition) {
+    const words = new Map();
+    const add = (id) => {
+      const entry = this.lookup.get(id);
+      if (!entry || words.has(id) || words.size >= POP_WORDS || !entry.accepted_translations?.length) return;
+      words.set(id, { id, target: entry.target, meaning: entry.accepted_translations[0], meanings: [...entry.accepted_translations] });
+    };
+    // Critique 1.4: an authored encounter (an egg, the market) has its own words in its vocabulary files.
+    for (const objective of definition.encounter.objectives) for (const id of objective.target_vocabulary_ids ?? []) add(id);
+    const unit = definition.road?.unitId ? this.content.curriculum?.units.find((candidate) => candidate.id === definition.road.unitId) : null;
+    for (const lesson of unit?.lessons ?? []) for (const objective of lesson.objectives) for (const id of objective.target_vocabulary_ids ?? []) add(id);
+    for (const entry of definition.narrationEntries ?? []) add(entry.id);
+    // Word Pop needs three; the curriculum's first words make up a deck that is still short.
+    for (const entry of this.content.curriculum?.vocabulary.entries ?? []) { if (words.size >= 3) break; add(entry.id); }
+    return [...words.values()];
+  }
+
+  // The conversation with the model: its greeting written now (or ahead), and the session held in memory.
+  async openSpoken(learnerId, envelope, definition, { locationId, dungeonId, siteId, road, immersion = null } = {}, demo = null) {
     // Round 121: the level raises the target ratio of a dungeon site's conversation, from its first line to its last.
     // Review R1.1: only there. The market's conversations (the iPhone app) and a party member's keep the content's.
     const ratioBonus = dungeonId ? ratioBonusFor(this.level(envelope)) : 0;
@@ -1174,6 +1264,7 @@ export class LearningService {
       ?? await this.narrate(this.greetingMessages(definition, locationId, ratioBonus, immersion, known, weather), definition, this.ratioFor(0, definition, ratioBonus, immersion));
     const npcMessage = this.canonicalizeNarration(generated, definition);
     const stagedEnvelope = clone(envelope);
+    if (demo) stagedEnvelope.demo = { keys: demo.keys }; // round 257: the demo's conversations, kept with the game too
     this.discover(stagedEnvelope, npcMessage.dialogue.words.map((word) => word.vocabularyId), nowIso(this.clock), 'encounter_exposure');
     // Round 157: the first conversation at a dungeon's site may enter a guidebook entry (a map only read enters none).
     // Round 158: and the site's passage counts as told (one with an untranslatable text is kept for the guidebook).
@@ -1193,6 +1284,7 @@ export class LearningService {
       ...(weather ? { weather } : {}), // round 236
       // Round 111: a session started while the companion's strain is pending has a hint fewer per objective.
       ...(strainedBy.length ? { strained: true, strainedBy } : {}),
+      ...(demo ? { demo: { key: demo.key, left: demo.left, limit: demo.limit } } : {}), // round 257
     };
     await this.storage.save(stagedEnvelope);
     this.encounters.set(learnerId, encounter);
@@ -1479,7 +1571,7 @@ export class LearningService {
     if (!message) throw validationError('Enter a response before sending.');
     if (!request.attemptId) throw validationError('A stable attempt ID is required.');
     const immersion = this.immersionOf(request.immersion); // round 148: the slider travels with each answer
-    return this.serialized(learnerId, async () => {
+    const turn = async () => {
       const envelope = await this.loadEnvelope(learnerId);
       const fingerprint = payloadHash({ kind: 'dialogue', encounterId: request.encounterId, version: request.version, message });
       const existing = receiptOf(envelope, request.attemptId);
@@ -1489,7 +1581,18 @@ export class LearningService {
       }
       const current = this.encounters.get(learnerId);
       this.validateVersion(current, request.encounterId, request.version);
+      if (current.pop) throw conflictError('This encounter is played as Word Pop.', 'POP_ENCOUNTER');
       if (current.state !== 'ongoing' && request.chat !== true) throw validationError('This encounter is already complete. Restart to play again.');
+      // Round 257: a demo conversation has a limit of turns and no chat after its end; past the limit it goes on as
+      // Word Pop. Its turns may ask the model (callProvider).
+      const asked = currentRequest();
+      if (asked?.access === 'demo') {
+        if (!current.demo) throw conflictError('The demo has no conversation with the model open here.', 'DEMO_LIMIT');
+        if (current.state !== 'ongoing') throw conflictError('Chatting on is not part of the demo.', 'DEMO_LIMIT');
+        // The turns are counted by the conversation, so starting it over does not give it more (critique 1.7).
+        if (!this.players.demoTurn(learnerId, current.demo.key)) return this.toPop(learnerId, envelope, current, 'demo');
+        asked.granted = true;
+      }
       if (immersion !== null) current.immersion = immersion; // the reply to this answer follows the slider as it stands
       const definition = this.definition(current);
       // Round 174: chatting on after the conversation is complete.
@@ -1629,7 +1732,65 @@ export class LearningService {
       } finally {
         if (this.turnProgress.get(learnerId)?.run === run) this.turnProgress.delete(learnerId);
       }
+    };
+    return this.serialized(learnerId, async () => {
+      try { return await turn(); }
+      catch (error) {
+        // Round 257: the model's credit ran out under this turn: the conversation goes on as Word Pop where it stands.
+        const current = this.encounters.get(learnerId);
+        if (!error.spent || !current || !(current.road || current.dungeonId) || current.pop || current.state !== 'ongoing' || current.id !== request.encounterId) throw error;
+        return this.toPop(learnerId, await this.loadEnvelope(learnerId), current, 'offline');
+      }
     });
+  }
+
+  // Round 257: a Word Pop encounter played to its goal resolves like a conversation whose every objective was met
+  // with no hint and no correction (a full score, so a checkpoint or a gate passes and the story goes on). Its words
+  // enter the Spellbook. The answer is a resolving turn's, kept as a receipt under its attempt id.
+  async finishPop(learnerId, request) {
+    if (!request?.attemptId) throw validationError('A stable attempt ID is required.');
+    return this.serialized(learnerId, async () => {
+      const envelope = await this.loadEnvelope(learnerId);
+      const fingerprint = payloadHash({ kind: 'pop', encounterId: request.encounterId, version: request.version });
+      const existing = receiptOf(envelope, request.attemptId);
+      if (existing) {
+        if (existing.payloadHash !== fingerprint) throw conflictError('This attempt ID was already used for different input.', 'ATTEMPT_REUSE');
+        return this.replay(existing.response, envelope);
+      }
+      const current = this.encounters.get(learnerId);
+      this.validateVersion(current, request.encounterId, request.version);
+      if (!current.pop) throw conflictError('This encounter is a conversation, not Word Pop.', 'NOT_POP');
+      if (current.state !== 'ongoing') throw validationError('This encounter is already complete. Restart to play again.');
+      if (!(Number(request.popped) >= current.pop.goal)) throw validationError(`Pop ${current.pop.goal} words to finish.`);
+      const definition = this.definition(current);
+      const timestamp = nowIso(this.clock);
+      const closing = this.activeObjectives(current);
+      const stagedEnvelope = clone(envelope);
+      const stagedEncounter = {
+        ...clone(current), state: 'resolved', version: current.version + 1, objectiveIndex: definition.encounter.objectives.length,
+        passedObjectiveIds: [...(current.passedObjectiveIds ?? []), ...closing.map((objective) => objective.id)],
+      };
+      this.discover(stagedEnvelope, current.pop.words.map((word) => word.id), timestamp, 'pop');
+      const { revelation, roadResult } = this.resolveInto(stagedEnvelope, stagedEncounter, definition, timestamp);
+      const xpGained = XP.objective * closing.length + XP.resolve;
+      stagedEnvelope.progression = { xp: (stagedEnvelope.progression?.xp ?? 0) + xpGained };
+      const response = {
+        encounter: this.serializeEncounter(stagedEncounter), assessment: null,
+        spellbook: this.spellbookSnapshot(stagedEnvelope, stagedEncounter), xpGained, progression: this.progression(stagedEnvelope),
+        ...(roadResult ? { roadResult } : {}), ...(revelation ? { guidebook: this.guidebookNote(stagedEnvelope) } : {}), replayed: false,
+      };
+      stagedEnvelope.spellbook.processedAssessments[request.attemptId] = { kind: 'dialogue', payloadHash: fingerprint, committedAt: timestamp, response: forReceipt(response) };
+      await this.storage.save(stagedEnvelope, { keepReceiptId: request.attemptId });
+      this.encounters.set(learnerId, stagedEncounter);
+      return response;
+    });
+  }
+
+  // Round 257: an open conversation turned into Word Pop where it stands (what was met stays met; the rest is popped).
+  toPop(learnerId, envelope, current, reason) {
+    const encounter = { ...current, version: current.version + 1, pop: { reason, goal: POP_GOAL, words: this.popWords(this.definition(current)) } };
+    this.encounters.set(learnerId, encounter);
+    return { encounter: this.serializeEncounter(encounter), assessment: null, spellbook: this.spellbookSnapshot(envelope, encounter), xpGained: 0, progression: this.progression(envelope), replayed: false };
   }
 
   // Round 153: what a turn does to the save and the session once its verdict and its reply are known. The strict turn
@@ -1663,33 +1824,7 @@ export class LearningService {
     if (correctedIds.size) stagedEncounter.correctedObjectiveIds = [...new Set([...(current.correctedObjectiveIds ?? []), ...correctedIds])];
     // Round 242: the objectives of a gate that cost a heart before they were met: they count as corrected in its score.
     if (slippedIds.size) stagedEncounter.slippedObjectiveIds = [...new Set([...(current.slippedObjectiveIds ?? []), ...slippedIds])];
-    // Round 028: progress is recorded before the response is built, so the resolving turn's spellbook already
-    // holds the encounter's containment file.
-    if (resolved && definition.encounter.party_of) {
-      // Round 022: a party conversation counts towards the member, not the map (the Rift gate is unchanged).
-      const member = stagedEnvelope.party.find((candidate) => this.isHomeMember(candidate, definition.encounter.party_of));
-      if (member) member.conversations = (member.conversations ?? 0) + 1;
-    } else if (resolved && !stagedEncounter.road && !stagedEnvelope.world.completedEncounterIds.includes(definition.encounter.id)) {
-      stagedEnvelope.world.completedEncounterIds.push(definition.encounter.id);
-    }
-    // Round 159 (issue #7): what the character utters on completion is told now: kept for the guidebook, and, when it
-    // holds an untranslatable text, the guidebook's entry on those is entered with it.
-    const revelation = resolved ? this.revelationOf(definition) : null;
-    if (revelation) {
-      if (!Object.hasOwn(stagedEnvelope.told ?? {}, revelation.id)) stagedEnvelope.told = { ...(stagedEnvelope.told ?? {}), [revelation.id]: timestamp };
-      if (revelation.segments.some((segment) => segment.kind === 'truth')) this.enterGuide(stagedEnvelope, { event: 'truth_shown' });
-    }
-    // Round 144: a road conversation counts towards the curriculum, in the same save as its resolution.
-    const roadResult = resolved && stagedEncounter.road ? this.finishRoad(stagedEnvelope, stagedEncounter) : null;
-    // Round 114: a dungeon's conversation clears its site in the run (round 119: the site the session was opened at).
-    if (resolved && stagedEncounter.dungeonId) this.clearSite(stagedEnvelope, stagedEncounter.dungeonId, stagedEncounter.siteId);
-    // Round 111: the conversation that bore the strain spends it, in the same save as its resolution and receipt
-    // (a replay returns the receipt and spends nothing again; a failed save spends nothing). Any finished
-    // conversation spends it, a replayed party conversation or a completed place's restart too (decision 4).
-    if (resolved && stagedEncounter.strained) {
-      const by = new Set(stagedEncounter.strainedBy ?? []);
-      for (const record of stagedEnvelope.annexes ?? []) if (record.strainSpentOn === null && by.has(record.id)) record.strainSpentOn = definition.encounter.id;
-    }
+    const { revelation, roadResult } = this.resolveInto(stagedEnvelope, stagedEncounter, definition, timestamp, resolved, resolved && current.state !== 'resolved');
     // Round 121: experience for the objectives this turn closed and for a resolve, in the same save as the turn
     // and its receipt, so a replayed attempt earns nothing again.
     // Round 242: and the bonus for a gate's hearts kept.
@@ -1711,6 +1846,41 @@ export class LearningService {
     await this.storage.save(stagedEnvelope, { keepReceiptId: request.attemptId });
     this.encounters.set(learnerId, stagedEncounter);
     return response;
+  }
+
+  // What a finished conversation changes in the save, in the same save as its last turn (or its Word Pop finish,
+  // round 257): a party member's count or the market's completion, the revelation, the road and the curriculum, a
+  // dungeon's site, the strain. Returns the revelation and the road's result.
+  resolveInto(envelope, session, definition, timestamp, resolved = true, newly = resolved) {
+    // Round 028: progress is recorded before the response is built, so the resolving turn's spellbook already
+    // holds the encounter's containment file.
+    if (resolved && definition.encounter.party_of) {
+      // Round 022: a party conversation counts towards the member, not the map (the Rift gate is unchanged).
+      const member = envelope.party.find((candidate) => this.isHomeMember(candidate, definition.encounter.party_of));
+      if (member) member.conversations = (member.conversations ?? 0) + 1;
+    } else if (resolved && !session.road && !envelope.world.completedEncounterIds.includes(definition.encounter.id)) {
+      envelope.world.completedEncounterIds.push(definition.encounter.id);
+    }
+    // Round 159 (issue #7): what the character utters on completion is told now: kept for the guidebook, and, when it
+    // holds an untranslatable text, the guidebook's entry on those is entered with it.
+    const revelation = resolved ? this.revelationOf(definition) : null;
+    if (revelation) {
+      if (!Object.hasOwn(envelope.told ?? {}, revelation.id)) envelope.told = { ...(envelope.told ?? {}), [revelation.id]: timestamp };
+      if (revelation.segments.some((segment) => segment.kind === 'truth')) this.enterGuide(envelope, { event: 'truth_shown' });
+    }
+    // Round 144: a road conversation counts towards the curriculum, in the same save as its resolution.
+    const roadResult = resolved && session.road ? this.finishRoad(envelope, session) : null;
+    // Round 114: a dungeon's conversation clears its site in the run (round 119: the site the session was opened at).
+    if (resolved && session.dungeonId) this.clearSite(envelope, session.dungeonId, session.siteId);
+    // Round 111: the conversation that bore the strain spends it, in the same save as its resolution and receipt
+    // (a replay returns the receipt and spends nothing again; a failed save spends nothing). Any finished
+    // conversation spends it, a replayed party conversation or a completed place's restart too (decision 4).
+    if (resolved && session.strained) {
+      const by = new Set(session.strainedBy ?? []);
+      for (const record of envelope.annexes ?? []) if (record.strainSpentOn === null && by.has(record.id)) record.strainSpentOn = definition.encounter.id;
+    }
+    if (newly) this.players.finished(currentRequest()?.player, { pop: Boolean(session.pop), step: envelope.road?.step ?? null }); // round 257
+    return { revelation, roadResult };
   }
 
   // Round 153: light mode's turn. One call to the model returns what the player meant, the same in correct target
@@ -1849,7 +2019,7 @@ export class LearningService {
   // failure is cached as null for ATMOSPHERE_RETRY_MS. Every drop is traced in atmosphereStats.
   async getAtmosphere(learnerId) {
     const envelope = await this.loadEnvelope(learnerId);
-    if (!this.atmosphereEnabled) return { atmosphere: null };
+    if (!this.atmosphereEnabled || currentRequest()?.access === 'demo' || this.spentRoute()) return { atmosphere: null }; // round 257: never for the demo, nor while the model is spent
     const { world } = this.content;
     const locationId = currentLocationId(world, envelope.world);
     const location = world.locationsById.get(locationId);

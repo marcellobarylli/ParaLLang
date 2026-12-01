@@ -419,3 +419,23 @@ test('Talk pressed while the conversation is still being written ahead opens it 
   await prepared;
   expect([s().roadPhase, s().roadReady, s().roadAhead, s().roadTalkWanted]).toEqual(['encounter', null, false, false]);
 });
+
+// Round 257: with the model's credit spent, the conversation waiting is Word Pop; played to its goal, it is finished
+// on the server like a conversation and the road goes on.
+test('a Word Pop encounter is finished like a conversation, and the road goes on', async () => {
+  const ctx = await onTheRoad();
+  const { s, server } = ctx;
+  server.service.spent.guest = Number.MAX_SAFE_INTEGER; // the store's calls come with no request: the guests' route
+  s().onRoadArrived();
+  await s().roadTalk();
+  expect(s().roadPhase).toBe('encounter');
+  expect(s().encounter.pop).toMatchObject({ reason: 'offline', goal: 5 });
+  expect(s().encounter.pop.words.length).toBeGreaterThanOrEqual(3);
+  const calls = server.provider.calls.length;
+  await s().finishPop({ popped: 5 });
+  expect(s().encounter.state).toBe('resolved');
+  expect(s().roadResult).toBeTruthy();
+  await vi.waitFor(() => expect(s().road.current).toBe(null));
+  expect(server.provider.calls.length).toBe(calls);
+  expect(s().road.rails).toBeTruthy();
+});
