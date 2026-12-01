@@ -1,4 +1,4 @@
-// Round 244: the road's two easter eggs, once per save slot. Neither is part of the curriculum: finishing one counts
+// Round 249: the road's two easter eggs, once per save slot. Neither is part of the curriculum: finishing one counts
 // as a conversation on the road (the step, the cleared site, the journal) and marks nothing in the curriculum.
 //
 //   Micromort Mountain  the first site of mountain ground (highland or snow, the grey and the white of the map) that

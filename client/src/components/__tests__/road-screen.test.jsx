@@ -58,7 +58,7 @@ test('the hub names the place, describes who waits in words, and says where the 
   await waitFor(() => expect(screen.getByRole('button', { name: /^Talk to / }).closest('.road-card').textContent).toContain('Saying hello'), { timeout: 5000 });
   expect(screen.getByText('The Journey 2: Journathan Returns (again)')).toBeTruthy(); // the top bar
   expect(screen.queryByRole('button', { name: /^Party/ })).toBe(null);
-  // Round 244 (the owner): the road is always on rails; there is no switch.
+  // Round 249 (the owner): the road is always on rails; there is no switch.
   expect(screen.queryByRole('checkbox', { name: /On rails/ })).toBe(null);
   // Round 146: the time of day and the weather of this road, as its seed and the clock give them.
   const { weatherAt } = await import('../../../../server/src/road/weather.js');
@@ -117,7 +117,7 @@ test('after a conversation See map opens the map, which shows each site ahead an
   await user.type(within(sheet).getByRole('textbox'), server.fullAnswer(s().learnerId));
   await user.click(within(sheet).getByRole('button', { name: /^Send/ }));
   await screen.findByRole('button', { name: 'Continue' });
-  // Round 244 (the owner): Continue first, then See map, which opens the map to choose the next site there.
+  // Round 249 (the owner): Continue first, then See map, which opens the map to choose the next site there.
   const [first, second] = screen.getByRole('button', { name: 'Continue' }).closest('.way-on').querySelectorAll('button');
   expect([first.textContent, second.textContent]).toEqual(['Continue', 'See map']);
   await user.click(second);

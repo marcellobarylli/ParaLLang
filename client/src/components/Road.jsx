@@ -23,10 +23,10 @@ export const KIND = Object.freeze({
   checkpoint: { label: 'Gate', mark: 'G', what: 'The gate of the unit, without hints' },
   // Round 185: streamlined mode's gate, after every three units: one conversation for each, in an old place.
   gate: { label: 'Gate', mark: 'G', what: 'The gate of the last three units, one conversation for each' },
-  // Round 244: an easter egg (server/src/road/eggs.js): Micromort Mountain, or Bambieshart. Off the curriculum.
+  // Round 249: an easter egg (server/src/road/eggs.js): Micromort Mountain, or Bambieshart. Off the curriculum.
   egg: { label: 'Odd', mark: '?', what: 'Somebody who is not in the curriculum' },
 });
-// Round 244: what a finished easter egg leaves in place of a score.
+// Round 249: what a finished easter egg leaves in place of a score.
 const EGG_RESULT = Object.freeze({
   micromort: 'Off the curriculum: nothing is marked, but Eduardo is on his way to the festival, and you are the reason.',
   bambieshart: 'Off the curriculum: nothing is marked. You are holding a brocade, and are not sure what it does.',
@@ -84,7 +84,7 @@ function OfferLine({ offer }) {
   );
 }
 
-// The way on after a conversation, or at a site where nobody waits. Round 244 (the owner): the road is always on rails.
+// The way on after a conversation, or at a site where nobody waits. Round 249 (the owner): the road is always on rails.
 // Continue takes the pacing's choice; See map opens the map, where any site ahead can be picked and walked to.
 function WayOn({ state }) {
   const { road } = state;
@@ -207,7 +207,7 @@ export function RoadResolved({ state, encounter }) {
             ? (result.passed ? `Through the gate, with ${percent(result.score)}.` : `Not through the gate yet: ${percent(result.score)}, and it opens at ${percent(result.needed)}. A lesson again first, then another try with other questions.`)
             : result.kind === 'gate'
               ? (result.part < result.of ? `The gate, ${result.part} of ${result.of}: ${percent(result.score)} said cleanly. Further in, someone else is waiting.` : `Through the gate: all ${result.of} conversations, the last with ${percent(result.score)} said cleanly.`)
-              : result.kind === 'egg' ? (EGG_RESULT[result.egg] ?? 'Off the curriculum: nothing is marked.') // round 244
+              : result.kind === 'egg' ? (EGG_RESULT[result.egg] ?? 'Off the curriculum: nothing is marked.') // round 249
               : `${KIND[result.kind].label}: ${percent(result.score)} said cleanly.`}
           {result.opened?.unitTitle && ` A new unit begins: ${result.opened.unitTitle}.`}
           {result.opened?.complete && ' That was the last unit of the curriculum. The road goes on as review.'}
@@ -219,7 +219,7 @@ export function RoadResolved({ state, encounter }) {
 }
 
 /**
- * Round 244: the map's mark of an easter egg, its foot at (0, 0). Micromort Mountain is a grey peak with snow and the
+ * Round 249: the map's mark of an easter egg, its foot at (0, 0). Micromort Mountain is a grey peak with snow and the
  * festival's pennant; Bambieshart a stooped figure in brocade with a candle for a face, which wobbles, and the second
  * time lies on its side with its flame guttering.
  */
@@ -340,7 +340,7 @@ export function RoadMap({ state, onClose, closeLabel = 'Back to the road' }) {
               onClick={() => setPicked(site.id)} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setPicked(site.id); } }}>
               <rect className="hit" x={site.offer.egg ? -6.4 : -4.4} y={site.offer.egg ? -13.8 : -10.4} width={site.offer.egg ? 12.8 : 8.8} height={site.offer.egg ? 15.4 : 12} />
               <ellipse className="foot" rx="2" ry="1.1" />
-              {/* Round 244: an easter egg has a mark of its own: a mountain with a flag, or a wobbling candle-faced
+              {/* Round 249: an easter egg has a mark of its own: a mountain with a flag, or a wobbling candle-faced
                   wanderer (lying down, guttering, the second time). */}
               {site.offer.egg ? <EggMark egg={site.offer.egg} /> : <line className="stem" y2="-3.2" />}
               {/* Round 160: a legacy dungeon's node is a gate with a stepped top, not a sign. */}

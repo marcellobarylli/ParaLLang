@@ -96,7 +96,7 @@ export function streamline(curriculum, road) {
   if (!isStreamlined(road)) return road;
   const progress = streamlineProgress(curriculum, road.progress, road.step);
   let { current } = road;
-  if (current && current.activity.kind !== 'egg') { // round 244: an easter egg waits whatever the mode
+  if (current && current.activity.kind !== 'egg') { // round 249: an easter egg waits whatever the mode
     const [first] = plan(curriculum, progress, road.step, { streamlined: true });
     const same = current.activity.kind === first?.kind && (first.kind === 'gate'
       ? current.activity.gateId === first.gateId && current.activity.part === first.part
@@ -157,7 +157,7 @@ export function frontierOf(graph, road) {
  */
 export function offersFor(graph, road, curriculum, eggs = new Map()) {
   const frontier = frontierOf(graph, road);
-  // Round 244: a site ahead where an easter egg stands (eggs.js) offers the egg, and is never the rails' site.
+  // Round 249: a site ahead where an easter egg stands (eggs.js) offers the egg, and is never the rails' site.
   const egged = new Map(frontier.filter((entry) => eggs.has(entry.id)).map((entry) => [entry.id, eggs.get(entry.id)]));
   const plain = frontier.filter((entry) => !egged.has(entry.id));
   const options = plan(curriculum, road.progress, road.step, modeOf(road));
@@ -246,7 +246,7 @@ export const roadMethods = {
     if (!Array.isArray(road.walk)) road.walk = [...road.trail];
     if (road.walk.at(-1) !== at) road.walk = [...road.walk, at];
     if (!Number.isSafeInteger(road.hops)) road.hops = road.walk.length - 1;
-    if (road.current && (road.current.node !== at || (road.current.activity.kind !== 'egg' && !objectivesOf(curriculum, road.current.activity).length))) road.current = null; // round 244: an egg's objectives are its encounter's
+    if (road.current && (road.current.node !== at || (road.current.activity.kind !== 'egg' && !objectivesOf(curriculum, road.current.activity).length))) road.current = null; // round 249: an egg's objectives are its encounter's
     return road;
   },
 
@@ -263,7 +263,7 @@ export const roadMethods = {
     const key = JSON.stringify(session);
     let definition = this.roadDefinitions.get(key);
     if (!definition && session.activity.kind === 'egg') {
-      // Round 244: an easter egg's conversation is an authored encounter, set on the road (eggs.js).
+      // Round 249: an easter egg's conversation is an authored encounter, set on the road (eggs.js).
       definition = eggDefinition(this.content, { egg: session.activity.egg, seed: session.seed, siteName: placeName(session.seed, graphOf(session.seed).node(session.node)), roadName: ROAD.name });
       this.roadDefinitions.set(key, definition);
     }
@@ -286,7 +286,7 @@ export const roadMethods = {
     return { seed: road.seed, node: road.current.node, step: road.current.step, activity: road.current.activity, unitId: position(curriculum, road.progress).unit?.id ?? null };
   },
 
-  // Round 244: the save's easter eggs (eggs.js), settled against the sites ahead of `road`: { eggs, sites }, `sites`
+  // Round 249: the save's easter eggs (eggs.js), settled against the sites ahead of `road`: { eggs, sites }, `sites`
   // the egg activities by site. Pure, so a read shows what the next write keeps.
   roadEggs(envelope, road, graph = graphOf(road.seed), curriculum = this.curriculum()) {
     const before = eggsOf(envelope.eggs);
@@ -296,7 +296,7 @@ export const roadMethods = {
     return { eggs, sites };
   },
 
-  // Round 244: what the map and the site card say of an easter egg, in the shape of a curriculum offer.
+  // Round 249: what the map and the site card say of an easter egg, in the shape of a curriculum offer.
   eggOffer(road, node, activity) {
     const spec = EGG[activity.egg];
     const { character } = this.content.encounters.get(spec.encounterId);
@@ -314,7 +314,7 @@ export const roadMethods = {
     const currentUnitId = position(curriculum, road.progress).unit?.id ?? null;
     const site = (id) => { const node = graph.node(id); return { id, name: placeName(road.seed, node), cover: node.cover, biome: node.biome, biomeName: BIOMES[node.biome]?.name ?? null, at: [Math.round(node.x * 10) / 10, Math.round(node.z * 10) / 10] }; };
     const offer = (node, step, activity) => {
-      if (activity.kind === 'egg') return this.eggOffer(road, node, activity); // round 244
+      if (activity.kind === 'egg') return this.eggOffer(road, node, activity); // round 249
       const { unit, stage, title, character, dungeon } = describeActivity({ curriculum, seed: road.seed, node, step, activity, currentUnitId, dungeons: this.content.dungeons });
       return {
         kind: activity.kind, title, unitId: unit.id, unitTitle: unit.title, cefr: stage.cefr, why: activity.why ?? null,
@@ -375,7 +375,7 @@ export const roadMethods = {
     if (!dungeon) return null;
     // Round 185: a gate of streamlined mode has its conversations at several of the dungeon's sites.
     const first = dungeon.sites.find((candidate) => candidate.id === (road.dungeonSite ?? dungeon.start)) ?? dungeon.sites.find((candidate) => candidate.id === dungeon.start) ?? dungeon.sites[0];
-    // Round 244: an easter egg's character has a figure of its own, which stands at the site (else its beacon).
+    // Round 249: an easter egg's character has a figure of its own, which stands at the site (else its beacon).
     return { id: dungeon.id, name: dungeon.name, siteName: first.name, siteId: first.id, ...(road.dungeonFigure ? { figure: road.dungeonFigure } : {}) };
   },
 
@@ -447,7 +447,7 @@ export const roadMethods = {
       const nodeId = request?.nodeId;
       if (typeof nodeId !== 'string' || !graph.node(nodeId)) throw validationError('Unknown site.');
       if (nodeId === road.at) return this.roadView(envelope, road);
-      const { eggs, sites } = this.roadEggs(envelope, road, graph, curriculum); // round 244
+      const { eggs, sites } = this.roadEggs(envelope, road, graph, curriculum); // round 249
       const { frontier, offers } = offersFor(graph, road, curriculum, sites);
       if (!frontier.some((entry) => entry.id === nodeId)) {
         throw conflictError(`You can't get to ${placeName(road.seed, graph.node(nodeId))} from here.`, 'NOT_ADJACENT');
@@ -459,7 +459,7 @@ export const roadMethods = {
       }
       const staged = clone(envelope);
       const activity = commit(curriculum, road.progress, road.step, offers.get(nodeId), this.isDueObjective(envelope));
-      // Round 244: the eggs as the learner saw them, kept, and one more walk on Bambieshart's clock.
+      // Round 249: the eggs as the learner saw them, kept, and one more walk on Bambieshart's clock.
       staged.eggs = { ...eggs, walks: eggs.walks + 1 };
       const egg = activity.kind === 'egg' ? eggDungeon(this.content.dungeons, activity.egg) : null;
       // Round 156: the narrator's passage for the arrival: by the kind of way taken and the country arrived in.
@@ -467,7 +467,7 @@ export const roadMethods = {
       // Round 160: a gate's site is a legacy dungeon's node; the learner is in that dungeon until they walk on.
       const entered = activity.kind === 'checkpoint' ? legacyDungeonFor(this.content.dungeons, curriculum, activity.unitId)
         : activity.kind === 'gate' ? legacyGateFor(this.content.dungeons, curriculum, activity.gateId, activity.part) // round 185
-          : egg; // round 244
+          : egg; // round 249
       const arrival = { event: 'road_arrive', ...(entered ? { dungeon: entered.id } : {}), way: graph.edge(frontier.find((entry) => entry.id === nodeId).from, nodeId).kind, cover: graph.node(nodeId).cover, biome: graph.node(nodeId).biome, kind: activity.kind, // `kind`: round 157
         // Round 158: the stage of the curriculum the learner is in, and the conversations finished: a passage with a
         // harder untranslatable text waits for its stage, and one may wait for a number of conversations.
@@ -479,7 +479,7 @@ export const roadMethods = {
         walk: [...road.walk, nodeId].slice(-ROAD.walk), hops: road.hops + 1, // round 161: the whole journey
         dungeon: entered?.id ?? null,
         dungeonSite: entered?.site.id ?? null, // round 185
-        dungeonFigure: egg?.figure ?? null, // round 244
+        dungeonFigure: egg?.figure ?? null, // round 249
         narration: this.tell(staged, arrival, hash(ni * 13 + road.step, nj * 17 - road.step, road.seed + 1212))?.id ?? null,
       };
       await this.storage.save(staged);
@@ -520,7 +520,7 @@ export const roadMethods = {
     const stored = envelope.road;
     if (!stored?.current || stored.current.node !== session.road.node || stored.current.step !== session.road.step) return null;
     const curriculum = this.curriculum();
-    // Round 244: the eggs as the learner saw them are kept before the road changes; a finished egg is marked.
+    // Round 249: the eggs as the learner saw them are kept before the road changes; a finished egg is marked.
     const { eggs } = this.roadEggs(envelope, streamline(curriculum, this.wholeRoad(stored)), graphOf(stored.seed), curriculum);
     const finishedEgg = (session.road.activity ?? stored.current.activity).kind === 'egg' ? (session.road.activity ?? stored.current.activity).egg : null;
     envelope.eggs = finishedEgg ? eggFinished(eggs, finishedEgg) : eggs;
@@ -541,7 +541,7 @@ export const roadMethods = {
     const was = streamlined ? streamlineProgress(curriculum, stored.progress, stored.step) : stored.progress;
     const before = position(curriculum, was);
     const step = stored.step + 1;
-    // Round 244: an easter egg is off the curriculum: the conversation counts on the road and marks nothing.
+    // Round 249: an easter egg is off the curriculum: the conversation counts on the road and marks nothing.
     const egg = activity.kind === 'egg';
     const recorded = egg ? was : record(was, activity, score, step);
     const progress = streamlined ? streamlineProgress(curriculum, recorded, step) : recorded;
@@ -554,7 +554,7 @@ export const roadMethods = {
     const result = {
       ...(pull ? { worldEvent: { kind: 'pull', number: pulledOf(stored).length + 1, from: levels.from, to: levels.to } } : {}),
       kind: activity.kind, title: definition.road.title, score: Math.round(score * 100) / 100,
-      ...(egg ? { egg: activity.egg } : {}), // round 244
+      ...(egg ? { egg: activity.egg } : {}), // round 249
       ...(activity.kind === 'checkpoint' ? { passed: score >= PACING.checkpointPass, needed: PACING.checkpointPass } : {}),
       ...(activity.kind === 'gate' ? { part: (activity.part ?? 0) + 1, of: activity.unitIds?.length ?? 1 } : {}), // round 185
       ...(before.unit && after.unit?.id !== before.unit.id ? { opened: after.unit ? { unitId: after.unit.id, unitTitle: after.unit.title } : { complete: true } } : {}),

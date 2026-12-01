@@ -1,4 +1,4 @@
-// Round 244: the road's two easter eggs (server/src/road/eggs.js). Micromort Mountain takes the first site of
+// Round 249: the road's two easter eggs (server/src/road/eggs.js). Micromort Mountain takes the first site of
 // mountain ground that comes into the sites ahead, and Eduardo waits there in the legacy dungeon; Bambieshart comes
 // with a chance in five after each walk, is gone once met, and is back, dying, in The Kiln, ten walks later and not
 // before. Neither is ever the rails' site, and neither marks the curriculum. Once each, per save slot.

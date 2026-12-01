@@ -782,7 +782,7 @@ export default function DungeonScreen({ useStore, speech = browserSpeech(), ambi
   // Round 185: a gate of streamlined mode has a conversation at each of several of the dungeon's sites (`siteId`).
   const legacyId = onRoad ? state.road?.here?.dungeon?.id ?? null : null;
   const legacySite = onRoad ? state.road?.here?.dungeon?.siteId ?? null : null;
-  // Round 244: an easter egg's character has a figure of its own (Eduardo, or Bambieshart fallen), which stands there.
+  // Round 249: an easter egg's character has a figure of its own (Eduardo, or Bambieshart fallen), which stands there.
   const legacyFigure = onRoad ? state.road?.here?.dungeon?.figure ?? null : null;
   const legacy = useMemo(() => {
     const bundle = legacyId ? state.legacy?.[legacyId] : null;

@@ -112,7 +112,7 @@ Wandering Examiner or a Rememberer; a gate by a Gatekeeper of the Next Bit), and
 and voice come from pools in `characters.js`, in the style guide's voice. The same site, step and seed give the same
 character. The web client shows the description in words beside a plain cloaked figure.
 
-Two authored characters are off the curriculum (round 244, `server/src/road/eggs.js`): Eduardo on Micromort Mountain
+Two authored characters are off the curriculum (round 249, `server/src/road/eggs.js`): Eduardo on Micromort Mountain
 and Bambieshart from Zanzibart, met twice. Their conversations count on the road (the step, the journal) and mark
 nothing in the curriculum, and the rails never lead to them.
 

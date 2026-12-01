@@ -1,4 +1,4 @@
-# Round 244 architecture
+# Round 249 architecture
 
 **Conversational round, logged after the build.** Opened 2026-11-30 on the owner's request
 ([`trail/interview.md`](trail/interview.md)); events in [`trail/journal.md`](trail/journal.md). No Codex critique (the

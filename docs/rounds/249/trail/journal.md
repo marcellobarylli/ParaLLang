@@ -1,4 +1,4 @@
-# Journal: round 244
+# Journal: round 249
 
 Append only. Times are UTC. Occurred is when the event happened; Recorded is when the row was written. The round was
 logged after the build: times before the record are unknown.
@@ -6,7 +6,7 @@ logged after the build: times before the record are unknown.
 | # | Occurred | Recorded | Event | Actor | What | Record |
 |---|---|---|---|---|---|---|
 | 1 | 2026-11-30 unknown | 2026-12-01 04:55 | round-opened | Owner | Micromort Mountain and Bambieshart as easter eggs of the road; coordinate with the session working on the Angkor Wat gates | `interview.md` |
-| 2 | 2026-11-30 unknown | 2026-12-01 04:55 | decision | Claude (Opus 5.5) | Round 244 (the other session took 243), in the worktree `.claude/worktrees/road-easter-eggs` on branch `claude/road-easter-eggs`, out of the other session's files | `interview.md` |
+| 2 | 2026-11-30 unknown | 2026-12-01 04:55 | decision | Claude (Opus 5.5) | Round 249 (the other session took 243), in the worktree `.claude/worktrees/road-easter-eggs` on branch `claude/road-easter-eggs`, out of the other session's files | `interview.md` |
 | 3 | 2026-11-30 unknown | 2026-12-01 04:55 | answer | Owner | Eggs found on the map only (the rails never lead there); dying Bambieshart in a legacy dungeon; once per save slot; no Codex critique | `interview.md` |
 | 4 | 2026-11-30 unknown | 2026-12-01 04:55 | built | Claude (Opus 5.5) | `server/src/road/eggs.js`, its hooks in `service.js`; the map's marks, the egg's figure kept in its dungeon, the `fallen` figure; The Last Wall in six packs (five written by a subagent from the Italian) | `../architecture.md` |
 | 5 | 2026-12-01 unknown | 2026-12-01 04:55 | amendment | Owner | No rails switch: Continue first, See map second; remove the rails settings code | `interview.md` |

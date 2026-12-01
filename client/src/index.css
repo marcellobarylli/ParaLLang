@@ -398,7 +398,7 @@ textarea { font: inherit; font-size: 16px; resize: none; line-height: 1.35; over
 .map-ahead.picked .sign { outline: .7px solid #fff; outline-offset: .8px; }
 .map-ahead:focus-visible .sign { outline: .7px solid var(--link); outline-offset: .8px; }
 .kind-tag.kind-egg { background: #c9b6f2; }
-/* Round 244: the easter eggs' marks on the map (Road.jsx EggMark). They move, whatever the system's Reduce motion
+/* Round 249: the easter eggs' marks on the map (Road.jsx EggMark). They move, whatever the system's Reduce motion
    says: the owner's standing rule (CLAUDE.md, round 212). */
 .egg-mark { stroke-linejoin: round; stroke-linecap: round; }
 .egg-mountain .rock { fill: #8f8a84; stroke: #000; stroke-width: .45; }

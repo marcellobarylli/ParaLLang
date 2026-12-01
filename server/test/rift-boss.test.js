@@ -93,7 +93,7 @@ test('both packs put Errata in The Rift, reviewing every earlier vocabulary file
     const locationIds = new Set([...encounters.values()].filter(({ encounter }) => !encounter.party_of && encounter.id !== 'high_gate_bambieshart' && encounter.id !== 'micromort_eduardo' && encounter.id !== 'bambieshart_last_wall')
       .flatMap(({ encounter }) => encounter.objectives.flatMap((objective) => objective.target_vocabulary_ids)));
     // Its non-target word for minutes sits in Flick's party file and is not reviewed either.
-    // Round 113: The High Gate is an optional side encounter; its word (montagna) is not part of the boss's review. The same holds for Eduardo's three words on Micromort Mountain, and (round 244) for the new words of The Last Wall.
+    // Round 113: The High Gate is an optional side encounter; its word (montagna) is not part of the boss's review. The same holds for Eduardo's three words on Micromort Mountain, and (round 249) for the new words of The Last Wall.
     const reviewed = (entry) => (!partyIds.has(entry.id) || locationIds.has(entry.id)) && !['minuti', 'minutos', 'montagna', 'montana', 'aiuto', 'ayuda', 'cima', 'festa', 'fiesta', 'acqua', 'agua', 'addio', 'adios'].includes(entry.id);
     assert.equal(definition.narrationEntries.length, vocabulary.entries.filter(reviewed).length, 'its chips cover every location encounter entry');
     for (const file of files) assert.match(vocabulary.version, new RegExp(file.replace('_', '-')), `${file} is still one of the files`);

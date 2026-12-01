@@ -1,7 +1,7 @@
-# Round 244: The Last Wall. Bambieshart from Zanzibart, met at the High Gate (round 113), is found again ten walks
+# Round 249: The Last Wall. Bambieshart from Zanzibart, met at the High Gate (round 113), is found again ten walks
 # later, collapsed against a wall, dying, as he said he would be. The player offers him water, tells him he is their
 # friend and says goodbye. On the road he is found in The Kiln (server/src/road/eggs.js).
-# Round 244: German version authored by Claude; awaits a native speaker's review.
+# Round 249: German version authored by Claude; awaits a native speaker's review.
 id: bambieshart_last_wall
 character: characters/enemies/wanderer_bambieshart_fallen.yaml
 location: the_last_wall

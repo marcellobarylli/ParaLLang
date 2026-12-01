@@ -131,7 +131,7 @@ function wanderer(b) {
   box(C.staff, 0.05, 1.98, 0.05, 0.46, 0, 0.24);
 }
 
-// Round 244: Bambieshart found again, dying, as he said he would be: sitting on a fallen block, collapsed back against a
+// Round 249: Bambieshart found again, dying, as he said he would be: sitting on a fallen block, collapsed back against a
 // piece of wall, his legs out across the brocade he has spread on the floor, his staff fallen, and the candle of his
 // face tipped to one side and guttering. The wall is part of the figure, so he has one to lean on at any site.
 function fallen(b) {
@@ -195,7 +195,7 @@ export const FIGURES = Object.freeze({
   bookworm: Object.freeze({ build: bookworm, scale: 1, focus: 1.38, clearance: 0 }),
   wanderer: Object.freeze({ build: wanderer, scale: 0.86, focus: 1.44, clearance: 0 }),
   hiker: Object.freeze({ build: hiker, scale: 1, focus: 1.34, clearance: 0 }), // round 133: Eduardo, seated, with his hat at 1.7 m
-  fallen: Object.freeze({ build: fallen, scale: 1, focus: 1.22, clearance: 0 }), // round 244: Bambieshart, dying, on the road's easter egg
+  fallen: Object.freeze({ build: fallen, scale: 1, focus: 1.22, clearance: 0 }), // round 249: Bambieshart, dying, on the road's easter egg
   erratum: Object.freeze({ build: erratum, scale: 0.84, focus: 1.47, clearance: 0.21 }),
 });
 
