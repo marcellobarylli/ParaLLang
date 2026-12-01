@@ -544,3 +544,17 @@ git diff --check
 ```
 
 The automated CLI tests use deterministic fake executables and never discover real CLIs, read credentials, or consume subscription quota. They prove process, isolation, schema, rollback, and error integration—not live-model teaching quality. Browser speech remains independent of the provider; actual voice and speaker quality must still be checked on the target device.
+
+## Licence
+
+ParaLLang is © 2026 Marcello Barylli, **all rights reserved** (see [`LICENSE`](LICENSE)). You may play the hosted game
+and share it, unaltered and with credit, for non-commercial purposes; nothing in this repository may be copied,
+modified or used commercially without written permission. Third-party assets keep their own licences, named above.
+
+## The portfolio trailer
+
+`client/public/trailer/` holds the looping trailer (GIF, MP4, poster) and `portfolio.json`, the entry the owner's
+portfolio page (marcellobarylli.github.io) is built from; they are served at
+`https://marcellobarylli.github.io/ParaLLang/trailer/`. The footage is filmed by `client/scripts/trailer/capture.mjs`
+and `descent.mjs` (the installed Chrome, headless, on a stopped page clock) and cut by `assemble.sh`, with the title
+card from `title.mjs`.

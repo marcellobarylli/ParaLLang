@@ -1,0 +1,11 @@
+{
+  "title": "ParaLLang",
+  "lede": "ParaLLang. This is a story about a world that is written down, where every word you translate is a spell and every spell is a stitch, sewing two worlds a little closer together. Walk far enough and the land behind you begins to sink, and polite figures in mushroom caps climb out of the ground to thank you for it.",
+  "body": "Learn a new language by setting out on a journey and speaking to the characters of this world.",
+  "gif": { "src": "https://marcellobarylli.github.io/ParaLLang/trailer/parallang-trailer.gif", "width": 640, "height": 360, "bytes": 13295253, "seconds": 40.5, "loops": "forever" },
+  "mp4": { "src": "https://marcellobarylli.github.io/ParaLLang/trailer/parallang-trailer.mp4", "width": 960, "height": 540 },
+  "poster": "https://marcellobarylli.github.io/ParaLLang/trailer/parallang-trailer-poster.jpg",
+  "alt": "The ParaLLang trailer: a flock of lilac boids flies over a jungle at sunset; the camera arcs round Angkor Wat's west front and moat at golden hour; on the map a web of paths appears, the journey is traced and the land under it sinks into a lake ringed by mushrooms; a black hole opens on the road and a follower of the void climbs out, speaking Italian and English, its sentences and their translations in matching colours; another follower says \"Seguimi\" (follow me), goes down its hole and the camera follows it into the dark; the title ParaLLang fades in.",
+  "links": [{ "label": "Play the game", "href": "https://marcellobarylli.github.io/ParaLLang/" }],
+  "notice": "© 2026 Marcello Barylli. All rights reserved. You are welcome to play ParaLLang and share it; it may not be copied, modified or used commercially."
+}
