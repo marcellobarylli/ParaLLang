@@ -5,17 +5,23 @@
     "src": "https://marcellobarylli.github.io/ParaLLang/trailer/parallang-trailer.gif",
     "width": 640,
     "height": 360,
-    "bytes": 13644622,
-    "seconds": 42.4,
-    "loops": "forever"
+    "fps": 10,
+    "bytes": 16782116,
+    "seconds": 64.9,
+    "loops": "forever",
+    "use": "fallback only"
   },
   "mp4": {
     "src": "https://marcellobarylli.github.io/ParaLLang/trailer/parallang-trailer.mp4",
     "width": 960,
-    "height": 540
+    "height": 540,
+    "fps": 30,
+    "bytes": 5416011,
+    "seconds": 64.9,
+    "use": "play this: <video autoplay loop muted playsinline>"
   },
   "poster": "https://marcellobarylli.github.io/ParaLLang/trailer/parallang-trailer-poster.jpg",
-  "alt": "The ParaLLang trailer: a flock of lilac boids flies over a jungle at sunset; the camera arcs round Angkor Wat's west front and moat at golden hour; on the map a web of paths appears, the journey is traced and the land under it sinks into a lake ringed by mushrooms; a black hole opens on the road and a follower of the void climbs out and speaks, half in Italian and half in English, and its translation appears one word at a time, each Italian sentence taking the colour of its English one as the words arrive; another follower's line appears word by word in both languages at once, ending \"Seguimi\" (follow me); it goes down its hole and the camera follows it into the dark; the title ParaLLang fades in.",
+  "alt": "The ParaLLang trailer: the sun sets over a jungle canopy; from the ground, a flock of boids crosses the sky with a hunter on its tail; the camera arcs round Angkor Wat's west front and moat at golden hour; on the map a web of paths appears, the journey is traced and the land under it sinks into a lake ringed by mushrooms; a black hole opens on the road and a follower of the void climbs out and greets you in Spanish, its English translation appearing word by word as each Spanish sentence takes the matching colour; another follower's line appears one word at a time in Spanish and English together, ending \"Sígueme\" (follow me); it goes down its hole, the camera follows it into the dark, and the name ParaLLang comes up among the falling spores.",
   "links": [
     {
       "label": "Play the game",
