@@ -41,7 +41,9 @@ export const DESCENT = Object.freeze({
 });
 const loadHollow = () => import('@parallang/aesthetic/hollow');
 const quaternionLooking = (eye, target, up) => new Quaternion().setFromRotationMatrix(new Matrix4().lookAt(eye, target, up));
-const hollowSpread = () => { try { const value = Number(globalThis.localStorage?.getItem('parallang.hollowSpread')); return [1, 2, 2.5].includes(value) ? value : 1; } catch { return 1; } };
+// The owner (2026-12-01): 2.5 by default; the developer's setting (`parallang.hollowSpread`: 1, 2 or 2.5) overrides it.
+export const HOLLOW_SPREAD = 2.5;
+const hollowSpread = () => { try { const value = Number(globalThis.localStorage?.getItem('parallang.hollowSpread')); return [1, 2, 2.5].includes(value) ? value : HOLLOW_SPREAD; } catch { return HOLLOW_SPREAD; } };
 
 /**
  * Starts rendering the road of `seed` into `canvas`. Throws if WebGL is not available.

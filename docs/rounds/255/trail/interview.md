@@ -49,3 +49,10 @@ cheaply only when it is needed etc."
 - **Old saves.** Options offered: old saves keep 88 m, new games the wide spacing (recommended); move old saves over (the nearest new site, earlier pulls redrawn on the new sites); old saves start over. **Answer:** "Move old saves over"
 - **Walks.** Options offered: about as long as now, the glide faster (recommended); longer walks. **Answer (verbatim):** "longer walks is good, so long as the next encounter is loaded in the background we actually save time so its fine"
 - **Read as:** two developer settings, the graph's spacing (1×, 2×, 2.5×) and a Hollow-only spread (1×, 2×, 2.5×), so the owner can compare; the players' default stays 1× until the owner has tried them; a change of the graph's spacing moves a save over; towns keep 88 m streets; walks get longer at the same speed, with the next conversation prepared during the walk.
+
+### Q5 (11:48): which spread the Hollow uses by default
+- **Options offered:** spread 2.5 (recommended); the map's spacing (1×)
+- **Answer:** "Spread 2.5"
+
+### Q6 (11:48): the owner on the crack shot (unprompted, with a picture of it)
+- **Answer (verbatim):** "looks good but the crack should be 2x as wide and there should be a platform that is made of an inner root inside the tree, pls make the shape organic. the follower should stand inside the tree in front of the player, at normal encounter distance. both you and the follower are on the inner root, with more hollow tree below. also I see the ground that the trees are on is bright, it should be as dark as the trees, with only the space inbetween illuminated (already looks good lighting wise), ceiling is good too"

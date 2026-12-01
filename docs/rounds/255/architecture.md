@@ -341,3 +341,23 @@ card with the map back. Pictures in [`shots/`](shots/). Open: the owner's look a
 against 2.5, [`shots/02`](shots/02-out-of-the-crack-spread-1x.jpg) against
 [`shots/03`](shots/03-out-of-the-crack-spread-2.5x.jpg)); step 4b, the graph's spacing, proposed as a session of its
 own; the frame time before and after; the lore book; findings and the close. Not seen on a phone.
+
+## Amendment (2026-12-01): the owner on the crack shot (after seeing it)
+
+The owner chose the Hollow's spread, "Spread 2.5", and then, on the crack shot: "the crack should be 2x as wide and
+there should be a platform that is made of an inner root inside the tree, pls make the shape organic. the follower
+should stand inside the tree in front of the player, at normal encounter distance. both you and the follower are on
+the inner root, with more hollow tree below. also I see the ground that the trees are on is bright, it should be as
+dark as the trees, with only the space inbetween illuminated (already looks good lighting wise), ceiling is good too"
+([`trail/interview.md`](trail/interview.md), Q5 and Q6).
+
+1. **Spread 2.5 by default** (`HOLLOW_SPREAD` in `client/src/scene/roadView.js`); the developer's setting
+   (`parallang.hollowSpread`, step 4b) overrides it.
+2. **The crack is 8 m wide** (it was 4).
+3. **The inner root** replaces the ledge: a root of 1.8 m runs across the inside of the tree, wavering, from the wall
+   behind the camera, under the camera and the follower, and out through the crack's foot into the cave; a branch
+   goes into the side wall and a thinner root hangs down into the dark of the trunk below. Its top is the standing
+   height; it is dark, catching a little blue towards the crack.
+4. **The follower stands on the root 6.5 m in front of the camera** (the road's distance at a site, round 247),
+   facing the player, between the player and the crack; the camera at eye height on the root.
+5. **The floor is as dark as the trunks' feet**; the pale blue is the fog between the trees. The roof is unchanged.

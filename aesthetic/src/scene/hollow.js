@@ -31,13 +31,16 @@ export const HOLLOW = Object.freeze({
   trunk: Object.freeze({ radius: 15, vary: 0.3, flare: 2.4, flareShare: 0.12, sides: 10, rows: 16, far: 1100 }),
   roots: Object.freeze({ radius: 6, sag: 24, wander: 16, sides: 6, tubular: 10, reach: 2200 }),
   fog: Object.freeze({ near: 300, far: 3000, colour: Object.freeze([0.63, 0.75, 0.8]) }),
-  floor: Object.freeze([0.8, 0.88, 0.9]),
+  floor: Object.freeze([0.2, 0.25, 0.28]), // the owner: the floor as dark as the trees; the light is the space between
   roof: Object.freeze([0.09, 0.12, 0.15]),
   bark: Object.freeze({ low: Object.freeze([0.24, 0.3, 0.34]), high: Object.freeze([0.07, 0.09, 0.12]) }),
   rootColour: Object.freeze([0.1, 0.13, 0.16]),
   writing: 0.125, // texture repeats per metre (a glyph a little over a metre tall)
   inside: Object.freeze({ radius: 10, wall: 2.2, sides: 48, colour: Object.freeze([0.025, 0.028, 0.032]), rim: Object.freeze([0.3, 0.4, 0.47]), glow: 0.7, writing: 0.3 }),
-  crack: Object.freeze({ width: 4, height: 58, below: 9, rows: 48, jag: 0.35, ledge: 0.4 }),
+  crack: Object.freeze({ width: 8, height: 58, below: 9, rows: 48, jag: 0.35 }), // the owner: twice as wide
+  // The inner root the player and the follower stand on, across the inside of the tree and out through the crack's
+  // foot; the follower `talk` metres in front of the camera (the road's distance at a site, round 247).
+  root: Object.freeze({ radius: 1.8, talk: 6.5, camera: 0.7, eye: 1.55 }),
   ledgeAt: 0.5, // of the cave's height: where the ledge (and the follower) is
   black: Object.freeze({ far: 160 }), // metres the black fog clears to before the blue comes
 });
@@ -220,24 +223,37 @@ export function createHollow({ graph, at, facing, uniforms, spread = 1, seed = 2
   const inside = new Mesh(insideGeometry(theta0, ledge, seed + 4), materials.inside);
   inside.name = 'hollow:inside';
   scene.add(inside);
-  // The ledge in the crack, and the follower of the void on it, facing in.
-  const { radius, wall } = HOLLOW.inside;
-  const lip = new MeshBuilder(rng);
-  const box = new BufferGeometry().copy(new LatheGeometry([new Vector2(0.01, 0), new Vector2(1, 0), new Vector2(1, 1), new Vector2(0.01, 1)], 4));
-  lip.add('inside', box, { matrix: M(fx * (radius + wall / 2), ledge - HOLLOW.crack.ledge, fz * (radius + wall / 2), -theta0 + Math.PI / 4, HOLLOW.crack.width * 0.3, HOLLOW.crack.ledge, wall * 0.45), uv: 'box', uvScale: HOLLOW.inside.writing, color: HOLLOW.inside.colour, jitter: 0 });
-  box.dispose();
-  scene.add(lip.build(materials, 'hollow-ledge'));
+  // The inner root across the tree, the player and the follower on it: an organic root, not a ledge. It runs from
+  // the wall behind the camera, under the camera and the follower, and out through the foot of the crack; a branch
+  // goes to the side wall and a thinner one hangs down into the dark of the trunk below.
+  const { radius } = HOLLOW.inside;
+  const { radius: rootRadius, talk, camera: back, eye } = HOLLOW.root;
+  const [sx, sz] = [-fz, fx];
+  const along = (a, side, y) => new Vector3(fx * a + sx * side, y, fz * a + sz * side);
+  const top = ledge - rootRadius; // the root's centre: its top is the ledge's height
+  const cameraAt = -back * radius;
+  const followerAt = cameraAt + talk;
+  const inner = new MeshBuilder(rng);
+  const rootColour = (x, y, z) => mixColour(HOLLOW.inside.colour, mixColour(HOLLOW.inside.colour, HOLLOW.inside.rim, 0.5), smooth01(((x * fx + z * fz) / radius - 0.1) / 1.1) * smooth01((y - top + rootRadius) / (2 * rootRadius)));
+  const grow = (points, r0, r1, tubular = 24) => {
+    const geometry = taperedTube(new CatmullRomCurve3(points), tubular, 9, r0, r1);
+    inner.add('inside', geometry, { uv: 'box', uvScale: HOLLOW.inside.writing, color: rootColour, jitter: 0.1 });
+    geometry.dispose();
+  };
+  grow([along(-1.15 * radius, 1.4, top - 3.2), along(-0.88 * radius, 0.7, top - 0.7), along(cameraAt, 0, top), along((cameraAt + followerAt) / 2, -0.6, top + 0.12), along(followerAt, 0, top), along(0.55 * radius, 0.5, top - 0.5), along(1.35 * radius, 0.2, top - 4.5)], rootRadius * 1.3, rootRadius * 0.75, 40);
+  grow([along((cameraAt + followerAt) / 2, -0.8, top - 0.2), along(-0.25 * radius, -0.7 * radius, top - 1.8), along(-0.15 * radius, -1.08 * radius, top - 5)], rootRadius * 0.85, rootRadius * 0.45);
+  grow([along(-0.86 * radius, 0.9, top - 0.6), along(-0.95 * radius, 2.5, top - 9), along(-0.97 * radius, 1.5, top - 24), along(-0.92 * radius, 2.2, top - 40)], rootRadius * 0.6, rootRadius * 0.2);
+  scene.add(inner.build(materials, 'hollow-root-inside'));
   const { group: follower, focus } = createFollower(materials);
-  const stand = radius + wall * 0.45;
-  follower.position.set(fx * stand, ledge, fz * stand);
-  follower.rotation.y = Math.atan2(fz, -fx); // its front (+x) towards the middle of the tree
+  follower.position.copy(along(followerAt, 0, ledge));
+  follower.rotation.y = Math.atan2(fz, -fx); // its front (+x) towards the camera
   scene.add(follower);
   const shot = Object.freeze({
     ledge,
     follower: follower.position.clone(),
     // The crack shot: the camera at the far side of the shaft from the crack, at eye height, looking at the figure.
-    eye: new Vector3(-fx * radius * 0.8, ledge + 1.5, -fz * radius * 0.8),
-    look: new Vector3(fx * stand, ledge + focus * 0.8, fz * stand),
+    eye: along(cameraAt, 0, ledge + eye),
+    look: along(followerAt, 0, ledge + focus * 0.8),
     // Where the camera comes into the tree from the shaft above, looking down.
     top: new Vector3(-fx * radius * 0.2, ledge + 70, -fz * radius * 0.2),
   });
