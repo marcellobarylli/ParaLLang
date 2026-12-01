@@ -102,9 +102,21 @@ export const BOID_SHAPES = Object.freeze({
   cuboid: () => new BoxGeometry(0.4, 0.3, 0.95),
 });
 
+// The owner (2026-12-01): a hunter is a red arrow, the same size as before (about one unit long, pointing along +z,
+// the way it flies): a four-sided head on a square shaft. It is not one of the flocks' shapes.
+function arrow() {
+  const head = new ConeGeometry(0.32, 0.5, 4).applyMatrix4(ALONG).translate(0, 0, 0.2).toNonIndexed();
+  const shaft = new BoxGeometry(0.13, 0.13, 0.55).translate(0, 0, -0.3).toNonIndexed();
+  const g = new BufferGeometry();
+  g.setAttribute('position', new Float32BufferAttribute([...head.attributes.position.array, ...shaft.attributes.position.array], 3));
+  return g;
+}
+export const HUNTER = Object.freeze({ shape: 'arrow', colour: Object.freeze([0.86, 0.12, 0.1]) });
+const SHAPES = { ...BOID_SHAPES, arrow };
+
 /** A shape's triangles, flat-shaded: { positions, normals } as flat arrays, one vertex per corner of a face. */
 export function boidShape(name, scale = BOIDS.scale) {
-  let g = BOID_SHAPES[name]();
+  let g = SHAPES[name]();
   if (g.index) g = g.toNonIndexed();
   g.deleteAttribute('normal');
   g.scale(scale, scale, scale);
@@ -506,9 +518,12 @@ export function createBoids(world, { terrain = world.terrain, obstacles = [], fl
       old.mesh.geometry.dispose();
       old.mesh.material.dispose();
     }
-    const shape = names[Math.floor(rng.next() * names.length)];
-    const hue = rng.next();
-    const colour = pastel(hue, 0.6, 0.55); // deeper than a flock's: it is not one of them
+    // A red arrow (HUNTER). The two draws that once chose its shape and hue are still made, so the flocks' draws
+    // after them are what they were.
+    rng.next();
+    rng.next();
+    const [shape, hue] = [HUNTER.shape, 0];
+    const colour = [...HUNTER.colour];
     const base = boidShape(shape, BOIDS.scale * H.scale);
     const corners = base.positions.length / 3;
     const geometry = new BufferGeometry();

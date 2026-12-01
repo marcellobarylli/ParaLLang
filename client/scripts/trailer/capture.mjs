@@ -10,7 +10,7 @@
 // line is round 243's live playtest (docs/rounds/243/talk/1-hub.json, Italian, by the model) put into Spanish for the
 // trailer, all in Spanish (the owner) and cut to the owner's wording; the rest of the conversations are the scripted provider's
 // stand-ins and are not filmed.
-import { mkdir } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { RoadProvider, fullAnswer, moveTo, road, talkHere } from '../../../server/test/road-helpers.js';
 import { api } from '../../../server/test/helpers.js';
@@ -67,7 +67,9 @@ const game = await openGame({
 const wanted = (shot) => !ONLY || ONLY.includes(shot);
 
 // Records `seconds` of the page (or until `until()` in the page is true) at FPS, on the stopped clock.
-async function record(page, shot, { seconds = 5, until = null, most = 60, step = null } = {}) {
+// `log`, evaluated in the page after each frame, is kept beside the frames as log.json.
+async function record(page, shot, { seconds = 5, until = null, most = 60, step = null, log = null } = {}) {
+  const logged = [];
   const dir = join(OUT, shot);
   await mkdir(dir, { recursive: true });
   // Stopped a moment ahead of the page's clock (again, should the page's clock have passed it meanwhile).
@@ -82,9 +84,11 @@ async function record(page, shot, { seconds = 5, until = null, most = 60, step =
     if (step) await step(made / FPS, page);
     await page.clock.runFor(ms);
     if (wanted(shot)) await page.screenshot({ path: join(dir, `${String(made).padStart(4, '0')}.jpg`), type: 'jpeg', quality: 93 });
+    if (log) logged.push(await page.evaluate(log));
     if (until && await page.evaluate(until)) break;
   }
   await page.clock.resume();
+  if (log) await writeFile(join(dir, 'log.json'), JSON.stringify(logged));
   console.log(`${shot}: ${made} frames (${(made / FPS).toFixed(1)} s)`);
   return made;
 }
@@ -204,11 +208,12 @@ await game.run(async ({ page, tap, say, runtime, check }) => {
     for (let n = 0; n < 2400; n += 1) {
       await page.clock.runFor(250);
       chase = await page.evaluate(() => window.__parallangRoad.trailerChase());
-      if (chase.hunter && chase.gap < 12 && chase.away < 26 && chase.away > 6 && chase.up > 0.75) break;
+      // A hunter on its way in (the owner: the shot starts just before it reaches the flock; assemble.sh cuts there).
+      if (chase.hunter && chase.gap > 14 && chase.gap < 30 && chase.away < 26 && chase.away > 6 && chase.up > 0.75) break;
     }
     await page.clock.resume();
     console.log(`the chase: ${JSON.stringify(chase)}`);
-    await record(page, 'boids', { seconds: 7 });
+    await record(page, 'boids', { seconds: 10, log: () => window.__parallangRoad.trailerChase().gap });
     await page.evaluate(() => { const view = window.__parallangRoad; view.director.update = view.__trailerUpdate; view.camera.fov = 60; view.camera.updateProjectionMatrix(); });
     await bare(page, false);
     if (ONLY?.every((shot) => shot === 'boids')) return;
@@ -231,6 +236,10 @@ await game.run(async ({ page, tap, say, runtime, check }) => {
     if (part === 1 && wanted('angkor')) {
       // A slow arc round what the camera holds at the Lion Terrace (the moat and the west front), rising a little.
       await bare(page, true);
+      // The site's marker (its crystal, ring and shaft of light) is not in the shot (the owner: "just remove it").
+      await page.evaluate(() => window.__parallangLevel.world.scene.traverse((object) => {
+        if (object.isMesh && object.geometry?.type === 'CylinderGeometry' && object.geometry.parameters.height === 7) for (const part of object.parent.children) part.visible = false; // the group's own flag is the level's
+      }));
       await page.evaluate(() => {
         const view = window.__parallangLevel;
         const original = view.director.update.bind(view.director);
@@ -250,6 +259,7 @@ await game.run(async ({ page, tap, say, runtime, check }) => {
         view.__trailerUpdate = original;
       });
       await record(page, 'angkor', { seconds: 8 });
+      if (ONLY?.every((shot) => shot === 'angkor')) return;
       await page.evaluate(() => { const view = window.__parallangLevel; view.director.update = view.__trailerUpdate; });
       await bare(page, false);
     }

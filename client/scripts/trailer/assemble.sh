@@ -38,18 +38,21 @@ join_runs() {
 }
 
 seg landscape "$TAKE/landscape" 0 56 1  "fade=in:st=0:d=0.6"
-seg boids    "$TAKE/boids"    0  75 1
-seg angkor   "$TAKE/angkor"   30 84 1
+# The chase from just before the hunters reach the flock (the owner).
+seg boids    "$TAKE/boids"    37 75 1
+seg angkor   "$TAKE/angkor"   30 72 1.3 # shorter, and 1.3 times as fast (the owner)
 # The stitching at about 6.9 times the game's pace (the owner, after trying 1.3: "the stitching animation at 2.3 was
 # better after all", the cut of 2.3 times over a filming at 3); it is filmed at 1.3, so 5.3 here.
 seg stitch   "$TAKE/stitch"   42 350 5.3
+# Its last frame, the mushrooms up, held a second before the cross-fade (the owner).
+ffmpeg -loglevel error -y -i "$WORK/stitch.mp4" -vf "tpad=stop_mode=clone:stop_duration=1.5" -c:v libx264 -crf 12 "$WORK/stitch-held.mp4" && mv "$WORK/stitch-held.mp4" "$WORK/stitch.mp4"
 seg rise     "$TAKE/follower" 78 62 1.3
 # The conversation panel's text, about at its own size in the GIF: 560 x 315 CSS pixels of it.
 HUB=$(crop 1440 330 1120)
 join_runs hub "$TAKE/follower-talks" 18 20 "$HUB" "$TAKE/follower-translated" 0 62 "$HUB"
-# Vessel's line alone (the owner: only it, nothing else): from its arrival, word by word, to 2 s after "Follow me."
-VESSEL=$(crop 1742 906 756)
-join_runs vessel "$DESCENT/vessel-said" 0 30 "$VESSEL" "$DESCENT/vessel-translated" 0 44 "$VESSEL"
+# Vessel's line alone (the owner: only it, nothing else): from its arrival, word by word, to 4 s after "Follow me."
+VESSEL="$(crop 1742 936 756),fillborders=bottom=6:mode=smear" # the edge of the box under it smeared out
+join_runs vessel "$DESCENT/vessel-said" 0 30 "$VESSEL" "$DESCENT/vessel-translated" 0 74 "$VESSEL"
 seg descent  "$DESCENT/descent" 0 1000 1.69 # 1.3 times 1.3 (the owner)
 # The end (the owner): the spores go on falling past in the shaft, and the name comes up slowly among them.
 ffmpeg -loglevel error -y -framerate "$FPS" -i "$DESCENT/shaft/%04d.jpg" -loop 1 -framerate "$FPS" -i "$TITLE" \
