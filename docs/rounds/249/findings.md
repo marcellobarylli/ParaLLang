@@ -50,8 +50,8 @@ one map: the wobbling wanderer, the fallen one lying on his side, the mountain w
 
 ## Decision
 
-Kept as built, on the branch `claude/road-easter-eggs`, to be merged onto round 243 (`claude/angkor-summit`) and then
-to `main` on the owner's word.
+Kept as built. Merged to `main` with rounds 243 to 251 and deployed, on the owner's word ("Yes, go ahead", after a
+status that offered to commit and go on). The round was renumbered from 244: `main` had its own 244.
 
 ## Evidence
 

@@ -42,3 +42,14 @@ rails settings code and unleaded components so that we can keep the code base cl
   where nobody waits) the first button is Continue (the pacing's site) and the second See map, which opens the
   existing map, where a site is picked and walked to. The `rails` display setting, its store action, the switch, the
   list of ways ahead shown off the rails and their styles are removed ("unleaded" read as "unneeded").
+
+The owner, 2026-12-01 (verbatim, a message cut off while it was being answered, then confirmed with "Yes, go ahead"):
+"Once that's done, we can make a framework out of it. Special characters appearing with chance X as one-offs, then
+again for the final encounter. The second special shar should be Celery Man, a man in a silver suit and dark brown
+hair. Then deploy / The micromort level I think has a wine festival as part of this assets. But it might not be wired
+into the level yet so there's only the Eduardo we have to complete it so first encounter and Eduardo then the camera
+moves to the wine festival and completes their on like a wine based mission / be careful btw, main has moved in the
+meantime / btw another agent is also working so pls coordinate"
+
+- **Read as:** this round is committed, merged onto the moved `main` and deployed; the framework, Celery Man and the
+  wine festival are the next round (253).
