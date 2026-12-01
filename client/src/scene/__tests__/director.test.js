@@ -655,3 +655,61 @@ test('an entry from the road walks in at eye height outside the gate, then walks
   expect(d.arrived).toBe(true);
   for (const [from, to] of [[0, 1], [1, 2]]) { d.walk(from, to); run(d, d.arrival + 2, check); expect([d.site, d.arrived]).toEqual([to, true]); }
 });
+
+// Round 251: Angkor Wat's level gate walks five sites from outside the moat to the Bakan's west door. A site with a
+// `stand` is held from there, looking at the site (and `lookUp` above it); the camera turns there on the spot. The
+// walks climb the stairs at a walking pace, measured along the ground.
+describe('Angkor Wat: stands, a turn, and stairs', async () => {
+  const { ANGKOR_WAT } = await import('../../dungeon.js');
+  const { angkorHeightAt } = await import('../levelView.js');
+  const angkor = () => createDirector({ dungeon: ANGKOR_WAT, heightAt: angkorHeightAt, climb: true, levelBox: { minX: -70, maxX: 70, minZ: -70, maxZ: 70 } });
+  const at = (id) => ANGKOR_WAT.sites.findIndex((site) => site.id === id);
+
+  test('a walk ends at the stand, turned to the site, and the hold looks above it by lookUp', () => {
+    const d = angkor();
+    d.enter(at('lion_terrace'));
+    run(d, d.arrival + 0.1);
+    for (const [from, to] of [['lion_terrace', 'reflecting_pool'], ['reflecting_pool', 'terrace_of_honour'], ['terrace_of_honour', 'bakan_stair'], ['bakan_stair', 'bakan_summit']]) {
+      d.walk(at(from), at(to));
+      let worst = 0;
+      run(d, d.arrival + 0.05, (pose, previous) => { worst = Math.max(worst, distance(pose.position, previous.position)); });
+      expect(d.arrived, to).toBe(true);
+      expect(worst, `${to}: no jump`).toBeLessThan(0.5);
+      const site = ANGKOR_WAT.sites[at(to)];
+      const [sx, sz] = site.stand;
+      expect(Math.hypot(d.pose.position[0] - sx, d.pose.position[2] - sz), `${to}: at its stand`).toBeLessThan(0.5);
+      expect(d.pose.position[1] - angkorHeightAt(sx, sz), `${to}: at eye height`).toBeCloseTo(EYE, 0);
+      // It looks at the site: the target is the site, raised by lookUp.
+      const [tx, tz] = site.at;
+      expect(Math.hypot(d.pose.target[0] - tx, d.pose.target[2] - tz), `${to}: looks at its site`).toBeLessThan(0.6);
+      expect(d.pose.target[1], `${to}: looks up by lookUp`).toBeGreaterThan(angkorHeightAt(tx, tz) + site.lookUp);
+    }
+    // At the top: on the Bakan's top step, about 11.5 up, turned round to look out west (+z) over the whole site, level.
+    expect(d.pose.position[1]).toBeGreaterThan(11 + EYE);
+    expect(d.pose.target[2] - d.pose.position[2]).toBeGreaterThan(1.5);
+    expect(Math.abs(d.pose.target[1] - d.pose.position[1])).toBeLessThan(1);
+  });
+
+  test('the steep stairs are climbed at a walking pace, measured along the ground', () => {
+    const flat = measurePath([[0, 12.6], [0, 9.2]]);
+    const climbed = measurePath([[0, 12.6], [0, 9.2]], angkorHeightAt);
+    expect(flat.total).toBeCloseTo(3.4, 5);
+    expect(climbed.total).toBeGreaterThan(flat.total * 1.8); // 6.5 up for 3.5 along
+    expect(climbed.pointAt(climbed.total)).toEqual([0, 9.2]);
+    const d = angkor();
+    d.enter(at('bakan_stair'));
+    run(d, d.arrival + 0.1);
+    d.walk(at('bakan_stair'), at('bakan_summit'));
+    const start = d.time;
+    run(d, d.arrival);
+    expect(d.time - start).toBeGreaterThan(5.4 / WALK_SPEED); // the climb, at a walk
+  });
+
+  test('a site with a stand is approached from the sky to its stand', () => {
+    const d = angkor();
+    d.approach(at('bakan_summit'));
+    run(d, d.arrival + 0.1);
+    const [sx, sz] = ANGKOR_WAT.sites[at('bakan_summit')].stand;
+    expect(Math.hypot(d.pose.position[0] - sx, d.pose.position[2] - sz)).toBeLessThan(0.5);
+  });
+});

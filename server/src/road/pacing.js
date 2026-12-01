@@ -42,6 +42,7 @@ export const PACING = Object.freeze({
   checkpointGap: 1, // conversations between a unit's last lesson (or a failed try) and its checkpoint
   hints: Object.freeze({ lesson: 3, unit: 3, repair: 2, review: 1, checkpoint: 0, gate: 2, void: 1, boids: 1 }), // round 243: `void`, the follower's conversation after a pull; round 245: `boids`, the boidwatcher's
   gateEvery: 3, // round 185: streamlined mode's gate comes after this many units
+  levelGateParts: 5, // round 251: the gate that ends a level (in Angkor Wat) has this many conversations, over all the level's units
   escalation: 0.05, // the share of target language rises by this much per turn
   recent: 8, // scores kept
 });
@@ -102,8 +103,39 @@ export function gateDue(curriculum, progress) {
   const units = curriculum.units.slice(from, done);
   const gateId = units.at(-1).id;
   const part = progress.gates?.[gateId]?.parts ?? 0;
+  // Round 251: the gate that ends a level is the level's own: PACING.levelGateParts conversations over all its units.
+  if (endsLevel(curriculum, done - 1)) {
+    const levelUnits = unitsOfLevel(curriculum, done - 1);
+    const groups = levelGateGroups(levelUnits.map((unit) => unit.id));
+    if (part >= groups.length) return null;
+    const cefr = stageCefr(curriculum, units.at(-1));
+    return { kind: 'gate', gateId, unitIds: levelUnits.map((unit) => unit.id), parts: groups.length, level: cefr, part, unitId: groups[part][0], partUnitIds: groups[part], why: `The gate of ${cefr}, ${part + 1} of ${groups.length}.` };
+  }
   if (part >= units.length) return null;
   return { kind: 'gate', gateId, unitIds: units.map((unit) => unit.id), part, unitId: units[part].id, why: `The gate of the last units, ${part + 1} of ${units.length}.` };
+}
+
+const stageCefr = (curriculum, unit) => curriculum.stages?.find((stage) => stage.id === unit?.stageId)?.cefr ?? null;
+/** Round 218: whether the unit at `index` is the last of its level (the next unit's level is another). */
+export function endsLevel(curriculum, index) {
+  const unit = curriculum.units[index];
+  const next = curriculum.units[index + 1];
+  return Boolean(unit && next) && stageCefr(curriculum, unit) !== stageCefr(curriculum, next);
+}
+/** Round 251: the units of the level of the unit at `index`, in order. */
+export function unitsOfLevel(curriculum, index) {
+  const cefr = stageCefr(curriculum, curriculum.units[index]);
+  return curriculum.units.filter((unit) => stageCefr(curriculum, unit) === cefr);
+}
+/** Round 251: a level's unit ids cut into PACING.levelGateParts runs in order, as even as they go (12 units: 2, 3, 2, 3, 2). */
+export function levelGateGroups(unitIds) {
+  const parts = Math.min(PACING.levelGateParts, unitIds.length);
+  return Array.from({ length: parts }, (_, p) => unitIds.slice(Math.round((p * unitIds.length) / parts), Math.round(((p + 1) * unitIds.length) / parts)));
+}
+/** Round 251: how many conversations the gate whose last unit is at `index` has. */
+export function gatePartsAt(curriculum, index) {
+  if (endsLevel(curriculum, index)) return levelGateGroups(unitsOfLevel(curriculum, index)).length;
+  return index + 1 - Math.floor(index / PACING.gateEvery) * PACING.gateEvery;
 }
 
 /**
@@ -162,8 +194,9 @@ export function levelRose(curriculum, before, after) {
  * `index` is complete, with the marks it had or full marks, and its gates are played; the unit at `index` and all
  * after it are untouched. With `gate`, the learner stands before the gate that closes the unit at `index` instead:
  * streamlined, the last conversation of the gate of its three units; otherwise the unit's own gate, its lessons done.
+ * Round 251: with `first` too (streamlined), the gate's first conversation, so all of it can be walked.
  */
-export function jumpProgress(curriculum, progress, { index, gate = false, streamlined = false, step = 0 }) {
+export function jumpProgress(curriculum, progress, { index, gate = false, first = false, streamlined = false, step = 0 }) {
   const lessons = {};
   const checkpoints = {};
   const gates = {};
@@ -176,7 +209,9 @@ export function jumpProgress(curriculum, progress, { index, gate = false, stream
   for (let end = PACING.gateEvery; end <= complete; end += PACING.gateEvery) {
     const id = curriculum.units[end - 1].id;
     const owed = gate && streamlined && end === complete;
-    gates[id] = { parts: PACING.gateEvery - (owed ? 1 : 0), scores: new Array(PACING.gateEvery - (owed ? 1 : 0)).fill(1), step };
+    // Round 251: a gate that ends a level has more conversations; `first` stands before the gate's first of them.
+    const played = owed ? (first ? 0 : gatePartsAt(curriculum, end - 1) - 1) : gatePartsAt(curriculum, end - 1);
+    if (played > 0) gates[id] = { parts: played, scores: new Array(played).fill(1), step };
   }
   if (gate && !streamlined) {
     // The unit's lessons were taught long enough ago for its gate to be offered now.
@@ -184,6 +219,21 @@ export function jumpProgress(curriculum, progress, { index, gate = false, stream
     for (const lesson of curriculum.units[index].lessons) lessons[lesson.id] = full(taught);
   }
   return { lessons, checkpoints, gates, recent: [...(progress.recent ?? [])], sinceReview: 0 };
+}
+
+/**
+ * Round 251: the objectives of one conversation of the gate that ends a level, over the units of its run: three, the
+ * k-th from unit k (round the run) and its k-th lesson, so units and lessons mix. The third objective of each lesson,
+ * which neither the unit's conversation (the first) nor an earlier gate (the second) asked for.
+ */
+export function composeLevelGatePart(curriculum, unitIds) {
+  const units = unitIds.map((id) => curriculum.units.find((unit) => unit.id === id)).filter(Boolean);
+  if (!units.length) return [];
+  return Array.from({ length: 3 }, (_, k) => {
+    const unit = units[k % units.length];
+    const lesson = unit.lessons[k % unit.lessons.length];
+    return [lesson.id, lesson.objectives[2 % lesson.objectives.length].id];
+  });
 }
 
 /** Round 185: the objectives of one conversation of a gate: an objective of each of the unit's lessons, the second where there is one. */

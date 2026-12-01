@@ -56,7 +56,7 @@ import { graphFor, parseNodeId } from './graph.js';
 import { placeName } from './characters.js';
 import { ROAD_PLACE, buildRoadDefinition, describeActivity, legacyDungeonFor, legacyGateFor, objectivesOf } from './encounters.js';
 import { entriesFor, selectPassage } from '../narration.js';
-import { PACING, composeCheckpoint, composeGatePart, composeReview, composeUnit, emptyProgress, jumpProgress, nextGate, overview, plan, position, record, scoreOf, stageAt, stageLabel, stageRose, streamlineProgress } from './pacing.js';
+import { PACING, composeCheckpoint, composeGatePart, composeLevelGatePart, composeReview, composeUnit, emptyProgress, jumpProgress, nextGate, overview, plan, position, record, scoreOf, stageAt, stageLabel, stageRose, streamlineProgress } from './pacing.js';
 import { PULL, pullKey, withPulls } from './pulls.js';
 import { EGG, eggDefinition, eggDungeon, eggFinished, eggSites, eggsOf, settleEggs } from './eggs.js';
 
@@ -148,7 +148,7 @@ function commit(curriculum, progress, step, activity, isDueObjective) {
   if (activity.kind === 'review' || activity.kind === 'boids') return { ...kept, picks: composeReview(curriculum, progress, step, isDueObjective) }; // round 245: the boidwatcher's too
   if (activity.kind === 'checkpoint') return { ...kept, picks: composeCheckpoint(curriculum, progress, activity.unitId) };
   if (activity.kind === 'unit') return { ...kept, picks: composeUnit(curriculum, activity.unitId) };
-  if (activity.kind === 'gate') return { ...kept, picks: composeGatePart(curriculum, activity.unitId) }; // round 185
+  if (activity.kind === 'gate') return { ...kept, picks: activity.partUnitIds ? composeLevelGatePart(curriculum, activity.partUnitIds) : composeGatePart(curriculum, activity.unitId) }; // rounds 185, 243
   return kept;
 }
 
@@ -641,7 +641,7 @@ export const roadMethods = {
       kind: activity.kind, title: definition.road.title, score: Math.round(score * 100) / 100,
       ...(egg ? { egg: activity.egg } : {}), // round 249
       ...(activity.kind === 'checkpoint' ? { passed: score >= PACING.checkpointPass, needed: PACING.checkpointPass } : {}),
-      ...(activity.kind === 'gate' ? { part: (activity.part ?? 0) + 1, of: activity.unitIds?.length ?? 1 } : {}), // round 185
+      ...(activity.kind === 'gate' ? { part: (activity.part ?? 0) + 1, of: activity.parts ?? activity.unitIds?.length ?? 1 } : {}), // rounds 185, 243
       ...(before.unit && after.unit?.id !== before.unit.id ? { opened: after.unit ? { unitId: after.unit.id, unitTitle: after.unit.title } : { complete: true } } : {}),
     };
     // Round 245: the follower of the boids met: he comes once more exactly BOIDWATCHER.again hops from here.
@@ -737,7 +737,7 @@ export const roadMethods = {
 
   // Round 213: the developer's jump (Settings, "Developer"): the learner is put down at a unit of the curriculum,
   // every unit before it complete, where they stand on the road. `gate` puts them before the gate that closes the
-  // unit instead (streamlined: its last conversation). `unpull` forgets the pulls, so that one can be watched again.
+  // unit instead (streamlined: its last conversation, or with `first` its first, round 251). `unpull` forgets the pulls, so that one can be watched again.
   // Nothing is pulled by a jump itself: a pull comes of the conversation that crosses a level.
   async jumpRoad(learnerId, request) {
     assertLearnerId(learnerId);
@@ -745,13 +745,14 @@ export const roadMethods = {
     const index = curriculum.units.findIndex((unit) => unit.id === request?.unitId);
     if (index < 0) throw validationError('Unknown unit.');
     const gate = request.gate === true;
+    const fromStart = gate && request.first === true; // round 251: before the gate's first conversation, not its last
     return this.serialized(learnerId, async () => {
       const envelope = await this.loadEnvelope(learnerId);
       const staged = clone(envelope);
       const road = envelope.road ? this.wholeRoad(envelope.road) : freshRoad(this.roadSeed(), curriculum);
       const streamlined = isStreamlined(road);
       if (gate && streamlined && (index + 1) % PACING.gateEvery !== 0) throw validationError('No gate closes that unit.');
-      const progress = jumpProgress(curriculum, road.progress, { index, gate, streamlined, step: road.step });
+      const progress = jumpProgress(curriculum, road.progress, { index, gate, first: fromStart, streamlined, step: road.step });
       const next = { ...road, progress, current: null, dungeon: null, dungeonSite: null, narration: null };
       if (request.unpull === true) { delete next.pulled; delete next.pullsSeen; }
       // A unit's conversation waits where the learner stands; a gate is in an old place, a walk away.

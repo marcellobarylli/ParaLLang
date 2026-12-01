@@ -143,8 +143,10 @@ test('the gates that end a level stand in Angkor Wat; the others are where they 
   const gate = (index, part) => legacyGateFor(dungeons, curriculum, curriculum.units[index].id, part);
   // Streamlined: the gate after every third unit, three conversations at three sites.
   assert.deepEqual([2, 5, 8, 14, 17, 20, 26].map((index) => gate(index, 0).id), ['ta_prohm', 'the_kiln', 'micromort_mountain', 'the_kiln', 'micromort_mountain', 'ta_prohm', 'micromort_mountain']);
-  assert.deepEqual([0, 1, 2].map((part) => gate(11, part)), [0, 1, 2].map((part) => ({ id: 'angkor_wat', name: 'Angkor Wat', level: 'angkor', site: [
-    { id: 'naga_causeway', name: 'The Naga Causeway' }, { id: 'reflecting_pool', name: 'The Reflecting Pool' }, { id: 'terrace_of_honour', name: 'The Terrace of Honour' }][part] })));
+  // Round 251: the gate that ends a level is five conversations, at the five sites of Angkor Wat's route in order.
+  const route = [{ id: 'lion_terrace', name: 'The Lion Terrace' }, { id: 'reflecting_pool', name: 'The Reflecting Pool' }, { id: 'terrace_of_honour', name: 'The Terrace of Honour' },
+    { id: 'bakan_stair', name: 'The Foot of the Bakan' }, { id: 'bakan_summit', name: 'The Top of the Bakan' }];
+  assert.deepEqual([0, 1, 2, 3, 4].map((part) => gate(11, part)), route.map((site) => ({ id: 'angkor_wat', name: 'Angkor Wat', level: 'angkor', site })));
   assert.equal(gate(23, 0).id, 'angkor_wat');
   assert.equal(endsLevel(curriculum, curriculum.units.length - 1), false); // the last unit ends the curriculum, not a level
   // Without Angkor Wat's file the gates go round as before.

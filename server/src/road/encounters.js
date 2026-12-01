@@ -7,7 +7,9 @@
 import { worldFor } from '../content-loader.js';
 import { BIOMES, hash } from './terrain.js';
 import { CHECKPOINT_ROLES, REVIEW_ROLES, boidwatcherFor, characterFor, followerFor, placeName, roleFor } from './characters.js';
-import { PACING } from './pacing.js';
+import { PACING, endsLevel } from './pacing.js';
+
+export { endsLevel };
 
 export const ROAD_PLACE = Object.freeze({ id: 'the_long_way', name: 'The Journey 2: Journathan Returns (again)' });
 
@@ -22,13 +24,7 @@ export const LEGACY_ORDER = Object.freeze(['ta_prohm', 'the_kiln', 'micromort_mo
 // 213) stands in Angkor Wat, whatever the turn of LEGACY_ORDER would give. The other gates go round LEGACY_ORDER as
 // before, so none of them moves; Angkor Wat is in no turn.
 export const LEVEL_GATE = 'angkor_wat';
-const stageCefr = (curriculum, unit) => curriculum.stages?.find((stage) => stage.id === unit?.stageId)?.cefr ?? null;
-/** Round 218: whether the unit at `index` is the last of its level (the next unit's level is another). */
-export function endsLevel(curriculum, index) {
-  const unit = curriculum.units[index];
-  const next = curriculum.units[index + 1];
-  return Boolean(unit && next) && stageCefr(curriculum, unit) !== stageCefr(curriculum, next);
-}
+// Round 251: endsLevel lives in pacing.js (the gate that ends a level has its own conversations there too).
 const turnOf = (dungeons) => [...LEGACY_ORDER.filter((id) => dungeons?.has(id)), ...[...(dungeons?.keys() ?? [])].filter((id) => !LEGACY_ORDER.includes(id) && id !== LEVEL_GATE)];
 const placed = (dungeon, site) => Object.freeze({ id: dungeon.id, name: dungeon.name, level: dungeon.level, site: Object.freeze({ id: site.id, name: site.name }) });
 /** The dungeon a unit's gate stands in ({ id, name, level, site: { id, name } }, the site being its start), or null. */
@@ -45,6 +41,8 @@ export function legacyDungeonFor(dungeons, curriculum, unitId) {
  * Round 185: the dungeon a gate of streamlined mode stands in, at the site of its `part`-th conversation (the start
  * first, then the dungeon's other sites in order), in the same shape as legacyDungeonFor's. The gates go round
  * LEGACY_ORDER as the units' gates do: the first gate (after units 1 to 3) is Ta Prohm's.
+ * Round 251: Angkor Wat's file lists its five sites in the order of its route, so the level gate's five
+ * conversations walk it from outside the moat to the Bakan's west door.
  */
 export function legacyGateFor(dungeons, curriculum, gateId, part = 0) {
   const known = turnOf(dungeons);
@@ -81,6 +79,11 @@ function unitOf(curriculum, activity, currentUnitId) {
   const byLesson = activity.lessonId ? curriculum.lessonsById.get(activity.lessonId)?.unit : null;
   return byLesson ?? curriculum.units.find((unit) => unit.id === (activity.unitId ?? currentUnitId)) ?? curriculum.units.at(-1);
 }
+
+// Round 251: a conversation of a level's gate asks over a run of units: their titles, joined.
+const partTitle = (curriculum, activity, unit) => (activity.partUnitIds?.length
+  ? activity.partUnitIds.map((id) => curriculum.units.find((candidate) => candidate.id === id)?.title).filter(Boolean).join(', ')
+  : unit.title);
 
 /**
  * Round 243: what the follower of the void of a `void` activity knows, as the narrator's prompt takes it
@@ -161,7 +164,7 @@ export function describeActivity({ curriculum, seed, node, step, activity, curre
   // Round 185: a gate of streamlined mode is legacyGateFor's dungeon, at the site of its conversation.
   const gateDungeon = activity.kind === 'gate' ? legacyGateFor(dungeons, curriculum, activity.gateId, activity.part) : null;
   const title = activity.kind === 'lesson' ? lesson.title
-    : activity.kind === 'gate' ? `The gate, ${(activity.part ?? 0) + 1} of ${activity.unitIds?.length ?? 1}: ${unit.title}`
+    : activity.kind === 'gate' ? `The ${activity.level ? `${activity.level} gate` : 'gate'}, ${(activity.part ?? 0) + 1} of ${activity.parts ?? activity.unitIds?.length ?? 1}: ${partTitle(curriculum, activity, unit)}`
     : activity.kind === 'unit' ? unit.title // round 173: streamlined mode, the whole unit at once
     : activity.kind === 'repair' ? `${lesson.title}, again`
       : activity.kind === 'checkpoint' ? `The gate: ${unit.title}` : 'Old words, mixed';

@@ -34,6 +34,20 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-12-01: round 251, Angkor Wat's gate: five conversations up the temple
+
+The gate that ends a level (A1 to A2, A2 to B1) is now the level's own: five conversations over all its units (A1's
+twelve in runs of 2, 3, 2, 3, 2), three objectives each, played at five sites of Angkor Wat on a route that starts
+outside the moat and climbs the temple: The Lion Terrace (the moat and the whole west front), The Reflecting Pool (the
+towers in the water), The Terrace of Honour, The Foot of the Bakan (its corner tower overhead) and The Top of the Bakan
+(its west door, the highest point, turned round to the whole site). The galleries' pavilions are open passages, the
+stairs are walked at a walking pace, and a site can name where the camera stands (`stand`, `look_up`). Before, the
+level gate was three conversations over units 10 to 12 at ground level, and the developer's jump "its last
+conversation" showed one; Settings now also jumps to a level gate's first conversation. Seen in the desktop app's
+browser pane at phone size with a scripted server, the walks stepped from the console; **not on a phone**. **Merged to `main` and deployed**
+on the owner's word.
+[Architecture](docs/rounds/251/architecture.md), [findings](docs/rounds/251/findings.md).
+
 ## Addendum 2026-12-01: round 249, two easter eggs on the road; always on rails
 
 Two easter eggs, once per save slot, kept on the save (`envelope.eggs`, `server/src/road/eggs.js`). The first site of
@@ -2474,6 +2488,7 @@ Newest first.
 
 | Round | Date | Topic | Design record | Findings | Commits |
 |---|---|---|---|---|---|
+| 251 | 12-01 | Angkor Wat's gate, the gate that ends a level: five conversations over the level's units, on a route from outside the moat to the top of the Bakan (open gallery passages, stairs climbed, a site's camera stand); a jump to a level gate's first conversation | [243](docs/rounds/251/architecture.md) | [findings](docs/rounds/251/findings.md) | round 251 build, merged to `main` |
 | 249 | 12-01 | Two easter eggs on the road, once per save slot: Micromort Mountain on the first mountain site ahead (Eduardo), Bambieshart at a chance in five a walk and again, dying in The Kiln, ten walks after (The Last Wall, six packs); found on the map only; the On rails switch removed (Continue, See map) | [249](docs/rounds/249/architecture.md) | [findings](docs/rounds/249/findings.md) | round 249 build, branch `claude/road-easter-eggs` |
 | 248 | 12-01 | Smoother flocks: continuous avoidance 5 m clear of trees and mushrooms, eased steering (jerk among trees 193 to 9 m/s³); two hunters 3× the size and 1.3× as fast chase the flocks, which flee and scatter round them; not merged | [248](docs/rounds/248/architecture.md) | [findings](docs/rounds/248/findings.md) | round 248 build, merged to `main` |
 | 247 | 12-01 | The road's default view at a site framed by what it must hold (the figure, its ground, the sky), a gentle sway; a walk's camera at eye height over the ground (it flew up to 92 m over sunk land); no walk into sunk country (the frontier reaches through sunk sites, routes go round them) | [247](docs/rounds/247/architecture.md) | [findings](docs/rounds/247/findings.md) | round 247 build, merged to `main` |

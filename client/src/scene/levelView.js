@@ -22,25 +22,36 @@ const LEVELS = {
   taprohm: { heightAt: taProhmHeightAt, box: { minX: -TA_PROHM.outer, maxX: TA_PROHM.outer, minZ: -TA_PROHM.outer, maxZ: TA_PROHM.outer } },
   // Round 133: The Kiln is Ta Prohm's plan under another theme: the same heights and the same box.
   kiln: { heightAt: taProhmHeightAt, box: { minX: -TA_PROHM.outer, maxX: TA_PROHM.outer, minZ: -TA_PROHM.outer, maxZ: TA_PROHM.outer } },
-  angkor: { heightAt: angkorHeightAt, box: { minX: -70, maxX: 70, minZ: -70, maxZ: 70 } },
+  angkor: { heightAt: angkorHeightAt, box: { minX: -70, maxX: 70, minZ: -70, maxZ: 70 }, climb: true }, // round 251: its walks climb stairs
   // Round 133: the mountain climbs from the valley at +z to the summit plateau at -z; the orbit looks at its middle.
   micromort: { heightAt: micromortHeightAt, box: { minX: -100, maxX: 100, minZ: -200, maxZ: 100, centreY: 50 } },
 };
 // Round 218: the walking surfaces of Angkor Wat (aesthetic/src/scene/temple.js, buildCauseways), so the camera walks
 // on the causeways and the terrace of honour, not through them. Elsewhere the temple grounds are flat at 0. Each
 // surface is a rectangle of its height, eased to the ground over a unit at its edges.
+// Round 251: and the temple's west stairs and tiers (buildTemple), which the level gate's route climbs to the Bakan.
+// A stair is a slope: `y` at z0 (its top) down to `y1` at z1 (its foot).
 const ANGKOR_SURFACES = [
   { x: 3.8, z0: 50, z1: 82, y: 0.82 }, // the naga causeway over the moat
   { x: 7.8, z0: 82, z1: 88, y: 0.82 }, // the landing terrace
   { x: 3.3, z0: 33, z1: 50, y: 0.7 }, // the inner causeway
   { x: 7.8, z0: 28, z1: 33, y: 1 }, // the terrace of honour
+  { x: 3.5, z0: 27, z1: 34, y: 1 }, // its cruciform arm, to the foot of the first stairs
+  { x: 27, z0: -24, z1: 24.2, y: 2.4 }, // the first tier
+  { x: 3.5, z0: 24, z1: 27.4, y: 2.4, y1: 1 }, // its west stairs, from the terrace of honour
+  { x: 18, z0: -16, z1: 16, y: 6.4 }, // the second tier
+  { x: 3, z0: 16, z1: 20, y: 6.4, y1: 2.4 }, // its west stairs
+  { x: 9, z0: -9, z1: 9, y: 12.9 }, // the Bakan
+  { x: 2, z0: 9, z1: 12.5, y: 12.9, y1: 6.4 }, // its steep west stairs
 ];
 const rampIn = (d) => Math.min(1, Math.max(0, d)); // 0 a unit outside the edge, 1 at it
 export function angkorHeightAt(x, z) {
   let y = 0;
   for (const s of ANGKOR_SURFACES) {
     const inside = Math.min(rampIn(s.x - Math.abs(x) + 1), rampIn(z - s.z0 + 1), rampIn(s.z1 - z + 1));
-    y = Math.max(y, s.y * inside);
+    if (inside <= 0) continue;
+    const at = s.y1 === undefined ? s.y : s.y + (s.y1 - s.y) * Math.min(1, Math.max(0, (z - s.z0) / (s.z1 - s.z0)));
+    y = Math.max(y, at * inside);
   }
   return y;
 }
@@ -144,7 +155,7 @@ export function createLevelView(canvas, { dungeon, onArrive = () => {}, onThunde
   const world = createWorld(dungeon.level, { seed: 7 });
   const camera = new PerspectiveCamera(FOV, 1, 0.3, 900);
   const pipeline = createPS1Pipeline(renderer, { uniforms: world.uniforms });
-  const director = createDirector({ dungeon, heightAt: level.heightAt, fov: FOV, levelBox: level.box });
+  const director = createDirector({ dungeon, heightAt: level.heightAt, fov: FOV, levelBox: level.box, climb: level.climb === true });
   director.attract();
   const preset = PRESETS[world.preset];
   const fog = { near: preset.fogNear, far: preset.fogFar };

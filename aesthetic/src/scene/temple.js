@@ -111,13 +111,19 @@ function sides(hx, hz) {
   ];
 }
 
+// Round 251: a pavilion is walked through: a passage as wide as its door (a third of the pavilion) and 85 % of the
+// gallery's height runs through it, between two piers under a lintel, where it was solid stone with a painted door.
+// The camera climbs the west stairs through them to the Bakan (the level gate's route, content/world/dungeons/angkor_wat.yaml).
+export const PASSAGE = Object.freeze({ widthShare: 0.34, heightShare: 0.85 });
 function entrancePavilion(b, F, c, y, depth, height, width) {
   const zc = c - depth / 2;
-  box(b, 'stone', F, 0, y, zc, width, height + 0.8, depth + 1.2);
+  const [door, opening, total, deep] = [width * PASSAGE.widthShare, height * PASSAGE.heightShare, height + 0.8, depth + 1.2];
+  const pier = (width - door) / 2;
+  for (const s of [-1, 1]) box(b, 'stone', F, s * (door + pier) / 2, y, zc, pier, total, deep);
+  box(b, 'stone', F, 0, y + opening, zc, door, total - opening, deep);
   b.add('roof', gable(depth + 2.4, width + 0.6, 2.6), { ...STONE, moss: 0.35, matrix: chain(F, M(0, y + height + 0.8, zc, Math.PI / 2)) });
   b.add('relief', gable(0.4, width * 0.86, 2.3), { ...STONE, matrix: chain(F, M(0, y + height + 0.8, c + 0.8, Math.PI / 2)) });
   b.add('relief', gable(0.4, width * 0.6, 1.8), { ...STONE, matrix: chain(F, M(0, y + height + 1.8, c + 0.62, Math.PI / 2)) });
-  box(b, 'stone', F, 0, y, c + 0.62, width * 0.34, height * 0.85, 0.06, { color: DOOR, moss: 0, grime: 0 });
   for (const s of [-1, 1]) {
     box(b, 'inscription', F, s * width * 0.24, y, c + 0.68, 0.4, height * 0.92, 0.3, { uvScale: 0.4, moss: 0.05 });
   }
