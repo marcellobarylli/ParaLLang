@@ -6,7 +6,7 @@
     "width": 640,
     "height": 360,
     "fps": 10,
-    "bytes": 11784863,
+    "bytes": 11969389,
     "seconds": 43.6,
     "loops": "forever",
     "use": "fallback only"
@@ -16,12 +16,12 @@
     "width": 960,
     "height": 540,
     "fps": 30,
-    "bytes": 3623205,
+    "bytes": 3620294,
     "seconds": 43.6,
     "use": "play this: <video autoplay loop muted playsinline>"
   },
   "poster": "https://marcellobarylli.github.io/ParaLLang/trailer/parallang-trailer-poster.jpg",
-  "alt": "The ParaLLang trailer: the sun sets over a jungle canopy; from the ground, a flock of 25 boids crosses the sunset sky with a red tetrahedron, a hunter, closing in on it; the camera arcs round Angkor Wat's west front and moat at golden hour; on the map a web of paths appears, the journey is traced and the land under it sinks into a lake ringed by mushrooms; a black hole opens on the road and a follower of the void climbs out and greets you in Spanish, its English translation appearing word by word as each Spanish sentence takes the matching colour; another follower's line appears one word at a time in Spanish and English together, ending \"Sígueme\" (follow me); it goes down its hole, the camera follows it into the dark, and the name ParaLLang comes up among the falling spores.",
+  "alt": "The ParaLLang trailer: the sun sets over a jungle canopy; from the ground, a flock of 25 boids crosses the sunset sky with a red tetrahedron, a hunter, closing in on it; a follower of the void greets you in Spanish, its English translation appearing word by word as each Spanish sentence takes the matching colour; the camera arcs round Angkor Wat's west front and moat at golden hour; on the map a web of paths appears, the journey is traced and the land under it sinks into a lake ringed by mushrooms; a black hole opens on the road and a follower climbs out; its line appears one word at a time in Spanish and English together, ending \"Sígueme\" (follow me); it goes down its hole, the camera follows it into the dark, and the name ParaLLang comes up among the falling spores.",
   "links": [
     {
       "label": "Play the game",

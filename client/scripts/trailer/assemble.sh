@@ -64,7 +64,8 @@ ffmpeg -loglevel error -y -f concat -safe 0 -i "$WORK/tail.txt" -c copy "$WORK/t
 # Joined with cross-fades; at the end the spores and the name go to black together, and the loop opens on the land.
 dur() { ffprobe -v error -show_entries format=duration -of csv=p=0 "$WORK/$1.mp4"; }
 X=0.5
-inputs=(landscape boids angkor stitch rise hub vessel tail)
+# The order (the owner: Hub's line before Angkor Wat).
+inputs=(landscape boids hub angkor stitch rise vessel tail)
 args=(); for n in "${inputs[@]}"; do args+=(-i "$WORK/$n.mp4"); done
 filter=""; offset=0
 # Every input on the same time base, from 0, so xfade takes them.
