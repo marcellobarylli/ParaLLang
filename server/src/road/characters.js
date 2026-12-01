@@ -156,14 +156,26 @@ export function roleFor(seed, node, step, roles) {
 }
 
 /**
+ * Round 255: the meeting of a follower of the void. The stitching from A2 to B1 (`descent`) has the meeting marked
+ * `descent` in void.yaml, whatever its pull's number; every other pull takes the others in order by its number, the
+ * last for any pull beyond them. So a jump or a reset that makes A2 to B1 the first pull still meets the descent's.
+ */
+export function meetingFor(followers, { pull, descent = false }) {
+  const lead = followers.meetings.find((meeting) => meeting.descent);
+  if (descent && lead) return lead;
+  const others = followers.meetings.filter((meeting) => !meeting.descent);
+  return others[Math.min(others.length, Math.max(1, pull)) - 1];
+}
+
+/**
  * Round 243: the follower of the void who comes up out of the ground after pull number `pull` (1 for the first), as a
  * character sheet. `followers` is content/world/void.yaml: the meeting of that pull, or the last one for a later
  * pull. There is no draw: a meeting is authored, and the same for every learner.
  */
-export function followerFor({ followers, pull, node, step, ratio, focus }) {
-  const meeting = followers.meetings[Math.min(followers.meetings.length, Math.max(1, pull)) - 1];
+export function followerFor({ followers, pull, descent = false, node, step, ratio, focus }) {
+  const meeting = meetingFor(followers, { pull, descent });
   return {
-    id: `road_void_${pull}_${node.i}_${node.j}_${step}`,
+    id: `road_void_${pull}${descent ? '_descent' : ''}_${node.i}_${node.j}_${step}`,
     name: meeting.name,
     species: meeting.role,
     personality: { tone: meeting.tone, quirks: [...meeting.quirks], humour_style: 'In the manner of the style guide: the narrator dry and sparing, the character calm, literal and entirely in earnest' },

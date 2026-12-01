@@ -12,6 +12,8 @@ import { PACING, endsLevel } from './pacing.js';
 export { endsLevel };
 
 export const ROAD_PLACE = Object.freeze({ id: 'the_long_way', name: 'The Journey 2: Journathan Returns (again)' });
+// Round 255: where the conversation under the ground is, as the narrator is told it.
+export const HOLLOW_SCENE = Object.freeze({ name: 'a crack in one of the great trees', place: 'the cave under the world' });
 
 const fill = (text, name) => String(text).replaceAll('{name}', name);
 
@@ -89,21 +91,41 @@ const partTitle = (curriculum, activity, unit) => (activity.partUnitIds?.length
  * Round 243: what the follower of the void of a `void` activity knows, as the narrator's prompt takes it
  * (prompts/system/void.txt): the people's beliefs, what this one knows, what it lets fall and what it keeps back.
  */
-export function voidWorld(knowledge, followers, meeting) {
+export function voidWorld(knowledge, followers, meeting, { part = null } = {}) {
   // The owner: each meeting reveals a bit more. What the earlier meetings let fall is given as already said, so this
-  // one builds on it; a meeting that is met again (a pull beyond the last) has all the others before it.
+  // one builds on it; a meeting that is met again (a pull beyond the last) has all the others before it. Round 255: a
+  // meeting's sayings under the ground count as said too, and under the ground its own surface sayings are earlier.
   const before = followers.meetings.slice(0, Math.max(0, followers.meetings.indexOf(meeting)));
-  const earlier = before.length
-    ? before.map((other) => `${other.name} said: ${other.says.join(' ')}`).join(' ')
+  const said = (other) => [...other.says, ...(other.hollow?.says ?? [])].join(' ');
+  const hollow = part === 'hollow' && meeting.hollow ? meeting.hollow : null;
+  const told = [...before.map((other) => `${other.name} said: ${said(other)}`), ...(hollow ? [`${meeting.name} itself, above ground a little earlier, said: ${meeting.says.join(' ')}`] : [])];
+  const earlier = told.length
+    ? told.join(' ')
     : 'Nothing. This is the first of them the foreigner has met, and it gives little away.';
+  const name = meeting.name;
+  // Round 255: where the conversation is (prompts/system/void.txt), and how the descent's two conversations end: the
+  // game adds the follower's last words (the pack's `follower_lines`), so the model leads up to them and no goodbye.
+  const arrival = hollow
+    ? `${name} came up out of a black hole in the ground where the player stood, talked with them, and then led them down it: down a long dark shaft and down the inside of one of the great trees under the world. They are halfway down the tree now, in its dark, at a tall crack in the trunk. ${name} stands in the crack, a black shape against the pale blue light of the cave beyond.`
+    : `A little after the land sank, a black hole opened in the ground where the player stands, and ${name} came up out of it.`;
+  const sight = hollow
+    ? `the black that takes no light, the cap like a mushroom's, the few white points, the stillness; the dark inside the tree, the crack, the pale blue haze of the cave beyond with its trees past counting and the roots along its roof, the spores drifting down, and the writing that covers everything down here`
+    : 'the black that takes no light, the cap like a mushroom\'s, the few white points, the stillness, the hole it came out of and the sunken ground';
+  const last = (words, never) => `\n- HOW THIS CONVERSATION ENDS (this replaces the conversation rules' goodbye): in the reply that ends it, ${name} does not say goodbye and asks nothing. ${name} reacts to what the player said, then makes one short remark that leads towards ${never}. The game adds ${name}'s last words after that line: "${words}" Never write them, nor anything that says the same.`;
+  const ending = !meeting.descent ? ''
+    : hollow ? last('Do you wish to continue the stitching? Well, either way, you have no choice.', 'what the player will do next')
+      : last('Follow me.', 'going below, without saying where');
   return Object.freeze({
     earlier,
     template: 'system/void.txt',
     global: knowledge?.global ?? 'The people of the road believe the roads were built long ago and that the place under the ground is hell.',
     figure: followers.figure,
-    region: meeting.knows,
-    noticed: meeting.says.map((line, index) => `(${index + 1}) ${line}`).join(' '),
-    keeps: meeting.keeps,
+    region: (hollow ?? meeting).knows,
+    noticed: (hollow ?? meeting).says.map((line, index) => `(${index + 1}) ${line}`).join(' '),
+    keeps: (hollow ?? meeting).keeps,
+    arrival,
+    sight,
+    ending,
   });
 }
 
@@ -143,13 +165,16 @@ export function boidWorld(knowledge, boidwatcher, meeting) {
   return Object.freeze({ ...world, template: 'system/boids.txt', earlier: first ? 'Nothing: this is the first time the foreigner has met him.' : world.earlier });
 }
 
+/** Round 255: whether a follower's activity is the descent's (its surface conversation, or the one under the ground). */
+export const isDescent = (activity) => activity?.kind === 'void' && (activity.descent === true || activity.part === 'hollow');
+
 /** What the map and the site card say of an activity at a site, without building its conversation. */
 export function describeActivity({ curriculum, seed, node, step, activity, currentUnitId, dungeons = null, followers = null, boidwatcher = null }) {
   const unit = unitOf(curriculum, activity, currentUnitId);
   const stage = curriculum.stages.find((candidate) => candidate.id === unit.stageId);
   // Round 243: after a pull, a follower of the void: an authored figure, not one of the road's drawn characters.
   if (activity.kind === 'void' && followers) {
-    const character = followerFor({ followers, pull: activity.pull ?? 1, node, step, ratio: stage.ratio, focus: { vocabulary: unit.title, grammar: unit.grammar } });
+    const character = followerFor({ followers, pull: activity.pull ?? 1, descent: isDescent(activity), node, step, ratio: stage.ratio, focus: { vocabulary: unit.title, grammar: unit.grammar } }); // round 255: the descent's own meeting
     return { unit, stage, lesson: null, role: { title: character.species, premise: '' }, title: character.meeting.title, character, dungeon: null };
   }
   // Round 245: the follower of the boids, by chance on the map and once more ten hops after.
@@ -182,10 +207,13 @@ export function describeActivity({ curriculum, seed, node, step, activity, curre
  *   activity               { kind, lessonId?, unitId?, picks? }
  *   currentUnitId          the unit the learner is in (a review speaks at its stage's share of target language)
  */
-export function buildRoadDefinition({ curriculum, language, seed, node, step, activity, currentUnitId, knowledge = null, dungeons = null, followers = null, boidwatcher = null }) {
+export function buildRoadDefinition({ curriculum, language, seed, node, step, activity, currentUnitId, knowledge = null, dungeons = null, followers = null, boidwatcher = null, followerLines = null }) {
   const { unit, stage, lesson, title, character: described, dungeon } = describeActivity({ curriculum, seed, node, step, activity, currentUnitId, dungeons, followers, boidwatcher });
   // Round 243: the follower's meeting is for the prompt (voidWorld), not part of the character's sheet.
   const { meeting = null, ...character } = described;
+  // Round 255: the descent's conversations (isDescent): `hollow` the one under the ground; `closing` their last words.
+  const hollow = activity.kind === 'void' && activity.part === 'hollow';
+  const closing = isDescent(activity) && meeting?.descent ? followerLines?.[hollow ? 'stitching' : 'follow'] ?? null : null;
   const first = character.name.split(' ')[0];
   const teaches = activity.kind === 'lesson' || activity.kind === 'repair' || activity.kind === 'unit';
   const source = objectivesOf(curriculum, activity);
@@ -234,11 +262,11 @@ export function buildRoadDefinition({ curriculum, language, seed, node, step, ac
   const setting = settingOf(town, node.biome, first, { visitor: Boolean(meeting) });
   return Object.freeze({
     encounter: Object.freeze({
-      id: `road_${activity.kind}_${activity.lessonId ?? activity.unitId ?? (activity.kind === 'void' ? activity.pull : null) ?? (activity.kind === 'boids' ? activity.meeting : null) ?? 'mixed'}`, // round 243: a follower's by its pull; round 245: the boidwatcher's by his meeting
+      id: `road_${activity.kind}_${activity.lessonId ?? activity.unitId ?? (activity.kind === 'void' ? activity.pull : null) ?? (activity.kind === 'boids' ? activity.meeting : null) ?? 'mixed'}${hollow ? '_hollow' : ''}`, // round 243: a follower's by its pull; round 245: the boidwatcher's by his meeting; round 255: under the ground apart
       character: 'generated',
       location: ROAD_PLACE.id,
       type: 'dialogue',
-      initial_prompt_template: 'encounter/greeting.txt',
+      initial_prompt_template: hollow ? 'encounter/continuation.txt' : 'encounter/greeting.txt', // round 255: under the ground, the conversation goes on
       turn_prompt_template: 'encounter/dialogue_turn.txt',
       defeat_condition: { type: 'comprehension_and_response', description: `${title} (${unit.title})` },
       max_turns: 20,
@@ -252,9 +280,15 @@ export function buildRoadDefinition({ curriculum, language, seed, node, step, ac
     ambientEntries: Object.freeze([]),
     // What sets a road conversation apart from an authored one (learning-service.js reads these).
     scope: curriculum.vocabulary.entries,
-    world: meeting ? (activity.kind === 'boids' ? boidWorld(knowledge, boidwatcher, meeting) : voidWorld(knowledge, followers, meeting)) : roadWorld(knowledge, language.code, { seed, node, step, cefr: stage.cefr }), // round 155; round 243: the follower's
-    scene: Object.freeze({ name: dungeon ? dungeon.site.name : town ? town.place : place, place: dungeon ? dungeon.name : town ? `the ${town.kind} of ${town.name}` : ROAD_PLACE.name, seed }), // the seed gives the scene its weather (round 146)
-    ...(setting ? { setting } : {}), // round 246
+    world: meeting ? (activity.kind === 'boids' ? boidWorld(knowledge, boidwatcher, meeting) : voidWorld(knowledge, followers, meeting, { part: activity.part ?? null })) : roadWorld(knowledge, language.code, { seed, node, step, cefr: stage.cefr }), // round 155; round 243: the follower's
+    // Round 255: under the ground there is no weather (no seed) and no village: the crack in the tree.
+    scene: hollow ? Object.freeze({ name: HOLLOW_SCENE.name, place: HOLLOW_SCENE.place })
+      : Object.freeze({ name: dungeon ? dungeon.site.name : town ? town.place : place, place: dungeon ? dungeon.name : town ? `the ${town.kind} of ${town.name}` : ROAD_PLACE.name, seed }), // the seed gives the scene its weather (round 146)
+    ...(setting && !hollow ? { setting } : {}), // round 246
+    // Round 255: the descent's two conversations end on the follower's authored last words (the pack's
+    // `follower_lines`, added to the reply that ends them), and the one under the ground goes on from the one above.
+    ...(closing ? { closingLine: Object.freeze({ ...closing }) } : {}),
+    ...(hollow && activity.handoff?.lines?.length ? { continuation: Object.freeze({ lines: Object.freeze(activity.handoff.lines.map((line) => Object.freeze({ ...line }))) }) } : {}),
     teachingNote: teaches
       ? `This is a first lesson. The player has never seen the ${language.name} words the learning data asks for. Model each of them naturally in ${first}'s own lines before expecting it back, about ${first}'s own situation; for this conversation that replaces the rule against using the words of an answer. Never tell the player what to say, and never put the words in a quoted reply or in what "people say".`
       : null,
@@ -262,6 +296,8 @@ export function buildRoadDefinition({ curriculum, language, seed, node, step, ac
       kind: activity.kind, title, unitId: unit.id, unitTitle: unit.title, stageId: stage.id, cefr: stage.cefr,
       lessonId: lesson?.id ?? null, place, role: character.species, description: character.appearance,
       ...(dungeon ? { dungeon: { id: dungeon.id, name: dungeon.name } } : {}),
+      // Round 255: a follower's pull, and whether this is the descent's conversation and which of its two.
+      ...(activity.kind === 'void' ? { pull: activity.pull ?? null, descent: isDescent(activity), part: activity.part ?? null } : {}),
     }),
   });
 }

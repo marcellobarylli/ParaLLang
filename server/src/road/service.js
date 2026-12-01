@@ -54,7 +54,7 @@ import { assertLearnerId } from '../learning-storage.js';
 import { BIOMES, hash, createTerrain } from './terrain.js';
 import { graphFor, parseNodeId } from './graph.js';
 import { placeName } from './characters.js';
-import { ROAD_PLACE, buildRoadDefinition, describeActivity, legacyDungeonFor, legacyGateFor, objectivesOf } from './encounters.js';
+import { ROAD_PLACE, buildRoadDefinition, describeActivity, isDescent, legacyDungeonFor, legacyGateFor, objectivesOf } from './encounters.js';
 import { entriesFor, selectPassage } from '../narration.js';
 import { PACING, composeCheckpoint, composeGatePart, composeLevelGatePart, composeReview, composeUnit, emptyProgress, jumpProgress, nextGate, overview, plan, position, record, scoreOf, stageAt, stageLabel, stageRose, streamlineProgress } from './pacing.js';
 import { PULL, pullKey, withPulls } from './pulls.js';
@@ -77,6 +77,29 @@ export function nextPull(road, { step, from, to }) {
   for (const id of road.cleared ?? []) if (!taken.has(id)) { taken.add(id); sites.push(id); }
   return { step, depth: PULL.depth, sites: sites.slice(-PULL.sites), from, to };
 }
+
+/** Round 255: whether a pull is the stitching from A2 to B1, after which the follower leads the player below. */
+export const descentPull = (pull) => /^A2(\.|$)/.test(pull?.from ?? '') && /^B1(\.|$)/.test(pull?.to ?? '');
+
+/**
+ * Round 255: objectives for a follower's review when composeReview finds none (no lesson marked done): one from each
+ * of the last lessons before the learner's unit, so that a follower always comes. [] only for a curriculum with no
+ * lesson before the learner at all.
+ */
+export function followerPicks(curriculum, progress) {
+  const at = curriculum.units.findIndex((unit) => unit.id === position(curriculum, progress).unit?.id);
+  const lessons = (at < 0 ? curriculum.units : curriculum.units.slice(0, Math.max(1, at))).flatMap((unit) => unit.lessons).filter((lesson) => lesson.objectives.length);
+  return lessons.slice(-PACING.reviewObjectives).map((lesson) => [lesson.id, lesson.objectives[0].id]);
+}
+
+/** Round 255: a surface conversation's lines as the one under the ground is told them (the handoff), newest last. */
+export function handoffOf(session, speaker) {
+  const lines = (session.transcript ?? []).map((item) => (item.role === 'player'
+    ? { speaker: 'player', line: String(item.text ?? '').slice(0, 400) }
+    : { speaker, line: String(item.dialogue?.native ?? '').slice(0, 600), translation: String(item.dialogue?.translation ?? '').slice(0, 600) }));
+  return { lines: lines.filter((line) => line.line).slice(-HANDOFF.lines) };
+}
+export const HANDOFF = Object.freeze({ lines: 24 });
 
 // Round 245: the follower of the boids: his chance of taking a site at each hop, and the hops to his second meeting.
 export const BOIDWATCHER = Object.freeze({ chance: 0.1, again: 10 });
@@ -329,6 +352,9 @@ export const roadMethods = {
     if (road.walk.at(-1) !== at) road.walk = [...road.walk, at];
     if (!Number.isSafeInteger(road.hops)) road.hops = road.walk.length - 1;
     if (road.current && (road.current.node !== at || (road.current.activity.kind !== 'egg' && !objectivesOf(curriculum, road.current.activity).length))) road.current = null; // round 249: an egg's objectives are its encounter's
+    // Round 255: a follower waiting from before this round, after the stitching from A2 to B1, is the descent's.
+    const waiting = road.current?.activity;
+    if (waiting?.kind === 'void' && !waiting.part && waiting.descent !== true && descentPull(pulledOf(road)[(waiting.pull ?? 0) - 1])) road.current = { ...road.current, activity: { ...waiting, descent: true } };
     return road;
   },
 
@@ -355,6 +381,7 @@ export const roadMethods = {
         curriculum, language: this.content.language, seed: session.seed, node: graphOf(session.seed).node(session.node),
         step: session.step, activity: session.activity, currentUnitId: session.unitId,
         knowledge: this.content.knowledge, // round 155
+        followerLines: this.content.followerLines, // round 255
         dungeons: this.content.dungeons, // round 160
         followers: this.content.followers, // round 243
         boidwatcher: this.content.boidwatcher, // round 245
@@ -408,6 +435,8 @@ export const roadMethods = {
         // Round 160: a gate stands in a legacy dungeon: walking to its site enters that dungeon.
         dungeon: dungeon ? { id: dungeon.id, name: dungeon.name, siteName: dungeon.site.name } : null,
         character: { name: character.name, role: character.species, description: character.appearance, hue: character.hue },
+        // Round 255: a follower's pull, and whether it is the descent's conversation and which of its two.
+        ...(activity.kind === 'void' ? { pull: activity.pull ?? null, descent: isDescent(activity), part: activity.part ?? null } : {}),
       };
     };
     const { frontier, rails, offers } = offersFor(graph, road, curriculum, { boidwatcher: Boolean(this.content.boidwatcher), eggs: this.roadEggs(envelope, road, graph, curriculum).sites });
@@ -539,6 +568,12 @@ export const roadMethods = {
       if (!frontier.some((entry) => entry.id === nodeId)) {
         throw conflictError(`You can't get to ${placeName(road.seed, graph.node(nodeId))} from here.`, 'NOT_ADJACENT');
       }
+      // Round 255: the follower of the descent is not left, from its surface conversation until the one under the
+      // ground is finished (the map does not offer it either).
+      if (isDescent(road.current?.activity)) {
+        const name = describeActivity({ curriculum, seed: road.seed, node: graph.node(road.current.node), step: road.current.step, activity: road.current.activity, currentUnitId: position(curriculum, road.progress).unit?.id ?? null, followers: this.content.followers }).character.name;
+        throw conflictError(`${name} has not finished with you.`, 'FOLLOWER_LEADS');
+      }
       const active = this.encounters.get(learnerId);
       const own = Boolean(active?.road);
       if (own && active.state === 'ongoing' && request?.leave !== true) {
@@ -663,6 +698,17 @@ export const roadMethods = {
         score: result.score, at: new Date(this.clock()).toISOString(),
       }, ...stored.log].slice(0, ROAD.log),
     };
+    // Round 255: the descent's surface conversation finished, the follower leads the learner below: the conversation
+    // under the ground is current at once, at the same site, with the lines just said (the handoff). Its own end lets
+    // the learner go. `descent` tells the page which of the two has ended ('follow', 'rise').
+    if (isDescent(activity)) {
+      result.descent = activity.part === 'hollow' ? 'rise' : 'follow';
+      if (activity.part !== 'hollow') {
+        const reviewed = composeReview(curriculum, progress, step, this.isDueObjective(envelope));
+        const picks = reviewed.length ? reviewed : followerPicks(curriculum, progress);
+        if (picks.length) envelope.road.current = { node: session.road.node, step, activity: { kind: 'void', pull: activity.pull, part: 'hollow', picks, handoff: handoffOf(session, definition.character.name) } };
+      }
+    }
     return result;
   },
 
@@ -728,16 +774,20 @@ export const roadMethods = {
   },
 
   // Round 243: what a watched pull puts at the learner's site: a follower of the void, who comes up out of the ground
-  // there. The conversation is a review's (objectives of lessons already finished), so it needs some; a road with none
-  // (or a pack without content/world/void.yaml, or without a curriculum's lessons done) gets nobody. The learner is
-  // out of any old place they stood in: the follower meets them on the road.
+  // there. The conversation is a review's (objectives of lessons already finished). The learner is out of any old
+  // place they stood in: the follower meets them on the road. Round 255 (the owner: a follower after every stitching,
+  // with a probability of 1): it always comes. A conversation waiting at the site (never started: a pull is watched
+  // before the way on) gives way to it, and a road whose review finds nothing takes followerPicks. Only a pack
+  // without content/world/void.yaml has nobody. After the stitching from A2 to B1 it is the descent's (`descent`).
   followerAfter(envelope, stored, number) {
-    if (!this.content.followers || stored.current) return {};
+    if (!this.content.followers) return {};
     const curriculum = this.curriculum();
     const road = this.roadOf({ ...envelope, road: stored });
-    const picks = composeReview(curriculum, road.progress, road.step, this.isDueObjective(envelope));
+    const reviewed = composeReview(curriculum, road.progress, road.step, this.isDueObjective(envelope));
+    const picks = reviewed.length ? reviewed : followerPicks(curriculum, road.progress);
     if (!picks.length) return {};
-    return { current: { node: road.at, step: road.step, activity: { kind: 'void', pull: number, picks } }, dungeon: null, dungeonSite: null, narration: null };
+    const descent = descentPull(pulledOf(stored)[number - 1]);
+    return { current: { node: road.at, step: road.step, activity: { kind: 'void', pull: number, picks, ...(descent ? { descent: true } : {}) } }, dungeon: null, dungeonSite: null, narration: null };
   },
 
   // Round 213: the developer's jump (Settings, "Developer"): the learner is put down at a unit of the curriculum,

@@ -39,9 +39,11 @@ test('the pack has the followers: one meeting a pull, the first naming the mushr
   assert.equal(new Set(followers.meetings.map((meeting) => meeting.name)).size, followers.meetings.length);
   // A bit more each time: no saying is said twice, and the words that name things come in order (the void at the
   // third meeting, the next world at the fourth, the spores at the fifth).
-  const all = followers.meetings.flatMap((meeting) => meeting.says);
+  // Round 255: a meeting's sayings under the ground (the descent's `hollow`) are its own too.
+  const saysOf = (meeting) => [...meeting.says, ...(meeting.hollow?.says ?? [])];
+  const all = followers.meetings.flatMap(saysOf);
   assert.equal(new Set(all).size, all.length);
-  const firstWith = (pattern) => followers.meetings.findIndex((meeting) => pattern.test(meeting.says.join(' '))) + 1;
+  const firstWith = (pattern) => followers.meetings.findIndex((meeting) => pattern.test(saysOf(meeting).join(' '))) + 1;
   assert.deepEqual([firstWith(/mushrooms/i), firstWith(/\bvoid\b/i), firstWith(/next one|next world/i), firstWith(/spores/i)], [1, 3, 4, 5]);
   assert.deepEqual([firstWith(/adds up/i), firstWith(/sea has left/i)], [2, 3], 'what they say of the land follows what is seen');
   assert.equal(PACING.hints.void, 1);

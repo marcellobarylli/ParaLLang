@@ -1252,6 +1252,7 @@ export class LearningService {
       // Round 177: the note that the words are new, only while some taught objective's words are.
       ...(definition.teachingNote && definition.encounter.objectives.some((objective) => objective.recall_intent && !known.includes(objective.id)) ? { teachingNote: definition.teachingNote } : {}),
       ...(definition.road?.cefr ? { level: definition.road.cefr } : {}), // round 177: the conversation rules of the stage
+      ...(definition.continuation ? { continuation: definition.continuation } : {}), // round 255: under the ground, the conversation goes on
     };
   }
 
@@ -1649,6 +1650,10 @@ export class LearningService {
       }
     }
     const previousNpc = [...current.transcript].reverse().find((item) => item.role === 'npc');
+    // Round 255: the reply that ends a conversation with authored last words (the follower of the void's, at the
+    // descent) carries them after its own line; a reply after the end (keep chatting) does not again.
+    const closingLine = resolved && current.state !== 'resolved' ? definition.closingLine : null;
+    if (closingLine) generated = { ...generated, dialogue: { ...generated.dialogue, native: `${generated.dialogue.native.trim()} ${closingLine.native}`, translation: `${generated.dialogue.translation.trim()} ${closingLine.translation}` } };
     const npcMessage = this.canonicalizeNarration(generated, definition, previousNpc, remaining);
     this.discover(stagedEnvelope, npcMessage.dialogue.words.map((word) => word.vocabularyId), timestamp, 'encounter_exposure');
     stagedEncounter.transcript.push({ id: randomUUID(), role: 'player', text: message }, npcMessage);
