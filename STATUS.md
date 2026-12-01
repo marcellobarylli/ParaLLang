@@ -34,6 +34,16 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-12-01: round 258, the run's first line said plainly
+
+The greeting of a run's first conversation on the road (the road's `step` 0) has its own turn prompt,
+`prompts/encounter/first_greeting.txt`: for that one line the wit, the absurdity and the character's quirks are set
+aside, in the dialogue and the narration, and the character simply says hello, its name and the exercise. From the
+first reply on it is in character again; every other prompt is unchanged. Five live first greetings against Sonnet
+through the claude CLI were all plain, and all five replies had the quirk back; **not on a phone**. **Merged to `main`
+and deployed** on the owner's word.
+[Architecture](docs/rounds/258/architecture.md), [findings](docs/rounds/258/findings.md).
+
 ## Addendum 2026-12-01: round 257, the public demo; Word Pop when the credit is spent; players counted
 
 Visitors without the friend code can play: the code screen says "Contact Marcello Barylli for the friend code." and
@@ -2584,6 +2594,7 @@ Newest first.
 
 | Round | Date | Topic | Design record | Findings | Commits |
 |---|---|---|---|---|---|
+| 258 | 12-01 | The run's first line said plainly: the road's first greeting (step 0) without the wit or the character's quirks (`encounter/first_greeting.txt`); the character is itself again from its first reply | [258](docs/rounds/258/architecture.md) | [findings](docs/rounds/258/findings.md) | round 258 build, merged to `main` |
 | 257 | 12-01 | The public demo: Play the Demo beside the friend code (and the owner's contact line); three conversations with the model a game, then Word Pop encounters from the unit's words (five pops, the story going on); the same Word Pop for everyone on the web while the model's credit is spent; the friend code audited; players counted by a keyed hash of their address (`/api/stats`) | [257](docs/rounds/257/architecture.md) | [findings](docs/rounds/257/findings.md) | round 257 build, merged to `main` |
 | 256 | 12-01 | The finale after the B2 test: the last stitching (B1.2 to B2), Return, the rise and the flight back over the journey through its centroids, a minute down through the dark, the broken road and the final, Taoist conversation, the end card; the void spreads from each stitching by hops and by its deepest neighbour; deployed with round 255 | [256](docs/rounds/256/architecture.md) | [findings](docs/rounds/256/findings.md) | round 256 build, merged to `main` |
 | 255 | 12-01 | The descent into the Hollow (pre-run record): a follower after every stitching with certainty; after A2 to B1 the follower leads the player down its hole into a cracked world tree, a second conversation continuing the first, the rise back; the Hollow built from the graph in the crack's view on the road's renderer, loaded and built only during the descent; developer settings for the graph's spacing and the Hollow's spread | [255](docs/rounds/255/architecture.md) | to come | pre-run record |

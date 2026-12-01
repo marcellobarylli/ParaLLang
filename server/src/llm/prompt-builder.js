@@ -108,6 +108,10 @@ export function buildNarrationMessages({
   // { lines: [{ speaker, line, translation? }] }, said a moment before. Its opening carries on instead of greeting,
   // and every turn has the lines. Without it the prompt is byte for byte as before.
   continuation = null,
+  // Round 258: true for the greeting of a run's first conversation on the road (road/encounters.js `opening`): it is
+  // said plainly, without the wit or the character's quirks (encounter/first_greeting.txt). Only the greeting; the
+  // replies after it are in character as before. Without it the prompt is byte for byte as before.
+  opening = false,
 }) {
   const conversation = conversationRules(level, { enemy: { name: character.name }, language: { name: language.name } });
   const dialogueRules = fillTemplate(loadTemplate(full ? 'system/dialogue_full.txt' : 'system/dialogue_mixed.txt'), {
@@ -155,7 +159,7 @@ export function buildNarrationMessages({
   // Round 197: the world shows after the conversation is complete, in the replies of "keep chatting"
   // (encounter/world_postscript.txt); the conversation itself is about the player. Replaces round 189's world moment.
   if (postscript && playerInput !== null) turnData.world_postscript = fillTemplate(loadTemplate('encounter/world_postscript.txt'), { enemy: { name: character.name } }).trim();
-  const turnTemplate = playerInput === null ? (continuation ? 'encounter/continuation.txt' : 'encounter/greeting.txt') : light ? 'encounter/light_turn.txt' : 'encounter/dialogue_turn.txt';
+  const turnTemplate = playerInput === null ? (continuation ? 'encounter/continuation.txt' : opening ? 'encounter/first_greeting.txt' : 'encounter/greeting.txt') : light ? 'encounter/light_turn.txt' : 'encounter/dialogue_turn.txt';
 
   return [
     { role: 'system', content: system },

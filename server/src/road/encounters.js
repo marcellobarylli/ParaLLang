@@ -309,6 +309,9 @@ export function buildRoadDefinition({ curriculum, language, seed, node, step, ac
     // Round 255: the descent's two conversations end on the follower's authored last words (the pack's
     // `follower_lines`, added to the reply that ends them), and the one under the ground goes on from the one above.
     ...(closing ? { closingLine: Object.freeze({ ...closing }) } : {}),
+    // Round 258: the run's first conversation (no conversation finished before it) greets the player plainly, so the
+    // journey does not open on nonsense; the character's humour comes back with its first reply.
+    ...(step === 0 && !meeting ? { opening: true } : {}),
     ...(below && activity.handoff?.lines?.length ? { continuation: Object.freeze({ lines: Object.freeze(activity.handoff.lines.map((line) => Object.freeze({ ...line }))) }) } : {}),
     teachingNote: teaches
       ? `This is a first lesson. The player has never seen the ${language.name} words the learning data asks for. Model each of them naturally in ${first}'s own lines before expecting it back, about ${first}'s own situation; for this conversation that replaces the rule against using the words of an answer. Never tell the player what to say, and never put the words in a quoted reply or in what "people say".`

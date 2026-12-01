@@ -1,0 +1,14 @@
+# Round 258: live first greetings
+
+Five fresh learners on `node server/scripts/playtest.js serve` (the claude CLI, model `sonnet`), each started on the
+first conversation of a new road and answering "Ciao! Sono Marco." once, with [`first-greetings.mjs`](first-greetings.mjs).
+Run 2026-12-01 about 18:10 UTC on the working tree before the fast-forward to `main` (the prompt and the flag were the
+same). Copied from the script's output.
+
+| # | Greeting (narration, then the line) | First reply |
+|---|---|---|
+| 1 | At the edge of the campo, a man with a clipboard waits by the strada under the clear dusk sky. / *Ferdinand Quibble:* Buonasera! Mi chiamo Ferdinand. Sto bene, and the evening is clear. Please, tell me about you: your name and how you are? | Ferdinand licks his matita, consults a very long lista, then joins a fila of one, facing you. / Ciao, Marco! Mi chiamo Ferdinand, and my list has no Marco yet. Will you give me your name properly? |
+| 2 | In the hard afternoon pioggia, a friendly man waves to you from under a big albero at the edge of the clearing. / *Ferdinand Gristle:* Ciao! Mi chiamo Ferdinand Gristle, and I am staying dry here in the rain. Sto bene. Will you greet me and tell me your name and how you are? | Ferdinand taps a soggy quaderno beneath his cappello, standing exactly where a porta would be, if anyone had mentioned it. / Piacere, Marco! My list of names is getting wet, and yours is not on it. Come ti chiami? |
+| 3 | At dusk you reach a clearing, where a woman stands beside a tavolo with a lanterna. / *Hepzibah Windlestraw:* Buonasera! Mi chiamo Hepzibah, e sto bene. The evening is clear tonight. Will you greet me, and tell me your name and how you are? | Hepzibah uncaps a penna over a long strip of carta, guarding the spot where a porta presumably once was. / Piacere, Marco! Ho una lista di nomi, and yours is not on it. What name shall I write? |
+| 4 | At dusk, a man stands beside a tall cipresso at the edge of the copse, under a clear sky. / *Peregrine Dimwiddy:* Buonasera! Mi chiamo Peregrine. It is dusk and the sky is clear, and sto bene. Would you like to introduce yourself? | Peregrine opens a battered quaderno and licks his matita. The sera is quiet, and the page has room for one more. / Ciao, Marco! Piacere! My list has one name on it, and it is mine. Yours is not on it yet. |
+| 5 | On a rainy notte, Fitzroy Yarrow stands under a lantern beside the strada, waiting for you. / *Fitzroy Yarrow:* Buonasera! Mi chiamo Fitzroy. Sto bene, even in the light rain. Would you greet me, and tell me your name and how you are? | Under a wide ombrello, Fitzroy opens a large libro, and the pioggia ticks on its cover. Its pages are mostly blank. / Piacere, Marco! My list of names is long, and you are not on it. Come ti chiami, for the list? |

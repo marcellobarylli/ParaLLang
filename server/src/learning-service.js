@@ -1329,6 +1329,7 @@ export class LearningService {
       ...this.shareOf(0, definition, { ratioBonus, immersion }),
       ambientEntries: definition.ambientEntries,
       ...this.sceneExtras(definition, known, weather),
+      ...(definition.opening ? { opening: true } : {}), // round 258: a run's first line is said plainly
     });
   }
 
