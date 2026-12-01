@@ -184,7 +184,8 @@ export function HubCard({ state }) {
         <>
           <p className="who"><strong>{waiting.character.name}</strong>, {waiting.character.role}</p>
           <p className="description">{waiting.character.description}</p>
-          <p className="what"><span className={`kind-tag kind-${waiting.kind}`}>{KIND[waiting.kind]?.label ?? waiting.kind}</span> {waiting.title}{waiting.unitTitle && waiting.kind !== 'void' && waiting.kind !== 'boids' && <small> · {waiting.unitTitle}</small>}</p>
+          {/* The owner (2026-12-01): the unit's title only where the exercise's title does not already say it. */}
+          <p className="what"><span className={`kind-tag kind-${waiting.kind}`}>{KIND[waiting.kind]?.label ?? waiting.kind}</span> {waiting.title}{waiting.unitTitle && waiting.kind !== 'void' && waiting.kind !== 'boids' && !waiting.title?.includes(waiting.unitTitle) && <small> · {waiting.unitTitle}</small>}</p>
           <button type="button" className="primary-button big-button" onClick={() => state.roadTalk()} disabled={loading || state.roadTravelling}>{talkLabel}</button>
         </>
       ) : (
