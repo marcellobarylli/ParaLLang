@@ -217,3 +217,6 @@ houses stay and don't disappear once they are below sea level", and that the bra
   `claude/youthful-dijkstra-acw4yn` (round 243) are wholly on `main` already; nothing of theirs was waiting. One older
   branch has a commit that is not on `main` and was left alone: `claude/great-allen-839nz3`, round 234's sounds for
   Word Pop, of 2026-11-29.
+- **Deployed** on the owner's word: `main` is at `5f00c47` (this amendment, the streets' and the follower of the
+  boids'). CI runs 46598380031 and 46598375857 and the Pages run 46598379927 succeeded, and Render's deployment
+  "main - parallang" reports success (GitHub's API; the live page and server were not opened).

@@ -50,7 +50,7 @@ to in the game and a town in the level alone, **not on a phone**; no model was c
 the owner's word, with rounds 244 and 245 under it. Amended 2026-12-01, on the owner's word: **a village a pull has
 drowned stays standing**, in the water and on the abyss's bed (the first build left its houses out and its lanes at
 the sea's level), on the map too for as much of a house as is over the water; and the follower of the boids is told
-a crossing's setting, as a visitor.
+a crossing's setting, as a visitor. **Deployed** (`5f00c47`).
 [Architecture](docs/rounds/246/architecture.md), [findings](docs/rounds/246/findings.md).
 ## Addendum 2026-11-30: round 245, the follower of the boids
 
