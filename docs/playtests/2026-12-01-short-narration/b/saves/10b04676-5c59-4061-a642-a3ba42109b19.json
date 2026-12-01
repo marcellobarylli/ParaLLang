@@ -1,0 +1,1435 @@
+{
+  "schemaVersion": 3,
+  "learnerId": "10b04676-5c59-4061-a642-a3ba42109b19",
+  "spellbook": {
+    "words": {
+      "c_reservar": {
+        "vocabularyId": "c_reservar",
+        "contentVersion": "curriculum-a2-1-es-v1",
+        "discoveredAt": "2026-12-01T08:56:08.798Z",
+        "discoverySource": "encounter_exposure",
+        "schedule": {
+          "ease": 2.6,
+          "repetitions": 1,
+          "intervalDays": 1,
+          "dueAt": "2026-12-02T08:56:40.479Z",
+          "lastReviewedAt": "2026-12-01T08:56:40.479Z",
+          "lastQuality": 5
+        },
+        "evidence": [
+          {
+            "at": "2026-12-01T08:56:40.479Z",
+            "kind": "dialogue",
+            "objectiveId": "restaurant_book__book",
+            "quality": 5,
+            "passed": true
+          }
+        ]
+      },
+      "c_pan": {
+        "vocabularyId": "c_pan",
+        "contentVersion": "curriculum-a2-1-es-v1",
+        "discoveredAt": "2026-12-01T08:56:40.479Z",
+        "discoverySource": "encounter_exposure",
+        "schedule": {
+          "ease": 2.5,
+          "repetitions": 0,
+          "intervalDays": 0,
+          "dueAt": "2026-12-01T08:56:40.479Z",
+          "lastReviewedAt": null,
+          "lastQuality": null
+        },
+        "evidence": []
+      },
+      "c_frio": {
+        "vocabularyId": "c_frio",
+        "contentVersion": "curriculum-a2-1-es-v1",
+        "discoveredAt": "2026-12-01T08:58:06.532Z",
+        "discoverySource": "encounter_exposure",
+        "schedule": {
+          "ease": 2.5,
+          "repetitions": 0,
+          "intervalDays": 0,
+          "dueAt": "2026-12-01T08:58:06.532Z",
+          "lastReviewedAt": null,
+          "lastQuality": null
+        },
+        "evidence": []
+      },
+      "c_salado": {
+        "vocabularyId": "c_salado",
+        "contentVersion": "curriculum-a2-1-es-v1",
+        "discoveredAt": "2026-12-01T08:58:06.532Z",
+        "discoverySource": "encounter_exposure",
+        "schedule": {
+          "ease": 2.5,
+          "repetitions": 0,
+          "intervalDays": 0,
+          "dueAt": "2026-12-01T08:58:06.532Z",
+          "lastReviewedAt": null,
+          "lastQuality": null
+        },
+        "evidence": []
+      },
+      "c_otro": {
+        "vocabularyId": "c_otro",
+        "contentVersion": "curriculum-a2-1-es-v1",
+        "discoveredAt": "2026-12-01T08:59:10.903Z",
+        "discoverySource": "encounter_exposure",
+        "schedule": {
+          "ease": 2.5,
+          "repetitions": 0,
+          "intervalDays": 0,
+          "dueAt": "2026-12-01T08:59:10.903Z",
+          "lastReviewedAt": null,
+          "lastQuality": null
+        },
+        "evidence": []
+      }
+    },
+    "phrases": {
+      "c_de_primero": {
+        "vocabularyId": "c_de_primero",
+        "contentVersion": "curriculum-a2-1-es-v1",
+        "discoveredAt": "2026-12-01T08:56:40.479Z",
+        "discoverySource": "encounter_exposure",
+        "schedule": {
+          "ease": 2.6,
+          "repetitions": 1,
+          "intervalDays": 1,
+          "dueAt": "2026-12-02T08:58:06.532Z",
+          "lastReviewedAt": "2026-12-01T08:58:06.532Z",
+          "lastQuality": 5
+        },
+        "evidence": [
+          {
+            "at": "2026-12-01T08:58:06.532Z",
+            "kind": "dialogue",
+            "objectiveId": "restaurant_order__starter",
+            "quality": 5,
+            "passed": true
+          }
+        ]
+      }
+    },
+    "processedAssessments": {
+      "558c2276-f1f1-4080-bdc3-04891ec4a81b": {
+        "kind": "dialogue",
+        "payloadHash": "ca79b85db167cfb58874b536b733bbab1869a67199c2e2003818e17c1583b98b",
+        "committedAt": "2026-12-01T08:56:40.479Z",
+        "response": {
+          "encounter": {
+            "id": "3ca72614-5b16-4752-9001-3882d2ffe597",
+            "encounterId": "road_unit_restaurant",
+            "location": "the_long_way",
+            "partyConversation": false,
+            "road": {
+              "node": "0,0",
+              "kind": "unit",
+              "title": "At the restaurant",
+              "unitId": "restaurant",
+              "unitTitle": "At the restaurant",
+              "stageId": "a2_1",
+              "cefr": "A2",
+              "lessonId": null,
+              "place": "The Third Coppice",
+              "role": "Head Waiter of the Full House",
+              "description": "A round and unhurried shape under a hat that has seen service, sitting on a trunk they will not discuss. Peregrine is a Head Waiter of the Full House and every table has been booked since the place opened, by people who have never come."
+            },
+            "character": {
+              "id": "road_0_0_0",
+              "name": "Peregrine Oddsock",
+              "saveable": false,
+              "voice": {
+                "kind": "creature",
+                "pick": 0.024,
+                "pitch": 1.57,
+                "rate": 0.86
+              },
+              "role": "Head Waiter of the Full House",
+              "description": "A round and unhurried shape under a hat that has seen service, sitting on a trunk they will not discuss. Peregrine is a Head Waiter of the Full House and every table has been booked since the place opened, by people who have never come."
+            },
+            "resolvedMessage": "Peregrine declares the matter settled and returns to work with visible relief.",
+            "revelation": null,
+            "companionBriefing": null,
+            "version": 2,
+            "state": "ongoing",
+            "encounter_state": "ongoing",
+            "committedPlayerTurns": 1,
+            "difficulty": 0.41,
+            "must_translate": true,
+            "hints_available": true,
+            "hints": {
+              "used": 0,
+              "remaining": 3,
+              "limit": 3,
+              "baseLimit": 3,
+              "strained": false
+            },
+            "currentObjective": {
+              "id": "restaurant_order__starter",
+              "prompt": "Tell Peregrine what you will have to start with."
+            },
+            "openObjectives": [
+              {
+                "id": "restaurant_order__starter",
+                "prompt": "Tell Peregrine what you will have to start with."
+              },
+              {
+                "id": "restaurant_wrong__cold",
+                "prompt": "Tell Peregrine that the food is cold, or too salty."
+              }
+            ],
+            "hearts": {
+              "used": 0,
+              "limit": 3
+            },
+            "exchange": {
+              "turn": 1,
+              "min": 3,
+              "max": 3,
+              "limit": 3
+            },
+            "transcript": [
+              {
+                "id": "60869ff8-13dd-462f-9036-663157d1293e",
+                "role": "npc",
+                "narrative": "Under a striped toldo this tarde, Peregrine guards a vast book while the lluvia hammers and a relámpago inspects the cutlery.",
+                "narrativeWords": [
+                  {
+                    "word": "toldo",
+                    "meaning": "awning"
+                  },
+                  {
+                    "word": "tarde",
+                    "meaning": "afternoon"
+                  },
+                  {
+                    "word": "lluvia",
+                    "meaning": "rain"
+                  },
+                  {
+                    "word": "relámpago",
+                    "meaning": "lightning flash"
+                  }
+                ],
+                "footnote": "Every table has been booked since the place opened. The book is very proud of this.",
+                "dialogue": {
+                  "speaker": "Peregrine Oddsock",
+                  "native": "¡Buenas tardes! Yo guardo el libro grande, where people always want to reservar una mesa, but nobody has ever come. The storm keeps the rest away too. ¿Qué desea usted?",
+                  "translation": "Good afternoon! I guard the big book, where people always want to book a table, but nobody has ever come. The storm keeps the rest away too. What would you like?",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_reservar",
+                      "target": "reservar una mesa",
+                      "canonicalTarget": "reservar",
+                      "partOfSpeech": "verb",
+                      "spans": [
+                        [
+                          71,
+                          88
+                        ]
+                      ],
+                      "meaning": "to book",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              },
+              {
+                "id": "01c34ece-5e02-442d-8296-f11d0a2a8286",
+                "role": "player",
+                "text": "Hola, quiero reservar una mesa para dos personas, para esta noche. ¿Es posible si nadie viene nunca?"
+              },
+              {
+                "id": "c8bb756e-9f05-42b0-ad1e-d556a9befe82",
+                "role": "npc",
+                "narrative": "Peregrine writes your nombre in the libro, beneath several thousand others, none yet collected. Rain hammers the ventana; a mesa for two waits.",
+                "narrativeWords": [
+                  {
+                    "word": "nombre",
+                    "meaning": "name"
+                  },
+                  {
+                    "word": "libro",
+                    "meaning": "book"
+                  },
+                  {
+                    "word": "ventana",
+                    "meaning": "window"
+                  },
+                  {
+                    "word": "mesa",
+                    "meaning": "table"
+                  }
+                ],
+                "dialogue": {
+                  "speaker": "Peregrine Oddsock",
+                  "native": "¡Sí, es posible! Every table is booked, pero nadie viene nunca, so yours is perfectly safe from interruption. I serve the dinner myself, y yo como pan de primero while I wait. ¿Qué quiere usted para empezar?",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_pan",
+                      "target": "pan",
+                      "canonicalTarget": "pan",
+                      "partOfSpeech": "noun",
+                      "spans": [
+                        [
+                          147,
+                          150
+                        ]
+                      ],
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_de_primero",
+                      "target": "de primero",
+                      "canonicalTarget": "de primero",
+                      "partOfSpeech": "phrase",
+                      "spans": [
+                        [
+                          151,
+                          161
+                        ]
+                      ],
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": true
+              }
+            ]
+          },
+          "assessment": {
+            "overallFeedback": "You asked clearly for a table for two tonight, and you even added a clever question about the empty restaurant. Lovely Spanish!",
+            "objectiveResults": [
+              {
+                "objectiveId": "restaurant_book__book",
+                "passed": true,
+                "feedback": "Great, you said you want to book a table, and that is correct.",
+                "vocabularyEvidence": [
+                  {
+                    "vocabularyId": "c_reservar",
+                    "evidence": "quiero reservar una mesa",
+                    "quality": 5,
+                    "effectiveQuality": 5
+                  }
+                ]
+              },
+              {
+                "objectiveId": "restaurant_order__starter",
+                "passed": false,
+                "feedback": "This wasn't needed yet. Later, you'll be asked to say what you'll have to start with, so we'll ask again then.",
+                "vocabularyEvidence": []
+              },
+              {
+                "objectiveId": "restaurant_wrong__cold",
+                "passed": false,
+                "feedback": "This wasn't needed yet. Later, you'll be asked to tell Peregrine the food is cold or too salty, so we'll ask again then.",
+                "vocabularyEvidence": []
+              }
+            ]
+          },
+          "xpGained": 10,
+          "replayed": false
+        }
+      },
+      "4584d068-8cfd-4e45-800d-b3e76ee70acb": {
+        "kind": "dialogue",
+        "payloadHash": "bc0c3cc3009435665c52fe8fb9305170f055dc993c8348a7d8b5d65306dd7700",
+        "committedAt": "2026-12-01T08:58:06.532Z",
+        "response": {
+          "encounter": {
+            "id": "3ca72614-5b16-4752-9001-3882d2ffe597",
+            "encounterId": "road_unit_restaurant",
+            "location": "the_long_way",
+            "partyConversation": false,
+            "road": {
+              "node": "0,0",
+              "kind": "unit",
+              "title": "At the restaurant",
+              "unitId": "restaurant",
+              "unitTitle": "At the restaurant",
+              "stageId": "a2_1",
+              "cefr": "A2",
+              "lessonId": null,
+              "place": "The Third Coppice",
+              "role": "Head Waiter of the Full House",
+              "description": "A round and unhurried shape under a hat that has seen service, sitting on a trunk they will not discuss. Peregrine is a Head Waiter of the Full House and every table has been booked since the place opened, by people who have never come."
+            },
+            "character": {
+              "id": "road_0_0_0",
+              "name": "Peregrine Oddsock",
+              "saveable": false,
+              "voice": {
+                "kind": "creature",
+                "pick": 0.024,
+                "pitch": 1.57,
+                "rate": 0.86
+              },
+              "role": "Head Waiter of the Full House",
+              "description": "A round and unhurried shape under a hat that has seen service, sitting on a trunk they will not discuss. Peregrine is a Head Waiter of the Full House and every table has been booked since the place opened, by people who have never come."
+            },
+            "resolvedMessage": "Peregrine declares the matter settled and returns to work with visible relief.",
+            "revelation": null,
+            "companionBriefing": null,
+            "version": 3,
+            "state": "ongoing",
+            "encounter_state": "ongoing",
+            "committedPlayerTurns": 2,
+            "difficulty": 0.45999999999999996,
+            "must_translate": true,
+            "hints_available": true,
+            "hints": {
+              "used": 0,
+              "remaining": 3,
+              "limit": 3,
+              "baseLimit": 3,
+              "strained": false
+            },
+            "currentObjective": {
+              "id": "restaurant_wrong__cold",
+              "prompt": "Tell Peregrine that the food is cold, or too salty."
+            },
+            "openObjectives": [
+              {
+                "id": "restaurant_wrong__cold",
+                "prompt": "Tell Peregrine that the food is cold, or too salty."
+              }
+            ],
+            "hearts": {
+              "used": 0,
+              "limit": 3
+            },
+            "exchange": {
+              "turn": 2,
+              "min": 3,
+              "max": 3,
+              "limit": 3
+            },
+            "transcript": [
+              {
+                "id": "60869ff8-13dd-462f-9036-663157d1293e",
+                "role": "npc",
+                "narrative": "Under a striped toldo this tarde, Peregrine guards a vast book while the lluvia hammers and a relámpago inspects the cutlery.",
+                "narrativeWords": [
+                  {
+                    "word": "toldo",
+                    "meaning": "awning"
+                  },
+                  {
+                    "word": "tarde",
+                    "meaning": "afternoon"
+                  },
+                  {
+                    "word": "lluvia",
+                    "meaning": "rain"
+                  },
+                  {
+                    "word": "relámpago",
+                    "meaning": "lightning flash"
+                  }
+                ],
+                "footnote": "Every table has been booked since the place opened. The book is very proud of this.",
+                "dialogue": {
+                  "speaker": "Peregrine Oddsock",
+                  "native": "¡Buenas tardes! Yo guardo el libro grande, where people always want to reservar una mesa, but nobody has ever come. The storm keeps the rest away too. ¿Qué desea usted?",
+                  "translation": "Good afternoon! I guard the big book, where people always want to book a table, but nobody has ever come. The storm keeps the rest away too. What would you like?",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_reservar",
+                      "target": "reservar una mesa",
+                      "canonicalTarget": "reservar",
+                      "partOfSpeech": "verb",
+                      "spans": [
+                        [
+                          71,
+                          88
+                        ]
+                      ],
+                      "meaning": "to book",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              },
+              {
+                "id": "01c34ece-5e02-442d-8296-f11d0a2a8286",
+                "role": "player",
+                "text": "Hola, quiero reservar una mesa para dos personas, para esta noche. ¿Es posible si nadie viene nunca?"
+              },
+              {
+                "id": "c8bb756e-9f05-42b0-ad1e-d556a9befe82",
+                "role": "npc",
+                "narrative": "Peregrine writes your nombre in the libro, beneath several thousand others, none yet collected. Rain hammers the ventana; a mesa for two waits.",
+                "narrativeWords": [
+                  {
+                    "word": "nombre",
+                    "meaning": "name"
+                  },
+                  {
+                    "word": "libro",
+                    "meaning": "book"
+                  },
+                  {
+                    "word": "ventana",
+                    "meaning": "window"
+                  },
+                  {
+                    "word": "mesa",
+                    "meaning": "table"
+                  }
+                ],
+                "dialogue": {
+                  "speaker": "Peregrine Oddsock",
+                  "native": "¡Sí, es posible! Every table is booked, pero nadie viene nunca, so yours is perfectly safe from interruption. I serve the dinner myself, y yo como pan de primero while I wait. ¿Qué quiere usted para empezar?",
+                  "translation": "Yes, it is possible! Every table is booked, but nobody ever comes, so yours is perfectly safe from interruption. I serve the dinner myself, and I eat bread as a starter while I wait. What do you want to start with?",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_pan",
+                      "target": "pan",
+                      "canonicalTarget": "pan",
+                      "partOfSpeech": "noun",
+                      "spans": [
+                        [
+                          147,
+                          150
+                        ]
+                      ],
+                      "meaning": "bread",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_de_primero",
+                      "target": "de primero",
+                      "canonicalTarget": "de primero",
+                      "partOfSpeech": "phrase",
+                      "spans": [
+                        [
+                          151,
+                          161
+                        ]
+                      ],
+                      "meaning": "as a starter",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              },
+              {
+                "id": "0275e96f-1f20-4b6d-a43c-5ef8a364b1f0",
+                "role": "player",
+                "text": "De primero quiero la sopa de tomate, por favor. ¿Usted también come la sopa, o solo pan?"
+              },
+              {
+                "id": "bd95ad66-c563-448d-b31f-64e848bb14b2",
+                "role": "npc",
+                "narrative": "Rain hammers the ventanas. A bowl of sopa arrives on a bandeja, past forty empty mesas.",
+                "narrativeWords": [
+                  {
+                    "word": "ventanas",
+                    "meaning": "windows"
+                  },
+                  {
+                    "word": "sopa",
+                    "meaning": "soup"
+                  },
+                  {
+                    "word": "bandeja",
+                    "meaning": "tray"
+                  },
+                  {
+                    "word": "mesas",
+                    "meaning": "tables"
+                  }
+                ],
+                "dialogue": {
+                  "speaker": "Peregrine Oddsock",
+                  "native": "Yo como solo pan, because soup is for guests, and guests are theoretical. Here is your soup, the first this room has seen in years. Mi té siempre está frío y mi pan muy salado, but that is the job. ¿Cómo está la sopa?",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_pan",
+                      "target": "pan",
+                      "canonicalTarget": "pan",
+                      "partOfSpeech": "noun",
+                      "spans": [
+                        [
+                          13,
+                          16
+                        ],
+                        [
+                          161,
+                          164
+                        ]
+                      ],
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_frio",
+                      "target": "frío",
+                      "canonicalTarget": "frío",
+                      "partOfSpeech": "adjective",
+                      "spans": [
+                        [
+                          151,
+                          155
+                        ]
+                      ],
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_salado",
+                      "target": "muy salado",
+                      "canonicalTarget": "salado",
+                      "partOfSpeech": "adjective",
+                      "spans": [
+                        [
+                          165,
+                          175
+                        ]
+                      ],
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": true
+              }
+            ]
+          },
+          "assessment": {
+            "overallFeedback": "Lovely work! You ordered your soup politely and even asked Peregrine a friendly question back, all in clear Spanish.",
+            "objectiveResults": [
+              {
+                "objectiveId": "restaurant_order__starter",
+                "passed": true,
+                "feedback": "Great, you told Peregrine what you'll have to start with, using \"De primero quiero la sopa de tomate\" correctly.",
+                "vocabularyEvidence": [
+                  {
+                    "vocabularyId": "c_de_primero",
+                    "evidence": "De primero quiero la sopa de tomate, por favor.",
+                    "quality": 5,
+                    "effectiveQuality": 5
+                  }
+                ]
+              },
+              {
+                "objectiveId": "restaurant_wrong__cold",
+                "passed": false,
+                "feedback": "This one wasn't needed yet: later you'll tell Peregrine that the food is cold or too salty, and you'll be asked again then.",
+                "vocabularyEvidence": []
+              }
+            ]
+          },
+          "xpGained": 10,
+          "replayed": false
+        }
+      },
+      "5b4922c5-e303-4146-b7fa-2488f33201f5": {
+        "kind": "dialogue",
+        "payloadHash": "e13bcd90accb5572b8adca179660ad7914bb9be1ef38a3a9718d51529587b63d",
+        "committedAt": "2026-12-01T08:59:10.903Z",
+        "response": {
+          "encounter": {
+            "id": "3ca72614-5b16-4752-9001-3882d2ffe597",
+            "encounterId": "road_unit_restaurant",
+            "location": "the_long_way",
+            "partyConversation": false,
+            "road": {
+              "node": "0,0",
+              "kind": "unit",
+              "title": "At the restaurant",
+              "unitId": "restaurant",
+              "unitTitle": "At the restaurant",
+              "stageId": "a2_1",
+              "cefr": "A2",
+              "lessonId": null,
+              "place": "The Third Coppice",
+              "role": "Head Waiter of the Full House",
+              "description": "A round and unhurried shape under a hat that has seen service, sitting on a trunk they will not discuss. Peregrine is a Head Waiter of the Full House and every table has been booked since the place opened, by people who have never come."
+            },
+            "character": {
+              "id": "road_0_0_0",
+              "name": "Peregrine Oddsock",
+              "saveable": false,
+              "voice": {
+                "kind": "creature",
+                "pick": 0.024,
+                "pitch": 1.57,
+                "rate": 0.86
+              },
+              "role": "Head Waiter of the Full House",
+              "description": "A round and unhurried shape under a hat that has seen service, sitting on a trunk they will not discuss. Peregrine is a Head Waiter of the Full House and every table has been booked since the place opened, by people who have never come."
+            },
+            "resolvedMessage": "Peregrine declares the matter settled and returns to work with visible relief.",
+            "revelation": null,
+            "companionBriefing": null,
+            "version": 4,
+            "state": "resolved",
+            "encounter_state": "resolved",
+            "committedPlayerTurns": 3,
+            "difficulty": 0.51,
+            "must_translate": false,
+            "hints_available": false,
+            "hints": {
+              "used": 0,
+              "remaining": 0,
+              "limit": 0,
+              "baseLimit": 0,
+              "strained": false
+            },
+            "currentObjective": null,
+            "openObjectives": [],
+            "hearts": {
+              "used": 1,
+              "limit": 3
+            },
+            "exchange": {
+              "turn": 3,
+              "min": 3,
+              "max": 3,
+              "limit": 3
+            },
+            "transcript": [
+              {
+                "id": "60869ff8-13dd-462f-9036-663157d1293e",
+                "role": "npc",
+                "narrative": "Under a striped toldo this tarde, Peregrine guards a vast book while the lluvia hammers and a relámpago inspects the cutlery.",
+                "narrativeWords": [
+                  {
+                    "word": "toldo",
+                    "meaning": "awning"
+                  },
+                  {
+                    "word": "tarde",
+                    "meaning": "afternoon"
+                  },
+                  {
+                    "word": "lluvia",
+                    "meaning": "rain"
+                  },
+                  {
+                    "word": "relámpago",
+                    "meaning": "lightning flash"
+                  }
+                ],
+                "footnote": "Every table has been booked since the place opened. The book is very proud of this.",
+                "dialogue": {
+                  "speaker": "Peregrine Oddsock",
+                  "native": "¡Buenas tardes! Yo guardo el libro grande, where people always want to reservar una mesa, but nobody has ever come. The storm keeps the rest away too. ¿Qué desea usted?",
+                  "translation": "Good afternoon! I guard the big book, where people always want to book a table, but nobody has ever come. The storm keeps the rest away too. What would you like?",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_reservar",
+                      "target": "reservar una mesa",
+                      "canonicalTarget": "reservar",
+                      "partOfSpeech": "verb",
+                      "spans": [
+                        [
+                          71,
+                          88
+                        ]
+                      ],
+                      "meaning": "to book",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              },
+              {
+                "id": "01c34ece-5e02-442d-8296-f11d0a2a8286",
+                "role": "player",
+                "text": "Hola, quiero reservar una mesa para dos personas, para esta noche. ¿Es posible si nadie viene nunca?"
+              },
+              {
+                "id": "c8bb756e-9f05-42b0-ad1e-d556a9befe82",
+                "role": "npc",
+                "narrative": "Peregrine writes your nombre in the libro, beneath several thousand others, none yet collected. Rain hammers the ventana; a mesa for two waits.",
+                "narrativeWords": [
+                  {
+                    "word": "nombre",
+                    "meaning": "name"
+                  },
+                  {
+                    "word": "libro",
+                    "meaning": "book"
+                  },
+                  {
+                    "word": "ventana",
+                    "meaning": "window"
+                  },
+                  {
+                    "word": "mesa",
+                    "meaning": "table"
+                  }
+                ],
+                "dialogue": {
+                  "speaker": "Peregrine Oddsock",
+                  "native": "¡Sí, es posible! Every table is booked, pero nadie viene nunca, so yours is perfectly safe from interruption. I serve the dinner myself, y yo como pan de primero while I wait. ¿Qué quiere usted para empezar?",
+                  "translation": "Yes, it is possible! Every table is booked, but nobody ever comes, so yours is perfectly safe from interruption. I serve the dinner myself, and I eat bread as a starter while I wait. What do you want to start with?",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_pan",
+                      "target": "pan",
+                      "canonicalTarget": "pan",
+                      "partOfSpeech": "noun",
+                      "spans": [
+                        [
+                          147,
+                          150
+                        ]
+                      ],
+                      "meaning": "bread",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_de_primero",
+                      "target": "de primero",
+                      "canonicalTarget": "de primero",
+                      "partOfSpeech": "phrase",
+                      "spans": [
+                        [
+                          151,
+                          161
+                        ]
+                      ],
+                      "meaning": "as a starter",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              },
+              {
+                "id": "0275e96f-1f20-4b6d-a43c-5ef8a364b1f0",
+                "role": "player",
+                "text": "De primero quiero la sopa de tomate, por favor. ¿Usted también come la sopa, o solo pan?"
+              },
+              {
+                "id": "bd95ad66-c563-448d-b31f-64e848bb14b2",
+                "role": "npc",
+                "narrative": "Rain hammers the ventanas. A bowl of sopa arrives on a bandeja, past forty empty mesas.",
+                "narrativeWords": [
+                  {
+                    "word": "ventanas",
+                    "meaning": "windows"
+                  },
+                  {
+                    "word": "sopa",
+                    "meaning": "soup"
+                  },
+                  {
+                    "word": "bandeja",
+                    "meaning": "tray"
+                  },
+                  {
+                    "word": "mesas",
+                    "meaning": "tables"
+                  }
+                ],
+                "dialogue": {
+                  "speaker": "Peregrine Oddsock",
+                  "native": "Yo como solo pan, because soup is for guests, and guests are theoretical. Here is your soup, the first this room has seen in years. Mi té siempre está frío y mi pan muy salado, but that is the job. ¿Cómo está la sopa?",
+                  "translation": "I eat only bread, because soup is for guests, and guests are theoretical. Here is your soup, the first this room has seen in years. My tea is always cold and my bread very salty, but that is the job. How is the soup?",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_pan",
+                      "target": "pan",
+                      "canonicalTarget": "pan",
+                      "partOfSpeech": "noun",
+                      "spans": [
+                        [
+                          13,
+                          16
+                        ],
+                        [
+                          161,
+                          164
+                        ]
+                      ],
+                      "meaning": "bread",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_frio",
+                      "target": "frío",
+                      "canonicalTarget": "frío",
+                      "partOfSpeech": "adjective",
+                      "spans": [
+                        [
+                          151,
+                          155
+                        ]
+                      ],
+                      "meaning": "cold",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_salado",
+                      "target": "muy salado",
+                      "canonicalTarget": "salado",
+                      "partOfSpeech": "adjective",
+                      "spans": [
+                        [
+                          165,
+                          175
+                        ]
+                      ],
+                      "meaning": "salty",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              },
+              {
+                "id": "2eea9e81-beba-47fb-be97-9d93b4f47b5a",
+                "role": "player",
+                "text": "Ay, la sopa es fria y mucho salado. ¿Puedo tener otra sopa, por favor?"
+              },
+              {
+                "id": "93d3bb16-8609-450e-992f-684f5f3b136a",
+                "role": "npc",
+                "narrative": "The tormenta rattles every window. Peregrine carries a new sopa across the room, past the mesa laid for two, con calma.",
+                "narrativeWords": [
+                  {
+                    "word": "tormenta",
+                    "meaning": "storm"
+                  },
+                  {
+                    "word": "sopa",
+                    "meaning": "soup"
+                  },
+                  {
+                    "word": "mesa",
+                    "meaning": "table"
+                  },
+                  {
+                    "word": "con calma",
+                    "meaning": "calmly"
+                  }
+                ],
+                "footnote": "Nobody has ever sent a bowl back here, so the procedure is improvised.",
+                "dialogue": {
+                  "speaker": "Peregrine Oddsock",
+                  "native": "¡Claro, otra sopa de tomate, ahora mismo! A cold, salty soup is a poor welcome, but the kitchen and I will try again. Tu mesa para dos está lista esta noche, so ¡buen provecho y hasta luego!",
+                  "translation": "Of course, another tomato soup, right away! A cold, salty soup is a poor welcome, but the kitchen and I will try again. Your table for two is ready tonight, so enjoy your meal and see you later!",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_otro",
+                      "target": "otra",
+                      "canonicalTarget": "otro",
+                      "partOfSpeech": "adjective",
+                      "spans": [
+                        [
+                          8,
+                          12
+                        ]
+                      ],
+                      "meaning": "another",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              }
+            ]
+          },
+          "assessment": {
+            "overallFeedback": "Nice work: you told Peregrine what was wrong with the soup and politely asked for another one. A few small endings and accents are left to polish.",
+            "objectiveResults": [
+              {
+                "objectiveId": "restaurant_wrong__cold",
+                "passed": true,
+                "corrected": true,
+                "feedback": "You got across that the soup is cold and salty, but write \"fría\" with an accent, use \"está\" instead of \"es\", and say \"muy salada\" instead of \"mucho salado\" (the soup is feminine).",
+                "vocabularyEvidence": []
+              }
+            ],
+            "correction": {
+              "text": "Ay, la sopa está fría y muy salada. ¿Puedo tener otra sopa, por favor?",
+              "translation": "Oh, the soup is cold and very salty. Can I have another soup, please?",
+              "heartLost": true
+            }
+          },
+          "xpGained": 35,
+          "roadResult": {
+            "kind": "unit",
+            "title": "At the restaurant",
+            "score": 0.83
+          },
+          "replayed": false
+        }
+      },
+      "ffb6c166-52d4-41a1-9001-edfe481857dd": {
+        "kind": "dialogue",
+        "payloadHash": "0f6f93c75c6d0d253baa44ff1d768ef151793509034cd587a0f54a860d980be3",
+        "committedAt": "2026-12-01T09:00:04.815Z",
+        "response": {
+          "encounter": {
+            "id": "3ca72614-5b16-4752-9001-3882d2ffe597",
+            "encounterId": "road_unit_restaurant",
+            "location": "the_long_way",
+            "partyConversation": false,
+            "road": {
+              "node": "0,0",
+              "kind": "unit",
+              "title": "At the restaurant",
+              "unitId": "restaurant",
+              "unitTitle": "At the restaurant",
+              "stageId": "a2_1",
+              "cefr": "A2",
+              "lessonId": null,
+              "place": "The Third Coppice",
+              "role": "Head Waiter of the Full House",
+              "description": "A round and unhurried shape under a hat that has seen service, sitting on a trunk they will not discuss. Peregrine is a Head Waiter of the Full House and every table has been booked since the place opened, by people who have never come."
+            },
+            "character": {
+              "id": "road_0_0_0",
+              "name": "Peregrine Oddsock",
+              "saveable": false,
+              "voice": {
+                "kind": "creature",
+                "pick": 0.024,
+                "pitch": 1.57,
+                "rate": 0.86
+              },
+              "role": "Head Waiter of the Full House",
+              "description": "A round and unhurried shape under a hat that has seen service, sitting on a trunk they will not discuss. Peregrine is a Head Waiter of the Full House and every table has been booked since the place opened, by people who have never come."
+            },
+            "resolvedMessage": "Peregrine declares the matter settled and returns to work with visible relief.",
+            "revelation": null,
+            "companionBriefing": null,
+            "version": 5,
+            "state": "resolved",
+            "encounter_state": "resolved",
+            "committedPlayerTurns": 4,
+            "difficulty": 0.56,
+            "must_translate": false,
+            "hints_available": false,
+            "hints": {
+              "used": 0,
+              "remaining": 0,
+              "limit": 0,
+              "baseLimit": 0,
+              "strained": false
+            },
+            "currentObjective": null,
+            "openObjectives": [],
+            "hearts": {
+              "used": 1,
+              "limit": 3
+            },
+            "exchange": {
+              "turn": 4,
+              "min": 3,
+              "max": 3,
+              "limit": 3
+            },
+            "transcript": [
+              {
+                "id": "60869ff8-13dd-462f-9036-663157d1293e",
+                "role": "npc",
+                "narrative": "Under a striped toldo this tarde, Peregrine guards a vast book while the lluvia hammers and a relámpago inspects the cutlery.",
+                "narrativeWords": [
+                  {
+                    "word": "toldo",
+                    "meaning": "awning"
+                  },
+                  {
+                    "word": "tarde",
+                    "meaning": "afternoon"
+                  },
+                  {
+                    "word": "lluvia",
+                    "meaning": "rain"
+                  },
+                  {
+                    "word": "relámpago",
+                    "meaning": "lightning flash"
+                  }
+                ],
+                "footnote": "Every table has been booked since the place opened. The book is very proud of this.",
+                "dialogue": {
+                  "speaker": "Peregrine Oddsock",
+                  "native": "¡Buenas tardes! Yo guardo el libro grande, where people always want to reservar una mesa, but nobody has ever come. The storm keeps the rest away too. ¿Qué desea usted?",
+                  "translation": "Good afternoon! I guard the big book, where people always want to book a table, but nobody has ever come. The storm keeps the rest away too. What would you like?",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_reservar",
+                      "target": "reservar una mesa",
+                      "canonicalTarget": "reservar",
+                      "partOfSpeech": "verb",
+                      "spans": [
+                        [
+                          71,
+                          88
+                        ]
+                      ],
+                      "meaning": "to book",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              },
+              {
+                "id": "01c34ece-5e02-442d-8296-f11d0a2a8286",
+                "role": "player",
+                "text": "Hola, quiero reservar una mesa para dos personas, para esta noche. ¿Es posible si nadie viene nunca?"
+              },
+              {
+                "id": "c8bb756e-9f05-42b0-ad1e-d556a9befe82",
+                "role": "npc",
+                "narrative": "Peregrine writes your nombre in the libro, beneath several thousand others, none yet collected. Rain hammers the ventana; a mesa for two waits.",
+                "narrativeWords": [
+                  {
+                    "word": "nombre",
+                    "meaning": "name"
+                  },
+                  {
+                    "word": "libro",
+                    "meaning": "book"
+                  },
+                  {
+                    "word": "ventana",
+                    "meaning": "window"
+                  },
+                  {
+                    "word": "mesa",
+                    "meaning": "table"
+                  }
+                ],
+                "dialogue": {
+                  "speaker": "Peregrine Oddsock",
+                  "native": "¡Sí, es posible! Every table is booked, pero nadie viene nunca, so yours is perfectly safe from interruption. I serve the dinner myself, y yo como pan de primero while I wait. ¿Qué quiere usted para empezar?",
+                  "translation": "Yes, it is possible! Every table is booked, but nobody ever comes, so yours is perfectly safe from interruption. I serve the dinner myself, and I eat bread as a starter while I wait. What do you want to start with?",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_pan",
+                      "target": "pan",
+                      "canonicalTarget": "pan",
+                      "partOfSpeech": "noun",
+                      "spans": [
+                        [
+                          147,
+                          150
+                        ]
+                      ],
+                      "meaning": "bread",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_de_primero",
+                      "target": "de primero",
+                      "canonicalTarget": "de primero",
+                      "partOfSpeech": "phrase",
+                      "spans": [
+                        [
+                          151,
+                          161
+                        ]
+                      ],
+                      "meaning": "as a starter",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              },
+              {
+                "id": "0275e96f-1f20-4b6d-a43c-5ef8a364b1f0",
+                "role": "player",
+                "text": "De primero quiero la sopa de tomate, por favor. ¿Usted también come la sopa, o solo pan?"
+              },
+              {
+                "id": "bd95ad66-c563-448d-b31f-64e848bb14b2",
+                "role": "npc",
+                "narrative": "Rain hammers the ventanas. A bowl of sopa arrives on a bandeja, past forty empty mesas.",
+                "narrativeWords": [
+                  {
+                    "word": "ventanas",
+                    "meaning": "windows"
+                  },
+                  {
+                    "word": "sopa",
+                    "meaning": "soup"
+                  },
+                  {
+                    "word": "bandeja",
+                    "meaning": "tray"
+                  },
+                  {
+                    "word": "mesas",
+                    "meaning": "tables"
+                  }
+                ],
+                "dialogue": {
+                  "speaker": "Peregrine Oddsock",
+                  "native": "Yo como solo pan, because soup is for guests, and guests are theoretical. Here is your soup, the first this room has seen in years. Mi té siempre está frío y mi pan muy salado, but that is the job. ¿Cómo está la sopa?",
+                  "translation": "I eat only bread, because soup is for guests, and guests are theoretical. Here is your soup, the first this room has seen in years. My tea is always cold and my bread very salty, but that is the job. How is the soup?",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_pan",
+                      "target": "pan",
+                      "canonicalTarget": "pan",
+                      "partOfSpeech": "noun",
+                      "spans": [
+                        [
+                          13,
+                          16
+                        ],
+                        [
+                          161,
+                          164
+                        ]
+                      ],
+                      "meaning": "bread",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_frio",
+                      "target": "frío",
+                      "canonicalTarget": "frío",
+                      "partOfSpeech": "adjective",
+                      "spans": [
+                        [
+                          151,
+                          155
+                        ]
+                      ],
+                      "meaning": "cold",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_salado",
+                      "target": "muy salado",
+                      "canonicalTarget": "salado",
+                      "partOfSpeech": "adjective",
+                      "spans": [
+                        [
+                          165,
+                          175
+                        ]
+                      ],
+                      "meaning": "salty",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              },
+              {
+                "id": "2eea9e81-beba-47fb-be97-9d93b4f47b5a",
+                "role": "player",
+                "text": "Ay, la sopa es fria y mucho salado. ¿Puedo tener otra sopa, por favor?"
+              },
+              {
+                "id": "93d3bb16-8609-450e-992f-684f5f3b136a",
+                "role": "npc",
+                "narrative": "The tormenta rattles every window. Peregrine carries a new sopa across the room, past the mesa laid for two, con calma.",
+                "narrativeWords": [
+                  {
+                    "word": "tormenta",
+                    "meaning": "storm"
+                  },
+                  {
+                    "word": "sopa",
+                    "meaning": "soup"
+                  },
+                  {
+                    "word": "mesa",
+                    "meaning": "table"
+                  },
+                  {
+                    "word": "con calma",
+                    "meaning": "calmly"
+                  }
+                ],
+                "footnote": "Nobody has ever sent a bowl back here, so the procedure is improvised.",
+                "dialogue": {
+                  "speaker": "Peregrine Oddsock",
+                  "native": "¡Claro, otra sopa de tomate, ahora mismo! A cold, salty soup is a poor welcome, but the kitchen and I will try again. Tu mesa para dos está lista esta noche, so ¡buen provecho y hasta luego!",
+                  "translation": "Of course, another tomato soup, right away! A cold, salty soup is a poor welcome, but the kitchen and I will try again. Your table for two is ready tonight, so enjoy your meal and see you later!",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_otro",
+                      "target": "otra",
+                      "canonicalTarget": "otro",
+                      "partOfSpeech": "adjective",
+                      "spans": [
+                        [
+                          8,
+                          12
+                        ]
+                      ],
+                      "meaning": "another",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              },
+              {
+                "id": "18e08c96-baec-4c7d-a51e-d6fd7565e1b3",
+                "role": "player",
+                "text": "Gracias, Peregrine. ¿Y de postre, hay flan?"
+              },
+              {
+                "id": "b0b9454f-3267-40f1-88e2-ca365801a337",
+                "role": "npc",
+                "narrative": "The lluvia drums on the tejado as Peregrine lowers a plato of flan onto the mesa, beside a vela.",
+                "narrativeWords": [
+                  {
+                    "word": "lluvia",
+                    "meaning": "rain"
+                  },
+                  {
+                    "word": "tejado",
+                    "meaning": "roof"
+                  },
+                  {
+                    "word": "plato",
+                    "meaning": "plate"
+                  },
+                  {
+                    "word": "flan",
+                    "meaning": "flan, caramel custard"
+                  },
+                  {
+                    "word": "mesa",
+                    "meaning": "table"
+                  },
+                  {
+                    "word": "vela",
+                    "meaning": "candle"
+                  }
+                ],
+                "dialogue": {
+                  "speaker": "Peregrine Oddsock",
+                  "native": "Sí, hay flan, y el flan está muy dulce. Yo veo que los viajeros llegan siempre, even those who have stopped choosing a road, and it saves a good deal of pointing. ¿Te gusta el flan con caramelo?",
+                  "translation": "Yes, there is flan, and the flan is very sweet. I see that travellers always arrive, even those who have stopped choosing a road, and it saves a good deal of pointing. Do you like flan with caramel?",
+                  "translationAvailable": true,
+                  "words": []
+                },
+                "protected": false
+              }
+            ]
+          },
+          "assessment": null,
+          "xpGained": 0,
+          "replayed": false
+        }
+      }
+    }
+  },
+  "world": {
+    "currentLocationId": null,
+    "visitedLocationIds": [],
+    "completedEncounterIds": []
+  },
+  "party": [],
+  "dungeons": {},
+  "progression": {
+    "xp": 55
+  },
+  "guidebook": {
+    "the_road": {
+      "at": "2026-12-01T08:55:38.882Z",
+      "read": false
+    }
+  },
+  "told": {
+    "road_first_step": "2026-12-01T08:55:38.882Z"
+  },
+  "road": {
+    "seed": 1092565051,
+    "step": 1,
+    "at": "0,0",
+    "trail": [
+      "0,0"
+    ],
+    "cleared": [
+      "0,0"
+    ],
+    "current": null,
+    "progress": {
+      "lessons": {
+        "restaurant_book": {
+          "done": 1,
+          "best": 0.8333333333333334,
+          "last": 0.8333333333333334,
+          "step": 1,
+          "first": 1,
+          "seen": 1
+        },
+        "restaurant_order": {
+          "done": 1,
+          "best": 0.8333333333333334,
+          "last": 0.8333333333333334,
+          "step": 1,
+          "first": 1,
+          "seen": 1
+        },
+        "restaurant_wrong": {
+          "done": 1,
+          "best": 0.8333333333333334,
+          "last": 0.8333333333333334,
+          "step": 1,
+          "first": 1,
+          "seen": 1
+        }
+      },
+      "checkpoints": {
+        "restaurant": {
+          "tries": 1,
+          "best": 0.8333333333333334,
+          "last": 0.8333333333333334,
+          "passed": true,
+          "step": 1,
+          "streamlined": true
+        }
+      },
+      "gates": {},
+      "recent": [
+        0.8333333333333334
+      ],
+      "sinceReview": 0
+    },
+    "log": [
+      {
+        "step": 1,
+        "node": "0,0",
+        "place": "The Third Coppice",
+        "kind": "unit",
+        "title": "At the restaurant",
+        "unitTitle": "At the restaurant",
+        "character": "Peregrine Oddsock",
+        "role": "Head Waiter of the Full House",
+        "score": 0.83,
+        "at": "2026-12-01T08:59:10.906Z"
+      }
+    ],
+    "walk": [
+      "0,0"
+    ],
+    "hops": 0,
+    "streamlined": false,
+    "narration": "road_first_step"
+  }
+}

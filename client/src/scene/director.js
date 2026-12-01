@@ -104,6 +104,14 @@ export function turnPoses(a, b, u) {
   return { position, target: [position[0] + Math.sin(yaw) * c * distance, position[1] + Math.sin(pitch) * distance, position[2] + Math.cos(yaw) * c * distance] };
 }
 
+// Round 251: how long a turn on the spot takes: by the angle between the two lines of sight, 0.8 s to 2.4 s.
+export function turnTime(a, b) {
+  const unit = ({ position, target }) => { const d = [target[0] - position[0], target[1] - position[1], target[2] - position[2]]; const n = Math.hypot(...d) || 1; return d.map((v) => v / n); };
+  const [u, v] = [unit(a), unit(b)];
+  const angle = Math.acos(clamp(u[0] * v[0] + u[1] * v[1] + u[2] * v[2], -1, 1));
+  return 0.8 + (1.6 * angle) / Math.PI;
+}
+
 // Review 1 of round 119 (R1.2): the way down from the sky to a place on the ground. The camera crosses to the point
 // above where it will stand while it is still above everything (CLEAR), and comes down there. (blendPoses comes down
 // on a slant, which from the map to a court crosses a gallery roof on the way.) A camera that starts below CLEAR
@@ -159,11 +167,28 @@ export function walkFraction(t, total, ramp = DURATIONS.ramp) {
   return cruise * (u - r / 2);
 }
 
-/** A polyline measured by arc length. */
-export function measurePath(polyline) {
-  const points = polyline.map(([x, z]) => [x, z]);
+/**
+ * A polyline measured by arc length. Round 251: with `heightAt` (a level that climbs, as Angkor Wat's stairs do), the
+ * polyline is cut into pieces of at most CLIMB_STEP and measured along the ground, rise included, so a walk takes its
+ * stairs at a walking pace and not at the pace of their plan.
+ */
+const CLIMB_STEP = 0.5;
+export function measurePath(polyline, heightAt = null) {
+  let points = polyline.map(([x, z]) => [x, z]);
+  if (heightAt) {
+    points = points.flatMap((point, i) => {
+      if (i === 0) return [point];
+      const [ax, az] = points[i - 1];
+      const pieces = Math.max(1, Math.ceil(Math.hypot(point[0] - ax, point[1] - az) / CLIMB_STEP));
+      return Array.from({ length: pieces }, (_, k) => [lerp(ax, point[0], (k + 1) / pieces), lerp(az, point[1], (k + 1) / pieces)]);
+    });
+  }
   const lengths = [0];
-  for (let i = 1; i < points.length; i++) lengths.push(lengths[i - 1] + Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]));
+  for (let i = 1; i < points.length; i++) {
+    const flat = Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]);
+    const rise = heightAt ? heightAt(points[i][0], points[i][1]) - heightAt(points[i - 1][0], points[i - 1][1]) : 0;
+    lengths.push(lengths[i - 1] + Math.hypot(flat, rise));
+  }
   const total = lengths.at(-1);
   function pointAt(s) {
     const d = clamp(s, 0, total);
@@ -224,7 +249,8 @@ export function arrivalPoints(dungeon, index) {
   return pathPoints(dungeon, dungeon.sites.findIndex((candidate) => candidate.id === other), index);
 }
 
-export function createDirector({ dungeon, heightAt = () => 0, fov = 60, aspect = 1, levelBox = TA_PROHM_BOX } = {}) {
+export function createDirector({ dungeon, heightAt = () => 0, fov = 60, aspect = 1, levelBox = TA_PROHM_BOX, climb = false } = {}) {
+  const measure = (points) => measurePath(points, climb ? heightAt : null); // round 251
   // The view the poses are framed for: the part of the screen the interface leaves free. `aspect` is that area's
   // width over height; `scale` is its height as a fraction of the screen's (the host shifts the projection to it).
   const view = { fov, aspect, scale: 1 };
@@ -267,7 +293,37 @@ export function createDirector({ dungeon, heightAt = () => 0, fov = 60, aspect =
 
   const sitePoint = (index) => ground(dungeon.sites[index].at, TARGET_LIFT);
   // A walk's pose at arc length s of `path`: eye height over the ground, looking ahead on the path but never past its end (the site).
-  const pathPose = (path, s) => ({ position: ground(path.pointAt(s), EYE), target: ground(path.pointAt(Math.min(s + LOOK_AHEAD, path.total)), TARGET_LIFT) });
+  // Round 251: a walk to a site's stand looks on past its end, the way its last stretch goes (the camera turns there).
+  const ahead = (path, s, beyond) => {
+    if (!beyond || s + LOOK_AHEAD <= path.total) return path.pointAt(Math.min(s + LOOK_AHEAD, path.total));
+    const [end, before] = [path.pointAt(path.total), path.pointAt(Math.max(0, path.total - 1))];
+    const length = Math.hypot(end[0] - before[0], end[1] - before[1]) || 1;
+    const over = s + LOOK_AHEAD - path.total;
+    return [end[0] + ((end[0] - before[0]) / length) * over, end[1] + ((end[1] - before[1]) / length) * over];
+  };
+  const pathPose = (path, s, beyond = false) => {
+    const position = ground(path.pointAt(s), EYE);
+    const [x, z] = ahead(path, s, beyond);
+    // Ahead past a stand the ground is not the stand's (it may be the drop off a stair): the sight keeps its height.
+    return { position, target: [x, beyond && s + LOOK_AHEAD > path.total ? position[1] - (EYE - TARGET_LIFT) : heightAt(x, z) + TARGET_LIFT, z] };
+  };
+  // Round 251: a site may say where the camera stands there (`stand`) and how far above the character it looks
+  // (`lookUp`): a view chosen for the place (Angkor Wat's pool, its tiers, the Bakan's west door).
+  const standOf = (index) => dungeon.sites[index]?.stand ?? null;
+  const siteTarget = (index) => { const point = sitePoint(index); return [point[0], point[1] + (dungeon.sites[index].lookUp ?? 0), point[2]]; };
+  const standPose = (index) => ({ position: ground(standOf(index), EYE), target: siteTarget(index) });
+  // The walk to site `index` along `points` (which end at the site): to its stand when it has one, the camera turning
+  // there to the site; else to STANDOFF short of it. A walk from a site with a stand starts from that stand.
+  const walkPlan = (index, points, from = null) => {
+    const start = from === null ? null : standOf(from);
+    const route = start ? [start, ...points.slice(1)] : points;
+    const stand = standOf(index);
+    if (!stand) { const path = measure(route); return { path, s1: standoff(path), end: null, turn: 0 }; }
+    const path = measure([...route.slice(0, -1), stand]);
+    const end = standPose(index);
+    const arrive = pathPose(path, path.total, true);
+    return { path, s1: path.total, end, turn: turnTime(arrive, end) };
+  };
   // The conversation's hand on a hold: `engaged` eases to `level` (objectives closed), and a verdict's beat rises
   // and dies away.
   const react = { level: 0, engaged: 0, beat: 0, beatAge: Infinity };
@@ -282,7 +338,8 @@ export function createDirector({ dungeon, heightAt = () => 0, fov = 60, aspect =
   };
   const standoff = (path) => Math.max(0, path.total - STANDOFF);
   const approachPose = (index) => {
-    const path = measurePath(arrivalPoints(dungeon, index));
+    if (standOf(index)) return standPose(index); // round 251
+    const path = measure(arrivalPoints(dungeon, index));
     return dungeon.sites[index].id === dungeon.start
       ? { position: ground(path.pointAt(path.total - APPROACH.back), EYE + APPROACH.rise), target: sitePoint(index) }
       : pathPose(path, standoff(path));
@@ -306,8 +363,12 @@ export function createDirector({ dungeon, heightAt = () => 0, fov = 60, aspect =
       const lead = m.lead;
       if (t < lead) return { stage: 'transition', ...(m.far ? dropPoses(m.from, pathPose(m.path, m.s0), t / lead) : turnPoses(m.from, pathPose(m.path, m.s0), easeInOut(t / lead))) };
       const tt = t - lead;
-      if (tt < m.travel) return { stage: 'travel', ...pathPose(m.path, lerp(m.s0, m.s1, walkFraction(tt, m.travel))) };
-      return { stage: 'hold', ...shaped(withDrift(pathPose(m.path, m.s1), tt - m.travel), m.site, tt - m.travel) };
+      if (tt < m.travel) return { stage: 'travel', ...pathPose(m.path, lerp(m.s0, m.s1, walkFraction(tt, m.travel)), Boolean(m.end)) };
+      if (!m.end) return { stage: 'hold', ...shaped(withDrift(pathPose(m.path, m.s1), tt - m.travel), m.site, tt - m.travel) };
+      // Round 251: at a stand the camera turns on the spot to the site, then holds.
+      const after = tt - m.travel;
+      if (after < m.turn) return { stage: 'travel', ...turnPoses(pathPose(m.path, m.s1, true), m.end, easeInOut(after / m.turn)) };
+      return { stage: 'hold', ...shaped(withDrift(m.end, after - m.turn), m.site, after - m.turn) };
     }
     const hold = m.hold(t);
     if (m.from && t < m.duration) return { stage: 'transition', ...(m.name === 'approach' ? dropPoses(m.from, hold, t / m.duration) : blendPoses(m.from, hold, easeInOut(t / m.duration))) };
@@ -331,7 +392,7 @@ export function createDirector({ dungeon, heightAt = () => 0, fov = 60, aspect =
     /** Seconds from the state's start to its hold. */
     get arrival() {
       if (!mode) return 0;
-      if (mode.name === 'walk') return mode.lead + mode.travel;
+      if (mode.name === 'walk') return mode.lead + mode.travel + (mode.turn ?? 0);
       return mode.from ? mode.duration : 0;
     },
     setView({ aspect: nextAspect, scale } = {}) {
@@ -348,8 +409,7 @@ export function createDirector({ dungeon, heightAt = () => 0, fov = 60, aspect =
     walk(from, to) {
       const points = routePoints(dungeon, from, to);
       if (!points) return api.approach(to);
-      const path = measurePath(points);
-      const s1 = standoff(path);
+      const { path, s1, end, turn } = walkPlan(to, points, from);
       // Where the walk starts. From far off (the overview) the camera comes down onto the path's start (dropPoses). From a hold at the site it goes there in a straight line and turns as it goes. When the path is the
       // way the camera came, it stands on it already and only turns.
       let [s0, lead, far] = [0, 0, false];
@@ -362,7 +422,7 @@ export function createDirector({ dungeon, heightAt = () => 0, fov = 60, aspect =
         lead = far ? DURATIONS.approach : s0 > 0 ? DURATIONS.descend : clamp(gap / LEAD_SPEED, DURATIONS.descend, DURATIONS.approach);
       }
       // The ramps cost one ramp's time in all, so the steady stretch runs at WALK_SPEED.
-      return begin('walk', { site: to, path, s0, s1, lead, far, travel: Math.max(2, (s1 - s0) / WALK_SPEED + DURATIONS.ramp) });
+      return begin('walk', { site: to, path, s0, s1, lead, far, end, turn, travel: Math.max(2, (s1 - s0) / WALK_SPEED + DURATIONS.ramp) });
     },
     /**
      * Round 191: into the dungeon from the road, on foot. The camera stands on the way in (the entrance for the
@@ -370,11 +430,10 @@ export function createDirector({ dungeon, heightAt = () => 0, fov = 60, aspect =
      * the rest. No drop from the sky: the road comes in on the ground and so does the dungeon.
      */
     enter(index) {
-      const path = measurePath(arrivalPoints(dungeon, index));
-      const s1 = standoff(path);
+      const { path, s1, end, turn } = walkPlan(index, arrivalPoints(dungeon, index));
       const s0 = Math.max(0, s1 - ENTER_WALK);
-      pose = { stage: 'travel', ...pathPose(path, s0) };
-      return begin('walk', { site: index, path, s0, s1, lead: 0, far: false, travel: Math.max(2, (s1 - s0) / WALK_SPEED + DURATIONS.ramp) });
+      pose = { stage: 'travel', ...pathPose(path, s0, Boolean(end)) };
+      return begin('walk', { site: index, path, s0, s1, lead: 0, far: false, end, turn, travel: Math.max(2, (s1 - s0) / WALK_SPEED + DURATIONS.ramp) });
     },
     victory() { return orbit('victory'); },
     /** Advances the clock and returns the pose. */

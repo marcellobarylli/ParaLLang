@@ -362,10 +362,6 @@ textarea { font: inherit; font-size: 16px; resize: none; line-height: 1.35; over
 .kind-tag.kind-review { background: #9ad8e6; }
 .kind-tag.kind-repair { background: #d9a6e8; }
 .kind-tag.kind-checkpoint, .kind-tag.kind-gate { background: #f08a6c; }
-.road-ways button { display: block; }
-.rails-switch { display: flex; align-items: center; justify-content: flex-start; gap: .5rem; flex-wrap: wrap; font-size: .86rem; }
-.rails-switch input { flex: none; width: 20px; height: 20px; min-width: 0; margin: 0; padding: 0; }
-.rails-switch small { color: var(--dim); }
 .road-result { color: var(--gold-hi); }
 .road-banner { display: grid; gap: .6rem; }
 .road-banner p { margin: 0; }
@@ -407,6 +403,42 @@ textarea { font: inherit; font-size: 16px; resize: none; line-height: 1.35; over
 .map-ahead.rails .sign { stroke: #fff; stroke-width: .9; }
 .map-ahead.picked .sign { outline: .7px solid #fff; outline-offset: .8px; }
 .map-ahead:focus-visible .sign { outline: .7px solid var(--link); outline-offset: .8px; }
+.kind-tag.kind-egg { background: #c9b6f2; }
+/* Round 249: the easter eggs' marks on the map (Road.jsx EggMark). They move, whatever the system's Reduce motion
+   says: the owner's standing rule (CLAUDE.md, round 212). */
+.egg-mark { stroke-linejoin: round; stroke-linecap: round; }
+.egg-mountain .rock { fill: #8f8a84; stroke: #000; stroke-width: .45; }
+.egg-mountain .snow { fill: #fff; stroke: #000; stroke-width: .3; }
+.egg-mountain .pole { stroke: #000; stroke-width: .35; }
+.egg-mountain .pennant { fill: #d9443a; stroke: #000; stroke-width: .25; transform-box: fill-box; transform-origin: 0 50%; animation: egg-pennant .7s ease-in-out infinite alternate; }
+.egg-wanderer .wobble { transform-box: fill-box; transform-origin: 50% 100%; animation: egg-wobble 1.7s ease-in-out infinite; }
+.egg-wanderer .coat { fill: #5c8080; stroke: #000; stroke-width: .4; }
+.egg-wanderer .band { stroke: #c79e4d; stroke-width: .55; }
+.egg-wanderer .staff { stroke: #6b4c2c; stroke-width: .45; }
+.egg-wanderer .candle { fill: #f4ecd2; stroke: #000; stroke-width: .35; }
+.egg-wanderer .drip { fill: #f4ecd2; stroke: #000; stroke-width: .25; }
+.egg-wanderer .eye { fill: #17140a; }
+.egg-wanderer .flame { fill: #ffc94a; stroke: #b4521c; stroke-width: .2; transform-box: fill-box; transform-origin: 50% 100%; animation: egg-flicker .45s ease-in-out infinite alternate; }
+.egg-wanderer.dying .wobble { animation: none; transform: rotate(-80deg); }
+.egg-wanderer.dying .flame { animation: egg-gutter 1.3s ease-in-out infinite; }
+.egg-mountain .glass .bowl { fill: #8a1630; stroke: #000; stroke-width: .25; }
+.egg-mountain .glass .glass-stem, .egg-mountain .glass .glass-foot { stroke: #000; stroke-width: .35; }
+/* Round 253: Celery Man: a silver suit and dark brown hair, side-stepping; the second time fading slowly in and out
+   (slow enough not to flash). */
+.egg-celery .dance { transform-box: fill-box; transform-origin: 50% 100%; animation: egg-dance .9s ease-in-out infinite; }
+.egg-celery .leg, .egg-celery .arm { stroke: #c6cbd2; stroke-width: .75; }
+.egg-celery .suit { fill: #d7dce3; stroke: #000; stroke-width: .35; }
+.egg-celery .lapel { fill: none; stroke: #6f7680; stroke-width: .3; }
+.egg-celery .face { fill: #e8c3a2; stroke: #000; stroke-width: .3; }
+.egg-celery .hair { fill: #4a2f1e; stroke: #000; stroke-width: .2; }
+.egg-celery.fading .dance { animation: egg-dance 1.8s ease-in-out infinite, egg-fade 2.6s ease-in-out infinite; }
+@keyframes egg-dance { 0%, 100% { transform: translateX(-.5px) rotate(-6deg); } 50% { transform: translateX(.5px) translateY(-.6px) rotate(6deg); } }
+@keyframes egg-fade { 0%, 100% { opacity: .9; } 50% { opacity: .3; } }
+.map-ahead.picked .egg-mark, .map-ahead:focus-visible .egg-mark { filter: drop-shadow(0 0 .5px #fff) drop-shadow(0 0 .5px #fff); }
+@keyframes egg-wobble { 0%, 100% { transform: rotate(-9deg); } 50% { transform: rotate(9deg) translateY(-.4px); } }
+@keyframes egg-flicker { from { transform: scale(.85, .9); } to { transform: scale(1.1, 1.15) skewX(4deg); } }
+@keyframes egg-gutter { 0%, 100% { transform: scale(.55); opacity: .9; } 45% { transform: scale(.3); opacity: .5; } 60% { transform: scale(.7); opacity: 1; } }
+@keyframes egg-pennant { from { transform: scaleX(1); } to { transform: scaleX(.7) skewY(-8deg); } }
 .map-legend { margin: 0; color: var(--dim); line-height: 1.5; }
 .map-choice { display: grid; gap: .45rem; padding: .7rem .8rem; background: rgb(0 0 0 / .26); border: 2px solid; border-color: rgb(0 0 0 / .7) rgb(255 255 255 / .3) rgb(255 255 255 / .3) rgb(0 0 0 / .7); }
 .curriculum-totals, .saved-line { margin: 0; line-height: 1.5; }

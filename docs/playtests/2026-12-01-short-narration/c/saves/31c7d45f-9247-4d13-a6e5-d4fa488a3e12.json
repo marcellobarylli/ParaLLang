@@ -1,0 +1,1408 @@
+{
+  "schemaVersion": 3,
+  "learnerId": "31c7d45f-9247-4d13-a6e5-d4fa488a3e12",
+  "spellbook": {
+    "words": {
+      "c_vorrei": {
+        "vocabularyId": "c_vorrei",
+        "contentVersion": "curriculum-a1-1-it-v1",
+        "discoveredAt": "2026-12-01T09:02:44.530Z",
+        "discoverySource": "encounter_exposure",
+        "schedule": {
+          "ease": 2.6,
+          "repetitions": 1,
+          "intervalDays": 1,
+          "dueAt": "2026-12-02T09:03:47.781Z",
+          "lastReviewedAt": "2026-12-01T09:03:47.781Z",
+          "lastQuality": 5
+        },
+        "evidence": [
+          {
+            "at": "2026-12-01T09:03:47.781Z",
+            "kind": "dialogue",
+            "objectiveId": "cafe_order__i_would_like",
+            "quality": 5,
+            "passed": true
+          }
+        ]
+      },
+      "c_buono": {
+        "vocabularyId": "c_buono",
+        "contentVersion": "curriculum-a1-1-it-v1",
+        "discoveredAt": "2026-12-01T09:03:47.781Z",
+        "discoverySource": "encounter_exposure",
+        "schedule": {
+          "ease": 2.5,
+          "repetitions": 1,
+          "intervalDays": 1,
+          "dueAt": "2026-12-02T09:05:39.785Z",
+          "lastReviewedAt": "2026-12-01T09:05:39.785Z",
+          "lastQuality": 4
+        },
+        "evidence": [
+          {
+            "at": "2026-12-01T09:05:39.785Z",
+            "kind": "dialogue",
+            "objectiveId": "cafe_bill__it_was_good",
+            "quality": 4,
+            "passed": true
+          }
+        ]
+      },
+      "c_ottimo": {
+        "vocabularyId": "c_ottimo",
+        "contentVersion": "curriculum-a1-1-it-v1",
+        "discoveredAt": "2026-12-01T09:03:47.781Z",
+        "discoverySource": "encounter_exposure",
+        "schedule": {
+          "ease": 2.5,
+          "repetitions": 0,
+          "intervalDays": 0,
+          "dueAt": "2026-12-01T09:03:47.781Z",
+          "lastReviewedAt": null,
+          "lastQuality": null
+        },
+        "evidence": []
+      },
+      "c_delizioso": {
+        "vocabularyId": "c_delizioso",
+        "contentVersion": "curriculum-a1-1-it-v1",
+        "discoveredAt": "2026-12-01T09:04:54.279Z",
+        "discoverySource": "encounter_exposure",
+        "schedule": {
+          "ease": 2.5,
+          "repetitions": 0,
+          "intervalDays": 0,
+          "dueAt": "2026-12-01T09:04:54.279Z",
+          "lastReviewedAt": null,
+          "lastQuality": null
+        },
+        "evidence": []
+      },
+      "c_caffe": {
+        "vocabularyId": "c_caffe",
+        "contentVersion": "curriculum-a1-1-it-v1",
+        "discoveredAt": "2026-12-01T09:06:00.635Z",
+        "discoverySource": "encounter_exposure",
+        "schedule": {
+          "ease": 2.5,
+          "repetitions": 0,
+          "intervalDays": 0,
+          "dueAt": "2026-12-01T09:06:00.635Z",
+          "lastReviewedAt": null,
+          "lastQuality": null
+        },
+        "evidence": []
+      }
+    },
+    "phrases": {
+      "c_per_me": {
+        "vocabularyId": "c_per_me",
+        "contentVersion": "curriculum-a1-1-it-v1",
+        "discoveredAt": "2026-12-01T09:02:44.530Z",
+        "discoverySource": "encounter_exposure",
+        "schedule": {
+          "ease": 2.5,
+          "repetitions": 0,
+          "intervalDays": 0,
+          "dueAt": "2026-12-01T09:02:44.530Z",
+          "lastReviewedAt": null,
+          "lastQuality": null
+        },
+        "evidence": []
+      },
+      "c_cosa_ce": {
+        "vocabularyId": "c_cosa_ce",
+        "contentVersion": "curriculum-a1-1-it-v1",
+        "discoveredAt": "2026-12-01T09:03:47.781Z",
+        "discoverySource": "dialogue_assessment",
+        "schedule": {
+          "ease": 2.6,
+          "repetitions": 1,
+          "intervalDays": 1,
+          "dueAt": "2026-12-02T09:03:47.781Z",
+          "lastReviewedAt": "2026-12-01T09:03:47.781Z",
+          "lastQuality": 5
+        },
+        "evidence": [
+          {
+            "at": "2026-12-01T09:03:47.781Z",
+            "kind": "dialogue",
+            "objectiveId": "cafe_food__what_is_there",
+            "quality": 5,
+            "passed": true
+          }
+        ]
+      }
+    },
+    "processedAssessments": {
+      "d29e5320-36b2-4fa6-b2cf-a6b170426b5f": {
+        "kind": "dialogue",
+        "payloadHash": "5c169399858d03c99e5b3bfbd93e598dcf0defae5e7fec3e70e3a16fe7efb5cb",
+        "committedAt": "2026-12-01T09:03:47.781Z",
+        "response": {
+          "encounter": {
+            "id": "808bb798-67ec-42fd-805d-bafa7683feef",
+            "encounterId": "road_unit_cafe",
+            "location": "the_long_way",
+            "partyConversation": false,
+            "road": {
+              "node": "0,0",
+              "kind": "unit",
+              "title": "Ordering",
+              "unitId": "cafe",
+              "unitTitle": "Ordering",
+              "stageId": "a1_1",
+              "cefr": "A1",
+              "lessonId": null,
+              "place": "The Lower Hollow of No Fixed Purpose",
+              "role": "Landlady of the Travelling Inn",
+              "description": "A thin, anxious presence in a uniform that belongs to a different job, beside a folding table and a sign that is nearly spelled right. Eudora is a Landlady of the Travelling Inn and the inn follows its customers down the road at a discreet distance."
+            },
+            "character": {
+              "id": "road_0_0_0",
+              "name": "Eudora Bracket",
+              "saveable": false,
+              "voice": {
+                "kind": "creature",
+                "pick": 0.261,
+                "pitch": 1.12,
+                "rate": 0.98
+              },
+              "role": "Landlady of the Travelling Inn",
+              "description": "A thin, anxious presence in a uniform that belongs to a different job, beside a folding table and a sign that is nearly spelled right. Eudora is a Landlady of the Travelling Inn and the inn follows its customers down the road at a discreet distance."
+            },
+            "resolvedMessage": "Eudora stamps something, possibly you, and waves you on.",
+            "revelation": null,
+            "companionBriefing": null,
+            "version": 2,
+            "state": "ongoing",
+            "encounter_state": "ongoing",
+            "committedPlayerTurns": 1,
+            "difficulty": 0.25,
+            "must_translate": true,
+            "hints_available": true,
+            "hints": {
+              "used": 0,
+              "remaining": 3,
+              "limit": 3,
+              "baseLimit": 3,
+              "strained": false
+            },
+            "currentObjective": {
+              "id": "cafe_bill__it_was_good",
+              "prompt": "Tell Eudora that it was good."
+            },
+            "openObjectives": [
+              {
+                "id": "cafe_bill__it_was_good",
+                "prompt": "Tell Eudora that it was good."
+              }
+            ],
+            "hearts": {
+              "used": 0,
+              "limit": 3
+            },
+            "exchange": {
+              "turn": 1,
+              "min": 3,
+              "max": 3,
+              "limit": 3
+            },
+            "transcript": [
+              {
+                "id": "abf4aa75-f716-4d20-8cba-09ccfbdaec59",
+                "role": "npc",
+                "narrative": "Under the stelle, you find a tavolo that was somewhere else a moment ago. Eudora stands over it with the patience of the hourly paid.",
+                "narrativeWords": [
+                  {
+                    "word": "stelle",
+                    "meaning": "stars"
+                  },
+                  {
+                    "word": "tavolo",
+                    "meaning": "table"
+                  }
+                ],
+                "footnote": "Her cousin's inn, it is said, stayed put and was thought showy.",
+                "dialogue": {
+                  "speaker": "Eudora Bracket",
+                  "native": "Buonasera! Vorrei sedermi, but the inn is walking again. Per me, a quiet night. What will you order?",
+                  "translation": "Good evening! I would like to sit down, but the inn is walking again. For me, a quiet night. What will you order?",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_vorrei",
+                      "target": "Vorrei",
+                      "canonicalTarget": "vorrei",
+                      "partOfSpeech": "verb",
+                      "spans": [
+                        [
+                          11,
+                          17
+                        ]
+                      ],
+                      "meaning": "I would like",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_per_me",
+                      "target": "Per me",
+                      "canonicalTarget": "per me",
+                      "partOfSpeech": "phrase",
+                      "spans": [
+                        [
+                          57,
+                          63
+                        ]
+                      ],
+                      "meaning": "for me",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              },
+              {
+                "id": "c56ad851-e565-49ff-8563-caeaeaa84542",
+                "role": "player",
+                "text": "Buonasera! Vorrei ordinare, per favore. Cosa c'è da mangiare?"
+              },
+              {
+                "id": "d1787e1d-44ec-4287-ae3b-726e3656e25c",
+                "role": "npc",
+                "narrative": "Under the stelle, Eudora hovers by your empty piatto with a pencil, while the inn shuffles one passo onward.",
+                "narrativeWords": [
+                  {
+                    "word": "stelle",
+                    "meaning": "stars"
+                  },
+                  {
+                    "word": "piatto",
+                    "meaning": "plate"
+                  },
+                  {
+                    "word": "passo",
+                    "meaning": "step"
+                  }
+                ],
+                "dialogue": {
+                  "speaker": "Eudora Bracket",
+                  "native": "Certo! C'è zuppa e pane. The bread is buono, though my cousin's was ottimo, and she owns no oven. Ha fame?",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_buono",
+                      "target": "buono",
+                      "canonicalTarget": "buono",
+                      "partOfSpeech": "adjective",
+                      "spans": [
+                        [
+                          38,
+                          43
+                        ]
+                      ],
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_ottimo",
+                      "target": "ottimo",
+                      "canonicalTarget": "ottimo",
+                      "partOfSpeech": "adjective",
+                      "spans": [
+                        [
+                          68,
+                          74
+                        ]
+                      ],
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": true
+              }
+            ]
+          },
+          "assessment": {
+            "overallFeedback": "Lovely work! You greeted Eudora, politely said you'd like to order and asked what there is to eat, all in correct Italian.",
+            "objectiveResults": [
+              {
+                "objectiveId": "cafe_order__i_would_like",
+                "passed": true,
+                "feedback": "You politely said you would like to order, well done.",
+                "vocabularyEvidence": [
+                  {
+                    "vocabularyId": "c_vorrei",
+                    "evidence": "Vorrei ordinare",
+                    "quality": 5,
+                    "effectiveQuality": 5
+                  }
+                ]
+              },
+              {
+                "objectiveId": "cafe_food__what_is_there",
+                "passed": true,
+                "feedback": "You asked what there is to eat, perfectly.",
+                "vocabularyEvidence": [
+                  {
+                    "vocabularyId": "c_cosa_ce",
+                    "evidence": "Cosa c'è da mangiare",
+                    "quality": 5,
+                    "effectiveQuality": 5
+                  }
+                ]
+              },
+              {
+                "objectiveId": "cafe_bill__it_was_good",
+                "passed": false,
+                "feedback": "This one wasn't needed yet: later you'll tell Eudora that the food was good, and she'll ask you again then.",
+                "vocabularyEvidence": []
+              }
+            ]
+          },
+          "xpGained": 20,
+          "replayed": false
+        }
+      },
+      "677e7e05-2814-47bd-94ae-d9ef89be018c": {
+        "kind": "dialogue",
+        "payloadHash": "7bfcf638ea9064bf8d795c1641432b7cc8bc7e371e32cdda074b24da52b186cd",
+        "committedAt": "2026-12-01T09:04:54.279Z",
+        "response": {
+          "encounter": {
+            "id": "808bb798-67ec-42fd-805d-bafa7683feef",
+            "encounterId": "road_unit_cafe",
+            "location": "the_long_way",
+            "partyConversation": false,
+            "road": {
+              "node": "0,0",
+              "kind": "unit",
+              "title": "Ordering",
+              "unitId": "cafe",
+              "unitTitle": "Ordering",
+              "stageId": "a1_1",
+              "cefr": "A1",
+              "lessonId": null,
+              "place": "The Lower Hollow of No Fixed Purpose",
+              "role": "Landlady of the Travelling Inn",
+              "description": "A thin, anxious presence in a uniform that belongs to a different job, beside a folding table and a sign that is nearly spelled right. Eudora is a Landlady of the Travelling Inn and the inn follows its customers down the road at a discreet distance."
+            },
+            "character": {
+              "id": "road_0_0_0",
+              "name": "Eudora Bracket",
+              "saveable": false,
+              "voice": {
+                "kind": "creature",
+                "pick": 0.261,
+                "pitch": 1.12,
+                "rate": 0.98
+              },
+              "role": "Landlady of the Travelling Inn",
+              "description": "A thin, anxious presence in a uniform that belongs to a different job, beside a folding table and a sign that is nearly spelled right. Eudora is a Landlady of the Travelling Inn and the inn follows its customers down the road at a discreet distance."
+            },
+            "resolvedMessage": "Eudora stamps something, possibly you, and waves you on.",
+            "revelation": null,
+            "companionBriefing": null,
+            "version": 3,
+            "state": "ongoing",
+            "encounter_state": "ongoing",
+            "committedPlayerTurns": 2,
+            "difficulty": 0.30000000000000004,
+            "must_translate": true,
+            "hints_available": true,
+            "hints": {
+              "used": 0,
+              "remaining": 3,
+              "limit": 3,
+              "baseLimit": 3,
+              "strained": false
+            },
+            "currentObjective": {
+              "id": "cafe_bill__it_was_good",
+              "prompt": "Tell Eudora that it was good."
+            },
+            "openObjectives": [
+              {
+                "id": "cafe_bill__it_was_good",
+                "prompt": "Tell Eudora that it was good."
+              }
+            ],
+            "hearts": {
+              "used": 0,
+              "limit": 3
+            },
+            "exchange": {
+              "turn": 2,
+              "min": 3,
+              "max": 3,
+              "limit": 3
+            },
+            "transcript": [
+              {
+                "id": "abf4aa75-f716-4d20-8cba-09ccfbdaec59",
+                "role": "npc",
+                "narrative": "Under the stelle, you find a tavolo that was somewhere else a moment ago. Eudora stands over it with the patience of the hourly paid.",
+                "narrativeWords": [
+                  {
+                    "word": "stelle",
+                    "meaning": "stars"
+                  },
+                  {
+                    "word": "tavolo",
+                    "meaning": "table"
+                  }
+                ],
+                "footnote": "Her cousin's inn, it is said, stayed put and was thought showy.",
+                "dialogue": {
+                  "speaker": "Eudora Bracket",
+                  "native": "Buonasera! Vorrei sedermi, but the inn is walking again. Per me, a quiet night. What will you order?",
+                  "translation": "Good evening! I would like to sit down, but the inn is walking again. For me, a quiet night. What will you order?",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_vorrei",
+                      "target": "Vorrei",
+                      "canonicalTarget": "vorrei",
+                      "partOfSpeech": "verb",
+                      "spans": [
+                        [
+                          11,
+                          17
+                        ]
+                      ],
+                      "meaning": "I would like",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_per_me",
+                      "target": "Per me",
+                      "canonicalTarget": "per me",
+                      "partOfSpeech": "phrase",
+                      "spans": [
+                        [
+                          57,
+                          63
+                        ]
+                      ],
+                      "meaning": "for me",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              },
+              {
+                "id": "c56ad851-e565-49ff-8563-caeaeaa84542",
+                "role": "player",
+                "text": "Buonasera! Vorrei ordinare, per favore. Cosa c'è da mangiare?"
+              },
+              {
+                "id": "d1787e1d-44ec-4287-ae3b-726e3656e25c",
+                "role": "npc",
+                "narrative": "Under the stelle, Eudora hovers by your empty piatto with a pencil, while the inn shuffles one passo onward.",
+                "narrativeWords": [
+                  {
+                    "word": "stelle",
+                    "meaning": "stars"
+                  },
+                  {
+                    "word": "piatto",
+                    "meaning": "plate"
+                  },
+                  {
+                    "word": "passo",
+                    "meaning": "step"
+                  }
+                ],
+                "dialogue": {
+                  "speaker": "Eudora Bracket",
+                  "native": "Certo! C'è zuppa e pane. The bread is buono, though my cousin's was ottimo, and she owns no oven. Ha fame?",
+                  "translation": "Certainly! There is soup and bread. The bread is good, though my cousin's was excellent, and she owns no oven. Are you hungry?",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_buono",
+                      "target": "buono",
+                      "canonicalTarget": "buono",
+                      "partOfSpeech": "adjective",
+                      "spans": [
+                        [
+                          38,
+                          43
+                        ]
+                      ],
+                      "meaning": "good",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_ottimo",
+                      "target": "ottimo",
+                      "canonicalTarget": "ottimo",
+                      "partOfSpeech": "adjective",
+                      "spans": [
+                        [
+                          68,
+                          74
+                        ]
+                      ],
+                      "meaning": "excellent",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              },
+              {
+                "id": "83718d8f-7663-4ee0-bc5c-7ebf23de2472",
+                "role": "player",
+                "text": "Sì, ho fame. Vorrei la zuppa e il pane, per favore."
+              },
+              {
+                "id": "069dcc5f-492c-417e-ae66-825d809d749f",
+                "role": "npc",
+                "narrative": "You take the tavolo by the finestra, under the stelle. Eudora sets down the bowl; the inn drifts one step nearer.",
+                "narrativeWords": [
+                  {
+                    "word": "tavolo",
+                    "meaning": "table"
+                  },
+                  {
+                    "word": "finestra",
+                    "meaning": "window"
+                  },
+                  {
+                    "word": "stelle",
+                    "meaning": "stars"
+                  }
+                ],
+                "dialogue": {
+                  "speaker": "Eudora Bracket",
+                  "native": "Ecco la zuppa e il pane! Mine is delizioso, unlike my cousin's, which was only buono. I will hover near your plate, in case it empties.",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_delizioso",
+                      "target": "delizioso",
+                      "canonicalTarget": "delizioso",
+                      "partOfSpeech": "adjective",
+                      "spans": [
+                        [
+                          33,
+                          42
+                        ]
+                      ],
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_buono",
+                      "target": "buono",
+                      "canonicalTarget": "buono",
+                      "partOfSpeech": "adjective",
+                      "spans": [
+                        [
+                          79,
+                          84
+                        ]
+                      ],
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": true
+              }
+            ]
+          },
+          "assessment": {
+            "overallFeedback": "Nice work: you said you were hungry and politely ordered soup and bread in clear Italian. Next, try telling Eudora how good something was.",
+            "objectiveResults": [
+              {
+                "objectiveId": "cafe_bill__it_was_good",
+                "passed": false,
+                "feedback": "You didn't yet tell Eudora that it was good; say in Italian that the food was good, using one of the words she used.",
+                "vocabularyEvidence": []
+              }
+            ]
+          },
+          "xpGained": 0,
+          "replayed": false
+        }
+      },
+      "5172e089-b2dc-4f80-b8ca-7231b019db7f": {
+        "kind": "dialogue",
+        "payloadHash": "5b644bb0cae9d8e30ccb153ed4eac71b2d5959f27bbf56d4cb4b2045dbc65870",
+        "committedAt": "2026-12-01T09:05:39.785Z",
+        "response": {
+          "encounter": {
+            "id": "808bb798-67ec-42fd-805d-bafa7683feef",
+            "encounterId": "road_unit_cafe",
+            "location": "the_long_way",
+            "partyConversation": false,
+            "road": {
+              "node": "0,0",
+              "kind": "unit",
+              "title": "Ordering",
+              "unitId": "cafe",
+              "unitTitle": "Ordering",
+              "stageId": "a1_1",
+              "cefr": "A1",
+              "lessonId": null,
+              "place": "The Lower Hollow of No Fixed Purpose",
+              "role": "Landlady of the Travelling Inn",
+              "description": "A thin, anxious presence in a uniform that belongs to a different job, beside a folding table and a sign that is nearly spelled right. Eudora is a Landlady of the Travelling Inn and the inn follows its customers down the road at a discreet distance."
+            },
+            "character": {
+              "id": "road_0_0_0",
+              "name": "Eudora Bracket",
+              "saveable": false,
+              "voice": {
+                "kind": "creature",
+                "pick": 0.261,
+                "pitch": 1.12,
+                "rate": 0.98
+              },
+              "role": "Landlady of the Travelling Inn",
+              "description": "A thin, anxious presence in a uniform that belongs to a different job, beside a folding table and a sign that is nearly spelled right. Eudora is a Landlady of the Travelling Inn and the inn follows its customers down the road at a discreet distance."
+            },
+            "resolvedMessage": "Eudora stamps something, possibly you, and waves you on.",
+            "revelation": null,
+            "companionBriefing": null,
+            "version": 4,
+            "state": "resolved",
+            "encounter_state": "resolved",
+            "committedPlayerTurns": 3,
+            "difficulty": 0.35000000000000003,
+            "must_translate": false,
+            "hints_available": false,
+            "hints": {
+              "used": 0,
+              "remaining": 0,
+              "limit": 0,
+              "baseLimit": 0,
+              "strained": false
+            },
+            "currentObjective": null,
+            "openObjectives": [],
+            "hearts": {
+              "used": 0,
+              "limit": 3
+            },
+            "exchange": {
+              "turn": 3,
+              "min": 3,
+              "max": 3,
+              "limit": 3
+            },
+            "transcript": [
+              {
+                "id": "abf4aa75-f716-4d20-8cba-09ccfbdaec59",
+                "role": "npc",
+                "narrative": "Under the stelle, you find a tavolo that was somewhere else a moment ago. Eudora stands over it with the patience of the hourly paid.",
+                "narrativeWords": [
+                  {
+                    "word": "stelle",
+                    "meaning": "stars"
+                  },
+                  {
+                    "word": "tavolo",
+                    "meaning": "table"
+                  }
+                ],
+                "footnote": "Her cousin's inn, it is said, stayed put and was thought showy.",
+                "dialogue": {
+                  "speaker": "Eudora Bracket",
+                  "native": "Buonasera! Vorrei sedermi, but the inn is walking again. Per me, a quiet night. What will you order?",
+                  "translation": "Good evening! I would like to sit down, but the inn is walking again. For me, a quiet night. What will you order?",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_vorrei",
+                      "target": "Vorrei",
+                      "canonicalTarget": "vorrei",
+                      "partOfSpeech": "verb",
+                      "spans": [
+                        [
+                          11,
+                          17
+                        ]
+                      ],
+                      "meaning": "I would like",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_per_me",
+                      "target": "Per me",
+                      "canonicalTarget": "per me",
+                      "partOfSpeech": "phrase",
+                      "spans": [
+                        [
+                          57,
+                          63
+                        ]
+                      ],
+                      "meaning": "for me",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              },
+              {
+                "id": "c56ad851-e565-49ff-8563-caeaeaa84542",
+                "role": "player",
+                "text": "Buonasera! Vorrei ordinare, per favore. Cosa c'è da mangiare?"
+              },
+              {
+                "id": "d1787e1d-44ec-4287-ae3b-726e3656e25c",
+                "role": "npc",
+                "narrative": "Under the stelle, Eudora hovers by your empty piatto with a pencil, while the inn shuffles one passo onward.",
+                "narrativeWords": [
+                  {
+                    "word": "stelle",
+                    "meaning": "stars"
+                  },
+                  {
+                    "word": "piatto",
+                    "meaning": "plate"
+                  },
+                  {
+                    "word": "passo",
+                    "meaning": "step"
+                  }
+                ],
+                "dialogue": {
+                  "speaker": "Eudora Bracket",
+                  "native": "Certo! C'è zuppa e pane. The bread is buono, though my cousin's was ottimo, and she owns no oven. Ha fame?",
+                  "translation": "Certainly! There is soup and bread. The bread is good, though my cousin's was excellent, and she owns no oven. Are you hungry?",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_buono",
+                      "target": "buono",
+                      "canonicalTarget": "buono",
+                      "partOfSpeech": "adjective",
+                      "spans": [
+                        [
+                          38,
+                          43
+                        ]
+                      ],
+                      "meaning": "good",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_ottimo",
+                      "target": "ottimo",
+                      "canonicalTarget": "ottimo",
+                      "partOfSpeech": "adjective",
+                      "spans": [
+                        [
+                          68,
+                          74
+                        ]
+                      ],
+                      "meaning": "excellent",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              },
+              {
+                "id": "83718d8f-7663-4ee0-bc5c-7ebf23de2472",
+                "role": "player",
+                "text": "Sì, ho fame. Vorrei la zuppa e il pane, per favore."
+              },
+              {
+                "id": "069dcc5f-492c-417e-ae66-825d809d749f",
+                "role": "npc",
+                "narrative": "You take the tavolo by the finestra, under the stelle. Eudora sets down the bowl; the inn drifts one step nearer.",
+                "narrativeWords": [
+                  {
+                    "word": "tavolo",
+                    "meaning": "table"
+                  },
+                  {
+                    "word": "finestra",
+                    "meaning": "window"
+                  },
+                  {
+                    "word": "stelle",
+                    "meaning": "stars"
+                  }
+                ],
+                "dialogue": {
+                  "speaker": "Eudora Bracket",
+                  "native": "Ecco la zuppa e il pane! Mine is delizioso, unlike my cousin's, which was only buono. I will hover near your plate, in case it empties.",
+                  "translation": "Here is the soup and the bread! Mine is delicious, unlike my cousin's, which was only good. I will hover near your plate, in case it empties.",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_delizioso",
+                      "target": "delizioso",
+                      "canonicalTarget": "delizioso",
+                      "partOfSpeech": "adjective",
+                      "spans": [
+                        [
+                          33,
+                          42
+                        ]
+                      ],
+                      "meaning": "delicious",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_buono",
+                      "target": "buono",
+                      "canonicalTarget": "buono",
+                      "partOfSpeech": "adjective",
+                      "spans": [
+                        [
+                          79,
+                          84
+                        ]
+                      ],
+                      "meaning": "good",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              },
+              {
+                "id": "92197f9d-b96e-4c00-8dae-70cfa699ae83",
+                "role": "player",
+                "text": "Grazie! La zuppa era buona. Il pane era molto buono."
+              },
+              {
+                "id": "049b8a68-fd27-40ac-b73b-57ac8f76de84",
+                "role": "npc",
+                "narrative": "You leave the tavola and step onto the strada. Behind you, the inn follows piano, under the stelle.",
+                "narrativeWords": [
+                  {
+                    "word": "tavola",
+                    "meaning": "table"
+                  },
+                  {
+                    "word": "strada",
+                    "meaning": "road"
+                  },
+                  {
+                    "word": "piano",
+                    "meaning": "softly"
+                  },
+                  {
+                    "word": "stelle",
+                    "meaning": "stars"
+                  }
+                ],
+                "footnote": "The inn, it should be said, was already putting its boots on.",
+                "dialogue": {
+                  "speaker": "Eudora Bracket",
+                  "native": "Prego! La zuppa era buona, you say, and I am keeping that last word for my collection. Buonanotte, e a presto!",
+                  "translation": "You're welcome! The soup was good, you say, and I am keeping that last word for my collection. Goodnight, and see you soon!",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_buono",
+                      "target": "buona",
+                      "canonicalTarget": "buono",
+                      "partOfSpeech": "adjective",
+                      "spans": [
+                        [
+                          20,
+                          25
+                        ]
+                      ],
+                      "meaning": "good",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              }
+            ]
+          },
+          "assessment": {
+            "overallFeedback": "Lovely! You thanked Eudora and said both the soup and the bread were good, and you matched buona to the soup and buono to the bread.",
+            "objectiveResults": [
+              {
+                "objectiveId": "cafe_bill__it_was_good",
+                "passed": true,
+                "feedback": "You told Eudora the food was good, with correct agreement: \"La zuppa era buona\" and \"Il pane era molto buono\".",
+                "vocabularyEvidence": [
+                  {
+                    "vocabularyId": "c_buono",
+                    "evidence": "Il pane era molto buono.",
+                    "quality": 4,
+                    "effectiveQuality": 4
+                  }
+                ]
+              }
+            ]
+          },
+          "xpGained": 35,
+          "roadResult": {
+            "kind": "unit",
+            "title": "Ordering",
+            "score": 1
+          },
+          "replayed": false
+        }
+      },
+      "90067e5c-fe09-403c-abc7-ae1dfa2f8db6": {
+        "kind": "dialogue",
+        "payloadHash": "b1735c76ccd5455eeee57c8b6316f4343eb639a72fb5a4bb50a72bbdf9850af5",
+        "committedAt": "2026-12-01T09:06:00.635Z",
+        "response": {
+          "encounter": {
+            "id": "808bb798-67ec-42fd-805d-bafa7683feef",
+            "encounterId": "road_unit_cafe",
+            "location": "the_long_way",
+            "partyConversation": false,
+            "road": {
+              "node": "0,0",
+              "kind": "unit",
+              "title": "Ordering",
+              "unitId": "cafe",
+              "unitTitle": "Ordering",
+              "stageId": "a1_1",
+              "cefr": "A1",
+              "lessonId": null,
+              "place": "The Lower Hollow of No Fixed Purpose",
+              "role": "Landlady of the Travelling Inn",
+              "description": "A thin, anxious presence in a uniform that belongs to a different job, beside a folding table and a sign that is nearly spelled right. Eudora is a Landlady of the Travelling Inn and the inn follows its customers down the road at a discreet distance."
+            },
+            "character": {
+              "id": "road_0_0_0",
+              "name": "Eudora Bracket",
+              "saveable": false,
+              "voice": {
+                "kind": "creature",
+                "pick": 0.261,
+                "pitch": 1.12,
+                "rate": 0.98
+              },
+              "role": "Landlady of the Travelling Inn",
+              "description": "A thin, anxious presence in a uniform that belongs to a different job, beside a folding table and a sign that is nearly spelled right. Eudora is a Landlady of the Travelling Inn and the inn follows its customers down the road at a discreet distance."
+            },
+            "resolvedMessage": "Eudora stamps something, possibly you, and waves you on.",
+            "revelation": null,
+            "companionBriefing": null,
+            "version": 5,
+            "state": "resolved",
+            "encounter_state": "resolved",
+            "committedPlayerTurns": 4,
+            "difficulty": 0.4,
+            "must_translate": false,
+            "hints_available": false,
+            "hints": {
+              "used": 0,
+              "remaining": 0,
+              "limit": 0,
+              "baseLimit": 0,
+              "strained": false
+            },
+            "currentObjective": null,
+            "openObjectives": [],
+            "hearts": {
+              "used": 0,
+              "limit": 3
+            },
+            "exchange": {
+              "turn": 4,
+              "min": 3,
+              "max": 3,
+              "limit": 3
+            },
+            "transcript": [
+              {
+                "id": "abf4aa75-f716-4d20-8cba-09ccfbdaec59",
+                "role": "npc",
+                "narrative": "Under the stelle, you find a tavolo that was somewhere else a moment ago. Eudora stands over it with the patience of the hourly paid.",
+                "narrativeWords": [
+                  {
+                    "word": "stelle",
+                    "meaning": "stars"
+                  },
+                  {
+                    "word": "tavolo",
+                    "meaning": "table"
+                  }
+                ],
+                "footnote": "Her cousin's inn, it is said, stayed put and was thought showy.",
+                "dialogue": {
+                  "speaker": "Eudora Bracket",
+                  "native": "Buonasera! Vorrei sedermi, but the inn is walking again. Per me, a quiet night. What will you order?",
+                  "translation": "Good evening! I would like to sit down, but the inn is walking again. For me, a quiet night. What will you order?",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_vorrei",
+                      "target": "Vorrei",
+                      "canonicalTarget": "vorrei",
+                      "partOfSpeech": "verb",
+                      "spans": [
+                        [
+                          11,
+                          17
+                        ]
+                      ],
+                      "meaning": "I would like",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_per_me",
+                      "target": "Per me",
+                      "canonicalTarget": "per me",
+                      "partOfSpeech": "phrase",
+                      "spans": [
+                        [
+                          57,
+                          63
+                        ]
+                      ],
+                      "meaning": "for me",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              },
+              {
+                "id": "c56ad851-e565-49ff-8563-caeaeaa84542",
+                "role": "player",
+                "text": "Buonasera! Vorrei ordinare, per favore. Cosa c'è da mangiare?"
+              },
+              {
+                "id": "d1787e1d-44ec-4287-ae3b-726e3656e25c",
+                "role": "npc",
+                "narrative": "Under the stelle, Eudora hovers by your empty piatto with a pencil, while the inn shuffles one passo onward.",
+                "narrativeWords": [
+                  {
+                    "word": "stelle",
+                    "meaning": "stars"
+                  },
+                  {
+                    "word": "piatto",
+                    "meaning": "plate"
+                  },
+                  {
+                    "word": "passo",
+                    "meaning": "step"
+                  }
+                ],
+                "dialogue": {
+                  "speaker": "Eudora Bracket",
+                  "native": "Certo! C'è zuppa e pane. The bread is buono, though my cousin's was ottimo, and she owns no oven. Ha fame?",
+                  "translation": "Certainly! There is soup and bread. The bread is good, though my cousin's was excellent, and she owns no oven. Are you hungry?",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_buono",
+                      "target": "buono",
+                      "canonicalTarget": "buono",
+                      "partOfSpeech": "adjective",
+                      "spans": [
+                        [
+                          38,
+                          43
+                        ]
+                      ],
+                      "meaning": "good",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_ottimo",
+                      "target": "ottimo",
+                      "canonicalTarget": "ottimo",
+                      "partOfSpeech": "adjective",
+                      "spans": [
+                        [
+                          68,
+                          74
+                        ]
+                      ],
+                      "meaning": "excellent",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              },
+              {
+                "id": "83718d8f-7663-4ee0-bc5c-7ebf23de2472",
+                "role": "player",
+                "text": "Sì, ho fame. Vorrei la zuppa e il pane, per favore."
+              },
+              {
+                "id": "069dcc5f-492c-417e-ae66-825d809d749f",
+                "role": "npc",
+                "narrative": "You take the tavolo by the finestra, under the stelle. Eudora sets down the bowl; the inn drifts one step nearer.",
+                "narrativeWords": [
+                  {
+                    "word": "tavolo",
+                    "meaning": "table"
+                  },
+                  {
+                    "word": "finestra",
+                    "meaning": "window"
+                  },
+                  {
+                    "word": "stelle",
+                    "meaning": "stars"
+                  }
+                ],
+                "dialogue": {
+                  "speaker": "Eudora Bracket",
+                  "native": "Ecco la zuppa e il pane! Mine is delizioso, unlike my cousin's, which was only buono. I will hover near your plate, in case it empties.",
+                  "translation": "Here is the soup and the bread! Mine is delicious, unlike my cousin's, which was only good. I will hover near your plate, in case it empties.",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_delizioso",
+                      "target": "delizioso",
+                      "canonicalTarget": "delizioso",
+                      "partOfSpeech": "adjective",
+                      "spans": [
+                        [
+                          33,
+                          42
+                        ]
+                      ],
+                      "meaning": "delicious",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_buono",
+                      "target": "buono",
+                      "canonicalTarget": "buono",
+                      "partOfSpeech": "adjective",
+                      "spans": [
+                        [
+                          79,
+                          84
+                        ]
+                      ],
+                      "meaning": "good",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              },
+              {
+                "id": "92197f9d-b96e-4c00-8dae-70cfa699ae83",
+                "role": "player",
+                "text": "Grazie! La zuppa era buona. Il pane era molto buono."
+              },
+              {
+                "id": "049b8a68-fd27-40ac-b73b-57ac8f76de84",
+                "role": "npc",
+                "narrative": "You leave the tavola and step onto the strada. Behind you, the inn follows piano, under the stelle.",
+                "narrativeWords": [
+                  {
+                    "word": "tavola",
+                    "meaning": "table"
+                  },
+                  {
+                    "word": "strada",
+                    "meaning": "road"
+                  },
+                  {
+                    "word": "piano",
+                    "meaning": "softly"
+                  },
+                  {
+                    "word": "stelle",
+                    "meaning": "stars"
+                  }
+                ],
+                "footnote": "The inn, it should be said, was already putting its boots on.",
+                "dialogue": {
+                  "speaker": "Eudora Bracket",
+                  "native": "Prego! La zuppa era buona, you say, and I am keeping that last word for my collection. Buonanotte, e a presto!",
+                  "translation": "You're welcome! The soup was good, you say, and I am keeping that last word for my collection. Goodnight, and see you soon!",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_buono",
+                      "target": "buona",
+                      "canonicalTarget": "buono",
+                      "partOfSpeech": "adjective",
+                      "spans": [
+                        [
+                          20,
+                          25
+                        ]
+                      ],
+                      "meaning": "good",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              },
+              {
+                "id": "64e27d93-616c-48d1-8854-1178de5df168",
+                "role": "player",
+                "text": "Aspetta! Il caffè, per favore?"
+              },
+              {
+                "id": "4d536017-deb5-4828-b4fd-e2d38ae4e37a",
+                "role": "npc",
+                "narrative": "Eudora wipes a clean tazza with great attention. Outside the finestra, the inn shifts a step, quite piano, under the stelle.",
+                "narrativeWords": [
+                  {
+                    "word": "tazza",
+                    "meaning": "cup"
+                  },
+                  {
+                    "word": "finestra",
+                    "meaning": "window"
+                  },
+                  {
+                    "word": "piano",
+                    "meaning": "softly"
+                  },
+                  {
+                    "word": "stelle",
+                    "meaning": "stars"
+                  }
+                ],
+                "dialogue": {
+                  "speaker": "Eudora Bracket",
+                  "native": "Il caffè, subito! The sign above my door says caffè. Under it, a second word nobody can read. Lo vuole con zucchero?",
+                  "translation": "The coffee, right away! The sign above my door says coffee. Under it, a second word nobody can read. Do you want it with sugar?",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_caffe",
+                      "target": "caffè",
+                      "canonicalTarget": "caffè",
+                      "partOfSpeech": "noun",
+                      "spans": [
+                        [
+                          3,
+                          8
+                        ],
+                        [
+                          46,
+                          51
+                        ]
+                      ],
+                      "meaning": "coffee",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              }
+            ]
+          },
+          "assessment": null,
+          "xpGained": 0,
+          "replayed": false
+        }
+      }
+    }
+  },
+  "world": {
+    "currentLocationId": null,
+    "visitedLocationIds": [],
+    "completedEncounterIds": []
+  },
+  "party": [],
+  "dungeons": {},
+  "progression": {
+    "xp": 55
+  },
+  "guidebook": {
+    "the_road": {
+      "at": "2026-12-01T09:02:31.477Z",
+      "read": false
+    }
+  },
+  "told": {
+    "road_first_step": "2026-12-01T09:02:31.478Z"
+  },
+  "road": {
+    "seed": 2146630075,
+    "step": 1,
+    "at": "0,0",
+    "trail": [
+      "0,0"
+    ],
+    "cleared": [
+      "0,0"
+    ],
+    "current": null,
+    "progress": {
+      "lessons": {
+        "cafe_order": {
+          "done": 1,
+          "best": 1,
+          "last": 1,
+          "step": 1,
+          "first": 1,
+          "seen": 1
+        },
+        "cafe_food": {
+          "done": 1,
+          "best": 1,
+          "last": 1,
+          "step": 1,
+          "first": 1,
+          "seen": 1
+        },
+        "cafe_bill": {
+          "done": 1,
+          "best": 1,
+          "last": 1,
+          "step": 1,
+          "first": 1,
+          "seen": 1
+        }
+      },
+      "checkpoints": {
+        "cafe": {
+          "tries": 1,
+          "best": 1,
+          "last": 1,
+          "passed": true,
+          "step": 1,
+          "streamlined": true
+        }
+      },
+      "gates": {},
+      "recent": [
+        1
+      ],
+      "sinceReview": 0
+    },
+    "log": [
+      {
+        "step": 1,
+        "node": "0,0",
+        "place": "The Lower Hollow of No Fixed Purpose",
+        "kind": "unit",
+        "title": "Ordering",
+        "unitTitle": "Ordering",
+        "character": "Eudora Bracket",
+        "role": "Landlady of the Travelling Inn",
+        "score": 1,
+        "at": "2026-12-01T09:05:39.788Z"
+      }
+    ],
+    "walk": [
+      "0,0"
+    ],
+    "hops": 0,
+    "streamlined": false,
+    "narration": "road_first_step"
+  },
+  "eggs": {
+    "walks": 0,
+    "micromort": null,
+    "bambieshart": null
+  }
+}

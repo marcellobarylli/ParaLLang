@@ -12,7 +12,7 @@ import { buildNarrationMessages } from '../src/llm/prompt-builder.js';
 import { FixtureProvider, fixedNow } from './helpers.js';
 
 const contentRoot = resolve(import.meta.dirname, '..', '..', 'content');
-const golden = JSON.parse(await readFile(resolve(import.meta.dirname, 'fixtures', 'gerald-prompts-r236.json'), 'utf8'));
+const golden = JSON.parse(await readFile(resolve(import.meta.dirname, 'fixtures', 'gerald-prompts-r254.json'), 'utf8'));
 
 const character = {
   id: 'charcutier_fixture', name: 'Bernard', species: 'Charcutier',
@@ -125,7 +125,8 @@ async function runtime(t, contentDir) {
 // Round 197: for the conversation after the greeting (follow-up questions, the bridge to an open objective, the closing).
 // Round 236: for questions about something on the table, the greeting that sets up and ends on its invitation, and an
 // objective with no bridge raised through its setup, after the playtest of nonsensical questions.
-test("Gerald's narration prompts match the round 236 fixture and carry the style guide", () => {
+// Round 254: for the narration halved (one or two short sentences, about 20 words) and the footnote with it.
+test("Gerald's narration prompts match the round 254 fixture and carry the style guide", () => {
   for (const code of ['it', 'es']) {
     const c = loadGameContent({ language: code });
     const base = { language: c.language, character: c.character, styleGuide: c.styleGuide, locationName: 'The Coffee Cart', vocabularyById: c.vocabularyById };
@@ -139,7 +140,7 @@ test("Gerald's narration prompts match the round 236 fixture and carry the style
     assert.match(greeting[0].content, /- The narrator may add a footnote \(the footnote field\)/);
     assert.match(greeting[0].content, /Delivers a verdict on every translation like a wine taster addressing a court/);
     assert.doesNotMatch(greeting[0].content, /word-level breakdowns/);
-    assert.match(greeting[0].content, /about 13% of its words \(in a 40-word narrative, about 5\)/);
+    assert.match(greeting[0].content, /about 13% of its words \(in a 20-word narrative, about 3\)/);
     // Round 156: the narrator's voice, its rules, and what it knows and never says, between the style and the language rules.
     assert.match(greeting[0].content, /Narrator: a storybook narrator telling the player their own story, in the second person and the present tense/);
     assert.doesNotMatch(greeting[0].content, /inclined to explain a thing by making it worse/);
@@ -179,17 +180,17 @@ test("Gerald's narration prompts match the round 236 fixture and carry the style
 test('the real packs hold Gerald (the default), the tutorial, the butcher, the fountain, the bookshop and the Rift, with per-file vocabulary versions', () => {
   for (const code of ['it', 'es']) {
     const c = loadGameContent({ language: code });
-    assert.deepEqual([...c.encounters.keys()].sort(), ['butchers_stall_charcutier', 'cracked_fountain_letharger', 'flick_lotus', 'flick_slow_walk', 'gerald_coffee_break', 'gerald_confidence', 'high_gate_bambieshart', 'imp_coffee_greeting', 'marginalia_folded_page', 'marginalia_fragment', 'market_entrance_tutorial', 'micromort_eduardo', 'mortimer_oath', 'mortimer_tasting', 'old_bookshop_bookworm', 'the_rift_errata']);
+    assert.deepEqual([...c.encounters.keys()].sort(), ['bambieshart_last_wall', 'butchers_stall_charcutier', 'celery_man_demo', 'celery_man_final', 'cracked_fountain_letharger', 'flick_lotus', 'flick_slow_walk', 'gerald_coffee_break', 'gerald_confidence', 'high_gate_bambieshart', 'imp_coffee_greeting', 'marginalia_folded_page', 'marginalia_fragment', 'market_entrance_tutorial', 'micromort_eduardo', 'micromort_wine_festival', 'mortimer_oath', 'mortimer_tasting', 'old_bookshop_bookworm', 'the_rift_errata']);
     assert.equal(c.defaultEncounterId, 'imp_coffee_greeting');
     assert.equal(c.encounter, c.encounters.get('imp_coffee_greeting').encounter);
-    assert.equal(c.vocabulary.version, `bambieshart-gate-${code}-v1+bookshop-journey-${code}-v1+butcher-meats-${code}-v1+eduardo-ankle-${code}-v1+entrance-greetings-${code}-v2+flick-lotus-${code}-v1+flick-party-${code}-v2+fountain-riddles-${code}-v2+gerald-break-${code}-v1+${c.entryVersion(c.encounter.objectives[0].target_vocabulary_ids[0])}+gerald-confidence-${code}-v1+marginalia-folded-page-${code}-v1+marginalia-party-${code}-v1+mortimer-oath-${code}-v1+mortimer-party-${code}-v1`);
+    assert.equal(c.vocabulary.version, `bambieshart-gate-${code}-v1+bambieshart-last-wall-${code}-v1+bookshop-journey-${code}-v1+butcher-meats-${code}-v1+celery-man-demo-${code}-v1+celery-man-final-${code}-v1+eduardo-ankle-${code}-v1+entrance-greetings-${code}-v2+flick-lotus-${code}-v1+flick-party-${code}-v2+fountain-riddles-${code}-v2+gerald-break-${code}-v1+${c.entryVersion(c.encounter.objectives[0].target_vocabulary_ids[0])}+gerald-confidence-${code}-v1+marginalia-folded-page-${code}-v1+marginalia-party-${code}-v1+micromort-festival-${code}-v1+mortimer-oath-${code}-v1+mortimer-party-${code}-v1`);
     assert.equal(c.language.default_encounter, undefined, 'the default encounter is not sent to clients');
   }
 });
 
 test('a second encounter defined only as content plays at its own location, independently of Gerald', async (t) => {
   const { service, provider, content, storage } = await runtime(t, await fixtureContent(t));
-  assert.equal(content.vocabulary.version, 'bambieshart-gate-es-v1+bookshop-journey-es-v1+eduardo-ankle-es-v1+entrance-greetings-es-v2+fixture-meat-es-v1+flick-lotus-es-v1+flick-party-es-v2+fountain-riddles-es-v2+gerald-break-es-v1+gerald-coffee-v1+gerald-confidence-es-v1+marginalia-folded-page-es-v1+marginalia-party-es-v1+mortimer-oath-es-v1+mortimer-party-es-v1');
+  assert.equal(content.vocabulary.version, 'bambieshart-gate-es-v1+bambieshart-last-wall-es-v1+bookshop-journey-es-v1+celery-man-demo-es-v1+celery-man-final-es-v1+eduardo-ankle-es-v1+entrance-greetings-es-v2+fixture-meat-es-v1+flick-lotus-es-v1+flick-party-es-v2+fountain-riddles-es-v2+gerald-break-es-v1+gerald-coffee-v1+gerald-confidence-es-v1+marginalia-folded-page-es-v1+marginalia-party-es-v1+micromort-festival-es-v1+mortimer-oath-es-v1+mortimer-party-es-v1');
   const { learnerId } = await service.createOrRecoverLearner();
 
   await assert.rejects(service.startEncounter(learnerId, { encounterId: 'fixture_butcher' }), { status: 409, code: 'NOT_HERE', message: /Bernard is not here\. Walk to The Butcher's Stall first\./ });

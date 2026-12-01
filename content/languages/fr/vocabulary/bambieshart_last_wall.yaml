@@ -1,0 +1,32 @@
+# Round 249: The Last Wall, Bambieshart found again, dying (friendship reuses Gerald's word). Reference URLs follow the
+# existing patterns and were not opened from the build session; listed for the owner's content review.
+# French version authored by Claude; awaits a native speaker's review.
+version: bambieshart-last-wall-fr-v1
+references:
+  - id: larousse-eau
+    title: "Larousse, Dictionnaire de français: eau"
+    url: "https://www.larousse.fr/dictionnaires/francais/eau"
+  - id: larousse-adieu
+    title: "Larousse, Dictionnaire de français: adieu"
+    url: "https://www.larousse.fr/dictionnaires/francais/adieu"
+entries:
+  - id: eau
+    kind: word
+    target: "eau"
+    part_of_speech: noun
+    accepted_translations: ["water"]
+    surface_variants: ["eau", "eaux"]
+    accent_insensitive: false
+    example: { target: "Tu veux un peu d'eau ?", english: "Would you like some water?" }
+    note: "'Eau' is feminine: l'eau. 'De l'eau' is 'some water', 'un peu d'eau' 'a little water'."
+    reference_ids: [larousse-eau]
+  - id: adieu
+    kind: word
+    target: "adieu"
+    part_of_speech: interjection
+    accepted_translations: ["farewell", "goodbye"]
+    surface_variants: ["adieu", "adieux"]
+    accent_insensitive: false
+    example: { target: "Adieu, mon ami.", english: "Farewell, my friend." }
+    note: "'Adieu' is a goodbye for good, or for a very long time; 'au revoir' expects to meet again. 'Faire ses adieux' is to say one's goodbyes."
+    reference_ids: [larousse-adieu]

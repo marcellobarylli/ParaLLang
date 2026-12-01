@@ -1,0 +1,23 @@
+{
+  "learnerId": "f73e7949-bdc5-4377-a319-69564fdea40c",
+  "encounterId": "ac238e78-fb88-4091-81c6-d625c22503b8",
+  "version": 6,
+  "mode": "beginner",
+  "immersion": null,
+  "unit": "cafe",
+  "lesson": null,
+  "road": {
+    "node": "0,0",
+    "kind": "unit",
+    "title": "Ordering",
+    "unitId": "cafe",
+    "unitTitle": "Ordering",
+    "stageId": "a1_1",
+    "cefr": "A1",
+    "lessonId": null,
+    "place": "The Reluctant Hollow",
+    "role": "Cook Who Does One Dish",
+    "description": "A stooped and careful soul in boots that disagree with each other, sitting on a trunk they will not discuss. Ignatius is a Cook Who Does One Dish and it is a very good dish, and the menu is long only out of optimism."
+  },
+  "complete": true
+}

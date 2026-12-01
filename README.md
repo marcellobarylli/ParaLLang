@@ -222,8 +222,16 @@ walked along it. It is in the web client only.
   (`server/src/road/pacing.js`) recommends one; on the map the others wait at other sites.
 - **The characters** are generated for each site from the unit's roles and described in words; in the level each is a
   plain cloaked figure (`server/src/road/characters.js`).
-- **On rails** (a switch, on by default) "Continue" walks to the pacing's own next site. Off the rails the player
-  picks a site, on the hub's card or on the map.
+- **The way on** is always on rails (round 249): "Continue" walks to the pacing's own next site, and "Choose next destination from map" opens
+  the map, where any site ahead can be picked and walked to.
+- **Special characters** (rounds 249 and 253, `server/src/road/eggs.js`): authored characters met once per save
+  slot, each a list of parts (`SPECIALS`; a new one is an entry there and its `road_only` encounters). The first part
+  comes by a chance after each walk, or on the first site of mountain ground ahead; each later part a number of walks
+  after the part before, or at once on the rails. Only such a `lead` part is ever the rails' site; the others are
+  found on the map, each with its own sign. Micromort Mountain (a mountain): Eduardo on his ledge, then the camera
+  walks up the trail to the wine festival for his toast. Bambieshart from Zanzibart (a wobbling candle-faced
+  wanderer): the Brocade, then ten walks later, dying in The Kiln. Celery Man (a little dancing man in a silver suit):
+  a demonstration, then ten walks later its end.
 - **The curriculum panel** (the chip in the top bar) shows every stage, unit and lesson with its marks, the unit the
   player is in, the recent success rate and the journal.
 

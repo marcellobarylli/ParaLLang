@@ -58,7 +58,8 @@ test('the hub names the place, describes who waits in words, and says where the 
   await waitFor(() => expect(screen.getByRole('button', { name: /^Talk to / }).closest('.road-card').textContent).toContain('Saying hello'), { timeout: 5000 });
   expect(screen.getByText('The Journey 2: Journathan Returns (again)')).toBeTruthy(); // the top bar
   expect(screen.queryByRole('button', { name: /^Party/ })).toBe(null);
-  expect(screen.getByRole('checkbox', { name: /On rails/ }).checked).toBe(true);
+  // Round 249 (the owner): the road is always on rails; there is no switch.
+  expect(screen.queryByRole('checkbox', { name: /On rails/ })).toBe(null);
   // Round 146: the time of day and the weather of this road, as its seed and the clock give them.
   const { weatherAt } = await import('../../../../server/src/road/weather.js');
   const line = card.querySelector('.weather-line');
@@ -109,25 +110,22 @@ test('a conversation on the road, then Continue takes the rails to the next one'
   expect((await screen.findByRole('region', { name: next.offer.title })).textContent).toContain(next.offer.character.name);
 });
 
-test('off the rails the hub lists the ways on; the map shows each site ahead and walks to the one picked', async () => {
+test('after a conversation "Choose next destination from map" opens the map, which shows each site ahead and walks to the one picked', async () => {
   const { server, user, s } = await mount();
   await user.click(await screen.findByRole('button', { name: /^Talk to / }));
   const sheet = await screen.findByRole('region', { name: 'Saying hello' });
   await user.type(within(sheet).getByRole('textbox'), server.fullAnswer(s().learnerId));
   await user.click(within(sheet).getByRole('button', { name: /^Send/ }));
   await screen.findByRole('button', { name: 'Continue' });
-  await user.click(screen.getByRole('checkbox', { name: /On rails/ }));
-  expect(s().display.rails).toBe(false);
-  const ways = within(screen.getByRole('list', { name: 'Ways on' })).getAllByRole('button');
-  expect(ways).toHaveLength(s().road.frontier.length);
-  await user.click(screen.getAllByRole('button', { name: 'Map' })[0]);
+  // Round 249 (the owner): Continue first, then the map choice (round 252: "Choose next destination from map"), which opens the map to choose the next site there.
+  const [first, second] = screen.getByRole('button', { name: 'Continue' }).closest('.way-on').querySelectorAll('button');
+  expect([first.textContent, second.textContent]).toEqual(['Continue', 'Choose next destination from map']);
+  await user.click(second);
   const map = await screen.findByRole('main', { name: 'The map of the road' });
-  const ahead = within(map).getAllByRole('button', { pressed: false });
   expect(within(map).getAllByRole('button', { pressed: true })).toHaveLength(1);
-  const target = s().road.frontier.find((site) => !site.recommended) ?? s().road.frontier[0];
+  const target = s().road.frontier.find((site) => !site.recommended && site.offer.kind !== 'egg') ?? s().road.frontier[0];
   await user.click(map.querySelectorAll('.map-ahead')[s().road.frontier.indexOf(target)]);
   expect(map.textContent).toContain(target.offer.character.description);
-  expect(ahead.length).toBeGreaterThanOrEqual(0);
   await user.click(within(map).getByRole('button', { name: 'Walk here' }));
   await vi.waitFor(() => expect(s().road.at).toBe(target.id));
   expect(s().roadPanel).toBe(null);

@@ -1,0 +1,22 @@
+{
+  "learnerId": "8fa0985f-a443-41b2-aa37-bd7e7ad5179e",
+  "encounterId": "9a3ce99f-0495-4628-8519-f3607ca2bddc",
+  "version": 1,
+  "mode": "beginner",
+  "immersion": null,
+  "unit": "restaurant",
+  "lesson": null,
+  "road": {
+    "node": "0,0",
+    "kind": "unit",
+    "title": "At the restaurant",
+    "unitId": "restaurant",
+    "unitTitle": "At the restaurant",
+    "stageId": "a2_1",
+    "cefr": "A2",
+    "lessonId": null,
+    "place": "The Crooked Copse",
+    "role": "Sommelier of Complaints",
+    "description": "A round and unhurried shape in a coat with more pockets than the law requires, with a lantern that is lit in broad daylight, to be safe. Winifred is a Sommelier of Complaints and pairs each complaint with a suitable apology and is proud of the cellar."
+  }
+}

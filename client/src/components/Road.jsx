@@ -27,6 +27,9 @@ export const KIND = Object.freeze({
   void: { label: 'From below', mark: '●', what: 'Someone who came up out of the ground' },
   // Round 245: the follower of the boids, a birdwatcher; on the map his sign shows a bird (BirdMark).
   boids: { label: 'Boidwatching', mark: 'B', what: 'Somebody looking at the sky' },
+  // Round 249: a special character (server/src/road/eggs.js): Micromort Mountain, Bambieshart, Celery Man. Off the
+  // curriculum; its sign on the map is its own (EggMark).
+  egg: { label: 'Odd', mark: '?', what: 'Somebody who is not in the curriculum' },
 });
 /** Round 246: "Village of Nether Wattle" or "Town of Gristlewick": the settlement a site is a crossing of, or null. */
 export function townLine(town) {
@@ -93,55 +96,32 @@ function OfferLine({ offer }) {
   return (
     <span className="site-text">
       <strong><span className={`kind-tag kind-${offer.kind}`}>{KIND[offer.kind].label}</span> {offer.title}</strong>
-      <small>{offer.character.name}, {offer.character.role} · {offer.unitTitle}{offer.dungeon ? ` · in ${offer.dungeon.name}` : ''}</small>
+      <small>{offer.character.name}, {offer.character.role}{offer.unitTitle ? ` · ${offer.unitTitle}` : ''}{offer.dungeon ? ` · in ${offer.dungeon.name}` : ''}</small>
     </span>
   );
 }
 
-// The sites ahead, each with what waits there. The rails' own choice is first and marked.
-export function WaysAhead({ state, onPick = state.roadTravel }) {
-  const { road } = state;
-  const sites = [...road.frontier].sort((a, b) => Number(b.recommended) - Number(a.recommended));
-  return (
-    <ul className="ways road-ways" aria-label="Ways on">
-      {sites.map((site) => (
-        <li key={site.id}>
-          <button type="button" className={site.recommended ? 'primary-button' : 'secondary-button'} onClick={() => onPick(site.id)} disabled={state.roadTravelling || busyLoading(state) || state.isLoading}>
-            <OfferLine offer={site.offer} />
-          </button>
-          <small className="way-why">{site.name}, by {WAY[site.way] ?? 'a way'}{site.recommended ? ' · the pacing\'s choice' : ''}</small>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function RailsSwitch({ state }) {
-  const on = state.display?.rails !== false;
-  return (
-    <label className="setting-check rails-switch">
-      <input type="checkbox" checked={on} onChange={(event) => state.setRails(event.target.checked)} />
-      <span>On rails</span>
-      <small>{on ? 'The way on is chosen for you.' : 'You choose the way on.'}</small>
-    </label>
-  );
-}
-
-// The way on after a conversation, or at a site where nobody waits: one button on rails, the choices otherwise.
+// The way on after a conversation, or at a site where nobody waits. Round 249 (the owner): the road is always on rails.
+// Continue takes the pacing's choice; the second button opens the map, where any site ahead can be picked and walked
+// to (round 252: worded "Choose next destination from map", the owner's words).
+export const MAP_CHOICE = 'Choose next destination from map';
 function WayOn({ state }) {
   const { road } = state;
-  const rails = state.display?.rails !== false;
   const next = road.frontier.find((site) => site.id === road.rails) ?? null;
   const busy = state.roadTravelling || busyLoading(state) || state.isLoading;
   // Round 213 (issue #23): a change of level has pulled the land. The way on leads to the map first, where it is seen.
   if (road.event) return <button type="button" className="primary-button big-button" onClick={state.playRoadEvent} disabled={busy || state.roadEventLoading}>{state.roadEventLoading ? 'One moment…' : 'Continue'}</button>;
   if (!road.frontier.length) return <p>The road ends here, which it is not supposed to do.</p>;
-  if (!rails || !next) return <WaysAhead state={state} />;
+  const seeMap = <button type="button" className={next ? 'secondary-button' : 'primary-button big-button'} onClick={() => state.openRoadPanel('map')} disabled={busy}>{MAP_CHOICE}</button>;
+  if (!next) return seeMap;
   return (
     <>
-      <p className="next-line">Next: <strong>{next.offer.title}</strong> ({KIND[next.offer.kind].what.toLowerCase()}) with {next.offer.character.name}, {next.offer.character.role}, {next.offer.dungeon ? `in ${next.offer.dungeon.name}, beyond ${next.name}` : `at ${next.name}`}.</p>
-      {/* Round 160: the next site is a legacy dungeon's node: the way on enters the dungeon. */}
-      <button type="button" className="primary-button big-button" onClick={state.roadContinue} disabled={busy}>{state.roadTravelling ? 'Setting off…' : next.offer.dungeon ? `Enter ${next.offer.dungeon.name}` : 'Continue'}</button>
+      <p className="next-line">Next: <strong>{next.offer.title}</strong> ({KIND[next.offer.kind].what.toLowerCase()}) with {next.offer.character.name}, {next.offer.character.role}, {next.offer.dungeon ? (next.offer.dungeon.id === road.here?.dungeon?.id ? `at ${next.offer.dungeon.siteName}` : `in ${next.offer.dungeon.name}, beyond ${next.name}`) : `at ${next.name}`}.</p>
+      <div className="button-row way-on">
+        {/* Round 160: the next site is a legacy dungeon's node: the way on enters the dungeon. */}
+        <button type="button" className="primary-button big-button" onClick={state.roadContinue} disabled={busy}>{state.roadTravelling ? 'Setting off…' : next.offer.dungeon && next.offer.dungeon.id !== road.here?.dungeon?.id ? `Enter ${next.offer.dungeon.name}` : 'Continue'}</button>
+        {seeMap}
+      </div>
     </>
   );
 }
@@ -205,7 +185,7 @@ export function HubCard({ state }) {
         <>
           <p className="who"><strong>{waiting.character.name}</strong>, {waiting.character.role}</p>
           <p className="description">{waiting.character.description}</p>
-          <p className="what"><span className={`kind-tag kind-${waiting.kind}`}>{KIND[waiting.kind]?.label ?? waiting.kind}</span> {waiting.title}{waiting.kind !== 'void' && waiting.kind !== 'boids' && <small> · {waiting.unitTitle}</small>}</p>
+          <p className="what"><span className={`kind-tag kind-${waiting.kind}`}>{KIND[waiting.kind]?.label ?? waiting.kind}</span> {waiting.title}{waiting.unitTitle && waiting.kind !== 'void' && waiting.kind !== 'boids' && <small> · {waiting.unitTitle}</small>}</p>
           <button type="button" className="primary-button big-button" onClick={() => state.roadTalk()} disabled={loading || state.roadTravelling}>{talkLabel}</button>
         </>
       ) : (
@@ -216,7 +196,6 @@ export function HubCard({ state }) {
       )}
       {roadError && <p className="problem" role="alert">{roadError}</p>}
       {/* Round 175: the map, the curriculum and the ways out are in the top bar and its menu, as everywhere. */}
-      <RailsSwitch state={state} />
     </section>
   );
 }
@@ -248,14 +227,71 @@ export function RoadResolved({ state, encounter }) {
             ? (result.passed ? `Through the gate, with ${percent(result.score)}.` : `Not through the gate yet: ${percent(result.score)}, and it opens at ${percent(result.needed)}. A lesson again first, then another try with other questions.`)
             : result.kind === 'gate'
               ? (result.part < result.of ? `The gate, ${result.part} of ${result.of}: ${percent(result.score)} said cleanly. Further in, someone else is waiting.` : `Through the gate: all ${result.of} conversations, the last with ${percent(result.score)} said cleanly.`)
+              : result.kind === 'egg' ? (result.line ?? 'Off the curriculum: nothing is marked.') // rounds 249, 253: the part's own line
               : `${KIND[result.kind].label}: ${percent(result.score)} said cleanly.`}
           {result.opened?.unitTitle && ` A new unit begins: ${result.opened.unitTitle}.`}
           {result.opened?.complete && ' That was the last unit of the curriculum. The road goes on as review.'}
         </p>
       )}
       {recorded ? <WayOn state={state} /> : <p className="next-line" role="status">Writing it down…</p>}
-      <RailsSwitch state={state} />
     </>
+  );
+}
+
+/**
+ * Rounds 249 and 253: the map's sign of a special character's part (`offer.mark`), its foot at (0, 0). Micromort
+ * Mountain is a grey peak with snow and a pennant, and a glass of wine before it for the festival; Bambieshart a stooped
+ * figure in brocade with a candle for a face, which wobbles, and the second time lies on its side, guttering; Celery
+ * Man a little man in a silver suit with dark brown hair, dancing, and the second time fading in and out.
+ */
+export function EggMark({ mark }) {
+  if (mark === 'mountain' || mark === 'festival') {
+    return (
+      <g className={`egg-mark egg-mountain${mark === 'festival' ? ' festival' : ''}`}>
+        <polygon className="rock" points="-6,0 -2.2,-8 -0.8,-6.4 1.4,-11 6.2,0" />
+        <polygon className="snow" points="-0.42,-7.2 1.4,-11 2.97,-7.4 2.1,-8.1 1.3,-7.3 0.5,-8" />
+        <line className="pole" x1="1.4" y1="-11" x2="1.4" y2="-13.4" />
+        <polygon className="pennant" points="1.4,-13.4 3.5,-12.8 1.4,-12.2" />
+        {mark === 'festival' && (
+          <g className="glass">
+            <path className="bowl" d="M-4.6,-5.6 h3 l-0.35,1.9 a1.15,1.15 0 0 1 -2.3,0 Z" />
+            <line className="glass-stem" x1="-3.1" y1="-2.6" x2="-3.1" y2="-0.9" />
+            <line className="glass-foot" x1="-4" y1="-0.8" x2="-2.2" y2="-0.8" />
+          </g>
+        )}
+      </g>
+    );
+  }
+  if (mark === 'celery' || mark === 'celery-fading') {
+    return (
+      <g className={`egg-mark egg-celery${mark === 'celery-fading' ? ' fading' : ''}`}>
+        <g className="dance">
+          <line className="leg" x1="-0.8" y1="0" x2="-0.5" y2="-3.8" />
+          <line className="leg" x1="0.9" y1="0" x2="0.5" y2="-3.8" />
+          <rect className="suit" x="-1.7" y="-8.2" width="3.4" height="4.6" rx="0.5" />
+          <path className="lapel" d="M-0.8,-8.2 L0,-6.4 L0.8,-8.2" />
+          <line className="arm" x1="-1.6" y1="-7.6" x2="-3.4" y2="-10.2" />
+          <line className="arm" x1="1.6" y1="-7.6" x2="3.2" y2="-6.2" />
+          <circle className="face" cx="0" cy="-9.8" r="1.35" />
+          <path className="hair" d="M-1.45,-10.1 C-1.5,-11.9 1.5,-11.9 1.45,-10.1 C0.9,-10.9 -0.4,-10.4 -1.45,-10.1 Z" />
+        </g>
+      </g>
+    );
+  }
+  return (
+    <g className={`egg-mark egg-wanderer${mark === 'wanderer-fallen' ? ' dying' : ''}`}>
+      <g className="wobble">
+        <line className="staff" x1="3" y1="0.2" x2="3.4" y2="-10.2" />
+        <polygon className="coat" points="-2.6,0 -1.4,-6 1.4,-6 2.6,0" />
+        <line className="band" x1="-2.3" y1="-1.2" x2="2.3" y2="-1.2" />
+        <line className="band" x1="-1.8" y1="-4.1" x2="1.8" y2="-4.1" />
+        <rect className="candle" x="-1.3" y="-9.6" width="2.6" height="3.8" rx="0.45" />
+        <path className="drip" d="M0.5,-6.2 v1.5 a0.35,0.35 0 0 0 0.7,0 v-1.5 Z" />
+        <circle className="eye" cx="-0.55" cy="-8.3" r="0.32" />
+        <circle className="eye" cx="0.55" cy="-8.3" r="0.32" />
+        <path className="flame" d="M0,-12.3 C0.95,-11 0.75,-9.9 0,-9.7 C-0.75,-9.9 -0.95,-11 0,-12.3 Z" />
+      </g>
+    </g>
   );
 }
 
@@ -346,14 +382,15 @@ export function RoadMap({ state, onClose, closeLabel = 'Back to the road' }) {
             <g key={site.id} className={`map-ahead kind-${site.offer.kind}${site.offer.dungeon ? ' dungeon' : ''}${site.id === picked ? ' picked' : ''}${site.recommended ? ' rails' : ''}`} transform={at(sites.ahead[index])}
               role="button" tabIndex="0" aria-label={`${site.offer.dungeon ? `${site.offer.dungeon.name}, beyond ${site.name}` : site.name}: ${KIND[site.offer.kind].label}, ${site.offer.title}`} aria-pressed={site.id === picked}
               onClick={() => setPicked(site.id)} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setPicked(site.id); } }}>
-              <rect className="hit" x="-4.4" y="-10.4" width="8.8" height="12" />
+              <rect className="hit" x={site.offer.egg ? -6.4 : -4.4} y={site.offer.egg ? -13.8 : -10.4} width={site.offer.egg ? 12.8 : 8.8} height={site.offer.egg ? 15.4 : 12} />
               <ellipse className="foot" rx="2" ry="1.1" />
-              <line className="stem" y2="-3.2" />
+              {/* Rounds 249, 253: a special character has a sign of its own (EggMark). */}
+              {site.offer.egg ? <EggMark mark={site.offer.mark} /> : <line className="stem" y2="-3.2" />}
               {/* Round 160: a legacy dungeon's node is a gate with a stepped top, not a sign. */}
-              {site.offer.dungeon
+              {site.offer.egg ? null : site.offer.dungeon
                 ? <polygon className="sign" points="-3.6,-3.2 -3.6,-8.4 -2,-8.4 -2,-10 -0.9,-10 -0.9,-11.4 0.9,-11.4 0.9,-10 2,-10 2,-8.4 3.6,-8.4 3.6,-3.2 1.3,-3.2 1.3,-6.2 -1.3,-6.2 -1.3,-3.2" />
                 : <rect className="sign" x="-2.9" y="-9" width="5.8" height="5.8" />}
-              {!site.offer.dungeon && (site.offer.kind === 'boids' ? <BirdMark /> : <text y="-4.7">{KIND[site.offer.kind].mark}</text>)}
+              {!site.offer.dungeon && !site.offer.egg && (site.offer.kind === 'boids' ? <BirdMark /> : <text y="-4.7">{KIND[site.offer.kind].mark}</text>)}
             </g>
           ))}
         </svg>
@@ -374,7 +411,7 @@ export function RoadMap({ state, onClose, closeLabel = 'Back to the road' }) {
         </aside>
       )}
       <p className="map-legend"><small>
-        {road.streamlined && <><span className="kind-tag kind-unit">U</span> a whole unit in one conversation (streamlined, in Settings) · </>}<span className="kind-tag kind-lesson">N</span> new words · <span className="kind-tag kind-review">R</span> review · <span className="kind-tag kind-repair">A</span> a lesson again · <span className="kind-tag kind-checkpoint">G</span> {road.streamlined ? 'the gate of the last three units, three conversations' : 'the unit\'s gate'}, which stands in an old place (the stepped gate on the map).{road.gate?.dungeon ? ` The next is ${road.gate.dungeon.name}${road.gate.hops > 0 ? `, in ${road.gate.hops} ${road.gate.hops === 1 ? 'conversation' : 'conversations'} or more` : ', and it is near'}.` : ''}{road.frontier.some((site) => site.offer.kind === 'boids') ? ' The bird is somebody watching the boids.' : ''} The ringed sign is the pacing's choice; the small tiles are where you have been, and the white post is where you stand. Heights are drawn taller than they are.
+        {road.streamlined && <><span className="kind-tag kind-unit">U</span> a whole unit in one conversation (streamlined, in Settings) · </>}<span className="kind-tag kind-lesson">N</span> new words · <span className="kind-tag kind-review">R</span> review · <span className="kind-tag kind-repair">A</span> a lesson again · <span className="kind-tag kind-checkpoint">G</span> {road.streamlined ? 'the gate of the last three units, three conversations (the gate that ends a level, A1 or A2, is five, over all its units, in Angkor Wat)' : 'the unit\'s gate'}, which stands in an old place (the stepped gate on the map).{road.gate?.dungeon ? ` The next is ${road.gate.dungeon.name}${road.gate.hops > 0 ? `, in ${road.gate.hops} ${road.gate.hops === 1 ? 'conversation' : 'conversations'} or more` : ', and it is near'}.` : ''}{road.frontier.some((site) => site.offer.kind === 'boids') ? ' The bird is somebody watching the boids.' : ''} The ringed sign is the pacing's choice; the small tiles are where you have been, and the white post is where you stand. Heights are drawn taller than they are.
       </small></p>
       {chosen && !walked && (
         <section className="map-choice" aria-live="polite">
@@ -386,7 +423,6 @@ export function RoadMap({ state, onClose, closeLabel = 'Back to the road' }) {
           {leaving && <small className="way-why">{state.encounter.character?.name ?? 'They'} will not have let you pass; the conversation can be had again later.</small>}
         </section>
       )}
-      <RailsSwitch state={state} />
     </main>
   );
 }

@@ -1,0 +1,1882 @@
+{
+  "schemaVersion": 3,
+  "learnerId": "3b09fd0c-fd99-43d0-b006-0d083c46a544",
+  "spellbook": {
+    "words": {
+      "c_hermano": {
+        "vocabularyId": "c_hermano",
+        "contentVersion": "curriculum-a1-2-es-v1",
+        "discoveredAt": "2026-12-01T08:55:30.026Z",
+        "discoverySource": "encounter_exposure",
+        "schedule": {
+          "ease": 2.6,
+          "repetitions": 1,
+          "intervalDays": 1,
+          "dueAt": "2026-12-02T08:57:36.301Z",
+          "lastReviewedAt": "2026-12-01T08:57:36.301Z",
+          "lastQuality": 5
+        },
+        "evidence": [
+          {
+            "at": "2026-12-01T08:57:36.301Z",
+            "kind": "dialogue",
+            "objectiveId": "family_who__siblings",
+            "quality": 5,
+            "passed": true
+          }
+        ]
+      },
+      "c_hermana": {
+        "vocabularyId": "c_hermana",
+        "contentVersion": "curriculum-a1-2-es-v1",
+        "discoveredAt": "2026-12-01T08:55:30.026Z",
+        "discoverySource": "encounter_exposure",
+        "schedule": {
+          "ease": 2.6,
+          "repetitions": 1,
+          "intervalDays": 1,
+          "dueAt": "2026-12-02T08:57:36.301Z",
+          "lastReviewedAt": "2026-12-01T08:57:36.301Z",
+          "lastQuality": 5
+        },
+        "evidence": [
+          {
+            "at": "2026-12-01T08:57:36.301Z",
+            "kind": "dialogue",
+            "objectiveId": "family_who__siblings",
+            "quality": 5,
+            "passed": true
+          }
+        ]
+      },
+      "c_hijo": {
+        "vocabularyId": "c_hijo",
+        "contentVersion": "curriculum-a1-2-es-v1",
+        "discoveredAt": "2026-12-01T08:55:30.026Z",
+        "discoverySource": "encounter_exposure",
+        "schedule": {
+          "ease": 2.6,
+          "repetitions": 1,
+          "intervalDays": 1,
+          "dueAt": "2026-12-02T08:57:36.301Z",
+          "lastReviewedAt": "2026-12-01T08:57:36.301Z",
+          "lastQuality": 5
+        },
+        "evidence": [
+          {
+            "at": "2026-12-01T08:57:36.301Z",
+            "kind": "dialogue",
+            "objectiveId": "family_who__siblings",
+            "quality": 5,
+            "passed": true
+          }
+        ]
+      },
+      "c_alto": {
+        "vocabularyId": "c_alto",
+        "contentVersion": "curriculum-a1-2-es-v1",
+        "discoveredAt": "2026-12-01T08:57:36.301Z",
+        "discoverySource": "encounter_exposure",
+        "schedule": {
+          "ease": 2.5,
+          "repetitions": 0,
+          "intervalDays": 0,
+          "dueAt": "2026-12-01T08:57:36.301Z",
+          "lastReviewedAt": null,
+          "lastQuality": null
+        },
+        "evidence": []
+      },
+      "c_mayor": {
+        "vocabularyId": "c_mayor",
+        "contentVersion": "curriculum-a1-2-es-v1",
+        "discoveredAt": "2026-12-01T08:57:36.301Z",
+        "discoverySource": "encounter_exposure",
+        "schedule": {
+          "ease": 2.5,
+          "repetitions": 0,
+          "intervalDays": 0,
+          "dueAt": "2026-12-01T08:57:36.301Z",
+          "lastReviewedAt": null,
+          "lastQuality": null
+        },
+        "evidence": []
+      },
+      "c_amigo": {
+        "vocabularyId": "c_amigo",
+        "contentVersion": "curriculum-a1-2-es-v1",
+        "discoveredAt": "2026-12-01T08:58:44.527Z",
+        "discoverySource": "encounter_exposure",
+        "schedule": {
+          "ease": 2.6,
+          "repetitions": 1,
+          "intervalDays": 1,
+          "dueAt": "2026-12-02T08:59:39.614Z",
+          "lastReviewedAt": "2026-12-01T08:59:39.614Z",
+          "lastQuality": 5
+        },
+        "evidence": [
+          {
+            "at": "2026-12-01T08:59:39.614Z",
+            "kind": "dialogue",
+            "objectiveId": "family_friend__my_friend",
+            "quality": 5,
+            "passed": true
+          }
+        ]
+      },
+      "c_simpatico": {
+        "vocabularyId": "c_simpatico",
+        "contentVersion": "curriculum-a1-2-es-v1",
+        "discoveredAt": "2026-12-01T08:59:39.614Z",
+        "discoverySource": "encounter_exposure",
+        "schedule": {
+          "ease": 2.5,
+          "repetitions": 0,
+          "intervalDays": 0,
+          "dueAt": "2026-12-01T08:59:39.614Z",
+          "lastReviewedAt": null,
+          "lastQuality": null
+        },
+        "evidence": []
+      },
+      "c_divertido": {
+        "vocabularyId": "c_divertido",
+        "contentVersion": "curriculum-a1-2-es-v1",
+        "discoveredAt": "2026-12-01T08:59:39.614Z",
+        "discoverySource": "encounter_exposure",
+        "schedule": {
+          "ease": 2.5,
+          "repetitions": 0,
+          "intervalDays": 0,
+          "dueAt": "2026-12-01T08:59:39.614Z",
+          "lastReviewedAt": null,
+          "lastQuality": null
+        },
+        "evidence": []
+      }
+    },
+    "phrases": {
+      "c_como_es": {
+        "vocabularyId": "c_como_es",
+        "contentVersion": "curriculum-a1-2-es-v1",
+        "discoveredAt": "2026-12-01T08:57:36.301Z",
+        "discoverySource": "encounter_exposure",
+        "schedule": {
+          "ease": 2.5,
+          "repetitions": 1,
+          "intervalDays": 1,
+          "dueAt": "2026-12-02T08:58:44.527Z",
+          "lastReviewedAt": "2026-12-01T08:58:44.527Z",
+          "lastQuality": 4
+        },
+        "evidence": [
+          {
+            "at": "2026-12-01T08:58:44.527Z",
+            "kind": "dialogue",
+            "objectiveId": "family_describe__ask_like",
+            "quality": 4,
+            "passed": true
+          }
+        ]
+      }
+    },
+    "processedAssessments": {
+      "fcd838b0-3aec-4abf-b473-24bb415eb171": {
+        "kind": "dialogue",
+        "payloadHash": "2648ea103429bee8f264056c9d13e869c782059a54b2767ad176508c8641ce5d",
+        "committedAt": "2026-12-01T08:57:36.301Z",
+        "response": {
+          "encounter": {
+            "id": "6f68a966-b5d6-40a8-bf64-335bfef7ca92",
+            "encounterId": "road_unit_family",
+            "location": "the_long_way",
+            "partyConversation": false,
+            "road": {
+              "node": "0,0",
+              "kind": "unit",
+              "title": "Family and people",
+              "unitId": "family",
+              "unitTitle": "Family and people",
+              "stageId": "a1_2",
+              "cefr": "A1",
+              "lessonId": null,
+              "place": "The Stubborn Crossroads",
+              "role": "Portrait Painter by the Yard",
+              "description": "Someone of no particular height, which they regard as a professional asset wearing a waistcoat the colour of old tea, beside a folding table and a sign that is nearly spelled right. Wilhelmina is a Portrait Painter by the Yard and paints families at a fixed rate per head and needs to know how many heads."
+            },
+            "character": {
+              "id": "road_0_0_0",
+              "name": "Wilhelmina Dimwiddy",
+              "saveable": false,
+              "voice": {
+                "kind": "funny",
+                "pick": 0.797,
+                "pitch": 0.75,
+                "rate": 0.83
+              },
+              "role": "Portrait Painter by the Yard",
+              "description": "Someone of no particular height, which they regard as a professional asset wearing a waistcoat the colour of old tea, beside a folding table and a sign that is nearly spelled right. Wilhelmina is a Portrait Painter by the Yard and paints families at a fixed rate per head and needs to know how many heads."
+            },
+            "resolvedMessage": "Wilhelmina declares the matter settled and returns to work with visible relief.",
+            "revelation": null,
+            "companionBriefing": null,
+            "version": 2,
+            "state": "ongoing",
+            "encounter_state": "ongoing",
+            "committedPlayerTurns": 1,
+            "difficulty": 0.33,
+            "must_translate": true,
+            "hints_available": true,
+            "hints": {
+              "used": 0,
+              "remaining": 3,
+              "limit": 3,
+              "baseLimit": 3,
+              "strained": false
+            },
+            "currentObjective": {
+              "id": "family_describe__ask_like",
+              "prompt": "Ask Wilhelmina what someone in their family is like."
+            },
+            "openObjectives": [
+              {
+                "id": "family_describe__ask_like",
+                "prompt": "Ask Wilhelmina what someone in their family is like."
+              },
+              {
+                "id": "family_friend__my_friend",
+                "prompt": "Tell Wilhelmina about a friend of yours and say what they are called."
+              }
+            ],
+            "hearts": {
+              "used": 0,
+              "limit": 3
+            },
+            "exchange": {
+              "turn": 1,
+              "min": 3,
+              "max": 3,
+              "limit": 3
+            },
+            "transcript": [
+              {
+                "id": "936e691f-2424-4291-89e8-dcd6566d8a0d",
+                "role": "npc",
+                "narrative": "You arrive under a clear sol where four caminos meet. Wilhelmina Dimwiddy, easel up, is painting a very patient burro.",
+                "narrativeWords": [
+                  {
+                    "word": "sol",
+                    "meaning": "sun"
+                  },
+                  {
+                    "word": "caminos",
+                    "meaning": "roads"
+                  },
+                  {
+                    "word": "burro",
+                    "meaning": "donkey"
+                  }
+                ],
+                "dialogue": {
+                  "speaker": "Wilhelmina Dimwiddy",
+                  "native": "Hola. I have a hermano, a hermana and a hijo, and I paint by the head. Your family tree is a stump. ¿Y tu familia?",
+                  "translation": "Hello. I have a brother, a sister and a son, and I paint by the head. Your family tree is a stump. And your family?",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_hermano",
+                      "target": "hermano",
+                      "canonicalTarget": "hermano",
+                      "partOfSpeech": "noun",
+                      "spans": [
+                        [
+                          15,
+                          22
+                        ]
+                      ],
+                      "meaning": "brother",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_hermana",
+                      "target": "hermana",
+                      "canonicalTarget": "hermana",
+                      "partOfSpeech": "noun",
+                      "spans": [
+                        [
+                          26,
+                          33
+                        ]
+                      ],
+                      "meaning": "sister",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_hijo",
+                      "target": "hijo",
+                      "canonicalTarget": "hijo",
+                      "partOfSpeech": "noun",
+                      "spans": [
+                        [
+                          40,
+                          44
+                        ]
+                      ],
+                      "meaning": "son",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              },
+              {
+                "id": "7a0b19ce-de2d-4428-a73b-7b1665f2634a",
+                "role": "player",
+                "text": "Hola! Yo tengo un hermano y una hermana. No tengo hijos. Mi hermano es alto."
+              },
+              {
+                "id": "52aec43d-cdef-4a09-9f54-8dc6344bea8d",
+                "role": "npc",
+                "narrative": "Wilhelmina enters your answer in her libro, then squints at the cielo above your head with her lápiz raised, measuring.",
+                "narrativeWords": [
+                  {
+                    "word": "libro",
+                    "meaning": "book"
+                  },
+                  {
+                    "word": "cielo",
+                    "meaning": "sky"
+                  },
+                  {
+                    "word": "lápiz",
+                    "meaning": "pencil"
+                  }
+                ],
+                "dialogue": {
+                  "speaker": "Wilhelmina Dimwiddy",
+                  "native": "Un hermano alto, qué bien. My hijo always wonders cómo es el cliente before I paint him. Tall is free, I charge by the head. ¿Tu hermano es mayor?",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_hermano",
+                      "target": "hermano",
+                      "canonicalTarget": "hermano",
+                      "partOfSpeech": "noun",
+                      "spans": [
+                        [
+                          3,
+                          10
+                        ],
+                        [
+                          129,
+                          136
+                        ]
+                      ],
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_alto",
+                      "target": "alto",
+                      "canonicalTarget": "alto",
+                      "partOfSpeech": "adjective",
+                      "spans": [
+                        [
+                          11,
+                          15
+                        ]
+                      ],
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_hijo",
+                      "target": "hijo",
+                      "canonicalTarget": "hijo",
+                      "partOfSpeech": "noun",
+                      "spans": [
+                        [
+                          30,
+                          34
+                        ]
+                      ],
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_como_es",
+                      "target": "cómo es",
+                      "canonicalTarget": "cómo es",
+                      "partOfSpeech": "phrase",
+                      "spans": [
+                        [
+                          50,
+                          57
+                        ]
+                      ],
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_mayor",
+                      "target": "mayor",
+                      "canonicalTarget": "mayor",
+                      "partOfSpeech": "adjective",
+                      "spans": [
+                        [
+                          140,
+                          145
+                        ]
+                      ],
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": true
+              }
+            ]
+          },
+          "assessment": {
+            "overallFeedback": "You answered Wilhelmina's question clearly and even added that your brother is tall, which is a nice touch. Next, try asking her about someone in her family.",
+            "objectiveResults": [
+              {
+                "objectiveId": "family_who__siblings",
+                "passed": true,
+                "feedback": "Well done: you said you have a brother and a sister and no children, all in clear Spanish.",
+                "vocabularyEvidence": [
+                  {
+                    "vocabularyId": "c_hermano",
+                    "evidence": "Yo tengo un hermano",
+                    "quality": 5,
+                    "effectiveQuality": 5
+                  },
+                  {
+                    "vocabularyId": "c_hermana",
+                    "evidence": "una hermana",
+                    "quality": 5,
+                    "effectiveQuality": 5
+                  },
+                  {
+                    "vocabularyId": "c_hijo",
+                    "evidence": "No tengo hijos",
+                    "quality": 5,
+                    "effectiveQuality": 5
+                  }
+                ]
+              },
+              {
+                "objectiveId": "family_describe__ask_like",
+                "passed": false,
+                "feedback": "You told Wilhelmina what your brother is like, but this one asks you to ask her what someone in her family is like, so it will come up again later.",
+                "vocabularyEvidence": []
+              },
+              {
+                "objectiveId": "family_friend__my_friend",
+                "passed": false,
+                "feedback": "This one asks you to tell Wilhelmina about a friend of yours and say what they are called, so it will come up again later.",
+                "vocabularyEvidence": []
+              }
+            ]
+          },
+          "xpGained": 10,
+          "replayed": false
+        }
+      },
+      "86c44ce9-cb75-46a1-89e2-43399e395416": {
+        "kind": "dialogue",
+        "payloadHash": "4ec9a8a045578a089acf9b8a2f86f34e25cd91b6ebdeb27e4186e91b38a3f4bb",
+        "committedAt": "2026-12-01T08:58:44.527Z",
+        "response": {
+          "encounter": {
+            "id": "6f68a966-b5d6-40a8-bf64-335bfef7ca92",
+            "encounterId": "road_unit_family",
+            "location": "the_long_way",
+            "partyConversation": false,
+            "road": {
+              "node": "0,0",
+              "kind": "unit",
+              "title": "Family and people",
+              "unitId": "family",
+              "unitTitle": "Family and people",
+              "stageId": "a1_2",
+              "cefr": "A1",
+              "lessonId": null,
+              "place": "The Stubborn Crossroads",
+              "role": "Portrait Painter by the Yard",
+              "description": "Someone of no particular height, which they regard as a professional asset wearing a waistcoat the colour of old tea, beside a folding table and a sign that is nearly spelled right. Wilhelmina is a Portrait Painter by the Yard and paints families at a fixed rate per head and needs to know how many heads."
+            },
+            "character": {
+              "id": "road_0_0_0",
+              "name": "Wilhelmina Dimwiddy",
+              "saveable": false,
+              "voice": {
+                "kind": "funny",
+                "pick": 0.797,
+                "pitch": 0.75,
+                "rate": 0.83
+              },
+              "role": "Portrait Painter by the Yard",
+              "description": "Someone of no particular height, which they regard as a professional asset wearing a waistcoat the colour of old tea, beside a folding table and a sign that is nearly spelled right. Wilhelmina is a Portrait Painter by the Yard and paints families at a fixed rate per head and needs to know how many heads."
+            },
+            "resolvedMessage": "Wilhelmina declares the matter settled and returns to work with visible relief.",
+            "revelation": null,
+            "companionBriefing": null,
+            "version": 3,
+            "state": "ongoing",
+            "encounter_state": "ongoing",
+            "committedPlayerTurns": 2,
+            "difficulty": 0.38,
+            "must_translate": true,
+            "hints_available": true,
+            "hints": {
+              "used": 0,
+              "remaining": 3,
+              "limit": 3,
+              "baseLimit": 3,
+              "strained": false
+            },
+            "currentObjective": {
+              "id": "family_friend__my_friend",
+              "prompt": "Tell Wilhelmina about a friend of yours and say what they are called."
+            },
+            "openObjectives": [
+              {
+                "id": "family_friend__my_friend",
+                "prompt": "Tell Wilhelmina about a friend of yours and say what they are called."
+              }
+            ],
+            "hearts": {
+              "used": 0,
+              "limit": 3
+            },
+            "exchange": {
+              "turn": 2,
+              "min": 3,
+              "max": 3,
+              "limit": 3
+            },
+            "transcript": [
+              {
+                "id": "936e691f-2424-4291-89e8-dcd6566d8a0d",
+                "role": "npc",
+                "narrative": "You arrive under a clear sol where four caminos meet. Wilhelmina Dimwiddy, easel up, is painting a very patient burro.",
+                "narrativeWords": [
+                  {
+                    "word": "sol",
+                    "meaning": "sun"
+                  },
+                  {
+                    "word": "caminos",
+                    "meaning": "roads"
+                  },
+                  {
+                    "word": "burro",
+                    "meaning": "donkey"
+                  }
+                ],
+                "dialogue": {
+                  "speaker": "Wilhelmina Dimwiddy",
+                  "native": "Hola. I have a hermano, a hermana and a hijo, and I paint by the head. Your family tree is a stump. ¿Y tu familia?",
+                  "translation": "Hello. I have a brother, a sister and a son, and I paint by the head. Your family tree is a stump. And your family?",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_hermano",
+                      "target": "hermano",
+                      "canonicalTarget": "hermano",
+                      "partOfSpeech": "noun",
+                      "spans": [
+                        [
+                          15,
+                          22
+                        ]
+                      ],
+                      "meaning": "brother",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_hermana",
+                      "target": "hermana",
+                      "canonicalTarget": "hermana",
+                      "partOfSpeech": "noun",
+                      "spans": [
+                        [
+                          26,
+                          33
+                        ]
+                      ],
+                      "meaning": "sister",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_hijo",
+                      "target": "hijo",
+                      "canonicalTarget": "hijo",
+                      "partOfSpeech": "noun",
+                      "spans": [
+                        [
+                          40,
+                          44
+                        ]
+                      ],
+                      "meaning": "son",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              },
+              {
+                "id": "7a0b19ce-de2d-4428-a73b-7b1665f2634a",
+                "role": "player",
+                "text": "Hola! Yo tengo un hermano y una hermana. No tengo hijos. Mi hermano es alto."
+              },
+              {
+                "id": "52aec43d-cdef-4a09-9f54-8dc6344bea8d",
+                "role": "npc",
+                "narrative": "Wilhelmina enters your answer in her libro, then squints at the cielo above your head with her lápiz raised, measuring.",
+                "narrativeWords": [
+                  {
+                    "word": "libro",
+                    "meaning": "book"
+                  },
+                  {
+                    "word": "cielo",
+                    "meaning": "sky"
+                  },
+                  {
+                    "word": "lápiz",
+                    "meaning": "pencil"
+                  }
+                ],
+                "dialogue": {
+                  "speaker": "Wilhelmina Dimwiddy",
+                  "native": "Un hermano alto, qué bien. My hijo always wonders cómo es el cliente before I paint him. Tall is free, I charge by the head. ¿Tu hermano es mayor?",
+                  "translation": "A tall brother, how nice. My son always wonders what the client is like before I paint him. Tall is free, I charge by the head. Is your brother older?",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_hermano",
+                      "target": "hermano",
+                      "canonicalTarget": "hermano",
+                      "partOfSpeech": "noun",
+                      "spans": [
+                        [
+                          3,
+                          10
+                        ],
+                        [
+                          129,
+                          136
+                        ]
+                      ],
+                      "meaning": "brother",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_alto",
+                      "target": "alto",
+                      "canonicalTarget": "alto",
+                      "partOfSpeech": "adjective",
+                      "spans": [
+                        [
+                          11,
+                          15
+                        ]
+                      ],
+                      "meaning": "tall",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_hijo",
+                      "target": "hijo",
+                      "canonicalTarget": "hijo",
+                      "partOfSpeech": "noun",
+                      "spans": [
+                        [
+                          30,
+                          34
+                        ]
+                      ],
+                      "meaning": "son",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_como_es",
+                      "target": "cómo es",
+                      "canonicalTarget": "cómo es",
+                      "partOfSpeech": "phrase",
+                      "spans": [
+                        [
+                          50,
+                          57
+                        ]
+                      ],
+                      "meaning": "what is he like",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_mayor",
+                      "target": "mayor",
+                      "canonicalTarget": "mayor",
+                      "partOfSpeech": "adjective",
+                      "spans": [
+                        [
+                          140,
+                          145
+                        ]
+                      ],
+                      "meaning": "old",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              },
+              {
+                "id": "b1752504-36d7-4bd1-90d7-5ac731072460",
+                "role": "player",
+                "text": "Sí, es mayor. Él vive con un pato muy serio. ¿Cómo es tu hijo?"
+              },
+              {
+                "id": "dbed9342-1efc-4621-b05e-0a9d746546bb",
+                "role": "npc",
+                "narrative": "Her pencil stops above the libro. A pato has been entered as one cabeza, crossed out, then entered otra vez.",
+                "narrativeWords": [
+                  {
+                    "word": "libro",
+                    "meaning": "book"
+                  },
+                  {
+                    "word": "pato",
+                    "meaning": "duck"
+                  },
+                  {
+                    "word": "cabeza",
+                    "meaning": "head"
+                  },
+                  {
+                    "word": "otra vez",
+                    "meaning": "again"
+                  }
+                ],
+                "dialogue": {
+                  "speaker": "Wilhelmina Dimwiddy",
+                  "native": "Mi hijo es pequeño y tiene un amigo. A serious duck is still one head, extra. ¿El pato es amigo de tu hermano?",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_hijo",
+                      "target": "hijo",
+                      "canonicalTarget": "hijo",
+                      "partOfSpeech": "noun",
+                      "spans": [
+                        [
+                          3,
+                          7
+                        ]
+                      ],
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_amigo",
+                      "target": "amigo",
+                      "canonicalTarget": "amigo",
+                      "partOfSpeech": "noun",
+                      "spans": [
+                        [
+                          30,
+                          35
+                        ],
+                        [
+                          90,
+                          95
+                        ]
+                      ],
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_hermano",
+                      "target": "hermano",
+                      "canonicalTarget": "hermano",
+                      "partOfSpeech": "noun",
+                      "spans": [
+                        [
+                          102,
+                          109
+                        ]
+                      ],
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": true
+              }
+            ]
+          },
+          "assessment": {
+            "overallFeedback": "You answered about your brother and asked a good question about Wilhelmina's son. The duck was a fun touch, and your Spanish was clear.",
+            "objectiveResults": [
+              {
+                "objectiveId": "family_describe__ask_like",
+                "passed": true,
+                "feedback": "Well done: you asked what someone in the family is like, and your question was correct.",
+                "vocabularyEvidence": [
+                  {
+                    "vocabularyId": "c_como_es",
+                    "evidence": "¿Cómo es tu hijo?",
+                    "quality": 4,
+                    "effectiveQuality": 4
+                  }
+                ]
+              },
+              {
+                "objectiveId": "family_friend__my_friend",
+                "passed": false,
+                "feedback": "This one wasn't covered yet: tell Wilhelmina about a friend of yours and say what they are called. Wilhelmina will ask for it again later.",
+                "vocabularyEvidence": []
+              }
+            ]
+          },
+          "xpGained": 10,
+          "replayed": false
+        }
+      },
+      "05141880-fa01-4809-96bc-b59091272c12": {
+        "kind": "dialogue",
+        "payloadHash": "0616f59b8af3a322c9be53bf1c96b23e621c194b5e932548073b5fd8b5c5b4cc",
+        "committedAt": "2026-12-01T08:59:39.614Z",
+        "response": {
+          "encounter": {
+            "id": "6f68a966-b5d6-40a8-bf64-335bfef7ca92",
+            "encounterId": "road_unit_family",
+            "location": "the_long_way",
+            "partyConversation": false,
+            "road": {
+              "node": "0,0",
+              "kind": "unit",
+              "title": "Family and people",
+              "unitId": "family",
+              "unitTitle": "Family and people",
+              "stageId": "a1_2",
+              "cefr": "A1",
+              "lessonId": null,
+              "place": "The Stubborn Crossroads",
+              "role": "Portrait Painter by the Yard",
+              "description": "Someone of no particular height, which they regard as a professional asset wearing a waistcoat the colour of old tea, beside a folding table and a sign that is nearly spelled right. Wilhelmina is a Portrait Painter by the Yard and paints families at a fixed rate per head and needs to know how many heads."
+            },
+            "character": {
+              "id": "road_0_0_0",
+              "name": "Wilhelmina Dimwiddy",
+              "saveable": false,
+              "voice": {
+                "kind": "funny",
+                "pick": 0.797,
+                "pitch": 0.75,
+                "rate": 0.83
+              },
+              "role": "Portrait Painter by the Yard",
+              "description": "Someone of no particular height, which they regard as a professional asset wearing a waistcoat the colour of old tea, beside a folding table and a sign that is nearly spelled right. Wilhelmina is a Portrait Painter by the Yard and paints families at a fixed rate per head and needs to know how many heads."
+            },
+            "resolvedMessage": "Wilhelmina declares the matter settled and returns to work with visible relief.",
+            "revelation": null,
+            "companionBriefing": null,
+            "version": 4,
+            "state": "resolved",
+            "encounter_state": "resolved",
+            "committedPlayerTurns": 3,
+            "difficulty": 0.43000000000000005,
+            "must_translate": false,
+            "hints_available": false,
+            "hints": {
+              "used": 0,
+              "remaining": 0,
+              "limit": 0,
+              "baseLimit": 0,
+              "strained": false
+            },
+            "currentObjective": null,
+            "openObjectives": [],
+            "hearts": {
+              "used": 1,
+              "limit": 3
+            },
+            "exchange": {
+              "turn": 3,
+              "min": 3,
+              "max": 3,
+              "limit": 3
+            },
+            "transcript": [
+              {
+                "id": "936e691f-2424-4291-89e8-dcd6566d8a0d",
+                "role": "npc",
+                "narrative": "You arrive under a clear sol where four caminos meet. Wilhelmina Dimwiddy, easel up, is painting a very patient burro.",
+                "narrativeWords": [
+                  {
+                    "word": "sol",
+                    "meaning": "sun"
+                  },
+                  {
+                    "word": "caminos",
+                    "meaning": "roads"
+                  },
+                  {
+                    "word": "burro",
+                    "meaning": "donkey"
+                  }
+                ],
+                "dialogue": {
+                  "speaker": "Wilhelmina Dimwiddy",
+                  "native": "Hola. I have a hermano, a hermana and a hijo, and I paint by the head. Your family tree is a stump. ¿Y tu familia?",
+                  "translation": "Hello. I have a brother, a sister and a son, and I paint by the head. Your family tree is a stump. And your family?",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_hermano",
+                      "target": "hermano",
+                      "canonicalTarget": "hermano",
+                      "partOfSpeech": "noun",
+                      "spans": [
+                        [
+                          15,
+                          22
+                        ]
+                      ],
+                      "meaning": "brother",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_hermana",
+                      "target": "hermana",
+                      "canonicalTarget": "hermana",
+                      "partOfSpeech": "noun",
+                      "spans": [
+                        [
+                          26,
+                          33
+                        ]
+                      ],
+                      "meaning": "sister",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_hijo",
+                      "target": "hijo",
+                      "canonicalTarget": "hijo",
+                      "partOfSpeech": "noun",
+                      "spans": [
+                        [
+                          40,
+                          44
+                        ]
+                      ],
+                      "meaning": "son",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              },
+              {
+                "id": "7a0b19ce-de2d-4428-a73b-7b1665f2634a",
+                "role": "player",
+                "text": "Hola! Yo tengo un hermano y una hermana. No tengo hijos. Mi hermano es alto."
+              },
+              {
+                "id": "52aec43d-cdef-4a09-9f54-8dc6344bea8d",
+                "role": "npc",
+                "narrative": "Wilhelmina enters your answer in her libro, then squints at the cielo above your head with her lápiz raised, measuring.",
+                "narrativeWords": [
+                  {
+                    "word": "libro",
+                    "meaning": "book"
+                  },
+                  {
+                    "word": "cielo",
+                    "meaning": "sky"
+                  },
+                  {
+                    "word": "lápiz",
+                    "meaning": "pencil"
+                  }
+                ],
+                "dialogue": {
+                  "speaker": "Wilhelmina Dimwiddy",
+                  "native": "Un hermano alto, qué bien. My hijo always wonders cómo es el cliente before I paint him. Tall is free, I charge by the head. ¿Tu hermano es mayor?",
+                  "translation": "A tall brother, how nice. My son always wonders what the client is like before I paint him. Tall is free, I charge by the head. Is your brother older?",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_hermano",
+                      "target": "hermano",
+                      "canonicalTarget": "hermano",
+                      "partOfSpeech": "noun",
+                      "spans": [
+                        [
+                          3,
+                          10
+                        ],
+                        [
+                          129,
+                          136
+                        ]
+                      ],
+                      "meaning": "brother",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_alto",
+                      "target": "alto",
+                      "canonicalTarget": "alto",
+                      "partOfSpeech": "adjective",
+                      "spans": [
+                        [
+                          11,
+                          15
+                        ]
+                      ],
+                      "meaning": "tall",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_hijo",
+                      "target": "hijo",
+                      "canonicalTarget": "hijo",
+                      "partOfSpeech": "noun",
+                      "spans": [
+                        [
+                          30,
+                          34
+                        ]
+                      ],
+                      "meaning": "son",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_como_es",
+                      "target": "cómo es",
+                      "canonicalTarget": "cómo es",
+                      "partOfSpeech": "phrase",
+                      "spans": [
+                        [
+                          50,
+                          57
+                        ]
+                      ],
+                      "meaning": "what is he like",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_mayor",
+                      "target": "mayor",
+                      "canonicalTarget": "mayor",
+                      "partOfSpeech": "adjective",
+                      "spans": [
+                        [
+                          140,
+                          145
+                        ]
+                      ],
+                      "meaning": "old",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              },
+              {
+                "id": "b1752504-36d7-4bd1-90d7-5ac731072460",
+                "role": "player",
+                "text": "Sí, es mayor. Él vive con un pato muy serio. ¿Cómo es tu hijo?"
+              },
+              {
+                "id": "dbed9342-1efc-4621-b05e-0a9d746546bb",
+                "role": "npc",
+                "narrative": "Her pencil stops above the libro. A pato has been entered as one cabeza, crossed out, then entered otra vez.",
+                "narrativeWords": [
+                  {
+                    "word": "libro",
+                    "meaning": "book"
+                  },
+                  {
+                    "word": "pato",
+                    "meaning": "duck"
+                  },
+                  {
+                    "word": "cabeza",
+                    "meaning": "head"
+                  },
+                  {
+                    "word": "otra vez",
+                    "meaning": "again"
+                  }
+                ],
+                "dialogue": {
+                  "speaker": "Wilhelmina Dimwiddy",
+                  "native": "Mi hijo es pequeño y tiene un amigo. A serious duck is still one head, extra. ¿El pato es amigo de tu hermano?",
+                  "translation": "My son is small and has a friend. A serious duck is still one head, extra. Is the duck your brother's friend?",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_hijo",
+                      "target": "hijo",
+                      "canonicalTarget": "hijo",
+                      "partOfSpeech": "noun",
+                      "spans": [
+                        [
+                          3,
+                          7
+                        ]
+                      ],
+                      "meaning": "son",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_amigo",
+                      "target": "amigo",
+                      "canonicalTarget": "amigo",
+                      "partOfSpeech": "noun",
+                      "spans": [
+                        [
+                          30,
+                          35
+                        ],
+                        [
+                          90,
+                          95
+                        ]
+                      ],
+                      "meaning": "friend",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_hermano",
+                      "target": "hermano",
+                      "canonicalTarget": "hermano",
+                      "partOfSpeech": "noun",
+                      "spans": [
+                        [
+                          102,
+                          109
+                        ]
+                      ],
+                      "meaning": "brother",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              },
+              {
+                "id": "8406c941-7691-40eb-b9ab-d64ebc3f3abd",
+                "role": "player",
+                "text": "Sí, el pato es su amigo. Y mi amiga se llama Lucía. Ella es muy simpatica y divertido."
+              },
+              {
+                "id": "0c4d78f1-35f7-46ce-8189-79def5c97d21",
+                "role": "npc",
+                "narrative": "Wilhelmina Dimwiddy enters your answer in the ledger, under a fresh línea. The tarde stays clear, the sol unhurried, the lienzo blank.",
+                "narrativeWords": [
+                  {
+                    "word": "línea",
+                    "meaning": "line"
+                  },
+                  {
+                    "word": "tarde",
+                    "meaning": "afternoon"
+                  },
+                  {
+                    "word": "sol",
+                    "meaning": "sun"
+                  },
+                  {
+                    "word": "lienzo",
+                    "meaning": "canvas"
+                  }
+                ],
+                "dialogue": {
+                  "speaker": "Wilhelmina Dimwiddy",
+                  "native": "Lucía es simpática y divertida, then. That is good company, and the duck counts as extra. Adiós, y saludos a tu hermano alto.",
+                  "translation": "Lucía is nice and fun, then. That is good company, and the duck counts as extra. Goodbye, and greetings to your tall brother.",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_simpatico",
+                      "target": "simpática",
+                      "canonicalTarget": "simpático",
+                      "partOfSpeech": "adjective",
+                      "spans": [
+                        [
+                          9,
+                          18
+                        ]
+                      ],
+                      "meaning": "nice",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_divertido",
+                      "target": "divertida",
+                      "canonicalTarget": "divertido",
+                      "partOfSpeech": "adjective",
+                      "spans": [
+                        [
+                          21,
+                          30
+                        ]
+                      ],
+                      "meaning": "funny",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_hermano",
+                      "target": "hermano",
+                      "canonicalTarget": "hermano",
+                      "partOfSpeech": "noun",
+                      "spans": [
+                        [
+                          112,
+                          119
+                        ]
+                      ],
+                      "meaning": "brother",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_alto",
+                      "target": "alto",
+                      "canonicalTarget": "alto",
+                      "partOfSpeech": "adjective",
+                      "spans": [
+                        [
+                          120,
+                          124
+                        ]
+                      ],
+                      "meaning": "tall",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              }
+            ]
+          },
+          "assessment": {
+            "overallFeedback": "You answered about the duck and told Wilhelmina your friend's name, Lucía, in clear Spanish. Just watch the accent on \\\"simpática\\\" and make \\\"divertida\\\" match \\\"ella\\\".",
+            "objectiveResults": [
+              {
+                "objectiveId": "family_friend__my_friend",
+                "passed": true,
+                "feedback": "Passed: you named your friend in Spanish with \"mi amiga se llama Lucía\".",
+                "vocabularyEvidence": [
+                  {
+                    "vocabularyId": "c_amigo",
+                    "evidence": "Y mi amiga se llama Lucía.",
+                    "quality": 5,
+                    "effectiveQuality": 5
+                  }
+                ]
+              }
+            ],
+            "correction": {
+              "text": "Sí, el pato es su amigo. Y mi amiga se llama Lucía. Ella es muy simpática y divertida.",
+              "translation": "Yes, the duck is his friend. And my friend is called Lucía. She is very nice and fun.",
+              "heartLost": true
+            }
+          },
+          "xpGained": 35,
+          "roadResult": {
+            "kind": "unit",
+            "title": "Family and people",
+            "score": 1
+          },
+          "replayed": false
+        }
+      },
+      "32ddc81c-e02a-4726-8651-6e61dd351407": {
+        "kind": "dialogue",
+        "payloadHash": "d9f8bb7d3a57f62e6bed3c728a90cd0707e7efa658f9050b4c5bfe9c91740ede",
+        "committedAt": "2026-12-01T09:00:30.389Z",
+        "response": {
+          "encounter": {
+            "id": "6f68a966-b5d6-40a8-bf64-335bfef7ca92",
+            "encounterId": "road_unit_family",
+            "location": "the_long_way",
+            "partyConversation": false,
+            "road": {
+              "node": "0,0",
+              "kind": "unit",
+              "title": "Family and people",
+              "unitId": "family",
+              "unitTitle": "Family and people",
+              "stageId": "a1_2",
+              "cefr": "A1",
+              "lessonId": null,
+              "place": "The Stubborn Crossroads",
+              "role": "Portrait Painter by the Yard",
+              "description": "Someone of no particular height, which they regard as a professional asset wearing a waistcoat the colour of old tea, beside a folding table and a sign that is nearly spelled right. Wilhelmina is a Portrait Painter by the Yard and paints families at a fixed rate per head and needs to know how many heads."
+            },
+            "character": {
+              "id": "road_0_0_0",
+              "name": "Wilhelmina Dimwiddy",
+              "saveable": false,
+              "voice": {
+                "kind": "funny",
+                "pick": 0.797,
+                "pitch": 0.75,
+                "rate": 0.83
+              },
+              "role": "Portrait Painter by the Yard",
+              "description": "Someone of no particular height, which they regard as a professional asset wearing a waistcoat the colour of old tea, beside a folding table and a sign that is nearly spelled right. Wilhelmina is a Portrait Painter by the Yard and paints families at a fixed rate per head and needs to know how many heads."
+            },
+            "resolvedMessage": "Wilhelmina declares the matter settled and returns to work with visible relief.",
+            "revelation": null,
+            "companionBriefing": null,
+            "version": 5,
+            "state": "resolved",
+            "encounter_state": "resolved",
+            "committedPlayerTurns": 4,
+            "difficulty": 0.48000000000000004,
+            "must_translate": false,
+            "hints_available": false,
+            "hints": {
+              "used": 0,
+              "remaining": 0,
+              "limit": 0,
+              "baseLimit": 0,
+              "strained": false
+            },
+            "currentObjective": null,
+            "openObjectives": [],
+            "hearts": {
+              "used": 1,
+              "limit": 3
+            },
+            "exchange": {
+              "turn": 4,
+              "min": 3,
+              "max": 3,
+              "limit": 3
+            },
+            "transcript": [
+              {
+                "id": "936e691f-2424-4291-89e8-dcd6566d8a0d",
+                "role": "npc",
+                "narrative": "You arrive under a clear sol where four caminos meet. Wilhelmina Dimwiddy, easel up, is painting a very patient burro.",
+                "narrativeWords": [
+                  {
+                    "word": "sol",
+                    "meaning": "sun"
+                  },
+                  {
+                    "word": "caminos",
+                    "meaning": "roads"
+                  },
+                  {
+                    "word": "burro",
+                    "meaning": "donkey"
+                  }
+                ],
+                "dialogue": {
+                  "speaker": "Wilhelmina Dimwiddy",
+                  "native": "Hola. I have a hermano, a hermana and a hijo, and I paint by the head. Your family tree is a stump. ¿Y tu familia?",
+                  "translation": "Hello. I have a brother, a sister and a son, and I paint by the head. Your family tree is a stump. And your family?",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_hermano",
+                      "target": "hermano",
+                      "canonicalTarget": "hermano",
+                      "partOfSpeech": "noun",
+                      "spans": [
+                        [
+                          15,
+                          22
+                        ]
+                      ],
+                      "meaning": "brother",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_hermana",
+                      "target": "hermana",
+                      "canonicalTarget": "hermana",
+                      "partOfSpeech": "noun",
+                      "spans": [
+                        [
+                          26,
+                          33
+                        ]
+                      ],
+                      "meaning": "sister",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_hijo",
+                      "target": "hijo",
+                      "canonicalTarget": "hijo",
+                      "partOfSpeech": "noun",
+                      "spans": [
+                        [
+                          40,
+                          44
+                        ]
+                      ],
+                      "meaning": "son",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              },
+              {
+                "id": "7a0b19ce-de2d-4428-a73b-7b1665f2634a",
+                "role": "player",
+                "text": "Hola! Yo tengo un hermano y una hermana. No tengo hijos. Mi hermano es alto."
+              },
+              {
+                "id": "52aec43d-cdef-4a09-9f54-8dc6344bea8d",
+                "role": "npc",
+                "narrative": "Wilhelmina enters your answer in her libro, then squints at the cielo above your head with her lápiz raised, measuring.",
+                "narrativeWords": [
+                  {
+                    "word": "libro",
+                    "meaning": "book"
+                  },
+                  {
+                    "word": "cielo",
+                    "meaning": "sky"
+                  },
+                  {
+                    "word": "lápiz",
+                    "meaning": "pencil"
+                  }
+                ],
+                "dialogue": {
+                  "speaker": "Wilhelmina Dimwiddy",
+                  "native": "Un hermano alto, qué bien. My hijo always wonders cómo es el cliente before I paint him. Tall is free, I charge by the head. ¿Tu hermano es mayor?",
+                  "translation": "A tall brother, how nice. My son always wonders what the client is like before I paint him. Tall is free, I charge by the head. Is your brother older?",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_hermano",
+                      "target": "hermano",
+                      "canonicalTarget": "hermano",
+                      "partOfSpeech": "noun",
+                      "spans": [
+                        [
+                          3,
+                          10
+                        ],
+                        [
+                          129,
+                          136
+                        ]
+                      ],
+                      "meaning": "brother",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_alto",
+                      "target": "alto",
+                      "canonicalTarget": "alto",
+                      "partOfSpeech": "adjective",
+                      "spans": [
+                        [
+                          11,
+                          15
+                        ]
+                      ],
+                      "meaning": "tall",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_hijo",
+                      "target": "hijo",
+                      "canonicalTarget": "hijo",
+                      "partOfSpeech": "noun",
+                      "spans": [
+                        [
+                          30,
+                          34
+                        ]
+                      ],
+                      "meaning": "son",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_como_es",
+                      "target": "cómo es",
+                      "canonicalTarget": "cómo es",
+                      "partOfSpeech": "phrase",
+                      "spans": [
+                        [
+                          50,
+                          57
+                        ]
+                      ],
+                      "meaning": "what is he like",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_mayor",
+                      "target": "mayor",
+                      "canonicalTarget": "mayor",
+                      "partOfSpeech": "adjective",
+                      "spans": [
+                        [
+                          140,
+                          145
+                        ]
+                      ],
+                      "meaning": "old",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              },
+              {
+                "id": "b1752504-36d7-4bd1-90d7-5ac731072460",
+                "role": "player",
+                "text": "Sí, es mayor. Él vive con un pato muy serio. ¿Cómo es tu hijo?"
+              },
+              {
+                "id": "dbed9342-1efc-4621-b05e-0a9d746546bb",
+                "role": "npc",
+                "narrative": "Her pencil stops above the libro. A pato has been entered as one cabeza, crossed out, then entered otra vez.",
+                "narrativeWords": [
+                  {
+                    "word": "libro",
+                    "meaning": "book"
+                  },
+                  {
+                    "word": "pato",
+                    "meaning": "duck"
+                  },
+                  {
+                    "word": "cabeza",
+                    "meaning": "head"
+                  },
+                  {
+                    "word": "otra vez",
+                    "meaning": "again"
+                  }
+                ],
+                "dialogue": {
+                  "speaker": "Wilhelmina Dimwiddy",
+                  "native": "Mi hijo es pequeño y tiene un amigo. A serious duck is still one head, extra. ¿El pato es amigo de tu hermano?",
+                  "translation": "My son is small and has a friend. A serious duck is still one head, extra. Is the duck your brother's friend?",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_hijo",
+                      "target": "hijo",
+                      "canonicalTarget": "hijo",
+                      "partOfSpeech": "noun",
+                      "spans": [
+                        [
+                          3,
+                          7
+                        ]
+                      ],
+                      "meaning": "son",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_amigo",
+                      "target": "amigo",
+                      "canonicalTarget": "amigo",
+                      "partOfSpeech": "noun",
+                      "spans": [
+                        [
+                          30,
+                          35
+                        ],
+                        [
+                          90,
+                          95
+                        ]
+                      ],
+                      "meaning": "friend",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_hermano",
+                      "target": "hermano",
+                      "canonicalTarget": "hermano",
+                      "partOfSpeech": "noun",
+                      "spans": [
+                        [
+                          102,
+                          109
+                        ]
+                      ],
+                      "meaning": "brother",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              },
+              {
+                "id": "8406c941-7691-40eb-b9ab-d64ebc3f3abd",
+                "role": "player",
+                "text": "Sí, el pato es su amigo. Y mi amiga se llama Lucía. Ella es muy simpatica y divertido."
+              },
+              {
+                "id": "0c4d78f1-35f7-46ce-8189-79def5c97d21",
+                "role": "npc",
+                "narrative": "Wilhelmina Dimwiddy enters your answer in the ledger, under a fresh línea. The tarde stays clear, the sol unhurried, the lienzo blank.",
+                "narrativeWords": [
+                  {
+                    "word": "línea",
+                    "meaning": "line"
+                  },
+                  {
+                    "word": "tarde",
+                    "meaning": "afternoon"
+                  },
+                  {
+                    "word": "sol",
+                    "meaning": "sun"
+                  },
+                  {
+                    "word": "lienzo",
+                    "meaning": "canvas"
+                  }
+                ],
+                "dialogue": {
+                  "speaker": "Wilhelmina Dimwiddy",
+                  "native": "Lucía es simpática y divertida, then. That is good company, and the duck counts as extra. Adiós, y saludos a tu hermano alto.",
+                  "translation": "Lucía is nice and fun, then. That is good company, and the duck counts as extra. Goodbye, and greetings to your tall brother.",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_simpatico",
+                      "target": "simpática",
+                      "canonicalTarget": "simpático",
+                      "partOfSpeech": "adjective",
+                      "spans": [
+                        [
+                          9,
+                          18
+                        ]
+                      ],
+                      "meaning": "nice",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_divertido",
+                      "target": "divertida",
+                      "canonicalTarget": "divertido",
+                      "partOfSpeech": "adjective",
+                      "spans": [
+                        [
+                          21,
+                          30
+                        ]
+                      ],
+                      "meaning": "funny",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_hermano",
+                      "target": "hermano",
+                      "canonicalTarget": "hermano",
+                      "partOfSpeech": "noun",
+                      "spans": [
+                        [
+                          112,
+                          119
+                        ]
+                      ],
+                      "meaning": "brother",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_alto",
+                      "target": "alto",
+                      "canonicalTarget": "alto",
+                      "partOfSpeech": "adjective",
+                      "spans": [
+                        [
+                          120,
+                          124
+                        ]
+                      ],
+                      "meaning": "tall",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              },
+              {
+                "id": "539d224c-3576-4cdb-9dfd-1df0648d18b3",
+                "role": "player",
+                "text": "Adiós Wilhelmina. ¿Cuánto cuesta un retrato de mi familia y el pato?"
+              },
+              {
+                "id": "5b9c5cb9-e4a2-41da-922d-a06b94aaadbe",
+                "role": "npc",
+                "narrative": "You turn to go, but Wilhelmina opens her libro and licks the lápiz. The tarde stays clear, and the pato is already entered.",
+                "narrativeWords": [
+                  {
+                    "word": "libro",
+                    "meaning": "book"
+                  },
+                  {
+                    "word": "lápiz",
+                    "meaning": "pencil"
+                  },
+                  {
+                    "word": "tarde",
+                    "meaning": "afternoon"
+                  },
+                  {
+                    "word": "pato",
+                    "meaning": "duck"
+                  }
+                ],
+                "dialogue": {
+                  "speaker": "Wilhelmina Dimwiddy",
+                  "native": "Adiós. Cuesta una moneda por cabeza, so you, tu hermano, tu hermana and the pato make cuatro monedas. A duck digs mud and finds only mud, never hell.",
+                  "translation": "Goodbye. It costs one coin per head, so you, your brother, your sister and the duck make four coins. A duck digs mud and finds only mud, never hell.",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_hermano",
+                      "target": "hermano",
+                      "canonicalTarget": "hermano",
+                      "partOfSpeech": "noun",
+                      "spans": [
+                        [
+                          48,
+                          55
+                        ]
+                      ],
+                      "meaning": "brother",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_hermana",
+                      "target": "hermana",
+                      "canonicalTarget": "hermana",
+                      "partOfSpeech": "noun",
+                      "spans": [
+                        [
+                          60,
+                          67
+                        ]
+                      ],
+                      "meaning": "sister",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              }
+            ]
+          },
+          "assessment": null,
+          "xpGained": 0,
+          "replayed": false
+        }
+      }
+    }
+  },
+  "world": {
+    "currentLocationId": null,
+    "visitedLocationIds": [],
+    "completedEncounterIds": []
+  },
+  "party": [],
+  "dungeons": {},
+  "progression": {
+    "xp": 55
+  },
+  "guidebook": {
+    "the_road": {
+      "at": "2026-12-01T08:55:12.037Z",
+      "read": false
+    }
+  },
+  "told": {
+    "road_first_step": "2026-12-01T08:55:12.037Z"
+  },
+  "road": {
+    "seed": 160619176,
+    "step": 1,
+    "at": "0,0",
+    "trail": [
+      "0,0"
+    ],
+    "cleared": [
+      "0,0"
+    ],
+    "current": null,
+    "progress": {
+      "lessons": {
+        "family_who": {
+          "done": 1,
+          "best": 1,
+          "last": 1,
+          "step": 1,
+          "first": 1,
+          "seen": 1
+        },
+        "family_describe": {
+          "done": 1,
+          "best": 1,
+          "last": 1,
+          "step": 1,
+          "first": 1,
+          "seen": 1
+        },
+        "family_friend": {
+          "done": 1,
+          "best": 1,
+          "last": 1,
+          "step": 1,
+          "first": 1,
+          "seen": 1
+        }
+      },
+      "checkpoints": {
+        "family": {
+          "tries": 1,
+          "best": 1,
+          "last": 1,
+          "passed": true,
+          "step": 1,
+          "streamlined": true
+        }
+      },
+      "gates": {},
+      "recent": [
+        1
+      ],
+      "sinceReview": 0
+    },
+    "log": [
+      {
+        "step": 1,
+        "node": "0,0",
+        "place": "The Stubborn Crossroads",
+        "kind": "unit",
+        "title": "Family and people",
+        "unitTitle": "Family and people",
+        "character": "Wilhelmina Dimwiddy",
+        "role": "Portrait Painter by the Yard",
+        "score": 1,
+        "at": "2026-12-01T08:59:39.620Z"
+      }
+    ],
+    "walk": [
+      "0,0"
+    ],
+    "hops": 0,
+    "streamlined": false,
+    "narration": "road_first_step"
+  }
+}

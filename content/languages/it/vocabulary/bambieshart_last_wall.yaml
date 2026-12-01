@@ -1,0 +1,31 @@
+# Round 249: The Last Wall, Bambieshart found again, dying (friendship reuses Gerald's word). Reference URLs follow the
+# existing patterns and were not opened from the build session; listed for the owner's content review.
+version: bambieshart-last-wall-it-v1
+references:
+  - id: treccani-acqua
+    title: "Treccani, Vocabolario: acqua"
+    url: "https://www.treccani.it/vocabolario/acqua/"
+  - id: treccani-addio
+    title: "Treccani, Vocabolario: addio"
+    url: "https://www.treccani.it/vocabolario/addio/"
+entries:
+  - id: acqua
+    kind: word
+    target: "acqua"
+    part_of_speech: noun
+    accepted_translations: ["water"]
+    surface_variants: ["acqua", "acque"]
+    accent_insensitive: false
+    example: { target: "Vuoi un po' d'acqua?", english: "Would you like some water?" }
+    note: "'Acqua' is feminine: l'acqua. 'Un po' d'acqua' is 'a little water'."
+    reference_ids: [treccani-acqua]
+  - id: addio
+    kind: word
+    target: "addio"
+    part_of_speech: interjection
+    accepted_translations: ["farewell", "goodbye"]
+    surface_variants: ["addio", "addii"]
+    accent_insensitive: false
+    example: { target: "Addio, amico mio.", english: "Farewell, my friend." }
+    note: "'Addio' is a goodbye for good, or for a long time; 'arrivederci' expects to meet again."
+    reference_ids: [treccani-addio]

@@ -34,6 +34,52 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-12-01: round 254, the narration halved
+
+The narrator's text around a conversation is half as long: the scene set at the start, the narration between lines
+and at the goodbye are one or two short sentences (about 20 words; 41 before), the footnote under 15 words, and the
+written arrival passages 31 words to 17 on average. Over four live playtests (40 replies) the narrative averaged 20.8
+words, none over 25; **the dialogue is unchanged**. The goodbye's narration now sees the player off, and the narrator
+is shown its earlier narratives (`earlier_narration`), so a word or phrase no longer comes back in every line; an image
+still recurs now and then. Played by subagents against Sonnet through the claude CLI, **not on a phone**. **Merged to
+`main` and deployed** on the owner's word, with rounds 252 and 253.
+[Architecture](docs/rounds/254/architecture.md), [findings](docs/rounds/254/findings.md).
+
+## Addendum 2026-12-01: round 253, special characters; Celery Man; the Micromort wine festival
+
+Round 249's easter eggs are a framework (`SPECIALS` in `server/src/road/eggs.js`): a special character is a list of
+parts, the first by a chance after each walk (or the first mountain site ahead), each later one some walks after the
+part before, or at once on the rails. **Celery Man** (a man in a silver suit with dark brown hair, a demonstration
+loaded up by the road; a small dancing man on the map) comes with a chance in five, and ten walks later surely, for
+the demonstration's end. **Micromort Mountain** goes on: after Eduardo, Continue walks the camera up the trail to the
+**wine festival** on the summit (a new site of the level), where his toast is made (wine, the toast, "it is good").
+Encounters may now be `road_only` (no place on the market's map); The Last Wall is one, and its market location of
+round 249 is gone. Five packs written by a subagent, **not read by native speakers**. Tests pass; played in the browser
+pane with a scripted grader, **not on a phone**; **merged into `main` locally, the push left to round 254's session**.
+[Architecture](docs/rounds/253/architecture.md), [findings](docs/rounds/253/findings.md).
+
+## Addendum 2026-12-01: round 252, "Choose next destination from map"
+
+The road is always on rails (round 249 removed the switch). After each conversation Continue takes the pacing's site,
+and the second button, now worded as the owner asked, **"Choose next destination from map"**, opens the map to pick any
+site ahead. The last comments that spoke of switching the rails off are gone. Seen in the browser pane at phone size,
+not on a phone. **Merged to `main`, not pushed**: the narration session (round 254) deploys.
+[Architecture](docs/rounds/252/architecture.md), [findings](docs/rounds/252/findings.md).
+
+## Addendum 2026-12-01: round 251, Angkor Wat's gate: five conversations up the temple
+
+The gate that ends a level (A1 to A2, A2 to B1) is now the level's own: five conversations over all its units (A1's
+twelve in runs of 2, 3, 2, 3, 2), three objectives each, played at five sites of Angkor Wat on a route that starts
+outside the moat and climbs the temple: The Lion Terrace (the moat and the whole west front), The Reflecting Pool (the
+towers in the water), The Terrace of Honour, The Foot of the Bakan (its corner tower overhead) and The Top of the Bakan
+(its west door, the highest point, turned round to the whole site). The galleries' pavilions are open passages, the
+stairs are walked at a walking pace, and a site can name where the camera stands (`stand`, `look_up`). Before, the
+level gate was three conversations over units 10 to 12 at ground level, and the developer's jump "its last
+conversation" showed one; Settings now also jumps to a level gate's first conversation. Seen in the desktop app's
+browser pane at phone size with a scripted server, the walks stepped from the console; **not on a phone**. **Merged to `main` and deployed**
+on the owner's word.
+[Architecture](docs/rounds/251/architecture.md), [findings](docs/rounds/251/findings.md).
+
 ## Addendum 2026-12-01: round 250, chasm plateaus
 
 The endless land has **chasm plateaus** in any biome but the High Peaks (about a fifth of the land beyond 1.5 km of
@@ -45,6 +91,19 @@ dunes, and never higher than 50 m, so never snow. A site on a plateau reads "Cha
 stands in a canyon. Tests pass; seen as pictures of the level and the map, **not played in the game, not on a phone**.
 On branch `claude/chasm-plateau`, **not merged or deployed**. [Architecture](docs/rounds/250/architecture.md),
 [findings](docs/rounds/250/findings.md).
+## Addendum 2026-12-01: round 249, two easter eggs on the road; always on rails
+
+Two easter eggs, once per save slot, kept on the save (`envelope.eggs`, `server/src/road/eggs.js`). The first site of
+mountain ground (the map's grey highland, or snow) among the sites ahead becomes **Micromort Mountain** (a mountain
+on the map): walking there enters the legacy dungeon, where Eduardo sits with his ankle. **Bambieshart from
+Zanzibart** (a wobbling candle-faced wanderer on the map) appears at a site ahead with a chance in five after each walk,
+plays the High Gate's conversation (the Brocade, the mountain) and vanishes; from ten walks later he is back, surely,
+collapsed against a wall in The Kiln, dying, in a new encounter in six languages (**The Last Wall**: water, friend,
+goodbye; five packs written by a subagent, **not read by native speakers**). The rails never lead to an egg; they
+are found on the map. They count on the road and mark nothing in the curriculum. On the owner's amendment the **On
+rails switch is gone**: under a finished conversation Continue comes first and See map second. Tests pass; the map
+seen in the browser pane, **not on a phone**. **Merged to `main` and deployed** on the owner's word, with rounds 243 to 251. [Architecture](docs/rounds/249/architecture.md),
+[findings](docs/rounds/249/findings.md).
 
 ## Addendum 2026-12-01: round 248, smoother flocks and hunters
 
@@ -2472,7 +2531,12 @@ Newest first.
 
 | Round | Date | Topic | Design record | Findings | Commits |
 |---|---|---|---|---|---|
+| 254 | 12-01 | The narration halved: one or two short sentences (20.8 words a reply over 40 live replies, from 41.3), footnotes under 15 words, the written passages 31 to 17 words; the goodbye sees the player off; earlier narratives shown to the narrator against repetition; dialogue unchanged | [254](docs/rounds/254/architecture.md) | [findings](docs/rounds/254/findings.md) | round 254 build, merged to `main` |
+| 253 | 12-01 | Special characters as a framework (parts by chance, ground, walks after or at once on the rails); Celery Man, twice; the Micromort wine festival after Eduardo, the camera walking up; road-only encounters (The Last Wall off the market's map) | [253](docs/rounds/253/architecture.md) | [findings](docs/rounds/253/findings.md) | round 253 build, merged into `main` locally |
+| 252 | 12-01 | "Choose next destination from map": the second button after a conversation, worded as the owner asked (round 249 had removed the rails switch); stale off-rails comments and a vacuous test assertion removed | [252](docs/rounds/252/architecture.md) | [findings](docs/rounds/252/findings.md) | round 252 build, merged to `main` (not pushed) |
+| 251 | 12-01 | Angkor Wat's gate, the gate that ends a level: five conversations over the level's units, on a route from outside the moat to the top of the Bakan (open gallery passages, stairs climbed, a site's camera stand); a jump to a level gate's first conversation | [243](docs/rounds/251/architecture.md) | [findings](docs/rounds/251/findings.md) | round 251 build, merged to `main` |
 | 250 | 12-01 | Chasm plateaus in any biome: land raised to one level in tiers, a cliff at its edge, long canyons cut to a river with layered rock walls; the Red Rock Desert (`mesa`), a desert plateau brown and red, never snow; not merged | [250](docs/rounds/250/architecture.md) | [findings](docs/rounds/250/findings.md) | round 250 build, on `claude/chasm-plateau` |
+| 249 | 12-01 | Two easter eggs on the road, once per save slot: Micromort Mountain on the first mountain site ahead (Eduardo), Bambieshart at a chance in five a walk and again, dying in The Kiln, ten walks after (The Last Wall, six packs); found on the map only; the On rails switch removed (Continue, See map) | [249](docs/rounds/249/architecture.md) | [findings](docs/rounds/249/findings.md) | round 249 build, merged to `main` |
 | 248 | 12-01 | Smoother flocks: continuous avoidance 5 m clear of trees and mushrooms, eased steering (jerk among trees 193 to 9 m/s³); two hunters 3× the size and 1.3× as fast chase the flocks, which flee and scatter round them; not merged | [248](docs/rounds/248/architecture.md) | [findings](docs/rounds/248/findings.md) | round 248 build, merged to `main` |
 | 247 | 12-01 | The road's default view at a site framed by what it must hold (the figure, its ground, the sky), a gentle sway; a walk's camera at eye height over the ground (it flew up to 92 m over sunk land); no walk into sunk country (the frontier reaches through sunk sites, routes go round them) | [247](docs/rounds/247/architecture.md) | [findings](docs/rounds/247/findings.md) | round 247 build, merged to `main` |
 | 246 | 11-30 | Six more biomes (redwoods, emberwood, blossom, savanna, desert, the high peaks) chosen by two noises; villages and towns founded on flat enough ground, levelling their plot, their street grid hooked into the graph (sites at crossings, `street` ways); thatch and a shrine, stone, tiles and a temple of Angkor's towers; on the map; characters told where they are; deployed | [246](docs/rounds/246/architecture.md) | [findings](docs/rounds/246/findings.md) | round 246 build, merged to `main` |

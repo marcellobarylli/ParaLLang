@@ -1,0 +1,23 @@
+{
+  "learnerId": "41bffc7e-2d1f-4d5c-8572-529f340ec52b",
+  "encounterId": "bc119744-b32c-4513-87ca-168c2c84ff25",
+  "version": 5,
+  "mode": "beginner",
+  "immersion": null,
+  "unit": "likes",
+  "lesson": null,
+  "road": {
+    "node": "0,0",
+    "kind": "unit",
+    "title": "Likes and dislikes",
+    "unitId": "likes",
+    "unitTitle": "Likes and dislikes",
+    "stageId": "a1_1",
+    "cefr": "A1",
+    "lessonId": null,
+    "place": "The Greater Spinney",
+    "role": "Critic of Everything",
+    "description": "A long-limbed figure who has clearly been assembled in a hurry wearing a waistcoat the colour of old tea, guarding a teapot with their life. Leopold is a Critic of Everything and reviews sunsets, puddles and passers-by, and has given one thing five stars, once, by accident."
+  },
+  "complete": true
+}

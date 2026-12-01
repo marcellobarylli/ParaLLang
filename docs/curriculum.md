@@ -112,6 +112,11 @@ Wandering Examiner or a Rememberer; a gate by a Gatekeeper of the Next Bit), and
 and voice come from pools in `characters.js`, in the style guide's voice. The same site, step and seed give the same
 character. The web client shows the description in words beside a plain cloaked figure.
 
+The special characters are authored and off the curriculum (rounds 249 and 253, `server/src/road/eggs.js`): Eduardo
+on Micromort Mountain and then at its wine festival, Bambieshart from Zanzibart and Celery Man, each met twice. Their
+conversations count on the road (the step, the journal) and mark nothing in the curriculum, and the rails lead only to
+the festival, straight after Eduardo.
+
 ## What nobody has checked
 
 - **The language.** Every word, form and example was written by Claude (stage A1.1) or by a subagent of the session

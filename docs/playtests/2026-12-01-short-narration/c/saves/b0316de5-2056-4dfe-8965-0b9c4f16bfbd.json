@@ -1,0 +1,1103 @@
+{
+  "schemaVersion": 3,
+  "learnerId": "b0316de5-2056-4dfe-8965-0b9c4f16bfbd",
+  "spellbook": {
+    "words": {
+      "c_llovio": {
+        "vocabularyId": "c_llovio",
+        "contentVersion": "curriculum-a2-1-es-v1",
+        "discoveredAt": "2026-12-01T09:02:25.664Z",
+        "discoverySource": "encounter_exposure",
+        "schedule": {
+          "ease": 2.5,
+          "repetitions": 0,
+          "intervalDays": 0,
+          "dueAt": "2026-12-01T09:02:25.664Z",
+          "lastReviewedAt": null,
+          "lastQuality": null
+        },
+        "evidence": [
+          {
+            "at": "2026-12-01T09:03:17.203Z",
+            "kind": "dialogue",
+            "objectiveId": "weather_rain__was",
+            "quality": 5,
+            "passed": true
+          }
+        ]
+      },
+      "c_verano": {
+        "vocabularyId": "c_verano",
+        "contentVersion": "curriculum-a2-1-es-v1",
+        "discoveredAt": "2026-12-01T09:04:21.359Z",
+        "discoverySource": "encounter_exposure",
+        "schedule": {
+          "ease": 2.5,
+          "repetitions": 0,
+          "intervalDays": 0,
+          "dueAt": "2026-12-01T09:04:21.359Z",
+          "lastReviewedAt": null,
+          "lastQuality": null
+        },
+        "evidence": []
+      }
+    },
+    "phrases": {
+      "c_hizo_frio": {
+        "vocabularyId": "c_hizo_frio",
+        "contentVersion": "curriculum-a2-1-es-v1",
+        "discoveredAt": "2026-12-01T09:02:25.664Z",
+        "discoverySource": "encounter_exposure",
+        "schedule": {
+          "ease": 2.6,
+          "repetitions": 1,
+          "intervalDays": 1,
+          "dueAt": "2026-12-02T09:04:21.359Z",
+          "lastReviewedAt": "2026-12-01T09:04:21.359Z",
+          "lastQuality": 5
+        },
+        "evidence": [
+          {
+            "at": "2026-12-01T09:04:21.359Z",
+            "kind": "dialogue",
+            "objectiveId": "weather_rain__was",
+            "quality": 5,
+            "passed": true
+          }
+        ]
+      },
+      "c_que_tiempo_hace": {
+        "vocabularyId": "c_que_tiempo_hace",
+        "contentVersion": "curriculum-a2-1-es-v1",
+        "discoveredAt": "2026-12-01T09:03:17.203Z",
+        "discoverySource": "dialogue_assessment",
+        "schedule": {
+          "ease": 2.6,
+          "repetitions": 1,
+          "intervalDays": 1,
+          "dueAt": "2026-12-02T09:03:17.203Z",
+          "lastReviewedAt": "2026-12-01T09:03:17.203Z",
+          "lastQuality": 5
+        },
+        "evidence": [
+          {
+            "at": "2026-12-01T09:03:17.203Z",
+            "kind": "dialogue",
+            "objectiveId": "weather_today__ask_weather",
+            "quality": 5,
+            "passed": true
+          }
+        ]
+      },
+      "c_hace_sol": {
+        "vocabularyId": "c_hace_sol",
+        "contentVersion": "curriculum-a2-1-es-v1",
+        "discoveredAt": "2026-12-01T09:03:17.203Z",
+        "discoverySource": "encounter_exposure",
+        "schedule": {
+          "ease": 2.5,
+          "repetitions": 0,
+          "intervalDays": 0,
+          "dueAt": "2026-12-01T09:03:17.203Z",
+          "lastReviewedAt": null,
+          "lastQuality": null
+        },
+        "evidence": []
+      },
+      "c_que_estacion": {
+        "vocabularyId": "c_que_estacion",
+        "contentVersion": "curriculum-a2-1-es-v1",
+        "discoveredAt": "2026-12-01T09:03:17.203Z",
+        "discoverySource": "encounter_exposure",
+        "schedule": {
+          "ease": 2.6,
+          "repetitions": 1,
+          "intervalDays": 1,
+          "dueAt": "2026-12-02T09:04:21.359Z",
+          "lastReviewedAt": "2026-12-01T09:04:21.359Z",
+          "lastQuality": 5
+        },
+        "evidence": [
+          {
+            "at": "2026-12-01T09:04:21.359Z",
+            "kind": "dialogue",
+            "objectiveId": "weather_seasons__ask_season",
+            "quality": 5,
+            "passed": true
+          }
+        ]
+      },
+      "c_hace_frio": {
+        "vocabularyId": "c_hace_frio",
+        "contentVersion": "curriculum-a2-1-es-v1",
+        "discoveredAt": "2026-12-01T09:05:14.726Z",
+        "discoverySource": "encounter_exposure",
+        "schedule": {
+          "ease": 2.5,
+          "repetitions": 0,
+          "intervalDays": 0,
+          "dueAt": "2026-12-01T09:05:14.726Z",
+          "lastReviewedAt": null,
+          "lastQuality": null
+        },
+        "evidence": []
+      }
+    },
+    "processedAssessments": {
+      "8560b357-810f-4969-80ee-3a8842072e1c": {
+        "kind": "dialogue",
+        "payloadHash": "bc163adaafc63d04e8f7b1c1857c9c9afbc42fd67d9451f73c4bd3103d45ef02",
+        "committedAt": "2026-12-01T09:03:17.203Z",
+        "response": {
+          "encounter": {
+            "id": "316834a4-6044-43ee-8c90-54f43c079692",
+            "encounterId": "road_unit_weather",
+            "location": "the_long_way",
+            "partyConversation": false,
+            "road": {
+              "node": "0,0",
+              "kind": "unit",
+              "title": "Weather and seasons",
+              "unitId": "weather",
+              "unitTitle": "Weather and seasons",
+              "stageId": "a2_1",
+              "cefr": "A2",
+              "lessonId": null,
+              "place": "The Reluctant Dell by the Old Stone",
+              "role": "Weather Clerk",
+              "description": "A round and unhurried shape in boots that disagree with each other, leaning on a staff with notches cut for every complaint. Perpetua is a Weather Clerk and issues the day's weather on a form and accepts complaints only in writing."
+            },
+            "character": {
+              "id": "road_0_0_0",
+              "name": "Perpetua Hatchment",
+              "saveable": false,
+              "voice": {
+                "kind": "creature",
+                "pick": 0.041,
+                "pitch": 1.35,
+                "rate": 0.85
+              },
+              "role": "Weather Clerk",
+              "description": "A round and unhurried shape in boots that disagree with each other, leaning on a staff with notches cut for every complaint. Perpetua is a Weather Clerk and issues the day's weather on a form and accepts complaints only in writing."
+            },
+            "resolvedMessage": "Perpetua nods the nod of a professional whose day has, against expectation, gone well.",
+            "revelation": null,
+            "companionBriefing": null,
+            "version": 2,
+            "state": "ongoing",
+            "encounter_state": "ongoing",
+            "committedPlayerTurns": 1,
+            "difficulty": 0.41,
+            "must_translate": true,
+            "hints_available": true,
+            "hints": {
+              "used": 0,
+              "remaining": 3,
+              "limit": 3,
+              "baseLimit": 3,
+              "strained": false
+            },
+            "currentObjective": {
+              "id": "weather_seasons__ask_season",
+              "prompt": "Ask Perpetua which season they like best."
+            },
+            "openObjectives": [
+              {
+                "id": "weather_seasons__ask_season",
+                "prompt": "Ask Perpetua which season they like best."
+              },
+              {
+                "id": "weather_rain__was",
+                "prompt": "Tell Perpetua what the weather was like yesterday."
+              }
+            ],
+            "hearts": {
+              "used": 0,
+              "limit": 3
+            },
+            "exchange": {
+              "turn": 1,
+              "min": 3,
+              "max": 3,
+              "limit": 3
+            },
+            "transcript": [
+              {
+                "id": "178f28ab-90f7-4044-890c-e96d9108bda2",
+                "role": "npc",
+                "narrative": "Perpetua sits behind a small mesa by the Old Stone, guarding a pile of formularios under a cielo suspiciously azul.",
+                "narrativeWords": [
+                  {
+                    "word": "mesa",
+                    "meaning": "table"
+                  },
+                  {
+                    "word": "formularios",
+                    "meaning": "forms"
+                  },
+                  {
+                    "word": "cielo",
+                    "meaning": "sky"
+                  },
+                  {
+                    "word": "azul",
+                    "meaning": "blue"
+                  }
+                ],
+                "footnote": "Weather, in the guild's view, is only official once it has been written down.",
+                "dialogue": {
+                  "speaker": "Perpetua Hatchment",
+                  "native": "¡Buenos días! Soy Perpetua. I missed yesterday entirely, so I am piecing it together from witnesses. Mi paraguas está mojado: ayer llovió. Mi abrigo está en la silla: ayer hizo frío. ¿Y tú, qué tiempo hizo ayer?",
+                  "translation": "Good morning! I am Perpetua. I missed yesterday entirely, so I am piecing it together from witnesses. My umbrella is wet: yesterday it rained. My coat is on the chair: yesterday it was cold. And you, what was the weather like yesterday?",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_llovio",
+                      "target": "llovió",
+                      "canonicalTarget": "llovió",
+                      "partOfSpeech": "verb",
+                      "spans": [
+                        [
+                          131,
+                          137
+                        ]
+                      ],
+                      "meaning": "it rained",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_hizo_frio",
+                      "target": "hizo frío",
+                      "canonicalTarget": "hizo frío",
+                      "partOfSpeech": "phrase",
+                      "spans": [
+                        [
+                          172,
+                          181
+                        ]
+                      ],
+                      "meaning": "it was cold",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              },
+              {
+                "id": "23b3cc65-c723-4a9a-aae1-c90672583321",
+                "role": "player",
+                "text": "Ayer hizo mucho viento y llovió un poco. ¿Qué tiempo hace hoy?"
+              },
+              {
+                "id": "52d577ce-557a-452c-990d-eefef123761d",
+                "role": "npc",
+                "narrative": "Perpetua licks her lápiz and consults the cielo, then a form with a ring of té where the sol goes.",
+                "narrativeWords": [
+                  {
+                    "word": "lápiz",
+                    "meaning": "pencil"
+                  },
+                  {
+                    "word": "cielo",
+                    "meaning": "sky"
+                  },
+                  {
+                    "word": "té",
+                    "meaning": "tea"
+                  },
+                  {
+                    "word": "sol",
+                    "meaning": "sun"
+                  }
+                ],
+                "dialogue": {
+                  "speaker": "Perpetua Hatchment",
+                  "native": "Hoy hace sol y no hay nubes. Un testigo dice: ayer mucho viento. Lo anoto, in ink, because that saves me a visit to the witnesses, who are unreliable. My form also asks qué estación es, and I check the window to guess. ¿Te gusta el viento?",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_hace_sol",
+                      "target": "hace sol",
+                      "canonicalTarget": "hace sol",
+                      "partOfSpeech": "phrase",
+                      "spans": [
+                        [
+                          4,
+                          12
+                        ]
+                      ],
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_que_estacion",
+                      "target": "qué estación",
+                      "canonicalTarget": "qué estación",
+                      "partOfSpeech": "phrase",
+                      "spans": [
+                        [
+                          169,
+                          181
+                        ]
+                      ],
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": true
+              }
+            ]
+          },
+          "assessment": {
+            "overallFeedback": "You described yesterday's weather and asked about today's, all in correct Spanish. That was a lovely reply to Perpetua.",
+            "objectiveResults": [
+              {
+                "objectiveId": "weather_today__ask_weather",
+                "passed": true,
+                "feedback": "You asked what the weather is like today, and your question was correct.",
+                "vocabularyEvidence": [
+                  {
+                    "vocabularyId": "c_que_tiempo_hace",
+                    "evidence": "¿Qué tiempo hace hoy?",
+                    "quality": 5,
+                    "effectiveQuality": 5
+                  }
+                ]
+              },
+              {
+                "objectiveId": "weather_seasons__ask_season",
+                "passed": false,
+                "feedback": "This wasn't covered yet. You'll be asked again later to ask Perpetua which season she likes best.",
+                "vocabularyEvidence": []
+              },
+              {
+                "objectiveId": "weather_rain__was",
+                "passed": true,
+                "held": true,
+                "feedback": "You told Perpetua that it rained yesterday, and you said it correctly.",
+                "vocabularyEvidence": [
+                  {
+                    "vocabularyId": "c_llovio",
+                    "evidence": "llovió",
+                    "quality": 5,
+                    "effectiveQuality": 5
+                  }
+                ]
+              }
+            ]
+          },
+          "xpGained": 10,
+          "replayed": false
+        }
+      },
+      "2f5cbda0-56c9-4463-a49f-4c8860cb0bc0": {
+        "kind": "dialogue",
+        "payloadHash": "634df7cbcfc73ca8dfac52a380dee3b69b9a37aefd80d82cfafc92b40f0f092c",
+        "committedAt": "2026-12-01T09:04:21.359Z",
+        "response": {
+          "encounter": {
+            "id": "316834a4-6044-43ee-8c90-54f43c079692",
+            "encounterId": "road_unit_weather",
+            "location": "the_long_way",
+            "partyConversation": false,
+            "road": {
+              "node": "0,0",
+              "kind": "unit",
+              "title": "Weather and seasons",
+              "unitId": "weather",
+              "unitTitle": "Weather and seasons",
+              "stageId": "a2_1",
+              "cefr": "A2",
+              "lessonId": null,
+              "place": "The Reluctant Dell by the Old Stone",
+              "role": "Weather Clerk",
+              "description": "A round and unhurried shape in boots that disagree with each other, leaning on a staff with notches cut for every complaint. Perpetua is a Weather Clerk and issues the day's weather on a form and accepts complaints only in writing."
+            },
+            "character": {
+              "id": "road_0_0_0",
+              "name": "Perpetua Hatchment",
+              "saveable": false,
+              "voice": {
+                "kind": "creature",
+                "pick": 0.041,
+                "pitch": 1.35,
+                "rate": 0.85
+              },
+              "role": "Weather Clerk",
+              "description": "A round and unhurried shape in boots that disagree with each other, leaning on a staff with notches cut for every complaint. Perpetua is a Weather Clerk and issues the day's weather on a form and accepts complaints only in writing."
+            },
+            "resolvedMessage": "Perpetua nods the nod of a professional whose day has, against expectation, gone well.",
+            "revelation": null,
+            "companionBriefing": null,
+            "version": 3,
+            "state": "resolved",
+            "encounter_state": "resolved",
+            "committedPlayerTurns": 2,
+            "difficulty": 0.45999999999999996,
+            "must_translate": false,
+            "hints_available": false,
+            "hints": {
+              "used": 0,
+              "remaining": 0,
+              "limit": 0,
+              "baseLimit": 0,
+              "strained": false
+            },
+            "currentObjective": null,
+            "openObjectives": [],
+            "hearts": {
+              "used": 0,
+              "limit": 3
+            },
+            "exchange": {
+              "turn": 2,
+              "min": 3,
+              "max": 3,
+              "limit": 3
+            },
+            "transcript": [
+              {
+                "id": "178f28ab-90f7-4044-890c-e96d9108bda2",
+                "role": "npc",
+                "narrative": "Perpetua sits behind a small mesa by the Old Stone, guarding a pile of formularios under a cielo suspiciously azul.",
+                "narrativeWords": [
+                  {
+                    "word": "mesa",
+                    "meaning": "table"
+                  },
+                  {
+                    "word": "formularios",
+                    "meaning": "forms"
+                  },
+                  {
+                    "word": "cielo",
+                    "meaning": "sky"
+                  },
+                  {
+                    "word": "azul",
+                    "meaning": "blue"
+                  }
+                ],
+                "footnote": "Weather, in the guild's view, is only official once it has been written down.",
+                "dialogue": {
+                  "speaker": "Perpetua Hatchment",
+                  "native": "¡Buenos días! Soy Perpetua. I missed yesterday entirely, so I am piecing it together from witnesses. Mi paraguas está mojado: ayer llovió. Mi abrigo está en la silla: ayer hizo frío. ¿Y tú, qué tiempo hizo ayer?",
+                  "translation": "Good morning! I am Perpetua. I missed yesterday entirely, so I am piecing it together from witnesses. My umbrella is wet: yesterday it rained. My coat is on the chair: yesterday it was cold. And you, what was the weather like yesterday?",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_llovio",
+                      "target": "llovió",
+                      "canonicalTarget": "llovió",
+                      "partOfSpeech": "verb",
+                      "spans": [
+                        [
+                          131,
+                          137
+                        ]
+                      ],
+                      "meaning": "it rained",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_hizo_frio",
+                      "target": "hizo frío",
+                      "canonicalTarget": "hizo frío",
+                      "partOfSpeech": "phrase",
+                      "spans": [
+                        [
+                          172,
+                          181
+                        ]
+                      ],
+                      "meaning": "it was cold",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              },
+              {
+                "id": "23b3cc65-c723-4a9a-aae1-c90672583321",
+                "role": "player",
+                "text": "Ayer hizo mucho viento y llovió un poco. ¿Qué tiempo hace hoy?"
+              },
+              {
+                "id": "52d577ce-557a-452c-990d-eefef123761d",
+                "role": "npc",
+                "narrative": "Perpetua licks her lápiz and consults the cielo, then a form with a ring of té where the sol goes.",
+                "narrativeWords": [
+                  {
+                    "word": "lápiz",
+                    "meaning": "pencil"
+                  },
+                  {
+                    "word": "cielo",
+                    "meaning": "sky"
+                  },
+                  {
+                    "word": "té",
+                    "meaning": "tea"
+                  },
+                  {
+                    "word": "sol",
+                    "meaning": "sun"
+                  }
+                ],
+                "dialogue": {
+                  "speaker": "Perpetua Hatchment",
+                  "native": "Hoy hace sol y no hay nubes. Un testigo dice: ayer mucho viento. Lo anoto, in ink, because that saves me a visit to the witnesses, who are unreliable. My form also asks qué estación es, and I check the window to guess. ¿Te gusta el viento?",
+                  "translation": "Today it is sunny and there are no clouds. A witness says: yesterday a lot of wind. I note it down, in ink, because that saves me a visit to the witnesses, who are unreliable. My form also asks which season it is, and I check the window to guess. Do you like the wind?",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_hace_sol",
+                      "target": "hace sol",
+                      "canonicalTarget": "hace sol",
+                      "partOfSpeech": "phrase",
+                      "spans": [
+                        [
+                          4,
+                          12
+                        ]
+                      ],
+                      "meaning": "it is sunny",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_que_estacion",
+                      "target": "qué estación",
+                      "canonicalTarget": "qué estación",
+                      "partOfSpeech": "phrase",
+                      "spans": [
+                        [
+                          169,
+                          181
+                        ]
+                      ],
+                      "meaning": "which season",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              },
+              {
+                "id": "897033f7-7c6e-4170-a666-de3f79f39740",
+                "role": "player",
+                "text": "No, no me gusta el viento. Ayer hizo frío también. ¿Qué estación te gusta más?"
+              },
+              {
+                "id": "3c555137-46c8-4cb7-9f7a-6c285d89fc96",
+                "role": "npc",
+                "narrative": "Perpetua files the form in a cajón. You step through la puerta into the clear mañana, and the camino carries you on.",
+                "narrativeWords": [
+                  {
+                    "word": "cajón",
+                    "meaning": "drawer"
+                  },
+                  {
+                    "word": "la puerta",
+                    "meaning": "the door"
+                  },
+                  {
+                    "word": "mañana",
+                    "meaning": "morning"
+                  },
+                  {
+                    "word": "camino",
+                    "meaning": "road"
+                  }
+                ],
+                "dialogue": {
+                  "speaker": "Perpetua Hatchment",
+                  "native": "Ah, ayer hizo viento y frío, and you did not care for it. I have noted it, in ink. Me gusta el verano: hace sol. Hoy también, so ¡buen día y adiós!",
+                  "translation": "Ah, yesterday it was windy and cold, and you did not care for it. I have noted it, in ink. I like summer: it is sunny. Today too, so have a good day and goodbye!",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_verano",
+                      "target": "el verano",
+                      "canonicalTarget": "verano",
+                      "partOfSpeech": "noun",
+                      "spans": [
+                        [
+                          92,
+                          101
+                        ]
+                      ],
+                      "meaning": "summer",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_hace_sol",
+                      "target": "hace sol",
+                      "canonicalTarget": "hace sol",
+                      "partOfSpeech": "phrase",
+                      "spans": [
+                        [
+                          103,
+                          111
+                        ]
+                      ],
+                      "meaning": "it is sunny",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              }
+            ]
+          },
+          "assessment": {
+            "overallFeedback": "Your Spanish was clear and correct. You said you don't like the wind, told Perpetua it was cold yesterday, and asked which season she prefers.",
+            "objectiveResults": [
+              {
+                "objectiveId": "weather_seasons__ask_season",
+                "passed": true,
+                "feedback": "Great, you asked Perpetua which season she likes best.",
+                "vocabularyEvidence": [
+                  {
+                    "vocabularyId": "c_que_estacion",
+                    "evidence": "¿Qué estación te gusta más?",
+                    "quality": 5,
+                    "effectiveQuality": 5
+                  }
+                ]
+              },
+              {
+                "objectiveId": "weather_rain__was",
+                "passed": true,
+                "feedback": "Well done, you said what the weather was like yesterday.",
+                "vocabularyEvidence": [
+                  {
+                    "vocabularyId": "c_hizo_frio",
+                    "evidence": "Ayer hizo frío también.",
+                    "quality": 5,
+                    "effectiveQuality": 5
+                  }
+                ]
+              }
+            ]
+          },
+          "xpGained": 45,
+          "roadResult": {
+            "kind": "unit",
+            "title": "Weather and seasons",
+            "score": 1
+          },
+          "replayed": false
+        }
+      },
+      "c6cc1ea2-d300-4cc3-a9dc-855df4ae6562": {
+        "kind": "dialogue",
+        "payloadHash": "d82f7c283aec00667993eeaa33106492e5d6eb2bb5cc001d54ddaca6eabd016f",
+        "committedAt": "2026-12-01T09:05:14.726Z",
+        "response": {
+          "encounter": {
+            "id": "316834a4-6044-43ee-8c90-54f43c079692",
+            "encounterId": "road_unit_weather",
+            "location": "the_long_way",
+            "partyConversation": false,
+            "road": {
+              "node": "0,0",
+              "kind": "unit",
+              "title": "Weather and seasons",
+              "unitId": "weather",
+              "unitTitle": "Weather and seasons",
+              "stageId": "a2_1",
+              "cefr": "A2",
+              "lessonId": null,
+              "place": "The Reluctant Dell by the Old Stone",
+              "role": "Weather Clerk",
+              "description": "A round and unhurried shape in boots that disagree with each other, leaning on a staff with notches cut for every complaint. Perpetua is a Weather Clerk and issues the day's weather on a form and accepts complaints only in writing."
+            },
+            "character": {
+              "id": "road_0_0_0",
+              "name": "Perpetua Hatchment",
+              "saveable": false,
+              "voice": {
+                "kind": "creature",
+                "pick": 0.041,
+                "pitch": 1.35,
+                "rate": 0.85
+              },
+              "role": "Weather Clerk",
+              "description": "A round and unhurried shape in boots that disagree with each other, leaning on a staff with notches cut for every complaint. Perpetua is a Weather Clerk and issues the day's weather on a form and accepts complaints only in writing."
+            },
+            "resolvedMessage": "Perpetua nods the nod of a professional whose day has, against expectation, gone well.",
+            "revelation": null,
+            "companionBriefing": null,
+            "version": 4,
+            "state": "resolved",
+            "encounter_state": "resolved",
+            "committedPlayerTurns": 3,
+            "difficulty": 0.51,
+            "must_translate": false,
+            "hints_available": false,
+            "hints": {
+              "used": 0,
+              "remaining": 0,
+              "limit": 0,
+              "baseLimit": 0,
+              "strained": false
+            },
+            "currentObjective": null,
+            "openObjectives": [],
+            "hearts": {
+              "used": 0,
+              "limit": 3
+            },
+            "exchange": {
+              "turn": 3,
+              "min": 3,
+              "max": 3,
+              "limit": 3
+            },
+            "transcript": [
+              {
+                "id": "178f28ab-90f7-4044-890c-e96d9108bda2",
+                "role": "npc",
+                "narrative": "Perpetua sits behind a small mesa by the Old Stone, guarding a pile of formularios under a cielo suspiciously azul.",
+                "narrativeWords": [
+                  {
+                    "word": "mesa",
+                    "meaning": "table"
+                  },
+                  {
+                    "word": "formularios",
+                    "meaning": "forms"
+                  },
+                  {
+                    "word": "cielo",
+                    "meaning": "sky"
+                  },
+                  {
+                    "word": "azul",
+                    "meaning": "blue"
+                  }
+                ],
+                "footnote": "Weather, in the guild's view, is only official once it has been written down.",
+                "dialogue": {
+                  "speaker": "Perpetua Hatchment",
+                  "native": "¡Buenos días! Soy Perpetua. I missed yesterday entirely, so I am piecing it together from witnesses. Mi paraguas está mojado: ayer llovió. Mi abrigo está en la silla: ayer hizo frío. ¿Y tú, qué tiempo hizo ayer?",
+                  "translation": "Good morning! I am Perpetua. I missed yesterday entirely, so I am piecing it together from witnesses. My umbrella is wet: yesterday it rained. My coat is on the chair: yesterday it was cold. And you, what was the weather like yesterday?",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_llovio",
+                      "target": "llovió",
+                      "canonicalTarget": "llovió",
+                      "partOfSpeech": "verb",
+                      "spans": [
+                        [
+                          131,
+                          137
+                        ]
+                      ],
+                      "meaning": "it rained",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_hizo_frio",
+                      "target": "hizo frío",
+                      "canonicalTarget": "hizo frío",
+                      "partOfSpeech": "phrase",
+                      "spans": [
+                        [
+                          172,
+                          181
+                        ]
+                      ],
+                      "meaning": "it was cold",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              },
+              {
+                "id": "23b3cc65-c723-4a9a-aae1-c90672583321",
+                "role": "player",
+                "text": "Ayer hizo mucho viento y llovió un poco. ¿Qué tiempo hace hoy?"
+              },
+              {
+                "id": "52d577ce-557a-452c-990d-eefef123761d",
+                "role": "npc",
+                "narrative": "Perpetua licks her lápiz and consults the cielo, then a form with a ring of té where the sol goes.",
+                "narrativeWords": [
+                  {
+                    "word": "lápiz",
+                    "meaning": "pencil"
+                  },
+                  {
+                    "word": "cielo",
+                    "meaning": "sky"
+                  },
+                  {
+                    "word": "té",
+                    "meaning": "tea"
+                  },
+                  {
+                    "word": "sol",
+                    "meaning": "sun"
+                  }
+                ],
+                "dialogue": {
+                  "speaker": "Perpetua Hatchment",
+                  "native": "Hoy hace sol y no hay nubes. Un testigo dice: ayer mucho viento. Lo anoto, in ink, because that saves me a visit to the witnesses, who are unreliable. My form also asks qué estación es, and I check the window to guess. ¿Te gusta el viento?",
+                  "translation": "Today it is sunny and there are no clouds. A witness says: yesterday a lot of wind. I note it down, in ink, because that saves me a visit to the witnesses, who are unreliable. My form also asks which season it is, and I check the window to guess. Do you like the wind?",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_hace_sol",
+                      "target": "hace sol",
+                      "canonicalTarget": "hace sol",
+                      "partOfSpeech": "phrase",
+                      "spans": [
+                        [
+                          4,
+                          12
+                        ]
+                      ],
+                      "meaning": "it is sunny",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_que_estacion",
+                      "target": "qué estación",
+                      "canonicalTarget": "qué estación",
+                      "partOfSpeech": "phrase",
+                      "spans": [
+                        [
+                          169,
+                          181
+                        ]
+                      ],
+                      "meaning": "which season",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              },
+              {
+                "id": "897033f7-7c6e-4170-a666-de3f79f39740",
+                "role": "player",
+                "text": "No, no me gusta el viento. Ayer hizo frío también. ¿Qué estación te gusta más?"
+              },
+              {
+                "id": "3c555137-46c8-4cb7-9f7a-6c285d89fc96",
+                "role": "npc",
+                "narrative": "Perpetua files the form in a cajón. You step through la puerta into the clear mañana, and the camino carries you on.",
+                "narrativeWords": [
+                  {
+                    "word": "cajón",
+                    "meaning": "drawer"
+                  },
+                  {
+                    "word": "la puerta",
+                    "meaning": "the door"
+                  },
+                  {
+                    "word": "mañana",
+                    "meaning": "morning"
+                  },
+                  {
+                    "word": "camino",
+                    "meaning": "road"
+                  }
+                ],
+                "dialogue": {
+                  "speaker": "Perpetua Hatchment",
+                  "native": "Ah, ayer hizo viento y frío, and you did not care for it. I have noted it, in ink. Me gusta el verano: hace sol. Hoy también, so ¡buen día y adiós!",
+                  "translation": "Ah, yesterday it was windy and cold, and you did not care for it. I have noted it, in ink. I like summer: it is sunny. Today too, so have a good day and goodbye!",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_verano",
+                      "target": "el verano",
+                      "canonicalTarget": "verano",
+                      "partOfSpeech": "noun",
+                      "spans": [
+                        [
+                          92,
+                          101
+                        ]
+                      ],
+                      "meaning": "summer",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_hace_sol",
+                      "target": "hace sol",
+                      "canonicalTarget": "hace sol",
+                      "partOfSpeech": "phrase",
+                      "spans": [
+                        [
+                          103,
+                          111
+                        ]
+                      ],
+                      "meaning": "it is sunny",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              },
+              {
+                "id": "2c8bf382-32e2-4732-a31b-81ff156a66f8",
+                "role": "player",
+                "text": "Espera, Perpetua. ¿Mañana va a llover?"
+              },
+              {
+                "id": "2b077b70-20f0-4ddc-a6f5-094fce04f9c7",
+                "role": "npc",
+                "narrative": "Perpetua squints at the cielo, then at a formulario, and lowers her voz. The window, wide open, offers no objection.",
+                "narrativeWords": [
+                  {
+                    "word": "cielo",
+                    "meaning": "sky"
+                  },
+                  {
+                    "word": "formulario",
+                    "meaning": "form"
+                  },
+                  {
+                    "word": "voz",
+                    "meaning": "voice"
+                  }
+                ],
+                "dialogue": {
+                  "speaker": "Perpetua Hatchment",
+                  "native": "Mañana no va a llover, va a hacer sol. I wrote it on the form, in ink. When it is windy, mi abuela hums a tune she says she never learned. ¿Qué haces tú cuando hace frío?",
+                  "translation": "Tomorrow it is not going to rain, it is going to be sunny. I wrote it on the form, in ink. When it is windy, my grandmother hums a tune she says she never learned. What do you do when it is cold?",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_hace_frio",
+                      "target": "hace frío",
+                      "canonicalTarget": "hace frío",
+                      "partOfSpeech": "phrase",
+                      "spans": [
+                        [
+                          160,
+                          169
+                        ]
+                      ],
+                      "meaning": "it is cold",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              }
+            ]
+          },
+          "assessment": null,
+          "xpGained": 0,
+          "replayed": false
+        }
+      }
+    }
+  },
+  "world": {
+    "currentLocationId": null,
+    "visitedLocationIds": [],
+    "completedEncounterIds": []
+  },
+  "party": [],
+  "dungeons": {},
+  "progression": {
+    "xp": 55
+  },
+  "guidebook": {
+    "the_road": {
+      "at": "2026-12-01T09:02:03.059Z",
+      "read": false
+    }
+  },
+  "told": {
+    "road_first_step": "2026-12-01T09:02:03.059Z"
+  },
+  "road": {
+    "seed": 74690627,
+    "step": 1,
+    "at": "0,0",
+    "trail": [
+      "0,0"
+    ],
+    "cleared": [
+      "0,0"
+    ],
+    "current": null,
+    "progress": {
+      "lessons": {
+        "weather_today": {
+          "done": 1,
+          "best": 1,
+          "last": 1,
+          "step": 1,
+          "first": 1,
+          "seen": 1
+        },
+        "weather_seasons": {
+          "done": 1,
+          "best": 1,
+          "last": 1,
+          "step": 1,
+          "first": 1,
+          "seen": 1
+        },
+        "weather_rain": {
+          "done": 1,
+          "best": 1,
+          "last": 1,
+          "step": 1,
+          "first": 1,
+          "seen": 1
+        }
+      },
+      "checkpoints": {
+        "weather": {
+          "tries": 1,
+          "best": 1,
+          "last": 1,
+          "passed": true,
+          "step": 1,
+          "streamlined": true
+        }
+      },
+      "gates": {},
+      "recent": [
+        1
+      ],
+      "sinceReview": 0
+    },
+    "log": [
+      {
+        "step": 1,
+        "node": "0,0",
+        "place": "The Reluctant Dell by the Old Stone",
+        "kind": "unit",
+        "title": "Weather and seasons",
+        "unitTitle": "Weather and seasons",
+        "character": "Perpetua Hatchment",
+        "role": "Weather Clerk",
+        "score": 1,
+        "at": "2026-12-01T09:04:21.362Z"
+      }
+    ],
+    "walk": [
+      "0,0"
+    ],
+    "hops": 0,
+    "streamlined": false,
+    "narration": "road_first_step"
+  },
+  "eggs": {
+    "walks": 0,
+    "micromort": null,
+    "bambieshart": null
+  }
+}

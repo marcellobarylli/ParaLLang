@@ -1,0 +1,19 @@
+# Round 253: the wine festival at the top of Micromort Mountain (the toast reuses Gerald's "cin cin", the praise his
+# "buono"). Reference URLs follow the existing patterns and were not opened from the build session; listed for the
+# owner's content review.
+version: micromort-festival-it-v1
+references:
+  - id: treccani-vino
+    title: "Treccani, Vocabolario: vino"
+    url: "https://www.treccani.it/vocabolario/vino/"
+entries:
+  - id: vino
+    kind: word
+    target: "vino"
+    part_of_speech: noun
+    accepted_translations: ["wine"]
+    surface_variants: ["vino", "vini"]
+    accent_insensitive: false
+    example: { target: "Due bicchieri di vino, per favore.", english: "Two glasses of wine, please." }
+    note: "'Vino' is masculine: il vino, plural i vini. 'Vino rosso' is red wine, 'vino bianco' white."
+    reference_ids: [treccani-vino]

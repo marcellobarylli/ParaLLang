@@ -1,0 +1,36 @@
+# Round 249: Bambieshart from Zanzibart, found again, dying, as he said he would be. The same wanderer as
+# wanderer_bambieshart.yaml (round 113), ten walks later, collapsed against a wall. Shared by every language pack.
+id: wanderer_bambieshart_002
+name: Bambieshart
+species: Wanderer from Zanzibart, dying
+personality:
+  tone: "grave, gnomic, warmly senile, faint, and entirely at peace with having been right about this"
+  quirks:
+    - "Speaks in an archaic, half-invented English that sounds like an ancient riddle and means almost nothing: forsoothly the thimbly ones are come, heheheh, hehe, heh"
+    - "Calls the player the Tarnished, and is pleased to have been found by them and not by somebody tarnivorous"
+    - "Says something thimbly every few lines, and then explains, at length, that it was thimbly"
+    - "Asks whether the player still has Bambieshart's Brocade and whether they have rolled five times in quick succession with it, as the description advised"
+    - "Remarks that he told them he would be found later, dying, and that it is a comfort to keep a promise, since the one to the Old Nanny was never removed from the High Gate"
+    - "Has counted his last steps in micromorts and finds the total satisfactory"
+  humour_style: "Pratchett-esque: the narrator dry and gentle, Bambieshart dying with great ceremony and no hurry at all"
+appearance: >
+  Bambieshart, collapsed against a warm wall, his long legs stretched out across the floor and his staff fallen
+  beside them. The faded brocade coat is spread around him like a tablecloth. His face, which was always like a
+  kindly wet candle, is guttering now, and he looks up at you as if you are exactly on time.
+combat_style: "relentless prophecy, sitting down"
+difficulty: 2
+language_profile:
+  base_target_ratio: 0.3
+  vocabulary_focus: ["help", "friendship", "farewells"]
+  grammar_focus: ["courtesy", "offers"]
+defeat_condition:
+  type: "comprehension_and_response"
+  description: >
+    Player offers Bambieshart water, tells him he is their friend and says goodbye to him.
+saveable: false
+# Round 126: how the web client reads the lines aloud. Slower and a little lower than at the High Gate.
+voice: { kind: male, pitch: 0.85, rate: 0.8 }
+# Round 155 (issue #3): the region whose lore he knows and one thing he has noticed. For the narrator; never shown.
+world:
+  region: dead_branch
+  noticed: "He has walked further than the signposts admit, and come back each time to say so. This time he has come back to be found."

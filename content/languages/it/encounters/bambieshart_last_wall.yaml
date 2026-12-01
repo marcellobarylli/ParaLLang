@@ -1,0 +1,86 @@
+# Round 249: The Last Wall. Bambieshart from Zanzibart, met at the High Gate (round 113), is found again ten walks
+# later, collapsed against a wall, dying, as he said he would be. The player offers him water, tells him he is their
+# friend and says goodbye. On the road he is found in The Kiln (server/src/road/eggs.js).
+id: bambieshart_last_wall
+character: characters/enemies/wanderer_bambieshart_fallen.yaml
+road_only: true
+place: The Last Wall
+type: dialogue
+initial_prompt_template: encounter/greeting.txt
+turn_prompt_template: encounter/dialogue_turn.txt
+defeat_condition:
+  type: comprehension_and_response
+  description: "Player offers Bambieshart water, tells him he is their friend and says goodbye to him, in Italian"
+max_turns: 20
+resolved_message: "Bambieshart pats the brocade, says one last thing that is very thimbly indeed, and closes his eyes with the air of a man who has kept every appointment he made. The candle of his face goes out. The wall is a little cooler, and on the floor beside it lies a brocade nobody else will ever know how to use."
+# His last words: a passage of lore in untranslatable text (lore/truths.yaml), as at the High Gate.
+revelation:
+  text: "Before the candle goes out, Bambieshart takes hold of your sleeve, and for once every word of his is a real one. He utters the following: {truth:sewn_to_another}"
+escalation:
+  target_ratio_increase_per_turn: 0.05
+objectives:
+  - id: offer_water
+    prompt: "Bambieshart is slumped against the wall, his lips cracked, murmuring something thimbly. Offer him water, using Italian."
+    intent: "Bambieshart greets the player as the Tarnished from where he lies against the wall, faintly and with great ceremony, says he told them they would find him like this, and remarks that his mouth is as dry as the Old Nanny's promise, while never asking for anything. He never says \"acqua\" (in dialogue or narration) before the player has, and he does not tell the player what to say."
+    target_vocabulary_ids: [acqua]
+    required_target_groups:
+      - [acqua]
+    grammar_constraints:
+      - "The player offers Bambieshart water, in their own words, with the Italian word for water (acqua)."
+      - "Reject English-only offers, quotations, definitions of the word, and lines that report someone else's offer."
+    accepted_examples:
+      - "Vuoi dell'acqua, Bambieshart?"
+      - "Ecco l'acqua."
+    negative_examples:
+      - text: "Would you like some water?"
+        reason: "English-only; it does not use the Italian word."
+      - text: "Acqua means water."
+        reason: "It discusses the word rather than offering water."
+      - text: "Bambieshart says acqua."
+        reason: "It reports someone else's words."
+    reference_meaning: "The player offers Bambieshart water."
+    hint_limit: 2
+    next_objective: call_friend
+    assessment_reference_ids: [treccani-acqua]
+  - id: call_friend
+    prompt: "Bambieshart says nobody has called him anything but Wanderer since he left Zanzibart. Tell him he is your friend, using Italian."
+    intent: "Revived a little, Bambieshart says that since he left Zanzibart to the Glimmer Tugs nobody has called him anything but Wanderer, or Tarnished, which he says is a title and not a name, and wonders aloud what he was to anyone. He never says the Italian word for friend (\"amico\"), in dialogue or narration, before the player has. He does not tell the player what to say."
+    target_vocabulary_ids: [amico]
+    required_target_groups:
+      - [amico]
+    grammar_constraints:
+      - "The player tells Bambieshart that he is their friend, in their own words, with the Italian word for friend (amico)."
+      - "Reject English-only lines, quotations, and talk about the word."
+    accepted_examples:
+      - "Sei mio amico, Bambieshart."
+      - "Sei un amico."
+    negative_examples:
+      - text: "You are my friend, Bambieshart."
+        reason: "English-only; it does not use the Italian word."
+      - text: "Gerald è un amico."
+        reason: "It says someone else is a friend, not Bambieshart."
+    reference_meaning: "The player tells Bambieshart he is their friend."
+    hint_limit: 2
+    next_objective: say_goodbye
+    assessment_reference_ids: [treccani-amico]
+  - id: say_goodbye
+    prompt: "The candle of Bambieshart's face is guttering. Say goodbye to him, using Italian."
+    intent: "Bambieshart is content. He counts his last steps in micromorts, finds the total satisfactory, and says it is time the Tarnished said what is said at the end of a road, which he will not say for them. He never says the Italian word for a goodbye for good (\"addio\"), in dialogue or narration, before the player has. He does not tell the player what to say."
+    target_vocabulary_ids: [addio]
+    required_target_groups:
+      - [addio]
+    grammar_constraints:
+      - "The player says goodbye to Bambieshart, in their own words, with the Italian word for a farewell for good (addio)."
+      - "Reject English-only farewells, quotations, and talk about the word."
+    accepted_examples:
+      - "Addio, Bambieshart."
+      - "Addio, amico mio."
+    negative_examples:
+      - text: "Goodbye, Bambieshart."
+        reason: "English-only; it does not use the Italian word."
+      - text: "Addio means farewell."
+        reason: "It discusses the word rather than saying goodbye."
+    reference_meaning: "The player says goodbye to Bambieshart."
+    hint_limit: 2
+    next_objective: null
+    assessment_reference_ids: [treccani-addio]

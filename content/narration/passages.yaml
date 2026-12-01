@@ -28,13 +28,15 @@
 #          nothing of what it means
 #
 # Among the passages that fit an event, those that ask for the most facts win, and the place picks among them.
+#
+# Round 254: every passage was cut to about half (31 words on average to 17) on the owner's word: short, dry and
+# brief. A new passage keeps to that: one or two short sentences, about 15 words beside its untranslatable text.
 passages:
   - id: road_first_step
     when: { event: road_enter }
     once: true
     text: >-
-      You step onto the road. It was built long ago, people will tell you, and it has the patience of a thing that
-      already knows where you are going. Behind you the way you came closes over like water.
+      You step onto the road. It was built long ago, people say, and it already knows where you are going.
 
   # Round 163 (issue #13): the whole journey, shown on the map once it is a hundred walks long. A walk on rails goes
   # where the road sends it, and drawn whole it looks like a random walk; so does the Odyssey when it is mapped, and
@@ -43,9 +45,8 @@ passages:
     when: { event: journey_shown }
     min_hops: 100
     text: >-
-      You unroll the whole of it. It does not look like a journey. It looks like what a fly does in a quiet room,
-      twice round the same hill. One other line is drawn like it, by a sailor who took ten years over a few days'
-      sail. He got home. Nobody has ever accused him of the direct route.
+      You unroll the whole of it. It does not look like a journey. It looks like a fly in a quiet room. A sailor's
+      once did too. He got home.
 
   # Round 158 (issue #4): passages that hold an untranslatable text. Each is told once, at the first arrival that
   # fits after `min_step` conversations, so they are spread along the walk; the harder ones wait for the stage
@@ -55,204 +56,173 @@ passages:
     once: true
     min_step: 2
     text: >-
-      You walk to the edge of the forest, peering into the darkness between the trees. Etched into the wood you
-      see a crude message: {truth:wake_of_a_stitch}
+      At the forest's edge you find a crude message carved into a tree: {truth:wake_of_a_stitch}
   - id: truth_milestone
     when: { event: road_arrive, way: path, cover: meadow }
     once: true
     min_step: 5
     text: >-
-      A milestone leans in the grass. The distance has been scraped off it, carefully, and something shorter cut
-      in its place: {truth:not_a_road}
+      A milestone leans in the grass. The distance has been scraped off and replaced: {truth:not_a_road}
   - id: truth_ford
     when: { event: road_arrive, way: ford }
     once: true
     min_step: 3
     text: >-
-      You wade the ford. On a flat stone in the middle of the stream, where only someone crossing would see it,
-      three words are scratched: {truth:a_thread_passes}
+      You wade the ford. On a flat stone mid-stream, three words are scratched: {truth:a_thread_passes}
   - id: truth_pass
     when: { event: road_arrive, way: pass }
     once: true
     min_step: 4
     text: >-
-      You come to the top of the pass. There is a cairn, and on its top stone a line in charcoal that the rain has
-      not managed to move: {truth:every_place_a_knot}
+      A cairn tops the pass, and on it a line in charcoal the rain has not shifted: {truth:every_place_a_knot}
   - id: truth_shore
     when: { event: road_arrive, cover: shore, cefr: A2 }
     once: true
     text: >-
-      The tide is out. Below the weed line somebody has written in the wet sand with a stick, in a neat hand, and
-      the sea has left it alone: {truth:a_word_a_stitch}
+      The tide is out. Someone has written in the sand, neatly, and the sea has left it alone:
+      {truth:a_word_a_stitch}
   - id: truth_path_a2
     when: { event: road_arrive, way: path, cefr: A2 }
     once: true
     min_step: 20
     text: >-
-      A fingerpost stands where the path forks. One arm names the place ahead. The other has been painted over
-      and written on again, small, as if for one reader: {truth:walked_on_a_web}
+      A fingerpost at the fork. One arm names the place ahead; the other, repainted small, says:
+      {truth:walked_on_a_web}
   - id: truth_path_b1
     when: { event: road_arrive, way: path, cefr: B1 }
     once: true
     text: >-
-      The guild has put up a notice about the upkeep of this stretch. Underneath it, in older paint, the wall says
-      something the notice was hung to cover and does not quite cover: {truth:sewn_not_built}
+      A guild notice on the upkeep of this stretch, hung over older paint it does not quite cover:
+      {truth:sewn_not_built}
   - id: truth_ferry_b1
     when: { event: road_arrive, way: ferry, cefr: B1 }
     once: true
     text: >-
-      The ferry's rail is carved along its whole length, the letters worn almost flat by a great many hands. The
-      ferryman has never read it. He says it came with the boat: {truth:sewn_to_another}
+      The ferry's rail is carved end to end. The ferryman has never read it. It came with the boat:
+      {truth:sewn_to_another}
   - id: truth_highland_b1
     when: { event: road_arrive, cover: highland, cefr: B1 }
     once: true
     text: >-
-      You climb. High on the hill a slab of rock stands clear of the turf. Whoever cut the words in it cut them deep, and
-      meant them to last longer than the hill: {truth:roots_and_roads}
+      You climb to a slab of rock, cut deep by someone who meant to outlast the hill: {truth:roots_and_roads}
   - id: truth_snow_b1
     when: { event: road_arrive, cover: snow, cefr: B1 }
     once: true
     text: >-
-      You find a hut at the snow line with nobody in it. On the inside of the door, where the last person out
-      would have stood to write, a long sentence runs from the latch to the floor: {truth:all_the_threads}
+      You find an empty hut at the snow line. Inside the door, latch to floor: {truth:all_the_threads}
 
   # Round 160 (issue #8): the road comes to an old place. A unit's gate stands in one of the legacy dungeons, and
   # the site where it is offered is that dungeon's node.
   - id: enter_ta_prohm
     when: { event: road_arrive, dungeon: ta_prohm }
     text: >-
-      The road goes in under the trees and does not come out the other side. Where it stops there is a wall, and
-      in the wall a gate, and over the gate a stone face that has been expecting somebody.
+      The road goes under the trees and stops at a gate. Over it, a stone face that was expecting somebody.
   - id: enter_the_kiln
     when: { event: road_arrive, dungeon: the_kiln }
     text: >-
-      The ground turns black underfoot and stays warm. The road ends at a gate you have seen before, in another
-      place, before whatever happened here happened to it.
+      The ground turns black and stays warm. The gate ahead looks familiar, before whatever happened to it.
   - id: enter_micromort_mountain
     when: { event: road_arrive, dungeon: micromort_mountain }
     text: >-
-      The road gives up being level. A signpost states the odds of the climb per step, to six places, and somebody
-      is sitting on a ledge above it who looks as though the odds have just been collected.
+      The road stops being level. A signpost gives the odds per step, to six places.
   # The jungle the road starts in. They ask for as many facts as the passages by cover below, so the place picks.
   - id: jungle_milestone
     when: { event: road_arrive, way: path, biome: jungle }
     text: >-
-      The jungle closes over the road and the road does not seem to mind. Something large has grown round a
-      milestone and kept the milestone, the way a tree keeps a nail.
+      The jungle closes over the road. A tree has grown round a milestone and kept it, like a nail.
   - id: jungle_drip
     when: { event: road_arrive, way: path, biome: jungle }
     text: >-
-      You walk under leaves the size of doors. It rained here an hour ago, or will in an hour; the dripping is
-      the same either way, and keeps better time than you do.
+      Leaves the size of doors drip on you. The dripping keeps better time than you do.
 
   # Round 246: the six biomes beyond the first three, each by an ordinary path. As many facts as the jungle's.
   - id: redwood_trunks
     when: { event: road_arrive, way: path, biome: redwood }
     text: >-
-      The trees here go up and do not seem to stop. The path runs between trunks as wide as a cottage, and keeps
-      its voice down, as you find you do.
+      Trunks as wide as cottages. The path keeps its voice down, and so, you find, do you.
   - id: emberwood_leaves
     when: { event: road_arrive, way: path, biome: emberwood }
     text: >-
-      Every tree is the colour of a fire that has been told to wait. The leaves come down round you one at a
-      time, each choosing its spot, and the path is the only thing they do not cover.
+      Every tree is the colour of a fire told to wait. The leaves fall politely around you.
   - id: blossom_petals
     when: { event: road_arrive, way: path, biome: blossom }
     text: >-
-      Blossom drifts across your path like confetti for a wedding nobody has announced. Bees work the branches
-      with the air of a guild that has seen the accounts and is not worried.
+      Blossom drifts over you like confetti for an unannounced wedding. The bees seem to know whose.
   - id: savanna_grass
     when: { event: road_arrive, way: path, biome: savanna }
     text: >-
-      The grass stands waist high and gold, and the trees keep their distance from one another, flat on top, as if
-      something very large had leaned on them once. The path runs straight. There is nothing here for it to go
-      round.
+      The grass is gold, the trees flat-topped, as if something large once leaned on them. The path runs straight.
   - id: desert_sand
     when: { event: road_arrive, way: path, biome: desert }
     text: >-
-      Sand lies in long ridges, combed by a wind with a tidy mind. The path crosses them without sinking, which
-      the sand allows it and does not allow you.
+      Sand in long ridges, combed by a tidy wind. The path does not sink. You do.
   - id: mesa_red_rock
     when: { event: road_arrive, way: path, biome: mesa }
     text: >-
-      The land stops at the edge of a red cliff, as if cut with a knife. A river sulks far below.
+      The land stops at a red cliff, cut as if with a knife. A river sulks far below.
   - id: peaks_needle
     when: { event: road_arrive, way: path, biome: peaks }
     text: >-
-      The mountains stand over the path with their heads in the weather. The way finds the one line between them
-      that can be walked, as a needle finds the gap between two threads.
+      The peaks keep their heads in the weather. The way threads between them like a needle.
 
   # Round 246: villages and towns. An arrival at a crossing of one, by any way; these come before the country's.
   - id: village_thatch
     when: { event: road_arrive, town: village }
     text: >-
-      The lane brings you in between thatched roofs that sit low over their houses, like hats on men who do not
-      wish to be asked anything. A hen crosses in front of you, and looks both ways first.
+      The lane brings you under thatch worn like hats by men who do not wish to be asked anything.
   - id: village_shrine
     when: { event: road_arrive, town: village }
     text: >-
-      You come into the village by its one standing argument, which is whether this is a lane or a row. The shrine
-      keeps to its corner on a stone step, a little above the ground, and every other roof in the place stays
-      politely lower than its own.
+      The village argues whether this is a lane or a row. The shrine stays out of it, a step above.
   - id: village_fields
     when: { event: road_arrive, town: village }
     text: >-
-      The fields come first, in strips, each as wide as one family's patience. Then the roofs. Somebody has swept
-      the lane as far as the last house and stopped exactly there, as a seam stops at the edge of the cloth.
+      You pass strip fields, each one family's patience wide. The lane is swept to the last house, like a hem.
   - id: town_right_angles
     when: { event: road_arrive, town: town }
     text: >-
-      The streets here meet at right angles and are proud of it. You walk in over cobbles, between houses that lean
-      out at the upper floor to hear what is being said below.
+      You walk in over cobbles. Upper floors lean out to hear what is being said below.
   - id: town_temple_towers
     when: { event: road_arrive, town: town }
     text: >-
-      The roofs are tile and the walls are stone, and over them stand the towers of the temple, shaped like buds
-      that decided against opening. The town goes about its business underneath, in the manner of people who were
-      told long ago not to look down and have found plenty to look at instead.
+      The temple towers are buds that decided against opening. Nobody below looks up. There is plenty else to look
+      at.
   - id: town_customer
     when: { event: road_arrive, town: town }
     text: >-
-      You come into the town by a street with a name, which it tells you again at every corner. There is a smell of
-      bread, and of something being argued over by weight. Nobody looks up. A stranger, here, is only a customer
-      who has not started yet.
+      You smell bread, and something argued over by weight. Here a stranger is a customer who has not started yet.
 
   # Arrivals by an ordinary path, whatever the country.
   - id: path_bends
     when: { event: road_arrive, way: path }
     text: >-
-      You follow the path between the hills. It bends where you would have bent, a moment before you do.
+      The path bends where you would have bent, a moment before you do.
   - id: path_unmended
     when: { event: road_arrive, way: path }
     text: >-
-      The path runs on, neither mended nor worn. Whoever laid it does not seem to have expected to come back and
-      check.
+      The path runs on, neither mended nor worn. Nobody planned to come back and check.
   - id: path_host
     when: { event: road_arrive, way: path }
     text: >-
-      You walk. The road keeps a hand on your shoulder, lightly, the way a good host steers a guest towards the
-      door.
+      The road steers you along, lightly, like a good host showing a guest the door.
   - id: path_milestone
     when: { event: road_arrive, way: path }
     text: >-
-      A milestone stands at the verge with nothing cut in it. It has the air of a thing still waiting to be told
-      the distance.
+      A blank milestone at the verge, still waiting to be told the distance.
 
   # Arrivals by a path, by the country.
   - id: path_shore
     when: { event: road_arrive, way: path, cover: shore }
     text: >-
-      You come down to the shore. The tide has left a line of weed along the sand, as straight as a hem.
+      You come down to the shore. The tide has left a line of weed as straight as a hem.
   - id: path_forest
     when: { event: road_arrive, way: path, cover: forest }
     text: >-
-      You walk in under the trees. Their roots cross the path here and there, and only, it turns out, where
-      another path does.
+      Roots cross your path, and only, it turns out, where another path does.
   - id: path_meadow
     when: { event: road_arrive, way: path, cover: meadow }
     text: >-
-      The meadow opens around you. From the rise you can see three roads meeting at the place ahead. Roads here
-      are never seen to meet anywhere that is not a place.
+      From the rise you see three roads meet at the place ahead. They never meet anywhere that is not one.
   - id: path_highland
     when: { event: road_arrive, way: path, cover: highland }
     text: >-
@@ -260,87 +230,73 @@ passages:
   - id: path_snow
     when: { event: road_arrive, way: path, cover: snow }
     text: >-
-      Snow lies on everything but the road. The road is clear, though nobody clears it.
+      Snow lies on everything but the road. Nobody clears it.
 
   # The other ways.
   - id: ford_thread
     when: { event: road_arrive, way: ford }
     text: >-
-      You wade the ford. The water is cold to the knee, and the road goes on beneath it unbothered, as a thread
-      goes on through cloth.
+      You wade the ford. The road goes on beneath, unbothered, as a thread goes through cloth.
   - id: ford_footprints
     when: { event: road_arrive, way: ford }
     text: >-
-      The river has been asked to make room and has made it, grudgingly. On the far bank your wet footprints are
-      the only proof that you crossed.
+      The river made room, grudgingly. Your wet footprints are the only proof you crossed.
   - id: pass_folds
     when: { event: road_arrive, way: pass }
     text: >-
-      You climb to the pass. From up here the land shows its folds, and for a moment the roads below look less
-      like roads than like something pulled tight.
+      From the pass, the roads below you look less like roads than something pulled tight.
   - id: pass_cairn
     when: { event: road_arrive, way: pass }
     text: >-
-      The pass is narrow and old. Somebody has left a cairn. Somebody else has left a complaint under its top
-      stone.
+      The pass has a cairn. Somebody has left a complaint under its top stone.
   - id: ferry_rope
     when: { event: road_arrive, way: ferry }
     text: >-
-      The ferry takes you over. The ferryman does not ask where you are going, and has never been told who he
-      works for. The rope hums a little as it runs, like a plucked string.
+      The ferryman never asks where you are going. The rope hums like a plucked string.
   - id: ferry_sky
     when: { event: road_arrive, way: ferry }
     text: >-
-      You cross by ferry. Halfway over, the water is the colour of the sky, and it is briefly unclear which of the
-      two is holding the boat up.
+      Halfway over, the water and the sky match, and it is unclear which is holding you up.
 
   # Sites of the dead branch (Ta Prohm; The Kiln is the same temple, burnt, and has its own).
   - id: ta_prohm_face_gate
     when: { event: site_arrive, dungeon: ta_prohm, site: face_gate }
     text: >-
-      You stand before the gate. A stone face looks down from the tower with the expression of someone who has
-      watched a great many people be surprised.
+      A stone face watches the gate, having seen a great many people be surprised.
   - id: ta_prohm_buttress_tree
     when: { event: site_arrive, dungeon: ta_prohm, site: buttress_tree }
     text: >-
-      A tree has sat down on the gallery and the gallery has let it. Between the buttresses someone has hung
-      hams, with the confidence of a tenant.
+      A tree has sat down on the gallery. Someone has hung hams from it, like a tenant.
   - id: ta_prohm_root_court
     when: { event: site_arrive, dungeon: ta_prohm, site: root_court }
     text: >-
-      Roots as thick as your body grip the walls of the court. Not all of them, you see, come up out of the
-      ground.
+      Roots thick as your body grip the walls. Not all of them came up out of the ground.
   - id: ta_prohm_sunlit_court
     when: { event: site_arrive, dungeon: ta_prohm, site: sunlit_court }
     text: >-
-      The court is open to the sky. A basin stands dry in the middle of it, and something is humming, which the
-      basin would like you to know is not the basin.
+      A dry basin under open sky. Something is humming. The basin insists it is not the basin.
   - id: ta_prohm_library
     when: { event: site_arrive, dungeon: ta_prohm, site: library }
     text: >-
-      The library has lost its roof and kept its silence. On one lintel a line of script runs on past the edge of
-      the stone, as though the wall had once been longer. What is left of it reads: {truth:roots_and_roads}
+      The roofless library kept its silence. A line of script runs off the lintel's edge: {truth:roots_and_roads}
   - id: ta_prohm_before_sanctuary
     when: { event: site_arrive, dungeon: ta_prohm, site: before_sanctuary }
     text: >-
-      The last gate before the sanctuary has never, by all accounts, been open. A signpost beside it has one arm,
-      and points with great conviction.
+      The gate before you has never been open. A one-armed signpost points at it anyway, with conviction.
   - id: ta_prohm_sanctuary
     when: { event: site_arrive, dungeon: ta_prohm, site: sanctuary }
     text: >-
-      The sanctuary is very still. Light comes in through a seam that the masons did not leave.
+      The sanctuary is still. Light comes through a seam the masons did not leave.
   - id: the_kiln_face_gate
     when: { event: site_arrive, dungeon: the_kiln, site: face_gate }
     text: >-
-      You stand before the gate. The stone face on the tower is black with soot and still warm, and its
-      expression has not changed, which is somehow worse.
+      The stone face is black with soot, still warm, and its expression has not changed. Somehow worse.
   - id: the_kiln_sanctuary
     when: { event: site_arrive, dungeon: the_kiln, site: sanctuary }
     text: >-
-      The furnace glows without burning anything. The seam in its wall is the same seam; only the light through
-      it is a different age.
+      The furnace glows, burning nothing. Same seam in the wall; the light is a different age.
   - id: micromort_ankle_ledge
     when: { event: site_arrive, dungeon: micromort_mountain, site: ankle_ledge }
     text: >-
-      You come out onto a ledge halfway up the mountain. Far above, the summit is strung with lights. The trail
-      between is one line, drawn without lifting the pen.
+      You reach a ledge halfway up. Above, the summit is strung with lights; the trail drawn without lifting the
+      pen.

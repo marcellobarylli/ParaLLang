@@ -1,0 +1,45 @@
+# Round 253: the end of Celery Man's demonstration. Reference URLs follow the existing patterns and were not opened
+# from the build session; listed for the owner's content review.
+# French version authored by Claude; awaits a native speaker's review.
+version: celery-man-final-fr-v1
+references:
+  - id: larousse-rester
+    title: "Larousse, Dictionnaire de français: rester"
+    url: "https://www.larousse.fr/dictionnaires/francais/rester"
+  - id: larousse-fantastique
+    title: "Larousse, Dictionnaire de français: fantastique"
+    url: "https://www.larousse.fr/dictionnaires/francais/fantastique"
+  - id: larousse-au-revoir
+    title: "Larousse, Dictionnaire de français: au revoir"
+    url: "https://www.larousse.fr/dictionnaires/francais/au_revoir"
+entries:
+  - id: rester
+    kind: word
+    target: "rester"
+    part_of_speech: verb
+    accepted_translations: ["to stay", "stay", "to remain"]
+    surface_variants: ["rester", "reste", "restes", "restez", "restons"]
+    accent_insensitive: false
+    example: { target: "Reste encore un peu !", english: "Stay a little longer!" }
+    note: "'Rester' is to stay; 'reste !' asks one friend to stay, 'restez !' asks politely, 'tu peux rester ?' asks gently. It never means to rest (that is se reposer)."
+    reference_ids: [larousse-rester]
+  - id: fantastique
+    kind: word
+    target: "fantastique"
+    part_of_speech: adjective
+    accepted_translations: ["fantastic", "wonderful", "great"]
+    surface_variants: ["fantastique", "fantastiques"]
+    accent_insensitive: false
+    example: { target: "C'était fantastique !", english: "It was fantastic!" }
+    note: "'Fantastique' is the same for a masculine or a feminine noun; it takes an s in the plural. 'C'était fantastique' is it was fantastic; in everyday speech génial says much the same."
+    reference_ids: [larousse-fantastique]
+  - id: au_revoir
+    kind: phrase
+    target: "au revoir"
+    part_of_speech: interjection
+    accepted_translations: ["goodbye", "see you again"]
+    surface_variants: ["au revoir"]
+    accent_insensitive: false
+    example: { target: "Au revoir, et merci !", english: "Goodbye, and thank you!" }
+    note: "'Au revoir' is goodbye with the hope of seeing again (literally 'until the seeing again'); 'adieu' is a goodbye for good."
+    reference_ids: [larousse-au-revoir]

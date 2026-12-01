@@ -46,7 +46,7 @@ test('a passage with a text is sent as a plain segment and a segment of the kind
   assert.deepEqual(truthIds('a {truth:not_a_road} b {truth:a_thread_passes}'), ['not_a_road', 'a_thread_passes']);
   const view = passageView(it.passagesById.get('truth_forest_edge'), pack(it));
   assert.deepEqual(view, { id: 'truth_forest_edge', segments: [
-    { text: 'You walk to the edge of the forest, peering into the darkness between the trees. Etched into the wood you see a crude message: ' },
+    { text: 'At the forest\'s edge you find a crude message carved into a tree: ' },
     { text: 'Torna indietro! Oltre giace la scia di un punto.', kind: 'truth', lang: 'it-IT' },
   ] });
   assert.equal(passageView(es.passagesById.get('truth_forest_edge'), pack(es)).segments[1].text, '¡Vuelve atrás! Más allá yace la estela de una puntada.');

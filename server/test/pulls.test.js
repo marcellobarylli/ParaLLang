@@ -7,7 +7,7 @@ import { loadGameContent } from '../src/content-loader.js';
 import { createTerrain, TALLEST_TREE } from '../src/road/terrain.js';
 import { createGraph, GRAPH } from '../src/road/graph.js';
 import { ABYSS, PULL, abyssOf, createPull, fogTopOf, pullKey, pullPoints, seaAt, seaShare, siteDepths, withPulls } from '../src/road/pulls.js';
-import { PACING, emptyProgress, gateDue, jumpProgress, levelAt, levelRose, plan, position, stageAt, stageLabel, stageRose } from '../src/road/pacing.js';
+import { PACING, composeLevelGatePart, emptyProgress, gateDue, jumpProgress, levelAt, levelRose, plan, position, record, stageAt, stageLabel, stageRose } from '../src/road/pacing.js';
 import { api } from './helpers.js';
 import { moveTo, road, roadRuntime, talkHere } from './road-helpers.js';
 
@@ -153,8 +153,9 @@ test('the level is the stage of the unit the learner is in, and a gate owed belo
   assert.equal(a2, 12);
   assert.equal(levelAt(curriculum, emptyProgress(), { streamlined: true }), 'A1');
   // Streamlined: the last unit of A1 done, its gate owed: still A1. The gate's last conversation played: A2.
+  // Round 251: the gate that ends a level has PACING.levelGateParts conversations; the last is over units 11 and 12.
   const owed = jumpProgress(curriculum, emptyProgress(), { index: a2 - 1, gate: true, streamlined: true, step: 20 });
-  assert.deepEqual([gateDue(curriculum, owed).part, gateDue(curriculum, owed).unitId], [PACING.gateEvery - 1, curriculum.units[a2 - 1].id]);
+  assert.deepEqual([gateDue(curriculum, owed).part, gateDue(curriculum, owed).partUnitIds], [PACING.levelGateParts - 1, [curriculum.units[a2 - 2].id, curriculum.units[a2 - 1].id]]);
   assert.equal(levelAt(curriculum, owed, { streamlined: true }), 'A1');
   const through = jumpProgress(curriculum, emptyProgress(), { index: a2, streamlined: true, step: 20 });
   assert.equal(gateDue(curriculum, through), null);
@@ -361,4 +362,31 @@ test('the full pacing pulls at the gate of the last unit of a level', async (t) 
   view = (await road(runtime, learnerId)).data;
   // The start was only stood at (the jump put the gate first): the gate's site alone is pulled.
   assert.deepEqual(view.road.event.pull.sites, [view.road.at]);
+});
+
+// Round 251: the gate that ends a level is the level's own: five conversations over all its units (12 in A1: runs of
+// 2, 3, 2, 3, 2), three objectives each, from different units and lessons; the jump can stand before its first.
+test('the gate that ends a level has five conversations over all the level\'s units', () => {
+  const { curriculum } = loadGameContent({ language: 'it' });
+  const before = jumpProgress(curriculum, emptyProgress(), { index: 11, gate: true, first: true, streamlined: true, step: 20 });
+  let progress = before;
+  const seenUnits = [];
+  for (let part = 0; part < PACING.levelGateParts; part += 1) {
+    const due = gateDue(curriculum, progress);
+    assert.deepEqual([due.kind, due.part, due.parts, due.level, due.gateId], ['gate', part, 5, 'A1', curriculum.units[11].id]);
+    assert.equal(due.unitIds.length, 12);
+    const picks = composeLevelGatePart(curriculum, due.partUnitIds);
+    assert.equal(picks.length, 3);
+    for (const [lessonId] of picks) assert.ok(due.partUnitIds.includes(curriculum.lessonsById.get(lessonId).unit.id));
+    assert.equal(new Set(picks.map(([lessonId]) => lessonId)).size, 3, 'three lessons');
+    seenUnits.push(...due.partUnitIds);
+    assert.equal(levelAt(curriculum, progress, { streamlined: true }), 'A1');
+    progress = record(progress, { ...due, picks }, 1, 20 + part);
+  }
+  assert.deepEqual(seenUnits, curriculum.units.slice(0, 12).map((unit) => unit.id), 'every unit of A1, once, in order');
+  assert.equal(gateDue(curriculum, progress), null);
+  assert.equal(levelAt(curriculum, progress, { streamlined: true }), 'A2');
+  // The other gates keep their three conversations.
+  const third = gateDue(curriculum, jumpProgress(curriculum, emptyProgress(), { index: 2, gate: true, first: true, streamlined: true, step: 1 }));
+  assert.deepEqual([third.part, third.parts, third.unitIds.length], [0, undefined, 3]);
 });

@@ -1,0 +1,1755 @@
+{
+  "schemaVersion": 3,
+  "learnerId": "f73e7949-bdc5-4377-a319-69564fdea40c",
+  "spellbook": {
+    "words": {
+      "c_vorrei": {
+        "vocabularyId": "c_vorrei",
+        "contentVersion": "curriculum-a1-1-it-v1",
+        "discoveredAt": "2026-12-01T09:11:05.086Z",
+        "discoverySource": "dialogue_assessment",
+        "schedule": {
+          "ease": 2.6,
+          "repetitions": 1,
+          "intervalDays": 1,
+          "dueAt": "2026-12-02T09:11:05.086Z",
+          "lastReviewedAt": "2026-12-01T09:11:05.086Z",
+          "lastQuality": 5
+        },
+        "evidence": [
+          {
+            "at": "2026-12-01T09:11:05.086Z",
+            "kind": "dialogue",
+            "objectiveId": "cafe_order__i_would_like",
+            "quality": 5,
+            "passed": true
+          }
+        ]
+      },
+      "c_ottimo": {
+        "vocabularyId": "c_ottimo",
+        "contentVersion": "curriculum-a1-1-it-v1",
+        "discoveredAt": "2026-12-01T09:11:53.606Z",
+        "discoverySource": "encounter_exposure",
+        "schedule": {
+          "ease": 2.5,
+          "repetitions": 0,
+          "intervalDays": 0,
+          "dueAt": "2026-12-01T09:11:53.606Z",
+          "lastReviewedAt": null,
+          "lastQuality": null
+        },
+        "evidence": []
+      },
+      "c_buono": {
+        "vocabularyId": "c_buono",
+        "contentVersion": "curriculum-a1-1-it-v1",
+        "discoveredAt": "2026-12-01T09:12:45.236Z",
+        "discoverySource": "dialogue_assessment",
+        "schedule": {
+          "ease": 2.6,
+          "repetitions": 1,
+          "intervalDays": 1,
+          "dueAt": "2026-12-02T09:12:45.236Z",
+          "lastReviewedAt": "2026-12-01T09:12:45.236Z",
+          "lastQuality": 5
+        },
+        "evidence": [
+          {
+            "at": "2026-12-01T09:12:45.236Z",
+            "kind": "dialogue",
+            "objectiveId": "cafe_bill__it_was_good",
+            "quality": 5,
+            "passed": true
+          }
+        ]
+      },
+      "c_grazie": {
+        "vocabularyId": "c_grazie",
+        "contentVersion": "curriculum-a1-1-it-v1",
+        "discoveredAt": "2026-12-01T09:12:45.236Z",
+        "discoverySource": "encounter_exposure",
+        "schedule": {
+          "ease": 2.5,
+          "repetitions": 0,
+          "intervalDays": 0,
+          "dueAt": "2026-12-01T09:12:45.236Z",
+          "lastReviewedAt": null,
+          "lastQuality": null
+        },
+        "evidence": []
+      },
+      "c_te": {
+        "vocabularyId": "c_te",
+        "contentVersion": "curriculum-a1-1-it-v1",
+        "discoveredAt": "2026-12-01T09:12:45.236Z",
+        "discoverySource": "encounter_exposure",
+        "schedule": {
+          "ease": 2.5,
+          "repetitions": 0,
+          "intervalDays": 0,
+          "dueAt": "2026-12-01T09:12:45.236Z",
+          "lastReviewedAt": null,
+          "lastQuality": null
+        },
+        "evidence": []
+      },
+      "c_anche": {
+        "vocabularyId": "c_anche",
+        "contentVersion": "curriculum-a1-1-it-v1",
+        "discoveredAt": "2026-12-01T09:13:34.331Z",
+        "discoverySource": "encounter_exposure",
+        "schedule": {
+          "ease": 2.5,
+          "repetitions": 0,
+          "intervalDays": 0,
+          "dueAt": "2026-12-01T09:13:34.331Z",
+          "lastReviewedAt": null,
+          "lastQuality": null
+        },
+        "evidence": []
+      }
+    },
+    "phrases": {
+      "c_cosa_ce": {
+        "vocabularyId": "c_cosa_ce",
+        "contentVersion": "curriculum-a1-1-it-v1",
+        "discoveredAt": "2026-12-01T09:10:37.868Z",
+        "discoverySource": "encounter_exposure",
+        "schedule": {
+          "ease": 2.6,
+          "repetitions": 1,
+          "intervalDays": 1,
+          "dueAt": "2026-12-02T09:11:53.606Z",
+          "lastReviewedAt": "2026-12-01T09:11:53.606Z",
+          "lastQuality": 5
+        },
+        "evidence": [
+          {
+            "at": "2026-12-01T09:11:53.606Z",
+            "kind": "dialogue",
+            "objectiveId": "cafe_food__what_is_there",
+            "quality": 5,
+            "passed": true
+          }
+        ]
+      },
+      "c_per_me": {
+        "vocabularyId": "c_per_me",
+        "contentVersion": "curriculum-a1-1-it-v1",
+        "discoveredAt": "2026-12-01T09:10:37.868Z",
+        "discoverySource": "encounter_exposure",
+        "schedule": {
+          "ease": 2.5,
+          "repetitions": 0,
+          "intervalDays": 0,
+          "dueAt": "2026-12-01T09:10:37.868Z",
+          "lastReviewedAt": null,
+          "lastQuality": null
+        },
+        "evidence": []
+      }
+    },
+    "processedAssessments": {
+      "3d0b9121-b63d-41af-8fc5-edc160a89b67": {
+        "kind": "dialogue",
+        "payloadHash": "05c5b66f8c996bf0bcb0f0e768d43959781fa82db95003254f9f7fc1c47b4131",
+        "committedAt": "2026-12-01T09:11:05.086Z",
+        "response": {
+          "encounter": {
+            "id": "ac238e78-fb88-4091-81c6-d625c22503b8",
+            "encounterId": "road_unit_cafe",
+            "location": "the_long_way",
+            "partyConversation": false,
+            "road": {
+              "node": "0,0",
+              "kind": "unit",
+              "title": "Ordering",
+              "unitId": "cafe",
+              "unitTitle": "Ordering",
+              "stageId": "a1_1",
+              "cefr": "A1",
+              "lessonId": null,
+              "place": "The Reluctant Hollow",
+              "role": "Cook Who Does One Dish",
+              "description": "A stooped and careful soul in boots that disagree with each other, sitting on a trunk they will not discuss. Ignatius is a Cook Who Does One Dish and it is a very good dish, and the menu is long only out of optimism."
+            },
+            "character": {
+              "id": "road_0_0_0",
+              "name": "Ignatius Tallow",
+              "saveable": false,
+              "voice": {
+                "kind": "funny",
+                "pick": 0.17,
+                "pitch": 1.59,
+                "rate": 0.96
+              },
+              "role": "Cook Who Does One Dish",
+              "description": "A stooped and careful soul in boots that disagree with each other, sitting on a trunk they will not discuss. Ignatius is a Cook Who Does One Dish and it is a very good dish, and the menu is long only out of optimism."
+            },
+            "resolvedMessage": "Ignatius makes a careful note, underlines it twice and steps out of your way.",
+            "revelation": null,
+            "companionBriefing": null,
+            "version": 2,
+            "state": "ongoing",
+            "encounter_state": "ongoing",
+            "committedPlayerTurns": 1,
+            "difficulty": 0.25,
+            "must_translate": true,
+            "hints_available": true,
+            "hints": {
+              "used": 0,
+              "remaining": 3,
+              "limit": 3,
+              "baseLimit": 3,
+              "strained": false
+            },
+            "currentObjective": {
+              "id": "cafe_food__what_is_there",
+              "prompt": "Ask Ignatius what there is to eat."
+            },
+            "openObjectives": [
+              {
+                "id": "cafe_food__what_is_there",
+                "prompt": "Ask Ignatius what there is to eat."
+              },
+              {
+                "id": "cafe_bill__it_was_good",
+                "prompt": "Tell Ignatius that it was good."
+              }
+            ],
+            "hearts": {
+              "used": 0,
+              "limit": 3
+            },
+            "exchange": {
+              "turn": 1,
+              "min": 3,
+              "max": 3,
+              "limit": 3
+            },
+            "transcript": [
+              {
+                "id": "007d41d1-c8d7-4746-85a6-ec248237a591",
+                "role": "npc",
+                "narrative": "You reach a tavolo under a clear cielo. Ignatius Tallow looms over it, smiling with great effort, ledger open.",
+                "narrativeWords": [
+                  {
+                    "word": "tavolo",
+                    "meaning": "table"
+                  },
+                  {
+                    "word": "cielo",
+                    "meaning": "sky"
+                  }
+                ],
+                "dialogue": {
+                  "speaker": "Ignatius Tallow",
+                  "native": "Buongiorno! Cosa c'è? A very good dish, though I have not said which. Per me, a customer is a fine start. So, what do you do now?",
+                  "translation": "Good day! What is there? A very good dish, though I have not said which. For me, a customer is a fine start. So, what do you do now?",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_cosa_ce",
+                      "target": "Cosa c'è",
+                      "canonicalTarget": "cosa c'è",
+                      "partOfSpeech": "phrase",
+                      "spans": [
+                        [
+                          12,
+                          20
+                        ]
+                      ],
+                      "meaning": "what is there",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_per_me",
+                      "target": "Per me",
+                      "canonicalTarget": "per me",
+                      "partOfSpeech": "phrase",
+                      "spans": [
+                        [
+                          70,
+                          76
+                        ]
+                      ],
+                      "meaning": "for me",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              },
+              {
+                "id": "ec69f2fc-019a-4787-a15a-d98240df9a1b",
+                "role": "player",
+                "text": "Buongiorno! Io vorrei ordinare, per favore."
+              },
+              {
+                "id": "6b8a8af9-8188-45d2-b0d2-6f4f4dc00766",
+                "role": "npc",
+                "narrative": "Ignatius writes your order in his libro, smiling under protest. The pentola beside him keeps its lid shut with a mattone.",
+                "narrativeWords": [
+                  {
+                    "word": "libro",
+                    "meaning": "book"
+                  },
+                  {
+                    "word": "pentola",
+                    "meaning": "pot"
+                  },
+                  {
+                    "word": "mattone",
+                    "meaning": "brick"
+                  }
+                ],
+                "dialogue": {
+                  "speaker": "Ignatius Tallow",
+                  "native": "Ordinare, sì. It is in the ledger. Cosa c'è in the pot is still my secret, though. Hai fame?",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_cosa_ce",
+                      "target": "Cosa c'è",
+                      "canonicalTarget": "cosa c'è",
+                      "partOfSpeech": "phrase",
+                      "spans": [
+                        [
+                          35,
+                          43
+                        ]
+                      ],
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": true
+              }
+            ]
+          },
+          "assessment": {
+            "overallFeedback": "Nice work: you greeted Ignatius and politely said you would like to order. Next, we will practise asking what there is to eat and praising the food.",
+            "objectiveResults": [
+              {
+                "objectiveId": "cafe_order__i_would_like",
+                "passed": true,
+                "feedback": "Perfect, you politely said you would like to order with \"vorrei\".",
+                "vocabularyEvidence": [
+                  {
+                    "vocabularyId": "c_vorrei",
+                    "evidence": "Io vorrei ordinare, per favore.",
+                    "quality": 5,
+                    "effectiveQuality": 5
+                  }
+                ]
+              },
+              {
+                "objectiveId": "cafe_food__what_is_there",
+                "passed": false,
+                "feedback": "Here you are meant to ask Ignatius what there is to eat; we will ask for this again later.",
+                "vocabularyEvidence": []
+              },
+              {
+                "objectiveId": "cafe_bill__it_was_good",
+                "passed": false,
+                "feedback": "Here you are meant to tell Ignatius that the food was good; this will come up again later.",
+                "vocabularyEvidence": []
+              }
+            ]
+          },
+          "xpGained": 10,
+          "replayed": false
+        }
+      },
+      "31c7a9b4-005f-4987-998c-6e200263c496": {
+        "kind": "dialogue",
+        "payloadHash": "9e00c1729ce2a235a1c39cff0b0f40d8efe8122a34de3581332e214390a89f79",
+        "committedAt": "2026-12-01T09:11:53.606Z",
+        "response": {
+          "encounter": {
+            "id": "ac238e78-fb88-4091-81c6-d625c22503b8",
+            "encounterId": "road_unit_cafe",
+            "location": "the_long_way",
+            "partyConversation": false,
+            "road": {
+              "node": "0,0",
+              "kind": "unit",
+              "title": "Ordering",
+              "unitId": "cafe",
+              "unitTitle": "Ordering",
+              "stageId": "a1_1",
+              "cefr": "A1",
+              "lessonId": null,
+              "place": "The Reluctant Hollow",
+              "role": "Cook Who Does One Dish",
+              "description": "A stooped and careful soul in boots that disagree with each other, sitting on a trunk they will not discuss. Ignatius is a Cook Who Does One Dish and it is a very good dish, and the menu is long only out of optimism."
+            },
+            "character": {
+              "id": "road_0_0_0",
+              "name": "Ignatius Tallow",
+              "saveable": false,
+              "voice": {
+                "kind": "funny",
+                "pick": 0.17,
+                "pitch": 1.59,
+                "rate": 0.96
+              },
+              "role": "Cook Who Does One Dish",
+              "description": "A stooped and careful soul in boots that disagree with each other, sitting on a trunk they will not discuss. Ignatius is a Cook Who Does One Dish and it is a very good dish, and the menu is long only out of optimism."
+            },
+            "resolvedMessage": "Ignatius makes a careful note, underlines it twice and steps out of your way.",
+            "revelation": null,
+            "companionBriefing": null,
+            "version": 3,
+            "state": "ongoing",
+            "encounter_state": "ongoing",
+            "committedPlayerTurns": 2,
+            "difficulty": 0.30000000000000004,
+            "must_translate": true,
+            "hints_available": true,
+            "hints": {
+              "used": 0,
+              "remaining": 3,
+              "limit": 3,
+              "baseLimit": 3,
+              "strained": false
+            },
+            "currentObjective": {
+              "id": "cafe_bill__it_was_good",
+              "prompt": "Tell Ignatius that it was good."
+            },
+            "openObjectives": [
+              {
+                "id": "cafe_bill__it_was_good",
+                "prompt": "Tell Ignatius that it was good."
+              }
+            ],
+            "hearts": {
+              "used": 0,
+              "limit": 3
+            },
+            "exchange": {
+              "turn": 2,
+              "min": 3,
+              "max": 3,
+              "limit": 3
+            },
+            "transcript": [
+              {
+                "id": "007d41d1-c8d7-4746-85a6-ec248237a591",
+                "role": "npc",
+                "narrative": "You reach a tavolo under a clear cielo. Ignatius Tallow looms over it, smiling with great effort, ledger open.",
+                "narrativeWords": [
+                  {
+                    "word": "tavolo",
+                    "meaning": "table"
+                  },
+                  {
+                    "word": "cielo",
+                    "meaning": "sky"
+                  }
+                ],
+                "dialogue": {
+                  "speaker": "Ignatius Tallow",
+                  "native": "Buongiorno! Cosa c'è? A very good dish, though I have not said which. Per me, a customer is a fine start. So, what do you do now?",
+                  "translation": "Good day! What is there? A very good dish, though I have not said which. For me, a customer is a fine start. So, what do you do now?",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_cosa_ce",
+                      "target": "Cosa c'è",
+                      "canonicalTarget": "cosa c'è",
+                      "partOfSpeech": "phrase",
+                      "spans": [
+                        [
+                          12,
+                          20
+                        ]
+                      ],
+                      "meaning": "what is there",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_per_me",
+                      "target": "Per me",
+                      "canonicalTarget": "per me",
+                      "partOfSpeech": "phrase",
+                      "spans": [
+                        [
+                          70,
+                          76
+                        ]
+                      ],
+                      "meaning": "for me",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              },
+              {
+                "id": "ec69f2fc-019a-4787-a15a-d98240df9a1b",
+                "role": "player",
+                "text": "Buongiorno! Io vorrei ordinare, per favore."
+              },
+              {
+                "id": "6b8a8af9-8188-45d2-b0d2-6f4f4dc00766",
+                "role": "npc",
+                "narrative": "Ignatius writes your order in his libro, smiling under protest. The pentola beside him keeps its lid shut with a mattone.",
+                "narrativeWords": [
+                  {
+                    "word": "libro",
+                    "meaning": "book"
+                  },
+                  {
+                    "word": "pentola",
+                    "meaning": "pot"
+                  },
+                  {
+                    "word": "mattone",
+                    "meaning": "brick"
+                  }
+                ],
+                "dialogue": {
+                  "speaker": "Ignatius Tallow",
+                  "native": "Ordinare, sì. It is in the ledger. Cosa c'è in the pot is still my secret, though. Hai fame?",
+                  "translation": "To order, yes. It is in the ledger. What is in the pot is still my secret, though. Are you hungry?",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_cosa_ce",
+                      "target": "Cosa c'è",
+                      "canonicalTarget": "cosa c'è",
+                      "partOfSpeech": "phrase",
+                      "spans": [
+                        [
+                          35,
+                          43
+                        ]
+                      ],
+                      "meaning": "what is there",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              },
+              {
+                "id": "51f40e03-402c-43e3-a461-1794f3461f39",
+                "role": "player",
+                "text": "Sì, ho fame! Cosa c'è da mangiare?"
+              },
+              {
+                "id": "9d312839-9904-4882-9bc4-e5f9e3c998e4",
+                "role": "npc",
+                "narrative": "A piatto arrives and is subito empty, a forchetta laid across it. Ignatius hovers nearby, smile holding.",
+                "narrativeWords": [
+                  {
+                    "word": "piatto",
+                    "meaning": "dish, plate"
+                  },
+                  {
+                    "word": "subito",
+                    "meaning": "immediately"
+                  },
+                  {
+                    "word": "forchetta",
+                    "meaning": "fork"
+                  }
+                ],
+                "dialogue": {
+                  "speaker": "Ignatius Tallow",
+                  "native": "Un piatto, solo uno. È ottimo, and the menu is long only out of optimism. Your plate is empty now, and I am hovering. Com'è?",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_ottimo",
+                      "target": "ottimo",
+                      "canonicalTarget": "ottimo",
+                      "partOfSpeech": "adjective",
+                      "spans": [
+                        [
+                          23,
+                          29
+                        ]
+                      ],
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": true
+              }
+            ]
+          },
+          "assessment": {
+            "overallFeedback": "Well done! You said you were hungry and asked Ignatius what there is to eat, all in correct Italian.",
+            "objectiveResults": [
+              {
+                "objectiveId": "cafe_food__what_is_there",
+                "passed": true,
+                "feedback": "Perfect, you asked what there is to eat in Italian.",
+                "vocabularyEvidence": [
+                  {
+                    "vocabularyId": "c_cosa_ce",
+                    "evidence": "Cosa c'è da mangiare?",
+                    "quality": 5,
+                    "effectiveQuality": 5
+                  }
+                ]
+              },
+              {
+                "objectiveId": "cafe_bill__it_was_good",
+                "passed": false,
+                "feedback": "Not yet: after the meal, tell Ignatius that it was good. That will come up again later.",
+                "vocabularyEvidence": []
+              }
+            ]
+          },
+          "xpGained": 10,
+          "replayed": false
+        }
+      },
+      "648e2a06-d329-4dbb-b824-d83b777ad25a": {
+        "kind": "dialogue",
+        "payloadHash": "1a4f8b002851c20410672e8e236eee1650500cdaf302b45c77c604b3e823b37d",
+        "committedAt": "2026-12-01T09:12:45.236Z",
+        "response": {
+          "encounter": {
+            "id": "ac238e78-fb88-4091-81c6-d625c22503b8",
+            "encounterId": "road_unit_cafe",
+            "location": "the_long_way",
+            "partyConversation": false,
+            "road": {
+              "node": "0,0",
+              "kind": "unit",
+              "title": "Ordering",
+              "unitId": "cafe",
+              "unitTitle": "Ordering",
+              "stageId": "a1_1",
+              "cefr": "A1",
+              "lessonId": null,
+              "place": "The Reluctant Hollow",
+              "role": "Cook Who Does One Dish",
+              "description": "A stooped and careful soul in boots that disagree with each other, sitting on a trunk they will not discuss. Ignatius is a Cook Who Does One Dish and it is a very good dish, and the menu is long only out of optimism."
+            },
+            "character": {
+              "id": "road_0_0_0",
+              "name": "Ignatius Tallow",
+              "saveable": false,
+              "voice": {
+                "kind": "funny",
+                "pick": 0.17,
+                "pitch": 1.59,
+                "rate": 0.96
+              },
+              "role": "Cook Who Does One Dish",
+              "description": "A stooped and careful soul in boots that disagree with each other, sitting on a trunk they will not discuss. Ignatius is a Cook Who Does One Dish and it is a very good dish, and the menu is long only out of optimism."
+            },
+            "resolvedMessage": "Ignatius makes a careful note, underlines it twice and steps out of your way.",
+            "revelation": null,
+            "companionBriefing": null,
+            "version": 4,
+            "state": "resolved",
+            "encounter_state": "resolved",
+            "committedPlayerTurns": 3,
+            "difficulty": 0.35000000000000003,
+            "must_translate": false,
+            "hints_available": false,
+            "hints": {
+              "used": 0,
+              "remaining": 0,
+              "limit": 0,
+              "baseLimit": 0,
+              "strained": false
+            },
+            "currentObjective": null,
+            "openObjectives": [],
+            "hearts": {
+              "used": 0,
+              "limit": 3
+            },
+            "exchange": {
+              "turn": 3,
+              "min": 3,
+              "max": 3,
+              "limit": 3
+            },
+            "transcript": [
+              {
+                "id": "007d41d1-c8d7-4746-85a6-ec248237a591",
+                "role": "npc",
+                "narrative": "You reach a tavolo under a clear cielo. Ignatius Tallow looms over it, smiling with great effort, ledger open.",
+                "narrativeWords": [
+                  {
+                    "word": "tavolo",
+                    "meaning": "table"
+                  },
+                  {
+                    "word": "cielo",
+                    "meaning": "sky"
+                  }
+                ],
+                "dialogue": {
+                  "speaker": "Ignatius Tallow",
+                  "native": "Buongiorno! Cosa c'è? A very good dish, though I have not said which. Per me, a customer is a fine start. So, what do you do now?",
+                  "translation": "Good day! What is there? A very good dish, though I have not said which. For me, a customer is a fine start. So, what do you do now?",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_cosa_ce",
+                      "target": "Cosa c'è",
+                      "canonicalTarget": "cosa c'è",
+                      "partOfSpeech": "phrase",
+                      "spans": [
+                        [
+                          12,
+                          20
+                        ]
+                      ],
+                      "meaning": "what is there",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_per_me",
+                      "target": "Per me",
+                      "canonicalTarget": "per me",
+                      "partOfSpeech": "phrase",
+                      "spans": [
+                        [
+                          70,
+                          76
+                        ]
+                      ],
+                      "meaning": "for me",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              },
+              {
+                "id": "ec69f2fc-019a-4787-a15a-d98240df9a1b",
+                "role": "player",
+                "text": "Buongiorno! Io vorrei ordinare, per favore."
+              },
+              {
+                "id": "6b8a8af9-8188-45d2-b0d2-6f4f4dc00766",
+                "role": "npc",
+                "narrative": "Ignatius writes your order in his libro, smiling under protest. The pentola beside him keeps its lid shut with a mattone.",
+                "narrativeWords": [
+                  {
+                    "word": "libro",
+                    "meaning": "book"
+                  },
+                  {
+                    "word": "pentola",
+                    "meaning": "pot"
+                  },
+                  {
+                    "word": "mattone",
+                    "meaning": "brick"
+                  }
+                ],
+                "dialogue": {
+                  "speaker": "Ignatius Tallow",
+                  "native": "Ordinare, sì. It is in the ledger. Cosa c'è in the pot is still my secret, though. Hai fame?",
+                  "translation": "To order, yes. It is in the ledger. What is in the pot is still my secret, though. Are you hungry?",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_cosa_ce",
+                      "target": "Cosa c'è",
+                      "canonicalTarget": "cosa c'è",
+                      "partOfSpeech": "phrase",
+                      "spans": [
+                        [
+                          35,
+                          43
+                        ]
+                      ],
+                      "meaning": "what is there",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              },
+              {
+                "id": "51f40e03-402c-43e3-a461-1794f3461f39",
+                "role": "player",
+                "text": "Sì, ho fame! Cosa c'è da mangiare?"
+              },
+              {
+                "id": "9d312839-9904-4882-9bc4-e5f9e3c998e4",
+                "role": "npc",
+                "narrative": "A piatto arrives and is subito empty, a forchetta laid across it. Ignatius hovers nearby, smile holding.",
+                "narrativeWords": [
+                  {
+                    "word": "piatto",
+                    "meaning": "dish, plate"
+                  },
+                  {
+                    "word": "subito",
+                    "meaning": "immediately"
+                  },
+                  {
+                    "word": "forchetta",
+                    "meaning": "fork"
+                  }
+                ],
+                "dialogue": {
+                  "speaker": "Ignatius Tallow",
+                  "native": "Un piatto, solo uno. È ottimo, and the menu is long only out of optimism. Your plate is empty now, and I am hovering. Com'è?",
+                  "translation": "One dish, only one. It is excellent, and the menu is long only out of optimism. Your plate is empty now, and I am hovering. How is it?",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_ottimo",
+                      "target": "ottimo",
+                      "canonicalTarget": "ottimo",
+                      "partOfSpeech": "adjective",
+                      "spans": [
+                        [
+                          23,
+                          29
+                        ]
+                      ],
+                      "meaning": "excellent",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              },
+              {
+                "id": "f1949569-730d-4321-918a-60f5995ddd62",
+                "role": "player",
+                "text": "Era buono! Molto buono, grazie Ignatius."
+              },
+              {
+                "id": "2248950a-aba0-4a71-ac60-ae47e7d02770",
+                "role": "npc",
+                "narrative": "You step onto the strada, pieno and unhurried, under the bright sole. Behind you, a pencil ticks once against a page.",
+                "narrativeWords": [
+                  {
+                    "word": "strada",
+                    "meaning": "road"
+                  },
+                  {
+                    "word": "pieno",
+                    "meaning": "full"
+                  },
+                  {
+                    "word": "sole",
+                    "meaning": "sun"
+                  }
+                ],
+                "footnote": "A cook who checks his own ledger is rarely disappointed, which is the point of the ledger.",
+                "dialogue": {
+                  "speaker": "Ignatius Tallow",
+                  "native": "Molto buono, sì. I checked the entry, and it is accurate. Avevi fame, ora no. Arrivederci, e grazie a te!",
+                  "translation": "Very good, yes. I checked the entry, and it is accurate. You were hungry, now you are not. Goodbye, and thank you to you!",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_buono",
+                      "target": "Molto buono",
+                      "canonicalTarget": "buono",
+                      "partOfSpeech": "adjective",
+                      "spans": [
+                        [
+                          0,
+                          11
+                        ]
+                      ],
+                      "meaning": "good",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_grazie",
+                      "target": "grazie",
+                      "canonicalTarget": "grazie",
+                      "partOfSpeech": "interjection",
+                      "spans": [
+                        [
+                          93,
+                          99
+                        ]
+                      ],
+                      "meaning": "thank you",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_te",
+                      "target": "te",
+                      "canonicalTarget": "tè",
+                      "partOfSpeech": "noun",
+                      "spans": [
+                        [
+                          102,
+                          104
+                        ]
+                      ],
+                      "meaning": "tea",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              }
+            ]
+          },
+          "assessment": {
+            "overallFeedback": "Lovely, you answered Ignatius's question clearly and politely, and you even thanked him by name!",
+            "objectiveResults": [
+              {
+                "objectiveId": "cafe_bill__it_was_good",
+                "passed": true,
+                "feedback": "Passed: you told Ignatius it was good with \"Era buono! Molto buono\".",
+                "vocabularyEvidence": [
+                  {
+                    "vocabularyId": "c_buono",
+                    "evidence": "Era buono! Molto buono",
+                    "quality": 5,
+                    "effectiveQuality": 5
+                  }
+                ]
+              }
+            ]
+          },
+          "xpGained": 35,
+          "roadResult": {
+            "kind": "unit",
+            "title": "Ordering",
+            "score": 1
+          },
+          "replayed": false
+        }
+      },
+      "3893d68e-ec23-4cfa-b263-99bab46567e6": {
+        "kind": "dialogue",
+        "payloadHash": "520bebe16fc7b0208130a442c422113062a935afcee6f7cac842e6a253c465fb",
+        "committedAt": "2026-12-01T09:13:34.331Z",
+        "response": {
+          "encounter": {
+            "id": "ac238e78-fb88-4091-81c6-d625c22503b8",
+            "encounterId": "road_unit_cafe",
+            "location": "the_long_way",
+            "partyConversation": false,
+            "road": {
+              "node": "0,0",
+              "kind": "unit",
+              "title": "Ordering",
+              "unitId": "cafe",
+              "unitTitle": "Ordering",
+              "stageId": "a1_1",
+              "cefr": "A1",
+              "lessonId": null,
+              "place": "The Reluctant Hollow",
+              "role": "Cook Who Does One Dish",
+              "description": "A stooped and careful soul in boots that disagree with each other, sitting on a trunk they will not discuss. Ignatius is a Cook Who Does One Dish and it is a very good dish, and the menu is long only out of optimism."
+            },
+            "character": {
+              "id": "road_0_0_0",
+              "name": "Ignatius Tallow",
+              "saveable": false,
+              "voice": {
+                "kind": "funny",
+                "pick": 0.17,
+                "pitch": 1.59,
+                "rate": 0.96
+              },
+              "role": "Cook Who Does One Dish",
+              "description": "A stooped and careful soul in boots that disagree with each other, sitting on a trunk they will not discuss. Ignatius is a Cook Who Does One Dish and it is a very good dish, and the menu is long only out of optimism."
+            },
+            "resolvedMessage": "Ignatius makes a careful note, underlines it twice and steps out of your way.",
+            "revelation": null,
+            "companionBriefing": null,
+            "version": 5,
+            "state": "resolved",
+            "encounter_state": "resolved",
+            "committedPlayerTurns": 4,
+            "difficulty": 0.4,
+            "must_translate": false,
+            "hints_available": false,
+            "hints": {
+              "used": 0,
+              "remaining": 0,
+              "limit": 0,
+              "baseLimit": 0,
+              "strained": false
+            },
+            "currentObjective": null,
+            "openObjectives": [],
+            "hearts": {
+              "used": 0,
+              "limit": 3
+            },
+            "exchange": {
+              "turn": 4,
+              "min": 3,
+              "max": 3,
+              "limit": 3
+            },
+            "transcript": [
+              {
+                "id": "007d41d1-c8d7-4746-85a6-ec248237a591",
+                "role": "npc",
+                "narrative": "You reach a tavolo under a clear cielo. Ignatius Tallow looms over it, smiling with great effort, ledger open.",
+                "narrativeWords": [
+                  {
+                    "word": "tavolo",
+                    "meaning": "table"
+                  },
+                  {
+                    "word": "cielo",
+                    "meaning": "sky"
+                  }
+                ],
+                "dialogue": {
+                  "speaker": "Ignatius Tallow",
+                  "native": "Buongiorno! Cosa c'è? A very good dish, though I have not said which. Per me, a customer is a fine start. So, what do you do now?",
+                  "translation": "Good day! What is there? A very good dish, though I have not said which. For me, a customer is a fine start. So, what do you do now?",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_cosa_ce",
+                      "target": "Cosa c'è",
+                      "canonicalTarget": "cosa c'è",
+                      "partOfSpeech": "phrase",
+                      "spans": [
+                        [
+                          12,
+                          20
+                        ]
+                      ],
+                      "meaning": "what is there",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_per_me",
+                      "target": "Per me",
+                      "canonicalTarget": "per me",
+                      "partOfSpeech": "phrase",
+                      "spans": [
+                        [
+                          70,
+                          76
+                        ]
+                      ],
+                      "meaning": "for me",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              },
+              {
+                "id": "ec69f2fc-019a-4787-a15a-d98240df9a1b",
+                "role": "player",
+                "text": "Buongiorno! Io vorrei ordinare, per favore."
+              },
+              {
+                "id": "6b8a8af9-8188-45d2-b0d2-6f4f4dc00766",
+                "role": "npc",
+                "narrative": "Ignatius writes your order in his libro, smiling under protest. The pentola beside him keeps its lid shut with a mattone.",
+                "narrativeWords": [
+                  {
+                    "word": "libro",
+                    "meaning": "book"
+                  },
+                  {
+                    "word": "pentola",
+                    "meaning": "pot"
+                  },
+                  {
+                    "word": "mattone",
+                    "meaning": "brick"
+                  }
+                ],
+                "dialogue": {
+                  "speaker": "Ignatius Tallow",
+                  "native": "Ordinare, sì. It is in the ledger. Cosa c'è in the pot is still my secret, though. Hai fame?",
+                  "translation": "To order, yes. It is in the ledger. What is in the pot is still my secret, though. Are you hungry?",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_cosa_ce",
+                      "target": "Cosa c'è",
+                      "canonicalTarget": "cosa c'è",
+                      "partOfSpeech": "phrase",
+                      "spans": [
+                        [
+                          35,
+                          43
+                        ]
+                      ],
+                      "meaning": "what is there",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              },
+              {
+                "id": "51f40e03-402c-43e3-a461-1794f3461f39",
+                "role": "player",
+                "text": "Sì, ho fame! Cosa c'è da mangiare?"
+              },
+              {
+                "id": "9d312839-9904-4882-9bc4-e5f9e3c998e4",
+                "role": "npc",
+                "narrative": "A piatto arrives and is subito empty, a forchetta laid across it. Ignatius hovers nearby, smile holding.",
+                "narrativeWords": [
+                  {
+                    "word": "piatto",
+                    "meaning": "dish, plate"
+                  },
+                  {
+                    "word": "subito",
+                    "meaning": "immediately"
+                  },
+                  {
+                    "word": "forchetta",
+                    "meaning": "fork"
+                  }
+                ],
+                "dialogue": {
+                  "speaker": "Ignatius Tallow",
+                  "native": "Un piatto, solo uno. È ottimo, and the menu is long only out of optimism. Your plate is empty now, and I am hovering. Com'è?",
+                  "translation": "One dish, only one. It is excellent, and the menu is long only out of optimism. Your plate is empty now, and I am hovering. How is it?",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_ottimo",
+                      "target": "ottimo",
+                      "canonicalTarget": "ottimo",
+                      "partOfSpeech": "adjective",
+                      "spans": [
+                        [
+                          23,
+                          29
+                        ]
+                      ],
+                      "meaning": "excellent",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              },
+              {
+                "id": "f1949569-730d-4321-918a-60f5995ddd62",
+                "role": "player",
+                "text": "Era buono! Molto buono, grazie Ignatius."
+              },
+              {
+                "id": "2248950a-aba0-4a71-ac60-ae47e7d02770",
+                "role": "npc",
+                "narrative": "You step onto the strada, pieno and unhurried, under the bright sole. Behind you, a pencil ticks once against a page.",
+                "narrativeWords": [
+                  {
+                    "word": "strada",
+                    "meaning": "road"
+                  },
+                  {
+                    "word": "pieno",
+                    "meaning": "full"
+                  },
+                  {
+                    "word": "sole",
+                    "meaning": "sun"
+                  }
+                ],
+                "footnote": "A cook who checks his own ledger is rarely disappointed, which is the point of the ledger.",
+                "dialogue": {
+                  "speaker": "Ignatius Tallow",
+                  "native": "Molto buono, sì. I checked the entry, and it is accurate. Avevi fame, ora no. Arrivederci, e grazie a te!",
+                  "translation": "Very good, yes. I checked the entry, and it is accurate. You were hungry, now you are not. Goodbye, and thank you to you!",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_buono",
+                      "target": "Molto buono",
+                      "canonicalTarget": "buono",
+                      "partOfSpeech": "adjective",
+                      "spans": [
+                        [
+                          0,
+                          11
+                        ]
+                      ],
+                      "meaning": "good",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_grazie",
+                      "target": "grazie",
+                      "canonicalTarget": "grazie",
+                      "partOfSpeech": "interjection",
+                      "spans": [
+                        [
+                          93,
+                          99
+                        ]
+                      ],
+                      "meaning": "thank you",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_te",
+                      "target": "te",
+                      "canonicalTarget": "tè",
+                      "partOfSpeech": "noun",
+                      "spans": [
+                        [
+                          102,
+                          104
+                        ]
+                      ],
+                      "meaning": "tea",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              },
+              {
+                "id": "a9a9d304-edf7-4643-b81a-da4129fa7cbf",
+                "role": "player",
+                "text": "Ignatius, cosa c'è nella pentola? È un segreto?"
+              },
+              {
+                "id": "ab27709c-3a8e-4765-ae68-8408413f53cb",
+                "role": "npc",
+                "narrative": "After a pausa, Ignatius lowers his voce and takes the sedia beside you. The smile, for once, is left unattended.",
+                "narrativeWords": [
+                  {
+                    "word": "pausa",
+                    "meaning": "pause"
+                  },
+                  {
+                    "word": "voce",
+                    "meaning": "voice"
+                  },
+                  {
+                    "word": "sedia",
+                    "meaning": "chair"
+                  }
+                ],
+                "dialogue": {
+                  "speaker": "Ignatius Tallow",
+                  "native": "Sì, è un segreto. Since you ask, here is another, and it is not about soup: il cane non cammina sulla strada la sera. It goes in the grass, beside it. Anche tu hai un segreto?",
+                  "translation": "Yes, it is a secret. Since you ask, here is another, and it is not about soup: the dog does not walk on the road in the evening. It goes in the grass, beside it. Do you also have a secret?",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_anche",
+                      "target": "Anche",
+                      "canonicalTarget": "anche",
+                      "partOfSpeech": "adverb",
+                      "spans": [
+                        [
+                          151,
+                          156
+                        ]
+                      ],
+                      "meaning": "also",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              }
+            ]
+          },
+          "assessment": null,
+          "xpGained": 0,
+          "replayed": false
+        }
+      },
+      "27e4dbad-9fed-46e5-8a5d-4b5704b7d966": {
+        "kind": "dialogue",
+        "payloadHash": "a23a3734ac6c861cc5b4ed5dc14a5d33a9b0679f6f74070abad85b072e277e7f",
+        "committedAt": "2026-12-01T09:14:17.109Z",
+        "response": {
+          "encounter": {
+            "id": "ac238e78-fb88-4091-81c6-d625c22503b8",
+            "encounterId": "road_unit_cafe",
+            "location": "the_long_way",
+            "partyConversation": false,
+            "road": {
+              "node": "0,0",
+              "kind": "unit",
+              "title": "Ordering",
+              "unitId": "cafe",
+              "unitTitle": "Ordering",
+              "stageId": "a1_1",
+              "cefr": "A1",
+              "lessonId": null,
+              "place": "The Reluctant Hollow",
+              "role": "Cook Who Does One Dish",
+              "description": "A stooped and careful soul in boots that disagree with each other, sitting on a trunk they will not discuss. Ignatius is a Cook Who Does One Dish and it is a very good dish, and the menu is long only out of optimism."
+            },
+            "character": {
+              "id": "road_0_0_0",
+              "name": "Ignatius Tallow",
+              "saveable": false,
+              "voice": {
+                "kind": "funny",
+                "pick": 0.17,
+                "pitch": 1.59,
+                "rate": 0.96
+              },
+              "role": "Cook Who Does One Dish",
+              "description": "A stooped and careful soul in boots that disagree with each other, sitting on a trunk they will not discuss. Ignatius is a Cook Who Does One Dish and it is a very good dish, and the menu is long only out of optimism."
+            },
+            "resolvedMessage": "Ignatius makes a careful note, underlines it twice and steps out of your way.",
+            "revelation": null,
+            "companionBriefing": null,
+            "version": 6,
+            "state": "resolved",
+            "encounter_state": "resolved",
+            "committedPlayerTurns": 5,
+            "difficulty": 0.45,
+            "must_translate": false,
+            "hints_available": false,
+            "hints": {
+              "used": 0,
+              "remaining": 0,
+              "limit": 0,
+              "baseLimit": 0,
+              "strained": false
+            },
+            "currentObjective": null,
+            "openObjectives": [],
+            "hearts": {
+              "used": 0,
+              "limit": 3
+            },
+            "exchange": {
+              "turn": 5,
+              "min": 3,
+              "max": 3,
+              "limit": 3
+            },
+            "transcript": [
+              {
+                "id": "007d41d1-c8d7-4746-85a6-ec248237a591",
+                "role": "npc",
+                "narrative": "You reach a tavolo under a clear cielo. Ignatius Tallow looms over it, smiling with great effort, ledger open.",
+                "narrativeWords": [
+                  {
+                    "word": "tavolo",
+                    "meaning": "table"
+                  },
+                  {
+                    "word": "cielo",
+                    "meaning": "sky"
+                  }
+                ],
+                "dialogue": {
+                  "speaker": "Ignatius Tallow",
+                  "native": "Buongiorno! Cosa c'è? A very good dish, though I have not said which. Per me, a customer is a fine start. So, what do you do now?",
+                  "translation": "Good day! What is there? A very good dish, though I have not said which. For me, a customer is a fine start. So, what do you do now?",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_cosa_ce",
+                      "target": "Cosa c'è",
+                      "canonicalTarget": "cosa c'è",
+                      "partOfSpeech": "phrase",
+                      "spans": [
+                        [
+                          12,
+                          20
+                        ]
+                      ],
+                      "meaning": "what is there",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_per_me",
+                      "target": "Per me",
+                      "canonicalTarget": "per me",
+                      "partOfSpeech": "phrase",
+                      "spans": [
+                        [
+                          70,
+                          76
+                        ]
+                      ],
+                      "meaning": "for me",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              },
+              {
+                "id": "ec69f2fc-019a-4787-a15a-d98240df9a1b",
+                "role": "player",
+                "text": "Buongiorno! Io vorrei ordinare, per favore."
+              },
+              {
+                "id": "6b8a8af9-8188-45d2-b0d2-6f4f4dc00766",
+                "role": "npc",
+                "narrative": "Ignatius writes your order in his libro, smiling under protest. The pentola beside him keeps its lid shut with a mattone.",
+                "narrativeWords": [
+                  {
+                    "word": "libro",
+                    "meaning": "book"
+                  },
+                  {
+                    "word": "pentola",
+                    "meaning": "pot"
+                  },
+                  {
+                    "word": "mattone",
+                    "meaning": "brick"
+                  }
+                ],
+                "dialogue": {
+                  "speaker": "Ignatius Tallow",
+                  "native": "Ordinare, sì. It is in the ledger. Cosa c'è in the pot is still my secret, though. Hai fame?",
+                  "translation": "To order, yes. It is in the ledger. What is in the pot is still my secret, though. Are you hungry?",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_cosa_ce",
+                      "target": "Cosa c'è",
+                      "canonicalTarget": "cosa c'è",
+                      "partOfSpeech": "phrase",
+                      "spans": [
+                        [
+                          35,
+                          43
+                        ]
+                      ],
+                      "meaning": "what is there",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              },
+              {
+                "id": "51f40e03-402c-43e3-a461-1794f3461f39",
+                "role": "player",
+                "text": "Sì, ho fame! Cosa c'è da mangiare?"
+              },
+              {
+                "id": "9d312839-9904-4882-9bc4-e5f9e3c998e4",
+                "role": "npc",
+                "narrative": "A piatto arrives and is subito empty, a forchetta laid across it. Ignatius hovers nearby, smile holding.",
+                "narrativeWords": [
+                  {
+                    "word": "piatto",
+                    "meaning": "dish, plate"
+                  },
+                  {
+                    "word": "subito",
+                    "meaning": "immediately"
+                  },
+                  {
+                    "word": "forchetta",
+                    "meaning": "fork"
+                  }
+                ],
+                "dialogue": {
+                  "speaker": "Ignatius Tallow",
+                  "native": "Un piatto, solo uno. È ottimo, and the menu is long only out of optimism. Your plate is empty now, and I am hovering. Com'è?",
+                  "translation": "One dish, only one. It is excellent, and the menu is long only out of optimism. Your plate is empty now, and I am hovering. How is it?",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_ottimo",
+                      "target": "ottimo",
+                      "canonicalTarget": "ottimo",
+                      "partOfSpeech": "adjective",
+                      "spans": [
+                        [
+                          23,
+                          29
+                        ]
+                      ],
+                      "meaning": "excellent",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              },
+              {
+                "id": "f1949569-730d-4321-918a-60f5995ddd62",
+                "role": "player",
+                "text": "Era buono! Molto buono, grazie Ignatius."
+              },
+              {
+                "id": "2248950a-aba0-4a71-ac60-ae47e7d02770",
+                "role": "npc",
+                "narrative": "You step onto the strada, pieno and unhurried, under the bright sole. Behind you, a pencil ticks once against a page.",
+                "narrativeWords": [
+                  {
+                    "word": "strada",
+                    "meaning": "road"
+                  },
+                  {
+                    "word": "pieno",
+                    "meaning": "full"
+                  },
+                  {
+                    "word": "sole",
+                    "meaning": "sun"
+                  }
+                ],
+                "footnote": "A cook who checks his own ledger is rarely disappointed, which is the point of the ledger.",
+                "dialogue": {
+                  "speaker": "Ignatius Tallow",
+                  "native": "Molto buono, sì. I checked the entry, and it is accurate. Avevi fame, ora no. Arrivederci, e grazie a te!",
+                  "translation": "Very good, yes. I checked the entry, and it is accurate. You were hungry, now you are not. Goodbye, and thank you to you!",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_buono",
+                      "target": "Molto buono",
+                      "canonicalTarget": "buono",
+                      "partOfSpeech": "adjective",
+                      "spans": [
+                        [
+                          0,
+                          11
+                        ]
+                      ],
+                      "meaning": "good",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_grazie",
+                      "target": "grazie",
+                      "canonicalTarget": "grazie",
+                      "partOfSpeech": "interjection",
+                      "spans": [
+                        [
+                          93,
+                          99
+                        ]
+                      ],
+                      "meaning": "thank you",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_te",
+                      "target": "te",
+                      "canonicalTarget": "tè",
+                      "partOfSpeech": "noun",
+                      "spans": [
+                        [
+                          102,
+                          104
+                        ]
+                      ],
+                      "meaning": "tea",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              },
+              {
+                "id": "a9a9d304-edf7-4643-b81a-da4129fa7cbf",
+                "role": "player",
+                "text": "Ignatius, cosa c'è nella pentola? È un segreto?"
+              },
+              {
+                "id": "ab27709c-3a8e-4765-ae68-8408413f53cb",
+                "role": "npc",
+                "narrative": "After a pausa, Ignatius lowers his voce and takes the sedia beside you. The smile, for once, is left unattended.",
+                "narrativeWords": [
+                  {
+                    "word": "pausa",
+                    "meaning": "pause"
+                  },
+                  {
+                    "word": "voce",
+                    "meaning": "voice"
+                  },
+                  {
+                    "word": "sedia",
+                    "meaning": "chair"
+                  }
+                ],
+                "dialogue": {
+                  "speaker": "Ignatius Tallow",
+                  "native": "Sì, è un segreto. Since you ask, here is another, and it is not about soup: il cane non cammina sulla strada la sera. It goes in the grass, beside it. Anche tu hai un segreto?",
+                  "translation": "Yes, it is a secret. Since you ask, here is another, and it is not about soup: the dog does not walk on the road in the evening. It goes in the grass, beside it. Do you also have a secret?",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_anche",
+                      "target": "Anche",
+                      "canonicalTarget": "anche",
+                      "partOfSpeech": "adverb",
+                      "spans": [
+                        [
+                          151,
+                          156
+                        ]
+                      ],
+                      "meaning": "also",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              },
+              {
+                "id": "b3d13bc8-1a69-4773-b50b-0edcf0d08921",
+                "role": "player",
+                "text": "No, non ho un segreto. Ho un cane? No. Ho un gatto!"
+              },
+              {
+                "id": "e2dded5b-a035-417e-82a7-c3c0405344a4",
+                "role": "npc",
+                "narrative": "Ignatius turns to a fresh pagina and writes lentamente, as for a pacco. A mosca on the panca watches, unsigned.",
+                "narrativeWords": [
+                  {
+                    "word": "pagina",
+                    "meaning": "page"
+                  },
+                  {
+                    "word": "lentamente",
+                    "meaning": "slowly"
+                  },
+                  {
+                    "word": "pacco",
+                    "meaning": "parcel"
+                  },
+                  {
+                    "word": "mosca",
+                    "meaning": "fly"
+                  },
+                  {
+                    "word": "panca",
+                    "meaning": "bench"
+                  }
+                ],
+                "dialogue": {
+                  "speaker": "Ignatius Tallow",
+                  "native": "Un gatto, quindi. Nessun segreto, but I have written gatto in the ledger. È un gatto grande?",
+                  "translation": "A cat, then. No secret, but I have written cat in the ledger. Is it a big cat?",
+                  "translationAvailable": true,
+                  "words": []
+                },
+                "protected": false
+              }
+            ]
+          },
+          "assessment": null,
+          "xpGained": 0,
+          "replayed": false
+        }
+      }
+    }
+  },
+  "world": {
+    "currentLocationId": null,
+    "visitedLocationIds": [],
+    "completedEncounterIds": []
+  },
+  "party": [],
+  "dungeons": {},
+  "progression": {
+    "xp": 55
+  },
+  "guidebook": {
+    "the_road": {
+      "at": "2026-12-01T09:10:00.026Z",
+      "read": false
+    }
+  },
+  "told": {
+    "road_first_step": "2026-12-01T09:10:00.026Z"
+  },
+  "road": {
+    "seed": 1720533986,
+    "step": 1,
+    "at": "0,0",
+    "trail": [
+      "0,0"
+    ],
+    "cleared": [
+      "0,0"
+    ],
+    "current": null,
+    "progress": {
+      "lessons": {
+        "cafe_order": {
+          "done": 1,
+          "best": 1,
+          "last": 1,
+          "step": 1,
+          "first": 1,
+          "seen": 1
+        },
+        "cafe_food": {
+          "done": 1,
+          "best": 1,
+          "last": 1,
+          "step": 1,
+          "first": 1,
+          "seen": 1
+        },
+        "cafe_bill": {
+          "done": 1,
+          "best": 1,
+          "last": 1,
+          "step": 1,
+          "first": 1,
+          "seen": 1
+        }
+      },
+      "checkpoints": {
+        "cafe": {
+          "tries": 1,
+          "best": 1,
+          "last": 1,
+          "passed": true,
+          "step": 1,
+          "streamlined": true
+        }
+      },
+      "gates": {},
+      "recent": [
+        1
+      ],
+      "sinceReview": 0
+    },
+    "log": [
+      {
+        "step": 1,
+        "node": "0,0",
+        "place": "The Reluctant Hollow",
+        "kind": "unit",
+        "title": "Ordering",
+        "unitTitle": "Ordering",
+        "character": "Ignatius Tallow",
+        "role": "Cook Who Does One Dish",
+        "score": 1,
+        "at": "2026-12-01T09:12:45.237Z"
+      }
+    ],
+    "walk": [
+      "0,0"
+    ],
+    "hops": 0,
+    "streamlined": false,
+    "narration": "road_first_step"
+  },
+  "eggs": {
+    "walks": 0,
+    "micromort": null,
+    "bambieshart": null
+  }
+}

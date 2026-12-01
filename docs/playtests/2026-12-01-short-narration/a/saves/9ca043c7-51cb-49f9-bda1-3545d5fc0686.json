@@ -1,0 +1,865 @@
+{
+  "schemaVersion": 3,
+  "learnerId": "9ca043c7-51cb-49f9-bda1-3545d5fc0686",
+  "spellbook": {
+    "words": {
+      "c_vivo": {
+        "vocabularyId": "c_vivo",
+        "contentVersion": "curriculum-a1-1-it-v1",
+        "discoveredAt": "2026-12-01T08:54:39.651Z",
+        "discoverySource": "encounter_exposure",
+        "schedule": {
+          "ease": 2.6,
+          "repetitions": 1,
+          "intervalDays": 1,
+          "dueAt": "2026-12-02T08:55:08.252Z",
+          "lastReviewedAt": "2026-12-01T08:55:08.252Z",
+          "lastQuality": 5
+        },
+        "evidence": [
+          {
+            "at": "2026-12-01T08:55:08.252Z",
+            "kind": "dialogue",
+            "objectiveId": "origins_live__i_live",
+            "quality": 5,
+            "passed": true
+          }
+        ]
+      },
+      "c_parlo": {
+        "vocabularyId": "c_parlo",
+        "contentVersion": "curriculum-a1-1-it-v1",
+        "discoveredAt": "2026-12-01T08:55:08.252Z",
+        "discoverySource": "encounter_exposure",
+        "schedule": {
+          "ease": 2.5,
+          "repetitions": 1,
+          "intervalDays": 1,
+          "dueAt": "2026-12-02T08:55:33.573Z",
+          "lastReviewedAt": "2026-12-01T08:55:33.573Z",
+          "lastQuality": 4
+        },
+        "evidence": [
+          {
+            "at": "2026-12-01T08:55:33.573Z",
+            "kind": "dialogue",
+            "objectiveId": "origins_language__i_speak",
+            "quality": 4,
+            "passed": true
+          }
+        ]
+      }
+    },
+    "phrases": {
+      "c_sono_di": {
+        "vocabularyId": "c_sono_di",
+        "contentVersion": "curriculum-a1-1-it-v1",
+        "discoveredAt": "2026-12-01T08:54:39.651Z",
+        "discoverySource": "encounter_exposure",
+        "schedule": {
+          "ease": 2.5,
+          "repetitions": 0,
+          "intervalDays": 0,
+          "dueAt": "2026-12-01T08:54:39.651Z",
+          "lastReviewedAt": null,
+          "lastQuality": null
+        },
+        "evidence": []
+      }
+    },
+    "processedAssessments": {
+      "51d03b13-7c96-4669-ad3f-5c11c8362541": {
+        "kind": "dialogue",
+        "payloadHash": "b52074e5f06b4ed3b45948bdbbb49f4f7f50f14a6d3598c3bda7daace8a7e440",
+        "committedAt": "2026-12-01T08:55:08.252Z",
+        "response": {
+          "encounter": {
+            "id": "7b38303d-82ca-4b16-8dbe-2c494879437c",
+            "encounterId": "road_unit_origins",
+            "location": "the_long_way",
+            "partyConversation": false,
+            "road": {
+              "node": "0,0",
+              "kind": "unit",
+              "title": "Where you are from",
+              "unitId": "origins",
+              "unitTitle": "Where you are from",
+              "stageId": "a1_1",
+              "cefr": "A1",
+              "lessonId": null,
+              "place": "The Outer Glade",
+              "role": "Border Official",
+              "description": "A small, square figure wrapped in a scarf of regulation length, with a lantern that is lit in broad daylight, to be safe. Silas is a Border Official and administers a border that moved away one night and stamps papers so that it will know where to come back to."
+            },
+            "character": {
+              "id": "road_0_0_0",
+              "name": "Silas Pocket",
+              "saveable": false,
+              "voice": {
+                "kind": "creature",
+                "pick": 0.115,
+                "pitch": 1.63,
+                "rate": 0.86
+              },
+              "role": "Border Official",
+              "description": "A small, square figure wrapped in a scarf of regulation length, with a lantern that is lit in broad daylight, to be safe. Silas is a Border Official and administers a border that moved away one night and stamps papers so that it will know where to come back to."
+            },
+            "resolvedMessage": "Silas stamps something, possibly you, and waves you on.",
+            "revelation": null,
+            "companionBriefing": null,
+            "version": 2,
+            "state": "ongoing",
+            "encounter_state": "ongoing",
+            "committedPlayerTurns": 1,
+            "difficulty": 0.25,
+            "must_translate": true,
+            "hints_available": true,
+            "hints": {
+              "used": 0,
+              "remaining": 3,
+              "limit": 3,
+              "baseLimit": 3,
+              "strained": false
+            },
+            "currentObjective": {
+              "id": "origins_language__i_speak",
+              "prompt": "Tell Silas that you speak a little of their language."
+            },
+            "openObjectives": [
+              {
+                "id": "origins_language__i_speak",
+                "prompt": "Tell Silas that you speak a little of their language."
+              }
+            ],
+            "hearts": {
+              "used": 1,
+              "limit": 3
+            },
+            "exchange": {
+              "turn": 1,
+              "min": 3,
+              "max": 3,
+              "limit": 3
+            },
+            "transcript": [
+              {
+                "id": "a4e75338-d419-4f2e-801f-a07003914962",
+                "role": "npc",
+                "narrative": "You reach the Outer Glade under a grigio sky. Silas Pocket sits at a tavolo, stamping a form gently, as though tucking it in.",
+                "narrativeWords": [
+                  {
+                    "word": "grigio",
+                    "meaning": "grey"
+                  },
+                  {
+                    "word": "tavolo",
+                    "meaning": "table"
+                  }
+                ],
+                "dialogue": {
+                  "speaker": "Silas Pocket",
+                  "native": "Buongiorno! Sono di qui, e vivo qui, but my border does not. My form has a space marked ORIGIN. Will you tell me where you are from and where you live?",
+                  "translation": "Good morning! I am from here, and I live here, but my border does not. My form has a space marked ORIGIN. Will you tell me where you are from and where you live?",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_sono_di",
+                      "target": "Sono di",
+                      "canonicalTarget": "sono di",
+                      "partOfSpeech": "phrase",
+                      "spans": [
+                        [
+                          12,
+                          19
+                        ]
+                      ],
+                      "meaning": "I am from",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_vivo",
+                      "target": "vivo",
+                      "canonicalTarget": "vivo",
+                      "partOfSpeech": "verb",
+                      "spans": [
+                        [
+                          27,
+                          31
+                        ]
+                      ],
+                      "meaning": "I live",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              },
+              {
+                "id": "a4acca22-e412-40f8-b8cb-88af28ef816e",
+                "role": "player",
+                "text": "Buongiorno! Io sono di Inghilterra. Vivo a Londra."
+              },
+              {
+                "id": "c122188a-aece-4f8a-8ab3-3c955c7dcdb7",
+                "role": "npc",
+                "narrative": "Silas stamps the air beside you, politely, for the benefit of the confine. The cielo stays grigio and says nothing.",
+                "narrativeWords": [
+                  {
+                    "word": "confine",
+                    "meaning": "border"
+                  },
+                  {
+                    "word": "cielo",
+                    "meaning": "sky"
+                  },
+                  {
+                    "word": "grigio",
+                    "meaning": "grey"
+                  }
+                ],
+                "dialogue": {
+                  "speaker": "Silas Pocket",
+                  "native": "Londra! Io parlo italiano, e parlo piano. Your accent is there, and I am being very polite about it. What do you speak with me?",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_parlo",
+                      "target": "parlo",
+                      "canonicalTarget": "parlo",
+                      "partOfSpeech": "verb",
+                      "spans": [
+                        [
+                          11,
+                          16
+                        ],
+                        [
+                          29,
+                          34
+                        ]
+                      ],
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": true
+              }
+            ]
+          },
+          "assessment": {
+            "overallFeedback": "Nice work: you greeted Silas and told him where you live clearly. Just mind the little word before a country's name.",
+            "objectiveResults": [
+              {
+                "objectiveId": "origins_from__i_am_from",
+                "passed": true,
+                "corrected": true,
+                "feedback": "You used \"sono di\" well, but a country needs its article: say \"Sono dell'Inghilterra\" (or \"Sono di Londra\" for a city).",
+                "vocabularyEvidence": []
+              },
+              {
+                "objectiveId": "origins_live__i_live",
+                "passed": true,
+                "feedback": "Perfect, \"Vivo a Londra\" tells Silas where you live.",
+                "vocabularyEvidence": [
+                  {
+                    "vocabularyId": "c_vivo",
+                    "evidence": "Vivo a Londra",
+                    "quality": 5,
+                    "effectiveQuality": 5
+                  }
+                ]
+              },
+              {
+                "objectiveId": "origins_language__i_speak",
+                "passed": false,
+                "feedback": "Silas still wants to hear that you speak a little of his language, so he will kindly ask again later.",
+                "vocabularyEvidence": []
+              }
+            ],
+            "correction": {
+              "text": "Buongiorno! Io sono dell'Inghilterra. Vivo a Londra.",
+              "translation": "Good morning! I am from England. I live in London.",
+              "heartLost": true
+            }
+          },
+          "xpGained": 20,
+          "replayed": false
+        }
+      },
+      "9fd45489-126b-46a8-850b-46826086a9d2": {
+        "kind": "dialogue",
+        "payloadHash": "33467d33f65f5e51249fb0573a9011e6f123fade20fef57460831520f7725b85",
+        "committedAt": "2026-12-01T08:55:33.573Z",
+        "response": {
+          "encounter": {
+            "id": "7b38303d-82ca-4b16-8dbe-2c494879437c",
+            "encounterId": "road_unit_origins",
+            "location": "the_long_way",
+            "partyConversation": false,
+            "road": {
+              "node": "0,0",
+              "kind": "unit",
+              "title": "Where you are from",
+              "unitId": "origins",
+              "unitTitle": "Where you are from",
+              "stageId": "a1_1",
+              "cefr": "A1",
+              "lessonId": null,
+              "place": "The Outer Glade",
+              "role": "Border Official",
+              "description": "A small, square figure wrapped in a scarf of regulation length, with a lantern that is lit in broad daylight, to be safe. Silas is a Border Official and administers a border that moved away one night and stamps papers so that it will know where to come back to."
+            },
+            "character": {
+              "id": "road_0_0_0",
+              "name": "Silas Pocket",
+              "saveable": false,
+              "voice": {
+                "kind": "creature",
+                "pick": 0.115,
+                "pitch": 1.63,
+                "rate": 0.86
+              },
+              "role": "Border Official",
+              "description": "A small, square figure wrapped in a scarf of regulation length, with a lantern that is lit in broad daylight, to be safe. Silas is a Border Official and administers a border that moved away one night and stamps papers so that it will know where to come back to."
+            },
+            "resolvedMessage": "Silas stamps something, possibly you, and waves you on.",
+            "revelation": null,
+            "companionBriefing": null,
+            "version": 3,
+            "state": "resolved",
+            "encounter_state": "resolved",
+            "committedPlayerTurns": 2,
+            "difficulty": 0.30000000000000004,
+            "must_translate": false,
+            "hints_available": false,
+            "hints": {
+              "used": 0,
+              "remaining": 0,
+              "limit": 0,
+              "baseLimit": 0,
+              "strained": false
+            },
+            "currentObjective": null,
+            "openObjectives": [],
+            "hearts": {
+              "used": 2,
+              "limit": 3
+            },
+            "exchange": {
+              "turn": 2,
+              "min": 3,
+              "max": 3,
+              "limit": 3
+            },
+            "transcript": [
+              {
+                "id": "a4e75338-d419-4f2e-801f-a07003914962",
+                "role": "npc",
+                "narrative": "You reach the Outer Glade under a grigio sky. Silas Pocket sits at a tavolo, stamping a form gently, as though tucking it in.",
+                "narrativeWords": [
+                  {
+                    "word": "grigio",
+                    "meaning": "grey"
+                  },
+                  {
+                    "word": "tavolo",
+                    "meaning": "table"
+                  }
+                ],
+                "dialogue": {
+                  "speaker": "Silas Pocket",
+                  "native": "Buongiorno! Sono di qui, e vivo qui, but my border does not. My form has a space marked ORIGIN. Will you tell me where you are from and where you live?",
+                  "translation": "Good morning! I am from here, and I live here, but my border does not. My form has a space marked ORIGIN. Will you tell me where you are from and where you live?",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_sono_di",
+                      "target": "Sono di",
+                      "canonicalTarget": "sono di",
+                      "partOfSpeech": "phrase",
+                      "spans": [
+                        [
+                          12,
+                          19
+                        ]
+                      ],
+                      "meaning": "I am from",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_vivo",
+                      "target": "vivo",
+                      "canonicalTarget": "vivo",
+                      "partOfSpeech": "verb",
+                      "spans": [
+                        [
+                          27,
+                          31
+                        ]
+                      ],
+                      "meaning": "I live",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              },
+              {
+                "id": "a4acca22-e412-40f8-b8cb-88af28ef816e",
+                "role": "player",
+                "text": "Buongiorno! Io sono di Inghilterra. Vivo a Londra."
+              },
+              {
+                "id": "c122188a-aece-4f8a-8ab3-3c955c7dcdb7",
+                "role": "npc",
+                "narrative": "Silas stamps the air beside you, politely, for the benefit of the confine. The cielo stays grigio and says nothing.",
+                "narrativeWords": [
+                  {
+                    "word": "confine",
+                    "meaning": "border"
+                  },
+                  {
+                    "word": "cielo",
+                    "meaning": "sky"
+                  },
+                  {
+                    "word": "grigio",
+                    "meaning": "grey"
+                  }
+                ],
+                "dialogue": {
+                  "speaker": "Silas Pocket",
+                  "native": "Londra! Io parlo italiano, e parlo piano. Your accent is there, and I am being very polite about it. What do you speak with me?",
+                  "translation": "London! I speak Italian, and I speak slowly. Your accent is there, and I am being very polite about it. What do you speak with me?",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_parlo",
+                      "target": "parlo",
+                      "canonicalTarget": "parlo",
+                      "partOfSpeech": "verb",
+                      "spans": [
+                        [
+                          11,
+                          16
+                        ],
+                        [
+                          29,
+                          34
+                        ]
+                      ],
+                      "meaning": "I speak",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              },
+              {
+                "id": "05acecb3-0da9-47c3-bada-9db58a8f8db1",
+                "role": "player",
+                "text": "Parlo un po' italiano, sorry, I am learning!"
+              },
+              {
+                "id": "a5412a04-dd46-483e-a4d4-6e68d182275c",
+                "role": "npc",
+                "narrative": "Silas finds the timbro, stamps the wrong carta with great care, and glances at the grey cielo as though it owed him a form.",
+                "narrativeWords": [
+                  {
+                    "word": "timbro",
+                    "meaning": "stamp"
+                  },
+                  {
+                    "word": "carta",
+                    "meaning": "paper"
+                  },
+                  {
+                    "word": "cielo",
+                    "meaning": "sky"
+                  }
+                ],
+                "footnote": "Borders that have moved away are, on the whole, very forgiving of paperwork.",
+                "dialogue": {
+                  "speaker": "Silas Pocket",
+                  "native": "Un po' è abbastanza. I will stamp your Italian under London, so it knows the way back. Buona giornata, e arrivederci!",
+                  "translation": "A little is enough. I will stamp your Italian under London, so it knows the way back. Have a good day, and goodbye!",
+                  "translationAvailable": true,
+                  "words": []
+                },
+                "protected": false
+              }
+            ]
+          },
+          "assessment": {
+            "overallFeedback": "You told Silas clearly that you speak a little Italian, and you were kind about still learning. Nice work, and just keep the Italian going for the rest too!",
+            "objectiveResults": [
+              {
+                "objectiveId": "origins_language__i_speak",
+                "passed": true,
+                "feedback": "You told Silas you speak a little Italian with \"Parlo\"; just add \"di\": \"Parlo un po' di italiano.\"",
+                "vocabularyEvidence": [
+                  {
+                    "vocabularyId": "c_parlo",
+                    "evidence": "Parlo",
+                    "quality": 4,
+                    "effectiveQuality": 4
+                  }
+                ]
+              }
+            ],
+            "correction": {
+              "text": "Parlo un po' di italiano, scusi, sto imparando!",
+              "translation": "I speak a little Italian, sorry, I am learning!",
+              "heartLost": true
+            }
+          },
+          "xpGained": 35,
+          "roadResult": {
+            "kind": "unit",
+            "title": "Where you are from",
+            "score": 0.83
+          },
+          "replayed": false
+        }
+      },
+      "e46bb8b9-ccd8-42cd-8100-b848dda6fa3c": {
+        "kind": "dialogue",
+        "payloadHash": "9e5225707771f030c6abea591de1f687262f4fd9bcff623959f42d4dcb302c36",
+        "committedAt": "2026-12-01T08:55:52.446Z",
+        "response": {
+          "encounter": {
+            "id": "7b38303d-82ca-4b16-8dbe-2c494879437c",
+            "encounterId": "road_unit_origins",
+            "location": "the_long_way",
+            "partyConversation": false,
+            "road": {
+              "node": "0,0",
+              "kind": "unit",
+              "title": "Where you are from",
+              "unitId": "origins",
+              "unitTitle": "Where you are from",
+              "stageId": "a1_1",
+              "cefr": "A1",
+              "lessonId": null,
+              "place": "The Outer Glade",
+              "role": "Border Official",
+              "description": "A small, square figure wrapped in a scarf of regulation length, with a lantern that is lit in broad daylight, to be safe. Silas is a Border Official and administers a border that moved away one night and stamps papers so that it will know where to come back to."
+            },
+            "character": {
+              "id": "road_0_0_0",
+              "name": "Silas Pocket",
+              "saveable": false,
+              "voice": {
+                "kind": "creature",
+                "pick": 0.115,
+                "pitch": 1.63,
+                "rate": 0.86
+              },
+              "role": "Border Official",
+              "description": "A small, square figure wrapped in a scarf of regulation length, with a lantern that is lit in broad daylight, to be safe. Silas is a Border Official and administers a border that moved away one night and stamps papers so that it will know where to come back to."
+            },
+            "resolvedMessage": "Silas stamps something, possibly you, and waves you on.",
+            "revelation": null,
+            "companionBriefing": null,
+            "version": 4,
+            "state": "resolved",
+            "encounter_state": "resolved",
+            "committedPlayerTurns": 3,
+            "difficulty": 0.35000000000000003,
+            "must_translate": false,
+            "hints_available": false,
+            "hints": {
+              "used": 0,
+              "remaining": 0,
+              "limit": 0,
+              "baseLimit": 0,
+              "strained": false
+            },
+            "currentObjective": null,
+            "openObjectives": [],
+            "hearts": {
+              "used": 2,
+              "limit": 3
+            },
+            "exchange": {
+              "turn": 3,
+              "min": 3,
+              "max": 3,
+              "limit": 3
+            },
+            "transcript": [
+              {
+                "id": "a4e75338-d419-4f2e-801f-a07003914962",
+                "role": "npc",
+                "narrative": "You reach the Outer Glade under a grigio sky. Silas Pocket sits at a tavolo, stamping a form gently, as though tucking it in.",
+                "narrativeWords": [
+                  {
+                    "word": "grigio",
+                    "meaning": "grey"
+                  },
+                  {
+                    "word": "tavolo",
+                    "meaning": "table"
+                  }
+                ],
+                "dialogue": {
+                  "speaker": "Silas Pocket",
+                  "native": "Buongiorno! Sono di qui, e vivo qui, but my border does not. My form has a space marked ORIGIN. Will you tell me where you are from and where you live?",
+                  "translation": "Good morning! I am from here, and I live here, but my border does not. My form has a space marked ORIGIN. Will you tell me where you are from and where you live?",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_sono_di",
+                      "target": "Sono di",
+                      "canonicalTarget": "sono di",
+                      "partOfSpeech": "phrase",
+                      "spans": [
+                        [
+                          12,
+                          19
+                        ]
+                      ],
+                      "meaning": "I am from",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_vivo",
+                      "target": "vivo",
+                      "canonicalTarget": "vivo",
+                      "partOfSpeech": "verb",
+                      "spans": [
+                        [
+                          27,
+                          31
+                        ]
+                      ],
+                      "meaning": "I live",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              },
+              {
+                "id": "a4acca22-e412-40f8-b8cb-88af28ef816e",
+                "role": "player",
+                "text": "Buongiorno! Io sono di Inghilterra. Vivo a Londra."
+              },
+              {
+                "id": "c122188a-aece-4f8a-8ab3-3c955c7dcdb7",
+                "role": "npc",
+                "narrative": "Silas stamps the air beside you, politely, for the benefit of the confine. The cielo stays grigio and says nothing.",
+                "narrativeWords": [
+                  {
+                    "word": "confine",
+                    "meaning": "border"
+                  },
+                  {
+                    "word": "cielo",
+                    "meaning": "sky"
+                  },
+                  {
+                    "word": "grigio",
+                    "meaning": "grey"
+                  }
+                ],
+                "dialogue": {
+                  "speaker": "Silas Pocket",
+                  "native": "Londra! Io parlo italiano, e parlo piano. Your accent is there, and I am being very polite about it. What do you speak with me?",
+                  "translation": "London! I speak Italian, and I speak slowly. Your accent is there, and I am being very polite about it. What do you speak with me?",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_parlo",
+                      "target": "parlo",
+                      "canonicalTarget": "parlo",
+                      "partOfSpeech": "verb",
+                      "spans": [
+                        [
+                          11,
+                          16
+                        ],
+                        [
+                          29,
+                          34
+                        ]
+                      ],
+                      "meaning": "I speak",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              },
+              {
+                "id": "05acecb3-0da9-47c3-bada-9db58a8f8db1",
+                "role": "player",
+                "text": "Parlo un po' italiano, sorry, I am learning!"
+              },
+              {
+                "id": "a5412a04-dd46-483e-a4d4-6e68d182275c",
+                "role": "npc",
+                "narrative": "Silas finds the timbro, stamps the wrong carta with great care, and glances at the grey cielo as though it owed him a form.",
+                "narrativeWords": [
+                  {
+                    "word": "timbro",
+                    "meaning": "stamp"
+                  },
+                  {
+                    "word": "carta",
+                    "meaning": "paper"
+                  },
+                  {
+                    "word": "cielo",
+                    "meaning": "sky"
+                  }
+                ],
+                "footnote": "Borders that have moved away are, on the whole, very forgiving of paperwork.",
+                "dialogue": {
+                  "speaker": "Silas Pocket",
+                  "native": "Un po' è abbastanza. I will stamp your Italian under London, so it knows the way back. Buona giornata, e arrivederci!",
+                  "translation": "A little is enough. I will stamp your Italian under London, so it knows the way back. Have a good day, and goodbye!",
+                  "translationAvailable": true,
+                  "words": []
+                },
+                "protected": false
+              },
+              {
+                "id": "8ebdab91-dd8b-4a67-bb88-73ece4be58b9",
+                "role": "player",
+                "text": "Grazie! E tu, dove è il tuo confine adesso?"
+              },
+              {
+                "id": "1379e6ce-00fd-4f1d-a75a-81918bbad6b9",
+                "role": "npc",
+                "narrative": "You watch Silas stamp the empty aria, then the tavolo, to be safe. The cielo is grigio.",
+                "narrativeWords": [
+                  {
+                    "word": "aria",
+                    "meaning": "air"
+                  },
+                  {
+                    "word": "tavolo",
+                    "meaning": "table"
+                  },
+                  {
+                    "word": "cielo",
+                    "meaning": "sky"
+                  },
+                  {
+                    "word": "grigio",
+                    "meaning": "grey"
+                  }
+                ],
+                "dialogue": {
+                  "speaker": "Silas Pocket",
+                  "native": "Il mio confine è andato via, di notte. Since you are learning: some mornings a word sits in my mouth that I do not know, and it is gone by breakfast. Ti piace Londra?",
+                  "translation": "My border has gone away, at night. Since you are learning: some mornings a word sits in my mouth that I do not know, and it is gone by breakfast. Do you like London?",
+                  "translationAvailable": true,
+                  "words": []
+                },
+                "protected": false
+              }
+            ]
+          },
+          "assessment": null,
+          "xpGained": 0,
+          "replayed": false
+        }
+      }
+    }
+  },
+  "world": {
+    "currentLocationId": null,
+    "visitedLocationIds": [],
+    "completedEncounterIds": []
+  },
+  "party": [],
+  "dungeons": {},
+  "progression": {
+    "xp": 55
+  },
+  "guidebook": {
+    "the_road": {
+      "at": "2026-12-01T08:54:22.619Z",
+      "read": false
+    }
+  },
+  "told": {
+    "road_first_step": "2026-12-01T08:54:22.619Z"
+  },
+  "road": {
+    "seed": 2003581757,
+    "step": 1,
+    "at": "0,0",
+    "trail": [
+      "0,0"
+    ],
+    "cleared": [
+      "0,0"
+    ],
+    "current": null,
+    "progress": {
+      "lessons": {
+        "origins_from": {
+          "done": 1,
+          "best": 0.8333333333333334,
+          "last": 0.8333333333333334,
+          "step": 1,
+          "first": 1,
+          "seen": 1
+        },
+        "origins_live": {
+          "done": 1,
+          "best": 0.8333333333333334,
+          "last": 0.8333333333333334,
+          "step": 1,
+          "first": 1,
+          "seen": 1
+        },
+        "origins_language": {
+          "done": 1,
+          "best": 0.8333333333333334,
+          "last": 0.8333333333333334,
+          "step": 1,
+          "first": 1,
+          "seen": 1
+        }
+      },
+      "checkpoints": {
+        "origins": {
+          "tries": 1,
+          "best": 0.8333333333333334,
+          "last": 0.8333333333333334,
+          "passed": true,
+          "step": 1,
+          "streamlined": true
+        }
+      },
+      "gates": {},
+      "recent": [
+        0.8333333333333334
+      ],
+      "sinceReview": 0
+    },
+    "log": [
+      {
+        "step": 1,
+        "node": "0,0",
+        "place": "The Outer Glade",
+        "kind": "unit",
+        "title": "Where you are from",
+        "unitTitle": "Where you are from",
+        "character": "Silas Pocket",
+        "role": "Border Official",
+        "score": 0.83,
+        "at": "2026-12-01T08:55:33.574Z"
+      }
+    ],
+    "walk": [
+      "0,0"
+    ],
+    "hops": 0,
+    "streamlined": false,
+    "narration": "road_first_step"
+  }
+}

@@ -1,6 +1,6 @@
 // @vitest-environment node
 // Round 144: The Journey 2 in the store, against the real server logic (src/__tests__/roadServer.js).
-// world → the road's hub → a conversation → on rails to the next site → off the rails by the map's choice; a
+// world → the road's hub → a conversation → on rails to the next site → another site by the map's choice; a
 // conversation left and taken up again; the copy of the save in the browser, and the save put back on a server that
 // lost it.
 import { afterAll, expect, test, vi } from 'vitest';
@@ -116,7 +116,7 @@ test('with Word Pop, the default, the walk is not breathed: the conversation ope
   }
 });
 
-test('off the rails: any site ahead may be walked to, and it holds what the map said', async () => {
+test('by the map: any site ahead may be walked to, and it holds what the map said', async () => {
   const ctx = await onTheRoad();
   const { s } = ctx;
   s().onRoadArrived();

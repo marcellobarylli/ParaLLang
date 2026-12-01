@@ -2,6 +2,7 @@
 // server keeps a listed word that really stands in the narration and is not an answer, and sends it for tapping.
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { randomUUID } from 'node:crypto';
 import { FixtureProvider, createRuntime } from './helpers.js';
 import { NARRATIVE_WORDS } from '../src/learning-service.js';
 import { encounterResponseSchema } from '../src/llm/schemas.js';
@@ -34,9 +35,9 @@ test('the narration share is half the line\'s, capped, and the prompt states it 
   const c = loadGameContent({ language: 'it' });
   const base = { language: c.language, character: c.character, styleGuide: c.styleGuide, locationName: 'The Coffee Cart', vocabularyById: c.vocabularyById, objectives: c.encounter.objectives };
   const at = (ratio) => buildNarrationMessages({ ...base, targetRatio: ratio })[0].content;
-  assert.match(at(0.25), /Narrative text is English prose with a few Italian words dropped in: about 13% of its words \(in a 40-word narrative, about 5\)/);
-  assert.match(at(0.5), /about 25% of its words \(in a 40-word narrative, about 10\)/);
-  assert.match(at(0.9), /about 30% of its words \(in a 40-word narrative, about 12\)/);
+  assert.match(at(0.25), /Narrative text is English prose with a few Italian words dropped in: about 13% of its words \(in a 20-word narrative, about 3\)/);
+  assert.match(at(0.5), /about 25% of its words \(in a 20-word narrative, about 5\)/);
+  assert.match(at(0.9), /about 30% of its words \(in a 20-word narrative, about 6\)/);
   assert.match(at(0.25), /never a word the learning data below asks the player to say/);
   assert.match(at(0.25), /List every Italian word or phrase of the narrative in `narrative_words`/);
   assert.match(at(0.25), /- Narrative text is English prose; the few target-language words in it are the ones the language rules ask for/);
@@ -92,4 +93,26 @@ test('at most the limit is kept; no list, an empty list or junk leaves the line 
     const plain = await greet(t, STALL, words);
     assert.equal('narrativeWords' in plain.line, false, JSON.stringify(words));
   }
+});
+
+// Round 254: the history holds only the character's lines, so the narrator is shown its own earlier narratives in the
+// turn data and asked not to repeat them (a playtest had the same sky in every line). The greeting has none to show.
+test('a reply\'s turn data lists the narration so far; the greeting and a prompt without it are as before', async (t) => {
+  const c = loadGameContent({ language: 'it' });
+  const base = { language: c.language, character: c.character, styleGuide: c.styleGuide, locationName: 'The Coffee Cart', vocabularyById: c.vocabularyById, objectives: c.encounter.objectives, targetRatio: 0.25 };
+  const turnOf = (messages) => JSON.parse(messages.at(-1).content.split('TURN DATA: ').at(-1).trim());
+  assert.deepEqual(turnOf(buildNarrationMessages({ ...base, playerInput: 'ciao', earlierNarration: ['You stop at the cart.'] })).earlier_narration, ['You stop at the cart.']);
+  assert.equal(turnOf(buildNarrationMessages({ ...base, playerInput: 'ciao' })).earlier_narration, undefined);
+  assert.equal(turnOf(buildNarrationMessages({ ...base, earlierNarration: ['You stop at the cart.'] })).earlier_narration, undefined);
+  assert.match(buildNarrationMessages(base)[0].content, /no image, phrase or target-language word of an earlier narrative \(`earlier_narration` in the turn data\) comes back/);
+
+  const provider = new FixtureProvider();
+  const runtime = await createRuntime({ provider });
+  t.after(runtime.close);
+  const { learnerId } = await runtime.service.createOrRecoverLearner();
+  const { encounter } = await runtime.service.startEncounter(learnerId);
+  await runtime.service.submitDialogue(learnerId, { encounterId: encounter.id, version: encounter.version, attemptId: randomUUID(), message: 'Hola.' });
+  const narrations = provider.calls.filter((call) => call.options.schemaName !== 'dialogue_assessment' && call.options.schemaName !== 'location_atmosphere');
+  assert.equal(turnOf(narrations[0].messages).earlier_narration, undefined);
+  assert.deepEqual(turnOf(narrations.at(-1).messages).earlier_narration, [encounter.transcript[0].narrative]);
 });

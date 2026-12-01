@@ -32,7 +32,11 @@ export function correctionNote(language, ratio) {
 }
 
 export const ATMOSPHERE_MAX_LENGTH = 300;
-export const FOOTNOTE_MAX_LENGTH = 200; // round 081
+// Round 254: the narration of the conversation so far. The history the model is given holds only the character's
+// lines, so it could not see its own earlier narratives and repeated them (the same sky in every line of a playtest);
+// the turn data now lists them, so that none is repeated.
+const earlierNarration = (current) => current.transcript.filter((item) => item.role === 'npc' && typeof item.narrative === 'string' && item.narrative.trim()).map((item) => item.narrative.trim());
+export const FOOTNOTE_MAX_LENGTH = 120; // round 081; round 254 (a footnote of under 15 words) from 200
 // Round 129: beginner mode. A conversation's hearts, each of which pays for one corrected answer, and the longest
 // correction kept. CORRECTED_NOTE is told to the narrator when a correction closed an objective.
 // Round 130: the narration's tappable words. A listed word is kept when it is short, has a short meaning and stands
@@ -1606,6 +1610,7 @@ export class LearningService {
           objectives: this.voiced(remaining, current.known),
           vocabularyById: this.lookup,
           conversationHistory: history,
+          earlierNarration: earlierNarration(current), // round 254
           playerInput: message,
           ...this.shareOf(nextTurns, definition, current),
           decision,
@@ -1728,6 +1733,7 @@ export class LearningService {
       objectives: this.voiced(objectives, current.known),
       vocabularyById: this.lookup,
       conversationHistory: history,
+      earlierNarration: earlierNarration(current), // round 254
       playerInput: message,
       ...this.shareOf(nextTurns, definition, current),
       ambientEntries: definition.ambientEntries,
@@ -1780,6 +1786,7 @@ export class LearningService {
       objectives: [],
       vocabularyById: this.lookup,
       conversationHistory: history,
+      earlierNarration: earlierNarration(current), // round 254
       playerInput: message,
       ...this.shareOf(turn, definition, current),
       ambientEntries: definition.ambientEntries,
