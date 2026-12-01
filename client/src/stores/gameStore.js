@@ -781,6 +781,7 @@ export function createGameStore({ api: givenApi, storage: baseStorage = browserS
       // Round 153: strict or light checking of answers, sent with each answer.
       setLight: (on) => set({ display: persist({ ...get().display, light: on === true }) }), // round 198: light is the default
       setFollow: (on) => set({ display: persist({ ...get().display, follow: on !== false }) }),
+      setWordReveal: (on) => set({ display: persist({ ...get().display, wordReveal: on !== false }) }),
       setGlitch: (on) => set({ display: persist({ ...get().display, glitch: on === true }) }), // round 205
       setDev: (on) => set({ display: persist({ ...get().display, dev: on === true }) }), // round 213: developer mode
       // Round 214: the breathing while a reply is on its way.

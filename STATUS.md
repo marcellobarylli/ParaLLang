@@ -34,6 +34,17 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-12-01: words one at a time, in both languages; the portfolio trailer
+
+**A character's new line now appears one word at a time, in both languages together** (the owner: "that is the
+spirit of ParaLLang"): the colour-matched line and its translation are revealed sentence pair by sentence pair, each
+pair spread over the same steps on both sides (`client/src/wordReveal.js`, `BilingualText.jsx`); a line read before
+its translation keeps its words, uncoloured, and takes its colours as the translation arrives. On by default; Settings,
+Display and controls, "Words one at a time, in both languages". Web client only, **not on a phone**. The owner's
+portfolio trailer (a looping GIF and an MP4) is served from `client/public/trailer/` and made by
+`client/scripts/trailer/`; `LICENSE` is all rights reserved (the owner's choice), and the repository goes private once
+the owner's GitHub Pro is active (about 2026-12-04).
+
 ## Addendum 2026-12-01: round 254, the narration halved
 
 The narrator's text around a conversation is half as long: the scene set at the start, the narration between lines

@@ -41,9 +41,9 @@ seg stitch   "$TAKE/stitch"   14 156 2.3
 seg rise     "$TAKE/follower" 78 62 1
 # The conversation panel's text, about at its own size in the GIF: 560 x 315 CSS pixels of it.
 HUB=$(crop 1440 330 1120)
-join_runs hub "$TAKE/follower-talks" 18 20 "$HUB" "$TAKE/follower-translated" 0 48 "$HUB"
-VESSEL=$(crop 1440 680 1120)
-join_runs vessel "$DESCENT/vessel-reply" 0 18 "$VESSEL" "$DESCENT/vessel-said" 0 24 "$VESSEL" "$DESCENT/vessel-translated" 0 36 "$VESSEL"
+join_runs hub "$TAKE/follower-talks" 18 20 "$HUB" "$TAKE/follower-translated" 0 62 "$HUB"
+VESSEL=$(crop 1440 760 1120)
+join_runs vessel "$DESCENT/vessel-reply" 0 18 "$VESSEL" "$DESCENT/vessel-said" 0 24 "$VESSEL" "$DESCENT/vessel-translated" 0 50 "$VESSEL"
 seg descent  "$DESCENT/descent" 0 148 1.3
 # The title: black, then the name fades in slowly, is held, and goes; the loop opens on the boids out of black.
 ffmpeg -loglevel error -y -loop 1 -framerate 15 -i "$TITLE" -t 5.6 \
@@ -61,8 +61,7 @@ prev="[n0]"
 for i in $(seq 1 $((${#inputs[@]} - 1))); do
   d=$(dur "${inputs[$((i - 1))]}")
   offset=$(python3 -c "print(round($offset + $d - $X, 3))")
-  fade=fade; [ "${inputs[$i]}" = hub ] && fade=zoomin
-  filter+="${prev}[n$i]xfade=transition=${fade}:duration=${X}:offset=${offset}[v$i];"
+  filter+="${prev}[n$i]xfade=transition=fade:duration=${X}:offset=${offset}[v$i];"
   prev="[v$i]"
 done
 total=$(python3 -c "print(round($offset + $(dur descent), 3))")
