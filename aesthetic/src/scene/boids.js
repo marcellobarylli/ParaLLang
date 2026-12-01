@@ -102,17 +102,26 @@ export const BOID_SHAPES = Object.freeze({
   cuboid: () => new BoxGeometry(0.4, 0.3, 0.95),
 });
 
-// The owner (2026-12-01): a hunter is a red arrow, the same size as before (about one unit long, pointing along +z,
-// the way it flies): a four-sided head on a square shaft. It is not one of the flocks' shapes.
-function arrow() {
-  const head = new ConeGeometry(0.32, 0.5, 4).applyMatrix4(ALONG).translate(0, 0, 0.2).toNonIndexed();
-  const shaft = new BoxGeometry(0.13, 0.13, 0.55).translate(0, 0, -0.3).toNonIndexed();
+// The owner (2026-12-01): a hunter is a red tetrahedron, the same size as before, one point forward (along +z, the way
+// it flies): a three-sided pyramid. It is not one of the flocks' shapes.
+function pointed() {
+  const tip = [0, 0, 0.6];
+  const back = [0, 1, 2].map((k) => [Math.cos((k / 3) * Math.PI * 2 + Math.PI / 2) * 0.48, Math.sin((k / 3) * Math.PI * 2 + Math.PI / 2) * 0.48, -0.35]);
+  const faces = [[tip, back[0], back[1]], [tip, back[1], back[2]], [tip, back[2], back[0]], [back[0], back[2], back[1]]];
+  const middle = [0, 0, (0.6 - 0.35 * 3) / 4];
+  const out = [];
+  for (const [a, b, c] of faces) {
+    // Each face turned outward: its normal points away from the middle.
+    const n = [(b[1] - a[1]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[1] - a[1]), (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]), (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])];
+    const outward = [0, 1, 2].reduce((sum, k) => sum + n[k] * ((a[k] + b[k] + c[k]) / 3 - middle[k]), 0) > 0;
+    out.push(...a, ...(outward ? b : c), ...(outward ? c : b));
+  }
   const g = new BufferGeometry();
-  g.setAttribute('position', new Float32BufferAttribute([...head.attributes.position.array, ...shaft.attributes.position.array], 3));
+  g.setAttribute('position', new Float32BufferAttribute(out, 3));
   return g;
 }
-export const HUNTER = Object.freeze({ shape: 'arrow', colour: Object.freeze([0.86, 0.12, 0.1]) });
-const SHAPES = { ...BOID_SHAPES, arrow };
+export const HUNTER = Object.freeze({ shape: 'pointed tetrahedron', colour: Object.freeze([0.86, 0.12, 0.1]) });
+const SHAPES = { ...BOID_SHAPES, [HUNTER.shape]: pointed };
 
 /** A shape's triangles, flat-shaded: { positions, normals } as flat arrays, one vertex per corner of a face. */
 export function boidShape(name, scale = BOIDS.scale) {
@@ -518,7 +527,7 @@ export function createBoids(world, { terrain = world.terrain, obstacles = [], fl
       old.mesh.geometry.dispose();
       old.mesh.material.dispose();
     }
-    // A red arrow (HUNTER). The two draws that once chose its shape and hue are still made, so the flocks' draws
+    // A red tetrahedron (HUNTER). The two draws that once chose its shape and hue are still made, so the flocks' draws
     // after them are what they were.
     rng.next();
     rng.next();

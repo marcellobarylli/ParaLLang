@@ -3,7 +3,7 @@
 // out of the trees and the great mushrooms; a flock swoops low now and then; a flock left behind is replaced.
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { BOIDS, BOID_SHAPES, boidShape, createBoids, createEndlessWorld, flockSize, pastel } from '../src/index.js';
+import { BOIDS, BOID_SHAPES, HUNTER, boidShape, createBoids, createEndlessWorld, flockSize, pastel } from '../src/index.js';
 import { createTerrain } from '../../server/src/road/terrain.js';
 import { createRandom } from '../src/util/random.js';
 
@@ -168,7 +168,7 @@ describe('the boid flocks', () => {
 // Round 248: the hunters: single boids three times the size and 1.3 times as fast, that chase the flocks; the boids
 // flee them, so a flock opens round a hunter and closes again behind it.
 describe('the hunters', () => {
-  test('two, alone, three times a boid\'s size, red arrows, deeper than a flock\'s', () => {
+  test('two, alone, three times a boid\'s size, red tetrahedra, deeper than a flock\'s', () => {
     const world = createEndlessWorld({ terrain });
     const boids = createBoids(world, { seed: 3 });
     boids.update(0.05, cameraAt(spot('open')));
@@ -181,12 +181,15 @@ describe('the hunters', () => {
       assert.ok(Math.abs(reach / small - 3) < 1e-6, 'three times the size of a boid of its shape');
       assert.equal(meshes[h].geometry.attributes.position.count, boidShape(hunter.shape).positions.length / 3, 'one solid');
       assert.ok(Math.min(...hunter.colour) < 0.6, 'deeper than a pastel flock');
-      // The owner (2026-12-01): every hunter is a red arrow, about a unit long before scaling, pointing along +z.
-      assert.equal(hunter.shape, 'arrow');
+      // The owner (2026-12-01): every hunter is a red tetrahedron with a point forward (+z, the way it flies).
+      assert.equal(hunter.shape, HUNTER.shape);
       assert.ok(hunter.colour[0] > 0.8 && hunter.colour[1] < 0.2 && hunter.colour[2] < 0.2, 'red');
-      const zs = boidShape('arrow', 1).positions.filter((value, i) => i % 3 === 2);
-      assert.ok(Math.max(...zs) - Math.min(...zs) > 0.9 && Math.max(...zs) - Math.min(...zs) < 1.2, 'about a unit long');
-      assert.ok(!Object.keys(BOID_SHAPES).includes('arrow'), 'not one of the flocks\' shapes');
+      const corners = boidShape(HUNTER.shape, 1).positions;
+      const points = new Set(corners.map((value, i, all) => (i % 3 === 0 ? all.slice(i, i + 3).map((v) => v.toFixed(3)).join(',') : null)).filter(Boolean));
+      assert.equal(points.size, 4, 'four corners: a tetrahedron');
+      const zs = corners.filter((value, i) => i % 3 === 2);
+      assert.equal(corners.filter((value, i) => i % 3 === 2 && Math.abs(value - Math.max(...zs)) < 1e-6).length % 3, 0, 'one point at the front');
+      assert.ok(!Object.keys(BOID_SHAPES).includes(HUNTER.shape), 'not one of the flocks\' shapes');
     });
   });
 
