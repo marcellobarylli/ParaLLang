@@ -1,0 +1,1245 @@
+{
+  "schemaVersion": 3,
+  "learnerId": "ac16c234-1f06-4bd3-9014-27e17680c8a5",
+  "spellbook": {
+    "words": {
+      "c_vorrei": {
+        "vocabularyId": "c_vorrei",
+        "contentVersion": "curriculum-a1-1-it-v1",
+        "discoveredAt": "2026-12-01T09:10:17.499Z",
+        "discoverySource": "encounter_exposure",
+        "schedule": {
+          "ease": 2.6,
+          "repetitions": 1,
+          "intervalDays": 1,
+          "dueAt": "2026-12-02T09:11:38.666Z",
+          "lastReviewedAt": "2026-12-01T09:11:38.666Z",
+          "lastQuality": 5
+        },
+        "evidence": [
+          {
+            "at": "2026-12-01T09:11:38.666Z",
+            "kind": "dialogue",
+            "objectiveId": "cafe_order__i_would_like",
+            "quality": 5,
+            "passed": true
+          }
+        ]
+      },
+      "c_prendo": {
+        "vocabularyId": "c_prendo",
+        "contentVersion": "curriculum-a1-1-it-v1",
+        "discoveredAt": "2026-12-01T09:10:17.499Z",
+        "discoverySource": "encounter_exposure",
+        "schedule": {
+          "ease": 2.5,
+          "repetitions": 0,
+          "intervalDays": 0,
+          "dueAt": "2026-12-01T09:10:17.499Z",
+          "lastReviewedAt": null,
+          "lastQuality": null
+        },
+        "evidence": []
+      },
+      "c_buono": {
+        "vocabularyId": "c_buono",
+        "contentVersion": "curriculum-a1-1-it-v1",
+        "discoveredAt": "2026-12-01T09:10:17.499Z",
+        "discoverySource": "encounter_exposure",
+        "schedule": {
+          "ease": 2.6,
+          "repetitions": 1,
+          "intervalDays": 1,
+          "dueAt": "2026-12-02T09:12:26.387Z",
+          "lastReviewedAt": "2026-12-01T09:12:26.387Z",
+          "lastQuality": 5
+        },
+        "evidence": [
+          {
+            "at": "2026-12-01T09:12:26.387Z",
+            "kind": "dialogue",
+            "objectiveId": "cafe_bill__it_was_good",
+            "quality": 5,
+            "passed": true
+          }
+        ]
+      },
+      "c_te": {
+        "vocabularyId": "c_te",
+        "contentVersion": "curriculum-a1-1-it-v1",
+        "discoveredAt": "2026-12-01T09:12:26.387Z",
+        "discoverySource": "encounter_exposure",
+        "schedule": {
+          "ease": 2.5,
+          "repetitions": 0,
+          "intervalDays": 0,
+          "dueAt": "2026-12-01T09:12:26.387Z",
+          "lastReviewedAt": null,
+          "lastQuality": null
+        },
+        "evidence": []
+      }
+    },
+    "phrases": {
+      "c_cosa_ce": {
+        "vocabularyId": "c_cosa_ce",
+        "contentVersion": "curriculum-a1-1-it-v1",
+        "discoveredAt": "2026-12-01T09:11:38.666Z",
+        "discoverySource": "dialogue_assessment",
+        "schedule": {
+          "ease": 2.6,
+          "repetitions": 1,
+          "intervalDays": 1,
+          "dueAt": "2026-12-02T09:11:38.666Z",
+          "lastReviewedAt": "2026-12-01T09:11:38.666Z",
+          "lastQuality": 5
+        },
+        "evidence": [
+          {
+            "at": "2026-12-01T09:11:38.666Z",
+            "kind": "dialogue",
+            "objectiveId": "cafe_food__what_is_there",
+            "quality": 5,
+            "passed": true
+          }
+        ]
+      }
+    },
+    "processedAssessments": {
+      "f4b54318-a25d-4d18-9ad9-761908e59af2": {
+        "kind": "dialogue",
+        "payloadHash": "0b48793b66ac61884ce6f87dd26d9a1430c21bb52fc3cce074fcd11590a114e1",
+        "committedAt": "2026-12-01T09:11:38.666Z",
+        "response": {
+          "encounter": {
+            "id": "7f4d48a4-98c8-47a6-8330-c34e16bef675",
+            "encounterId": "road_unit_cafe",
+            "location": "the_long_way",
+            "partyConversation": false,
+            "road": {
+              "node": "0,0",
+              "kind": "unit",
+              "title": "Ordering",
+              "unitId": "cafe",
+              "unitTitle": "Ordering",
+              "stageId": "a1_1",
+              "cefr": "A1",
+              "lessonId": null,
+              "place": "The Hopeful Stile",
+              "role": "Tea Lady of the Crossroads",
+              "description": "A tall, folded person in an apron stiff with official starch, carrying a bag that clinks in an administrative way. Silas is a Tea Lady of the Crossroads and serves refreshment to travellers who cannot decide, and has regulars."
+            },
+            "character": {
+              "id": "road_0_0_0",
+              "name": "Silas Inkpen",
+              "saveable": false,
+              "voice": {
+                "kind": "creature",
+                "pick": 0.466,
+                "pitch": 1.02,
+                "rate": 0.92
+              },
+              "role": "Tea Lady of the Crossroads",
+              "description": "A tall, folded person in an apron stiff with official starch, carrying a bag that clinks in an administrative way. Silas is a Tea Lady of the Crossroads and serves refreshment to travellers who cannot decide, and has regulars."
+            },
+            "resolvedMessage": "Silas makes a careful note, underlines it twice and steps out of your way.",
+            "revelation": null,
+            "companionBriefing": null,
+            "version": 2,
+            "state": "ongoing",
+            "encounter_state": "ongoing",
+            "committedPlayerTurns": 1,
+            "difficulty": 0.25,
+            "must_translate": true,
+            "hints_available": true,
+            "hints": {
+              "used": 0,
+              "remaining": 3,
+              "limit": 3,
+              "baseLimit": 3,
+              "strained": false
+            },
+            "currentObjective": {
+              "id": "cafe_bill__it_was_good",
+              "prompt": "Tell Silas that it was good."
+            },
+            "openObjectives": [
+              {
+                "id": "cafe_bill__it_was_good",
+                "prompt": "Tell Silas that it was good."
+              }
+            ],
+            "hearts": {
+              "used": 0,
+              "limit": 3
+            },
+            "exchange": {
+              "turn": 1,
+              "min": 3,
+              "max": 3,
+              "limit": 3
+            },
+            "transcript": [
+              {
+                "id": "1c4fe5cf-0508-4f19-bdfa-a1f8cf54275b",
+                "role": "npc",
+                "narrative": "Rain hammers the tettoia above The Hopeful Stile, where Silas stands over a covered vassoio with the patience of someone paid by the hour.",
+                "narrativeWords": [
+                  {
+                    "word": "tettoia",
+                    "meaning": "canopy, shelter roof"
+                  },
+                  {
+                    "word": "vassoio",
+                    "meaning": "tray"
+                  }
+                ],
+                "footnote": "Rain, in these parts, is treated as a regular who never orders anything.",
+                "dialogue": {
+                  "speaker": "Silas Inkpen",
+                  "native": "Buongiorno! Vorrei a dry morning, but prendo the rain. There is food under this cloth, and it is buono. What can I get you?",
+                  "translation": "Good morning! I would like a dry morning, but I take the rain. There is food under this cloth, and it is good. What can I get you?",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_vorrei",
+                      "target": "Vorrei",
+                      "canonicalTarget": "vorrei",
+                      "partOfSpeech": "verb",
+                      "spans": [
+                        [
+                          12,
+                          18
+                        ]
+                      ],
+                      "meaning": "I would like",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_prendo",
+                      "target": "prendo",
+                      "canonicalTarget": "prendo",
+                      "partOfSpeech": "verb",
+                      "spans": [
+                        [
+                          38,
+                          44
+                        ]
+                      ],
+                      "meaning": "I'll have",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_buono",
+                      "target": "buono",
+                      "canonicalTarget": "buono",
+                      "partOfSpeech": "adjective",
+                      "spans": [
+                        [
+                          97,
+                          102
+                        ]
+                      ],
+                      "meaning": "good",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              },
+              {
+                "id": "31eacf2b-af9b-4dc1-8df0-f8974d2c06b9",
+                "role": "player",
+                "text": "Buongiorno Silas! Vorrei ordinare, per favore. Cosa c'è da mangiare?"
+              },
+              {
+                "id": "2a8acccd-b47c-443b-bfe0-25dcd35de078",
+                "role": "npc",
+                "narrative": "Your piatto is empty now, and rain drums on the awning. Silas hovers beside it with a matita, holding a small biscotto at the ready.",
+                "narrativeWords": [
+                  {
+                    "word": "piatto",
+                    "meaning": "plate"
+                  },
+                  {
+                    "word": "matita",
+                    "meaning": "pencil"
+                  },
+                  {
+                    "word": "biscotto",
+                    "meaning": "biscuit"
+                  }
+                ],
+                "dialogue": {
+                  "speaker": "Silas Inkpen",
+                  "native": "Prego! The biscuit is for a very correct order. I hover because my form needs a verdict. Allora, com'è il cibo?",
+                  "translationAvailable": true,
+                  "words": []
+                },
+                "protected": true
+              }
+            ]
+          },
+          "assessment": {
+            "overallFeedback": "Lovely work! You greeted Silas, said politely that you would like to order, and asked what there is to eat, all in good Italian.",
+            "objectiveResults": [
+              {
+                "objectiveId": "cafe_order__i_would_like",
+                "passed": true,
+                "feedback": "You told Silas politely that you would like to order, using \"Vorrei ordinare\" and \"per favore\".",
+                "vocabularyEvidence": [
+                  {
+                    "vocabularyId": "c_vorrei",
+                    "evidence": "Vorrei ordinare",
+                    "quality": 5,
+                    "effectiveQuality": 5
+                  }
+                ]
+              },
+              {
+                "objectiveId": "cafe_food__what_is_there",
+                "passed": true,
+                "feedback": "You asked what there is to eat correctly with \"Cosa c'è da mangiare?\".",
+                "vocabularyEvidence": [
+                  {
+                    "vocabularyId": "c_cosa_ce",
+                    "evidence": "Cosa c'è da mangiare",
+                    "quality": 5,
+                    "effectiveQuality": 5
+                  }
+                ]
+              },
+              {
+                "objectiveId": "cafe_bill__it_was_good",
+                "passed": false,
+                "feedback": "You haven't yet told Silas that the food was good; this will come up again later, once you have eaten.",
+                "vocabularyEvidence": []
+              }
+            ]
+          },
+          "xpGained": 20,
+          "replayed": false
+        }
+      },
+      "ef542c59-9fec-4b8f-927a-6d5d41b400d2": {
+        "kind": "dialogue",
+        "payloadHash": "c2c24ea805fc8e5d6a2ebaac0201c15ff540df872d2c279506ee4b4d5549171a",
+        "committedAt": "2026-12-01T09:12:26.387Z",
+        "response": {
+          "encounter": {
+            "id": "7f4d48a4-98c8-47a6-8330-c34e16bef675",
+            "encounterId": "road_unit_cafe",
+            "location": "the_long_way",
+            "partyConversation": false,
+            "road": {
+              "node": "0,0",
+              "kind": "unit",
+              "title": "Ordering",
+              "unitId": "cafe",
+              "unitTitle": "Ordering",
+              "stageId": "a1_1",
+              "cefr": "A1",
+              "lessonId": null,
+              "place": "The Hopeful Stile",
+              "role": "Tea Lady of the Crossroads",
+              "description": "A tall, folded person in an apron stiff with official starch, carrying a bag that clinks in an administrative way. Silas is a Tea Lady of the Crossroads and serves refreshment to travellers who cannot decide, and has regulars."
+            },
+            "character": {
+              "id": "road_0_0_0",
+              "name": "Silas Inkpen",
+              "saveable": false,
+              "voice": {
+                "kind": "creature",
+                "pick": 0.466,
+                "pitch": 1.02,
+                "rate": 0.92
+              },
+              "role": "Tea Lady of the Crossroads",
+              "description": "A tall, folded person in an apron stiff with official starch, carrying a bag that clinks in an administrative way. Silas is a Tea Lady of the Crossroads and serves refreshment to travellers who cannot decide, and has regulars."
+            },
+            "resolvedMessage": "Silas makes a careful note, underlines it twice and steps out of your way.",
+            "revelation": null,
+            "companionBriefing": null,
+            "version": 3,
+            "state": "resolved",
+            "encounter_state": "resolved",
+            "committedPlayerTurns": 2,
+            "difficulty": 0.30000000000000004,
+            "must_translate": false,
+            "hints_available": false,
+            "hints": {
+              "used": 0,
+              "remaining": 0,
+              "limit": 0,
+              "baseLimit": 0,
+              "strained": false
+            },
+            "currentObjective": null,
+            "openObjectives": [],
+            "hearts": {
+              "used": 0,
+              "limit": 3
+            },
+            "exchange": {
+              "turn": 2,
+              "min": 3,
+              "max": 3,
+              "limit": 3
+            },
+            "transcript": [
+              {
+                "id": "1c4fe5cf-0508-4f19-bdfa-a1f8cf54275b",
+                "role": "npc",
+                "narrative": "Rain hammers the tettoia above The Hopeful Stile, where Silas stands over a covered vassoio with the patience of someone paid by the hour.",
+                "narrativeWords": [
+                  {
+                    "word": "tettoia",
+                    "meaning": "canopy, shelter roof"
+                  },
+                  {
+                    "word": "vassoio",
+                    "meaning": "tray"
+                  }
+                ],
+                "footnote": "Rain, in these parts, is treated as a regular who never orders anything.",
+                "dialogue": {
+                  "speaker": "Silas Inkpen",
+                  "native": "Buongiorno! Vorrei a dry morning, but prendo the rain. There is food under this cloth, and it is buono. What can I get you?",
+                  "translation": "Good morning! I would like a dry morning, but I take the rain. There is food under this cloth, and it is good. What can I get you?",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_vorrei",
+                      "target": "Vorrei",
+                      "canonicalTarget": "vorrei",
+                      "partOfSpeech": "verb",
+                      "spans": [
+                        [
+                          12,
+                          18
+                        ]
+                      ],
+                      "meaning": "I would like",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_prendo",
+                      "target": "prendo",
+                      "canonicalTarget": "prendo",
+                      "partOfSpeech": "verb",
+                      "spans": [
+                        [
+                          38,
+                          44
+                        ]
+                      ],
+                      "meaning": "I'll have",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_buono",
+                      "target": "buono",
+                      "canonicalTarget": "buono",
+                      "partOfSpeech": "adjective",
+                      "spans": [
+                        [
+                          97,
+                          102
+                        ]
+                      ],
+                      "meaning": "good",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              },
+              {
+                "id": "31eacf2b-af9b-4dc1-8df0-f8974d2c06b9",
+                "role": "player",
+                "text": "Buongiorno Silas! Vorrei ordinare, per favore. Cosa c'è da mangiare?"
+              },
+              {
+                "id": "2a8acccd-b47c-443b-bfe0-25dcd35de078",
+                "role": "npc",
+                "narrative": "Your piatto is empty now, and rain drums on the awning. Silas hovers beside it with a matita, holding a small biscotto at the ready.",
+                "narrativeWords": [
+                  {
+                    "word": "piatto",
+                    "meaning": "plate"
+                  },
+                  {
+                    "word": "matita",
+                    "meaning": "pencil"
+                  },
+                  {
+                    "word": "biscotto",
+                    "meaning": "biscuit"
+                  }
+                ],
+                "dialogue": {
+                  "speaker": "Silas Inkpen",
+                  "native": "Prego! The biscuit is for a very correct order. I hover because my form needs a verdict. Allora, com'è il cibo?",
+                  "translation": "You're welcome! The biscuit is for a very correct order. I hover because my form needs a verdict. So, how is the food?",
+                  "translationAvailable": true,
+                  "words": []
+                },
+                "protected": false
+              },
+              {
+                "id": "a4bbe551-c31e-4e99-8bb2-8d64498e35d8",
+                "role": "player",
+                "text": "Il cibo è buono! Era molto buono, grazie. Il biscotto è per me?"
+              },
+              {
+                "id": "1f501a65-65f3-4e8c-b623-f17224e545a1",
+                "role": "npc",
+                "narrative": "You pocket the approval and step out, a borrowed ombrello overhead, and the strada takes you on, wetter than advertised.",
+                "narrativeWords": [
+                  {
+                    "word": "ombrello",
+                    "meaning": "umbrella"
+                  },
+                  {
+                    "word": "strada",
+                    "meaning": "road"
+                  }
+                ],
+                "dialogue": {
+                  "speaker": "Silas Inkpen",
+                  "native": "Sì, il biscotto è per te! The verdict is official, and my pencil is relieved. You said the food was good, so go with my blessing. Arrivederci!",
+                  "translation": "Yes, the biscuit is for you! The verdict is official, and my pencil is relieved. You said the food was good, so go with my blessing. Goodbye!",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_te",
+                      "target": "te",
+                      "canonicalTarget": "tè",
+                      "partOfSpeech": "noun",
+                      "spans": [
+                        [
+                          22,
+                          24
+                        ]
+                      ],
+                      "meaning": "tea",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              }
+            ]
+          },
+          "assessment": {
+            "overallFeedback": "Lovely answer! You gave Silas a clear verdict on the food and even asked about the biscuit, all in good Italian.",
+            "objectiveResults": [
+              {
+                "objectiveId": "cafe_bill__it_was_good",
+                "passed": true,
+                "feedback": "Well done, you told Silas the food was good in Italian with \"Il cibo è buono!\" and \"Era molto buono\".",
+                "vocabularyEvidence": [
+                  {
+                    "vocabularyId": "c_buono",
+                    "evidence": "Era molto buono, grazie.",
+                    "quality": 5,
+                    "effectiveQuality": 5
+                  }
+                ]
+              }
+            ]
+          },
+          "xpGained": 35,
+          "roadResult": {
+            "kind": "unit",
+            "title": "Ordering",
+            "score": 1
+          },
+          "replayed": false
+        }
+      },
+      "aa64b2b1-f5bc-4176-8bea-2b4df435c6ae": {
+        "kind": "dialogue",
+        "payloadHash": "9faea49d675038f2cf2f92ee972c040fc8685c1b26c38f3ce39dac17214fe8b5",
+        "committedAt": "2026-12-01T09:13:07.164Z",
+        "response": {
+          "encounter": {
+            "id": "7f4d48a4-98c8-47a6-8330-c34e16bef675",
+            "encounterId": "road_unit_cafe",
+            "location": "the_long_way",
+            "partyConversation": false,
+            "road": {
+              "node": "0,0",
+              "kind": "unit",
+              "title": "Ordering",
+              "unitId": "cafe",
+              "unitTitle": "Ordering",
+              "stageId": "a1_1",
+              "cefr": "A1",
+              "lessonId": null,
+              "place": "The Hopeful Stile",
+              "role": "Tea Lady of the Crossroads",
+              "description": "A tall, folded person in an apron stiff with official starch, carrying a bag that clinks in an administrative way. Silas is a Tea Lady of the Crossroads and serves refreshment to travellers who cannot decide, and has regulars."
+            },
+            "character": {
+              "id": "road_0_0_0",
+              "name": "Silas Inkpen",
+              "saveable": false,
+              "voice": {
+                "kind": "creature",
+                "pick": 0.466,
+                "pitch": 1.02,
+                "rate": 0.92
+              },
+              "role": "Tea Lady of the Crossroads",
+              "description": "A tall, folded person in an apron stiff with official starch, carrying a bag that clinks in an administrative way. Silas is a Tea Lady of the Crossroads and serves refreshment to travellers who cannot decide, and has regulars."
+            },
+            "resolvedMessage": "Silas makes a careful note, underlines it twice and steps out of your way.",
+            "revelation": null,
+            "companionBriefing": null,
+            "version": 4,
+            "state": "resolved",
+            "encounter_state": "resolved",
+            "committedPlayerTurns": 3,
+            "difficulty": 0.35000000000000003,
+            "must_translate": false,
+            "hints_available": false,
+            "hints": {
+              "used": 0,
+              "remaining": 0,
+              "limit": 0,
+              "baseLimit": 0,
+              "strained": false
+            },
+            "currentObjective": null,
+            "openObjectives": [],
+            "hearts": {
+              "used": 0,
+              "limit": 3
+            },
+            "exchange": {
+              "turn": 3,
+              "min": 3,
+              "max": 3,
+              "limit": 3
+            },
+            "transcript": [
+              {
+                "id": "1c4fe5cf-0508-4f19-bdfa-a1f8cf54275b",
+                "role": "npc",
+                "narrative": "Rain hammers the tettoia above The Hopeful Stile, where Silas stands over a covered vassoio with the patience of someone paid by the hour.",
+                "narrativeWords": [
+                  {
+                    "word": "tettoia",
+                    "meaning": "canopy, shelter roof"
+                  },
+                  {
+                    "word": "vassoio",
+                    "meaning": "tray"
+                  }
+                ],
+                "footnote": "Rain, in these parts, is treated as a regular who never orders anything.",
+                "dialogue": {
+                  "speaker": "Silas Inkpen",
+                  "native": "Buongiorno! Vorrei a dry morning, but prendo the rain. There is food under this cloth, and it is buono. What can I get you?",
+                  "translation": "Good morning! I would like a dry morning, but I take the rain. There is food under this cloth, and it is good. What can I get you?",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_vorrei",
+                      "target": "Vorrei",
+                      "canonicalTarget": "vorrei",
+                      "partOfSpeech": "verb",
+                      "spans": [
+                        [
+                          12,
+                          18
+                        ]
+                      ],
+                      "meaning": "I would like",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_prendo",
+                      "target": "prendo",
+                      "canonicalTarget": "prendo",
+                      "partOfSpeech": "verb",
+                      "spans": [
+                        [
+                          38,
+                          44
+                        ]
+                      ],
+                      "meaning": "I'll have",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_buono",
+                      "target": "buono",
+                      "canonicalTarget": "buono",
+                      "partOfSpeech": "adjective",
+                      "spans": [
+                        [
+                          97,
+                          102
+                        ]
+                      ],
+                      "meaning": "good",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              },
+              {
+                "id": "31eacf2b-af9b-4dc1-8df0-f8974d2c06b9",
+                "role": "player",
+                "text": "Buongiorno Silas! Vorrei ordinare, per favore. Cosa c'è da mangiare?"
+              },
+              {
+                "id": "2a8acccd-b47c-443b-bfe0-25dcd35de078",
+                "role": "npc",
+                "narrative": "Your piatto is empty now, and rain drums on the awning. Silas hovers beside it with a matita, holding a small biscotto at the ready.",
+                "narrativeWords": [
+                  {
+                    "word": "piatto",
+                    "meaning": "plate"
+                  },
+                  {
+                    "word": "matita",
+                    "meaning": "pencil"
+                  },
+                  {
+                    "word": "biscotto",
+                    "meaning": "biscuit"
+                  }
+                ],
+                "dialogue": {
+                  "speaker": "Silas Inkpen",
+                  "native": "Prego! The biscuit is for a very correct order. I hover because my form needs a verdict. Allora, com'è il cibo?",
+                  "translation": "You're welcome! The biscuit is for a very correct order. I hover because my form needs a verdict. So, how is the food?",
+                  "translationAvailable": true,
+                  "words": []
+                },
+                "protected": false
+              },
+              {
+                "id": "a4bbe551-c31e-4e99-8bb2-8d64498e35d8",
+                "role": "player",
+                "text": "Il cibo è buono! Era molto buono, grazie. Il biscotto è per me?"
+              },
+              {
+                "id": "1f501a65-65f3-4e8c-b623-f17224e545a1",
+                "role": "npc",
+                "narrative": "You pocket the approval and step out, a borrowed ombrello overhead, and the strada takes you on, wetter than advertised.",
+                "narrativeWords": [
+                  {
+                    "word": "ombrello",
+                    "meaning": "umbrella"
+                  },
+                  {
+                    "word": "strada",
+                    "meaning": "road"
+                  }
+                ],
+                "dialogue": {
+                  "speaker": "Silas Inkpen",
+                  "native": "Sì, il biscotto è per te! The verdict is official, and my pencil is relieved. You said the food was good, so go with my blessing. Arrivederci!",
+                  "translation": "Yes, the biscuit is for you! The verdict is official, and my pencil is relieved. You said the food was good, so go with my blessing. Goodbye!",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_te",
+                      "target": "te",
+                      "canonicalTarget": "tè",
+                      "partOfSpeech": "noun",
+                      "spans": [
+                        [
+                          22,
+                          24
+                        ]
+                      ],
+                      "meaning": "tea",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              },
+              {
+                "id": "4a0e5df2-fb23-4c4d-bed4-f568ac07ec44",
+                "role": "player",
+                "text": "Aspetta! Vorrei un tè, per favore. C'è il tè?"
+              },
+              {
+                "id": "5d52e229-42e3-4eb2-ae07-60ef389faaaf",
+                "role": "npc",
+                "narrative": "Silas lifts the coperchio off a dented teiera, subito. Behind her, a small porta to the cellar stays shut, like an unfilled form.",
+                "narrativeWords": [
+                  {
+                    "word": "coperchio",
+                    "meaning": "lid"
+                  },
+                  {
+                    "word": "teiera",
+                    "meaning": "teapot"
+                  },
+                  {
+                    "word": "subito",
+                    "meaning": "at once"
+                  },
+                  {
+                    "word": "porta",
+                    "meaning": "door"
+                  }
+                ],
+                "dialogue": {
+                  "speaker": "Silas Inkpen",
+                  "native": "Sì, c'è il tè! Lo tengo di sopra, perché non scendo mai in cantina dopo il tramonto. Lo vuoi caldo?",
+                  "translation": "Yes, there is tea! I keep it upstairs, because I never go down to the cellar after sunset. Do you want it hot?",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_te",
+                      "target": "tè",
+                      "canonicalTarget": "tè",
+                      "partOfSpeech": "noun",
+                      "spans": [
+                        [
+                          11,
+                          13
+                        ]
+                      ],
+                      "meaning": "tea",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              }
+            ]
+          },
+          "assessment": null,
+          "xpGained": 0,
+          "replayed": false
+        }
+      },
+      "e79609ea-bb03-4197-992b-17c477fb0cbf": {
+        "kind": "dialogue",
+        "payloadHash": "7f34812f4dfb6cc4c6a63ea1192d5370cfe190354d20ac75ec70a457a3e6f306",
+        "committedAt": "2026-12-01T09:14:04.193Z",
+        "response": {
+          "encounter": {
+            "id": "7f4d48a4-98c8-47a6-8330-c34e16bef675",
+            "encounterId": "road_unit_cafe",
+            "location": "the_long_way",
+            "partyConversation": false,
+            "road": {
+              "node": "0,0",
+              "kind": "unit",
+              "title": "Ordering",
+              "unitId": "cafe",
+              "unitTitle": "Ordering",
+              "stageId": "a1_1",
+              "cefr": "A1",
+              "lessonId": null,
+              "place": "The Hopeful Stile",
+              "role": "Tea Lady of the Crossroads",
+              "description": "A tall, folded person in an apron stiff with official starch, carrying a bag that clinks in an administrative way. Silas is a Tea Lady of the Crossroads and serves refreshment to travellers who cannot decide, and has regulars."
+            },
+            "character": {
+              "id": "road_0_0_0",
+              "name": "Silas Inkpen",
+              "saveable": false,
+              "voice": {
+                "kind": "creature",
+                "pick": 0.466,
+                "pitch": 1.02,
+                "rate": 0.92
+              },
+              "role": "Tea Lady of the Crossroads",
+              "description": "A tall, folded person in an apron stiff with official starch, carrying a bag that clinks in an administrative way. Silas is a Tea Lady of the Crossroads and serves refreshment to travellers who cannot decide, and has regulars."
+            },
+            "resolvedMessage": "Silas makes a careful note, underlines it twice and steps out of your way.",
+            "revelation": null,
+            "companionBriefing": null,
+            "version": 5,
+            "state": "resolved",
+            "encounter_state": "resolved",
+            "committedPlayerTurns": 4,
+            "difficulty": 0.4,
+            "must_translate": false,
+            "hints_available": false,
+            "hints": {
+              "used": 0,
+              "remaining": 0,
+              "limit": 0,
+              "baseLimit": 0,
+              "strained": false
+            },
+            "currentObjective": null,
+            "openObjectives": [],
+            "hearts": {
+              "used": 0,
+              "limit": 3
+            },
+            "exchange": {
+              "turn": 4,
+              "min": 3,
+              "max": 3,
+              "limit": 3
+            },
+            "transcript": [
+              {
+                "id": "1c4fe5cf-0508-4f19-bdfa-a1f8cf54275b",
+                "role": "npc",
+                "narrative": "Rain hammers the tettoia above The Hopeful Stile, where Silas stands over a covered vassoio with the patience of someone paid by the hour.",
+                "narrativeWords": [
+                  {
+                    "word": "tettoia",
+                    "meaning": "canopy, shelter roof"
+                  },
+                  {
+                    "word": "vassoio",
+                    "meaning": "tray"
+                  }
+                ],
+                "footnote": "Rain, in these parts, is treated as a regular who never orders anything.",
+                "dialogue": {
+                  "speaker": "Silas Inkpen",
+                  "native": "Buongiorno! Vorrei a dry morning, but prendo the rain. There is food under this cloth, and it is buono. What can I get you?",
+                  "translation": "Good morning! I would like a dry morning, but I take the rain. There is food under this cloth, and it is good. What can I get you?",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_vorrei",
+                      "target": "Vorrei",
+                      "canonicalTarget": "vorrei",
+                      "partOfSpeech": "verb",
+                      "spans": [
+                        [
+                          12,
+                          18
+                        ]
+                      ],
+                      "meaning": "I would like",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_prendo",
+                      "target": "prendo",
+                      "canonicalTarget": "prendo",
+                      "partOfSpeech": "verb",
+                      "spans": [
+                        [
+                          38,
+                          44
+                        ]
+                      ],
+                      "meaning": "I'll have",
+                      "meaningAvailable": true
+                    },
+                    {
+                      "vocabularyId": "c_buono",
+                      "target": "buono",
+                      "canonicalTarget": "buono",
+                      "partOfSpeech": "adjective",
+                      "spans": [
+                        [
+                          97,
+                          102
+                        ]
+                      ],
+                      "meaning": "good",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              },
+              {
+                "id": "31eacf2b-af9b-4dc1-8df0-f8974d2c06b9",
+                "role": "player",
+                "text": "Buongiorno Silas! Vorrei ordinare, per favore. Cosa c'è da mangiare?"
+              },
+              {
+                "id": "2a8acccd-b47c-443b-bfe0-25dcd35de078",
+                "role": "npc",
+                "narrative": "Your piatto is empty now, and rain drums on the awning. Silas hovers beside it with a matita, holding a small biscotto at the ready.",
+                "narrativeWords": [
+                  {
+                    "word": "piatto",
+                    "meaning": "plate"
+                  },
+                  {
+                    "word": "matita",
+                    "meaning": "pencil"
+                  },
+                  {
+                    "word": "biscotto",
+                    "meaning": "biscuit"
+                  }
+                ],
+                "dialogue": {
+                  "speaker": "Silas Inkpen",
+                  "native": "Prego! The biscuit is for a very correct order. I hover because my form needs a verdict. Allora, com'è il cibo?",
+                  "translation": "You're welcome! The biscuit is for a very correct order. I hover because my form needs a verdict. So, how is the food?",
+                  "translationAvailable": true,
+                  "words": []
+                },
+                "protected": false
+              },
+              {
+                "id": "a4bbe551-c31e-4e99-8bb2-8d64498e35d8",
+                "role": "player",
+                "text": "Il cibo è buono! Era molto buono, grazie. Il biscotto è per me?"
+              },
+              {
+                "id": "1f501a65-65f3-4e8c-b623-f17224e545a1",
+                "role": "npc",
+                "narrative": "You pocket the approval and step out, a borrowed ombrello overhead, and the strada takes you on, wetter than advertised.",
+                "narrativeWords": [
+                  {
+                    "word": "ombrello",
+                    "meaning": "umbrella"
+                  },
+                  {
+                    "word": "strada",
+                    "meaning": "road"
+                  }
+                ],
+                "dialogue": {
+                  "speaker": "Silas Inkpen",
+                  "native": "Sì, il biscotto è per te! The verdict is official, and my pencil is relieved. You said the food was good, so go with my blessing. Arrivederci!",
+                  "translation": "Yes, the biscuit is for you! The verdict is official, and my pencil is relieved. You said the food was good, so go with my blessing. Goodbye!",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_te",
+                      "target": "te",
+                      "canonicalTarget": "tè",
+                      "partOfSpeech": "noun",
+                      "spans": [
+                        [
+                          22,
+                          24
+                        ]
+                      ],
+                      "meaning": "tea",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              },
+              {
+                "id": "4a0e5df2-fb23-4c4d-bed4-f568ac07ec44",
+                "role": "player",
+                "text": "Aspetta! Vorrei un tè, per favore. C'è il tè?"
+              },
+              {
+                "id": "5d52e229-42e3-4eb2-ae07-60ef389faaaf",
+                "role": "npc",
+                "narrative": "Silas lifts the coperchio off a dented teiera, subito. Behind her, a small porta to the cellar stays shut, like an unfilled form.",
+                "narrativeWords": [
+                  {
+                    "word": "coperchio",
+                    "meaning": "lid"
+                  },
+                  {
+                    "word": "teiera",
+                    "meaning": "teapot"
+                  },
+                  {
+                    "word": "subito",
+                    "meaning": "at once"
+                  },
+                  {
+                    "word": "porta",
+                    "meaning": "door"
+                  }
+                ],
+                "dialogue": {
+                  "speaker": "Silas Inkpen",
+                  "native": "Sì, c'è il tè! Lo tengo di sopra, perché non scendo mai in cantina dopo il tramonto. Lo vuoi caldo?",
+                  "translation": "Yes, there is tea! I keep it upstairs, because I never go down to the cellar after sunset. Do you want it hot?",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_te",
+                      "target": "tè",
+                      "canonicalTarget": "tè",
+                      "partOfSpeech": "noun",
+                      "spans": [
+                        [
+                          11,
+                          13
+                        ]
+                      ],
+                      "meaning": "tea",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              },
+              {
+                "id": "21cb77de-ce88-46de-b1ff-48b31dc82d76",
+                "role": "player",
+                "text": "Sì, caldo, grazie. Perché non scendi in cantina?"
+              },
+              {
+                "id": "56a4ca8a-5fe5-4a4e-88ad-5003ea66d1d1",
+                "role": "npc",
+                "narrative": "Silas fills a tazza with steaming tè, one eye on the botola. The rain falls forte, like an overdue invoice.",
+                "narrativeWords": [
+                  {
+                    "word": "tazza",
+                    "meaning": "cup"
+                  },
+                  {
+                    "word": "tè",
+                    "meaning": "tea"
+                  },
+                  {
+                    "word": "botola",
+                    "meaning": "trapdoor, hatch"
+                  },
+                  {
+                    "word": "forte",
+                    "meaning": "hard, strongly"
+                  }
+                ],
+                "dialogue": {
+                  "speaker": "Silas Inkpen",
+                  "native": "Ecco il tè, caldo! I stay out of the cantina, because sotto è sotto. Yesterday the steps were seven, today they are otto. Hai freddo, con questa pioggia?",
+                  "translation": "Here is the tea, hot! I stay out of the cellar, because below is below. Yesterday the steps were seven, today they are eight. Are you cold, with this rain?",
+                  "translationAvailable": true,
+                  "words": [
+                    {
+                      "vocabularyId": "c_te",
+                      "target": "tè",
+                      "canonicalTarget": "tè",
+                      "partOfSpeech": "noun",
+                      "spans": [
+                        [
+                          8,
+                          10
+                        ]
+                      ],
+                      "meaning": "tea",
+                      "meaningAvailable": true
+                    }
+                  ]
+                },
+                "protected": false
+              }
+            ]
+          },
+          "assessment": null,
+          "xpGained": 0,
+          "replayed": false
+        }
+      }
+    }
+  },
+  "world": {
+    "currentLocationId": null,
+    "visitedLocationIds": [],
+    "completedEncounterIds": []
+  },
+  "party": [],
+  "dungeons": {},
+  "progression": {
+    "xp": 55
+  },
+  "guidebook": {
+    "the_road": {
+      "at": "2026-12-01T09:10:00.024Z",
+      "read": false
+    }
+  },
+  "told": {
+    "road_first_step": "2026-12-01T09:10:00.024Z"
+  },
+  "road": {
+    "seed": 55887321,
+    "step": 1,
+    "at": "0,0",
+    "trail": [
+      "0,0"
+    ],
+    "cleared": [
+      "0,0"
+    ],
+    "current": null,
+    "progress": {
+      "lessons": {
+        "cafe_order": {
+          "done": 1,
+          "best": 1,
+          "last": 1,
+          "step": 1,
+          "first": 1,
+          "seen": 1
+        },
+        "cafe_food": {
+          "done": 1,
+          "best": 1,
+          "last": 1,
+          "step": 1,
+          "first": 1,
+          "seen": 1
+        },
+        "cafe_bill": {
+          "done": 1,
+          "best": 1,
+          "last": 1,
+          "step": 1,
+          "first": 1,
+          "seen": 1
+        }
+      },
+      "checkpoints": {
+        "cafe": {
+          "tries": 1,
+          "best": 1,
+          "last": 1,
+          "passed": true,
+          "step": 1,
+          "streamlined": true
+        }
+      },
+      "gates": {},
+      "recent": [
+        1
+      ],
+      "sinceReview": 0
+    },
+    "log": [
+      {
+        "step": 1,
+        "node": "0,0",
+        "place": "The Hopeful Stile",
+        "kind": "unit",
+        "title": "Ordering",
+        "unitTitle": "Ordering",
+        "character": "Silas Inkpen",
+        "role": "Tea Lady of the Crossroads",
+        "score": 1,
+        "at": "2026-12-01T09:12:26.391Z"
+      }
+    ],
+    "walk": [
+      "0,0"
+    ],
+    "hops": 0,
+    "streamlined": false,
+    "narration": "road_first_step"
+  },
+  "eggs": {
+    "walks": 0,
+    "micromort": null,
+    "bambieshart": null
+  }
+}

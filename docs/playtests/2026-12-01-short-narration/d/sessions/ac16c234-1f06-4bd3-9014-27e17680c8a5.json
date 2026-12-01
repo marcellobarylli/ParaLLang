@@ -1,0 +1,23 @@
+{
+  "learnerId": "ac16c234-1f06-4bd3-9014-27e17680c8a5",
+  "encounterId": "7f4d48a4-98c8-47a6-8330-c34e16bef675",
+  "version": 5,
+  "mode": "beginner",
+  "immersion": null,
+  "unit": "cafe",
+  "lesson": null,
+  "road": {
+    "node": "0,0",
+    "kind": "unit",
+    "title": "Ordering",
+    "unitId": "cafe",
+    "unitTitle": "Ordering",
+    "stageId": "a1_1",
+    "cefr": "A1",
+    "lessonId": null,
+    "place": "The Hopeful Stile",
+    "role": "Tea Lady of the Crossroads",
+    "description": "A tall, folded person in an apron stiff with official starch, carrying a bag that clinks in an administrative way. Silas is a Tea Lady of the Crossroads and serves refreshment to travellers who cannot decide, and has regulars."
+  },
+  "complete": true
+}

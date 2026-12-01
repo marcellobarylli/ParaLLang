@@ -40,3 +40,20 @@ Findings: [`findings.md`](findings.md).
 - Two live playtests by subagents (`server/scripts/playtest.js`), reported in
   [`docs/playtests/2026-12-01-short-narration/`](../../playtests/2026-12-01-short-narration/): narrative words per
   reply against the 41-word baseline, and whether the narration still makes sense and the dialogue is unaffected.
+
+## Amendments
+
+- **2026-12-01, after playtests A and B.** The goodbye's narrative is about the player leaving (a step away, a look
+  back, the road taking them on), not the character's business; and each narrative brings one new detail, the weather
+  and a habit of the character once a conversation.
+- **2026-12-01, after playtest C.** The narration kept repeating an image because the model never saw its own earlier
+  narratives (the history holds only the character's lines). A reply's turn data now carries `earlier_narration`, the
+  narratives so far (`earlierNarration` in `learning-service.js`, passed at the three narration calls;
+  `buildNarrationMessages({ earlierNarration })`); the rule names it. The greeting and any prompt without it are byte
+  for byte as before. Test in `narrative-words.test.js`.
+
+## Outcome (2026-12-01)
+
+The narration is halved: 41.3 words a reply to 20.8 over four live playtests (none over 25), the written passages 31
+to 17, the dialogue unchanged. The goodbye now sees the player off; words and phrases no longer repeat within a
+conversation, images still now and then. See [findings](findings.md).
