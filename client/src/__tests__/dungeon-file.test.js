@@ -164,13 +164,17 @@ test('the world file: places joined by paths, one of them this dungeon, and a fo
 
 // Round 218: Angkor Wat, where the gate that ends a level stands (the level `angkor`, aesthetic/src/scene/temple.js).
 // Only the road's gates open it. Every site and every point of every path and of the entrance is on dry ground, off
-// the temple's tiers and the libraries, and crosses the enclosure's west gopura only through its central passage.
+// the libraries, and crosses the enclosure's west gopura only through its central passage.
+// Round 243: five sites, the level gate's five conversations, on a route from outside the moat to the Bakan's west
+// door. In the temple a route keeps to the west stairs and the gallery pavilions' passages (temple.js, PASSAGE).
 test('Angkor Wat is bundled for the gates only, and walks on its plan', () => {
   expect(GATE_DUNGEONS).toEqual([ANGKOR_WAT]);
   expect(DUNGEONS.map((entry) => entry.id)).not.toContain('angkor_wat');
-  expect(ANGKOR_WAT).toMatchObject({ id: 'angkor_wat', name: 'Angkor Wat', level: 'angkor', start: 'naga_causeway' });
+  expect(ANGKOR_WAT).toMatchObject({ id: 'angkor_wat', name: 'Angkor Wat', level: 'angkor', start: 'lion_terrace', goal: 'bakan_summit' });
   expect(WORLDS[ANGKOR_WAT.level]).toBeTruthy();
-  expect(ANGKOR_WAT.sites.length).toBeGreaterThanOrEqual(3); // a gate holds three conversations at three sites
+  // The route, in the order the gate's conversations take it (the start, then the file's order).
+  expect(ANGKOR_WAT.sites.map((site) => site.id)).toEqual(['lion_terrace', 'reflecting_pool', 'terrace_of_honour', 'bakan_stair', 'bakan_summit']);
+  expect(ANGKOR_WAT.sites.at(-1).stand).toEqual([0, 9]);
   const along = (points) => points.slice(1).flatMap((to, i) => {
     const from = points[i];
     const steps = Math.ceil(Math.hypot(to[0] - from[0], to[1] - from[1]) / 0.2);
@@ -179,17 +183,48 @@ test('Angkor Wat is bundled for the gates only, and walks on its plan', () => {
   const wall = LAYOUT.wall;
   const problem = ([x, z]) => {
     if (isWater(x, z)) return 'in the water';
-    if (Math.abs(x) < 29 && z < 27 && z > -27) return 'in the temple';
+    if (Math.abs(x) < 29 && z < 27.5 && z > -27) {
+      // The west stairs and passages: the first two tiers' (passages 2.04 wide), the Bakan's stair (4 wide between its
+      // balustrades) and its west door (1.5 wide); the second tier's court (between its gallery, 13.5, and the Bakan,
+      // 9.6), off the Bakan stair's balustrades and the second gallery's pavilion; nothing further in.
+      const ax = Math.abs(x);
+      if (z >= 13.5) return ax < 0.95 ? null : 'in the temple, off the west stairs';
+      if (z >= 12.9) return ax < 0.95 || (ax > 3.1 && ax < 15.3) ? null : 'in the second gallery\'s pavilion';
+      if (z >= 12.5) return ax < 15.3 ? null : 'in the second gallery';
+      if (z >= 9.6) return ax < 1.9 || (ax > 2.9 && ax < 15.3) ? null : 'on the Bakan stair\'s balustrade';
+      if (z >= 6.6) return ax < 0.65 ? null : 'in the Bakan\'s door, off its passage';
+      return 'in the temple';
+    }
     if (Math.abs(Math.abs(x) - 24) < 4.5 && Math.abs(z - 45) < 3.5) return 'in a library';
     if (Math.abs(z - wall) < 3.4 && Math.abs(x) < 23 && Math.abs(x) >= 1.6) return 'through the gopura';
     if (Math.abs(z - wall) < 1 && Math.abs(x) >= 23) return 'through the wall';
     return null;
   };
   const index = (id) => ANGKOR_WAT.sites.findIndex((site) => site.id === id);
+  // A walk goes from the stand of the site it leaves to the stand of the site it reaches (director.js walkPlan).
+  const walked = (a, b) => {
+    const points = pathPoints(ANGKOR_WAT, index(a), index(b));
+    const [from, to] = [ANGKOR_WAT.sites[index(a)].stand, ANGKOR_WAT.sites[index(b)].stand];
+    return [from ?? points[0], ...points.slice(1, -1), to ?? points.at(-1)];
+  };
   const lines = [['the entrance', [...ANGKOR_WAT.entrance, ANGKOR_WAT.sites[index(ANGKOR_WAT.start)].at]],
-    ...ANGKOR_WAT.paths.map(({ between: [a, b] }) => [`${a} to ${b}`, pathPoints(ANGKOR_WAT, index(a), index(b))])];
-  for (const site of ANGKOR_WAT.sites) expect(problem(site.at), site.name).toBeNull();
+    // The paths as drawn, a site over the water drawn to from its stand.
+    ...ANGKOR_WAT.paths.map(({ between: [a, b] }) => [`${a} to ${b}`, pathPoints(ANGKOR_WAT, index(a), index(b)).map((point) => {
+      const site = ANGKOR_WAT.sites.find((entry) => entry.at === point && entry.stand && isWater(...entry.at));
+      return site ? site.stand : point;
+    })]),
+    ...ANGKOR_WAT.paths.map(({ between: [a, b] }) => [`the walk from ${a} to ${b}`, walked(a, b)])];
+  // A site held from a stand may be over the water (the pool's keeper): the camera never walks to it.
+  for (const site of ANGKOR_WAT.sites) expect(site.stand && problem(site.at) === 'in the water' ? null : problem(site.at), site.name).toBeNull();
+  for (const site of ANGKOR_WAT.sites.filter((entry) => entry.stand)) expect(problem(site.stand), `${site.name}'s stand`).toBeNull();
   for (const [name, points] of lines) for (const point of along(points)) expect(problem(point), `${name} at ${point.map((v) => v.toFixed(1))}`).toBeNull();
   // The camera walks on the causeways and the terrace of honour.
   expect([angkorHeightAt(0, 63), angkorHeightAt(0, 40), angkorHeightAt(0, 30.5), angkorHeightAt(-9, 37), angkorHeightAt(0, 100)]).toEqual([0.82, 0.7, 1, 0, 0]);
+  // Round 243: and up the west stairs to the tiers: the first (2.4), the second (6.4) and the Bakan (12.9).
+  expect([angkorHeightAt(0, 22), angkorHeightAt(0, 18), angkorHeightAt(0, 14), angkorHeightAt(0, 10.75), angkorHeightAt(0, 7.2)].map((y) => Math.round(y * 100) / 100)).toEqual([2.4, 4.4, 6.4, 9.65, 12.9]);
+  // Each walk climbs without a drop: along the route the ground never falls more than a stair's step at once.
+  for (const [a, b] of [['terrace_of_honour', 'bakan_stair'], ['bakan_stair', 'bakan_summit']]) {
+    const heights = along(walked(a, b)).map(([x, z]) => angkorHeightAt(x, z));
+    for (let i = 1; i < heights.length; i++) expect(heights[i] - heights[i - 1], `${a} to ${b}, step ${i}`).toBeGreaterThan(-0.05);
+  }
 });

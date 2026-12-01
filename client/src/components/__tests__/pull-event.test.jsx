@@ -69,13 +69,17 @@ test('Settings has "Developer": the mode is off until ticked and kept; without a
   const curriculum = { stages: [{ cefr: 'A1', units: [{ id: 'one', title: 'One' }, { id: 'two', title: 'Two' }, { id: 'three', title: 'Three' }] }, { cefr: 'A2', units: [{ id: 'four', title: 'Four' }] }] };
   view.rerender(<SettingsSheet {...base} dev onDev={onDev} onJump={onJump} curriculum={curriculum} />);
   await user.click(screen.getByRole('button', { name: 'Jump' }));
-  expect(onJump).toHaveBeenLastCalledWith({ unitId: 'one', gate: false, unpull: false });
+  expect(onJump).toHaveBeenLastCalledWith({ unitId: 'one', gate: false, first: false, unpull: false });
   expect(await screen.findByText(/conversation waits where you stand/)).toBeTruthy();
   await user.selectOptions(screen.getByLabelText('Jump to'), 'gate:three');
   await user.click(screen.getByLabelText('Undo the pulls first'));
   await user.click(screen.getByRole('button', { name: 'Jump' }));
-  expect(onJump).toHaveBeenLastCalledWith({ unitId: 'three', gate: true, unpull: true });
+  expect(onJump).toHaveBeenLastCalledWith({ unitId: 'three', gate: true, first: false, unpull: true });
   expect(await screen.findByText(/The gate is the next site/)).toBeTruthy();
+  // Round 243: the gate that ends a level, from its first conversation (its whole route in Angkor Wat).
+  await user.selectOptions(screen.getByLabelText('Jump to'), 'gatefirst:three');
+  await user.click(screen.getByRole('button', { name: 'Jump' }));
+  expect(onJump).toHaveBeenLastCalledWith({ unitId: 'three', gate: true, first: true, unpull: true });
   onJump.mockResolvedValueOnce(false);
   await user.click(screen.getByRole('button', { name: 'Jump' }));
   expect(await screen.findByText(/The jump failed/)).toBeTruthy();

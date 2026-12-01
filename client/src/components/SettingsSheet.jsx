@@ -69,6 +69,8 @@ export function jumpTargets(curriculum, streamlined = true) {
     const next = units[index + 1];
     const rises = Boolean(next) && next.cefr !== unit.cefr;
     if (streamlined ? (index + 1) % GATE_EVERY === 0 : true) {
+      // Round 243: the gate that ends a level can also be jumped to at its first conversation, so its whole route is walked.
+      if (streamlined && rises) targets.push({ value: `gatefirst:${unit.id}`, label: `${unit.cefr} · the gate after ${index + 1}, from its first conversation (Angkor Wat, all five)` });
       if (streamlined || rises) targets.push({ value: `gate:${unit.id}`, label: `${unit.cefr} · the gate after ${index + 1}${streamlined ? ', its last conversation' : ''}${rises ? ` (then ${next.cefr}: the land is pulled)` : ''}` });
     }
   });
@@ -125,8 +127,8 @@ export default function SettingsSheet({ settings, onSave, onClose, dev = false, 
     const [kind, unitId] = (target || targets[0]?.value || '').split(':');
     if (!unitId) return;
     setJumpNote(null);
-    const done = await onJump({ unitId, gate: kind === 'gate', unpull });
-    setJumpNote(done ? (kind === 'gate' ? 'Done. The gate is the next site: walk on, and finish its conversation.' : 'Done. The unit\'s conversation waits where you stand.') : 'The jump failed. Is the road open, and the server connected?');
+    const done = await onJump({ unitId, gate: kind === 'gate' || kind === 'gatefirst', first: kind === 'gatefirst', unpull });
+    setJumpNote(done ? (kind === 'gate' || kind === 'gatefirst' ? 'Done. The gate is the next site: walk on, and finish its conversation.' : 'Done. The unit\'s conversation waits where you stand.') : 'The jump failed. Is the road open, and the server connected?');
   };
   const volumes = volumesOf(volume);
   return (

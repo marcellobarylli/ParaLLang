@@ -72,7 +72,8 @@ await game.run(async ({ page, check, shot, tap, runtime }) => {
   check(/Enter Angkor Wat/.test(label), `the way on after the last unit of A1 is "${label}"`);
   await shot('02-before-angkor-wat');
 
-  for (let part = 1; part <= 3; part += 1) {
+  // Round 243: the gate that ends a level is five conversations, at the five sites of Angkor Wat's route.
+  for (let part = 1; part <= 5; part += 1) {
     await tap(onward);
     await page.waitForTimeout(3000);
     await shot(`03-${part}-walking-in-angkor-wat`);
@@ -80,8 +81,7 @@ await game.run(async ({ page, check, shot, tap, runtime }) => {
     const panel = page.locator('.dialogue-panel article.npc-message').first();
     const opened = await panel.waitFor({ timeout: 60000 }).then(() => true, () => false);
     const text = opened ? await page.locator('body').innerText() : '';
-    const where = text.match(/The gate, \d of 3[^\n]*\n[^\n]*\n?[^\n]*Angkor Wat/);
-    check(opened && text.includes(`The gate, ${part} of 3`) && /, Angkor Wat/.test(text), `the gate's conversation ${part} of 3 opens in Angkor Wat after the walk${where ? '' : ''}`);
+    check(opened && text.includes(`The A1 gate, ${part} of 5`) && /, Angkor Wat/.test(text), `the gate's conversation ${part} of 5 opens in Angkor Wat after the walk`);
     // The level behind it is Angkor Wat's, and it is drawn (not the green backdrop that stands in when it fails).
     const level = await page.evaluate(() => ({ status: document.querySelector('.level')?.className ?? null, name: window.__parallangLevel?.dungeon?.id ?? window.__parallangLevel?.name ?? null }));
     check(/level-ready/.test(level.status ?? ''), `the level is drawn behind it (${level.status})`);
