@@ -68,7 +68,8 @@ its translation keeps its words, uncoloured, and takes its colours as the transl
 Display and controls, "Words one at a time, in both languages". Web client only, **not on a phone**. The owner's
 portfolio trailer (a looping GIF and an MP4) is served from `client/public/trailer/` and made by
 `client/scripts/trailer/`; `LICENSE` is all rights reserved (the owner's choice), and the repository goes private once
-the owner's GitHub Pro is active (about 2026-12-04).
+the owner's GitHub Pro is active (about 2026-12-04). The hunters of round 248 are red tetrahedra now, a point forward, the same size (the owner,
+`aesthetic/src/scene/boids.js`, HUNTER).
 
 ## Addendum 2026-12-01: round 254, the narration halved
 
