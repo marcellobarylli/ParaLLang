@@ -72,7 +72,7 @@ await game.run(async ({ page, check, shot, tap, runtime }) => {
   check(/Enter Angkor Wat/.test(label), `the way on after the last unit of A1 is "${label}"`);
   await shot('02-before-angkor-wat');
 
-  // Round 249: the gate that ends a level is five conversations, at the five sites of Angkor Wat's route.
+  // Round 251: the gate that ends a level is five conversations, at the five sites of Angkor Wat's route.
   for (let part = 1; part <= 5; part += 1) {
     await tap(onward);
     await page.waitForTimeout(3000);
@@ -105,6 +105,11 @@ await game.run(async ({ page, check, shot, tap, runtime }) => {
   await page.locator('.pull-event').waitFor({ state: 'detached', timeout: 30000 });
   const after = (await road(runtime, learnerId)).data;
   check(after.road.event === null && after.road.pulled.length === 1, 'the event is seen; the land is the pulled one');
-  await page.getByRole('button', { name: /^(Continue|Enter )/ }).waitFor({ timeout: 30000 });
-  await shot('07-after-the-event');
+  // Round 243: a follower of the void comes up out of the ground where the player stands, out on the road, and talks.
+  check(after.road.current?.kind === 'void' && after.road.here.dungeon === null, 'a follower of the void waits where the player stands, out of Angkor Wat');
+  await page.locator('.dialogue-panel article.npc-message').first().waitFor({ timeout: 120000 });
+  check(await page.getByRole('region', { name: 'Someone from below' }).count() === 1, 'its conversation opens once it has come up');
+  await shot('07-the-follower-of-the-void');
+  await talk('the follower of the void');
+  await shot('08-after-the-follower');
 });

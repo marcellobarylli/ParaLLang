@@ -14,6 +14,8 @@
 // Any point can be asked for at any time, so nothing is stored: the world is as large as the numbers go, and only
 // the chunks around the player are ever turned into meshes.
 
+import { createTowns } from './towns.js';
+
 export const TERRAIN = Object.freeze({
   waterY: 0, // sea level, metres
   chunk: 48, // the side of a ground chunk, metres
@@ -57,13 +59,77 @@ export const BIOMES = Object.freeze({
     tint: Object.freeze({ meadow: [1.3, 1.14, 0.72], forest: [1.02, 1.0, 0.7] }),
     map: Object.freeze({ meadow: [[176, 168, 98], [208, 198, 132]], forest: [[112, 132, 74], [152, 152, 92]], wood: 0.08 }),
   }),
+  // Round 246: six more. Beside the fields above a biome may say:
+  //   treesBy   the trees of one kind of ground, where they are not the biome's `trees` (a desert's oases)
+  //   firs      false: its high ground is not fir country
+  //   ground    the level's ground material for a kind of ground, where it is not the usual one (a desert's sand)
+  //   crown     the colour of a tree on the map, where it is not the usual dark green
+  //   settled   false: no village or town is founded there
+  redwood: Object.freeze({
+    name: 'Redwood Forest', wet: 0.3,
+    density: Object.freeze({ water: 0, shore: 0.04, meadow: 0.2, forest: 0.46, highland: 0.3, snow: 0 }),
+    trees: Object.freeze([[0.78, 'redwood'], [1, 'fir']]),
+    tint: Object.freeze({ meadow: [0.84, 0.86, 0.6], forest: [0.72, 0.66, 0.5] }),
+    map: Object.freeze({ meadow: [[86, 122, 70], [130, 150, 90]], forest: [[58, 74, 50], [96, 100, 64]], wood: 0.42, crown: [94, 52, 34] }),
+  }),
+  emberwood: Object.freeze({
+    name: 'Emberwood', wet: 0.44,
+    density: Object.freeze({ water: 0, shore: 0.03, meadow: 0.12, forest: 0.66, highland: 0.16, snow: 0 }),
+    trees: Object.freeze([[0.14, 'fir'], [1, 'ember']]),
+    tint: Object.freeze({ meadow: [1.05, 0.92, 0.66], forest: [0.98, 0.76, 0.5] }),
+    map: Object.freeze({ meadow: [[168, 150, 84], [206, 182, 110]], forest: [[150, 96, 52], [186, 124, 62]], wood: 0.3, crown: [214, 96, 34] }),
+  }),
+  blossom: Object.freeze({
+    name: 'Blossom Groves', wet: 0.48,
+    density: Object.freeze({ water: 0, shore: 0.04, meadow: 0.12, forest: 0.5, highland: 0.14, snow: 0 }),
+    trees: Object.freeze([[0.74, 'blossom'], [1, 'round']]),
+    tint: Object.freeze({ meadow: [0.96, 1.1, 0.8], forest: [0.9, 1.0, 0.78] }),
+    map: Object.freeze({ meadow: [[118, 168, 96], [176, 200, 128]], forest: [[104, 150, 96], [150, 176, 118]], wood: 0.26, crown: [240, 172, 196] }),
+  }),
+  savanna: Object.freeze({
+    name: 'Savanna', wet: 0.66, firs: false,
+    density: Object.freeze({ water: 0, shore: 0.02, meadow: 0.045, forest: 0.2, highland: 0.05, snow: 0 }),
+    trees: Object.freeze([[0.72, 'acacia'], [1, 'shrub']]),
+    tint: Object.freeze({ meadow: [1.42, 1.2, 0.62], forest: [1.24, 1.12, 0.6] }),
+    map: Object.freeze({ meadow: [[196, 172, 88], [222, 198, 116]], forest: [[160, 152, 76], [190, 170, 96]], wood: 0.07, crown: [96, 118, 52] }),
+  }),
+  desert: Object.freeze({
+    name: 'Desert', wet: 0.74, firs: false,
+    density: Object.freeze({ water: 0, shore: 0.1, meadow: 0.014, forest: 0.2, highland: 0.02, snow: 0 }),
+    trees: Object.freeze([[0.7, 'cactus'], [1, 'shrub']]),
+    treesBy: Object.freeze({ forest: Object.freeze([[0.8, 'palm'], [1, 'shrub']]), shore: Object.freeze([[1, 'palm']]) }),
+    ground: Object.freeze({ shore: 'sand', meadow: 'sand', forest: 'sand' }),
+    tint: Object.freeze({ shore: [1.02, 0.98, 0.9], meadow: [1.0, 0.96, 0.86], forest: [0.92, 0.94, 0.8] }),
+    map: Object.freeze({ shore: [[226, 200, 140], [226, 200, 140]], meadow: [[222, 190, 124], [240, 212, 150]], forest: [[196, 180, 112], [214, 196, 128]], wood: 0.1, crown: [70, 128, 66] }),
+  }),
+  peaks: Object.freeze({
+    name: 'High Peaks', wet: 0.56, settled: false,
+    density: Object.freeze({ water: 0, shore: 0.02, meadow: 0.08, forest: 0.4, highland: 0.2, snow: 0 }),
+    trees: Object.freeze([[1, 'fir']]),
+    tint: Object.freeze({ meadow: [0.96, 1.0, 0.86], forest: [0.78, 0.9, 0.76] }),
+    map: Object.freeze({ meadow: [[112, 140, 88], [160, 166, 120]], forest: [[60, 100, 70], [100, 126, 86]], wood: 0.16 }),
+  }),
 });
 export const BIOME = Object.freeze({
-  order: Object.freeze(['jungle', 'woodland', 'steppe']), // the first is the starting biome
+  // The first is the starting biome. The first three are round 160's; a point's biome is read from two very low
+  // noises, how wet the country is and how warm (round 246), and a third that raises the high peaks.
+  order: Object.freeze(['jungle', 'woodland', 'steppe', 'redwood', 'emberwood', 'blossom', 'savanna', 'desert', 'peaks']),
   home: 620, // metres round the origin that are always the starting biome
   edge: 380, // and the width of the margin over which the noise takes over
-  scale: 2400, // metres: the size of the noise that chooses a biome
-  cuts: Object.freeze([0.56, 0.44]), // the noise above the first is the first biome, above the second the second
+  scale: 2400, // metres: the size of the noises that choose a biome
+  cuts: Object.freeze([0.56, 0.44]), // wetness: above the first the country is wet, under the second dry
+  heat: Object.freeze([0.43, 0.57]), // warmth: under the first the country is cool, above the second hot
+  // By wetness (wet, middling, dry), then by warmth (cool, mild, hot).
+  table: Object.freeze([
+    Object.freeze(['redwood', 'jungle', 'jungle']),
+    Object.freeze(['emberwood', 'woodland', 'blossom']),
+    Object.freeze(['steppe', 'savanna', 'desert']),
+  ]),
+  // The high peaks: a third noise, `scale` metres across, over `cut` is peaks. They rise `rise` metres at most over
+  // the land's own height, in ridges `ridge` metres apart, and there are none within `clear` metres of the origin
+  // (they come in over `margin` metres), so the country a road starts in is as it always was.
+  peaks: Object.freeze({ scale: 2100, cut: 0.7, soft: 0.06, rise: 190, foot: 0.2, ridge: 640, clear: 1300, margin: 700, steep: 0.95 }),
+  dunes: Object.freeze({ height: 7, across: 70, along: 190, soft: 0.035 }), // a desert's dunes
 });
 // Round 192: the undergrowth: ferns, flowers and little bushes, for the look of the land alone (the server does not
 // read it). One candidate a `grid` metres square; the chance that one grows is by cover and kind, times the biome's
@@ -79,12 +145,24 @@ export const UNDERGROWTH = Object.freeze({
     jungle: Object.freeze({ fern: 1.5, flower: 0.8, bush: 1.1 }),
     woodland: Object.freeze({ fern: 1, flower: 1, bush: 1 }),
     steppe: Object.freeze({ fern: 0.2, flower: 1.2, bush: 1.3 }),
+    redwood: Object.freeze({ fern: 2.4, flower: 0.4, bush: 0.8 }), // round 246
+    emberwood: Object.freeze({ fern: 0.8, flower: 0.5, bush: 1.1 }),
+    blossom: Object.freeze({ fern: 0.6, flower: 2.2, bush: 0.8 }),
+    savanna: Object.freeze({ fern: 0, flower: 0.5, bush: 1.2 }),
+    desert: Object.freeze({ fern: 0, flower: 0.06, bush: 0.3 }),
+    peaks: Object.freeze({ fern: 0.5, flower: 0.9, bush: 0.6 }),
   }),
   size: Object.freeze({ fern: [0.55, 0.5], flower: [0.32, 0.22], bush: [0.6, 0.6] }), // [least, spread] radius, metres
 });
-const TREE_HEIGHT = Object.freeze({ fir: [5, 6], round: [5, 6], palm: [7, 6], broad: [6, 7], shrub: [1.4, 1.6] });
-/** Round 213: the height of the tallest tree that can grow, metres (a pull is measured in them: pulls.js). */
-export const TALLEST_TREE = Math.max(...Object.values(TREE_HEIGHT).map(([least, spread]) => least + spread));
+const TREE_HEIGHT = Object.freeze({
+  fir: [5, 6], round: [5, 6], palm: [7, 6], broad: [6, 7], shrub: [1.4, 1.6],
+  redwood: [27, 21], ember: [5, 6], blossom: [4, 4], acacia: [5, 4], cactus: [2.2, 3.2], // round 246
+});
+/**
+ * Round 213: the height of the tallest tree that can grow, metres (a pull is measured in them: pulls.js). Round 246:
+ * of the trees the measure was taken from; a redwood is three to four times as tall and changes no pull.
+ */
+export const TALLEST_TREE = Math.max(...['fir', 'round', 'palm', 'broad', 'shrub'].map((kind) => TREE_HEIGHT[kind][0] + TREE_HEIGHT[kind][1]));
 
 const imul = Math.imul;
 function hash2(x, y, seed) {
@@ -154,30 +232,73 @@ export function ridged(x, y, seed, octaves = 4) {
  *   slopeAt(x, z)    rise over run, from heights 3 m apart
  *   coverAt(x, z)    'water' | 'shore' | 'meadow' | 'forest' | 'highland' | 'snow'
  *   biomeAt(x, z)    the biome the point lies in: a key of BIOMES (round 160)
- *   treesIn(cx, cz)  the trees of chunk (cx, cz): [{ x, z, y, height, kind: 'fir' | 'round' | 'palm' | 'broad' | 'shrub', tint }]
+ *   treesIn(cx, cz)  the trees of chunk (cx, cz): [{ x, z, y, height, kind, tint }], `kind` a key of TREE_HEIGHT
  *   surfaceAt(x, z)  round 213: the ground, or the water where the ground is under it
+ *   towns            round 246: the villages and towns of the landscape (towns.js); `heightAt` is the land once
+ *                    they have levelled their plots, `baseHeightAt` the land's own
  *
  * Round 213: a learner's pulls lower this land (pulls.js `withPulls`, which wraps what this returns).
  */
 export function createTerrain(seed = 1) {
   const s = (Number(seed) | 0) || 1;
+  const P = BIOME.peaks;
 
-  function heightAt(x, z) {
+  // Round 246: the three very low noises a biome is read from. Round the origin the country is the starting biome:
+  // `home` is 1 there and nothing beyond the margin.
+  const homeOf = (x, z) => 1 - smoothstep(BIOME.home, BIOME.home + BIOME.edge, Math.hypot(x, z));
+  const wetOf = (x, z, home) => fbm(x / BIOME.scale + 3.3, z / BIOME.scale - 8.1, s + 83, 2) + home;
+  const heatOf = (x, z, home) => { const n = fbm(x / BIOME.scale - 17.9, z / BIOME.scale + 41.3, s + 89, 2); return n + (0.5 - n) * home; };
+  // How much of the high peaks a point has: nothing, to 1 in their middle.
+  function peakOf(x, z) {
+    const r = Math.hypot(x, z);
+    if (r <= P.clear) return 0;
+    const n = fbm(x / P.scale + 91.7, z / P.scale - 55.3, s + 101, 2);
+    return n <= P.cut - P.soft ? 0 : smoothstep(P.cut - P.soft, P.cut + P.soft, n) * smoothstep(P.clear, P.clear + P.margin, r);
+  }
+
+  // The land's own height, before a settlement levels its plot.
+  function baseHeightAt(x, z) {
     const continent = fbm(x / 1100, z / 1100, s + 11, 3);
     const land = smoothstep(0.34, 0.5, continent);
     const wx = x + (fbm(x / 340, z / 340, s + 23, 2) - 0.5) * 220;
     const wz = z + (fbm(x / 340 + 31.4, z / 340 - 12.7, s + 29, 2) - 0.5) * 220;
     const hills = (fbm(wx / 300, wz / 300, s + 37, 5) - 0.42) * 46;
     const mask = smoothstep(0.52, 0.72, fbm(x / 1700 + 7.7, z / 1700 - 3.1, s + 41, 2));
-    const mountains = mask * ridged(wx / 520, wz / 520, s + 53, 4) * 95;
+    const mountains = mask > 0 ? mask * ridged(wx / 520, wz / 520, s + 53, 4) * 95 : 0;
     const detail = (fbm(x / 34, z / 34, s + 61, 2) - 0.5) * 2.2;
     let h = (continent - 0.42) * 60 + land * (hills + mountains) + detail * (0.3 + 0.7 * land);
     // The start is always on dry land: a low rise around the origin that the noise still shapes.
     const r = Math.hypot(x, z);
     const homeRise = 1 - smoothstep(TERRAIN.home * 0.5, TERRAIN.home, r);
     if (homeRise > 0) h = lerp(h, Math.max(h * 0.45, 2.5) + 2, homeRise);
+    if (r <= BIOME.home) return h;
+    // Round 246: the high peaks, far from the origin: a massif with sharp ridges, on the land's own shape.
+    const peak = peakOf(x, z);
+    if (peak > 0) h += land * peak * P.rise * (P.foot + (1 - P.foot) * ridged(wx / P.ridge + 13.1, wz / P.ridge - 7.9, s + 97, 5) ** 1.15);
+    // And a desert's dunes: long crests lying across the wind, on dry ground above the shore.
+    if (h > 1) {
+      const home = homeOf(x, z);
+      const [dry, hot] = [BIOME.cuts[1] - wetOf(x, z, home), heatOf(x, z, home) - BIOME.heat[1]];
+      if (dry > 0 && hot > 0 && peak < 1) {
+        const D = BIOME.dunes;
+        const [u, v] = [x * 0.87 + z * 0.5, z * 0.87 - x * 0.5];
+        h += smoothstep(0, D.soft, dry) * smoothstep(0, D.soft, hot) * (1 - peak) * smoothstep(1, 4, h) * D.height * ridged(u / D.across, v / D.along, s + 113, 2);
+      }
+    }
     return h;
   }
+
+  // Round 160: the biome of a point. Round the origin it is the starting biome; further out the noises choose.
+  function biomeAt(x, z) {
+    if (peakOf(x, z) > 0.5) return 'peaks';
+    const home = homeOf(x, z);
+    const [wet, heat] = [wetOf(x, z, home), heatOf(x, z, home)];
+    return BIOME.table[wet > BIOME.cuts[0] ? 0 : wet > BIOME.cuts[1] ? 1 : 2][heat < BIOME.heat[0] ? 0 : heat > BIOME.heat[1] ? 2 : 1];
+  }
+
+  // Round 246: the villages and towns, which level the ground they stand on.
+  const towns = createTowns({ seed: s, hash: hash2, heightAt: baseHeightAt, biomeAt, settles: (biome) => BIOMES[biome]?.settled !== false });
+  const heightAt = (x, z) => towns.settle(x, z, baseHeightAt(x, z));
 
   function slopeAt(x, z) {
     const e = 3;
@@ -186,25 +307,24 @@ export function createTerrain(seed = 1) {
 
   const moistureAt = (x, z) => fbm(x / 420 - 51.2, z / 420 + 18.9, s + 71, 3);
 
-  // Round 160: the biome of a point. Round the origin it is the starting biome; further out a very low noise chooses.
-  function biomeAt(x, z) {
-    const home = 1 - smoothstep(BIOME.home, BIOME.home + BIOME.edge, Math.hypot(x, z));
-    const n = fbm(x / BIOME.scale + 3.3, z / BIOME.scale - 8.1, s + 83, 2) + home;
-    return n > BIOME.cuts[0] ? BIOME.order[0] : n > BIOME.cuts[1] ? BIOME.order[1] : BIOME.order[2];
-  }
-
   function coverAt(x, z, h = heightAt(x, z)) {
     if (h < TERRAIN.waterY) return 'water';
     if (h < 1.6) return 'shore';
-    if (h > 58) return 'snow';
+    // Round 246: in the high peaks a face too steep to hold snow is bare rock.
+    if (h > 58) return peakOf(x, z) > 0.5 && Math.hypot(heightAt(x + 4, z) - heightAt(x, z), heightAt(x, z + 4) - heightAt(x, z)) / 4 > P.steep ? 'highland' : 'snow';
     if (h > 36) return 'highland';
     return moistureAt(x, z) > BIOMES[biomeAt(x, z)].wet ? 'forest' : 'meadow';
   }
+
+  // Round 246: whether something may grow at (x, z) of a chunk a settlement reaches: nothing on a street, a plot, a
+  // field or beside a feature, and in the gardens between the houses only some of what would.
+  const grows = (x, z, draw) => { const open = towns.openAt(x, z); return open === 2 || (open === 1 && draw < 0.4); };
 
   function treesIn(cx, cz) {
     const trees = [];
     const { chunk, treeGrid } = TERRAIN;
     const per = chunk / treeGrid;
+    const settled = towns.inBox(cx * chunk, cz * chunk, (cx + 1) * chunk, (cz + 1) * chunk).length > 0;
     for (let i = 0; i < per; i += 1) {
       for (let j = 0; j < per; j += 1) {
         const gx = cx * per + i;
@@ -216,9 +336,11 @@ export function createTerrain(seed = 1) {
         const biome = BIOMES[biomeAt(x, z)];
         if (hash2(gx, gz, s + 303) >= biome.density[cover]) continue;
         if (slopeAt(x, z) > 0.7) continue;
-        // High ground is fir country in every biome; lower down the biome's own trees grow, by a hashed draw.
+        if (settled && !grows(x, z, hash2(gx, gz, s + 307))) continue;
+        // High ground is fir country in every biome but the hot ones; lower down the biome's own trees grow, by a
+        // hashed draw (round 246: those of the kind of ground, where the biome names some).
         const draw = hash2(gx, gz, s + 304);
-        const kind = y > 30 ? 'fir' : biome.trees.find(([share]) => draw < share)[1];
+        const kind = y > 30 && biome.firs !== false ? 'fir' : (biome.treesBy?.[cover] ?? biome.trees).find(([share]) => draw < share)[1];
         const [least, spread] = TREE_HEIGHT[kind];
         trees.push({
           x, z, y,
@@ -237,6 +359,7 @@ export function createTerrain(seed = 1) {
     const { grid, chance, biome: share, size: sizes } = UNDERGROWTH;
     const per = Math.round(TERRAIN.chunk / grid);
     const step = TERRAIN.chunk / per;
+    const settled = towns.inBox(cx * TERRAIN.chunk, cz * TERRAIN.chunk, (cx + 1) * TERRAIN.chunk, (cz + 1) * TERRAIN.chunk).length > 0;
     for (let i = 0; i < per; i += 1) {
       for (let j = 0; j < per; j += 1) {
         const gx = cx * per + i;
@@ -246,6 +369,7 @@ export function createTerrain(seed = 1) {
         const y = heightAt(x, z);
         const cover = coverAt(x, z, y);
         if (cover === 'water' || cover === 'snow' || slopeAt(x, z) > 0.8) continue;
+        if (settled && !grows(x, z, 0)) continue;
         const scale = share[biomeAt(x, z)] ?? share.woodland;
         // One draw against the kinds' chances end to end, so a candidate is one kind or none.
         let draw = hash2(gx, gz, s + 503);
@@ -260,5 +384,5 @@ export function createTerrain(seed = 1) {
 
   const surfaceAt = (x, z) => Math.max(heightAt(x, z), TERRAIN.waterY);
 
-  return Object.freeze({ seed: s, waterY: TERRAIN.waterY, heightAt, slopeAt, coverAt, biomeAt, biomes: BIOMES, moistureAt, treesIn, undergrowthIn, surfaceAt });
+  return Object.freeze({ seed: s, waterY: TERRAIN.waterY, heightAt, baseHeightAt, slopeAt, coverAt, biomeAt, biomes: BIOMES, moistureAt, treesIn, undergrowthIn, surfaceAt, towns });
 }

@@ -41,6 +41,16 @@ export const PALETTE = {
   mushroomStem: '#ddd0aa',
   mushroomCap: '#c2633d',
 
+  // Round 246: the desert, and the villages and towns of the road
+  sand: '#d9bf86',
+  sandDark: '#b8975f',
+  thatch: '#c2a25a',
+  thatchDark: '#7d6534',
+  daub: '#d8ccb0',
+  timber: '#4a3626',
+  cobble: '#9a917e',
+  cobbleDark: '#5f584c',
+
   // The strings between the worlds (corruption)
   stringGlow: '#c08cff',
 };

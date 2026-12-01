@@ -6,8 +6,8 @@ import assert from 'node:assert/strict';
 import { loadGameContent } from '../src/content-loader.js';
 import { createTerrain, TALLEST_TREE } from '../src/road/terrain.js';
 import { createGraph, GRAPH } from '../src/road/graph.js';
-import { PULL, createPull, pullKey, pullPoints, siteDepths, withPulls } from '../src/road/pulls.js';
-import { PACING, composeLevelGatePart, emptyProgress, gateDue, jumpProgress, levelAt, levelRose, plan, position, record } from '../src/road/pacing.js';
+import { ABYSS, PULL, abyssOf, createPull, fogTopOf, pullKey, pullPoints, seaAt, seaShare, siteDepths, withPulls } from '../src/road/pulls.js';
+import { PACING, composeLevelGatePart, emptyProgress, gateDue, jumpProgress, levelAt, levelRose, plan, position, record, stageAt, stageLabel, stageRose } from '../src/road/pacing.js';
 import { api } from './helpers.js';
 import { moveTo, road, roadRuntime, talkHere } from './road-helpers.js';
 
@@ -88,11 +88,14 @@ test('round 215: the ground sinks and the sea does not: sunk ground under its le
   for (const id of sites) {
     const [before, node] = [graph.node(id), pulledGraph.node(id)];
     assert.ok(Math.abs(node.ground - (before.y - PULL.depth)) < 1e-3, 'the site\'s ground is a pull lower');
-    // Where it stands now: on its ground, or on the water when the ground is under it.
-    assert.equal(node.drowned, node.ground <= terrain.waterY);
-    assert.equal(node.y, Math.max(node.ground, terrain.waterY));
+    // Where it stands now: on its ground, or on the water when the ground is under it (round 243: the water's
+    // surface there, which bends down near the abyss; a site in the abyss is not drowned, it stands on the black).
+    const water = pulled.waterAt(node.x, node.z);
+    assert.ok(water <= terrain.waterY && water >= Math.min(node.ground, terrain.waterY) - 1e-9);
+    assert.equal(node.drowned, node.ground <= water && !node.abyss);
+    assert.equal(node.y, Math.max(node.ground, water));
     assert.equal(pulled.surfaceAt(node.x, node.z), node.y);
-    assert.equal(pulled.coverAt(node.x, node.z), node.drowned ? 'water' : terrain.coverAt(node.x, node.z, node.ground));
+    assert.equal(pulled.coverAt(node.x, node.z), node.drowned || node.abyss ? 'water' : terrain.coverAt(node.x, node.z, node.ground));
     if (node.drowned) drowned += 1;
     assert.deepEqual([node.x, node.z, node.id, node.cover], [before.x, before.z, id, before.cover]);
     assert.deepEqual(pulledGraph.neighbours(id), graph.neighbours(id));
@@ -132,12 +135,13 @@ test('the same seed and the same pulls give the same ground; no pulls give the l
   assert.notEqual(pullKey(pulled), pullKey([]));
 });
 
-test('each later pull draws the earlier sites down again, to a limit', () => {
+test('each later pull draws the earlier sites down again, with no limit (round 243: the stitchings add up)', () => {
   const depths = siteDepths([{ step: 1, depth: 26, sites: ['0,0', '0,1'] }, { step: 9, depth: 26, sites: ['1,1'] }]);
   assert.deepEqual([...depths], [['1,1', 26], ['0,0', 52], ['0,1', 52]]);
+  // A site of the first stitching has sunk N times after N of them.
   const many = siteDepths(Array.from({ length: 6 }, (unused, n) => ({ step: n, depth: 26, sites: [`${n},0`] })));
-  assert.equal(many.get('0,0'), PULL.limit);
-  assert.equal(many.get('5,0'), 26);
+  assert.deepEqual([0, 1, 2, 3, 4, 5].map((n) => many.get(`${n},0`)), [156, 130, 104, 78, 52, 26]);
+  assert.equal(PULL.limit, undefined);
   const graph = createGraph(createTerrain(4242));
   const points = pullPoints(graph, [{ step: 1, depth: 26, sites: [graph.start, '9999999,9999999x'] }]);
   assert.deepEqual(points.map((point) => point.id), [graph.start], 'a site that does not exist is left out');
@@ -149,7 +153,7 @@ test('the level is the stage of the unit the learner is in, and a gate owed belo
   assert.equal(a2, 12);
   assert.equal(levelAt(curriculum, emptyProgress(), { streamlined: true }), 'A1');
   // Streamlined: the last unit of A1 done, its gate owed: still A1. The gate's last conversation played: A2.
-  // Round 249: the gate that ends a level has PACING.levelGateParts conversations; the last is over units 11 and 12.
+  // Round 251: the gate that ends a level has PACING.levelGateParts conversations; the last is over units 11 and 12.
   const owed = jumpProgress(curriculum, emptyProgress(), { index: a2 - 1, gate: true, streamlined: true, step: 20 });
   assert.deepEqual([gateDue(curriculum, owed).part, gateDue(curriculum, owed).partUnitIds], [PACING.levelGateParts - 1, [curriculum.units[a2 - 2].id, curriculum.units[a2 - 1].id]]);
   assert.equal(levelAt(curriculum, owed, { streamlined: true }), 'A1');
@@ -190,6 +194,97 @@ test('the developer\'s jump puts the learner down at a unit, and at a gate', asy
   assert.equal((await jump(runtime, learnerId, { unitId: units[10].id, gate: true })).status, 400, 'no gate closes the eleventh unit');
 });
 
+test('round 243: every change of stage is a pull, within a level too', async (t) => {
+  const { curriculum } = loadGameContent({ language: 'it' });
+  assert.deepEqual(curriculum.stages.map((stage) => stageLabel(curriculum, stage)), ['A1.1', 'A1.2', 'A2.1', 'A2.2', 'B1.1', 'B1.2']);
+  const [first, second] = curriculum.stages;
+  assert.ok(stageRose(curriculum, first, second) && !stageRose(curriculum, second, first) && !stageRose(curriculum, first, first));
+  assert.equal(stageAt(curriculum, emptyProgress(), { streamlined: true }).id, first.id);
+  // Streamlined: the gate that closes the first stage is still of that stage until its last conversation is played.
+  const last = curriculum.units.findIndex((unit) => unit.stageId === second.id) - 1;
+  const owed = jumpProgress(curriculum, emptyProgress(), { index: last, gate: true, streamlined: true, step: 9 });
+  assert.equal(stageAt(curriculum, owed, { streamlined: true }).id, first.id);
+  assert.equal(stageAt(curriculum, jumpProgress(curriculum, emptyProgress(), { index: last + 1, streamlined: true, step: 9 }), { streamlined: true }).id, second.id);
+  // Played: the last conversation of that gate pulls the land, from A1.1 to A1.2.
+  const { runtime, learnerId } = await roadRuntime(t, { streamlined: true });
+  await talkHere(runtime, learnerId);
+  let view = (await jump(runtime, learnerId, { unitId: curriculum.units[last].id, gate: true })).data;
+  view = (await moveTo(runtime, learnerId, view.road.rails)).data;
+  const turn = await talkHere(runtime, learnerId);
+  assert.deepEqual(turn.roadResult.worldEvent, { kind: 'pull', number: 1, from: 'A1.1', to: 'A1.2' });
+  view = (await road(runtime, learnerId)).data;
+  assert.equal(view.curriculum.position.cefr, 'A1');
+  assert.equal(view.road.event.pull.to, 'A1.2');
+  // A gate inside a stage (after the third unit) pulls nothing.
+  const other = await roadRuntime(t, { streamlined: true });
+  view = (await jump(other.runtime, other.learnerId, { unitId: curriculum.units[2].id, gate: true })).data;
+  await moveTo(other.runtime, other.learnerId, view.road.rails);
+  assert.equal((await talkHere(other.runtime, other.learnerId)).roadResult.worldEvent, undefined);
+});
+
+test('round 243: the abyss: where the land was pulled 50 m under the sea the sea is gone, it bends down to the pit\'s edge, and a fog lies at the bottom', () => {
+  // The sea's way down: nothing before the lip, all the way at the abyss's edge and beyond, and only downward.
+  assert.equal(seaShare(0), 0);
+  assert.equal(seaShare(ABYSS.depth - ABYSS.lip), 0);
+  assert.equal(seaShare(ABYSS.depth), 1);
+  assert.equal(seaShare(ABYSS.depth + 80), 1);
+  for (let under = 0.25; under <= ABYSS.depth; under += 0.25) assert.ok(seaShare(under) >= seaShare(under - 0.25) && seaShare(under) <= 1);
+  // The sea's surface is never under its bed, level before the lip, and on the bed in the abyss; dry land has none.
+  assert.equal(seaAt(10, -30, 0), 0);
+  assert.equal(seaAt(ABYSS.depth, -70, 0), -70);
+  assert.ok(seaAt(ABYSS.depth - 2, -60, 0) < 0 && seaAt(ABYSS.depth - 2, -60, 0) > -60);
+  assert.equal(seaAt(ABYSS.depth + 5, 3, 0), 0);
+  // The fog: a band over the lowest pulled site, and none while that site is not yet in the abyss.
+  assert.equal(fogTopOf(-40, 0), null);
+  assert.equal(fogTopOf(-70, 0), -70 + ABYSS.fog.band);
+  assert.equal(fogTopOf(-96, 0), fogTopOf(-70, 0) - 26, 'it sinks as far as the land does');
+  const terrain = createTerrain(4242);
+  const graph = createGraph(terrain);
+  const sites = walkOf(graph, 12);
+  const start = graph.node(graph.start);
+  // A land with no pulls has no abyss, and its sea is level.
+  const plain = abyssOf(terrain);
+  assert.deepEqual([plain.abyssAt(start.x, start.z), plain.waterAt(start.x, start.z), plain.fogTop], [false, terrain.waterY, null]);
+  assert.ok(plain.underAt(start.x, start.z) < 0, 'dry land is over the sea');
+  // The pulls add up: the start, some metres over the sea, is drowned by one and by two, and in the abyss after three.
+  const lands = [1, 2, 3, 4].map((count) => withPulls(terrain, graph, Array.from({ length: count }, (unused, n) => ({ step: n + 1, depth: PULL.depth, sites: n === 0 ? sites : [] }))));
+  lands.forEach((land, n) => {
+    const node = land.graph.node(graph.start);
+    assert.ok(Math.abs(node.ground - (start.y - (n + 1) * PULL.depth)) < 1e-3, `after ${n + 1} pulls the first site's ground is ${n + 1} pulls lower`);
+    assert.ok(Math.abs(land.terrain.underAt(start.x, start.z) - ((n + 1) * PULL.depth - (start.y - terrain.waterY))) < 1e-3);
+  });
+  assert.deepEqual(lands.map((land) => land.graph.node(graph.start).abyss), [false, false, true, true]);
+  assert.deepEqual(lands.map((land) => land.graph.node(graph.start).drowned), [true, true, false, false]);
+  assert.deepEqual(lands.slice(0, 2).map((land) => land.terrain.abyss.fogTop), [null, null]);
+  const [third, fourth] = [lands[2], lands[3]];
+  const node = third.graph.node(graph.start);
+  assert.equal(node.y, node.ground, 'in the abyss a site stands on its ground: the sea is gone');
+  assert.equal(third.terrain.surfaceAt(start.x, start.z), node.y);
+  // The fog's top is a band over the lowest site, and a pull lower after the next stitching.
+  const lowest = Math.min(...sites.map((id) => third.graph.node(id).ground));
+  assert.ok(Math.abs(third.terrain.abyss.fogTop - (lowest + ABYSS.fog.band)) < 1e-3);
+  assert.ok(Math.abs(fourth.terrain.abyss.fogTop - (third.terrain.abyss.fogTop - PULL.depth)) < 1e-3, 'the fog sinks lower with each stitching');
+  assert.ok(third.terrain.abyss.fogTop < terrain.waterY - ABYSS.depth);
+  // Along a line out of the abyss: the surface is continuous (the water comes down to the ground at the pit's edge,
+  // and up to the sea's level beyond the lip), and the abyss is exactly where the land's surface is ABYSS.depth under.
+  let previous = null;
+  let [inAbyss, onLip, level] = [0, 0, 0];
+  for (let d = 0; d <= 700; d += 0.5) {
+    const [x, z] = [start.x + d * 0.8, start.z - d * 0.6];
+    const under = third.terrain.underAt(x, z);
+    const [ground, water, surface] = [third.terrain.heightAt(x, z), third.terrain.waterAt(x, z), third.terrain.surfaceAt(x, z)];
+    assert.equal(third.terrain.abyssAt(x, z), under >= ABYSS.depth);
+    assert.ok(water >= ground - 1e-9 || ground > terrain.waterY, 'the sea is never under its bed');
+    if (under >= ABYSS.depth) { inAbyss += 1; assert.equal(surface, ground); }
+    else if (under > ABYSS.depth - ABYSS.lip) { onLip += 1; assert.ok(water < terrain.waterY && surface === water); }
+    else { level += 1; assert.equal(water, terrain.waterY); }
+    // (At the pit's edge the sea falls steeply, as at a weir: some metres in half a metre, and no break.)
+    if (previous !== null) assert.ok(Math.abs(surface - previous) < 14, `no break in the surface at ${d} m (${previous} to ${surface})`);
+    previous = surface;
+  }
+  assert.ok(inAbyss > 20 && onLip > 3 && level > 100, `${inAbyss} in the abyss, ${onLip} on its lip, ${level} beyond`);
+});
+
 test('the conversation that takes the learner from A1 to A2 pulls the land at the sites of the walk, once; the event is the road\'s until it is seen', async (t) => {
   const { runtime, content, learnerId } = await roadRuntime(t, { streamlined: true });
   const units = content.curriculum.units;
@@ -210,14 +305,14 @@ test('the conversation that takes the learner from A1 to A2 pulls the land at th
   assert.ok(view.road.here.dungeon, 'the gate is in an old place');
   const gateSite = view.road.at;
   turn = await talkHere(runtime, learnerId);
-  assert.deepEqual(turn.roadResult.worldEvent, { kind: 'pull', number: 1, from: 'A1', to: 'A2' });
+  assert.deepEqual(turn.roadResult.worldEvent, { kind: 'pull', number: 1, from: 'A1.2', to: 'A2.1' });
   assert.equal(turn.roadResult.kind, 'gate');
   view = (await road(runtime, learnerId)).data;
   assert.equal(view.curriculum.position.cefr, 'A2');
   // The pull is in the save, but the land shown is not pulled until the event has been watched.
   assert.deepEqual(view.road.pulled, []);
   // Round 215: the pull takes the sites whose conversation was finished, in that order, and not the one only walked to.
-  assert.deepEqual(view.road.event, { kind: 'pull', number: 1, pull: { step: view.road.step, depth: PULL.depth, sites: [start, second, gateSite], from: 'A1', to: 'A2' } });
+  assert.deepEqual(view.road.event, { kind: 'pull', number: 1, pull: { step: view.road.step, depth: PULL.depth, sites: [start, second, gateSite], from: 'A1.2', to: 'A2.1' } });
   assert.ok(!view.road.event.pull.sites.includes(unfinished) && (await runtime.service.getRoadWalk(learnerId)).walk.nodes.includes(unfinished));
   // A reload before it is watched: it is still owed.
   assert.equal((await road(runtime, learnerId)).data.road.event.number, 1);
@@ -242,7 +337,7 @@ test('the conversation that takes the learner from A1 to A2 pulls the land at th
   view = (await jump(runtime, learnerId, { unitId: units[23].id, gate: true })).data;
   view = (await moveTo(runtime, learnerId, view.road.rails)).data;
   turn = await talkHere(runtime, learnerId);
-  assert.deepEqual(turn.roadResult.worldEvent, { kind: 'pull', number: 2, from: 'A2', to: 'B1' });
+  assert.deepEqual(turn.roadResult.worldEvent, { kind: 'pull', number: 2, from: 'A2.2', to: 'B1.1' });
   view = (await road(runtime, learnerId)).data;
   assert.equal(view.road.event.number, 2);
   assert.ok(view.road.event.pull.sites.length >= 1 && !view.road.event.pull.sites.includes(start));
@@ -263,13 +358,13 @@ test('the full pacing pulls at the gate of the last unit of a level', async (t) 
   await moveTo(runtime, learnerId, gate.id);
   const turn = await talkHere(runtime, learnerId);
   assert.equal(turn.roadResult.passed, true);
-  assert.deepEqual(turn.roadResult.worldEvent, { kind: 'pull', number: 1, from: 'A1', to: 'A2' });
+  assert.deepEqual(turn.roadResult.worldEvent, { kind: 'pull', number: 1, from: 'A1.2', to: 'A2.1' });
   view = (await road(runtime, learnerId)).data;
   // The start was only stood at (the jump put the gate first): the gate's site alone is pulled.
   assert.deepEqual(view.road.event.pull.sites, [view.road.at]);
 });
 
-// Round 249: the gate that ends a level is the level's own: five conversations over all its units (12 in A1: runs of
+// Round 251: the gate that ends a level is the level's own: five conversations over all its units (12 in A1: runs of
 // 2, 3, 2, 3, 2), three objectives each, from different units and lessons; the jump can stand before its first.
 test('the gate that ends a level has five conversations over all the level\'s units', () => {
   const { curriculum } = loadGameContent({ language: 'it' });

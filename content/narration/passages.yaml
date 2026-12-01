@@ -6,9 +6,15 @@
 #   id     a name, unique
 #   when   the event and the facts it must have. Events and their facts:
 #            road_enter                                the first step on The Journey 2
-#            road_arrive   way: path|ford|pass|ferry   an arrival at a site of the road, by that kind of way,
+#            road_arrive   way: path|ford|pass|ferry|street   an arrival at a site of the road, by that kind of way
+#                                                      (round 246: `street` is from one crossing of a village or a
+#                                                      town to the next),
 #                          cover: shore|meadow|forest|highland|snow     in that kind of country,
-#                          biome: jungle|woodland|steppe                 (round 160) in that biome,
+#                          biome: jungle|woodland|steppe|redwood|emberwood|blossom|savanna|desert|peaks
+#                                                      (round 160; six more in round 246) in that biome,
+#                          town: village|town          (round 246) at a crossing of a village or of a town; a passage
+#                                                      that asks for it comes before any that asks only for the
+#                                                      country,
 #                          dungeon: <id>               (round 160) into a legacy dungeon, where a unit's gate stands
 #            site_arrive   dungeon, site               standing at a site of a dungeon
 #            journey_shown hops                        (round 163) the whole journey is shown on the map
@@ -137,6 +143,74 @@ passages:
     text: >-
       You walk under leaves the size of doors. It rained here an hour ago, or will in an hour; the dripping is
       the same either way, and keeps better time than you do.
+
+  # Round 246: the six biomes beyond the first three, each by an ordinary path. As many facts as the jungle's.
+  - id: redwood_trunks
+    when: { event: road_arrive, way: path, biome: redwood }
+    text: >-
+      The trees here go up and do not seem to stop. The path runs between trunks as wide as a cottage, and keeps
+      its voice down, as you find you do.
+  - id: emberwood_leaves
+    when: { event: road_arrive, way: path, biome: emberwood }
+    text: >-
+      Every tree is the colour of a fire that has been told to wait. The leaves come down round you one at a
+      time, each choosing its spot, and the path is the only thing they do not cover.
+  - id: blossom_petals
+    when: { event: road_arrive, way: path, biome: blossom }
+    text: >-
+      Blossom drifts across your path like confetti for a wedding nobody has announced. Bees work the branches
+      with the air of a guild that has seen the accounts and is not worried.
+  - id: savanna_grass
+    when: { event: road_arrive, way: path, biome: savanna }
+    text: >-
+      The grass stands waist high and gold, and the trees keep their distance from one another, flat on top, as if
+      something very large had leaned on them once. The path runs straight. There is nothing here for it to go
+      round.
+  - id: desert_sand
+    when: { event: road_arrive, way: path, biome: desert }
+    text: >-
+      Sand lies in long ridges, combed by a wind with a tidy mind. The path crosses them without sinking, which
+      the sand allows it and does not allow you.
+  - id: peaks_needle
+    when: { event: road_arrive, way: path, biome: peaks }
+    text: >-
+      The mountains stand over the path with their heads in the weather. The way finds the one line between them
+      that can be walked, as a needle finds the gap between two threads.
+
+  # Round 246: villages and towns. An arrival at a crossing of one, by any way; these come before the country's.
+  - id: village_thatch
+    when: { event: road_arrive, town: village }
+    text: >-
+      The lane brings you in between thatched roofs that sit low over their houses, like hats on men who do not
+      wish to be asked anything. A hen crosses in front of you, and looks both ways first.
+  - id: village_shrine
+    when: { event: road_arrive, town: village }
+    text: >-
+      You come into the village by its one standing argument, which is whether this is a lane or a row. The shrine
+      keeps to its corner on a stone step, a little above the ground, and every other roof in the place stays
+      politely lower than its own.
+  - id: village_fields
+    when: { event: road_arrive, town: village }
+    text: >-
+      The fields come first, in strips, each as wide as one family's patience. Then the roofs. Somebody has swept
+      the lane as far as the last house and stopped exactly there, as a seam stops at the edge of the cloth.
+  - id: town_right_angles
+    when: { event: road_arrive, town: town }
+    text: >-
+      The streets here meet at right angles and are proud of it. You walk in over cobbles, between houses that lean
+      out at the upper floor to hear what is being said below.
+  - id: town_temple_towers
+    when: { event: road_arrive, town: town }
+    text: >-
+      The roofs are tile and the walls are stone, and over them stand the towers of the temple, shaped like buds
+      that decided against opening. The town goes about its business underneath, in the manner of people who were
+      told long ago not to look down and have found plenty to look at instead.
+  - id: town_customer
+    when: { event: road_arrive, town: town }
+    text: >-
+      You come into the town by a street with a name, which it tells you again at every corner. There is a smell of
+      bread, and of something being argued over by weight. Nobody looks up. A stranger, here, is only a customer
+      who has not started yet.
 
   # Arrivals by an ordinary path, whatever the country.
   - id: path_bends

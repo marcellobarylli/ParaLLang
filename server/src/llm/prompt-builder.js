@@ -83,6 +83,9 @@ export function buildNarrationMessages({
   teachingNote = null,
   // Round 146: on the road, the time of day and the weather ("It is dusk and a light rain is falling.").
   weather = null,
+  // Round 246: on the road, where a conversation in a village or a town is, and that its character is at home there
+  // (road/encounters.js `settingOf`). Without it the turn data is byte for byte as before.
+  setting = null,
   // Round 148: true when the player chose a share that makes the lines wholly target language. The dialogue's rules
   // are then the full ones; otherwise they are the mixed ones, byte for byte as before.
   full = false,
@@ -103,7 +106,9 @@ export function buildNarrationMessages({
   const dialogueRules = fillTemplate(loadTemplate(full ? 'system/dialogue_full.txt' : 'system/dialogue_mixed.txt'), {
     language: { name: language.name, targetRatio: Math.round(targetRatio * 100), wordsPer20: Math.round(targetRatio * 20) },
   }).trimEnd();
-  const worldBlock = world ? fillTemplate(loadTemplate('system/world.txt'), { enemy: { name: character.name }, world }).trimEnd() : '';
+  // Round 243: a world that names its own template (`world.template`: the follower of the void's, system/void.txt)
+  // is told with it; any other with system/world.txt, as before.
+  const worldBlock = world ? fillTemplate(loadTemplate(world.template ?? 'system/world.txt'), { enemy: { name: character.name }, world }).trimEnd() : '';
   const system = fillTemplate(loadTemplate('system/base.txt'), {
     worldBlock,
     conversation,
@@ -130,10 +135,10 @@ export function buildNarrationMessages({
     },
   });
   const turnData = playerInput === null
-    ? { task: 'greeting', scene: `The player approaches ${character.name} at ${locationName} in ${placeName}.${weather ? ` ${weather}` : ''}`, ...(teachingNote ? { teaching_note: teachingNote } : {}) }
+    ? { task: 'greeting', scene: `The player approaches ${character.name} at ${locationName} in ${placeName}.${weather ? ` ${weather}` : ''}${setting ? ` ${setting}` : ''}`, ...(teachingNote ? { teaching_note: teachingNote } : {}) }
     : light
-      ? { task: 'light_turn', exchange: light, player_answer: playerInput, open_objectives: objectives.map(({ id, intent, reference_meaning }) => ({ id, intent, reference_meaning })), ...(weather ? { weather } : {}), ...(teachingNote ? { teaching_note: teachingNote } : {}) }
-      : { task: 'react_to_player', player_answer: playerInput, authoritative_decision: decision, ...(weather ? { weather } : {}), ...(teachingNote ? { teaching_note: teachingNote } : {}) };
+      ? { task: 'light_turn', exchange: light, player_answer: playerInput, open_objectives: objectives.map(({ id, intent, reference_meaning }) => ({ id, intent, reference_meaning })), ...(weather ? { weather } : {}), ...(setting ? { setting } : {}), ...(teachingNote ? { teaching_note: teachingNote } : {}) }
+      : { task: 'react_to_player', player_answer: playerInput, authoritative_decision: decision, ...(weather ? { weather } : {}), ...(setting ? { setting } : {}), ...(teachingNote ? { teaching_note: teachingNote } : {}) };
   // Round 197: the world shows after the conversation is complete, in the replies of "keep chatting"
   // (encounter/world_postscript.txt); the conversation itself is about the player. Replaces round 189's world moment.
   if (postscript && playerInput !== null) turnData.world_postscript = fillTemplate(loadTemplate('encounter/world_postscript.txt'), { enemy: { name: character.name } }).trim();

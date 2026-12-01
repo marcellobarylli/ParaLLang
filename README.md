@@ -371,6 +371,38 @@ it calls Claude through the owner's subscription (the `claude-cli` adapter).
   the map and the level are the pulled land. Settings has "Developer": developer mode, and a jump to any unit or to a
   gate's last conversation (`POST /api/road/jump`), which is how the event is reached without playing a level.
   `node client/scripts/pull-check.mjs` plays it.
+  From round 243 the pull comes at every change of stage (A1.1 to A1.2, A1.2 to A2.1, and so on: `stageAt`,
+  `stageRose` in `server/src/road/pacing.js`) and the pulls add up without limit. Where they have drawn the land's
+  surface 50 m under the sea's level there is the abyss (`ABYSS`, `seaAt`, `fogTopOf`, and the pulled terrain's
+  `underAt`, `waterAt`, `abyssAt` and `abyss.fogTop` in `pulls.js`): the sea is gone and the ground lies dry (bare
+  rock in the level), the sea's surface bends down to the ground at the pit's edge, and a translucent black fog lies
+  in the lowest 5 m, a pull lower after every stitching (the `mist` material in the level). On the map whatever is under the sea's level is
+  darkened by its depth, black at the abyss's (`depthShade`; depths under the sea are drawn at half, `drawnHeight`),
+  and the pull's event drags the web and the journey down with the surface, fading by the same measure (`veil` in
+  `client/src/pullEvent.js`), and traces in black only the walks since the stitching before. Once a pull is seen, a follower of the void waits where the learner stands: `road.current` is a conversation
+  of kind `void`, a review's objectives asked for by an authored figure (`content/world/void.yaml`, one meeting a
+  pull, each told what the earlier ones said; given to the model with `prompts/system/void.txt`). The page plays its
+  coming before the conversation (`roadPhase: 'apparition'`): a black hole on the ground, watched for five seconds,
+  and the follower rising out of it (`createFollower`, `createHole` in `aesthetic/src/scene/endless.js`; `appear` in
+  `client/src/scene/roadView.js`); every character of the road now goes down through such a hole when it is left.
+  `node client/scripts/abyss-check.mjs` plays the third pull, the follower and the abyss;
+  `node server/scripts/void-talk.js --pull 1 "..."` plays a follower's conversation against the live model (the
+  claude CLI).
+  From round 247 the road's camera at a site is framed by what the view must hold (`ROAD_CAMERA.frame` in
+  `client/src/scene/roadDirector.js`: the figure, its ground and the sky, in the free part of the screen), a walk
+  keeps eye height over the ground (`ROAD_CAMERA.clearance`), and sunk country is not walked into (`frontierOf` and
+  `sunkOn` in `server/src/road/service.js`; routes weigh sunk sites, `client/src/scene/roadPath.js`).
+  `node client/scripts/view-check.mjs` reads the view at the hub and in a conversation.
+  From round 246 the land has nine biomes (`BIOMES`, `BIOME.table` in `server/src/road/terrain.js`: two very low
+  noises, how wet and how warm, choose among eight, and a third raises the High Peaks) and **villages and towns**
+  (`server/src/road/towns.js`): a settlement is founded where the land's own heights are dry, low and flat enough,
+  levels its plot (`settle`), and has its sites at the crossings of a square grid of streets (`graph.js`: a `street`
+  between every two crossings side by side, and the graph's own rule at the settlement's edge). What stands in one
+  is laid out as positions (`layoutOf`) and drawn by `aesthetic/src/scene/town.js` in the level and by
+  `client/src/roadMap.js` on the map. `node client/scripts/level-shots.mjs` takes pictures of the level alone (each
+  biome, a village, a town), `node client/scripts/map-shots.mjs` of the map's picture, and
+  `node client/scripts/town-check.mjs` plays a walk to the village near the start (all need Playwright on
+  `NODE_PATH` but the second).
   From round 162 the client ships one file of pulled 3D models, `client/public/models/nature.glb` (34 kB: palms,
   broad-leaved trees, pines, bushes and stones, CC0, by flo-bit); `client/public/models/ASSETS.md` records each
   asset's source and licence, and `client/scripts/make-models.mjs` makes the file from the sources. It is loaded

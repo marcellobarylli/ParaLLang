@@ -168,6 +168,22 @@ const knowledgeSchema = z.object({
   }).strict()),
 }).strict();
 
+// Round 243: the followers of the void (content/world/void.yaml, optional): the figure, and one meeting per pull.
+const voidSchema = z.object({
+  figure: z.string().min(1),
+  meetings: z.array(z.object({
+    name: z.string().min(1),
+    role: z.string().min(1),
+    title: z.string().min(1),
+    tone: z.string().min(1),
+    quirks: z.array(z.string().min(1)).min(1),
+    knows: z.string().min(1),
+    says: z.array(z.string().min(1)).min(1),
+    keeps: z.string().min(1),
+    farewell: z.string().min(1),
+  }).strict()).min(1),
+}).strict();
+
 /**
  * What a character of `regionId` knows, as the narrator's prompt takes it: { global, region, noticed }.
  * A region that acts as a real one says so, and that the real name is never spoken.
@@ -284,8 +300,8 @@ const dungeonSchema = z.object({
     requires: z.array(locationIdSchema).min(1).optional(),
     requires_level: z.number().int().min(2).optional(), // round 121: the level that opens the site
     figure: z.string().regex(/^[a-z]+$/).optional(), // round 122: the character's 3D figure, by its name in the aesthetic package
-    stand: pointSchema.optional(), // round 249: where the camera stands at the site, when not on its path short of it
-    look_up: z.number().min(0).max(20).optional(), // round 249: how far above the character the camera looks there
+    stand: pointSchema.optional(), // round 251: where the camera stands at the site, when not on its path short of it
+    look_up: z.number().min(0).max(20).optional(), // round 251: how far above the character the camera looks there
   }).strict()).min(1),
   paths: z.array(z.object({ between: z.tuple([locationIdSchema, locationIdSchema]), via: z.array(pointSchema).default([]) }).strict()),
 }).strict();
@@ -344,6 +360,9 @@ export function loadGameContent({ contentDir = defaultContentDir, language: code
   }
   const passages = Object.freeze(hasTruths ? allPassages : allPassages.filter((passage) => truthIds(passage.text).length === 0));
   const knowledge = existsSync(resolve(contentDir, 'world/knowledge.yaml')) ? Object.freeze(knowledgeSchema.parse(parseYaml(contentDir, 'world/knowledge.yaml'))) : null;
+  const followers = existsSync(resolve(contentDir, 'world/void.yaml')) ? Object.freeze(voidSchema.parse(parseYaml(contentDir, 'world/void.yaml'))) : null; // round 243
+  // Round 245: the follower of the boids (content/world/boids.yaml, optional): the figure and his two meetings.
+  const boidwatcher = existsSync(resolve(contentDir, 'world/boids.yaml')) ? Object.freeze(voidSchema.parse(parseYaml(contentDir, 'world/boids.yaml'))) : null;
   const { begin_label: beginLabel, ...onboardingText } = onboardingSchema.parse(parseYaml(contentDir, 'narration/onboarding.yaml'));
   const onboarding = Object.freeze({ ...onboardingText, notes: Object.freeze(onboardingText.notes), beginLabel });
 
@@ -415,7 +434,7 @@ export function loadGameContent({ contentDir = defaultContentDir, language: code
   const fragments = loadFragments(contentDir, pack, encounters);
   const inscriptions = loadInscriptions(contentDir, pack, world);
   return Object.freeze({
-    language, styleGuide, knowledge, guide, truths, passages, passagesById: new Map(passages.map((passage) => [passage.id, passage])), onboarding, vocabulary, vocabularyById, world, dungeons, encounters, fragments,
+    language, styleGuide, knowledge, followers, boidwatcher, guide, truths, passages, passagesById: new Map(passages.map((passage) => [passage.id, passage])), onboarding, vocabulary, vocabularyById, world, dungeons, encounters, fragments,
     inscriptions, inscriptionsByLocation: new Map(inscriptions.map((inscription) => [inscription.location, inscription])),
     // Round 144: the curriculum of The Journey 2 (content/curriculum/ and the pack's curriculum/), with its own
     // vocabulary, kept apart from the pack's above. Null in a pack that has none. Read on first use: its vocabulary

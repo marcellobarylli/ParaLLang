@@ -87,6 +87,11 @@ test('a place has its biome under its name, with how far the unit\'s gate is and
   expect(screen.getByText('Jungle · Ta Prohm in 3 conversations or more')).toBeTruthy();
   rerender(<HubCard state={state({ road: road({ here, gate: { unitTitle: 'Hello and goodbye', hops: 0, dungeon: { id: 'ta_prohm', name: 'Ta Prohm' } } }) })} />);
   expect(screen.getByText('Jungle · Ta Prohm is near')).toBeTruthy();
+  // Round 246: at a crossing of a village or a town the settlement comes first; the gate's count stays after it.
+  rerender(<HubCard state={state({ road: road({ here: { ...here, town: { kind: 'village', name: 'Nether Wattle' } }, gate: { unitTitle: 'Hello and goodbye', hops: 0, dungeon: { id: 'ta_prohm', name: 'Ta Prohm' } } }) })} />);
+  expect(screen.getByText('Village of Nether Wattle · Jungle · Ta Prohm is near')).toBeTruthy();
+  rerender(<HubCard state={state({ road: road({ here: { ...here, town: { kind: 'town', name: 'Gristlewick' } }, gate: null }) })} />);
+  expect(screen.getByText('Town of Gristlewick · Jungle')).toBeTruthy();
   // Standing in the dungeon: the place is the dungeon's first site.
   rerender(<HubCard state={state({ road: road({ here: { ...here, dungeon: { id: 'ta_prohm', name: 'Ta Prohm', siteName: 'The Face Gate' } } }) })} />);
   expect(screen.getByRole('heading', { name: 'Ta Prohm: The Face Gate' })).toBeTruthy();

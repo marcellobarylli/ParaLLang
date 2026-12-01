@@ -11,13 +11,18 @@ const hasWebGL = () => typeof window !== 'undefined' && Boolean(window.WebGL2Ren
 // Round 175: `title` (a site id) is the title screen: the camera far over that site, above the clouds, turning. The
 // landscape is `road.seed`, or `seed` before the server has sent the road. The next camera move the store asks for
 // once `title` is null is the zoom down from there.
-export default function RoadView({ road, seed: titleSeed = null, titlePulled = null, title = null, shown, arrival, from, talking, insets, onArrive, onThunder = null, closed = 0, resolved = false, beat = null, tilt = false }) {
+// Round 243: `veiled` hides the figure at the player's site (a follower of the void who has not come up yet), and
+// `apparition` (a key, or null) plays its coming: the black hole, watched, and the figure rising out of it; `onRisen`
+// is called when that is over (at once without WebGL).
+export default function RoadView({ road, seed: titleSeed = null, titlePulled = null, title = null, shown, arrival, from, talking, insets, onArrive, onThunder = null, closed = 0, resolved = false, beat = null, tilt = false, veiled = false, apparition = null, onRisen = null }) {
   const canvasRef = useRef(null);
   const viewRef = useRef(null);
   const arriveRef = useRef(onArrive);
   arriveRef.current = onArrive;
   const thunderRef = useRef(onThunder);
   thunderRef.current = onThunder;
+  const risenRef = useRef(onRisen);
+  risenRef.current = onRisen;
   const seed = road?.seed ?? titleSeed ?? null;
   const titleRef = useRef(title);
   titleRef.current = title;
@@ -36,7 +41,7 @@ export default function RoadView({ road, seed: titleSeed = null, titlePulled = n
     setStatus('loading');
     import('../scene/roadView.js').then(({ createRoadView }) => {
       if (cancelled) return;
-      view = createRoadView(canvasRef.current, { seed, pulled: pulledRef.current ?? [], reducedMotion: prefersReducedMotion(), onArrive: (mode) => arriveRef.current?.(mode), onThunder: () => thunderRef.current?.() });
+      view = createRoadView(canvasRef.current, { seed, pulled: pulledRef.current ?? [], reducedMotion: prefersReducedMotion(), onArrive: (mode) => arriveRef.current?.(mode), onRisen: () => risenRef.current?.(), onThunder: () => thunderRef.current?.() });
       viewRef.current = view;
       if (typeof window !== 'undefined') window.__parallangRoad = view; // for the screenshot script and the console
       setStatus('ready');
@@ -62,6 +67,13 @@ export default function RoadView({ road, seed: titleSeed = null, titlePulled = n
     else if (status === 'unavailable') arriveRef.current?.(arrival);
   }, [status, shown, seed, land, Boolean(road) && title === null]); // round 175: also when the road comes after the title's button
   useEffect(() => { if (status === 'ready') viewRef.current?.setTalking(talking); }, [status, talking]);
+  // Round 243: the follower of the void: hidden until it has come up; its coming is played once per key.
+  useEffect(() => { if (status === 'ready') viewRef.current?.setVeiled(veiled); }, [status, veiled, road]);
+  useEffect(() => {
+    if (apparition === null) return;
+    if (status === 'ready') viewRef.current?.appear();
+    else if (status === 'unavailable') risenRef.current?.();
+  }, [status, apparition]);
   useEffect(() => {
     if (status === 'ready' && talking) viewRef.current?.setEncounter({ closed, resolved, beatId: beat?.id ?? null, beatKind: beat?.kind ?? null });
   }, [status, talking, closed, resolved, beat]);

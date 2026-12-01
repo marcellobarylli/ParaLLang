@@ -1,4 +1,4 @@
-# Round 249 architecture
+# Round 251 architecture
 
 **Conversational round.** Opened 2026-11-30 on the owner's message ([`trail/interview.md`](trail/interview.md));
 events in [`trail/journal.md`](trail/journal.md). No Codex critique. Findings: [`findings.md`](findings.md).

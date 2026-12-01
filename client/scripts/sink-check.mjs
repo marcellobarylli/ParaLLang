@@ -13,7 +13,11 @@ const reduced = process.argv.includes('--reduced');
 const game = await openGame({ device: reduced ? { ...PHONE, reducedMotion: 'reduce' } : PHONE, out: (process.argv[2]?.startsWith('--') ? null : process.argv[2]) ?? 'docs/rounds/211/shots', provider: (content) => new RoadProvider(content), serviceOptions: { seedSource: () => 4242, exchangeLimit: 3 } });
 
 await game.run(async ({ page, check, shot, tap, say }) => {
-  await game.toRoad();
+  // Round 218: a new game says its level before it sets out.
+  await game.open();
+  await tap(page.getByLabel(/comfortable with basic/), { timeout: 60000 });
+  await tap(page.getByRole('button', { name: 'The Journey 2: Journathan Returns (again)' }), { timeout: 60000 });
+  await page.getByRole('button', { name: /^Talk to / }).waitFor({ timeout: 60000 });
   if (reduced) check(await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches), 'the browser asks for reduced motion');
   await tap(page.getByRole('button', { name: /^Talk to / }));
   await page.locator('.dialogue-panel article.npc-message').first().waitFor({ timeout: 60000 });

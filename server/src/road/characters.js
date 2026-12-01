@@ -100,8 +100,12 @@ function drawer(seed, a, b) { return (k) => hash(a * 131 + k * 17, b * 137 - k *
 export const VOICE_SPACE = Object.freeze({ pitch: Object.freeze([0.55, 1.65]), rate: Object.freeze([0.8, 1]) });
 const pickFrom = (list, value) => list[Math.min(list.length - 1, Math.floor(value * list.length))];
 
-/** The name of a site: "The Patient Meadow". Fixed by the seed and the site. */
+/**
+ * The name of a site: "The Patient Meadow". Fixed by the seed and the site. Round 246: a crossing of a village or a
+ * town is named by its streets and its settlement: "Pudding Lane at Tallow Row, Nether Wattle".
+ */
 export function placeName(seed, node) {
+  if (node.town) return `${node.town.place}, ${node.town.name}`;
   const draw = drawer(seed, node.i, node.j);
   const qualifier = draw(3) < 0.4 ? ` ${pickFrom(PLACE_QUALIFIERS, draw(4))}` : '';
   return `The ${pickFrom(PLACE_ADJECTIVES, draw(1))} ${pickFrom(PLACE_NOUNS[node.cover] ?? PLACE_NOUNS.meadow, draw(2))}${qualifier}`;
@@ -149,4 +153,56 @@ export function characterFor({ seed, node, step, role, ratio, focus }) {
 /** A role by a hashed draw: `index` picks among the list so neighbouring sites differ. */
 export function roleFor(seed, node, step, roles) {
   return pickFrom(roles, hash(node.i * 53 + step, node.j * 59 - step, seed + 601));
+}
+
+/**
+ * Round 243: the follower of the void who comes up out of the ground after pull number `pull` (1 for the first), as a
+ * character sheet. `followers` is content/world/void.yaml: the meeting of that pull, or the last one for a later
+ * pull. There is no draw: a meeting is authored, and the same for every learner.
+ */
+export function followerFor({ followers, pull, node, step, ratio, focus }) {
+  const meeting = followers.meetings[Math.min(followers.meetings.length, Math.max(1, pull)) - 1];
+  return {
+    id: `road_void_${pull}_${node.i}_${node.j}_${step}`,
+    name: meeting.name,
+    species: meeting.role,
+    personality: { tone: meeting.tone, quirks: [...meeting.quirks], humour_style: 'In the manner of the style guide: the narrator dry and sparing, the character calm, literal and entirely in earnest' },
+    appearance: followers.figure,
+    combat_style: 'calm conversation',
+    difficulty: 1,
+    language_profile: { base_target_ratio: ratio, vocabulary_focus: [focus.vocabulary], grammar_focus: [focus.grammar] },
+    defeat_condition: { type: 'comprehension_and_response', description: focus.vocabulary },
+    saveable: false,
+    // Low and slow, the same at every meeting.
+    voice: { kind: 'creature', pick: 0.5, pitch: VOICE_SPACE.pitch[0], rate: VOICE_SPACE.rate[0] },
+    farewell: meeting.farewell,
+    hue: 0,
+    meeting,
+  };
+}
+
+/**
+ * Round 245: the follower of the boids (content/world/boids.yaml), a birdwatcher of the road's boids, at his meeting
+ * `meeting` (1, then 2 ten hops later), as a character sheet. Authored, as the followers of the void are; his voice is
+ * a man's, a little high and quick with excitement at the first meeting, lower and slower at the second.
+ */
+export function boidwatcherFor({ boidwatcher, meeting: number, node, step, ratio, focus }) {
+  const meeting = boidwatcher.meetings[Math.min(boidwatcher.meetings.length, Math.max(1, number)) - 1];
+  const sad = number >= 2;
+  return {
+    id: `road_boids_${number}_${node.i}_${node.j}_${step}`,
+    name: meeting.name,
+    species: meeting.role,
+    personality: { tone: meeting.tone, quirks: [...meeting.quirks], humour_style: 'In the manner of the style guide: the narrator dry and sparing, the character a birdwatcher entirely in earnest about boids' },
+    appearance: boidwatcher.figure,
+    combat_style: 'hushed conversation, binoculars raised',
+    difficulty: 1,
+    language_profile: { base_target_ratio: ratio, vocabulary_focus: [focus.vocabulary], grammar_focus: [focus.grammar] },
+    defeat_condition: { type: 'comprehension_and_response', description: focus.vocabulary },
+    saveable: false,
+    voice: { kind: 'male', pick: 0.31, pitch: sad ? 0.9 : 1.2, rate: sad ? VOICE_SPACE.rate[0] : VOICE_SPACE.rate[1] },
+    farewell: meeting.farewell,
+    hue: 0.12, // khaki, for anything that draws him as a stand-in
+    meeting,
+  };
 }

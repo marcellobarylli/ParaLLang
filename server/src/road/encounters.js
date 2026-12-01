@@ -5,8 +5,8 @@
 // Pure: the same road, site, step and activity give the same definition, so one that a restart forgot is built again.
 
 import { worldFor } from '../content-loader.js';
-import { hash } from './terrain.js';
-import { CHECKPOINT_ROLES, REVIEW_ROLES, characterFor, placeName, roleFor } from './characters.js';
+import { BIOMES, hash } from './terrain.js';
+import { CHECKPOINT_ROLES, REVIEW_ROLES, boidwatcherFor, characterFor, followerFor, placeName, roleFor } from './characters.js';
 import { PACING, endsLevel } from './pacing.js';
 
 export { endsLevel };
@@ -24,7 +24,7 @@ export const LEGACY_ORDER = Object.freeze(['ta_prohm', 'the_kiln', 'micromort_mo
 // 213) stands in Angkor Wat, whatever the turn of LEGACY_ORDER would give. The other gates go round LEGACY_ORDER as
 // before, so none of them moves; Angkor Wat is in no turn.
 export const LEVEL_GATE = 'angkor_wat';
-// Round 249: endsLevel lives in pacing.js (the gate that ends a level has its own conversations there too).
+// Round 251: endsLevel lives in pacing.js (the gate that ends a level has its own conversations there too).
 const turnOf = (dungeons) => [...LEGACY_ORDER.filter((id) => dungeons?.has(id)), ...[...(dungeons?.keys() ?? [])].filter((id) => !LEGACY_ORDER.includes(id) && id !== LEVEL_GATE)];
 const placed = (dungeon, site) => Object.freeze({ id: dungeon.id, name: dungeon.name, level: dungeon.level, site: Object.freeze({ id: site.id, name: site.name }) });
 /** The dungeon a unit's gate stands in ({ id, name, level, site: { id, name } }, the site being its start), or null. */
@@ -41,7 +41,7 @@ export function legacyDungeonFor(dungeons, curriculum, unitId) {
  * Round 185: the dungeon a gate of streamlined mode stands in, at the site of its `part`-th conversation (the start
  * first, then the dungeon's other sites in order), in the same shape as legacyDungeonFor's. The gates go round
  * LEGACY_ORDER as the units' gates do: the first gate (after units 1 to 3) is Ta Prohm's.
- * Round 249: Angkor Wat's file lists its five sites in the order of its route, so the level gate's five
+ * Round 251: Angkor Wat's file lists its five sites in the order of its route, so the level gate's five
  * conversations walk it from outside the moat to the Bakan's west door.
  */
 export function legacyGateFor(dungeons, curriculum, gateId, part = 0) {
@@ -80,15 +80,83 @@ function unitOf(curriculum, activity, currentUnitId) {
   return byLesson ?? curriculum.units.find((unit) => unit.id === (activity.unitId ?? currentUnitId)) ?? curriculum.units.at(-1);
 }
 
-// Round 249: a conversation of a level's gate asks over a run of units: their titles, joined.
+// Round 251: a conversation of a level's gate asks over a run of units: their titles, joined.
 const partTitle = (curriculum, activity, unit) => (activity.partUnitIds?.length
   ? activity.partUnitIds.map((id) => curriculum.units.find((candidate) => candidate.id === id)?.title).filter(Boolean).join(', ')
   : unit.title);
 
+/**
+ * Round 243: what the follower of the void of a `void` activity knows, as the narrator's prompt takes it
+ * (prompts/system/void.txt): the people's beliefs, what this one knows, what it lets fall and what it keeps back.
+ */
+export function voidWorld(knowledge, followers, meeting) {
+  // The owner: each meeting reveals a bit more. What the earlier meetings let fall is given as already said, so this
+  // one builds on it; a meeting that is met again (a pull beyond the last) has all the others before it.
+  const before = followers.meetings.slice(0, Math.max(0, followers.meetings.indexOf(meeting)));
+  const earlier = before.length
+    ? before.map((other) => `${other.name} said: ${other.says.join(' ')}`).join(' ')
+    : 'Nothing. This is the first of them the foreigner has met, and it gives little away.';
+  return Object.freeze({
+    earlier,
+    template: 'system/void.txt',
+    global: knowledge?.global ?? 'The people of the road believe the roads were built long ago and that the place under the ground is hell.',
+    figure: followers.figure,
+    region: meeting.knows,
+    noticed: meeting.says.map((line, index) => `(${index + 1}) ${line}`).join(' '),
+    keeps: meeting.keeps,
+  });
+}
+
+/**
+ * Round 246: where a conversation at a crossing of a village or a town is, as the narrator's prompt is told it, or
+ * null for a site of the open road. `town` is the site's ({ kind, name, place, feature }: graph.js); `first` the
+ * character's first name. It says only what stands there (towns.js lays it out) and that the character is at home.
+ */
+export function settingOf(town, biome, first, { visitor = false } = {}) {
+  if (!town) return null;
+  const country = BIOMES[biome]?.name ? ` in the ${BIOMES[biome].name.toLowerCase()}` : '';
+  const what = town.kind === 'town'
+    ? `${town.name} is a town${country}: stone and timber houses with tiled roofs on a grid of cobbled streets, a market, and a temple of the one faith with stone towers.`
+    : `${town.name} is a village${country}: thatched cottages along a few lanes, fields round it, and a small shrine of the one faith.`;
+  const here = {
+    shrine: ' The village shrine stands at this corner.',
+    well: ' The village well stands at this corner.',
+    temple: ' The temple stands just off this corner, across its square.',
+    market: ' The market stalls are set up at this corner.',
+  }[town.feature] ?? '';
+  const home = town.kind === 'town' ? 'a town' : 'a village';
+  // The follower of the boids (round 245) is a person of the road who is met wherever the learner is: at a crossing
+  // he knows where he is standing, but he is not of the place.
+  const who = visitor
+    ? `${first} does not live here: ${first} is passing through, knows this is ${home} and what stands in it, and speaks as someone standing in its street, not on an empty road.`
+    : `${first} lives or works here, knows the streets, the neighbours and their business, and speaks as someone at home in ${home}, not as someone met on an empty road.`;
+  return `This conversation takes place in the ${town.kind} of ${town.name}, at the corner where ${town.place.replace(' at ', ' meets ')}. ${what}${here} ${who}`;
+}
+
+/**
+ * Round 245: what the follower of the boids knows at a meeting, as prompts/system/boids.txt takes it: the follower's
+ * fields (voidWorld), told with his own template; at the first meeting nothing was said before.
+ */
+export function boidWorld(knowledge, boidwatcher, meeting) {
+  const world = voidWorld(knowledge, boidwatcher, meeting);
+  const first = boidwatcher.meetings.indexOf(meeting) <= 0;
+  return Object.freeze({ ...world, template: 'system/boids.txt', earlier: first ? 'Nothing: this is the first time the foreigner has met him.' : world.earlier });
+}
+
 /** What the map and the site card say of an activity at a site, without building its conversation. */
-export function describeActivity({ curriculum, seed, node, step, activity, currentUnitId, dungeons = null }) {
+export function describeActivity({ curriculum, seed, node, step, activity, currentUnitId, dungeons = null, followers = null, boidwatcher = null }) {
   const unit = unitOf(curriculum, activity, currentUnitId);
   const stage = curriculum.stages.find((candidate) => candidate.id === unit.stageId);
+  // Round 243: after a pull, a follower of the void: an authored figure, not one of the road's drawn characters.
+  if (activity.kind === 'void' && followers) {
+    const character = followerFor({ followers, pull: activity.pull ?? 1, node, step, ratio: stage.ratio, focus: { vocabulary: unit.title, grammar: unit.grammar } });
+    return { unit, stage, lesson: null, role: { title: character.species, premise: '' }, title: character.meeting.title, character, dungeon: null };
+  }
+  // Round 245: the follower of the boids, by chance on the map and once more ten hops after.
+  if (activity.kind === 'boids' && boidwatcher) {
+    const character = boidwatcherFor({ boidwatcher, meeting: activity.meeting ?? 1, node, step, ratio: stage.ratio, focus: { vocabulary: unit.title, grammar: unit.grammar } });
+    return { unit, stage, lesson: null, role: { title: character.species, premise: '' }, title: character.meeting.title, character, dungeon: null };
+  }
   const lesson = activity.lessonId ? curriculum.lessonsById.get(activity.lessonId)?.lesson : null;
   const role = activity.kind === 'review' ? roleFor(seed, node, step, REVIEW_ROLES)
     : activity.kind === 'checkpoint' || activity.kind === 'gate' ? roleFor(seed, node, step, CHECKPOINT_ROLES)
@@ -114,8 +182,10 @@ export function describeActivity({ curriculum, seed, node, step, activity, curre
  *   activity               { kind, lessonId?, unitId?, picks? }
  *   currentUnitId          the unit the learner is in (a review speaks at its stage's share of target language)
  */
-export function buildRoadDefinition({ curriculum, language, seed, node, step, activity, currentUnitId, knowledge = null, dungeons = null }) {
-  const { unit, stage, lesson, title, character, dungeon } = describeActivity({ curriculum, seed, node, step, activity, currentUnitId, dungeons });
+export function buildRoadDefinition({ curriculum, language, seed, node, step, activity, currentUnitId, knowledge = null, dungeons = null, followers = null, boidwatcher = null }) {
+  const { unit, stage, lesson, title, character: described, dungeon } = describeActivity({ curriculum, seed, node, step, activity, currentUnitId, dungeons, followers, boidwatcher });
+  // Round 243: the follower's meeting is for the prompt (voidWorld), not part of the character's sheet.
+  const { meeting = null, ...character } = described;
   const first = character.name.split(' ')[0];
   const teaches = activity.kind === 'lesson' || activity.kind === 'repair' || activity.kind === 'unit';
   const source = objectivesOf(curriculum, activity);
@@ -157,9 +227,14 @@ export function buildRoadDefinition({ curriculum, language, seed, node, step, ac
   for (const objective of objectives) for (const id of objective.target_vocabulary_ids) chipIds.add(id);
   // Round 160: a gate in a legacy dungeon is set at that dungeon's first site.
   const place = dungeon ? `${dungeon.site.name}, ${dungeon.name}` : placeName(seed, node);
+  // Round 246: a conversation at a crossing of a village or a town is set there, and its character is at home there.
+  // A gate is in its dungeon, and a follower of the void has come up from below: neither is of the settlement. The
+  // follower of the boids is met in its street as a visitor.
+  const town = !dungeon && (!meeting || activity.kind === 'boids') ? (node.town ?? null) : null;
+  const setting = settingOf(town, node.biome, first, { visitor: Boolean(meeting) });
   return Object.freeze({
     encounter: Object.freeze({
-      id: `road_${activity.kind}_${activity.lessonId ?? activity.unitId ?? 'mixed'}`,
+      id: `road_${activity.kind}_${activity.lessonId ?? activity.unitId ?? (activity.kind === 'void' ? activity.pull : null) ?? (activity.kind === 'boids' ? activity.meeting : null) ?? 'mixed'}`, // round 243: a follower's by its pull; round 245: the boidwatcher's by his meeting
       character: 'generated',
       location: ROAD_PLACE.id,
       type: 'dialogue',
@@ -177,8 +252,9 @@ export function buildRoadDefinition({ curriculum, language, seed, node, step, ac
     ambientEntries: Object.freeze([]),
     // What sets a road conversation apart from an authored one (learning-service.js reads these).
     scope: curriculum.vocabulary.entries,
-    world: roadWorld(knowledge, language.code, { seed, node, step, cefr: stage.cefr }), // round 155
-    scene: Object.freeze({ name: dungeon ? dungeon.site.name : place, place: dungeon ? dungeon.name : ROAD_PLACE.name, seed }), // the seed gives the scene its weather (round 146)
+    world: meeting ? (activity.kind === 'boids' ? boidWorld(knowledge, boidwatcher, meeting) : voidWorld(knowledge, followers, meeting)) : roadWorld(knowledge, language.code, { seed, node, step, cefr: stage.cefr }), // round 155; round 243: the follower's
+    scene: Object.freeze({ name: dungeon ? dungeon.site.name : town ? town.place : place, place: dungeon ? dungeon.name : town ? `the ${town.kind} of ${town.name}` : ROAD_PLACE.name, seed }), // the seed gives the scene its weather (round 146)
+    ...(setting ? { setting } : {}), // round 246
     teachingNote: teaches
       ? `This is a first lesson. The player has never seen the ${language.name} words the learning data asks for. Model each of them naturally in ${first}'s own lines before expecting it back, about ${first}'s own situation; for this conversation that replaces the rule against using the words of an answer. Never tell the player what to say, and never put the words in a quoted reply or in what "people say".`
       : null,

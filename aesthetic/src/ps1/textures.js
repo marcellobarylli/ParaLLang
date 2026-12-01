@@ -506,6 +506,86 @@ function rock(seed) {
   return c;
 }
 
+// Round 246: wind-rippled sand, for the desert. Ripples run across the texture and waver; a few darker grains.
+function sand(seed) {
+  const W = 64;
+  const c = canvas(W, W);
+  const r = createRandom(seed);
+  for (let y = 0; y < W; y++) {
+    for (let x = 0; x < W; x++) {
+      const waver = valueNoise2(x / 16, y / 16, 4, seed) * 6;
+      const ripple = Math.sin(((y + waver) / W) * Math.PI * 2 * 8);
+      let col = mix(C.sand, C.sandDark, 0.22 - 0.22 * ripple);
+      col = add(col, (valueNoise2(x / 2, y / 2, 32, seed + 1) - 0.5) * 16);
+      if (r.chance(0.02)) col = scale(C.sandDark, 0.9);
+      c.set(x, y, col);
+    }
+  }
+  return c;
+}
+
+// Thatch: straw laid down the roof in courses, each course's lower edge in shadow, the strands of uneven colour.
+function thatch(seed) {
+  const W = 32;
+  const c = canvas(W, W);
+  const r = createRandom(seed);
+  const strands = Array.from({ length: W }, () => r.range(0.86, 1.14));
+  for (let y = 0; y < W; y++) {
+    const course = y % 8;
+    for (let x = 0; x < W; x++) {
+      let col = scale(mix(C.thatch, C.thatchDark, valueNoise2(x / 4, y / 8, 8, seed) * 0.35), strands[x]);
+      if (course === 7) col = scale(col, 0.58);
+      if (course === 6) col = scale(col, 0.8);
+      if (course === 0) col = scale(col, 1.12);
+      if (r.chance(0.04)) col = scale(C.thatchDark, 0.9);
+      c.set(x, y, col);
+    }
+  }
+  return c;
+}
+
+// Wattle and daub in a timber frame: one tile is a bay of a wall, a storey high. Posts at the bay's sides, a rail at
+// its top and bottom and one across the middle, a brace across one half, pale daub between, stained towards the ground.
+function daub(seed) {
+  const W = 32;
+  const c = canvas(W, W);
+  const r = createRandom(seed);
+  for (let y = 0; y < W; y++) {
+    for (let x = 0; x < W; x++) {
+      let col = add(C.daub, (valueNoise2(x / 4, y / 4, 8, seed) - 0.5) * 22);
+      col = scale(col, 1 - 0.16 * (y / W) ** 2); // y runs down the wall: the foot is stained
+      if (r.chance(0.03)) col = scale(col, 0.86);
+      const post = x < 2 || x >= W - 2;
+      const rail = y < 2 || y >= W - 2 || (y >= 14 && y < 16);
+      const brace = y > 16 && y < W - 2 && Math.abs((x - 3) - (y - 16) * 1.9) < 1.3;
+      if (post || rail || brace) col = add(C.timber, (valueNoise2(x / 2, y / 2, 16, seed + 3) - 0.5) * 18);
+      c.set(x, y, col);
+    }
+  }
+  return c;
+}
+
+// Cobbles: rounded stones in offset rows, dark in the joints, a little moss in some of them.
+function cobble(seed) {
+  const W = 32;
+  const c = canvas(W, W);
+  const r = createRandom(seed);
+  const tints = Array.from({ length: 64 }, () => r.range(0.82, 1.14));
+  for (let y = 0; y < W; y++) {
+    const row = Math.floor(y / 4);
+    for (let x = 0; x < W; x++) {
+      const lx = (x + (row % 2) * 2) % 4;
+      const ly = y % 4;
+      let col = scale(C.cobble, tints[(row * 8 + Math.floor((x + (row % 2) * 2) / 4)) % 64]);
+      col = add(col, (valueNoise2(x / 2, y / 2, 16, seed) - 0.5) * 14);
+      if (lx === 0 || ly === 0) col = valueNoise2(x / 8, y / 8, 4, seed + 2) > 0.66 ? mix(C.cobbleDark, C.moss, 0.5) : C.cobbleDark;
+      else if (lx === 1 && ly === 1) col = scale(col, 1.12);
+      c.set(x, y, col);
+    }
+  }
+  return c;
+}
+
 const smoothstepT = (a, b, x) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
   return t * t * (3 - 2 * t);
@@ -531,5 +611,10 @@ export function createTextures(seed = 7) {
     litter: toTexture(litter(seed + 16), 'litter'),
     snow: toTexture(snow(seed + 17), 'snow'),
     rock: toTexture(rock(seed + 18), 'rock'),
+    // Round 246: the desert's ground, and what the villages and towns of the road are built of.
+    sand: toTexture(sand(seed + 19), 'sand'),
+    thatch: toTexture(thatch(seed + 20), 'thatch'),
+    daub: toTexture(daub(seed + 21), 'daub'),
+    cobble: toTexture(cobble(seed + 22), 'cobble'),
   };
 }

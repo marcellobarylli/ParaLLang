@@ -111,7 +111,7 @@ function sides(hx, hz) {
   ];
 }
 
-// Round 249: a pavilion is walked through: a passage as wide as its door (a third of the pavilion) and 85 % of the
+// Round 251: a pavilion is walked through: a passage as wide as its door (a third of the pavilion) and 85 % of the
 // gallery's height runs through it, between two piers under a lintel, where it was solid stone with a painted door.
 // The camera climbs the west stairs through them to the Bakan (the level gate's route, content/world/dungeons/angkor_wat.yaml).
 export const PASSAGE = Object.freeze({ widthShare: 0.34, heightShare: 0.85 });

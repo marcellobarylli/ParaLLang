@@ -1,0 +1,37 @@
+{
+  "pull": 1,
+  "language": "it",
+  "model": "sonnet",
+  "lines": [
+    {
+      "who": "Hub",
+      "narrative": "The mattina is clear, and the cielo has nothing to add. The terra at The Lesser Hollow sits lower than the map says. Hub stands in it, nero as a cellar, a cappello like a mushroom's on its head and a few piccoli white points that take no part. Behind it a buco, very round, is saying nothing.",
+      "text": "Buongiorno. Sono Hub. The ground was drawn down, like cloth. Your name is not on my list. Come ti chiami?",
+      "translation": "Good morning. I am Hub. The ground was drawn down, like cloth. Your name is not on my list. What is your name?",
+      "footnote": "Nobody at The Lesser Hollow has filed a form about the lowering of the ground. The assessors are said to be on their way, by the long road."
+    },
+    {
+      "who": "player",
+      "text": "Sto bene, grazie! E tu? Chi sei?"
+    },
+    {
+      "who": "Hub",
+      "narrative": "Hub turns its smooth head toward you, the nero that takes no light, a few piccole white points scattered on it. Behind it the terra lies low and tidy, with funghi standing round the edge like a jury waiting for a verdict. Its cappello does not move, and the silenzio goes on for a count of three, then a count of the gap in it.",
+      "text": "Sono Hub. Vengo da sotto, where it is dark, and I am proud of it. The ground went down where you stopped to talk. Come ti chiami?",
+      "translation": "I am Hub. I come from below, where it is dark, and I am proud of it. The ground went down where you stopped to talk. What is your name?",
+      "footnote": null
+    },
+    {
+      "who": "player",
+      "text": "Vivo a Vienna. What are the mushrooms?"
+    },
+    {
+      "who": "Hub",
+      "narrative": "Hub turns its smooth head toward the pale funghi round the low terra, then back to you. The white points do not move in the clear mattina. Dietro Hub the buco is still open, and the silenzio is very large.",
+      "text": "Vivi a Vienna. I have not counted the road to it yet. The funghi are not for the pot. Leave them standing. My list has no name for you. Come ti chiami?",
+      "translation": "You live in Vienna. I have not counted the road to it yet. The mushrooms are not for the pot. Leave them standing. My list has no name for you. What is your name?",
+      "footnote": null
+    }
+  ],
+  "state": "ongoing"
+}

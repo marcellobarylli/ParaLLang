@@ -24,10 +24,22 @@
 //   streamlined  (round 173) false when the learner switched streamlined mode off; absent or true, it is on: each
 //             unit is one conversation, finishing it completes the unit, and every site offers the next unit
 //   pulled    (round 213, issue #23) the pulls, oldest first: [{ step, depth, sites, from, to }]. At each change of
-//             level (`from` 'A1' `to` 'A2', and so on) the sites walked since the pull before sink `depth` metres, and
-//             those of the earlier pulls sink again (pulls.js). The land's heights follow; the graph does not move
+//             stage (round 243: `from` 'A1.1' `to` 'A1.2', and so on; round 213 had it at a change of level, 'A1' to
+//             'A2') the sites finished since the pull before sink `depth` metres, and those of the earlier pulls sink
+//             again (pulls.js). The land's heights follow; the graph does not move
 //   pullsSeen how many of the pulls the learner has watched happen (the world event on the map). The land they are
 //             shown is pulled only by those; the next one is the road's `event` until it is seen
+//
+// Round 243: once a pull is seen, a follower of the void comes up out of the ground where the learner stands
+// (seeRoadEvent): `current` becomes a conversation of kind 'void' at `at`, { kind, pull, picks }, a review's objectives
+// asked for by an authored figure who speaks of what is under the world (content/world/void.yaml). It is put there
+// every time and is never one of the pacing's choices.
+//
+// Round 245: the follower of the boids, a birdwatcher (content/world/boids.yaml). At each hop, by a chance of 0.1, he
+// takes an ordinary site of the frontier (not the rails' and not a gate's): its offer becomes { kind: 'boids', meeting:
+// 1 }. Finishing that conversation keeps `boidwatcher: { met }` in the road (`met`: the hops then), and he takes no
+// site by chance again; exactly 10 hops after it (the hop that makes `hops` met + 10) he waits at whichever site is
+// walked to: every site of the frontier offers his second meeting for that one hop. Then never again.
 //
 // Rules: the learner may walk to any site next to a site whose conversation they finished that is not itself one
 // of those (the frontier; round 143's rule that everything out of the fog is reachable from anywhere, and round
@@ -44,10 +56,10 @@ import { graphFor, parseNodeId } from './graph.js';
 import { placeName } from './characters.js';
 import { ROAD_PLACE, buildRoadDefinition, describeActivity, legacyDungeonFor, legacyGateFor, objectivesOf } from './encounters.js';
 import { entriesFor, selectPassage } from '../narration.js';
-import { PACING, composeCheckpoint, composeGatePart, composeLevelGatePart, composeReview, composeUnit, emptyProgress, jumpProgress, levelAt, levelRose, nextGate, overview, plan, position, record, scoreOf, streamlineProgress } from './pacing.js';
-import { PULL } from './pulls.js';
+import { PACING, composeCheckpoint, composeGatePart, composeLevelGatePart, composeReview, composeUnit, emptyProgress, jumpProgress, nextGate, overview, plan, position, record, scoreOf, stageAt, stageLabel, stageRose, streamlineProgress } from './pacing.js';
+import { PULL, pullKey, withPulls } from './pulls.js';
 
-export const ROAD = Object.freeze({ ...ROAD_PLACE, trail: 300, frontierFrom: 40, log: 30, shownTrail: 80, definitions: 200, walk: 20000, pulls: 12 });
+export const ROAD = Object.freeze({ ...ROAD_PLACE, trail: 300, frontierFrom: 40, log: 30, shownTrail: 80, definitions: 200, walk: 20000, pulls: 12, through: 8 });
 
 // Round 213: the pulls of a road, and how many of them the learner has watched.
 const pulledOf = (road) => (Array.isArray(road?.pulled) ? road.pulled : []);
@@ -63,6 +75,28 @@ export function nextPull(road, { step, from, to }) {
   const sites = [];
   for (const id of road.cleared ?? []) if (!taken.has(id)) { taken.add(id); sites.push(id); }
   return { step, depth: PULL.depth, sites: sites.slice(-PULL.sites), from, to };
+}
+
+// Round 245: the follower of the boids: his chance of taking a site at each hop, and the hops to his second meeting.
+export const BOIDWATCHER = Object.freeze({ chance: 0.1, again: 10 });
+
+/**
+ * Round 245: where the follower of the boids waits among the sites of the frontier at this hop, and at which
+ * meeting: { sites: [id...], meeting } or null. `offers` is offersFor's map (a gate's site is never his, nor the
+ * rails' at the first meeting). Deterministic: the road's seed and its hops decide.
+ */
+export function boidwatcherOffer(road, frontier, rails, offers) {
+  if (road.current?.activity?.kind === 'boids') return null; // he is here already
+  const met = road.boidwatcher?.met;
+  if (Number.isSafeInteger(met)) {
+    // The walk that makes the hops met + 10 arrives at him, wherever it goes.
+    return road.hops + 1 === met + BOIDWATCHER.again && frontier.length ? { sites: frontier.map((entry) => entry.id), meeting: 2 } : null;
+  }
+  if (hash(road.hops * 31 + 7, road.step * 13 + 5, road.seed + 4545) >= BOIDWATCHER.chance) return null;
+  const ordinary = frontier.filter((entry) => entry.id !== rails && !['gate', 'checkpoint'].includes(offers.get(entry.id)?.kind));
+  if (!ordinary.length) return null;
+  const pick = ordinary[Math.floor(hash(road.hops * 17 + 3, road.step * 29 + 11, road.seed + 4546) * ordinary.length)];
+  return { sites: [pick.id], meeting: 1 };
 }
 
 const clone = (value) => structuredClone(value);
@@ -95,7 +129,7 @@ export function streamline(curriculum, road) {
   if (!isStreamlined(road)) return road;
   const progress = streamlineProgress(curriculum, road.progress, road.step);
   let { current } = road;
-  if (current) {
+  if (current && current.activity.kind !== 'void' && current.activity.kind !== 'boids') { // round 243: the follower's conversation is nobody's to replace; round 245: nor the boidwatcher's
     const [first] = plan(curriculum, progress, road.step, { streamlined: true });
     const same = current.activity.kind === first?.kind && (first.kind === 'gate'
       ? current.activity.gateId === first.gateId && current.activity.part === first.part
@@ -110,7 +144,7 @@ export function streamline(curriculum, road) {
 // An activity as it is fixed when the learner arrives: a review and a checkpoint get their objectives then.
 function commit(curriculum, progress, step, activity, isDueObjective) {
   const { why, ...kept } = activity;
-  if (activity.kind === 'review') return { ...kept, picks: composeReview(curriculum, progress, step, isDueObjective) };
+  if (activity.kind === 'review' || activity.kind === 'boids') return { ...kept, picks: composeReview(curriculum, progress, step, isDueObjective) }; // round 245: the boidwatcher's too
   if (activity.kind === 'checkpoint') return { ...kept, picks: composeCheckpoint(curriculum, progress, activity.unitId) };
   if (activity.kind === 'unit') return { ...kept, picks: composeUnit(curriculum, activity.unitId) };
   if (activity.kind === 'gate') return { ...kept, picks: activity.partUnitIds ? composeLevelGatePart(curriculum, activity.partUnitIds) : composeGatePart(curriculum, activity.unitId) }; // rounds 185, 243
@@ -127,26 +161,67 @@ function commit(curriculum, progress, step, activity, isDueObjective) {
  * they stand at counts too when nobody waits there (a road just made whose first conversation is a gate's, a
  * developer's jump), or they could never set out.
  */
-export function frontierOf(graph, road) {
+export function frontierOf(graph, road, { sunk = null } = {}) {
   const own = new Set(road.cleared);
   if (!road.current) own.add(road.at);
-  const seen = new Set();
-  const out = [];
-  const collect = (sites) => {
-    for (const from of sites) {
-      for (const id of graph.neighbours(from)) {
-        if (own.has(id) || id === road.at || seen.has(id)) continue;
-        seen.add(id);
-        out.push({ id, from });
+  const collectAll = (under) => {
+    const seen = new Set();
+    const passed = new Set(); // sunk sites the frontier reached through
+    const out = [];
+    const collect = (sites) => {
+      for (const start of sites) {
+        // Round 247: a site the pulls have sunk is not walked to; the frontier reaches through it (and through the
+        // sunk sites beyond it, ROAD.through of them deep) to the first sites that stand on dry ground.
+        const queue = [[start, 0]];
+        while (queue.length) {
+          const [from, depth] = queue.shift();
+          for (const id of graph.neighbours(from)) {
+            if (own.has(id) || id === road.at || seen.has(id) || passed.has(id)) continue;
+            if (under && under(id)) {
+              passed.add(id);
+              if (depth < ROAD.through) queue.push([id, depth + 1]);
+              continue;
+            }
+            seen.add(id);
+            out.push({ id, from });
+          }
+        }
       }
-    }
+    };
+    const recent = road.cleared.slice(-ROAD.frontierFrom).reverse().filter((id) => id !== road.at);
+    collect([...(own.has(road.at) ? [road.at] : []), ...recent]);
+    // A walk can box itself in: every site near the learner already theirs. Then all of their country is searched. It
+    // always has a site ahead: its site furthest north-east keeps a forced way further north or east.
+    if (!out.length) collect([...road.cleared].reverse());
+    return out;
   };
-  const recent = road.cleared.slice(-ROAD.frontierFrom).reverse().filter((id) => id !== road.at);
-  collect([...(own.has(road.at) ? [road.at] : []), ...recent]);
-  // A walk can box itself in: every site near the learner already theirs. Then all of their country is searched. It
-  // always has a site ahead: its site furthest north-east keeps a forced way further north or east.
-  if (!out.length) collect([...road.cleared].reverse());
-  return out;
+  const dry = collectAll(sunk);
+  // Should everything within reach be sunk, the sunk sites are the way on after all: a walk is never boxed in.
+  return dry.length || !sunk ? dry : collectAll(null);
+}
+
+// Round 247: the land of a road with the pulls its learner has watched, kept for a while by seed and pulls (a pull's
+// field is solved once): what the frontier asks whether a site is sunk.
+const pulledLands = new Map();
+function seenLand(road) {
+  const pulled = pulledOf(road).slice(0, pullsSeenOf(road));
+  if (!pulled.length) return null;
+  const key = `${road.seed}#${pullKey(pulled)}`;
+  if (!pulledLands.has(key)) {
+    if (pulledLands.size >= 24) pulledLands.delete(pulledLands.keys().next().value);
+    const graph = graphOf(road.seed);
+    pulledLands.set(key, withPulls(graph.terrain, graph, pulled));
+  }
+  return pulledLands.get(key);
+}
+/**
+ * Round 247: whether a site is sunk on the land the learner has been shown: its ground under the sea there
+ * (`drowned`), or in the abyss. Null for a road with no pull watched (nothing is sunk). A sunk site is not walked to.
+ */
+export function sunkOn(road) {
+  const land = seenLand(road);
+  if (!land) return null;
+  return (id) => { const node = land.graph.node(id); return Boolean(node && (node.drowned || node.abyss)); };
 }
 
 /**
@@ -154,8 +229,8 @@ export function frontierOf(graph, road) {
  * The rails site is a hashed pick among the sites next to the learner (a random walk that the seed fixes), or the
  * nearest frontier site when the learner stands at a dead end. It holds the pacing's first choice.
  */
-export function offersFor(graph, road, curriculum) {
-  const frontier = frontierOf(graph, road);
+export function offersFor(graph, road, curriculum, { boidwatcher = false } = {}) {
+  const frontier = frontierOf(graph, road, { sunk: sunkOn(road) }); // round 247: no walk into sunk country
   const options = plan(curriculum, road.progress, road.step, modeOf(road));
   if (!frontier.length || !options.length) return { frontier, rails: null, offers: new Map() };
   const [i, j] = parseNodeId(road.at);
@@ -178,6 +253,9 @@ export function offersFor(graph, road, curriculum) {
     if (option === gate) gateOffered = true;
     offers.set(id, option);
   }
+  // Round 245: the follower of the boids, when the pack has him and there is something to review with him.
+  const boids = boidwatcher && composeReview(curriculum, road.progress, road.step).length ? boidwatcherOffer(road, frontier, rails, offers) : null;
+  for (const id of boids?.sites ?? []) offers.set(id, { kind: 'boids', meeting: boids.meeting, why: boids.meeting === 1 ? 'Somebody is looking at the sky.' : 'He said he would be here.' });
   return { frontier, rails, offers };
 }
 
@@ -264,6 +342,8 @@ export const roadMethods = {
         step: session.step, activity: session.activity, currentUnitId: session.unitId,
         knowledge: this.content.knowledge, // round 155
         dungeons: this.content.dungeons, // round 160
+        followers: this.content.followers, // round 243
+        boidwatcher: this.content.boidwatcher, // round 245
       });
       this.roadDefinitions.set(key, definition);
       if (this.roadDefinitions.size > ROAD.definitions) this.roadDefinitions.delete(this.roadDefinitions.keys().next().value);
@@ -280,9 +360,10 @@ export const roadMethods = {
     const curriculum = this.curriculum();
     const graph = graphOf(road.seed);
     const currentUnitId = position(curriculum, road.progress).unit?.id ?? null;
-    const site = (id) => { const node = graph.node(id); return { id, name: placeName(road.seed, node), cover: node.cover, biome: node.biome, biomeName: BIOMES[node.biome]?.name ?? null, at: [Math.round(node.x * 10) / 10, Math.round(node.z * 10) / 10] }; };
+    const site = (id) => { const node = graph.node(id); return { id, name: placeName(road.seed, node), cover: node.cover, biome: node.biome, biomeName: BIOMES[node.biome]?.name ?? null, at: [Math.round(node.x * 10) / 10, Math.round(node.z * 10) / 10],
+      town: node.town ? { kind: node.town.kind, name: node.town.name } : null }; }; // `town`: round 246, a crossing of a village or a town
     const offer = (node, step, activity) => {
-      const { unit, stage, title, character, dungeon } = describeActivity({ curriculum, seed: road.seed, node, step, activity, currentUnitId, dungeons: this.content.dungeons });
+      const { unit, stage, title, character, dungeon } = describeActivity({ curriculum, seed: road.seed, node, step, activity, currentUnitId, dungeons: this.content.dungeons, followers: this.content.followers, boidwatcher: this.content.boidwatcher });
       return {
         kind: activity.kind, title, unitId: unit.id, unitTitle: unit.title, cefr: stage.cefr, why: activity.why ?? null,
         // Round 160: a gate stands in a legacy dungeon: walking to its site enters that dungeon.
@@ -290,7 +371,7 @@ export const roadMethods = {
         character: { name: character.name, role: character.species, description: character.appearance, hue: character.hue },
       };
     };
-    const { frontier, rails, offers } = offersFor(graph, road, curriculum);
+    const { frontier, rails, offers } = offersFor(graph, road, curriculum, { boidwatcher: Boolean(this.content.boidwatcher) });
     return {
       road: {
         id: ROAD.id, name: ROAD.name, seed: road.seed, step: road.step, at: road.at,
@@ -413,7 +494,7 @@ export const roadMethods = {
       const nodeId = request?.nodeId;
       if (typeof nodeId !== 'string' || !graph.node(nodeId)) throw validationError('Unknown site.');
       if (nodeId === road.at) return this.roadView(envelope, road);
-      const { frontier, offers } = offersFor(graph, road, curriculum);
+      const { frontier, offers } = offersFor(graph, road, curriculum, { boidwatcher: Boolean(this.content.boidwatcher) });
       if (!frontier.some((entry) => entry.id === nodeId)) {
         throw conflictError(`You can't get to ${placeName(road.seed, graph.node(nodeId))} from here.`, 'NOT_ADJACENT');
       }
@@ -430,6 +511,7 @@ export const roadMethods = {
       const entered = activity.kind === 'checkpoint' ? legacyDungeonFor(this.content.dungeons, curriculum, activity.unitId)
         : activity.kind === 'gate' ? legacyGateFor(this.content.dungeons, curriculum, activity.gateId, activity.part) : null; // round 185
       const arrival = { event: 'road_arrive', ...(entered ? { dungeon: entered.id } : {}), way: graph.edge(frontier.find((entry) => entry.id === nodeId).from, nodeId).kind, cover: graph.node(nodeId).cover, biome: graph.node(nodeId).biome, kind: activity.kind, // `kind`: round 157
+        ...(graph.node(nodeId).town && !entered ? { town: graph.node(nodeId).town.kind } : {}), // round 246: into a village or a town
         // Round 158: the stage of the curriculum the learner is in, and the conversations finished: a passage with a
         // harder untranslatable text waits for its stage, and one may wait for a number of conversations.
         cefr: curriculum.stages.find((stage) => stage.id === position(curriculum, road.progress).unit?.stageId)?.cefr ?? curriculum.stages.at(-1).cefr, step: road.step };
@@ -500,11 +582,13 @@ export const roadMethods = {
     const recorded = record(was, activity, score, step);
     const progress = streamlined ? streamlineProgress(curriculum, recorded, step) : recorded;
     const after = position(curriculum, progress);
-    // Round 213 (issue #23): the conversation that takes the learner from one level to the next (A1 to A2, and so
-    // on) pulls the land down at the sites of the walk: written in this same save, shown by the client on the map.
-    const levels = { from: levelAt(curriculum, was, { streamlined }), to: levelAt(curriculum, progress, { streamlined }) };
+    // Round 213 (issue #23): the conversation that takes the learner on pulls the land down at the sites of the walk:
+    // written in this same save, shown by the client on the map. Round 243 (the owner): at every change of stage
+    // (A1.1 to A1.2, A1.2 to A2.1, and so on), not only at a change of level.
+    const stages = { from: stageAt(curriculum, was, { streamlined }), to: stageAt(curriculum, progress, { streamlined }) };
+    const levels = { from: stageLabel(curriculum, stages.from), to: stageLabel(curriculum, stages.to) };
     const cleared = [...stored.cleared.filter((id) => id !== session.road.node), session.road.node].slice(-ROAD.walk);
-    const pull = levelRose(curriculum, levels.from, levels.to) ? nextPull({ ...stored, cleared }, { step, ...levels }) : null;
+    const pull = stageRose(curriculum, stages.from, stages.to) ? nextPull({ ...stored, cleared }, { step, ...levels }) : null;
     const result = {
       ...(pull ? { worldEvent: { kind: 'pull', number: pulledOf(stored).length + 1, from: levels.from, to: levels.to } } : {}),
       kind: activity.kind, title: definition.road.title, score: Math.round(score * 100) / 100,
@@ -512,8 +596,12 @@ export const roadMethods = {
       ...(activity.kind === 'gate' ? { part: (activity.part ?? 0) + 1, of: activity.parts ?? activity.unitIds?.length ?? 1 } : {}), // rounds 185, 243
       ...(before.unit && after.unit?.id !== before.unit.id ? { opened: after.unit ? { unitId: after.unit.id, unitTitle: after.unit.title } : { complete: true } } : {}),
     };
+    // Round 245: the follower of the boids met: he comes once more exactly BOIDWATCHER.again hops from here.
+    const boids = activity.kind !== 'boids' ? {}
+      : (activity.meeting ?? 1) === 1 ? { boidwatcher: stored.boidwatcher ?? { met: stored.hops } }
+        : { boidwatcher: { ...stored.boidwatcher, done: true } };
     envelope.road = {
-      ...stored, step, progress, current: null,
+      ...stored, step, progress, current: null, ...boids,
       ...(pull ? { pulled: [...pulledOf(stored), pull].slice(-ROAD.pulls), pullsSeen: Math.min(pullsSeenOf(stored), ROAD.pulls - 1) } : {}),
       cleared,
       log: [{
@@ -580,15 +668,28 @@ export const roadMethods = {
       const stored = envelope.road;
       if (!stored || number <= pullsSeenOf(stored) || number > pulledOf(stored).length) return this.roadView(envelope);
       const staged = clone(envelope);
-      staged.road = { ...stored, pullsSeen: number };
+      staged.road = { ...stored, pullsSeen: number, ...this.followerAfter(envelope, stored, number) };
       await this.storage.save(staged);
       return this.roadView(staged);
     });
   },
 
+  // Round 243: what a watched pull puts at the learner's site: a follower of the void, who comes up out of the ground
+  // there. The conversation is a review's (objectives of lessons already finished), so it needs some; a road with none
+  // (or a pack without content/world/void.yaml, or without a curriculum's lessons done) gets nobody. The learner is
+  // out of any old place they stood in: the follower meets them on the road.
+  followerAfter(envelope, stored, number) {
+    if (!this.content.followers || stored.current) return {};
+    const curriculum = this.curriculum();
+    const road = this.roadOf({ ...envelope, road: stored });
+    const picks = composeReview(curriculum, road.progress, road.step, this.isDueObjective(envelope));
+    if (!picks.length) return {};
+    return { current: { node: road.at, step: road.step, activity: { kind: 'void', pull: number, picks } }, dungeon: null, dungeonSite: null, narration: null };
+  },
+
   // Round 213: the developer's jump (Settings, "Developer"): the learner is put down at a unit of the curriculum,
   // every unit before it complete, where they stand on the road. `gate` puts them before the gate that closes the
-  // unit instead (streamlined: its last conversation, or with `first` its first, round 249). `unpull` forgets the pulls, so that one can be watched again.
+  // unit instead (streamlined: its last conversation, or with `first` its first, round 251). `unpull` forgets the pulls, so that one can be watched again.
   // Nothing is pulled by a jump itself: a pull comes of the conversation that crosses a level.
   async jumpRoad(learnerId, request) {
     assertLearnerId(learnerId);
@@ -596,7 +697,7 @@ export const roadMethods = {
     const index = curriculum.units.findIndex((unit) => unit.id === request?.unitId);
     if (index < 0) throw validationError('Unknown unit.');
     const gate = request.gate === true;
-    const fromStart = gate && request.first === true; // round 249: before the gate's first conversation, not its last
+    const fromStart = gate && request.first === true; // round 251: before the gate's first conversation, not its last
     return this.serialized(learnerId, async () => {
       const envelope = await this.loadEnvelope(learnerId);
       const staged = clone(envelope);

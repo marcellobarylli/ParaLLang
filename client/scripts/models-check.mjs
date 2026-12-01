@@ -16,9 +16,7 @@ await game.run(async ({ page, check, shot, tap }) => {
   page.on('request', (request) => { if (/\.glb$/.test(request.url())) asked.push(request.url().split('/').pop()); });
   // The title picks the road's seed (round 175), so it is pinned here, before the page loads, for counts that repeat.
   await page.addInitScript(() => { if (!localStorage.getItem('parallang.title')) localStorage.setItem('parallang.title', JSON.stringify({ seed: 4242, at: '0,0' })); });
-  await game.open();
-  await tap(page.getByRole('button', { name: JOURNEY }), { timeout: 60000 });
-  await page.getByRole('button', { name: /^Talk to / }).waitFor({ timeout: 90000 });
+  await game.toRoad(); // round 246: the library's own way in, which answers the title's level question (round 216)
   await page.waitForFunction(() => window.__parallangRoad?.world?.modelChunks >= 5 && window.__parallangRoad.world.chunkCount >= 81, null, { timeout: 90000 });
   check(asked.filter((name) => name === 'nature.glb').length === 1, `the model file is asked for once (${asked.join(', ')})`);
   const level = await page.evaluate(() => { const { world } = window.__parallangRoad; return { chunks: world.chunkCount, models: world.modelChunks, triangles: world.triangleCount }; });

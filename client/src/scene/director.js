@@ -104,7 +104,7 @@ export function turnPoses(a, b, u) {
   return { position, target: [position[0] + Math.sin(yaw) * c * distance, position[1] + Math.sin(pitch) * distance, position[2] + Math.cos(yaw) * c * distance] };
 }
 
-// Round 249: how long a turn on the spot takes: by the angle between the two lines of sight, 0.8 s to 2.4 s.
+// Round 251: how long a turn on the spot takes: by the angle between the two lines of sight, 0.8 s to 2.4 s.
 export function turnTime(a, b) {
   const unit = ({ position, target }) => { const d = [target[0] - position[0], target[1] - position[1], target[2] - position[2]]; const n = Math.hypot(...d) || 1; return d.map((v) => v / n); };
   const [u, v] = [unit(a), unit(b)];
@@ -168,7 +168,7 @@ export function walkFraction(t, total, ramp = DURATIONS.ramp) {
 }
 
 /**
- * A polyline measured by arc length. Round 249: with `heightAt` (a level that climbs, as Angkor Wat's stairs do), the
+ * A polyline measured by arc length. Round 251: with `heightAt` (a level that climbs, as Angkor Wat's stairs do), the
  * polyline is cut into pieces of at most CLIMB_STEP and measured along the ground, rise included, so a walk takes its
  * stairs at a walking pace and not at the pace of their plan.
  */
@@ -250,7 +250,7 @@ export function arrivalPoints(dungeon, index) {
 }
 
 export function createDirector({ dungeon, heightAt = () => 0, fov = 60, aspect = 1, levelBox = TA_PROHM_BOX, climb = false } = {}) {
-  const measure = (points) => measurePath(points, climb ? heightAt : null); // round 249
+  const measure = (points) => measurePath(points, climb ? heightAt : null); // round 251
   // The view the poses are framed for: the part of the screen the interface leaves free. `aspect` is that area's
   // width over height; `scale` is its height as a fraction of the screen's (the host shifts the projection to it).
   const view = { fov, aspect, scale: 1 };
@@ -293,7 +293,7 @@ export function createDirector({ dungeon, heightAt = () => 0, fov = 60, aspect =
 
   const sitePoint = (index) => ground(dungeon.sites[index].at, TARGET_LIFT);
   // A walk's pose at arc length s of `path`: eye height over the ground, looking ahead on the path but never past its end (the site).
-  // Round 249: a walk to a site's stand looks on past its end, the way its last stretch goes (the camera turns there).
+  // Round 251: a walk to a site's stand looks on past its end, the way its last stretch goes (the camera turns there).
   const ahead = (path, s, beyond) => {
     if (!beyond || s + LOOK_AHEAD <= path.total) return path.pointAt(Math.min(s + LOOK_AHEAD, path.total));
     const [end, before] = [path.pointAt(path.total), path.pointAt(Math.max(0, path.total - 1))];
@@ -307,7 +307,7 @@ export function createDirector({ dungeon, heightAt = () => 0, fov = 60, aspect =
     // Ahead past a stand the ground is not the stand's (it may be the drop off a stair): the sight keeps its height.
     return { position, target: [x, beyond && s + LOOK_AHEAD > path.total ? position[1] - (EYE - TARGET_LIFT) : heightAt(x, z) + TARGET_LIFT, z] };
   };
-  // Round 249: a site may say where the camera stands there (`stand`) and how far above the character it looks
+  // Round 251: a site may say where the camera stands there (`stand`) and how far above the character it looks
   // (`lookUp`): a view chosen for the place (Angkor Wat's pool, its tiers, the Bakan's west door).
   const standOf = (index) => dungeon.sites[index]?.stand ?? null;
   const siteTarget = (index) => { const point = sitePoint(index); return [point[0], point[1] + (dungeon.sites[index].lookUp ?? 0), point[2]]; };
@@ -338,7 +338,7 @@ export function createDirector({ dungeon, heightAt = () => 0, fov = 60, aspect =
   };
   const standoff = (path) => Math.max(0, path.total - STANDOFF);
   const approachPose = (index) => {
-    if (standOf(index)) return standPose(index); // round 249
+    if (standOf(index)) return standPose(index); // round 251
     const path = measure(arrivalPoints(dungeon, index));
     return dungeon.sites[index].id === dungeon.start
       ? { position: ground(path.pointAt(path.total - APPROACH.back), EYE + APPROACH.rise), target: sitePoint(index) }
@@ -365,7 +365,7 @@ export function createDirector({ dungeon, heightAt = () => 0, fov = 60, aspect =
       const tt = t - lead;
       if (tt < m.travel) return { stage: 'travel', ...pathPose(m.path, lerp(m.s0, m.s1, walkFraction(tt, m.travel)), Boolean(m.end)) };
       if (!m.end) return { stage: 'hold', ...shaped(withDrift(pathPose(m.path, m.s1), tt - m.travel), m.site, tt - m.travel) };
-      // Round 249: at a stand the camera turns on the spot to the site, then holds.
+      // Round 251: at a stand the camera turns on the spot to the site, then holds.
       const after = tt - m.travel;
       if (after < m.turn) return { stage: 'travel', ...turnPoses(pathPose(m.path, m.s1, true), m.end, easeInOut(after / m.turn)) };
       return { stage: 'hold', ...shaped(withDrift(m.end, after - m.turn), m.site, after - m.turn) };
