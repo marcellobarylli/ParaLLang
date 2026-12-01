@@ -34,6 +34,27 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-12-01: round 256, the finale after the B2 test; the void spreads
+
+**The game has an ending.** The B2 test (the curriculum's last gate) is the last stitching (B1.2 to B2), and after it a
+sixth follower, **Return**, comes up as the others do, tells a little more (the dark has spread past the walk), says
+"Follow me" and rises in a T-pose; the camera joins it about 50 m over the land as it was, turns round to the way they
+came ("Time to go back to the beginning", as a caption in the language and English), and flies beside it back over the
+whole journey on a smooth curve through the walk's aggregate centroids (`client/src/scene/finalePath.js`); over the
+journey's first site, "This is where your journey began"; a minute down together (into the pit, then black, the
+follower only its white spores); the narrator: "In the darkness, you find the road, or what is left of it. Tangled and
+broken root fragments are floating in the space around you."; a broken stretch of the first way walked comes up out of
+the dark (`aesthetic/src/scene/voidRoad.js`), the follower lands on it, and the **final conversation** (the old
+book's Way, which is also its word for road; returning; not forcing) ends on "Rest now. The road does nothing, and yet
+nothing is left undone." A fade, an end card ("Returning is how the Way moves"), and the road goes on as review. A
+reload during the final conversation opens on the road. **The void spreads**: each pull also lowers the sites round
+the stitched ones, by hops (0.25 of a pull one way out, less further) and by the depth of their deepest neighbour (the
+chain reaction), so after six pulls the rings round the first walk lie about 85, 63, 43, 24 m down. Return's text and
+six packs' lines are Claude's, **not read by native speakers**. Tests pass (but for the `runner` timing tests that fail
+on this Mac on `main` too); played end to end in the browser pane with a scripted grader, frames stepped by hand,
+**not on a phone, not with a live model**. **Merged to `main` and deployed** on the owner's word, with round 255 (the
+descent into the Hollow) under it. [Architecture](docs/rounds/256/architecture.md), [findings](docs/rounds/256/findings.md).
+
 ## Addendum 2026-12-01: words one at a time, in both languages; the portfolio trailer
 
 **A character's new line now appears one word at a time, in both languages together** (the owner: "that is the
@@ -2542,6 +2563,7 @@ Newest first.
 
 | Round | Date | Topic | Design record | Findings | Commits |
 |---|---|---|---|---|---|
+| 256 | 12-01 | The finale after the B2 test: the last stitching (B1.2 to B2), Return, the rise and the flight back over the journey through its centroids, a minute down through the dark, the broken road and the final, Taoist conversation, the end card; the void spreads from each stitching by hops and by its deepest neighbour; deployed with round 255 | [256](docs/rounds/256/architecture.md) | [findings](docs/rounds/256/findings.md) | round 256 build, merged to `main` |
 | 255 | 12-01 | The descent into the Hollow (pre-run record): a follower after every stitching with certainty; after A2 to B1 the follower leads the player down its hole into a cracked world tree, a second conversation continuing the first, the rise back; the Hollow built from the graph in the crack's view on the road's renderer, loaded and built only during the descent; developer settings for the graph's spacing and the Hollow's spread | [255](docs/rounds/255/architecture.md) | to come | pre-run record |
 | 254 | 12-01 | The narration halved: one or two short sentences (20.8 words a reply over 40 live replies, from 41.3), footnotes under 15 words, the written passages 31 to 17 words; the goodbye sees the player off; earlier narratives shown to the narrator against repetition; dialogue unchanged | [254](docs/rounds/254/architecture.md) | [findings](docs/rounds/254/findings.md) | round 254 build, merged to `main` |
 | 253 | 12-01 | Special characters as a framework (parts by chance, ground, walks after or at once on the rails); Celery Man, twice; the Micromort wine festival after Eduardo, the camera walking up; road-only encounters (The Last Wall off the market's map) | [253](docs/rounds/253/architecture.md) | [findings](docs/rounds/253/findings.md) | round 253 build, merged into `main` locally |
