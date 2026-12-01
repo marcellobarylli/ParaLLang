@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { createLearningApi } from '../api/encounter.js';
 import { loadSettings, saveSettings as persistSettings, settingsProblem, SAME_ORIGIN_API } from '../api/settings.js';
 import { LEVELS, clampImmersion, clampVolume, immersionOf, loadDisplay, saveDisplay, volumesOf, waitModeOf } from '../display.js';
-import { LANGUAGE_KEY, LEVEL_KEY, NEW_GAME_KEY, SHARE_KEY, chooseSlot, clearSlot, currentSlot, learnerOf, setSlotLanguage, slotSummaries, slottedStorage } from '../slots.js';
+import { LANGUAGE_KEY, LANGUAGE_SAID_KEY, LEVEL_KEY, NEW_GAME_KEY, SHARE_KEY, chooseSlot, clearSlot, currentSlot, learnerOf, setSlotLanguage, slotSummaries, slottedStorage } from '../slots.js';
 import { unexploredSites } from '../dungeonModel.js';
 import { spellbookWords } from '../wordPop.js';
 export const POP_SEEN_KEY = 'parallang.popSeen'; // round 232: Word Pop's stack, per save slot
@@ -357,6 +357,8 @@ export function createGameStore({ api: givenApi, storage: baseStorage = browserS
       // Round 181: the languages the server plays ({ code, name, tag }), from its health check; null until read.
       languages: null,
       freshGame,
+      // Whether a new game's language has been chosen: its title asks the language first, then the level.
+      languageSaid: !freshGame || readSlot(LANGUAGE_SAID_KEY) === '1',
       dungeon,
       atlas,
       legacy: Object.fromEntries([...bundled, ...gates.map((entry) => [entry.id, entry])]), // round 160: the bundled dungeons by id: the road's gates are played in them (round 218: and Angkor Wat, which only a gate opens)
@@ -440,8 +442,14 @@ export function createGameStore({ api: givenApi, storage: baseStorage = browserS
       },
       // Round 181: on the title of a new game, the language it is played in. The empty learner the page made on load
       // is removed from the server (in its own language), and the page reloads into a new game in the language chosen.
+      // The language the game already has is chosen in place: the title goes on to the level, with no reload.
       chooseLanguage: async (code) => {
-        if (!get().freshGame || !code || code === (get().language?.code ?? readSlot(LANGUAGE_KEY))) return false;
+        if (!get().freshGame || !code) return false;
+        if (code === (get().language?.code ?? readSlot(LANGUAGE_KEY))) {
+          try { storage?.setItem?.(LANGUAGE_SAID_KEY, '1'); } catch { /* private mode: asked again after a reload */ }
+          set({ languageSaid: true });
+          return false;
+        }
         const id = readSlot(LEARNER_KEY);
         if (id && rawApi.deleteLearner) { try { await rawApi.deleteLearner(id); } catch { /* an empty save left on the server */ } }
         const said = [LEVEL_KEY, SHARE_KEY].map((key) => [key, readSlot(key)]); // round 218: the level said stays
@@ -450,6 +458,12 @@ export function createGameStore({ api: givenApi, storage: baseStorage = browserS
         for (const [key, value] of said) if (value) { try { storage?.setItem?.(key, value); } catch { /* private mode */ } }
         reload();
         return true;
+      },
+      // Back from a new game's level to its language.
+      changeLanguage: () => {
+        if (!get().freshGame) return;
+        try { storage?.removeItem?.(LANGUAGE_SAID_KEY); } catch { /* private mode */ }
+        set({ languageSaid: false });
       },
       setDraft: (draft) => set({ draft }),
       clearError: () => set({ error: null }),

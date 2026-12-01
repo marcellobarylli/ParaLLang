@@ -15,7 +15,10 @@ export const LANGUAGE_KEY = 'parallang.language';
 // slot only), and the mark of a game made on this slot's title and not yet set out on (a reload still asks the level).
 export const SHARE_KEY = 'parallang.share';
 export const NEW_GAME_KEY = 'parallang.newGame';
-export const SLOTTED_KEYS = Object.freeze(['parallang.learnerId', 'parallang.save', 'parallang.placeId', 'parallang.title', 'parallang.welcomed', LEVEL_KEY, LANGUAGE_KEY, SHARE_KEY, NEW_GAME_KEY]);
+// The mark of a new game whose language the player has chosen (on the title or in Save slots): the title asks the
+// language first and the level after it. LANGUAGE_KEY alone does not say it, since the server's default is stored too.
+export const LANGUAGE_SAID_KEY = 'parallang.languageSaid';
+export const SLOTTED_KEYS = Object.freeze(['parallang.learnerId', 'parallang.save', 'parallang.placeId', 'parallang.title', 'parallang.welcomed', LEVEL_KEY, LANGUAGE_KEY, SHARE_KEY, NEW_GAME_KEY, LANGUAGE_SAID_KEY]);
 
 const read = (storage, key) => { try { return storage?.getItem?.(key) ?? null; } catch { return null; } };
 
@@ -78,5 +81,9 @@ export function clearSlot(storage, slot, { current = false } = {}) {
 /** Round 181: sets the language of slot `slot`'s game (an empty slot's next game, or the game it holds). */
 export function setSlotLanguage(storage, slot, code) {
   if (!Number.isInteger(slot) || slot < 1 || slot > SLOT_COUNT || typeof code !== 'string' || !code) return false;
-  try { storage?.setItem?.(keyIn(LANGUAGE_KEY, slot), code); return true; } catch { return false; }
+  try {
+    storage?.setItem?.(keyIn(LANGUAGE_KEY, slot), code);
+    storage?.setItem?.(keyIn(LANGUAGE_SAID_KEY, slot), '1'); // chosen: the title goes on to the level
+    return true;
+  } catch { return false; }
 }
