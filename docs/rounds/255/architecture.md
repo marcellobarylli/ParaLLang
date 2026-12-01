@@ -293,3 +293,19 @@ vitest run` (the phases), `npm run build -w client` (the Hollow its own chunk), 
 `node server/scripts/void-talk.js` through both parts on the live model. For the spacing: a save moved over from 1× to
 2× and 2.5× keeps a valid road (where it stands, its cleared sites and its pulls are sites of the new graph); towns
 keep 88 m between crossings at every spacing.
+
+## Amendment (2026-12-01): as step 1 was built
+
+Claude's, in building; none changes what the owner asked for.
+
+1. **A waiting conversation gives way** (decision 1). A pull is watched before the way on, so a conversation at the
+   site when it is reported seen was never started; the follower takes its place instead of being put after it.
+2. **The handoff is the lines alone** (decision 4). The surface conversation's last 24 lines are kept
+   (`handoff.lines`: speaker, line, translation); which sayings were used is read from them by the model, not
+   recorded apart. Every turn under the ground has them (`earlier_conversation` in its turn data).
+3. **The closing lines are `followerLines`** (decision 7), read from each pack's `language.yaml` (`follower_lines`)
+   but kept out of the content's `language` object, which tests and prompts take whole.
+4. **The model's last reply leads up to the closing line** (decision 7). `prompts/system/void.txt`'s new ending rule
+   (descent meeting only) replaces the shared goodbye: no goodbye, no question, one remark towards going below (or
+   towards what the player will do next); the game adds the line after it. Other meetings' prompts are byte for byte
+   as before.
