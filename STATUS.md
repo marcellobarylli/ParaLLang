@@ -34,6 +34,20 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-12-01: round 244, two easter eggs on the road; always on rails
+
+Two easter eggs, once per save slot, kept on the save (`envelope.eggs`, `server/src/road/eggs.js`). The first site of
+mountain ground (the map's grey highland, or snow) among the sites ahead becomes **Micromort Mountain** (a mountain
+on the map): walking there enters the legacy dungeon, where Eduardo sits with his ankle. **Bambieshart from
+Zanzibart** (a wobbling candle-faced wanderer on the map) appears at a site ahead with a chance in five after each walk,
+plays the High Gate's conversation (the Brocade, the mountain) and vanishes; from ten walks later he is back, surely,
+collapsed against a wall in The Kiln, dying, in a new encounter in six languages (**The Last Wall**: water, friend,
+goodbye; five packs written by a subagent, **not read by native speakers**). The rails never lead to an egg; they
+are found on the map. They count on the road and mark nothing in the curriculum. On the owner's amendment the **On
+rails switch is gone**: under a finished conversation Continue comes first and See map second. Tests pass; the map
+seen in the browser pane, **not on a phone**; **not merged**. [Architecture](docs/rounds/244/architecture.md),
+[findings](docs/rounds/244/findings.md).
+
 ## Addendum 2026-11-30: round 242, the gates always strict, with hearts
 
 The gates in the legacy dungeons (streamlined mode's gate, the full pacing's checkpoint) are now always checked
@@ -2383,6 +2397,7 @@ Newest first.
 
 | Round | Date | Topic | Design record | Findings | Commits |
 |---|---|---|---|---|---|
+| 244 | 12-01 | Two easter eggs on the road, once per save slot: Micromort Mountain on the first mountain site ahead (Eduardo), Bambieshart at a chance in five a walk and again, dying in The Kiln, ten walks after (The Last Wall, six packs); found on the map only; the On rails switch removed (Continue, See map) | [244](docs/rounds/244/architecture.md) | [findings](docs/rounds/244/findings.md) | round 244 build, branch `claude/road-easter-eggs` |
 | 242 | 11-30 | The gates always strict: 3 hearts, a mistake costs one and is said again, small slips (accents, typos) cost none, passed only with every objective met, going on with no hearts, a bonus for hearts kept; live grading check of 78 answers; deployed | [242](docs/rounds/242/architecture.md) | [findings](docs/rounds/242/findings.md) | round 242 build, merged to `main` |
 | 241 | 11-29 | The narration heard twice: a clip's length bounded by its text (output cap, one retake, a second long clip left to the device's voice); Word Hockey's card says it is played while the reply loads; deployed | [241](docs/rounds/241/architecture.md) | [findings](docs/rounds/241/findings.md) | round 241 build, merged to `main` |
 | 240 | 11-29 | German, the sixth language: a pack mirroring the Italian, adapted; ß folds to ss; the road acts as Bavaria; the hosted server plays six languages; deployed | [240](docs/rounds/240/architecture.md) | [findings](docs/rounds/240/findings.md) | round 240 build, merged to `main` |

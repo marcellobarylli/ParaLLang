@@ -9,9 +9,9 @@ import { PassingProvider, api, createRuntime, passingAnswers } from './helpers.j
 
 const it = loadGameContent({ language: 'it' });
 const es = loadGameContent({ language: 'es' });
-const UTTERERS = ['high_gate_bambieshart', 'old_bookshop_bookworm', 'the_rift_errata'];
+const UTTERERS = ['bambieshart_last_wall', 'high_gate_bambieshart', 'old_bookshop_bookworm', 'the_rift_errata']; // round 244: Bambieshart's last words
 
-test('three encounters of the dead branch have a revelation, in both packs: the narrator\'s line, then one untranslatable text', () => {
+test('four encounters of the dead branch have a revelation, in both packs: the narrator\'s line, then one untranslatable text', () => {
   for (const content of [it, es]) {
     const having = [...content.encounters.values()].filter(({ encounter }) => encounter.revelation).map(({ encounter }) => encounter.id).sort();
     assert.deepEqual(having, UTTERERS);

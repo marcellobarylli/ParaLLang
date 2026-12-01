@@ -1,0 +1,32 @@
+# Round 244: The Last Wall, Bambieshart found again, dying (friendship reuses Gerald's word). Reference URLs follow the
+# existing patterns and were not opened from the build session; listed for the owner's content review.
+# Spanish version authored by Claude; awaits a native speaker's review.
+version: bambieshart-last-wall-es-v1
+references:
+  - id: rae-agua
+    title: "RAE, Diccionario de la lengua española: agua"
+    url: "https://dle.rae.es/agua"
+  - id: rae-adios
+    title: "RAE, Diccionario de la lengua española: adiós"
+    url: "https://dle.rae.es/adi%C3%B3s"
+entries:
+  - id: agua
+    kind: word
+    target: "agua"
+    part_of_speech: noun
+    accepted_translations: ["water"]
+    surface_variants: ["agua", "aguas"]
+    accent_insensitive: false
+    example: { target: "¿Quieres un poco de agua?", english: "Would you like some water?" }
+    note: "'Agua' is feminine but takes el in the singular, because it begins with a stressed a: el agua fría, las aguas."
+    reference_ids: [rae-agua]
+  - id: adios
+    kind: word
+    target: "adiós"
+    part_of_speech: interjection
+    accepted_translations: ["farewell", "goodbye"]
+    surface_variants: ["adiós", "adios"]
+    accent_insensitive: true
+    example: { target: "Adiós, amigo mío.", english: "Farewell, my friend." }
+    note: "'Adiós' is the goodbye for good, or for a long time; 'hasta luego' and 'hasta pronto' expect to meet again. It is also an everyday goodbye, but at a last parting it is the word."
+    reference_ids: [rae-adios]

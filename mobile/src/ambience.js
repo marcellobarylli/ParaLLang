@@ -13,6 +13,7 @@ const SOURCES = {
   old_bookshop: require('../assets/ambience/old_bookshop.wav'),
   the_high_gate: require('../assets/ambience/the_high_gate.wav'),
   micromort_trail: require('../assets/ambience/micromort_trail.wav'),
+  the_last_wall: require('../assets/ambience/the_last_wall.wav'), // round 244
   the_rift: require('../assets/ambience/the_rift.wav'),
 };
 export const AMBIENCE_IDS = Object.freeze(Object.keys(SOURCES));

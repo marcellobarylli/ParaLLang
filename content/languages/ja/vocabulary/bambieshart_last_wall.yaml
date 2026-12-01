@@ -1,0 +1,32 @@
+# Round 244: The Last Wall, Bambieshart found again, dying (friendship reuses Gerald's word). Reference URLs follow the
+# existing patterns and were not opened from the build session; listed for the owner's content review.
+# Japanese version authored by Claude, in rōmaji only; awaits a native speaker's review.
+version: bambieshart-last-wall-ja-v1
+references:
+  - id: jisho-mizu
+    title: "Jisho: mizu"
+    url: "https://jisho.org/search/mizu"
+  - id: jisho-sayonara
+    title: "Jisho: sayōnara"
+    url: "https://jisho.org/search/sayounara"
+entries:
+  - id: mizu
+    kind: word
+    target: "mizu"
+    part_of_speech: noun
+    accepted_translations: ["water"]
+    surface_variants: ["mizu", "o-mizu", "omizu"]
+    accent_insensitive: true
+    example: { target: "O-mizu wa ikaga desu ka?", english: "Would you like some water?" }
+    note: "Cold or cool water; hot water is a different word, oyu. The polite o-mizu is what is offered to a guest: mizu o dōzo, here is some water."
+    reference_ids: [jisho-mizu]
+  - id: sayonara
+    kind: word
+    target: "sayōnara"
+    part_of_speech: interjection
+    accepted_translations: ["farewell", "goodbye"]
+    surface_variants: ["sayōnara", "sayounara", "sayoonara", "sayonara"]
+    accent_insensitive: true
+    example: { target: "Sayōnara, tomodachi.", english: "Farewell, my friend." }
+    note: "For a real parting, often a final one; day to day Japanese says mata ne (see you) or, formally, shitsurei shimasu. The long ō may be typed ou or oo."
+    reference_ids: [jisho-sayonara]

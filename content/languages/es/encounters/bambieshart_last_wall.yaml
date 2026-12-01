@@ -1,0 +1,86 @@
+# Round 244: The Last Wall. Bambieshart from Zanzibart, met at the High Gate (round 113), is found again ten walks
+# later, collapsed against a wall, dying, as he said he would be. The player offers him water, tells him he is their
+# friend and says goodbye. On the road he is found in The Kiln (server/src/road/eggs.js).
+# Round 244: Spanish version authored by Claude; awaits a native speaker's review.
+id: bambieshart_last_wall
+character: characters/enemies/wanderer_bambieshart_fallen.yaml
+location: the_last_wall
+type: dialogue
+initial_prompt_template: encounter/greeting.txt
+turn_prompt_template: encounter/dialogue_turn.txt
+defeat_condition:
+  type: comprehension_and_response
+  description: "Player offers Bambieshart water, tells him he is their friend and says goodbye to him, in Spanish"
+max_turns: 20
+resolved_message: "Bambieshart pats the brocade, says one last thing that is very thimbly indeed, and closes his eyes with the air of a man who has kept every appointment he made. The candle of his face goes out. The wall is a little cooler, and on the floor beside it lies a brocade nobody else will ever know how to use."
+# His last words: a passage of lore in untranslatable text (lore/truths.yaml), as at the High Gate.
+revelation:
+  text: "Before the candle goes out, Bambieshart takes hold of your sleeve, and for once every word of his is a real one. He utters the following: {truth:sewn_to_another}"
+escalation:
+  target_ratio_increase_per_turn: 0.05
+objectives:
+  - id: offer_water
+    prompt: "Bambieshart is slumped against the wall, his lips cracked, murmuring something thimbly. Offer him water, using Spanish."
+    intent: "Bambieshart greets the player as the Tarnished from where he lies against the wall, faintly and with great ceremony, says he told them they would find him like this, and remarks that his mouth is as dry as the Old Nanny's promise, while never asking for anything. He never says \"agua\" (in dialogue or narration) before the player has, and he does not tell the player what to say."
+    target_vocabulary_ids: [agua]
+    required_target_groups:
+      - [agua]
+    grammar_constraints:
+      - "The player offers Bambieshart water, in their own words, with the Spanish word for water (agua)."
+      - "Reject English-only offers, quotations, definitions of the word, and lines that report someone else's offer."
+    accepted_examples:
+      - "¿Quieres agua, Bambieshart?"
+      - "Aquí tienes agua."
+    negative_examples:
+      - text: "Would you like some water?"
+        reason: "English-only; it does not use the Spanish word."
+      - text: "Agua means water."
+        reason: "It discusses the word rather than offering water."
+      - text: "Bambieshart says agua."
+        reason: "It reports someone else's words."
+    reference_meaning: "The player offers Bambieshart water."
+    hint_limit: 2
+    next_objective: call_friend
+    assessment_reference_ids: [rae-agua]
+  - id: call_friend
+    prompt: "Bambieshart says nobody has called him anything but Wanderer since he left Zanzibart. Tell him he is your friend, using Spanish."
+    intent: "Revived a little, Bambieshart says that since he left Zanzibart to the Glimmer Tugs nobody has called him anything but Wanderer, or Tarnished, which he says is a title and not a name, and wonders aloud what he was to anyone. He never says the Spanish word for friend (\"amigo\"), in dialogue or narration, before the player has. He does not tell the player what to say."
+    target_vocabulary_ids: [amigo]
+    required_target_groups:
+      - [amigo]
+    grammar_constraints:
+      - "The player tells Bambieshart that he is their friend, in their own words, with the Spanish word for friend (amigo)."
+      - "Reject English-only lines, quotations, and talk about the word."
+    accepted_examples:
+      - "Eres mi amigo, Bambieshart."
+      - "Eres un amigo."
+    negative_examples:
+      - text: "You are my friend, Bambieshart."
+        reason: "English-only; it does not use the Spanish word."
+      - text: "Gerald es un amigo."
+        reason: "It says someone else is a friend, not Bambieshart."
+    reference_meaning: "The player tells Bambieshart he is their friend."
+    hint_limit: 2
+    next_objective: say_goodbye
+    assessment_reference_ids: [rae-amigo]
+  - id: say_goodbye
+    prompt: "The candle of Bambieshart's face is guttering. Say goodbye to him, using Spanish."
+    intent: "Bambieshart is content. He counts his last steps in micromorts, finds the total satisfactory, and says it is time the Tarnished said what is said at the end of a road, which he will not say for them. He never says the Spanish word for a goodbye for good (\"adiós\"), in dialogue or narration, before the player has. He does not tell the player what to say."
+    target_vocabulary_ids: [adios]
+    required_target_groups:
+      - [adios]
+    grammar_constraints:
+      - "The player says goodbye to Bambieshart, in their own words, with the Spanish word for a farewell for good (adiós)."
+      - "Reject English-only farewells, quotations, and talk about the word."
+    accepted_examples:
+      - "Adiós, Bambieshart."
+      - "Adiós, amigo mío."
+    negative_examples:
+      - text: "Goodbye, Bambieshart."
+        reason: "English-only; it does not use the Spanish word."
+      - text: "Adiós means farewell."
+        reason: "It discusses the word rather than saying goodbye."
+    reference_meaning: "The player says goodbye to Bambieshart."
+    hint_limit: 2
+    next_objective: null
+    assessment_reference_ids: [rae-adios]

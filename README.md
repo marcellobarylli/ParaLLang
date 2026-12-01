@@ -222,8 +222,13 @@ walked along it. It is in the web client only.
   (`server/src/road/pacing.js`) recommends one; on the map the others wait at other sites.
 - **The characters** are generated for each site from the unit's roles and described in words; in the level each is a
   plain cloaked figure (`server/src/road/characters.js`).
-- **On rails** (a switch, on by default) "Continue" walks to the pacing's own next site. Off the rails the player
-  picks a site, on the hub's card or on the map.
+- **The way on** is always on rails (round 244): "Continue" walks to the pacing's own next site, and "See map" opens
+  the map, where any site ahead can be picked and walked to.
+- **Two easter eggs** (round 244, `server/src/road/eggs.js`), once per save slot and never the rails' site, so they
+  are found on the map: the first site of mountain ground ahead becomes Micromort Mountain, where Eduardo sits with
+  his ankle (a mountain on the map); and Bambieshart from Zanzibart (a wobbling candle-faced wanderer on the map)
+  appears with a chance in five after each walk, gives the Brocade, vanishes, and ten walks later is found again,
+  dying, in The Kiln.
 - **The curriculum panel** (the chip in the top bar) shows every stage, unit and lesson with its marks, the unit the
   player is in, the recent success rate and the journal.
 

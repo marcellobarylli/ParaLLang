@@ -1,0 +1,32 @@
+# Round 244: The Last Wall, Bambieshart found again, dying (friendship reuses Gerald's word). Reference URLs follow the
+# existing patterns and were not opened from the build session; listed for the owner's content review.
+# German version authored by Claude; awaits a native speaker's review.
+version: bambieshart-last-wall-de-v1
+references:
+  - id: duden-wasser
+    title: "Duden, Rechtschreibung: Wasser"
+    url: "https://www.duden.de/rechtschreibung/Wasser"
+  - id: duden-lebewohl
+    title: "Duden, Rechtschreibung: Lebewohl"
+    url: "https://www.duden.de/rechtschreibung/Lebewohl"
+entries:
+  - id: wasser
+    kind: word
+    target: "Wasser"
+    part_of_speech: noun
+    accepted_translations: ["water"]
+    surface_variants: ["Wasser"]
+    accent_insensitive: false
+    example: { target: "Willst du etwas Wasser?", english: "Would you like some water?" }
+    note: "'Wasser' is neuter: das Wasser. 'Ein Glas Wasser' is a glass of water, 'etwas Wasser' some water."
+    reference_ids: [duden-wasser]
+  - id: leb_wohl
+    kind: phrase
+    target: "leb wohl"
+    part_of_speech: interjection
+    accepted_translations: ["farewell", "goodbye"]
+    surface_variants: ["leb wohl", "lebe wohl", "lebt wohl", "Lebewohl"]
+    accent_insensitive: false
+    example: { target: "Leb wohl, mein Freund.", english: "Farewell, my friend." }
+    note: "'Leb wohl' (or lebe wohl; lebt wohl to several) is a goodbye for good, or for a very long time; 'auf Wiedersehen' and 'tschüss' expect to meet again. The noun is das Lebewohl: jemandem Lebewohl sagen, to bid someone farewell."
+    reference_ids: [duden-lebewohl]
