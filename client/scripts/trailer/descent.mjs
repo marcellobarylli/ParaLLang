@@ -1,15 +1,15 @@
-// The portfolio trailer's last footage, from round 255 (commit 9c0ad78): the stitching from A2 to B1 is passed over,
+// The portfolio trailer's last footage, from round 255 (the branch claude/hollow-descent): the stitching from A2 to B1 is passed over,
 // the follower Vessel comes up and says its part, its last line is translated in matching colours, it says "Seguimi"
 // and goes down its hole, and the camera follows it into the dark. Recorded frame by frame on a stopped page clock, as
-// trailer/capture.mjs records the rest. It runs on round 255's code (the branch claude/hollow-descent, filmed at 9c0ad78),
-// with lib/play.mjs's `launch` option; on a main without the descent it stops at the follower's line.
+// trailer/capture.mjs records the rest (that script is on the claude/portfolio-trailer branch).
 //
 //   npm run build -w client
 //   NODE_PATH=<a folder with playwright> node client/scripts/trailer/descent.mjs <out> [--fps 15]
 //
-// Vessel's lines are the model's own, from round 255's live playtest (docs/rounds/255/talk/4-vessel-it-2.txt); the
-// game adds "Seguimi." itself (the pack's follower_lines), so it is taken off the recorded line. The rest is the
-// scripted grader's.
+// The game is played in Spanish, the language English speakers learn most (the owner asked for it). Vessel's lines are
+// round 255's live playtest (docs/rounds/255/talk/4-vessel-it-2.txt, Italian, by the model) put into Spanish for the
+// trailer, all in Spanish (the owner); the second is only the part the owner chose. The game adds
+// "Sígueme." itself (the pack's follower_lines). The rest is the scripted grader's.
 import { mkdir } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { RoadProvider, fullAnswer } from '../../../server/test/road-helpers.js';
@@ -20,17 +20,18 @@ const flag = (name, fallback) => { const at = args.indexOf(`--${name}`); return 
 const OUT = resolve(args[0]);
 const FPS = Number(flag('fps', 15));
 const VIEW = { viewport: { width: 1280, height: 720 }, deviceScaleFactor: 2 };
-const PLAYER = "È troppo caro! Però vorrei vedere cosa c'è sotto.";
+const PLAYER = '¡Es demasiado caro! Pero quiero ver lo que hay abajo.';
 const LINES = [
   {
-    narrative: 'Under the grey cielo, a black figure in a cap like a fungo stands by a buca, holding a ciotola vuota and a registro.',
-    native: "Buonasera. Il buio scende ancora, and it makes room. Qui nel registro c'è il tuo nome, but the line after it is empty, and we like it that way. Quale numero scrivo per la tua età?",
-    translation: 'Good evening. The dark goes down again, and it makes room. Here in the register is your name, but the line after it is empty, and we like it that way. What number do I write for your age?',
+    narrative: 'Under the grey cielo, a black figure in a cap like a seta stands by an agujero, holding a cuenco vacío and a registro.',
+    native: 'Buenas tardes. La oscuridad baja otra vez, y hace sitio. Aquí en el registro está tu nombre, pero la línea de después está vacía, y nos gusta así. ¿Qué número escribo para tu edad?',
+    translation: 'Good afternoon. The dark goes down again, and it makes room. Here in the register is your name, but the line after it is empty, and we like it that way. What number do I write for your age?',
   },
   {
-    narrative: 'Vessel shuts the libro and tucks the bowl under one braccio. The bordo of the hole is più vicino, and you have not moved.',
-    native: "Hai ragione, è troppo caro. Hai detto che vuoi vedere cosa c'è sotto. C'è più del buio, ma è meglio vederlo che dirlo.",
-    translation: 'You are right, it is too expensive. You said that you want to see what is below. There is more than dark, but it is better seen than said.',
+    // The owner: this line is only the part about wanting to see what is below, and "follow me" (which the game adds).
+    narrative: 'Vessel shuts the libro and tucks the bowl under one brazo. The borde of the hole is más cerca, and you have not moved.',
+    native: 'Dijiste que quieres ver lo que hay abajo. Hay más que oscuridad, pero es mejor verlo que decirlo.',
+    translation: 'You said that you want to see what is below. There is more than dark, but it is better seen than said.',
   },
 ];
 
@@ -47,7 +48,7 @@ class TrailerProvider extends RoadProvider {
 }
 
 const game = await openGame({
-  device: VIEW, out: OUT, provider: (content) => new TrailerProvider(content), display: { strict: true }, delays: { '/api/encounter/dialogue': 1200 }, serviceOptions: { seedSource: () => 4242, exchangeLimit: 3 },
+  language: 'es', device: VIEW, out: OUT, provider: (content) => new TrailerProvider(content), display: { strict: true }, delays: { '/api/encounter/dialogue': 1200 }, serviceOptions: { seedSource: () => 4242, exchangeLimit: 3 },
   launch: { channel: 'chrome', headless: true, args: ['--ignore-gpu-blocklist', '--enable-gpu', '--use-angle=metal', '--hide-scrollbars'] },
 });
 // "ok" and the player's filmed line meet every objective (the scripted grader), as in descent-play.mjs.
@@ -78,6 +79,9 @@ async function record(page, shot, { seconds = 5, until = null, most = 60 } = {})
 
 await game.run(async ({ page, check }) => {
   await page.clock.install();
+  // The shaft lasts until the Hollow is built (roadView.js, DESCENT.shaft): its code is held back here, so the camera
+  // stays in the dark with the spores long enough for the title to come up over them (the owner asked for that).
+  await page.route(/\/assets\/hollow-[^/]+\.js$/, async (route) => { await new Promise((done) => setTimeout(done, 300000)); await route.fallback().catch(() => {}); });
   await page.addInitScript(() => localStorage.setItem('parallang.hollowSpread', '2.5'));
   await game.toRoad();
   await page.evaluate(() => window.__parallangRoad.pinWeather({ phase: 0.5, rain: 0, cloud: 0.2, wind: 0.15 }));
@@ -104,4 +108,7 @@ await game.run(async ({ page, check }) => {
   await record(page, 'vessel-translated', { until: () => Boolean(window.__parallangRoad?.below), most: 40 });
   await record(page, 'descent', { until: () => { const below = window.__parallangRoad?.below; return below?.stage === 'shaft' && below.t > 2.5; }, most: 40 });
   check(await page.evaluate(() => window.__parallangRoad.below?.stage) === 'shaft', 'the camera is in the black shaft');
+  // The spores go on falling past: the title is laid over these (assemble.sh).
+  await record(page, 'shaft', { seconds: 9 });
+  check(await page.evaluate(() => window.__parallangRoad.below?.stage) === 'shaft', 'still in the shaft when the title is up');
 });

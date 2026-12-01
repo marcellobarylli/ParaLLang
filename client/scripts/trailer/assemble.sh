@@ -1,16 +1,18 @@
 #!/usr/bin/env bash
 # The portfolio trailer: cuts the frames of capture.mjs (<take>) and descent.mjs (<descent>) into one loop, with the
-# title card (title.mjs, <title.png>) at the end, and writes <out>/parallang-trailer.gif and .mp4.
+# title (title.mjs, <title.png>, transparent) over the spores at the end, and writes <out>/parallang-trailer.gif and .mp4.
 #
-#   client/scripts/trailer/assemble.sh <take> <descent> <title.png> <out>
+#   client/scripts/trailer/assemble.sh <take> <descent> <title.png> <out> [source fps, 30]
 #
-# The cut is made at 1280 x 720, 15 frames a second; the MP4 is 960 wide at 15, the GIF 640 wide at 10, made smaller
-# with gifsicle's lossy compression (the game's own dither changes most pixels every frame, which GIF compresses badly).
-#
-# The frames are 2560 x 1440 (1280 x 720 drawn twice over), 15 a second. The conversation shots are crops round the
-# follower and the conversation panel, so the coloured text can be read at the GIF's size.
+# The frames are 2560 x 1440 (1280 x 720 drawn twice over), filmed at the source rate (capture.mjs --fps); the frame
+# numbers below are counted at 15 a second and scaled to it. The cut is made at 1280 x 720 at the source rate. The MP4
+# (960 wide, at the source rate) is what the portfolio plays, as a looping muted video; the GIF (640 wide at 10, made
+# smaller with gifsicle's lossy compression) is its fallback: the game's own dither changes most pixels every frame,
+# which GIF compresses badly, so a smooth GIF would be very large. The conversation shots are crops round the
+# conversation panel, so the coloured text can be read at the GIF's size.
 set -euo pipefail
-TAKE=$1; DESCENT=$2; TITLE=$3; OUT=$4; W=1280; FPS=15; GIF_W=640; GIF_FPS=10
+TAKE=$1; DESCENT=$2; TITLE=$3; OUT=$4; FPS=${5:-30}; W=1280; GIF_W=640; GIF_FPS=10
+K=$((FPS / 15)) # frames of the source per frame counted below
 H=$((W * 9 / 16))
 WORK=$(mktemp -d "${TMPDIR:-/tmp}/trailer.XXXXXX")
 mkdir -p "$OUT"
@@ -21,7 +23,7 @@ crop() { echo "crop=$3:$(($3 * 9 / 16)):$1:$2"; }
 # seg <name> <dir> <first frame> <frames> <speed> [filter before the scale]
 seg() {
   local name=$1 dir=$2 first=$3 count=$4 speed=$5 pre=${6:-null}
-  ffmpeg -loglevel error -y -framerate 15 -start_number "$first" -i "$dir/%04d.jpg" -frames:v "$count" \
+  ffmpeg -loglevel error -y -framerate "$FPS" -start_number "$((first * K))" -i "$dir/%04d.jpg" -frames:v "$((count * K))" \
     -vf "${pre},setpts=PTS/${speed},${SCALE}" -c:v libx264 -crf 12 -preset medium "$WORK/$name.mp4"
 }
 # Several runs of frames, cropped alike, one after the other.
@@ -35,24 +37,34 @@ join_runs() {
   ffmpeg -loglevel error -y -f concat -safe 0 -i "$list" -c copy "$WORK/$name.mp4"
 }
 
-seg boids    "$TAKE/boids"    0  66 1   "fade=in:0:9"
+seg landscape "$TAKE/landscape" 0 75 1  "fade=in:st=0:d=0.6"
+seg boids    "$TAKE/boids"    0  75 1
 seg angkor   "$TAKE/angkor"   30 84 1
-seg stitch   "$TAKE/stitch"   14 156 2.3
+# The stitching at the pace it was filmed (1.3 times the game's, the owner's choice): only still frames are cut, the
+# map before the web and the pause after it.
+seg stitch-a "$TAKE/stitch"   42 116 1
+seg stitch-b "$TAKE/stitch"   180 212 1
+printf "file '%s'\nfile '%s'\n" "$WORK/stitch-a.mp4" "$WORK/stitch-b.mp4" > "$WORK/stitch.txt"
+ffmpeg -loglevel error -y -f concat -safe 0 -i "$WORK/stitch.txt" -c copy "$WORK/stitch.mp4"
 seg rise     "$TAKE/follower" 78 62 1
 # The conversation panel's text, about at its own size in the GIF: 560 x 315 CSS pixels of it.
 HUB=$(crop 1440 330 1120)
 join_runs hub "$TAKE/follower-talks" 18 20 "$HUB" "$TAKE/follower-translated" 0 62 "$HUB"
-VESSEL=$(crop 1440 760 1120)
-join_runs vessel "$DESCENT/vessel-reply" 0 18 "$VESSEL" "$DESCENT/vessel-said" 0 24 "$VESSEL" "$DESCENT/vessel-translated" 0 50 "$VESSEL"
-seg descent  "$DESCENT/descent" 0 148 1.3
-# The title: black, then the name fades in slowly, is held, and goes; the loop opens on the boids out of black.
-ffmpeg -loglevel error -y -loop 1 -framerate 15 -i "$TITLE" -t 5.6 \
-  -vf "fade=in:st=0.5:d=2.4,fade=out:st=5.0:d=0.6,${SCALE}" -c:v libx264 -crf 12 "$WORK/title.mp4"
+# Vessel's line alone (the owner: only it, nothing else): from its arrival, word by word, to 2 s after "Follow me."
+VESSEL=$(crop 1742 906 756)
+join_runs vessel "$DESCENT/vessel-said" 0 30 "$VESSEL" "$DESCENT/vessel-translated" 0 44 "$VESSEL"
+seg descent  "$DESCENT/descent" 0 1000 1.3
+# The end (the owner): the spores go on falling past in the shaft, and the name comes up slowly among them.
+ffmpeg -loglevel error -y -framerate "$FPS" -i "$DESCENT/shaft/%04d.jpg" -loop 1 -framerate "$FPS" -i "$TITLE" \
+  -filter_complex "[0:v]setpts=PTS/1.3,scale=${W}:${H}:flags=lanczos,setsar=1[b];[1:v]scale=${W}:${H}:flags=lanczos,format=rgba,fade=in:st=0.6:d=2.6:alpha=1[t];[b][t]overlay=shortest=1,fps=${FPS},format=yuv420p" \
+  -c:v libx264 -crf 12 "$WORK/shaft.mp4"
+printf "file '%s'\nfile '%s'\n" "$WORK/descent.mp4" "$WORK/shaft.mp4" > "$WORK/tail.txt"
+ffmpeg -loglevel error -y -f concat -safe 0 -i "$WORK/tail.txt" -c copy "$WORK/tail.mp4"
 
-# Joined with cross-fades; into the title out of the shaft's dark by way of black.
+# Joined with cross-fades; at the end the spores and the name go to black together, and the loop opens on the land.
 dur() { ffprobe -v error -show_entries format=duration -of csv=p=0 "$WORK/$1.mp4"; }
 X=0.5
-inputs=(boids angkor stitch rise hub vessel descent)
+inputs=(landscape boids angkor stitch rise hub vessel tail)
 args=(); for n in "${inputs[@]}"; do args+=(-i "$WORK/$n.mp4"); done
 filter=""; offset=0
 # Every input on the same time base, from 0, so xfade takes them.
@@ -64,14 +76,12 @@ for i in $(seq 1 $((${#inputs[@]} - 1))); do
   filter+="${prev}[n$i]xfade=transition=fade:duration=${X}:offset=${offset}[v$i];"
   prev="[v$i]"
 done
-total=$(python3 -c "print(round($offset + $(dur descent), 3))")
-filter+="${prev}fade=out:st=$(python3 -c "print($total - 1.2)"):d=1.2[body]"
-ffmpeg -loglevel error -y "${args[@]}" -filter_complex "$filter" -map "[body]" -c:v libx264 -crf 12 "$WORK/body.mp4"
-printf "file '%s'\nfile '%s'\n" "$WORK/body.mp4" "$WORK/title.mp4" > "$WORK/all.txt"
-ffmpeg -loglevel error -y -f concat -safe 0 -i "$WORK/all.txt" -c copy "$WORK/all.mp4"
+total=$(python3 -c "print(round($offset + $(dur tail), 3))")
+filter+="${prev}fade=out:st=$(python3 -c "print($total - 1.0)"):d=1.0[body]"
+ffmpeg -loglevel error -y "${args[@]}" -filter_complex "$filter" -map "[body]" -c:v libx264 -crf 12 "$WORK/all.mp4"
 
 # The MP4 (for a <video> that loops) and the GIF (a palette made from the whole loop; it loops forever).
-ffmpeg -loglevel error -y -i "$WORK/all.mp4" -vf "scale=960:540:flags=lanczos" -c:v libx264 -crf 27 -preset slow -pix_fmt yuv420p -movflags +faststart -an "$OUT/parallang-trailer.mp4"
+ffmpeg -loglevel error -y -i "$WORK/all.mp4" -vf "scale=960:540:flags=lanczos" -c:v libx264 -crf 28 -preset slow -pix_fmt yuv420p -movflags +faststart -an "$OUT/parallang-trailer.mp4"
 GIF_H=$((GIF_W * 9 / 16))
 ffmpeg -loglevel error -y -i "$OUT/parallang-trailer.mp4" -filter_complex "[0:v]fps=${GIF_FPS},scale=${GIF_W}:${GIF_H}:flags=lanczos,split[a][b];[a]palettegen=max_colors=128:stats_mode=full[p];[b][p]paletteuse=dither=none" -loop 0 "$WORK/raw.gif"
 gifsicle -O3 --lossy=100 "$WORK/raw.gif" -o "$OUT/parallang-trailer.gif"
