@@ -94,6 +94,12 @@ biosphere here), but desert plateaus should also exist, which are rather brown l
 Built on `claude/chasm-plateau`, from `main` at round 248. **Not merged, not deployed.** Round 254's session asked that
 no session push `main` (a push deploys) and that it be told when a round is merged.
 
+## Amendment (2026-12-01): merged and deployed
+
+`main` (rounds 249 to 254) was merged into the branch, the Red Rock Desert's passage cut to the halved passages'
+length; on the owner's word ("Yes, merge and deploy") `main` was fast-forwarded to the branch and pushed, which starts
+the deploy (the Pages workflow and Render).
+
 ## Outcome (2026-12-01)
 
 Built as decided; see [`findings.md`](findings.md). The suites pass (the server's `runner …` tests fail under the full

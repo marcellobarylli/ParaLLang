@@ -13,3 +13,4 @@ Append only. Times are UTC. Occurred is when the event happened; Recorded is whe
 | 7 | 09:03 | 09:10 | amended | Claude (Opus 5.5) | Hot, dry plateaus capped at 50 m; the Red Rock Desert re-photographed (09:03:46) and the map's pictures made (09:04:10) | `../architecture.md` |
 | 8 | 09:10 | 09:10 | closed | Claude (Opus 5.5) | Records written; to be committed on `claude/chasm-plateau`, not merged | `../findings.md` |
 | 9 | 09:19 | 09:19 | merged | Claude (Opus 5.5) | `main` (1582a3c, rounds 252 to 254) merged into the branch; the passage shortened to the new length beside the halved ones; the suites pass; still not merged to `main` | `../findings.md` |
+| 10 | 09:26 | 09:26 | deploy | Owner | "Yes, merge and deploy": `main` fast-forwarded to the branch and pushed; the push starts the deploy | `../architecture.md` |
