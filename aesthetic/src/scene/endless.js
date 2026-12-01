@@ -679,7 +679,7 @@ function pithHelmet(out, top, { hat, band }) {
  * Round 245: `look` 'safari' dresses it as the follower of the boids (FOLLOWER_LOOKS).
  * Returns { group, focus, height, triangles, points }.
  */
-export function createFollower(materials, { look = 'void' } = {}) {
+export function createFollower(materials, { look = 'void', pose = 'stand' } = {}) {
   const style = FOLLOWER_LOOKS[look] ?? FOLLOWER_LOOKS.void;
   const c = style.colours;
   const data = bucket();
@@ -692,6 +692,14 @@ export function createFollower(materials, { look = 'void' } = {}) {
     limb(data, [0.01, 0.5, z], [0, 0.95, side * 0.1], 0.058, 0.078, 5, c.shorts); // the thigh
     const arm = side * 0.235;
     ball(data, 0, 1.455, arm, 0.085, 0.1, c.shirt, 0.4); // the shoulder, no higher than the yoke it ends
+    if (pose === 'T') {
+      // Round 256: arms straight out to the sides, palms down, as the follower flies (the owner: "T-pose").
+      limb(data, [0, 1.47, arm], [0, 1.47, side * 0.55], 0.047, 0.04, 5, c.shirt); // the upper arm
+      ball(data, 0, 1.47, side * 0.55, 0.05, 0.11, c.skin, 0.4); // the elbow
+      limb(data, [0, 1.47, side * 0.55], [0, 1.47, side * 0.83], 0.04, 0.03, 5, c.skin); // the forearm
+      ball(data, 0, 1.465, side * 0.88, 0.042, 0.13, c.skin, 0.2); // the hand
+      continue;
+    }
     limb(data, [0, 1.47, arm], [0.02, 1.13, side * 0.27], 0.047, 0.04, 5, c.shirt); // the upper arm
     ball(data, 0.02, 1.13, side * 0.27, 0.05, 0.11, c.skin, 0.4); // the elbow
     limb(data, [0.02, 1.13, side * 0.27], [0.11, 0.84, side * 0.25], 0.04, 0.03, 5, c.skin); // the forearm
@@ -720,8 +728,11 @@ export function createFollower(materials, { look = 'void' } = {}) {
     for (const side of [-1, 1]) limb(data, [0.18, 1.33, side * 0.06], [0.03, 1.6, side * 0.07], 0.008, 0.008, 3, c.band); // the strap
   }
   // The white points: a handful, on the side it turns to whoever it talks to and a few round it.
+  // Round 256: in the T-pose the two on the arms are on the outstretched arms, and a few more on them besides, so that
+  // in the dark the arms read too (the spores are all that tell the follower from the void by then).
+  const armPoints = pose === 'T' ? [[0.04, 1.51, 0.4, 0.016], [0.035, 1.5, -0.62, 0.015], [0.04, 1.49, 0.78, 0.015], [0.035, 1.5, -0.85, 0.014]] : [[0.058, 1.3, 0.255, 0.016], [0.103, 0.98, -0.26, 0.015]];
   const points = style.points ? [[0.165, 1.4, 0.05, 0.02], [0.135, 1.24, -0.06, 0.016], [0.125, 1.0, 0.07, 0.018], [0.072, 0.72, -0.108, 0.016], [0.052, 0.3, 0.11, 0.015],
-    [0.058, 1.3, 0.255, 0.016], [0.103, 0.98, -0.26, 0.015], [0.16, 1.85, -0.05, 0.018], [0.03, 1.895, 0.08, 0.015]] : [];
+    ...armPoints, [0.16, 1.85, -0.05, 0.018], [0.03, 1.895, 0.08, 0.015]] : [];
   for (const [x, y, z, r] of points) ball(data, x, y - r * 0.44, z, r, r * 2, white, x * 40);
   const group = new Group();
   group.name = look === 'void' ? 'follower' : `follower-${look}`;

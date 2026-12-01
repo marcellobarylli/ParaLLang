@@ -12,6 +12,12 @@
 //   ascent     (round 255) that conversation ends with the question of the stitching: once read, the camera rises
 //              back out of the hole (roadView.js `ascend`) and the player is at the site's card again.
 //
+//   finale     (round 256) after the B2 test the follower's conversation ends "Follow me": once its last line has
+//              been read, the follower rises and the camera with it, they fly back over the journey and go down into
+//              the dark to the broken road (roadView.js `finale`); the final conversation is written meanwhile and opens
+//              once the camera holds on the road. Its last line read, the road fades and the end card is shown;
+//              "Back to the road" returns to the site's card (`roadFinale`: 'flight', 'fading', 'ended').
+//
 //   apparition (round 243) after a pull has been watched, a follower of the void comes up out of the ground where the
 //              player stands: nothing is on the screen but the level, where a black hole opens, is watched, and the
 //              follower rises out of it (roadView.js `appear`). Its conversation is being written meanwhile and opens
@@ -58,7 +64,7 @@ export function titleOf(storage, random = Math.random) {
  * Round 243: what names the follower of the void waiting at the player's site (the site and the conversations
  * finished), or null when the one waiting there is not one. Its coming is played once for each.
  */
-export const voidKey = (road) => (road?.current?.kind === 'void' && road.current.part !== 'hollow' ? `${road.at}#${road.step}` : null); // round 255: not the conversation below
+export const voidKey = (road) => (road?.current?.kind === 'void' && !['hollow', 'road'].includes(road.current.part) ? `${road.at}#${road.step}` : null); // round 255: not the conversation below; round 256: nor the final one
 
 /**
  * Round 255: how long the last line of a conversation is left on the screen before the descent or the rise begins
@@ -110,6 +116,13 @@ export function createRoadSlice({ set, get, api, quiet, withSpellbook, takeProgr
   // The conversation is on the screen once the camera is there and the conversation of this site is loaded.
   const maybeOpen = () => {
     const s = get();
+    // Round 256: the final conversation opens once the camera holds on the broken road.
+    if (s.mode === 'road' && s.roadPhase === 'finale') {
+      if (!s.roadFinaleLanded || s.roadFinale !== 'flight') return;
+      if (s.encounter?.road && s.encounter.road.node === s.road?.at) set({ roadPhase: 'encounter' });
+      else if (!s.encounterLoading) set({ roadPhase: 'hub', roadFinale: null }); // the start failed: the card says why and offers it again
+      return;
+    }
     // Round 255: the conversation below opens once the camera holds on the crack.
     if (s.mode === 'road' && s.roadPhase === 'descent') {
       if (!s.roadDescended) return;
@@ -173,6 +186,13 @@ export function createRoadSlice({ set, get, api, quiet, withSpellbook, takeProgr
     roadBelow: null,
     roadBelowSkip: false,
     roadDescended: false,
+    // Round 256: the finale: null, 'flight' (from the rise to the road), 'fading' (after the last words) or 'ended' (the
+    // end card); `skip` when it opens on the road at once (a reload); `line` the follower's line in flight ('back',
+    // 'began') or the narrator's ('road'); `landed` once the camera holds on the road.
+    roadFinale: null,
+    roadFinaleSkip: false,
+    roadFinaleLine: null,
+    roadFinaleLanded: false,
     devJumping: false, // round 213: the developer's jump is with the server
     journeyStarting: false, // round 175: the title's button was pressed and the road is not here yet
     // Round 180: false until the opening message, shown once the camera has come down, is closed (in this slot).
@@ -253,7 +273,7 @@ export function createRoadSlice({ set, get, api, quiet, withSpellbook, takeProgr
       if (s.mode !== 'road' || s.isLoading) return;
       guard.bumpSite();
       roadRequest += 1;
-      set({ ...quiet, mode: 'dungeon', phase: 'world', roadPhase: 'hub', roadPanel: null, roadError: null, roadResult: null, roadTravelling: false, roadLoading: false, cameraArrived: false, roadEventOpen: false, roadEventWalk: null, roadApparition: null, roadBelow: null, roadDescended: false });
+      set({ ...quiet, mode: 'dungeon', phase: 'world', roadPhase: 'hub', roadPanel: null, roadError: null, roadResult: null, roadTravelling: false, roadLoading: false, cameraArrived: false, roadEventOpen: false, roadEventWalk: null, roadApparition: null, roadBelow: null, roadDescended: false, roadFinale: null, roadFinaleLine: null, roadFinaleLanded: false }); // round 256: no finale off the road
     },
 
     // The conversation waiting at the site the player stands at: a new one, or the one the store or the server holds.
@@ -295,7 +315,7 @@ export function createRoadSlice({ set, get, api, quiet, withSpellbook, takeProgr
         set({ encounter: result.encounter, spellbook: withSpellbook(result.spellbook), encounterLoading: false, roadAhead: false, assessment: null, closedObjectives: 0, draft: '', pendingInput: null, xpGained: 0, levelUp: null, roadResult: null });
         if (waitsBehind()) { set({ roadReady: result.encounter.road?.node ?? get().road?.at ?? null }); return; }
         set({ roadTalkWanted: false });
-        if (['travel', 'apparition', 'descent'].includes(get().roadPhase)) maybeOpen(); // round 243: or once the follower is up; round 255: or at the crack
+        if (['travel', 'apparition', 'descent', 'finale'].includes(get().roadPhase)) maybeOpen(); // round 243: or once the follower is up; round 255: or at the crack; round 256: or on the road
         else set({ roadPhase: 'encounter' });
       } catch (error) {
         if (stale()) { dropped(); return; }
@@ -513,9 +533,30 @@ export function createRoadSlice({ set, get, api, quiet, withSpellbook, takeProgr
       set({ ...quiet, roadPhase: 'hub', roadBelow: null, roadDescended: false, roadBelowSkip: false, roadArrived: true, roadResult: null });
     },
 
+    // Round 256: the finale after the B2 test (`skip`: straight to the road, after a reload). The final conversation
+    // starts being written at once and opens when the camera holds on the road.
+    roadFinaleStart: ({ skip = false } = {}) => {
+      const s = get();
+      if (s.mode !== 'road' || s.roadFinale || s.road?.current?.part !== 'road') return undefined;
+      set({ ...quiet, roadPhase: 'finale', roadFinale: 'flight', roadFinaleSkip: skip, roadFinaleLine: null, roadFinaleLanded: false, roadPanel: null, roadError: null, roadResult: null });
+      return get().roadTalk();
+    },
+    onRoadFinaleLine: (line) => { if (get().roadFinale === 'flight') set({ roadFinaleLine: line ?? null }); },
+    onRoadFinaleLanded: () => {
+      if (get().roadFinale !== 'flight') return;
+      set({ roadFinaleLanded: true, roadFinaleLine: null });
+      maybeOpen();
+    },
+    onRoadFinaleEnded: () => { if (get().roadFinale === 'fading') set({ ...quiet, roadPhase: 'finale', roadFinale: 'ended' }); },
+    // Round 256: from the end card, back to the road over the ground: the site's card, the road going on.
+    roadFinaleHome: () => {
+      if (get().roadFinale !== 'ended') return;
+      set({ ...quiet, roadPhase: 'hub', roadFinale: null, roadFinaleSkip: false, roadFinaleLine: null, roadFinaleLanded: false, roadArrived: true, roadResult: null });
+    },
+
     leaveRoadConversation: () => {
       const s = get();
-      if (s.roadBelow) return; // round 255: there is no leaving the follower below
+      if (s.roadBelow || s.roadFinale) return; // round 255: there is no leaving the follower below; round 256: nor on the road
       if (s.mode === 'road' && s.roadPhase === 'encounter' && s.encounter?.state === 'ongoing' && !s.isLoading) set({ roadPhase: 'hub', assessment: null, error: null });
     },
     // After a finished conversation, to the site's card (the map and the choices are there).
@@ -580,12 +621,16 @@ export function createRoadSlice({ set, get, api, quiet, withSpellbook, takeProgr
       await refreshRoad(learnerId);
       backup(learnerId);
       // Round 255: after the follower's last words the descent (or the rise) begins by itself, once they are read.
+      // Round 256: so does the finale's flight, and after the last words of the game the fade.
       const descent = result.roadResult?.descent;
-      if (!descent) return;
+      const finale = result.roadResult?.finale;
+      if (!descent && !finale) return;
       const epoch = guard.epoch();
       setTimeout(() => {
         if (epoch !== guard.epoch() || get().mode !== 'road' || get().learnerId !== learnerId) return;
-        if (descent === 'follow') get().roadDescend();
+        if (finale === 'follow') get().roadFinaleStart();
+        else if (finale === 'end') { if (get().roadFinale === 'flight') set({ ...quiet, roadPhase: 'finale', roadFinale: 'fading' }); }
+        else if (descent === 'follow') get().roadDescend();
         else get().roadAscend();
       }, readTime(result.encounter));
     },

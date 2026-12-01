@@ -8,7 +8,8 @@
   "exports": {
     ".": "./src/index.js",
     "./style": "./src/style.js",
-    "./hollow": "./src/scene/hollow.js"
+    "./hollow": "./src/scene/hollow.js",
+    "./voidRoad": "./src/scene/voidRoad.js"
   },
   "scripts": {
     "dev": "vite",

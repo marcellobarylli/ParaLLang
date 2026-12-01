@@ -16,7 +16,10 @@ const hasWebGL = () => typeof window !== 'undefined' && Boolean(window.WebGL2Ren
 // is called when that is over (at once without WebGL).
 // Round 255: `below` plays the descent into the Hollow ('descent', `belowSkip` for straight to the crack) and the rise
 // ('ascent'); `onDescended` and `onAscended` when each is over (at once without WebGL).
-export default function RoadView({ road, seed: titleSeed = null, titlePulled = null, title = null, shown, arrival, from, talking, insets, onArrive, onThunder = null, closed = 0, resolved = false, beat = null, tilt = false, veiled = false, apparition = null, onRisen = null, below = null, belowSkip = false, onDescended = null, onAscended = null }) {
+// Round 256: `finale` plays the finale after the B2 test ('flight', `finaleSkip` for straight to the road; 'fading'
+// after the last words; null again sends the view home); `finaleWalk` is the journey to fly back over; `onFinaleLine`,
+// `onFinaleLanded` and `onFinaleEnded` as it goes (at once without WebGL).
+export default function RoadView({ road, seed: titleSeed = null, titlePulled = null, title = null, shown, arrival, from, talking, insets, onArrive, onThunder = null, closed = 0, resolved = false, beat = null, tilt = false, veiled = false, apparition = null, onRisen = null, below = null, belowSkip = false, onDescended = null, onAscended = null, finale = null, finaleSkip = false, finaleWalk = null, onFinaleLine = null, onFinaleLanded = null, onFinaleEnded = null }) {
   const canvasRef = useRef(null);
   const viewRef = useRef(null);
   const arriveRef = useRef(onArrive);
@@ -29,6 +32,8 @@ export default function RoadView({ road, seed: titleSeed = null, titlePulled = n
   descendedRef.current = onDescended;
   const ascendedRef = useRef(onAscended);
   ascendedRef.current = onAscended;
+  const finaleRefs = useRef({});
+  finaleRefs.current = { line: onFinaleLine, landed: onFinaleLanded, ended: onFinaleEnded, walk: finaleWalk };
   const seed = road?.seed ?? titleSeed ?? null;
   const titleRef = useRef(title);
   titleRef.current = title;
@@ -50,7 +55,8 @@ export default function RoadView({ road, seed: titleSeed = null, titlePulled = n
     setStatus('loading');
     import('../scene/roadView.js').then(({ createRoadView }) => {
       if (cancelled) return;
-      view = createRoadView(canvasRef.current, { seed, spacing: spacingRef.current, pulled: pulledRef.current ?? [], reducedMotion: prefersReducedMotion(), onArrive: (mode) => arriveRef.current?.(mode), onRisen: () => risenRef.current?.(), onThunder: () => thunderRef.current?.(), onDescended: () => descendedRef.current?.(), onAscended: () => ascendedRef.current?.() });
+      view = createRoadView(canvasRef.current, { seed, spacing: spacingRef.current, pulled: pulledRef.current ?? [], reducedMotion: prefersReducedMotion(), onArrive: (mode) => arriveRef.current?.(mode), onRisen: () => risenRef.current?.(), onThunder: () => thunderRef.current?.(), onDescended: () => descendedRef.current?.(), onAscended: () => ascendedRef.current?.(),
+        onFinaleLine: (line) => finaleRefs.current.line?.(line), onFinaleLanded: () => finaleRefs.current.landed?.(), onFinaleEnded: () => finaleRefs.current.ended?.() }); // round 256
       viewRef.current = view;
       if (typeof window !== 'undefined') window.__parallangRoad = view; // for the screenshot script and the console
       setStatus('ready');
@@ -94,6 +100,19 @@ export default function RoadView({ road, seed: titleSeed = null, titlePulled = n
     }
   }, [status, below]);
   useEffect(() => { if (status === 'ready' && road?.current?.descent) viewRef.current?.prefetchHollow?.(); }, [status, road?.current?.descent]);
+  // Round 256: the finale: the flight and the road, the fade at the end, and home again.
+  const finaleWas = useRef(null);
+  useEffect(() => {
+    const was = finaleWas.current;
+    finaleWas.current = finale;
+    if (finale === 'flight' && was !== 'flight') {
+      if (status === 'ready') viewRef.current?.finale({ walk: finaleRefs.current.walk ?? [], skip: finaleSkip });
+      else if (status === 'unavailable') finaleRefs.current.landed?.();
+    } else if (finale === 'fading' && was !== 'fading') {
+      if (status === 'ready') viewRef.current?.finaleFade();
+      else if (status === 'unavailable') finaleRefs.current.ended?.();
+    } else if (finale === null && was !== null && status === 'ready') viewRef.current?.finaleHome();
+  }, [status, finale]);
   useEffect(() => {
     if (status === 'ready' && talking) viewRef.current?.setEncounter({ closed, resolved, beatId: beat?.id ?? null, beatKind: beat?.kind ?? null });
   }, [status, talking, closed, resolved, beat]);

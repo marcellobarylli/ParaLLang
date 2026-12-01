@@ -214,12 +214,49 @@ export function RoadCaption({ state }) {
   return <section className="caption" role="status">{hasNarration(road?.narration) ? <Narration narration={road.narration} after={text} /> : <span>{text}</span>}</section>;
 }
 
+/**
+ * Round 256: what is written over the finale. In flight, the follower's two lines (in the language, its English under
+ * it), each while the camera holds for it; as the road comes out of the dark, the narrator's passage (read aloud with
+ * the narrator on); after the last words of the game, the end card, which answers the welcome card's "In the beginning
+ * was the Word" and leads back to the road.
+ */
+export function FinaleCaption({ state }) {
+  const { road, roadFinale, roadFinaleLine } = state;
+  const finale = road?.finale ?? null;
+  const told = roadFinale === 'flight' && roadFinaleLine === 'road' ? finale?.narration ?? null : null;
+  useReadPassage(told, 'finale_road', { on: Boolean(told) && narratorOn(state.display), tag: state.language?.tag });
+  if (roadFinale === 'ended') {
+    return (
+      <div className="welcome-backdrop finale-backdrop">
+        <section className="card welcome-card finale-card" role="dialog" aria-modal="true" aria-labelledby="finale-title">
+          <p className="eyebrow">The end of the road</p>
+          <h2 id="finale-title">Returning is how the Way moves</h2>
+          <p>You have finished what this road had to teach. You went far, and came back to where you began.</p>
+          <p className="welcome-how">The road goes on, as roads do: old words, new people, and whatever grows in the dark. Walk it for as long as you like.</p>
+          <button type="button" className="primary-button big-button" onClick={state.roadFinaleHome} autoFocus>Back to the road</button>
+        </section>
+      </div>
+    );
+  }
+  if (roadFinale !== 'flight') return null;
+  if (told) return <section className="caption finale-caption" role="status"><Narration narration={told} /></section>;
+  const line = roadFinaleLine === 'back' || roadFinaleLine === 'began' ? finale?.[roadFinaleLine] : null;
+  if (!line) return null;
+  const name = road?.current?.character?.name ?? 'The follower';
+  return (
+    <section className="caption finale-caption finale-line" role="status">
+      <p className="finale-words"><strong>{name}:</strong> <span lang={state.language?.tag} translate="no">{line.native}</span></p>
+      <p className="finale-translation">{line.translation}</p>
+    </section>
+  );
+}
+
 /** Under a finished conversation: what it did to the curriculum, and the way on. */
 export function RoadResolved({ state, encounter }) {
   const { road, roadResult: result } = state;
   const recorded = road && road.current === null; // the road has been read again after the last answer
   // Round 255: the follower that leads the player down, and back up, needs no way on: what follows comes by itself.
-  if (result?.descent) return <p className="narrative">{encounter.resolvedMessage ?? `${encounter.character?.name ?? 'They'} waits.`}</p>;
+  if (result?.descent || result?.finale) return <p className="narrative">{encounter.resolvedMessage ?? `${encounter.character?.name ?? 'They'} waits.`}</p>;
   return (
     <>
       <p className="narrative">{encounter.resolvedMessage ?? `${encounter.character?.name ?? 'They'} lets you pass.`}</p>
