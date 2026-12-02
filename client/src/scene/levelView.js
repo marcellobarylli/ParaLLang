@@ -192,7 +192,7 @@ export function createLevelView(canvas, { dungeon, onArrive = () => {}, onThunde
     const [x, z] = site.at;
     figure.group.position.set(x, level.heightAt(x, z), z);
     figure.group.visible = false;
-    return { ...figure, x, z, ground: level.heightAt(x, z), hop: 0, shown: 0 };
+    return { ...figure, x, z, ground: level.heightAt(x, z), hop: 0, shown: 0, faces: Number.isFinite(site.faces) ? site.faces : null }; // `faces`: round 259
   });
   const beacons = dungeon.sites.map((site, index) => (figures[index] ? null : beacon(site.at, level.heightAt)));
   const patches = dungeon.sites.map((site) => fogPatch(site.at, level.heightAt));
@@ -303,6 +303,8 @@ export function createLevelView(canvas, { dungeon, onArrive = () => {}, onThunde
       if (!figure.group.visible) return;
       figure.hop = ease(figure.hop, 0, dt, 0.3);
       figure.group.scale.setScalar(figure.shown);
+      // Round 259: a figure with a way of its own to face (one lying against something) keeps it, and keeps still.
+      if (figure.faces !== null) { figure.group.rotation.y = figure.faces; figure.group.position.y = figure.ground; return; }
       figure.group.rotation.y = Math.atan2(pose.position[0] - figure.x, pose.position[2] - figure.z);
       // Review 1 of round 122 (R1.1): with reduced motion a figure neither bobs nor hops.
       figure.group.position.y = figure.ground + (reducedMotion ? 0 : FIGURE.bob * Math.sin(clock * 1.3 + index) + FIGURE.hop * Math.sin(Math.PI * figure.hop));

@@ -1,6 +1,6 @@
 import { DataTexture, NearestFilter, RGBAFormat, RepeatWrapping, UnsignedByteType } from 'three';
 import { PALETTE, hexToBytes } from '../palette.js';
-import { createRandom, valueNoise2 } from '../util/random.js';
+import { createRandom, hash2, valueNoise2 } from '../util/random.js';
 
 // Procedural, tileable, low-resolution textures. They are generated in code so no image
 // decoding is needed on any platform, and so a future port can regenerate them from the seed.
@@ -639,6 +639,257 @@ function cobble(seed) {
   return c;
 }
 
+// Round 259: the road's ten surfaces. The road changes its look by neighbourhood (server/src/road/graph.js
+// `clusterOf`): each texture is one tile of road, x across it (its two edges are the road's verges) and y along it,
+// tiling along y. 32 px over the track's 1.6 m.
+const RW = 32;
+const rgb = (hex) => [(hex >> 16) & 255, (hex >> 8) & 255, hex & 255];
+const wrapDist = (a, b, p) => { const d = Math.abs(a - b) % p; return Math.min(d, p - d); };
+
+// The nearest and second-nearest of `points` ([[x, y], ...]) to (x, y), on the tile wrapped round: { i, d1, d2 }.
+function cells(points, x, y) {
+  let d1 = Infinity;
+  let d2 = Infinity;
+  let i = 0;
+  points.forEach(([px, py], k) => {
+    const d = Math.hypot(wrapDist(x, px, RW), wrapDist(y, py, RW));
+    if (d < d1) { d2 = d1; d1 = d; i = k; } else if (d < d2) d2 = d;
+  });
+  return { i, d1, d2 };
+}
+const scatter = (r, n) => Array.from({ length: n }, () => [r.range(0, RW), r.range(0, RW)]);
+// Grass creeping in at the verges, thinner towards the middle of the road.
+function verge(c, x, y, seed, green = rgb(0x5d7a3a)) {
+  const edge = Math.min(x, RW - 1 - x);
+  const n = valueNoise2(x / 2, y / 2, 16, seed);
+  return edge < 3 && n > 0.35 + edge * 0.18 ? add(green, (n - 0.5) * 40) : null;
+}
+
+// 0. A cart track: packed earth, two ruts worn by wheels, stones kicked up, grass at the verges.
+function roadRutted(seed) {
+  const c = canvas(RW, RW);
+  const r = createRandom(seed);
+  for (let y = 0; y < RW; y++) for (let x = 0; x < RW; x++) {
+    let col = add(rgb(0x8a6a48), (valueNoise2(x / 4, y / 4, 8, seed) - 0.5) * 34);
+    const rut = Math.min(Math.abs(x - 8.5), Math.abs(x - 23.5));
+    if (rut < 2) col = scale(col, 0.7 + 0.12 * rut);
+    if (rut >= 2 && rut < 3) col = scale(col, 1.1);
+    if (r.chance(0.04)) col = rgb(0xb8a990);
+    c.set(x, y, verge(c, x, y, seed + 1) ?? col);
+  }
+  return c;
+}
+
+// 1. Golden bricks in running bond, laid across the road, with a darker gold in the joints.
+function roadGoldBrick(seed) {
+  const c = canvas(RW, RW);
+  const r = createRandom(seed);
+  const tints = Array.from({ length: 64 }, () => r.range(0.86, 1.12));
+  for (let y = 0; y < RW; y++) {
+    const row = Math.floor(y / 4);
+    for (let x = 0; x < RW; x++) {
+      const bx = x + (row % 2) * 4;
+      const brick = Math.floor(bx / 8) % 4;
+      let col = scale(rgb(0xe0b030), tints[row * 4 + brick]);
+      col = add(col, (valueNoise2(x / 2, y / 2, 16, seed) - 0.5) * 18);
+      const lx = bx % 8;
+      const ly = y % 4;
+      if (ly === 1 && lx > 0) col = add(col, 22); // the light on each brick's near edge
+      if (lx === 0 || ly === 0) col = rgb(0x8c6418);
+      if (x === 0 || x === RW - 1) col = rgb(0x6e4c12);
+      c.set(x, y, col);
+    }
+  }
+  return c;
+}
+
+// 2. Flagstones: big uneven slabs of blue-grey stone, moss in the joints.
+function roadFlagstone(seed) {
+  const c = canvas(RW, RW);
+  const r = createRandom(seed);
+  const points = scatter(r, 7);
+  const tints = points.map(() => [r.range(0.85, 1.1), r.range(-12, 12)]);
+  for (let y = 0; y < RW; y++) for (let x = 0; x < RW; x++) {
+    const { i, d1, d2 } = cells(points, x, y);
+    const [bright, warm] = tints[i];
+    let col = scale(rgb(0x7f8890), bright);
+    col = [col[0] + warm, col[1], col[2] - warm];
+    col = add(col, (valueNoise2(x / 2, y / 2, 16, seed) - 0.5) * 22);
+    if (d2 - d1 < 1.1) col = valueNoise2(x / 4, y / 4, 8, seed + 3) > 0.5 ? rgb(0x4f6a2e) : rgb(0x3a3e40);
+    else if (d2 - d1 < 2) col = scale(col, 0.85);
+    c.set(x, y, col);
+  }
+  return c;
+}
+
+// 3. A boardwalk: planks across the road on two dark runners, gaps between, a nail at each end.
+function roadBoardwalk(seed) {
+  const c = canvas(RW, RW);
+  const r = createRandom(seed);
+  const tints = Array.from({ length: 8 }, () => [r.range(0.82, 1.15), r.range(-2, 2) | 0]);
+  for (let y = 0; y < RW; y++) {
+    const plank = Math.floor(y / 4);
+    const [bright, shift] = tints[plank];
+    for (let x = 0; x < RW; x++) {
+      const grain = valueNoise2(x / 6, y * 2, 16, seed + plank) - 0.5;
+      let col = scale(add(rgb(0x9a6a3c), grain * 40), bright);
+      if (y % 4 === 3) col = rgb(0x24180e); // the gap between two planks
+      else if ((x === 3 + shift || x === RW - 4 + shift) && y % 4 === 1) col = rgb(0x30302e); // nails
+      else if (y % 4 === 0) col = scale(col, 1.12);
+      if (x < 1 || x > RW - 2) col = rgb(0x3e2a18);
+      c.set(x, y, col);
+    }
+  }
+  return c;
+}
+
+// 4. Terracotta bricks in herringbone. Bricks of two units by one (a unit 4 px), in staircases: in column i a brick
+// lying along (i - 1..i) and one standing (rows i + 1..i + 2), repeated every four rows. 64 px so that it tiles.
+function roadHerringbone(seed) {
+  const W = 64;
+  const c = canvas(W, W);
+  const brickAt = (px, py) => {
+    const i = Math.floor(px / 4);
+    const j = Math.floor(py / 4);
+    const row = j - i + 1;
+    const q = ((row % 4) + 4) % 4;
+    const stair = Math.floor(row / 4);
+    // wrapped to the tile's 16 units, so the pattern's ids repeat with it
+    const k = q === 0 ? i - 1 : i;
+    return `${q < 2 ? 'h' : 'v'}${((k % 16) + 16) % 16},${((stair % 4) + 4) % 4}`;
+  };
+  for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) {
+    const id = brickAt(x, y);
+    let h = 0;
+    for (const ch of id) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+    let col = scale(rgb(0xb4562f), 0.82 + 0.3 * hash2(h, 0, seed));
+    col = add(col, (valueNoise2(x / 4, y / 4, 16, seed) - 0.5) * 16);
+    if (brickAt(x - 1, y) !== id || brickAt(x, y - 1) !== id) col = rgb(0x5e3424);
+    if (x < 2 || x > W - 3) col = rgb(0x4a2a1c);
+    c.set(x, y, col);
+  }
+  return c;
+}
+
+// 5. Old slate laid with runes: dark stone, and lines of a pale blue light cut into it.
+function roadRunes(seed) {
+  const c = canvas(RW, RW);
+  const r = createRandom(seed);
+  const glyph = new Set();
+  // Each 8 by 8 slab of the middle has a glyph of three or four strokes.
+  for (let gy = 0; gy < 4; gy++) for (let gx = 1; gx < 3; gx++) {
+    const ox = gx * 8 + 2;
+    const oy = gy * 8 + 2;
+    const strokes = r.int(3, 4);
+    for (let s = 0; s < strokes; s++) {
+      const [x0, y0] = [ox + r.int(0, 3), oy + r.int(0, 3)];
+      const horizontal = r.chance(0.5);
+      const length = r.int(2, 4);
+      for (let k = 0; k < length; k++) glyph.add(horizontal ? `${x0 + k},${y0}` : `${x0},${y0 + k}`);
+    }
+  }
+  for (let y = 0; y < RW; y++) for (let x = 0; x < RW; x++) {
+    let col = add(rgb(0x2e3440), (valueNoise2(x / 2, y / 2, 16, seed) - 0.5) * 18);
+    if (y % 8 === 0 || x === 4 || x === RW - 5) col = rgb(0x1a1e26);
+    if (glyph.has(`${x},${y}`)) col = rgb(0x8ef0ff);
+    else if (glyph.has(`${x - 1},${y}`) || glyph.has(`${x + 1},${y}`) || glyph.has(`${x},${y - 1}`) || glyph.has(`${x},${y + 1}`)) col = mix(col, rgb(0x3aa8c8), 0.45);
+    if (x < 4 || x > RW - 5) col = add(rgb(0x3c4250), (valueNoise2(x, y, 32, seed + 1) - 0.5) * 20);
+    c.set(x, y, col);
+  }
+  return c;
+}
+
+// 6. A mosaic: small square tesserae, a band of teal and ochre at each verge and a field of white with a
+// diamond of terracotta down the middle.
+function roadMosaic(seed) {
+  const c = canvas(RW, RW);
+  const r = createRandom(seed);
+  for (let y = 0; y < RW; y++) for (let x = 0; x < RW; x++) {
+    const tx = Math.floor(x / 2);
+    const ty = Math.floor(y / 2);
+    const edge = Math.min(tx, 15 - tx);
+    const diamond = Math.abs(tx - 7.5) + Math.abs((ty % 8) - 3.5);
+    let col;
+    if (edge === 0) col = rgb(0x1f7a78);
+    else if (edge === 1) col = (ty % 2 ? rgb(0xd9a441) : rgb(0x1f7a78));
+    else if (diamond < 3) col = rgb(0xb24a2a);
+    else if (diamond < 4) col = rgb(0x2a2a2a);
+    else col = rgb(0xe8e0cc);
+    col = scale(col, 0.9 + 0.2 * hash2(tx, ty, seed));
+    if (x % 2 === 0 || y % 2 === 0) col = scale(col, 0.62); // the grout
+    if (r.chance(0.02)) col = scale(col, 0.75);
+    c.set(x, y, col);
+  }
+  return c;
+}
+
+// 7. River pebbles: round pale stones set close in dark grit, each lit on its upper side.
+function roadPebbles(seed) {
+  const c = canvas(RW, RW);
+  const r = createRandom(seed);
+  const points = scatter(r, 26);
+  const tints = points.map(() => r.pick([rgb(0xd8d4cc), rgb(0xbfb8ac), rgb(0xa8a4a0), rgb(0xcab49a), rgb(0x8f9aa0)]));
+  for (let y = 0; y < RW; y++) for (let x = 0; x < RW; x++) {
+    const { i, d1, d2 } = cells(points, x, y);
+    const [px, py] = points[i];
+    const rim = d2 - d1;
+    let col = tints[i];
+    const dy = ((y - py + RW * 1.5) % RW) - RW / 2;
+    const dx = ((x - px + RW * 1.5) % RW) - RW / 2;
+    col = scale(col, 1.08 - 0.06 * dy - 0.03 * dx);
+    if (rim < 1.3) col = add(rgb(0x3a352e), (valueNoise2(x, y, 32, seed) - 0.5) * 20);
+    c.set(x, y, verge(c, x, y, seed + 2, rgb(0x4e6a34)) ?? col);
+  }
+  return c;
+}
+
+// 8. Obsidian with embers: black glassy plates and an orange glow in the cracks between them.
+function roadObsidian(seed) {
+  const c = canvas(RW, RW);
+  const r = createRandom(seed);
+  const points = scatter(r, 9);
+  for (let y = 0; y < RW; y++) for (let x = 0; x < RW; x++) {
+    const { i, d1, d2 } = cells(points, x, y);
+    const rim = d2 - d1;
+    let col = add(rgb(0x1c1824), (hash2(i, 3, seed) - 0.5) * 16);
+    if ((x + y + i) % 9 === 0 && rim > 3) col = rgb(0x4a4058); // a glint on the glass
+    if (rim < 0.8) col = rgb(0xffb02a);
+    else if (rim < 1.6) col = rgb(0xd0461a);
+    else if (rim < 2.4) col = mix(col, rgb(0x6a1a10), 0.6);
+    c.set(x, y, col);
+  }
+  return c;
+}
+
+// 9. Pearl hexagons: pale lilac tiles in a honeycomb, each with a sheen across it.
+function roadPearl(seed) {
+  const c = canvas(RW, RW);
+  // Hexagon centres on a lattice that tiles 32 by 32: columns 8 px apart, rows 8 px, odd columns half a row down.
+  const points = [];
+  for (let col = 0; col < 4; col++) for (let row = 0; row < 4; row++) points.push([col * 8 + 4, row * 8 + (col % 2) * 4 + 2]);
+  const tints = points.map((p, k) => [rgb(0xd9c8f0), rgb(0xc8d8f0), rgb(0xf0d0e0), rgb(0xe6e0f6)][Math.floor(hash2(k, 7, seed) * 4)]);
+  for (let y = 0; y < RW; y++) for (let x = 0; x < RW; x++) {
+    const { i, d1, d2 } = cells(points, x, y);
+    const [px, py] = points[i];
+    const dx = ((x - px + RW * 1.5) % RW) - RW / 2;
+    const dy = ((y - py + RW * 1.5) % RW) - RW / 2;
+    let col = scale(tints[i], 1.04 - 0.05 * (dx + dy) / 2);
+    if (Math.abs(dx - dy) < 0.8 && d1 < 3) col = add(col, 30); // the sheen
+    if (d2 - d1 < 1) col = rgb(0x6c5a88);
+    c.set(x, y, col);
+  }
+  return c;
+}
+
+/** Round 259: the road's ten surfaces, in the order of a neighbourhood's `style` (graph.js clusterOf). */
+export const ROAD_SURFACES = Object.freeze(['rutted', 'goldBrick', 'flagstone', 'boardwalk', 'herringbone', 'runes', 'mosaic', 'pebbles', 'obsidian', 'pearl']);
+const ROAD_MAKERS = { rutted: roadRutted, goldBrick: roadGoldBrick, flagstone: roadFlagstone, boardwalk: roadBoardwalk, herringbone: roadHerringbone, runes: roadRunes, mosaic: roadMosaic, pebbles: roadPebbles, obsidian: roadObsidian, pearl: roadPearl };
+
+/** The ten road textures as raw tiles ({ w, h, data }), for tests and previews. */
+export function roadTiles(seed = 7) {
+  return ROAD_SURFACES.map((name, k) => ({ name, tile: ROAD_MAKERS[name](seed + 30 + k) }));
+}
+
 const smoothstepT = (a, b, x) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
   return t * t * (3 - 2 * t);
@@ -670,5 +921,6 @@ export function createTextures(seed = 7) {
     daub: toTexture(daub(seed + 21), 'daub'),
     cobble: toTexture(cobble(seed + 22), 'cobble'),
     strata: toTexture(strata(seed + 23), 'strata'), // round 250
+    ...Object.fromEntries(roadTiles(seed).map(({ name, tile }, k) => [`road${k}`, toTexture(tile, `road-${name}`)])), // round 259
   };
 }

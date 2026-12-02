@@ -16,6 +16,22 @@ export function toClientDungeon(file) {
   });
 }
 
+/**
+ * Round 259: the dungeon with site `siteId` moved to a special character's `spot` ({ at, faces, via }): the site stands
+ * at `at`, its figure turned `faces` (radians; it no longer turns to the camera), and every path into the site goes on
+ * from the site's own place through `via` to it (so the camera walks in to where the character lies).
+ */
+export function withSpot(dungeon, siteId, spot) {
+  if (!spot?.at) return dungeon;
+  const via = (spot.via ?? []).map((point) => [...point]);
+  return {
+    ...dungeon,
+    sites: dungeon.sites.map((site) => (site.id === siteId ? { ...site, at: [...spot.at], faces: Number.isFinite(spot.faces) ? spot.faces : null } : site)),
+    paths: dungeon.paths.map((path) => (path.between[1] === siteId ? { ...path, via: [...path.via, ...via] }
+      : path.between[0] === siteId ? { ...path, via: [...[...via].reverse(), ...path.via] } : path)),
+  };
+}
+
 /** The ids of the sites a path joins to `siteId`, in the file's path order. */
 export function neighbourIds(dungeon, siteId) {
   return dungeon.paths.flatMap(({ between: [a, b] }) => (a === siteId ? [b] : b === siteId ? [a] : []));

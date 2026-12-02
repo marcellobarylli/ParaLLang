@@ -43,7 +43,33 @@ export const GRAPH = Object.freeze({
   cache: 6000, // entries kept per cache before it is emptied
   spacings: Object.freeze([1, 2, 2.5]), // round 255: a road's spacing, times `cell`; 1 is the players' (the owner's decision)
   keepOff: 66, // round 255, wider spacings: metres a site of the open country keeps from a settlement's outer streets
+  cluster: 50, // round 259: about how many cells (and so sites) a neighbourhood of the road's look holds
+  surfaces: 10, // round 259: how many looks the road has (the web's textures.js ROAD_SURFACES)
 });
+
+/**
+ * Round 259: the neighbourhoods of the road's look. The plane is cut into squares of about GRAPH.cluster cells, each
+ * with a hashed centre in its middle 60%, and a point belongs to the nearest centre (so a neighbourhood's edge is
+ * uneven, not the squares'). Its `style` (0 to GRAPH.surfaces - 1) comes from (3I + 5J) mod 10 through a shuffle of
+ * the seed's: no two squares of a 3 by 3 block share one, so two neighbourhoods side by side always look different.
+ * Pure, in metres: { key, style }.
+ */
+export function roadClusterAt(seed, cell, x, z) {
+  const side = Math.sqrt(GRAPH.cluster) * cell;
+  const [I0, J0] = [Math.floor(x / side), Math.floor(z / side)];
+  let best = null;
+  for (let dI = -1; dI <= 1; dI += 1) for (let dJ = -1; dJ <= 1; dJ += 1) {
+    const [I, J] = [I0 + dI, J0 + dJ];
+    const cx = (I + 0.2 + 0.6 * hash(I * 7 + 3, J, seed + 611)) * side;
+    const cz = (J + 0.2 + 0.6 * hash(I, J * 7 + 5, seed + 612)) * side;
+    const d = (cx - x) ** 2 + (cz - z) ** 2;
+    if (!best || d < best.d) best = { I, J, d };
+  }
+  const order = Array.from({ length: GRAPH.surfaces }, (unused, k) => k);
+  for (let k = order.length - 1; k > 0; k -= 1) { const swap = Math.floor(hash(k, 17, seed + 613) * (k + 1)); [order[k], order[swap]] = [order[swap], order[k]]; }
+  const n = GRAPH.surfaces;
+  return { key: `${best.I},${best.J}`, style: order[(((3 * best.I + 5 * best.J) % n) + n) % n] };
+}
 
 /** Round 255: a road's spacing made whole: 1, 2 or 2.5 (anything else is 1, today's land). */
 export const spacingOf = (value) => (GRAPH.spacings.includes(Number(value)) ? Number(value) : 1);
@@ -405,7 +431,13 @@ export function createGraph(terrain, { spacing: asked = 1 } = {}) {
     return null;
   }
 
-  return Object.freeze({ seed, terrain, cell, spacing, nodeAt, node, neighbours, edge, pathPoints, nodesNear, sitesInCell, nearest, route, candidates, start: start() });
+  /** Round 259: the neighbourhood of the road's look a site is in (roadClusterAt), or null for no such site. */
+  function clusterOf(id) {
+    const site = node(id);
+    return site ? roadClusterAt(seed, cell, site.x, site.z) : null;
+  }
+
+  return Object.freeze({ seed, terrain, cell, spacing, nodeAt, node, neighbours, edge, pathPoints, nodesNear, sitesInCell, nearest, route, candidates, clusterOf, start: start() });
 }
 
 // A few graphs are kept by seed and spacing: each learner's road has its own, and a request needs only a handful of

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { prefersReducedMotion } from '../motion.js'; // round 212: always false
 import { createFreeLook, requestTiltPermission, screenAngle, tiltNeedsAsking } from '../scene/tilt.js';
+import { createDragLook } from '../scene/dragLook.js';
 import { landKey } from '../land.js';
 
 // Round 144: the endless level behind The Journey 2. The three.js host (src/scene/roadView.js) loads as its own
@@ -46,6 +47,8 @@ export default function RoadView({ road, seed: titleSeed = null, titlePulled = n
   spacingRef.current = spacing;
   const pulledRef = useRef(pulled);
   pulledRef.current = pulled;
+  const ruinsRef = useRef(road?.ruins ?? []); // round 259: in the land from the view's first frame
+  ruinsRef.current = road?.ruins ?? [];
 
   // One view per landscape: a new road (another seed) is another level, on a new canvas.
   useEffect(() => {
@@ -55,7 +58,7 @@ export default function RoadView({ road, seed: titleSeed = null, titlePulled = n
     setStatus('loading');
     import('../scene/roadView.js').then(({ createRoadView }) => {
       if (cancelled) return;
-      view = createRoadView(canvasRef.current, { seed, spacing: spacingRef.current, pulled: pulledRef.current ?? [], reducedMotion: prefersReducedMotion(), onArrive: (mode) => arriveRef.current?.(mode), onRisen: () => risenRef.current?.(), onThunder: () => thunderRef.current?.(), onDescended: () => descendedRef.current?.(), onAscended: () => ascendedRef.current?.(),
+      view = createRoadView(canvasRef.current, { seed, spacing: spacingRef.current, pulled: pulledRef.current ?? [], ruins: ruinsRef.current, reducedMotion: prefersReducedMotion(), onArrive: (mode) => arriveRef.current?.(mode), onRisen: () => risenRef.current?.(), onThunder: () => thunderRef.current?.(), onDescended: () => descendedRef.current?.(), onAscended: () => ascendedRef.current?.(),
         onFinaleLine: (line) => finaleRefs.current.line?.(line), onFinaleLanded: () => finaleRefs.current.landed?.(), onFinaleEnded: () => finaleRefs.current.ended?.() }); // round 256
       viewRef.current = view;
       if (typeof window !== 'undefined') window.__parallangRoad = view; // for the screenshot script and the console
@@ -139,9 +142,50 @@ export default function RoadView({ road, seed: titleSeed = null, titlePulled = n
       viewRef.current?.setLook(null);
     };
   }, [status, tilt, seed]);
+  // Round 259: on a computer (a mouse; tilt off), the world can be dragged to look round (dragLook.js), with an eye
+  // for a pointer over it.
+  const [dragLook, setDragLook] = useState(false);
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (status !== 'ready' || tilt || !canvas || typeof window === 'undefined') return undefined;
+    const source = createDragLook();
+    let pointer = null;
+    const down = (event) => {
+      if (event.pointerType !== 'mouse' || event.button !== 0) return;
+      pointer = event.pointerId;
+      source.down(event.clientX, event.clientY);
+      canvas.setPointerCapture?.(pointer);
+    };
+    const move = (event) => {
+      if (event.pointerId !== pointer) return;
+      if (source.move(event.clientX, event.clientY)) canvas.classList.add('looking');
+    };
+    const up = (event) => {
+      if (event.pointerId !== pointer) return;
+      source.up();
+      canvas.classList.remove('looking');
+      canvas.releasePointerCapture?.(pointer);
+      pointer = null;
+    };
+    canvas.addEventListener('pointerdown', down);
+    canvas.addEventListener('pointermove', move);
+    canvas.addEventListener('pointerup', up);
+    canvas.addEventListener('pointercancel', up);
+    viewRef.current?.setLook(source);
+    setDragLook(true);
+    return () => {
+      canvas.removeEventListener('pointerdown', down);
+      canvas.removeEventListener('pointermove', move);
+      canvas.removeEventListener('pointerup', up);
+      canvas.removeEventListener('pointercancel', up);
+      canvas.classList.remove('looking');
+      viewRef.current?.setLook(null);
+      setDragLook(false);
+    };
+  }, [status, tilt, seed, land]);
 
   return (
-    <div className={`level level-${status}`} aria-hidden="true">
+    <div className={`level level-${status}${dragLook ? ' level-drag-look' : ''}`} aria-hidden="true">
       <canvas key={land ?? 'none'} ref={canvasRef} className="level-canvas" />
       {status === 'unavailable' && <div className="level-backdrop road-backdrop" />}
     </div>

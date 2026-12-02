@@ -132,10 +132,11 @@ test('a glide along the shortest walk is smooth in height as well as in plan, an
     expect(above(pose)).toBeGreaterThan(ROAD_CAMERA.eye - ROAD_CAMERA.clearance.dip - 0.01); // round 247: a little under eye height over a bump
     if (director.mode === 'travel') { heights.push(pose.position[1]); expect(above(pose)).toBeLessThan(ROAD_CAMERA.eye + ROAD_CAMERA.clearance.cap + 0.3); }
   });
-  // Vertical acceleration, per frame squared: a jolt would be a spike.
+  // Vertical acceleration, per frame squared: a jolt would be a spike. Round 259: the line keeps to the ways now, over
+  // their own ground (round 176's 16 m smoothing rode over a smoother line): 0.08 then.
   let worst = 0;
   for (let n = 2; n < heights.length; n += 1) worst = Math.max(worst, Math.abs(heights[n] - 2 * heights[n - 1] + heights[n - 2]));
-  expect(worst).toBeLessThan(0.08);
+  expect(worst).toBeLessThan(0.13);
   expect(director.mode).toBe('hold');
 });
 

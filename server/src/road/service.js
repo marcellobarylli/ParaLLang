@@ -21,6 +21,8 @@
 //             every walk made, also those that have fallen out of the list
 //   dungeon   the id of the legacy dungeon the learner stands in (round 160: a unit's gate is in one), or null
 //   dungeonSite  (round 185) the site of that dungeon the learner stands at, or null for its start
+//   ruins     (round 259) the legacy dungeons whose gate the learner has passed, first time only: [{ dungeon, node,
+//             step }] (`node` the road's site of the gate's last conversation). The road's view shows Ta Prohm near it
 //   streamlined  (round 173) false when the learner switched streamlined mode off; absent or true, it is on: each
 //             unit is one conversation, finishing it completes the unit, and every site offers the next unit
 //   pulled    (round 213, issue #23) the pulls, oldest first: [{ step, depth, sites, from, to }]. At each change of
@@ -58,7 +60,7 @@ import { ROAD_PLACE, buildRoadDefinition, describeActivity, isDescent, isFinale,
 import { entriesFor, selectPassage } from '../narration.js';
 import { PACING, composeCheckpoint, composeGatePart, composeLevelGatePart, composeReview, composeUnit, emptyProgress, finished, jumpProgress, nextGate, overview, plan, position, record, scoreOf, stageAt, stageLabel, stageRose, streamlineProgress } from './pacing.js';
 import { PULL, pullKey, withPulls } from './pulls.js';
-import { eggDefinition, eggDungeon, eggFinished, eggPart, eggSites, eggsOf, settleEggs } from './eggs.js';
+import { eggDefinition, eggDungeon, eggFinished, eggPart, eggSites, eggSpot, eggsOf, isMountain, settleEggs } from './eggs.js';
 
 // Round 256: what the last stitching is said to lead to: the level after the curriculum's last.
 export const FINALE_LEVEL = 'B2';
@@ -174,6 +176,7 @@ export function respaceRoad(road, eggs, spacing) {
     ...(walk ? { walk } : {}), ...(pulled ? { pulled } : {}),
     current: road.current ? { ...road.current, node: move(road.current.node) } : null,
     log: road.log.map((entry) => (entry.node ? { ...entry, node: move(entry.node) } : entry)),
+    ...(Array.isArray(road.ruins) ? { ruins: road.ruins.map((ruin) => ({ ...ruin, node: move(ruin.node) })) } : {}), // round 259
   };
   if (!eggs) return { road: next, eggs };
   const movedEggs = Object.fromEntries(Object.entries(eggs).map(([id, state]) => [id, state?.node && state.seed === road.seed ? { ...state, node: move(state.node) } : state]));
@@ -285,9 +288,34 @@ export function sunkOn(road) {
 }
 
 /**
+ * Round 259: the one site ahead where a legacy dungeon's gate stands: a site not walked to before (not on the trail
+ * nor the journey), outside the villages and towns, off the mountains and the chasm plateaus. Should none be all of
+ * those, the conditions give way from the last: first the plateaus and mountains, then the walking, then the villages.
+ * A hashed pick among those left, fixed while the learner stands where they are.
+ */
+export function gateSiteOf(graph, road, sites) {
+  const walked = new Set([...(road.walk ?? []), ...(road.trail ?? []), ...(road.cleared ?? []), road.at]);
+  const node = (id) => graph.node(id) ?? {};
+  const tests = [
+    (id) => !node(id).town,
+    (id) => !walked.has(id),
+    (id) => !isMountain(node(id)) && !node(id).plateau,
+  ];
+  for (let keep = tests.length; keep >= 0; keep -= 1) {
+    const left = sites.filter(({ id }) => tests.slice(0, keep).every((test) => test(id)));
+    if (!left.length) continue;
+    return left
+      .map(({ id }) => { const [ni, nj] = parseNodeId(id); return { id, order: hash(ni * 13 + road.step, nj * 5 - road.step, road.seed + 919) }; })
+      .sort((a, b) => a.order - b.order)[0].id;
+  }
+  return sites[0]?.id ?? null;
+}
+
+/**
  * What waits at each site of the frontier, and which site the rails take: { rails, offers: Map(id -> activity) }.
  * The rails site is a hashed pick among the sites next to the learner (a random walk that the seed fixes), or the
- * nearest frontier site when the learner stands at a dead end. It holds the pacing's first choice.
+ * nearest frontier site when the learner stands at a dead end. It holds the pacing's first choice (round 259: a gate's
+ * at the one site gateSiteOf picks).
  */
 export function offersFor(graph, road, curriculum, { boidwatcher = false, eggs = new Map() } = {}) {
   const frontier = frontierOf(graph, road, { sunk: sunkOn(road) }); // round 247: no walk into sunk country
@@ -300,23 +328,32 @@ export function offersFor(graph, road, curriculum, { boidwatcher = false, eggs =
   if (!plain.length || !options.length) return { frontier, rails: lead, offers: egged };
   const [i, j] = parseNodeId(road.at);
   const next = plain.filter((entry) => entry.from === road.at);
-  const rails = (next.length ? next : plain.slice(0, 1))
+  const pickRails = (among) => among
     .map((entry) => { const [ni, nj] = parseNodeId(entry.id); return { entry, order: hash(ni * 7 + i + road.step, nj * 11 - j - road.step, road.seed + 777) }; })
-    .sort((a, b) => a.order - b.order)[0].entry.id;
-  const offers = new Map([[rails, options[0]]]);
-  // Round 160: a unit's gate stands in a legacy dungeon, and a dungeon is one place: the gate is offered at one site
-  // (the rails', when it is the pacing's first choice; else the first other site), and the rest offer something else.
-  const gate = options.find((option) => option.kind === 'checkpoint') ?? null;
+    .sort((a, b) => a.order - b.order)[0]?.entry.id ?? null;
+  // Round 160: a unit's gate stands in a legacy dungeon, and a dungeon is one place: the gate is offered at one site.
+  // Round 259 (the owner): one site of the sites ahead not walked to before, outside the villages and towns, off the
+  // mountains and the chasm plateaus (gateSiteOf); the player in the gate's dungeon already finds its next part on the
+  // rails' site, as before. The rails take the gate when it is the pacing's first choice, but the web's way on never
+  // enters a gate by Continue: it is chosen on the map (Road.jsx WayOn). The other sites offer the pacing's other
+  // choices; when the gate is all there is (streamlined), a review.
+  const gate = options.find((option) => option.kind === 'checkpoint' || option.kind === 'gate') ?? null;
   const rest = options.filter((option) => option !== gate);
-  let gateOffered = options[0] === gate;
-  let turn = 0;
-  for (const { id } of plain) {
-    if (id === rails) continue;
-    turn += 1;
-    let option = options[turn % options.length];
-    if (option === gate && (gateOffered || !rest.length)) option = rest.length ? rest[turn % rest.length] : gate;
-    if (option === gate) gateOffered = true;
-    offers.set(id, option);
+  if (gate && !rest.length && composeReview(curriculum, road.progress, road.step).length) rest.push({ kind: 'review', why: 'Earlier words, mixed, while the gate waits.' });
+  const offers = new Map();
+  let rails;
+  if (gate && rest.length) {
+    const gateSite = road.dungeon ? pickRails(next.length ? next : plain.slice(0, 1)) : gateSiteOf(graph, road, plain);
+    offers.set(gateSite, gate);
+    const others = plain.filter((entry) => entry.id !== gateSite);
+    rails = options[0] === gate || !others.length ? gateSite : pickRails(others.filter((entry) => entry.from === road.at).length ? others.filter((entry) => entry.from === road.at) : others.slice(0, 1));
+    let turn = 0;
+    for (const { id } of others) offers.set(id, id === rails ? options[0] : rest[turn++ % rest.length]);
+  } else {
+    rails = pickRails(next.length ? next : plain.slice(0, 1));
+    offers.set(rails, options[0]);
+    let turn = 0;
+    for (const { id } of plain) if (id !== rails) offers.set(id, options[++turn % options.length]);
   }
   for (const [id, egg] of egged) offers.set(id, egg);
   // Round 249: his first coming takes no egg's site; his second takes every site ahead, an egg's too (it waits a walk),
@@ -439,7 +476,7 @@ export const roadMethods = {
     const before = eggsOf(envelope.eggs);
     const { frontier, rails } = offersFor(graph, road, curriculum, { boidwatcher: Boolean(this.content.boidwatcher), eggs: eggSites(before, road.seed) });
     const known = (part) => this.content.encounters.has(part.encounterId);
-    const eggs = settleEggs(before, { seed: road.seed, at: road.at, frontier, rails, node: graph.node, known });
+    const eggs = settleEggs(before, { seed: road.seed, at: road.at, frontier, rails, node: graph.node, known, step: road.step }); // `step`: round 259
     const sites = new Map([...eggSites(eggs, road.seed)].filter(([, activity]) => known(eggPart(activity).part)));
     return { eggs, sites };
   },
@@ -507,6 +544,7 @@ export const roadMethods = {
         // two lines in flight, the narrator's passage as the road is found, and the journey to fly back over.
         ...(isFinale(road.current?.activity) ? { finale: this.finaleView(road) } : {}),
         trail: road.trail.slice(-ROAD.shownTrail), cleared: road.cleared.slice(-ROAD.shownTrail),
+        ruins: road.ruins ?? [], // round 259: the dungeons passed, each by the site of its gate
         narration: this.toldView(road.narration ?? null), // round 156: what the narrator said of the last arrival
         frontier: frontier.map(({ id, from }) => ({
           ...site(id), from, way: graph.edge(from, id).kind, recommended: id === rails,
@@ -544,7 +582,9 @@ export const roadMethods = {
     // Round 185: a gate of streamlined mode has its conversations at several of the dungeon's sites.
     const first = dungeon.sites.find((candidate) => candidate.id === (road.dungeonSite ?? dungeon.start)) ?? dungeon.sites.find((candidate) => candidate.id === dungeon.start) ?? dungeon.sites[0];
     // Round 249: an easter egg's character has a figure of its own, which stands at the site (else its beacon).
-    return { id: dungeon.id, name: dungeon.name, siteName: first.name, siteId: first.id, ...(road.dungeonFigure ? { figure: road.dungeonFigure } : {}) };
+    // Round 259: and where it stands there, when its part says (Bambieshart by the festival's barrels).
+    const spot = road.dungeonFigure ? eggSpot(dungeon.id, first.id, road.dungeonFigure) : null;
+    return { id: dungeon.id, name: dungeon.name, siteName: first.name, siteId: first.id, ...(road.dungeonFigure ? { figure: road.dungeonFigure } : {}), ...(spot ? { spot } : {}) };
   },
 
   // Round 160: the gate of the unit the learner is in: { unitTitle, hops, dungeon }. `hops` is the fewest
@@ -746,8 +786,15 @@ export const roadMethods = {
     const boids = activity.kind !== 'boids' ? {}
       : (activity.meeting ?? 1) === 1 ? { boidwatcher: stored.boidwatcher ?? { met: stored.hops } }
         : { boidwatcher: { ...stored.boidwatcher, done: true } };
+    // Round 259 (the owner): a legacy dungeon's gate passed (its last part finished, or its checkpoint passed) is kept
+    // once, with the site: the road's view puts the place in the land near it from then on.
+    const passedDungeon = definition.road.dungeon?.id ?? null;
+    const gateDone = activity.kind === 'gate' ? (activity.part ?? 0) + 1 >= (activity.parts ?? activity.unitIds?.length ?? 1)
+      : activity.kind === 'checkpoint' && score >= PACING.checkpointPass;
+    const ruins = passedDungeon && gateDone && !(stored.ruins ?? []).some((ruin) => ruin.dungeon === passedDungeon)
+      ? { ruins: [...(stored.ruins ?? []), { dungeon: passedDungeon, node: session.road.node, step }] } : {};
     envelope.road = {
-      ...stored, step, progress, current: null, ...boids,
+      ...stored, step, progress, current: null, ...boids, ...ruins,
       ...(pull ? { pulled: [...pulledOf(stored), pull].slice(-ROAD.pulls), pullsSeen: Math.min(pullsSeenOf(stored), ROAD.pulls - 1) } : {}),
       cleared,
       log: [{

@@ -509,7 +509,15 @@ export function createEndlessWorld({ terrain, seed = 7, preset = 'day', radius =
     ground.traverse((object) => { if (object.isMesh) n += object.geometry.attributes.position.count / 3; });
     return n;
   };
-  Object.assign(world, { terrain, streamTo, setModels });
+  // Round 259: the chunks within `reach` metres of (x, z) are built again on the next streamTo (the land changed there).
+  const rebuildNear = (x, z, reach) => {
+    for (const key of [...chunks.keys()]) {
+      const [kx, kz] = key.split(',').map(Number);
+      const [dx, dz] = [Math.max(kx * ENDLESS.chunk - x, 0, x - (kx + 1) * ENDLESS.chunk), Math.max(kz * ENDLESS.chunk - z, 0, z - (kz + 1) * ENDLESS.chunk)];
+      if (Math.hypot(dx, dz) < reach) drop(key);
+    }
+  };
+  Object.assign(world, { terrain, streamTo, setModels, rebuildNear });
   // Live counts (Object.assign would copy a getter's value of the moment).
   Object.defineProperties(world, {
     chunkCount: { get: () => chunks.size }, triangleCount: { get: triangles },
@@ -800,6 +808,56 @@ export function createTrack(materials, points, heightAt, { width = 1.6, lift = 0
   const mesh = new Mesh(geometryFrom(data), materials.plain);
   mesh.name = 'track';
   return mesh;
+}
+
+/**
+ * Round 259: the road as it is laid now: a ribbon like createTrack's, textured with one of the road's ten surfaces
+ * (materials `road0` to `road9`). `styles` is [the surface at the way's start, the one at its end]: where the two
+ * differ the surface changes half way along the way, so each site's neighbourhood keeps its own look up to the middle
+ * of every way out of it. The texture runs once across the ribbon and repeats along it every `width` metres.
+ * A Group named 'track' of one mesh per surface used.
+ */
+export function createRoadTrack(materials, points, heightAt, { styles = [0, 0], width = 1.6, lift = 0.12, waterY = 0 } = {}) {
+  const half = width / 2;
+  const y = (x, z) => Math.max(heightAt(x, z), waterY) + lift;
+  const total = points.slice(1).reduce((sum, [x, z], n) => sum + Math.hypot(x - points[n][0], z - points[n][1]), 0);
+  // The points with the middle of the way among them, each with its distance along.
+  const line = [];
+  let along = 0;
+  for (let n = 0; n < points.length; n += 1) {
+    if (n > 0) {
+      const [x0, z0] = points[n - 1];
+      const [x1, z1] = points[n];
+      const length = Math.hypot(x1 - x0, z1 - z0);
+      if (along < total / 2 && along + length > total / 2 && styles[0] !== styles[1]) {
+        const t = (total / 2 - along) / length;
+        line.push({ x: x0 + (x1 - x0) * t, z: z0 + (z1 - z0) * t, along: total / 2 });
+      }
+      along += length;
+    }
+    line.push({ x: points[n][0], z: points[n][1], along });
+  }
+  const buckets = new Map();
+  for (let n = 1; n < line.length; n += 1) {
+    const p = line[n - 1];
+    const q = line[n];
+    const length = Math.hypot(q.x - p.x, q.z - p.z);
+    if (length < 1e-6) continue;
+    const style = (p.along + q.along) / 2 < total / 2 ? styles[0] : styles[1];
+    if (!buckets.has(style)) buckets.set(style, bucket());
+    const data = buckets.get(style);
+    const [px, pz] = [(-(q.z - p.z) / length) * half, ((q.x - p.x) / length) * half];
+    const corner = (x, z) => [x, y(x, z), z];
+    const [a, b, c, d] = [corner(p.x + px, p.z + pz), corner(p.x - px, p.z - pz), corner(q.x - px, q.z - pz), corner(q.x + px, q.z + pz)];
+    const [v0, v1] = [p.along / width, q.along / width];
+    const white = [1, 1, 1];
+    tri(data, a, c, b, white, [[0, v0], [1, v1], [1, v0]]); // wound to face up
+    tri(data, a, d, c, white, [[0, v0], [0, v1], [1, v1]]);
+  }
+  const group = new Group();
+  group.name = 'track';
+  for (const [style, data] of buckets) group.add(new Mesh(geometryFrom(data), materials[`road${style}`] ?? materials.plain));
+  return group;
 }
 
 // Round 146: what the weather adds to the endless level beside its light (atmosphere.js): rain as short lines

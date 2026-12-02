@@ -102,7 +102,11 @@ test('on the road the gate is entered three times, at three sites of Ta Prohm, a
   assert.equal(view.road.gate.hops, 0);
   const sites = [];
   for (let part = 1; part <= 3; part += 1) {
-    assert.ok(view.road.frontier.filter((site) => site.offer.kind !== 'egg').every((site) => site.offer.kind === 'gate' && site.offer.dungeon?.name === 'Ta Prohm'), 'every way leads into the gate');
+    // Round 259 (the owner): one way leads into the gate; the others offer a review while it waits.
+    const ways = view.road.frontier.filter((site) => site.offer.kind !== 'egg');
+    assert.equal(ways.filter((site) => site.offer.kind === 'gate' && site.offer.dungeon?.name === 'Ta Prohm').length, 1, 'one way leads into the gate');
+    assert.ok(ways.every((site) => site.offer.kind === 'gate' || site.offer.kind === 'review'));
+    assert.equal(ways.find((site) => site.id === view.road.rails).offer.kind, 'gate');
     view = (await moveTo(runtime, learnerId, view.road.rails)).data;
     assert.equal(view.road.current.kind, 'gate');
     assert.match(view.road.current.title, new RegExp(`^The gate, ${part} of 3: `));
@@ -111,8 +115,11 @@ test('on the road the gate is entered three times, at three sites of Ta Prohm, a
     const turn = await talkHere(runtime, learnerId);
     assert.equal(turn.encounter.state, 'resolved');
     assert.deepEqual([turn.roadResult?.kind, turn.roadResult?.part, turn.roadResult?.of], ['gate', part, 3]);
+    const here = view.road.at;
     view = (await road(runtime, learnerId)).data;
     assert.equal(view.curriculum.totals.unitsDone, 3, 'the fourth unit waits for the gate');
+    // Round 259: the gate passed (its last part), Ta Prohm is kept with the site of that part, once.
+    assert.deepEqual(view.road.ruins.map(({ dungeon, node }) => [dungeon, node]), part < 3 ? [] : [['ta_prohm', here]]);
   }
   assert.equal(new Set(sites).size, 3, 'three sites of the dungeon');
   assert.equal(sites[0], 'face_gate', 'the first at its start');

@@ -16,7 +16,7 @@ const frontierOf = (ids) => ids.map((id) => ({ id }));
 const near = graph.nodesNear(0, 0, 14);
 const mountains = near.filter(isMountain).map((node) => node.id);
 const lowland = near.filter((node) => !isMountain(node)).map((node) => node.id);
-const settle = (eggs, ids, rails = null, extra = {}) => settleEggs(eggs, { seed: 4242, at: 'nowhere', frontier: frontierOf(ids), rails, node: graph.node, ...extra });
+const settle = (eggs, ids, rails = null, extra = {}) => settleEggs(eggs, { seed: 4242, at: 'nowhere', frontier: frontierOf(ids), rails, node: graph.node, step: 40, ...extra }); // `step`: round 259
 const quiet = (walks = 0) => ({ ...eggsOf(null), walks, bambieshart: { done: true }, celery_man: { done: true } });
 
 test('every part of every special character names an encounter, and only a later part waits or leads', () => {
@@ -68,6 +68,13 @@ test('Bambieshart and Celery Man come with a chance in five after a walk, each b
     const first = settle(only(lucky), lowland.slice(0, 4), lowland[0])[id];
     assert.equal(first.part, 1);
     assert.ok(lowland.slice(1, 4).includes(first.node), 'at a site ahead, not the rails\'');
+    // Round 259 (the owner): Celery Man is not met before 20 conversations of the run are finished, however lucky.
+    const floor = SPECIALS[id].find.from ?? 0;
+    assert.equal(floor, id === 'celery_man' ? 20 : 0);
+    if (floor) {
+      for (let step = 0; step < floor; step += 1) assert.equal(settle(only(lucky), lowland.slice(0, 4), lowland[0], { step })[id], null, `${id} met after ${step} conversations`);
+      assert.equal(settle(only(lucky), lowland.slice(0, 4), lowland[0], { step: floor })[id].part, 1);
+    }
     const gone = { ...only(20), [id]: { part: 1, met: 20 } };
     for (let walks = 20; walks < 30; walks += 1) assert.deepEqual(settle({ ...gone, walks }, lowland.slice(0, 4), lowland[0])[id], { part: 1, met: 20 }, `${id} not back after ${walks - 20} walks`);
     const back = settle({ ...gone, walks: 30 }, lowland.slice(0, 4), lowland[0])[id];
@@ -146,9 +153,13 @@ test('on the road: Eduardo, then the festival by Continue; Bambieshart twice; Ce
   view = (await road(runtime, learnerId)).data;
   const dying = dyingAhead(view);
   assert.ok(dying, 'back after ten walks');
-  assert.deepEqual([dying.offer.dungeon.name, dying.offer.mark, dying.recommended], ['The Kiln', 'wanderer-fallen', false]);
+  // Round 259 (the owner): at the wine festival on Micromort Mountain, against its barrels, not in The Kiln.
+  assert.deepEqual([dying.offer.dungeon.name, dying.offer.mark, dying.recommended], ['Micromort Mountain', 'wanderer-fallen', false]);
   view = (await moveTo(runtime, learnerId, dying.id)).data;
-  assert.deepEqual([view.road.here.dungeon.id, view.road.here.dungeon.siteId, view.road.here.dungeon.figure], ['the_kiln', 'face_gate', 'fallen']);
+  assert.deepEqual([view.road.here.dungeon.id, view.road.here.dungeon.siteId, view.road.here.dungeon.figure], ['micromort_mountain', 'wine_festival', 'slumped']);
+  assert.deepEqual(view.road.here.dungeon.spot.at, [-20.1, -177.7]);
+  assert.equal(view.road.here.dungeon.spot.faces, Math.PI / 2);
+  assert.deepEqual(view.road.here.dungeon.spot.via[0], [-6, -150], 'the way on starts at the festival\'s own site');
   turn = await talkHere(runtime, learnerId);
   assert.equal(turn.encounter.encounterId, 'bambieshart_last_wall');
   save = await runtime.storage.load(learnerId);

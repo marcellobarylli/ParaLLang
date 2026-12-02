@@ -18,6 +18,11 @@ button:disabled { cursor: not-allowed; opacity: .55; }
   --box: rgb(0 0 0 / calc(var(--panel-alpha) * .26)); }
 .level { position: absolute; inset: 0; background: #1b2016; }
 .level-canvas { display: block; width: 100%; height: 100%; touch-action: none; image-rendering: pixelated; }
+/* Round 259: on a computer the world can be dragged to look round; an eye for a pointer over it, wider open while it looks. */
+@media (hover: hover) and (pointer: fine) {
+  .level-drag-look .level-canvas { cursor: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'><path d='M2 16 Q16 3 30 16 Q16 29 2 16Z' fill='%23f4efe0' stroke='%23000' stroke-width='2'/><circle cx='16' cy='16' r='5.5' fill='%233a8fb7' stroke='%23000' stroke-width='1.5'/><circle cx='16' cy='16' r='2.5' fill='%23000'/><circle cx='14.4' cy='14.4' r='1.1' fill='%23fff'/></svg>") 16 16, grab; }
+  .level-drag-look .level-canvas.looking { cursor: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'><path d='M2 16 Q16 -1 30 16 Q16 33 2 16Z' fill='%23f4efe0' stroke='%23000' stroke-width='2'/><circle cx='16' cy='16' r='7' fill='%233a8fb7' stroke='%23000' stroke-width='1.5'/><circle cx='16' cy='16' r='3.1' fill='%23000'/><circle cx='14.4' cy='14.4' r='1.1' fill='%23fff'/></svg>") 16 16, grabbing; }
+}
 .level-loading .level-canvas { opacity: 0; }
 .level-ready .level-canvas { opacity: 1; transition: opacity .8s ease; }
 .level-backdrop { position: absolute; inset: 0; background: radial-gradient(120% 80% at 50% 0%, #a3ad8a 0, #56644a 38%, #1f2a1c 72%, #0e0f0e 100%); }
@@ -378,6 +383,17 @@ textarea { font: inherit; font-size: 16px; resize: none; line-height: 1.35; over
 .road-map { position: relative; width: min(100%, 84vh); margin: 0 auto; aspect-ratio: 100 / 82; overflow: hidden; border: 2px solid; border-color: var(--hi) var(--lo) var(--lo) var(--hi); box-shadow: 0 0 0 1px #000; background: #2f5552; }
 .road-map canvas, .road-map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .road-map canvas { image-rendering: pixelated; }
+/* Round 259: a legacy dungeon's own map on the road (PlaceMap): its sites and paths from above, a walk to each. */
+.place-map { position: relative; width: min(100%, 60vh); margin: 0 auto; max-height: 52vh; border: 2px solid; border-color: var(--hi) var(--lo) var(--lo) var(--hi); box-shadow: 0 0 0 1px #000; background: #23281f; }
+.place-map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.place-path { fill: none; stroke: #d8b04a; stroke-width: .9; stroke-dasharray: 1.6 1; stroke-linejoin: round; opacity: .85; }
+.place-site circle { fill: #4b4d4a; stroke: #f0e6c8; stroke-width: .5; }
+.place-site text { fill: #f0f1ec; font-size: 3px; font-weight: 700; pointer-events: none; }
+.place-site[role="button"] { cursor: pointer; }
+.place-site[role="button"]:hover circle, .place-site[role="button"]:focus circle { fill: #8a6a1c; }
+.place-site.home circle { fill: #b0452a; }
+.place-site.here circle { fill: #e0b030; stroke: #000; }
+.place-site.here text { fill: #000; }
 .map-way { fill: none; stroke-linejoin: round; stroke-linecap: round; }
 .map-way.walked { stroke: #fff3cf; stroke-width: .9; opacity: .9; paint-order: stroke; filter: drop-shadow(0 .35px 0 rgb(0 0 0 / .7)); }
 .map-way.ahead { stroke: #f6dc8c; stroke-width: .8; stroke-dasharray: 1.6 1.2; filter: drop-shadow(0 .35px 0 rgb(0 0 0 / .7)); }

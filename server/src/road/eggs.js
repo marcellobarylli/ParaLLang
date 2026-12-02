@@ -12,7 +12,9 @@
 //   bambieshart  after each walk a chance in five, until he comes: the High Gate's encounter (the Brocade, the
 //                mountain). From ten walks after it he is back, surely, collapsed against a wall in The Kiln, dying.
 //   celery_man   after each walk a chance in five, until he comes: a man in a silver suit, giving a demonstration.
-//                From ten walks after it he is back, surely, for the demonstration's end.
+//                From ten walks after it he is back, surely, for the demonstration's end. Round 259 (the owner): not
+//                before 20 conversations of the run are finished (`find.from`, the road's step), so the 21st at the
+//                earliest.
 //
 // The state is kept on the save (`envelope.eggs`), not on the road, so a new landscape does not bring a finished one
 // back: `walks`, the walks made on the road (the clock of `after`), and per special character
@@ -56,20 +58,26 @@ export const SPECIALS = Object.freeze({
     salt: 2441,
     parts: Object.freeze([
       Object.freeze({
-        encounterId: 'high_gate_bambieshart', hue: 0.5, mark: 'wanderer',
+        encounterId: 'high_gate_bambieshart', hue: 0.5, mark: 'wanderer', look: 'wanderer', // round 259: the dungeons' figure of him
         title: 'A traveller in a faded brocade',
         appearance: 'A tall, stooped traveller in a faded brocade coat, with a face like a kindly wet candle. He stands at the side of the road as though he were a milestone, and whenever you look at him straight, you are not quite sure you have seen him arrive.',
         result: 'Off the curriculum: nothing is marked. You are holding a brocade, and are not sure what it does.',
       }),
+      // Round 259 (the owner): he dies at the wine festival on the summit of Micromort Mountain (The Kiln's gate
+      // before), collapsed against the stack of barrels on the square's west side (aesthetic micromort.js), facing the
+      // bonfire. `spot` puts him there in place of the site's own place: where he lies and the way he faces (`at`,
+      // `faces`, radians about the vertical, +x being a quarter turn), and the way on from the site's own place to him
+      // (`via`, round the end of the tables), which the camera walks in by.
       Object.freeze({
-        encounterId: 'bambieshart_last_wall', dungeon: 'the_kiln', site: 'face_gate', figure: 'fallen', hue: 0.5, mark: 'wanderer-fallen',
-        title: 'Somebody collapsed against a wall', after: 10,
+        encounterId: 'bambieshart_last_wall', dungeon: 'micromort_mountain', site: 'wine_festival', figure: 'slumped', hue: 0.5, mark: 'wanderer-fallen',
+        spot: Object.freeze({ at: Object.freeze([-20.1, -177.7]), faces: Math.PI / 2, via: Object.freeze([[-6, -150], [-12, -152], [-18.5, -158], [-18.5, -167], [-16.8, -174], [-15, -177.6]].map((point) => Object.freeze(point))) }),
+        title: 'Somebody collapsed by the barrels', after: 10,
         result: 'Off the curriculum: nothing is marked. He was found, as he said he would be.',
       }),
     ]),
   }),
   celery_man: Object.freeze({
-    find: Object.freeze({ chance: 0.2 }),
+    find: Object.freeze({ chance: 0.2, from: 20 }),
     salt: 2451,
     parts: Object.freeze([
       Object.freeze({
@@ -124,8 +132,9 @@ export const chanceRoll = (seed, walks, salt) => hash(walks * 13 + 7, walks * 29
  *   rails     the rails' site, or null
  *   node      the graph's node(id)
  *   known     whether a part's encounter is in the pack (a part that is not is never placed)
+ *   step      round 259: the conversations finished on this road (a first part with `find.from` waits for that many)
  */
-export function settleEggs(eggs, { seed, at, frontier, rails, node, known = () => true }) {
+export function settleEggs(eggs, { seed, at, frontier, rails, node, known = () => true, step = 0 }) {
   const ids = frontier.map((entry) => entry.id);
   const reachable = (state) => placedOn(state, seed) && (state.node === at || ids.includes(state.node));
   const next = { ...eggs };
@@ -142,6 +151,7 @@ export function settleEggs(eggs, { seed, at, frontier, rails, node, known = () =
     if (state?.done || reachable(state)) continue;
     let number;
     if (!state) {
+      if (spec.find.from !== undefined && step < spec.find.from) continue;
       if (spec.find.chance !== undefined && chanceRoll(seed, eggs.walks, spec.salt) >= spec.find.chance) continue;
       number = 1;
     } else if (state.node) number = state.part; // placed, out of reach: placed again
@@ -184,12 +194,20 @@ export function eggFinished(eggs, activity) {
   return { ...eggs, [found.id]: last ? { done: true } : { part: found.number, met: eggs.walks } };
 }
 
-/** The legacy dungeon a part stands in, as the road's dungeon entry: { id, name, level, site: { id, name }, figure }, or null. */
+/** Round 259: the spot of the part whose figure stands at `siteId` of dungeon `dungeonId` (eggs' `spot`), or null. */
+export function eggSpot(dungeonId, siteId, figure) {
+  for (const spec of Object.values(SPECIALS)) {
+    for (const part of spec.parts) if (part.spot && part.dungeon === dungeonId && part.site === siteId && part.figure === figure) return part.spot;
+  }
+  return null;
+}
+
+/** The legacy dungeon a part stands in, as the road's dungeon entry: { id, name, level, site: { id, name }, figure, spot? }, or null. */
 export function eggDungeon(dungeons, activity) {
   const part = eggPart(activity)?.part;
   const dungeon = part?.dungeon ? dungeons?.get(part.dungeon) : null;
   const site = dungeon?.sites.find((candidate) => candidate.id === part.site);
-  return site ? { id: dungeon.id, name: dungeon.name, level: dungeon.level, site: { id: site.id, name: site.name }, figure: part.figure } : null;
+  return site ? { id: dungeon.id, name: dungeon.name, level: dungeon.level, site: { id: site.id, name: site.name }, figure: part.figure, ...(part.spot ? { spot: part.spot } : {}) } : null;
 }
 
 /**

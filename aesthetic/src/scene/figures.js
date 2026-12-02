@@ -148,6 +148,22 @@ function fallen(b) {
   gem(C.spark, 0.05, -0.08, 1.44, -0.24); // what is left of the flame
 }
 
+// Round 259: Bambieshart dying at the wine festival on Micromort Mountain: the fallen figure without a wall or a block
+// of its own, sat on the snow with his back to whatever the site puts behind him (a stack of the festival's barrels).
+// His back is at -z, his legs out towards +z, as the fallen figure's.
+function slumped(b) {
+  const { box, gem } = tools(b);
+  const d = -0.32; // he sits on the ground, not on a block
+  box(C.band, 1.0, 0.05, 0.56, 0, 0, 0.32); // the brocade, spread like a tablecloth
+  for (const side of [-1, 1]) box(C.coat, 0.15, 0.15, 0.7, side * 0.13, 0.02, 0.3); // the long legs, stretched out
+  box(C.coat, 0.46, 0.62, 0.3, 0, 0.4 + d, -0.25, { rx: -0.25 }); // the stoop, given up
+  for (const side of [-1, 1]) box(C.coat, 0.12, 0.5, 0.13, side * 0.32, 0.45 + d, -0.18, { rz: side * 0.25 }); // the arms, limp
+  box(C.candle, 0.25, 0.32, 0.25, 0.06, 1.05 + d, -0.28, { rz: 0.35 }); // the face, tipped over
+  box(C.mortar, 0.19, 0.025, 0.03, 0.08, 1.22 + d, -0.15, { rz: 0.35 }); // the eyes, nearly shut
+  box(C.staff, 0.05, 0.05, 0.9, 0.35, 0.02, 0.2, { ry: 1.2 }); // the staff, fallen
+  gem(C.spark, 0.05, -0.08, 1.44 + d, -0.24); // what is left of the flame
+}
+
 // Eduardo (round 133): a broad hiker in an expensive orange jacket and a bobble hat, sitting on a flat rock halfway up
 // Micromort Mountain, one boot off and the ankle swelling like a loaf of bread, holding it with the air of a man who
 // has decided it is fine.
@@ -196,6 +212,7 @@ export const FIGURES = Object.freeze({
   wanderer: Object.freeze({ build: wanderer, scale: 0.86, focus: 1.44, clearance: 0 }),
   hiker: Object.freeze({ build: hiker, scale: 1, focus: 1.34, clearance: 0 }), // round 133: Eduardo, seated, with his hat at 1.7 m
   fallen: Object.freeze({ build: fallen, scale: 1, focus: 1.22, clearance: 0 }), // round 249: Bambieshart, dying, on the road's easter egg
+  slumped: Object.freeze({ build: slumped, scale: 1, focus: 0.9, clearance: 0, variantOf: 'fallen' }), // lying: lower than a standing figure, and never in a level with `fallen`; // round 259: Bambieshart, dying, against the festival's barrels
   erratum: Object.freeze({ build: erratum, scale: 0.84, focus: 1.47, clearance: 0.21 }),
 });
 

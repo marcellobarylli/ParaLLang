@@ -1,5 +1,5 @@
 # Round 249: Bambieshart from Zanzibart, found again, dying, as he said he would be. The same wanderer as
-# wanderer_bambieshart.yaml (round 113), ten walks later, collapsed against a wall. Shared by every language pack.
+# wanderer_bambieshart.yaml (round 113), ten walks later, collapsed against a stack of barrels at the wine festival on Micromort Mountain (round 259; a wall in The Kiln before). Shared by every language pack.
 id: wanderer_bambieshart_002
 name: Bambieshart
 species: Wanderer from Zanzibart, dying
@@ -14,8 +14,9 @@ personality:
     - "Has counted his last steps in micromorts and finds the total satisfactory"
   humour_style: "Pratchett-esque: the narrator dry and gentle, Bambieshart dying with great ceremony and no hurry at all"
 appearance: >
-  Bambieshart, collapsed against a warm wall, his long legs stretched out across the floor and his staff fallen
-  beside them. The faded brocade coat is spread around him like a tablecloth. His face, which was always like a
+  Bambieshart, collapsed against a stack of wine barrels at the edge of the festival on the summit, his long legs
+  stretched out across the snow and his staff fallen beside them, while the bonfire, the bunting and the toasts go on
+  a few yards away. The faded brocade coat is spread around him like a tablecloth. His face, which was always like a
   kindly wet candle, is guttering now, and he looks up at you as if you are exactly on time.
 combat_style: "relentless prophecy, sitting down"
 difficulty: 2

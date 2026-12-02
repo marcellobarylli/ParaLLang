@@ -4,14 +4,14 @@
 
 export { createPS1Uniforms, createPS1Material } from './ps1/material.js';
 export { createPS1Pipeline, internalResolution } from './ps1/pipeline.js';
-export { createTextures } from './ps1/textures.js';
+export { ROAD_SURFACES, createTextures, roadTiles } from './ps1/textures.js';
 export { createTempleWorld, createMaterials, createWorldKit, assembleWorld } from './scene/world.js';
-export { createTaProhmWorld, createKilnWorld, TA_PROHM, TA_PROHM_TOUR, taProhmHeightAt, isClear as taProhmIsClear } from './scene/taprohm.js';
+export { createTaProhmWorld, createKilnWorld, createTaProhmRuin, TA_PROHM_RUIN, TA_PROHM, TA_PROHM_TOUR, taProhmHeightAt, isClear as taProhmIsClear } from './scene/taprohm.js';
 export { createMicromortWorld, MICROMORT, MICROMORT_TOUR, micromortHeightAt } from './scene/micromort.js';
 export { createWorld, WORLDS } from './worlds.js';
 // Round 144: the endless level is not one of WORLDS: it has no fixed size and takes its landscape from the host.
 export { CELERY, createCeleryMan } from './scene/celery.js';
-export { EFFECTS, ENDLESS, buildChunk, chunkHeightAt, createCairn, createEndlessWorld, createFollower, FOLLOWER_LOOKS, createHole, createLandmark, createMushrooms, createStandIn, createTrack, createWeatherEffects } from './scene/endless.js';
+export { EFFECTS, ENDLESS, buildChunk, chunkHeightAt, createCairn, createEndlessWorld, createFollower, FOLLOWER_LOOKS, createHole, createLandmark, createMushrooms, createStandIn, createTrack, createRoadTrack, createWeatherEffects } from './scene/endless.js';
 // Round 246: the villages and towns of the endless level.
 export { TOWN_MATERIALS, buildSettlement } from './scene/town.js';
 // Round 146: the endless level's sky and light at any time of day and in any weather.

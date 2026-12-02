@@ -3,10 +3,12 @@
 // inside the style's triangle budget wherever the camera stands.
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { ENDLESS, PS1_STYLE, buildChunk, chunkHeightAt, createCairn, createEndlessWorld, createFollower, createHole, createStandIn, createTrack } from '../src/index.js';
+import { ENDLESS, PS1_STYLE, buildChunk, chunkHeightAt, createCairn, createEndlessWorld, createFollower, createHole, createStandIn, createTrack, createRoadTrack, roadTiles, ROAD_SURFACES } from '../src/index.js';
 import { TERRAIN, createTerrain } from '../../server/src/road/terrain.js';
 import { createGraph } from '../../server/src/road/graph.js';
 import { ABYSS, PULL, withPulls } from '../../server/src/road/pulls.js';
+import { SPECIALS } from '../../server/src/road/eggs.js';
+import { FIGURES } from '../src/scene/figures.js';
 
 const terrain = createTerrain(4242);
 const meshes = (object) => { const out = []; object.traverse((o) => o.isMesh && out.push(o)); return out; };
@@ -239,5 +241,41 @@ describe('the endless level', () => {
     const track = createTrack(materials, [[0, 0], [8, 0], [16, 4]], terrain.heightAt);
     assert.equal(track.geometry.attributes.position.count, 12);
     for (let k = 0; k < 12; k += 1) assert.ok(track.geometry.attributes.normal.getY(k) > 0, 'the track faces up');
+  });
+
+  // Round 259: a special character's road look is Celery Man's own figure or a dungeon's figure by name (the road's
+  // view draws it): Bambieshart is the dungeons' wanderer.
+  test('every special character\'s look is a figure the road can draw', () => {
+    const looks = Object.values(SPECIALS).flatMap((spec) => spec.parts.map((part) => part.look).filter(Boolean));
+    assert.ok(looks.includes('wanderer') && looks.includes('celery'));
+    for (const look of looks) assert.ok(look === 'celery' || Object.hasOwn(FIGURES, look), look);
+    assert.equal(SPECIALS.bambieshart.parts[0].look, 'wanderer');
+  });
+
+  // Round 259: the road's ten surfaces, and a way that changes from one to the other half way along.
+  test('the road has ten different surfaces', () => {
+    const tiles = roadTiles(7);
+    assert.equal(tiles.length, 10);
+    assert.deepEqual(tiles.map((t) => t.name), [...ROAD_SURFACES]);
+    assert.equal(new Set(tiles.map((t) => Buffer.from(t.tile.data).toString('base64'))).size, 10, 'no two alike');
+    const { materials } = createEndlessWorld({ terrain });
+    for (let k = 0; k < 10; k += 1) assert.ok(materials[`road${k}`]?.uniforms, `road${k} is a material`);
+  });
+
+  test('a road track takes its start\'s surface to the middle of the way and its end\'s after', () => {
+    const { materials } = createEndlessWorld({ terrain });
+    const flat = () => 0;
+    const track = createRoadTrack(materials, [[0, 0], [7, 0], [20, 0]], flat, { styles: [2, 5] });
+    const parts = meshes(track);
+    assert.deepEqual(parts.map((m) => m.material.name), ['road2', 'road5']);
+    const xs = (mesh) => Array.from({ length: mesh.geometry.attributes.position.count }, (u, k) => mesh.geometry.attributes.position.getX(k));
+    assert.equal(Math.max(...xs(parts[0])), 10, 'the first surface ends at the middle');
+    assert.equal(Math.min(...xs(parts[1])), 10, 'the second starts there');
+    for (const mesh of parts) for (let k = 0; k < mesh.geometry.attributes.normal.count; k += 1) assert.ok(mesh.geometry.attributes.normal.getY(k) > 0);
+    // The texture spans the width once and repeats along every width (1.6 m) of road.
+    const uv = parts[1].geometry.attributes.uv;
+    const vs = Array.from({ length: uv.count }, (u, k) => uv.getY(k));
+    assert.ok(Math.abs(Math.max(...vs) - 20 / 1.6) < 1e-6);
+    assert.equal(meshes(createRoadTrack(materials, [[0, 0], [9, 0]], flat, { styles: [3, 3] })).length, 1);
   });
 });

@@ -7,7 +7,8 @@
 // here: the seed the server sends, and from round 213 the pulls (pulls.js), are all the client needs to stand on the
 // same ground.
 import { CircleGeometry, Color, Euler, Group, Matrix4, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Quaternion, Scene, Vector3, WebGLRenderer } from 'three';
-import { ENDLESS, atmosphereFor, chunkHeightAt, createCairn, createEndlessWorld, createCeleryMan, createFollower, createHole, createLandmark, createMushrooms, createPS1Pipeline, createStandIn, createTrack, createWeatherEffects, loadModels } from '@parallang/aesthetic';
+import { ENDLESS, atmosphereFor, chunkHeightAt, createEndlessWorld, createCeleryMan, createFollower, createHole, createLandmark, createMushrooms, createPS1Pipeline, createStandIn, createRoadTrack, createTaProhmRuin, createWeatherEffects, createFigure, loadModels } from '@parallang/aesthetic';
+import { RUIN_SITE, ruinSite, withRuins } from './ruinSite.js';
 import { linesFor } from './lines.js';
 import { landOf } from '../land.js';
 import { clearOfWays } from './wayClearance.js';
@@ -83,14 +84,16 @@ const hollowSpread = () => { try { const value = Number(globalThis.localStorage?
  *                        landscape (farLand.js) fills the view beyond the built ground; once the camera is down
  *                        that sheet is thrown away.
  */
-export function createRoadView(canvas, { seed, spacing = 1, pulled = [], onArrive = () => {}, onRisen = () => {}, onThunder = () => {}, onDescended = () => {}, onAscended = () => {}, onFinaleLine = () => {}, onFinaleLanded = () => {}, onFinaleEnded = () => {}, reducedMotion = false, now = () => Date.now() } = {}) {
+export function createRoadView(canvas, { seed, spacing = 1, pulled = [], ruins: ruinsAtStart = [], onArrive = () => {}, onRisen = () => {}, onThunder = () => {}, onDescended = () => {}, onAscended = () => {}, onFinaleLine = () => {}, onFinaleLanded = () => {}, onFinaleEnded = () => {}, reducedMotion = false, now = () => Date.now() } = {}) {
   // Round 213 (issue #23): the land with the pulls the learner has watched; a new pull is a new view.
   const land = landOf(seed, pulled, spacing); // round 255: the graph's spacing
   const { terrain, graph } = land;
   const renderer = new WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio || 1, 2));
   // Round 192: the level's trees and undergrowth keep off the ways (wayClearance.js); the graph and the camera keep the terrain as it is.
-  const world = createEndlessWorld({ terrain: clearOfWays(terrain, graph, ENDLESS.chunk), seed: 7 });
+  // Round 259: the ground flattened under the ruins in the land (ruinSite.js), filled in below before any is built.
+  const ruinSites = [];
+  const world = createEndlessWorld({ terrain: withRuins(clearOfWays(terrain, graph, ENDLESS.chunk), ruinSites), seed: 7 });
   // Round 162 (issue #11): the trees' models (client/public/models/, see ASSETS.md there), one small file asked for
   // when the view is made. Round 195: always; there is no setting. Until the file is here, and if it never comes,
   // and on the chunks beyond the nearest five (the triangle budget), the level's own simple trees stand.
@@ -111,6 +114,24 @@ export function createRoadView(canvas, { seed, spacing = 1, pulled = [], onArriv
   // Round 239: the fairy rings that came up after the pulls (server/src/road/mushrooms.js). They stay for good.
   const rings = createMushrooms(world.materials, land.mushrooms, terrain.heightAt);
   world.scene.add(rings.group);
+  // Round 259 (the owner): a legacy dungeon whose gate is passed stands in the land near the gate's site, in the
+  // widest space between the ways there (ruinSite.js). Ta Prohm only. Built with the view, before its first frame,
+  // or (the gate passed while the view is up) at once, its ground rebuilt flat; never seen to pop in near the camera.
+  const ruins = new Map(); // dungeon id -> { group, site }
+  function placeRuin({ dungeon, node }) {
+    if (dungeon !== 'ta_prohm' || ruins.has(dungeon) || !graph.node(node)) return;
+    const made = createTaProhmRuin(world.materials, { seed });
+    const site = ruinSite({ graph, terrain, nodeId: node, radius: made.radius, ground: made.ground, avoid: land.mushrooms.map((m) => ({ x: m.x, z: m.z, reach: (m.cap ?? 4) + 4 })) });
+    if (!site) { made.group.traverse((object) => object.geometry?.dispose?.()); ruins.set(dungeon, null); return; }
+    made.group.position.set(site.x, site.y, site.z);
+    made.group.rotation.y = site.yaw;
+    made.group.scale.setScalar(site.scale);
+    ruinSites.push(site);
+    world.scene.add(made.group);
+    ruins.set(dungeon, { group: made.group, site });
+    world.rebuildNear(site.x, site.z, site.flat + site.blend + site.reach);
+  }
+  for (const entry of ruinsAtStart ?? []) placeRuin(entry);
   // Round 146: the time of day and the weather (server/src/road/weather.js: the same clock and seed give the server
   // the same sky). The light is set a few times a second; the rain, the stars and the rest every frame.
   const effects = createWeatherEffects(world, { terrain, reducedMotion });
@@ -140,8 +161,8 @@ export function createRoadView(canvas, { seed, spacing = 1, pulled = [], onArriv
   const groundGroup = world.scene.getObjectByName('endless-ground') ?? { visible: true };
   const talk = { beatId: null };
   // Round 211: the character of the site the player is at ({ site, hue }), still shown once its conversation is
-  // complete (the server has put a cairn there); the figure sinking as the player walks on ({ group, site, ground, t,
-  // cairn }); and the walk that waits for it ({ points, node }).
+  // complete; the figure sinking as the player walks on ({ group, site, ground, t }); and the walk that waits for it
+  // ({ points, node }). Round 259: no cairn is left where a conversation was finished; the character went down a hole.
   let kept = null;
   let sinking = null;
   let waiting = null;
@@ -155,9 +176,19 @@ export function createRoadView(canvas, { seed, spacing = 1, pulled = [], onArriv
   const holeShare = (t, to) => Math.min(smooth01(t / HOLE.open), 1 - smooth01((t - to) / HOLE.close));
   // Round 245: the follower of the boids is the follower's figure dressed for a safari. A special character with a
   // `look` of its own has its own figure (2026-12-01: Celery Man's, the owner's word).
+  // Round 259: any other `look` is a figure of the legacy dungeons' (aesthetic figures.js) by name, as Bambieshart's
+  // 'wanderer': those face +z, the road's +x, so it is turned a quarter inside a group of its own.
   const LOOKS = { celery: () => createCeleryMan(world.materials) };
+  const dungeonFigure = (name) => {
+    const made = name ? createFigure(name, world.materials, { seed: 7 }) : null;
+    if (!made) return null;
+    const group = new Group();
+    made.group.rotation.y = Math.PI / 2;
+    group.add(made.group);
+    return { group, focus: made.focus, height: made.height, triangles: made.triangles };
+  };
   const figureOf = (who) => (who.kind === 'void' ? createFollower(world.materials) : who.kind === 'boids' ? createFollower(world.materials, { look: 'safari' })
-    : LOOKS[who.look]?.() ?? createStandIn(world.materials, { hue: who.hue }));
+    : LOOKS[who.look]?.() ?? dungeonFigure(who.look) ?? createStandIn(world.materials, { hue: who.hue }));
   let rising = null;
   let veiled = false;
   const anchor = new Vector3();
@@ -221,11 +252,14 @@ export function createRoadView(canvas, { seed, spacing = 1, pulled = [], onArriv
   };
 
   // The markers of the sites the server names: a stand-in where somebody waits (the site the player is at, while its
-  // conversation is open, and every site of the frontier), a cairn where a conversation was finished, and a track
-  // along each way of the trail and to each site ahead.
+  // conversation is open, and every site of the frontier) and a track along each way of the trail and to each site
+  // ahead. Round 259: and along every way out of the site the player is at, from the moment they land there (before,
+  // a new game had no road at all until its first conversation was finished): only the tracks, no figures. A track
+  // has the surface of each end's neighbourhood (graph.clusterOf), changing half way along.
   function setRoad(road) {
     if (!road) return;
     lastRoad = road;
+    for (const entry of road.ruins ?? []) placeRuin(entry); // round 259
     const key = JSON.stringify([road.at, road.step, Boolean(road.current), road.frontier.map((site) => site.id), road.trail.length]);
     const previousAt = at;
     at = road.at;
@@ -234,7 +268,7 @@ export function createRoadView(canvas, { seed, spacing = 1, pulled = [], onArriv
     // Round 211: moving on from a site whose conversation was completed keeps its figure, to sink before the walk.
     if (kept && kept.site !== road.at) {
       const left = figures.get(kept.site);
-      if (left?.kind === 'figure' && kept.site === previousAt && road.cleared.includes(kept.site) && !reducedMotion && !sinking) sinking = { group: left.group, site: kept.site, ground: left.ground, t: 0, cairn: null, hole: openHole(graph.node(kept.site)) };
+      if (left?.kind === 'figure' && kept.site === previousAt && road.cleared.includes(kept.site) && !reducedMotion && !sinking) sinking = { group: left.group, site: kept.site, ground: left.ground, t: 0, hole: openHole(graph.node(kept.site)) };
       kept = null;
     }
     if (road.current) kept = road.current.part === 'hollow' ? null : { site: road.at, hue: road.current.character.hue, kind: road.current.kind, look: road.current.character.look }; // round 255: the follower below is not left standing up here
@@ -252,9 +286,6 @@ export function createRoadView(canvas, { seed, spacing = 1, pulled = [], onArriv
     else if (kept) place(kept.site, figureOf(kept), 'figure'); // round 211: complete, still there
     // Round 160: a site ahead that is a legacy dungeon's node shows the dungeon's gate, not a figure.
     for (const site of road.frontier) place(site.id, site.offer.dungeon ? createLandmark(world.materials) : figureOf({ kind: site.offer.kind === 'boids' ? 'boids' : 'figure', hue: site.offer.character.hue, look: site.offer.character.look }), site.offer.dungeon ? 'landmark' : 'figure');
-    for (const id of road.cleared) place(id, createCairn(world.materials), 'cairn');
-    // The cairn where the figure sinks comes up once it is gone.
-    if (sinking) { const cairn = figures.get(sinking.site); if (cairn?.kind === 'cairn') { cairn.group.visible = false; sinking.cairn = cairn; } }
     const laid = new Set();
     const lay = (a, b) => {
       const pair = a < b ? `${a}|${b}` : `${b}|${a}`;
@@ -262,24 +293,24 @@ export function createRoadView(canvas, { seed, spacing = 1, pulled = [], onArriv
       if (laid.has(pair) || !points) return;
       laid.add(pair);
       if (graph.edge(a, b)?.kind === 'street') return; // round 246: a street of a village or town is laid with its chunk
-      const mesh = createTrack(world.materials, points, surface, { waterY: -Infinity });
+      const mesh = createRoadTrack(world.materials, points, surface, { waterY: -Infinity, styles: [graph.clusterOf(a)?.style ?? 0, graph.clusterOf(b)?.style ?? 0] });
       markers.add(mesh);
       tracks.push(mesh);
     };
     for (let n = 1; n < road.trail.length; n += 1) lay(road.trail[n - 1], road.trail[n]);
     for (const site of road.frontier) lay(site.from, site.id);
+    for (const id of graph.neighbours(road.at)) lay(road.at, id); // round 259: the 1-hop ways
   }
 
   // Round 194: where the phone's tilt comes from (setLook), or null, as the dungeon's host has it.
   let lookSource = null;
 
-  // Round 211: the sunk figure is thrown away, its cairn shown, and a walk that waited for it set off.
+  // Round 211: the sunk figure is thrown away and a walk that waited for it set off.
   function endSink() {
     if (!sinking) return;
     markers.remove(sinking.group);
     sinking.group.traverse((object) => object.geometry?.dispose?.());
     dropHole(sinking.hole);
-    if (sinking.cairn) sinking.cairn.group.visible = true;
     sinking = null;
     if (waiting) { director.travel(waiting.points, waiting.node); notified = false; waiting = null; }
   }
@@ -655,7 +686,7 @@ export function createRoadView(canvas, { seed, spacing = 1, pulled = [], onArriv
     if (engaged && director.mode === 'wander') director.face();
     director.look(lookSource?.look); // round 194: tilt to look, at a hold
     // Round 247: the default view holds the figure, its ground and the sky in what no panel covers.
-    director.frame({ share: freeRect(insets, size.width, size.height).height / size.height, tilt: Boolean(lookSource) });
+    director.frame({ share: freeRect(insets, size.width, size.height).height / size.height, tilt: Boolean(lookSource) && !lookSource.idle }); // round 259: a mouse's look sways until dragged
     const pose = director.update(dt);
     // Round 255: on the surface the descent's and the rise's camera has the shot.
     const scripted = cine ? surfacePose(dt, pose) : fin ? finaleSurface(dt) : null; // round 256: the finale's too
@@ -674,6 +705,8 @@ export function createRoadView(canvas, { seed, spacing = 1, pulled = [], onArriv
     // keep a glide ahead of the fog.
     const [sx, sz] = fin ? [camera.position.x, camera.position.z] : high > 0.02 ? [pose.target[0], pose.target[2]] : [pose.position[0], pose.position[2]]; // round 256: under the flight
     world.streamTo(sx, sz, world.chunkCount < 9 ? 6 : 2);
+    // Round 259: a ruin is drawn while it is inside the fog's reach of the camera.
+    for (const ruin of ruins.values()) if (ruin) ruin.group.visible = Math.hypot(ruin.site.x - camera.position.x, ruin.site.z - camera.position.z) < ENDLESS.fog.far + ruin.site.reach + RUIN_SITE.tree;
     // From high up the built ground would show as a tile of another texture in the middle of the far land: it is
     // built all the same (the world is loading) and shown once the camera is low enough to be over it.
     groundGroup.visible = high < 0.35;
@@ -718,7 +751,7 @@ export function createRoadView(canvas, { seed, spacing = 1, pulled = [], onArriv
     if (effects.update(weather, dt, camera).flash) onThunder();
     for (const [id, figure] of figures) {
       const away = Math.hypot(pose.position[0] - figure.x, pose.position[2] - figure.z);
-      figure.group.visible = away < ENDLESS.fog.far + 20 && figure !== sinking?.cairn; // round 211: its cairn waits
+      figure.group.visible = away < ENDLESS.fog.far + 20;
       // Round 243: a follower who has not come up yet is not there; one coming up is moved below.
       if (id === at && figure.kind === 'figure' && (veiled || rising?.site === id || cine || fin)) { figure.group.visible = false; continue; } // round 255: the descent's own figure stands in; round 256: the finale's
       if (!figure.group.visible || figure.kind !== 'figure') continue;
@@ -950,7 +983,7 @@ export function createRoadView(canvas, { seed, spacing = 1, pulled = [], onArriv
       hole: sinking?.hole ? sinking.hole.group.scale.x : rising ? rising.hole.group.scale.x : null,
       rising: rising ? { seconds: rising.t, up: smooth01((rising.t - HOLE.watch) / SINK.seconds), shown: figures.get(rising.site)?.group.visible === true } : null,
       veiled, follower: figures.get(at)?.group.name === 'follower',
-      mist: (() => { let n = 0; world.scene.traverse((object) => { if (object.isMesh && object.material?.name === 'mist') n += object.geometry.attributes.position.count / 3; }); return n; })(), chunks: world.chunkCount, triangles: world.triangleCount, figures: figures.size, tracks: tracks.length, mode: director.mode, high, farTiles: farLand?.built ?? 0, highClouds: effects.state.highClouds }; },
+      mist: (() => { let n = 0; world.scene.traverse((object) => { if (object.isMesh && object.material?.name === 'mist') n += object.geometry.attributes.position.count / 3; }); return n; })(), chunks: world.chunkCount, triangles: world.triangleCount, ruins: [...ruins].map(([id, ruin]) => (ruin ? { id, x: ruin.site.x, z: ruin.site.z, scale: ruin.site.scale, shown: ruin.group.visible } : { id, placed: false })), figures: figures.size, tracks: tracks.length, mode: director.mode, high, farTiles: farLand?.built ?? 0, highClouds: effects.state.highClouds }; },
     resize,
     step,
     dispose() {

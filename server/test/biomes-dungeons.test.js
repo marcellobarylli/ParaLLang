@@ -178,10 +178,12 @@ test('the first unit: the gate is counted down, offered at a site that is Ta Pro
   assert.ok(hops.every((value, index) => index === 0 || value <= hops[index - 1]), `the count never goes up: ${hops}`);
   assert.equal(hops.at(-1), 0);
   assert.deepEqual(gateSite.offer.dungeon, { id: 'ta_prohm', name: 'Ta Prohm', siteName: 'The Face Gate' });
-  assert.equal(gateSite.recommended, true, 'on the rails');
-  // The site the learner stands at is joined to it: the dungeon's node is next to the unit's last site but one.
-  assert.equal(gateSite.from, view.at);
-  assert.ok(graphFor(view.seed, createTerrain).neighbours(view.at).includes(gateSite.id));
+  assert.equal(gateSite.recommended, true, 'on the rails (the web enters it from the map only: Road.jsx)');
+  // Round 259 (the owner): it is one site ahead, not walked to before, outside the villages and towns, off the
+  // mountains (gateSiteOf), not necessarily next to the learner.
+  const graph = graphFor(view.seed, createTerrain);
+  assert.ok(!view.trail.includes(gateSite.id) && !view.cleared.includes(gateSite.id));
+  assert.ok(!graph.node(gateSite.id).town && !['highland', 'snow'].includes(graph.node(gateSite.id).cover));
   // The other sites ahead offer no dungeon.
   assert.ok(view.frontier.filter((site) => site.id !== gateSite.id).every((site) => site.offer.dungeon === null));
 

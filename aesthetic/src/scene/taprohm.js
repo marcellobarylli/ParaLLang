@@ -1,4 +1,4 @@
-import { BoxGeometry, CatmullRomCurve3, CylinderGeometry, ExtrudeGeometry, Matrix4, PlaneGeometry, Quaternion, Shape, Vector3 } from 'three';
+import { BoxGeometry, CatmullRomCurve3, CylinderGeometry, ExtrudeGeometry, Group, Matrix4, PlaneGeometry, Quaternion, Shape, Vector3 } from 'three';
 import { M, MeshBuilder, chain, taperedTube } from './geometry.js';
 import { STONE, box, prang } from './temple.js';
 import { mushrooms, root } from './ruins.js';
@@ -323,8 +323,8 @@ function cascade(b, rng, { base, out, tangent, face, top, count, spread, gap = 0
   }
 }
 
-function buildGiants(b, rng) {
-  for (const g of GIANTS) {
+function buildGiants(b, rng, giants = GIANTS, { fig = true } = {}) {
+  for (const g of giants) {
     if (g.kind === 'free') {
       thitpok(b, rng, g.x, 0, g.z, { height: rng.range(26, 34), radius: rng.range(1.5, 2) });
       // surface roots snaking away from the buttresses
@@ -361,6 +361,7 @@ function buildGiants(b, rng) {
     cascade(b, rng, { base, out: out.clone().negate(), tangent, face: half, top: ROOF_TOP, count: 6, spread: 4.5, reach: [1.5, 3.5] });
   }
 
+  if (!fig) return;
   // A strangler fig gripping the north-east corner tower of the second enclosure.
   const { x, z } = FIG_TOWER;
   const towerTop = G.height + 1 + 3;
@@ -669,3 +670,78 @@ export const TA_PROHM_TOUR = [
   { pos: [30, 6, 46], look: [0, 5, 29] },
   { pos: [16, 5, 72], look: [0, 6, 40] },
 ];
+
+/**
+ * Round 259 (the owner): Ta Prohm seen from the road, once its gate is passed: the temple in small, on its own flat
+ * ground, in local metres with the ground at y = 0 and the face tower to +z. The innermost gallery with its gates and
+ * corner towers, the sanctuary, the face-tower gopura before it, and its own trees: thitpok giants astride the
+ * gallery and beside it (roots over the ground), jungle trees and bushes round it, rubble where it fell. One group in
+ * the level's own materials (the endless world's kit has them all).
+ *
+ * Returns { group, radius, ground, triangles }: `radius` is how far anything of it reaches from its middle, crowns
+ * included; `ground` is how far what stands on the ground reaches (the stone, the roots and the trunks), the ground
+ * that must be flat.
+ */
+export const TA_PROHM_RUIN = Object.freeze({
+  ring: Object.freeze({ hx: 9, hz: 9, windows: false, collapse: 0.12, tower: 6.5 }),
+  gopura: 15, // metres before the gallery's east face, the face tower
+  giants: Object.freeze([
+    Object.freeze({ kind: 'wall', x: -7.7, z: 2.5, out: [-1, 0], tangent: [0, 1] }),
+    Object.freeze({ kind: 'wall', x: 3, z: -7.7, out: [0, -1], tangent: [1, 0] }),
+    Object.freeze({ kind: 'free', x: 12, z: -9 }),
+    Object.freeze({ kind: 'free', x: -12, z: 11 }),
+  ]),
+  trees: 9, // jungle trees round it
+  standing: 4, // metres: under this height a thing stands on the ground (for `ground`)
+});
+
+export function createTaProhmRuin(materials, { seed = 7 } = {}) {
+  const rng = createRandom(seed * 31 + 5);
+  const b = new MeshBuilder(rng);
+  const R = TA_PROHM_RUIN;
+  TP = JUNGLE_STONE;
+  buildRing(b, rng, R.ring, 2);
+  buildSanctuary(b);
+  // The gopura: the face tower over its passage, short wings either side, and a causeway of slabs to the gallery.
+  const F = M(0, 0, R.ring.hz + R.gopura, 0);
+  for (const s of [-1, 1]) {
+    tbox(b, 'devata', F, s * 5.2, 0, 0, 4.2, 3, 3.6, { uvScale: 0.32 });
+    tbox(b, 'stone', F, s * 5.2, 3, 0, 4.4, 0.4, 4.1, { moss: 0.7 });
+  }
+  gate(b, rng, F, G.depth / 2, { tower: 6, faces: true });
+  for (let z = R.ring.hz + 1; z < R.ring.hz + R.gopura - 2; z += 2.2) tbox(b, 'laterite', I, rng.range(-0.15, 0.15), 0, z, 3.2, 0.2, 2, { moss: 0.8 }, rng.range(-0.05, 0.05));
+  buildGiants(b, rng, R.giants, { fig: false });
+  // Its own jungle: trees round it (never on the causeway), bushes and tufts, and rubble where the galleries fell.
+  const flat = () => 0;
+  for (let k = 0; k < R.trees; k++) {
+    const a = (k / R.trees) * Math.PI * 2 + rng.range(-0.25, 0.25);
+    if (Math.abs(Math.atan2(Math.sin(a - Math.PI / 2), Math.cos(a - Math.PI / 2))) < 0.45) continue; // the way in, to +z
+    const d = rng.range(15, 19);
+    jungleTree(b, rng, Math.cos(a) * d, Math.sin(a) * d, { ground: flat, height: [8, 13] });
+  }
+  for (let k = 0; k < 14; k++) {
+    const a = rng.range(0, Math.PI * 2);
+    const d = rng.range(11, 18);
+    const [x, z] = [Math.cos(a) * d, Math.sin(a) * d];
+    if (Math.abs(x) < 4 && z > 0) continue;
+    if (k % 2) bush(b, rng, x, z, flat);
+    else tuft(b, rng, x, z, flat);
+  }
+  for (const [x, z, r] of [[-10.5, -4, 2.2], [6, 10.6, 1.8], [10.8, 4, 2], [-4, -10.6, 1.6]]) rubblePile(b, rng, x, z, r, rng.int(4, 7));
+  const triangles = b.triangleCount();
+  const built = b.build(materials, 'ta-prohm-ruin');
+  let [radius, ground] = [0, 0];
+  built.traverse((object) => {
+    const position = object.geometry?.attributes?.position;
+    if (!position) return;
+    for (let k = 0; k < position.count; k++) {
+      const d = Math.hypot(position.getX(k), position.getZ(k));
+      radius = Math.max(radius, d);
+      if (position.getY(k) < R.standing) ground = Math.max(ground, d);
+    }
+  });
+  const group = new Group();
+  group.name = 'ta-prohm-ruin';
+  group.add(built);
+  return { group, radius, ground, triangles };
+}

@@ -112,10 +112,16 @@ function WayOn({ state }) {
   // Round 213 (issue #23): a change of level has pulled the land. The way on leads to the map first, where it is seen.
   if (road.event) return <button type="button" className="primary-button big-button" onClick={state.playRoadEvent} disabled={busy || state.roadEventLoading}>{state.roadEventLoading ? 'One moment…' : 'Continue'}</button>;
   if (!road.frontier.length) return <p>The road ends here, which it is not supposed to do.</p>;
-  const seeMap = <button type="button" className={next ? 'secondary-button' : 'primary-button big-button'} onClick={() => state.openRoadPanel('map')} disabled={busy}>{MAP_CHOICE}</button>;
-  if (!next) return seeMap;
+  // Round 259 (the owner): a gate into a legacy dungeon is entered from the map only, never by Continue; the way on
+  // says where it stands. (Its next parts, once inside the dungeon, are Continue's as before.)
+  const gate = road.frontier.find((site) => site.offer.dungeon && site.offer.dungeon.id !== road.here?.dungeon?.id) ?? null;
+  const onwards = next && next !== gate;
+  const seeMap = <button type="button" className={onwards ? 'secondary-button' : 'primary-button big-button'} onClick={() => state.openRoadPanel('map')} disabled={busy}>{MAP_CHOICE}</button>;
+  const gateLine = gate ? <p className="next-line gate-line">The gate into <strong>{gate.offer.dungeon.name}</strong> stands beyond {gate.name}. Choose it on the map when you are ready.</p> : null;
+  if (!onwards) return <>{gateLine}{seeMap}</>;
   return (
     <>
+      {gateLine}
       <p className="next-line">Next: <strong>{next.offer.title}</strong> ({KIND[next.offer.kind].what.toLowerCase()}) with {next.offer.character.name}, {next.offer.character.role}, {next.offer.dungeon ? (next.offer.dungeon.id === road.here?.dungeon?.id ? `at ${next.offer.dungeon.siteName}` : `in ${next.offer.dungeon.name}, beyond ${next.name}`) : `at ${next.name}`}.</p>
       <div className="button-row way-on">
         {/* Round 160: the next site is a legacy dungeon's node: the way on enters the dungeon. */}
@@ -190,7 +196,7 @@ export function HubCard({ state }) {
         </>
       ) : (
         <>
-          <p className="narrative">Nobody waits here now. Somebody has left a cairn, the way people do when they expect not to be believed.</p>
+          <p className="narrative">Nobody waits here now. Whoever stood here went down into the ground, and the ground has closed over.</p>
           <WayOn state={state} />
         </>
       )}

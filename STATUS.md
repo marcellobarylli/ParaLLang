@@ -34,6 +34,20 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-12-02: round 259, the road's looks, the gate from the map, Ta Prohm in the land
+
+On arriving at a site the tracks to all its neighbours are laid at once (a new game has a road from its first site),
+in ten looks by neighbourhood of about 50 sites, changing half way along a way. Celery Man can come only from the 20th
+conversation; finished sites leave no cairn. On a desktop a mouse drag over the world looks round, with an eye pointer.
+Bambieshart has his figure on the road and dies slumped against the barrels at Micromort's wine festival. Inside a
+legacy dungeon on the road, Map is the place's own map: walk the camera to any of its sites (a conversation waits). The
+travelling camera keeps to the ways, rounding only the corners at the sites. A unit's gate stands at one site of the
+map (not in a settlement, not walked, not on a mountain) and is entered from the map only. Once Ta Prohm's gate is
+passed, Ta Prohm (in small, with its own giants and trees) stands in the land near the gate's site, between the ways,
+a tree's width off every one, on ground flattened for it. Checked in the browser pane on three seeds; **not on a
+phone**. **Merged to `main` and deployed** on the owner's word.
+[Architecture](docs/rounds/259/architecture.md), [findings](docs/rounds/259/findings.md).
+
 ## Addendum 2026-12-01: the two languages in parallel (the owner, no round)
 
 A character's colour-matched line and its translation now start at the same edge (the translation's grey left rule and
@@ -2603,6 +2617,7 @@ Newest first.
 
 | Round | Date | Topic | Design record | Findings | Commits |
 |---|---|---|---|---|---|
+| 259 | 12-02 | The road's looks and the gate from the map: tracks to the neighbours at once, ten road surfaces by neighbourhood; Celery Man from the 20th conversation; no cairns; drag to look; Bambieshart's figure and his death at Micromort; the place's map in a legacy dungeon on the road; the camera keeps to the ways; one gate site, entered from the map; Ta Prohm in the land once its gate is passed (`road.ruins`, `ruinSite.js`) | [259](docs/rounds/259/architecture.md) | [findings](docs/rounds/259/findings.md) | round 259 build, merged to `main` |
 | 258 | 12-01 | The run's first line said plainly: the road's first greeting (step 0) without the wit or the character's quirks (`encounter/first_greeting.txt`); the character is itself again from its first reply | [258](docs/rounds/258/architecture.md) | [findings](docs/rounds/258/findings.md) | round 258 build, merged to `main` |
 | 257 | 12-01 | The public demo: Play the Demo beside the friend code (and the owner's contact line); three conversations with the model a game, then Word Pop encounters from the unit's words (five pops, the story going on); the same Word Pop for everyone on the web while the model's credit is spent; the friend code audited; players counted by a keyed hash of their address (`/api/stats`) | [257](docs/rounds/257/architecture.md) | [findings](docs/rounds/257/findings.md) | round 257 build, merged to `main` |
 | 256 | 12-01 | The finale after the B2 test: the last stitching (B1.2 to B2), Return, the rise and the flight back over the journey through its centroids, a minute down through the dark, the broken road and the final, Taoist conversation, the end card; the void spreads from each stitching by hops and by its deepest neighbour; deployed with round 255 | [256](docs/rounds/256/architecture.md) | [findings](docs/rounds/256/findings.md) | round 256 build, merged to `main` |

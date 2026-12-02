@@ -106,7 +106,10 @@ test('from Settings to the gate that ends A1, through it, and Continue leads to 
   expect(await screen.findByText(/The gate is the next site/)).toBeTruthy();
   await user.click(screen.getByRole('button', { name: 'Close' }));
   // The gate is an old place, a walk away; its last conversation.
-  // Round 218: the gate that ends A1 stands in Angkor Wat.
+  // Round 218: the gate that ends A1 stands in Angkor Wat. Round 259: it is entered from the map, not by Continue.
+  expect(await screen.findByText(/The gate into/)).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'Enter Angkor Wat' })).toBe(null);
+  await user.click(screen.getByRole('button', { name: 'Choose next destination from map' }));
   await user.click(await screen.findByRole('button', { name: 'Enter Angkor Wat' }));
   await vi.waitFor(() => expect(s().roadPhase).toBe('encounter'), { timeout: 20_000 });
   await s().sendMessage(server.fullAnswer(s().learnerId));

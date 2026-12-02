@@ -28,6 +28,7 @@ import Narration, { hasNarration } from './Narration.jsx';
 import Guidebook, { GuideNote } from './Guidebook.jsx';
 import { chatKeyOf, siteStatesOf } from '../stores/gameStore.js';
 import { voidKey } from '../stores/roadSlice.js';
+import { withSpot } from '../dungeonModel.js';
 
 // Round 115: the web client's one screen, the dungeon. The level fills the screen; over it lie the top bar and the
 // dock, which holds the panel of the current phase: the title (attract), the world map (world), the temple map
@@ -362,6 +363,69 @@ function WaysOn({ state, sites, site }) {
         );
       })}
     </ul>
+  );
+}
+
+// Round 259 (the owner): on the road, inside a legacy dungeon (Angkor Wat's gate, Micromort Mountain, Ta Prohm, The
+// Kiln), the map is the place's own first: its sites and paths seen from above, and a walk to any site out of the
+// fog, as the world map's places have (OverviewCard). The walk is the camera's alone: the conversation the road
+// has for the player waits where it is, and the camera walks back to it when the player talks. The road's own map is
+// a button away.
+export function PlaceMap({ dungeon, sites, here, home, onWalk, onRoadMap, onClose, closeLabel }) {
+  const shown = dungeon.sites.map((site, index) => ({ site, index })).filter(({ site }) => sites[site.id] && sites[site.id].state !== 'hidden');
+  const points = [...dungeon.sites.map((site) => site.at), ...dungeon.paths.flatMap((path) => path.via)];
+  const xs = points.map((p) => p[0]);
+  const zs = points.map((p) => p[1]);
+  const pad = 8;
+  const [x0, x1, z0, z1] = [Math.min(...xs) - pad, Math.max(...xs) + pad, Math.min(...zs) - pad, Math.max(...zs) + pad];
+  const span = Math.max(x1 - x0, z1 - z0);
+  const width = (100 * (x1 - x0)) / span;
+  const height = (100 * (z1 - z0)) / span;
+  const at = ([x, z]) => [(100 * (x - x0)) / span, (100 * (z - z0)) / span];
+  const visible = new Set(shown.map(({ site }) => site.id));
+  const r = 2.6;
+  return (
+    <main className="road-map-panel place-map-panel" aria-label={`The map of ${dungeon.name}`}>
+      <div className="panel-heading">
+        <div><h2>{dungeon.name}</h2><p>You are at {dungeon.sites[here]?.name}{home !== here ? ` · the conversation waits at ${dungeon.sites[home]?.name}` : ''}</p></div>
+        <button type="button" className="secondary-button" onClick={onClose}>{closeLabel}</button>
+      </div>
+      <div className="place-map" style={{ aspectRatio: `${width} / ${height}` }}>
+        <svg viewBox={`0 0 ${width.toFixed(2)} ${height.toFixed(2)}`} role="img" aria-label={`A map of ${dungeon.name} with ${shown.length} sites`}>
+          {dungeon.paths.filter((path) => path.between.every((id) => visible.has(id))).map((path) => {
+            const [a, b] = path.between.map((id) => dungeon.sites.find((site) => site.id === id).at);
+            return <polyline key={path.between.join('|')} className="place-path" points={[a, ...path.via, b].map((p) => at(p).map((v) => v.toFixed(2)).join(',')).join(' ')} />;
+          })}
+          {shown.map(({ site, index }) => {
+            const [x, y] = at(site.at);
+            const go = index !== here ? () => onWalk(site.id) : undefined;
+            return (
+              <g key={site.id} className={`place-site${index === here ? ' here' : ''}${index === home ? ' home' : ''}`} transform={`translate(${x.toFixed(2)} ${y.toFixed(2)})`}
+                onClick={go} role={go ? 'button' : undefined} tabIndex={go ? 0 : undefined} aria-label={go ? `Walk to ${site.name}` : `${site.name}, where you are`}
+                onKeyDown={go ? (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); go(); } } : undefined}>
+                <circle r={r} />
+                <text y={r * 0.38} textAnchor="middle">{index + 1}</text>
+              </g>
+            );
+          })}
+        </svg>
+      </div>
+      <ol className="site-list">
+        {shown.map(({ site, index }) => (
+          <li key={site.id} className={index === here ? 'site-current' : 'site-visited'}>
+            <SiteNumber index={index} />
+            <span className="site-text">
+              <strong>{site.name}</strong>
+              <small>{index === here ? 'you are here' : index === home ? 'the conversation waits here' : 'a walk away'}</small>
+            </span>
+            {index !== here && <button type="button" className="secondary-button walk-button" onClick={() => onWalk(site.id)} aria-label={`Walk to ${site.name}`}>Walk here</button>}
+          </li>
+        ))}
+      </ol>
+      <div className="button-row">
+        <button type="button" className="text-button" onClick={onRoadMap}>The road's map</button>
+      </div>
+    </main>
   );
 }
 
@@ -834,31 +898,53 @@ export default function DungeonScreen({ useStore, speech = browserSpeech(), ambi
   const legacySite = onRoad ? state.road?.here?.dungeon?.siteId ?? null : null;
   // Round 249: an easter egg's character has a figure of its own (Eduardo, or Bambieshart fallen), which stands there.
   const legacyFigure = onRoad ? state.road?.here?.dungeon?.figure ?? null : null;
+  // Round 259: a special character may lie somewhere of its own near the site (`spot`: Bambieshart by the barrels at
+  // Micromort's festival): the site is moved there for this visit, facing its own way, and the way in goes on to it.
+  const legacySpotKey = onRoad ? JSON.stringify(state.road?.here?.dungeon?.spot ?? null) : 'null';
+  // Round 259: the site of the legacy dungeon the player has walked the camera to on its map (PlaceMap), for this stay
+  // at the road's site only; the conversation stays at the road's site (`home`).
+  const legacyKey = legacyId ? `${legacyId}|${legacySite}` : null;
+  const [placeWalk, setPlaceWalk] = useState(null); // { key, siteId }
+  const lookedAt = placeWalk && placeWalk.key === legacyKey ? placeWalk.siteId : null;
   const legacy = useMemo(() => {
     const bundle = legacyId ? state.legacy?.[legacyId] : null;
     if (!bundle) return null;
     const at = bundle.sites.findIndex((entry) => entry.id === legacySite);
-    const startIndex = at >= 0 ? at : Math.max(0, bundle.sites.findIndex((entry) => entry.id === bundle.start));
+    const home = at >= 0 ? at : Math.max(0, bundle.sites.findIndex((entry) => entry.id === bundle.start));
+    const looked = lookedAt ? bundle.sites.findIndex((entry) => entry.id === lookedAt) : -1;
+    const startIndex = looked >= 0 ? looked : home;
+    const spot = JSON.parse(legacySpotKey);
+    const spotted = spot ? withSpot(bundle, bundle.sites[home].id, spot) : bundle;
     return {
-      dungeon: { ...bundle, sites: bundle.sites.map((entry, index) => (index === startIndex ? { ...entry, figure: legacyFigure } : entry)) },
+      dungeon: { ...spotted, sites: spotted.sites.map((entry, index) => (index === home ? { ...entry, figure: legacyFigure } : entry)) },
+      home,
       startIndex,
       // Round 253: where a special character stands, it is the only figure in the level: the other sites are hidden
       // (on the road that hides only their figures), so Eduardo leaves the ledge when the camera walks up to the
       // festival, and no Bambieshart stands deeper in The Kiln while he lies at its gate. The level builds its figures
       // once, so each site keeps its own and the fog says which is seen.
-      sites: Object.fromEntries(bundle.sites.map((entry, index) => [entry.id, { state: index === startIndex ? 'current' : legacyFigure ? 'hidden' : 'visited', cleared: false, reachable: false }])),
+      sites: Object.fromEntries(bundle.sites.map((entry, index) => [entry.id, { state: index === startIndex ? 'current' : legacyFigure && index !== home ? 'hidden' : 'visited', cleared: false, reachable: false }])),
     };
-  }, [legacyId, legacySite, legacyFigure, state.legacy]);
+  }, [legacyId, legacySite, legacyFigure, legacySpotKey, lookedAt, state.legacy]);
   // Round 191: the legacy dungeon's camera on rails, as the dungeon mode had it. It enters on foot, from outside the
   // gate, and from one of the gate's encounters to the next it walks the path between their sites at eye height
   // (director.walk), through the gate passages, in place of a drop from the sky to each. `legacyTrail` remembers the
   // site the camera stood at before this one in the same dungeon.
-  const legacyTrail = useRef({ id: null, index: null, from: null });
-  if (!legacy) legacyTrail.current = { id: null, index: null, from: null };
-  else if (legacyTrail.current.id !== legacyId) legacyTrail.current = { id: legacyId, index: legacy.startIndex, from: null };
-  else if (legacyTrail.current.index !== legacy.startIndex) legacyTrail.current = { id: legacyId, index: legacy.startIndex, from: legacyTrail.current.index };
+  // Round 259: a move the road did not make (a walk on the place's map, or back from one to talk) is walked too.
+  const legacyTrail = useRef({ id: null, index: null, from: null, walked: false });
+  if (!legacy) legacyTrail.current = { id: null, index: null, from: null, walked: false };
+  else if (legacyTrail.current.id !== legacyId) legacyTrail.current = { id: legacyId, index: legacy.startIndex, from: null, walked: false };
+  else if (legacyTrail.current.index !== legacy.startIndex) legacyTrail.current = { id: legacyId, index: legacy.startIndex, from: legacyTrail.current.index, walked: state.roadPhase !== 'travel' };
   const legacyFrom = legacyTrail.current.from;
-  const legacyPhase = { hub: 'enter', travel: legacyFrom !== null ? 'walk' : 'enter', encounter: 'encounter' }[state.roadPhase] ?? 'enter';
+  // A walk the road did not make ends as the road's own phase once the camera is there (a conversation steps in again).
+  const [, settleWalk] = useState(0);
+  const onLegacyArrive = (mode) => {
+    if (legacyTrail.current.walked) { legacyTrail.current.walked = false; settleWalk((n) => n + 1); }
+    state.onRoadArrived(mode);
+  };
+  const legacyPhase = legacyTrail.current.walked && legacyFrom !== null ? 'walk' : { hub: 'enter', travel: legacyFrom !== null ? 'walk' : 'enter', encounter: 'encounter' }[state.roadPhase] ?? 'enter';
+  // Once the player talks (or the road moves on) the camera goes back to the conversation's site.
+  useEffect(() => { if (placeWalk && state.roadPhase !== 'hub') setPlaceWalk(null); }, [placeWalk, state.roadPhase]);
   // Round 243: a follower of the void waits where the player stands and has not come up yet: nothing is said of it.
   // Its coming is played as soon as the camera is at the site (after a pull at once: roadSlice.js endRoadEvent), with
   // the level alone on the screen; once it is up, a line says so while its first words are still being written.
@@ -910,7 +996,15 @@ export default function DungeonScreen({ useStore, speech = browserSpeech(), ambi
   // Round 175: the map is always at hand. On the road it opens over whatever is on the screen, a conversation too;
   // in a place of the world map it is the place's own map (a conversation under way is left for it, and waits).
   const dungeonMap = !onRoad && !['attract', 'world', 'overview', 'victory'].includes(phase) && !inParty_;
-  const openMapNow = onRoad ? (state.road && !led ? () => state.openRoadPanel('map') : null)
+  // Round 259: inside a legacy dungeon on the road the Map is the place's own map, as in the dungeon mode: a conversation
+  // under way is left for a walk on it, and waits (the road's map is one button away on it).
+  const placeMapNow = onRoad && legacy && !state.roadTravelling && (state.roadPhase === 'hub' || (state.roadPhase === 'encounter' && state.roadArrived));
+  const walkOnPlace = (siteId) => {
+    if (state.roadPhase === 'encounter') { if (state.encounter?.state === 'resolved') state.toRoadHub(); else state.leaveRoadConversation(); }
+    setPlaceWalk({ key: legacyKey, siteId });
+    state.closeRoadPanel();
+  };
+  const openMapNow = onRoad ? (state.road && !led ? () => state.openRoadPanel(placeMapNow ? 'place' : 'map') : null)
     : dungeonMap ? () => { if (inEncounter && state.encounter?.state === 'ongoing') state.leaveConversation(); state.openMap(); } : null;
   const mapName = onRoad ? 'Map' : 'Map of the place';
   // What the menu's way out of a conversation does: the conversation waits, unfinished, where it was left.
@@ -925,7 +1019,7 @@ export default function DungeonScreen({ useStore, speech = browserSpeech(), ambi
   return (
     <div className={`app-shell phase-${atTitle ? 'title' : shellPhase}${titleShown ? ' at-title' : ''}${onRoad ? ' on-road' : ''}${state.settingsOpen ? ' settings-open' : ''}`} style={{ '--panel-alpha': state.display?.panelOpacity ?? 0.7 }}>
       {onRoad && legacy
-        ? <DungeonView dungeon={legacy.dungeon} phase={legacyPhase} siteIndex={legacy.startIndex} walkFrom={legacyFrom} sites={legacy.sites} insets={insets} onArrive={state.onRoadArrived}
+        ? <DungeonView dungeon={legacy.dungeon} phase={legacyPhase} siteIndex={legacy.startIndex} walkFrom={legacyFrom} sites={legacy.sites} insets={insets} onArrive={onLegacyArrive}
           closed={state.closedObjectives} resolved={state.encounter?.state === 'resolved'} beat={state.beat} tilt={state.display?.tiltLook === true} glitch={state.display?.glitch === true} seed={skySeed} onThunder={() => { if (audioWanted) ambience.thunder?.(); }} />
         : onRoad || atTitle
         ? <RoadView road={state.road} seed={state.titleSeed} titlePulled={state.titlePulled} title={titleSite} shown={state.roadShown} arrival={state.roadArrival} from={state.roadFrom} talking={roadTalking || apparitionNow || (state.roadPhase === 'hub' && Boolean(state.road?.current))} insets={insets} onArrive={state.onRoadArrived} onThunder={() => { if (audioWanted) ambience.thunder?.(); }}
@@ -984,6 +1078,8 @@ export default function DungeonScreen({ useStore, speech = browserSpeech(), ambi
       {onRoad && state.roadPanel && state.road && state.view === 'dialogue' && (
         <div className="overlay road-overlay">
           {state.roadPanel === 'map' && <RoadMap state={state} onClose={state.closeRoadPanel} closeLabel={panelBack} />}
+          {state.roadPanel === 'place' && legacy && <PlaceMap dungeon={legacy.dungeon} sites={legacy.sites} here={legacy.startIndex} home={legacy.home} closeLabel={panelBack}
+            onWalk={walkOnPlace} onRoadMap={() => state.openRoadPanel('map')} onClose={state.closeRoadPanel} />}
           {state.roadPanel === 'curriculum' && <CurriculumPanel state={state} onClose={state.closeRoadPanel} closeLabel={panelBack} />}
         </div>
       )}

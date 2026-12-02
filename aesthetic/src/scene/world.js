@@ -51,6 +51,8 @@ export function createMaterials(uniforms, textures) {
     cobble: m({ name: 'cobble', map: textures.cobble }),
     tiles: m({ name: 'tiles', map: textures.roof, doubleSided: true }),
     strata: m({ name: 'strata', map: textures.strata }), // round 250: a chasm plateau's canyon walls
+    // Round 259: the road's ten surfaces (textures.js ROAD_SURFACES), one per neighbourhood of the road's graph.
+    ...Object.fromEntries(Array.from({ length: 10 }, (unused, k) => [`road${k}`, m({ name: `road${k}`, map: textures[`road${k}`] })])),
   };
 }
 

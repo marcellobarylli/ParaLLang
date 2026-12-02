@@ -34,7 +34,7 @@ const state = (extra = {}) => ({ road: road(), curriculum: null, display: {}, op
 test('the road\'s card tells the arrival, and an empty site is told in the narrator\'s voice', () => {
   render(<HubCard state={state({ road: road({ narration: { id: 'road_first_step', segments: [{ text: 'You step onto the road.' }] } }) })} />);
   expect(screen.getByText('You step onto the road.').className).toContain('narration');
-  expect(screen.getByText(/Nobody waits here now\. Somebody has left a cairn/).className).toContain('narrative');
+  expect(screen.getByText(/Nobody waits here now\. Whoever stood here went down into the ground/).className).toContain('narrative');
 });
 
 // Round 216 (the owner): nothing is written while the meditation or Space Invaders is played over the walk.
@@ -98,13 +98,15 @@ test('a place has its biome under its name, with how far the unit\'s gate is and
   expect(screen.queryByText(/Jungle/)).toBeNull();
 });
 
-test('the way on to a legacy dungeon\'s node says so: "Enter Ta Prohm"', () => {
+test('the way on to a legacy dungeon\'s node is the map: no Continue into the gate (round 259), and a line says where it stands', () => {
   const offer = (extra = {}) => ({ kind: 'checkpoint', title: 'The gate: Hello and goodbye', unitId: 'greetings', unitTitle: 'Hello and goodbye', cefr: 'A1', why: null, dungeon: null, character: { name: 'Osbert Hinge', role: 'Gatekeeper of the Next Bit', description: 'A tall, folded person.', hue: 0.2 }, ...extra });
   const site = (extra) => ({ id: '1,0', name: 'The Lower Ford', cover: 'meadow', biome: 'jungle', at: [88, 0], from: '0,0', way: 'path', recommended: true, offer: offer(extra) });
   const withGate = road({ frontier: [site({ dungeon: { id: 'ta_prohm', name: 'Ta Prohm', siteName: 'The Face Gate' } })], rails: '1,0' });
   const { rerender } = render(<HubCard state={state({ road: withGate, roadContinue() {} })} />);
-  expect(screen.getByRole('button', { name: 'Enter Ta Prohm' })).toBeTruthy();
-  expect(screen.getByText(/in Ta Prohm, beyond The Lower Ford\./)).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'Enter Ta Prohm' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Continue' })).toBeNull();
+  expect(screen.getByText(/stands beyond The Lower Ford\. Choose it on the map/)).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Choose next destination from map' }).className).toContain('primary-button');
   rerender(<HubCard state={state({ road: road({ frontier: [site()], rails: '1,0' }), roadContinue() {} })} />);
   expect(screen.getByRole('button', { name: 'Continue' })).toBeTruthy();
 });
