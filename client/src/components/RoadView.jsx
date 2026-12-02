@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { prefersReducedMotion } from '../motion.js'; // round 212: always false
 import { createFreeLook, requestTiltPermission, screenAngle, tiltNeedsAsking } from '../scene/tilt.js';
-import { createDragLook } from '../scene/dragLook.js';
+import { useDragLook } from './useDragLook.js';
 import { landKey } from '../land.js';
 
 // Round 144: the endless level behind The Journey 2. The three.js host (src/scene/roadView.js) loads as its own
@@ -142,47 +142,9 @@ export default function RoadView({ road, seed: titleSeed = null, titlePulled = n
       viewRef.current?.setLook(null);
     };
   }, [status, tilt, seed]);
-  // Round 259: on a computer (a mouse; tilt off), the world can be dragged to look round (dragLook.js), with an eye
-  // for a pointer over it.
-  const [dragLook, setDragLook] = useState(false);
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (status !== 'ready' || tilt || !canvas || typeof window === 'undefined') return undefined;
-    const source = createDragLook();
-    let pointer = null;
-    const down = (event) => {
-      if (event.pointerType !== 'mouse' || event.button !== 0) return;
-      pointer = event.pointerId;
-      source.down(event.clientX, event.clientY);
-      canvas.setPointerCapture?.(pointer);
-    };
-    const move = (event) => {
-      if (event.pointerId !== pointer) return;
-      if (source.move(event.clientX, event.clientY)) canvas.classList.add('looking');
-    };
-    const up = (event) => {
-      if (event.pointerId !== pointer) return;
-      source.up();
-      canvas.classList.remove('looking');
-      canvas.releasePointerCapture?.(pointer);
-      pointer = null;
-    };
-    canvas.addEventListener('pointerdown', down);
-    canvas.addEventListener('pointermove', move);
-    canvas.addEventListener('pointerup', up);
-    canvas.addEventListener('pointercancel', up);
-    viewRef.current?.setLook(source);
-    setDragLook(true);
-    return () => {
-      canvas.removeEventListener('pointerdown', down);
-      canvas.removeEventListener('pointermove', move);
-      canvas.removeEventListener('pointerup', up);
-      canvas.removeEventListener('pointercancel', up);
-      canvas.classList.remove('looking');
-      viewRef.current?.setLook(null);
-      setDragLook(false);
-    };
-  }, [status, tilt, seed, land]);
+  // Round 259: on a computer (a mouse; tilt off), the world can be dragged to look round, with an eye for a pointer
+  // over it (useDragLook.js); not on the title screen, whose camera is the title's.
+  const dragLook = useDragLook(canvasRef, viewRef, status === 'ready' && !tilt && title === null, `${seed}|${land}`);
 
   return (
     <div className={`level level-${status}${dragLook ? ' level-drag-look' : ''}`} aria-hidden="true">

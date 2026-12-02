@@ -21,3 +21,4 @@ Append only. Times are UTC. Occurred is when the event happened; Recorded is whe
 | 15 | 11:59 | 12:05 | amended | Claude (Opus 5.5) | The Pages deploy failed: `townWalk.test.js` timed out at 5.04 s of vitest's 5 s on the CI runner (1.7 s here, the same with the old camera path); given 30 s. Redeployed: Pages and CI green | `../../../../client/src/scene/__tests__/townWalk.test.js` |
 | 16 | 12:10 | 12:10 | amended | Owner | Ta Prohm in the land off for now: `RUINS_SHOWN = false`; nothing built, the ground unchanged (checked on seed 482082288); deploy | `../architecture.md` |
 | 17 | 12:10 | 12:10 | amended | Claude (Opus 5.5) | Client 504/504; committed on `main` and pushed | `../architecture.md` |
+| 18 | 12:39 | 12:39 | amended | Owner | The eye shows on the title screen and not in the legacy dungeons: `useDragLook.js` shared by RoadView (off on the title) and DungeonView; checked in the browser pane; client 513/513; deploy | `../architecture.md` |

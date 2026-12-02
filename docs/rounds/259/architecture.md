@@ -79,3 +79,12 @@ road's view builds no ruin, so no ground is flattened and no tree cleared. The s
 changes nothing the player sees), and the builder, the placement and their tests stay, so `true` turns it back on.
 Checked in the browser pane on seed 482082288 (where Ta Prohm had stood): a passed gate builds nothing and the ground's
 heights are unchanged.
+
+## Amendment (2026-12-02): the eye off the title screen, on in the legacy dungeons
+
+The owner: the eye showed on the title screen and not in the legacy dungeons. The drag look is now a hook,
+`client/src/components/useDragLook.js`, used by the road's view (`RoadView.jsx`, off while `title` is set, so not on
+the title screen) and the dungeons' (`DungeonView.jsx`, off while the camera circles the level: the title's orbit, the
+world map, the overview, the victory). The level's director takes the look source as it takes the phone's tilt.
+Test: `client/src/components/__tests__/drag-look-hook.test.jsx`. Checked in the browser pane: no eye on the title
+screen, the eye on the road, and in Ta Prohm the eye and a drag that turns the view (desktop split, 1400 by 800).

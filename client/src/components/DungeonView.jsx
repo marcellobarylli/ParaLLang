@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { prefersReducedMotion } from '../motion.js'; // round 212: always false
 import { createFreeLook, requestTiltPermission, screenAngle, tiltNeedsAsking } from '../scene/tilt.js';
+import { useDragLook } from './useDragLook.js';
 
 // Round 115: the level behind the dungeon screen. The three.js host (src/scene/levelView.js) loads as its own chunk
 // after the first paint. Without WebGL (an old browser, the jsdom tests) a still backdrop stands in, and the camera
@@ -8,6 +9,7 @@ import { createFreeLook, requestTiltPermission, screenAngle, tiltNeedsAsking } f
 // Round 125: with `tilt` on, the phone's orientation turns the camera's look at a site (scene/tilt.js).
 // Round 119: the labels are the numbers of the sites out of the fog; the current site also shows its name.
 const MOVING = new Set(['approach', 'walk', 'enter']);
+const ORBITS = new Set(['attract', 'world', 'overview', 'victory']); // round 259: no drag look
 
 // Round 218: on the owner's phone the road's gate in Ta Prohm showed only the green backdrop: the level's code is a
 // chunk of its own, first asked for when a place is entered, and a page left open over a deploy asks for a chunk the
@@ -103,13 +105,17 @@ export default function DungeonView({ dungeon, phase, siteIndex, walkFrom, sites
     };
   }, [status, tilt]);
 
+  // Round 259: the mouse drags the look round on a computer, as on the road (useDragLook.js); not while the camera
+  // circles the level (the title's orbit, the world map, the overview, the victory).
+  const dragLook = useDragLook(canvasRef, viewRef, status === 'ready' && !tilt && !ORBITS.has(phase), dungeon.id);
+
   useEffect(() => { if (status === 'ready' && insets) viewRef.current?.setInsets(insets); }, [status, insets]);
   // Round 119: the fog. A hidden site has a dark patch over it, no ribbon and no label.
   useEffect(() => { if (status === 'ready') viewRef.current?.setProgress(sites); }, [status, sites]);
 
   return (
     <>
-    <div className={`level level-${status}`} aria-hidden="true">
+    <div className={`level level-${status}${dragLook ? ' level-drag-look' : ''}`} aria-hidden="true">
       <canvas key={dungeon.id} ref={canvasRef} className="level-canvas" />
       {(status === 'unavailable' || status === 'stale') && <div className="level-backdrop" />}
       {status === 'ready' && (

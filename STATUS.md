@@ -53,7 +53,7 @@ phone**. **Merged to `main`** on the owner's word.
 
 On arriving at a site the tracks to all its neighbours are laid at once (a new game has a road from its first site),
 in ten looks by neighbourhood of about 50 sites, changing half way along a way. Celery Man can come only from the 20th
-conversation; finished sites leave no cairn. On a desktop a mouse drag over the world looks round, with an eye pointer.
+conversation; finished sites leave no cairn. On a desktop a mouse drag over the world looks round, with an eye pointer, on the road and in the legacy dungeons (not on the title screen).
 Bambieshart has his figure on the road and dies slumped against the barrels at Micromort's wine festival. Inside a
 legacy dungeon on the road, Map is the place's own map: walk the camera to any of its sites (a conversation waits). The
 travelling camera keeps to the ways, rounding only the corners at the sites. A unit's gate stands at one site of the
