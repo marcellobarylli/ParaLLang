@@ -7,7 +7,7 @@
 // here: the seed the server sends, and from round 213 the pulls (pulls.js), are all the client needs to stand on the
 // same ground.
 import { CircleGeometry, Color, Euler, Group, Matrix4, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Quaternion, Scene, Vector3, WebGLRenderer } from 'three';
-import { ENDLESS, atmosphereFor, chunkHeightAt, createEndlessWorld, createCeleryMan, createFollower, createHole, createLandmark, createMushrooms, createPS1Pipeline, createStandIn, createRoadTrack, createTaProhmRuin, createWeatherEffects, createFigure, loadModels } from '@parallang/aesthetic';
+import { ENDLESS, atmosphereFor, chunkHeightAt, createEndlessWorld, createCeleryMan, createFollower, createHole, createLandmark, createMushrooms, createPS1Pipeline, createStandIn, createTrack, createTaProhmRuin, createWeatherEffects, createFigure, loadModels } from '@parallang/aesthetic';
 import { RUINS_SHOWN, RUIN_SITE, ruinSite, withRuins } from './ruinSite.js';
 import { linesFor } from './lines.js';
 import { landOf } from '../land.js';
@@ -293,7 +293,7 @@ export function createRoadView(canvas, { seed, spacing = 1, pulled = [], ruins: 
       if (laid.has(pair) || !points) return;
       laid.add(pair);
       if (graph.edge(a, b)?.kind === 'street') return; // round 246: a street of a village or town is laid with its chunk
-      const mesh = createRoadTrack(world.materials, points, surface, { waterY: -Infinity, styles: [graph.clusterOf(a)?.style ?? 0, graph.clusterOf(b)?.style ?? 0] });
+      const mesh = createTrack(world.materials, points, surface, { waterY: -Infinity });
       markers.add(mesh);
       tracks.push(mesh);
     };
