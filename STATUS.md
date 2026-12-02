@@ -48,6 +48,28 @@ a tree's width off every one, on ground flattened for it. Checked in the browser
 phone**. **Merged to `main` and deployed** on the owner's word.
 [Architecture](docs/rounds/259/architecture.md), [findings](docs/rounds/259/findings.md).
 
+## Addendum 2026-12-01: translation after every objective is met; fewer words on the map (the owner, no round)
+
+**Translate after "keep talking".** With every objective met and the conversation still going (the objective bar's
+"keep talking", round 154), the newest line stayed protected while its hint limit was 0 (no current objective), so
+Translate sentence and the word buttons were disabled and the server refused them (`HINTS_EXHAUSTED`). Those lines are
+now translated freely: `hints_available` is true, `hints.free` is set, the reveals are kept under `_free`
+(`FREE_REVEALS`), apart from every objective's, so no score counts them, and the reveal is not charged. While an objective is open its hint limit is unchanged.
+**The map's site card and legend, shorter.** The legend ends at the gate ("the gate of the last three units", or "the
+unit's gate"); the next dungeon, the bird, the ringed sign, the tiles and the heights are no longer told. The chosen
+site's card shows its title and description only: the character's name and role, the unit's title again and the grey
+line of place, way and why are gone (`client/src/components/Road.jsx`). Tests pass; not seen on a phone.
+**No grey lines in the objective box.** The box (and the unfolded bar) shows the objectives and, in beginner mode, the
+hearts only: the advice ("Answer in a few sentences…"), the target and hints line, the light-mode note, the count of
+replies and the gate's rules are gone, and so is the "hint allowance" note under the character's line
+(`DialoguePanel.jsx`, `BilingualText.jsx`). The iPhone app keeps them. In their place one small line, while the
+conversation goes on: "Try to answer as much as possible in <language>. You can say the rest in English."
+**The place alone under a road conversation's title.** The header of a conversation on the road shows the title and,
+under it, the place only; the character's name and role are gone (`DungeonScreen.jsx`). On the arrival's card the unit's title
+follows the exercise's only where the exercise's title does not already hold it ("Please, thank you, sorry · Please,
+thank you, sorry" is gone; a lesson still shows its unit).
+**Merged to `main` and deployed** on the owner's word.
+
 ## Addendum 2026-12-01: the two languages in parallel (the owner, no round)
 
 A character's colour-matched line and its translation now start at the same edge (the translation's grey left rule and

@@ -575,10 +575,10 @@ test('light mode: the answer is sent as light and not as a beginner\'s; the repl
   act(() => store.getState().setLight(true));
   act(() => store.setState({ encounter: { ...store.getState().encounter, hearts: { used: 0, limit: 3 } } }));
   expect(screen.queryByLabelText(/hearts left/)).toBeNull();
-  expect(screen.getByText(/Light mode: nothing is marked\./)).toBeTruthy();
+  expect(screen.queryByText(/Light mode/)).toBeNull(); // the owner (2026-12-01): no grey lines in the box
   // Round 154 (issue #2): the exchange of turns, and the nudge to ask something back.
   act(() => store.setState({ encounter: { ...store.getState().encounter, exchange: { turn: 1, min: 3, max: 5 } } }));
-  expect(screen.getByText(/Turn 2 of 3 to 5\. You can ask \w+ questions back\./)).toBeTruthy();
+  expect(screen.queryByText(/questions back/)).toBeNull();
   const open = store.getState().encounter;
   act(() => store.setState({ encounter: { ...open, currentObjective: null, openObjectives: [] } }));
   expect(screen.getByText('Keep talking')).toBeTruthy();
@@ -691,7 +691,7 @@ test('a server that has forgotten the learner: the page says so, drops the dead 
 });
 
 // Round 131: a turn asks for a paragraph. The card lists every open objective, and the reply box takes several lines.
-test('the objective card lists every open objective with its advice; one alone reads as before', async () => {
+test('the objective card lists every open objective; one alone reads as before', async () => {
   const speech = fakeSpeech();
   const { store } = await openConversation(speech);
   expect(screen.getByText('Current objective')).toBeTruthy(); // a server that sends no list
@@ -699,7 +699,8 @@ test('the objective card lists every open objective with its advice; one alone r
   act(() => store.setState({ encounter: { ...store.getState().encounter, currentObjective: open[0], openObjectives: open } }));
   expect(screen.getByText('In your answer')).toBeTruthy();
   expect([...document.querySelectorAll('.objective-list li')].map((item) => item.textContent)).toEqual(open.map((objective) => objective.prompt));
-  expect(screen.getByText('Answer in a few sentences, and do as many of these as you can in one go.')).toBeTruthy();
+  expect(screen.queryByText(/Answer in a few sentences/)).toBeNull(); // the owner (2026-12-01): no grey advice
+  expect(screen.getByText('Try to answer as much as possible in Italian. You can say the rest in English.')).toBeTruthy();
   expect(screen.queryByText('Current objective')).toBeNull();
   act(() => store.setState({ encounter: { ...store.getState().encounter, currentObjective: open[2], openObjectives: [open[2]] } }));
   expect(screen.getByText('Current objective')).toBeTruthy();

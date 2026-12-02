@@ -37,6 +37,8 @@ export const DOWN_LATCH_MS = 2 * 60_000;
 export const MODEL_DEADLINE_MS = 90_000;
 const routeOf = (access) => (access === 'owner' ? 'owner' : 'guest'); // the owner's subscription, or the API key of friends and the demo
 const TIMED_OUT = Symbol('timed out');
+// The owner (2026-12-01): where reveals are kept once every objective is met; never an objective's id (none starts with _).
+export const FREE_REVEALS = '_free';
 // Round 097 (critique 1.4): the correction's first word, which play-market uses to tell a retry from a first call.
 export const CORRECTION_PREFIX = 'CORRECTION:';
 export function correctionNote(language, ratio) {
@@ -839,7 +841,7 @@ export class LearningService {
 
   currentRevealKeys(encounter) {
     const objective = this.currentObjective(encounter);
-    return objective ? (encounter.reveals[objective.id] ?? []) : [];
+    return encounter.reveals[objective ? objective.id : FREE_REVEALS] ?? [];
   }
 
   serializeEncounter(encounter) {
@@ -902,9 +904,11 @@ export class LearningService {
       committedPlayerTurns: encounter.committedPlayerTurns,
       difficulty: this.ratioFor(encounter.committedPlayerTurns, definition, encounter.ratioBonus ?? 0),
       must_translate: encounter.state === 'ongoing' && Boolean(objective),
-      hints_available: encounter.state === 'ongoing' && revealKeys.length < limit,
+      // The owner (2026-12-01): with every objective met the conversation goes on ("keep talking"), and its lines are
+      // translated freely; before, they stayed behind an allowance of none and could not be translated at all.
+      hints_available: encounter.state === 'ongoing' && (!objective || revealKeys.length < limit),
       // Round 112: `baseLimit` is the objective's own limit, so the app can say how many fewer the strain leaves.
-      hints: { used: revealKeys.length, remaining: Math.max(0, limit - revealKeys.length), limit, baseLimit: this.baseHintLimit(objective), strained: Boolean(encounter.strained) },
+      hints: { used: revealKeys.length, remaining: Math.max(0, limit - revealKeys.length), limit, baseLimit: this.baseHintLimit(objective), strained: Boolean(encounter.strained), ...(encounter.state === 'ongoing' && !objective ? { free: true } : {}) },
       currentObjective: objective ? { id: objective.id, prompt: objective.prompt } : null,
       // Round 131: every objective still open, in order: one answer of a paragraph may meet several.
       openObjectives: encounter.state === 'ongoing' ? this.activeObjectives(encounter).map(({ id, prompt }) => ({ id, prompt })) : [],
@@ -1518,9 +1522,9 @@ export class LearningService {
       const current = this.encounters.get(learnerId);
       this.validateVersion(current, request.encounterId, request.version);
       if (current.state !== 'ongoing') throw validationError('This encounter no longer has an active learning objective.');
+      // Round 154: a light exchange may go on with every objective met. The owner (2026-12-01): its lines are then
+      // translated freely, kept apart from every objective's reveals (so no objective's score counts them).
       const objective = this.currentObjective(current);
-      // Round 154: a light exchange may go on with every objective met; then there is nothing left to hint at.
-      if (!objective) throw conflictError('No translation hints remain for this objective.', 'HINTS_EXHAUSTED');
       const activeMessage = [...current.transcript].reverse().find((message) => message.role === 'npc');
       if (!activeMessage || request.messageId !== activeMessage.id) throw conflictError(`Help is only available for the current ${this.definition(current).character.name} message.`, 'STALE_MESSAGE');
       let key;
@@ -1535,20 +1539,21 @@ export class LearningService {
         reveal = { kind: 'word', vocabularyId: word.vocabularyId, value: word.meaning };
       } else throw validationError('Help kind must be word or sentence.');
 
-      const used = current.reveals[objective.id] ?? [];
+      const bucket = objective ? objective.id : FREE_REVEALS;
+      const used = current.reveals[bucket] ?? [];
       const alreadyRevealed = used.includes(key);
-      if (!alreadyRevealed && used.length >= this.hintLimit(current, objective)) throw conflictError('No translation hints remain for this objective.', 'HINTS_EXHAUSTED');
+      if (objective && !alreadyRevealed && used.length >= this.hintLimit(current, objective)) throw conflictError('No translation hints remain for this objective.', 'HINTS_EXHAUSTED');
       if (alreadyRevealed) return { reveal, charged: false, encounter: this.serializeEncounter(current), spellbook: this.spellbookSnapshot(envelope) };
 
       const staged = clone(current);
-      staged.reveals[objective.id] = [...used, key];
+      staged.reveals[bucket] = [...used, key];
       staged.version += 1;
       const stagedEnvelope = clone(envelope);
       if (request.kind === 'word') this.discover(stagedEnvelope, [request.vocabularyId], nowIso(this.clock), 'companion_reveal');
       else this.keepLine(stagedEnvelope, current, activeMessage);
       await this.storage.save(stagedEnvelope);
       this.encounters.set(learnerId, staged);
-      return { reveal, charged: true, encounter: this.serializeEncounter(staged), spellbook: this.spellbookSnapshot(stagedEnvelope) };
+      return { reveal, charged: Boolean(objective), encounter: this.serializeEncounter(staged), spellbook: this.spellbookSnapshot(stagedEnvelope) };
     });
   }
 

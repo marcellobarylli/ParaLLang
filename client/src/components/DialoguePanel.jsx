@@ -10,9 +10,9 @@ import NarrativeText from './NarrativeText.jsx';
 // should answer, then the tutorial's briefing, then the rest of the conversation. When the box has been scrolled
 // out of the top of the text, a one-line bar is pinned there: a tap unfolds the objectives, another folds them.
 
-const ordinal = (n) => ({ 1: 'first', 2: 'second', 3: 'third', 4: 'fourth', 5: 'fifth' })[n] ?? `${n}th`;
-
 // What the box and the unfolded bar both show: the objectives open now.
+// The owner (2026-12-01): under them only one small line (answer in the language as far as you can) and, in beginner
+// mode, the hearts; the advice, the target and hints, light mode, the count of replies and the gate's rules are gone.
 function ObjectiveContent({ encounter, language, beginner, light }) {
   const open = encounter.openObjectives ?? [];
   const name = encounter.character?.name?.split(' ')[0] ?? 'them';
@@ -27,27 +27,10 @@ function ObjectiveContent({ encounter, language, beginner, light }) {
         <>
           <strong>In your answer</strong>
           <ol className="objective-list">{open.map((objective) => <li key={objective.id}>{objective.prompt}</li>)}</ol>
-          <small className="objective-advice">Answer in a few sentences, and do as many of these as you can in one go.</small>
         </>
       )}
-      <small>{language?.name ?? 'Target-language'} target: {Math.round(encounter.difficulty * 100)}% · Hints: {encounter.hints.remaining}/{encounter.hints.limit}</small>
-      {/* Round 153: light mode marks nothing, so it has no hearts. */}
-      {light && encounter.state === 'ongoing' && (
-        <small className="light-note">
-          Light mode: nothing is marked. Say it as well as you can, in {language?.name ?? 'the language'} or in English.
-          {encounter.exchange && !encounter.exchange.limit && <> Turn {Math.min(encounter.exchange.max, encounter.exchange.turn + 1)} of {encounter.exchange.min} to {encounter.exchange.max}.</>} You can ask {name} questions back.
-        </small>
-      )}
-      {/* Round 174: the conversation is complete on the player's third reply. */}
-      {encounter.state === 'ongoing' && encounter.exchange?.limit && (
-        <small className="exchange-count">Reply {Math.min(encounter.exchange.limit, encounter.exchange.turn + 1)} of {encounter.exchange.limit}. The conversation is complete after your {ordinal(encounter.exchange.limit)} reply.</small>
-      )}
-      {/* Round 242: a gate is checked strictly whatever the setting; a mistake costs a heart and is said again. */}
-      {encounter.gate && encounter.state === 'ongoing' && (
-        <small className="gate-note">
-          The gate: every objective must be met. A mistake costs a heart, and you say it again; missed accents and small typos cost nothing. Hearts kept earn a bonus.
-        </small>
-      )}
+      {/* The owner (2026-12-01): the one small line under the objectives. English is the game's own language. */}
+      {encounter.state === 'ongoing' && <small className="objective-advice">Try to answer as much as possible in {language?.name ?? 'the language you are learning'}. You can say the rest in English.</small>}
       {beginner && !light && encounter.hearts && (
         <small className="hearts" aria-label={`${encounter.hearts.limit - encounter.hearts.used} of ${encounter.hearts.limit} hearts left`}>
           {'♥'.repeat(Math.max(0, encounter.hearts.limit - encounter.hearts.used))}{'♡'.repeat(Math.min(encounter.hearts.limit, encounter.hearts.used))}
