@@ -51,5 +51,5 @@ describe('a walk through a settlement', () => {
       }
     }
     expect(turns).toBeGreaterThan(40);
-  });
+  }, 30000); // round 259: about 2 s here, over vitest's 5 s on the CI runner
 });
