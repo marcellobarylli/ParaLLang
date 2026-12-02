@@ -18,3 +18,4 @@ Append only. Times are UTC. Occurred is when the event happened; Recorded is whe
 | 12 | 11:58 | 11:58 | outcome | Claude (Opus 5.5) | Findings and Outcome written | `../findings.md` |
 | 13 | 11:54 | 11:54 | closed | Claude (Opus 5.5) | Status addendum and index row; committed, then merged to `main` and pushed (deploys Pages and Render) | `../../../../STATUS.md` |
 | 14 | 11:54 | 11:54 | amended | Claude (Opus 5.5) | Correction: rows 1 to 12 were recorded at about 11:53, not 11:58 as written; row 12's outcome also occurred about 11:53 | — |
+| 15 | 11:59 | 12:05 | amended | Claude (Opus 5.5) | The Pages deploy failed: `townWalk.test.js` timed out at 5.04 s of vitest's 5 s on the CI runner (1.7 s here, the same with the old camera path); given 30 s. Redeployed: Pages and CI green | `../../../../client/src/scene/__tests__/townWalk.test.js` |
