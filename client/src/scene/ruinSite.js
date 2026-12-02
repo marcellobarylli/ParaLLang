@@ -5,6 +5,10 @@
 //
 // `graph` is server/src/road/graph.js's, `terrain` server/src/road/terrain.js's (or the pulled land's).
 
+// Round 259, amended (the owner, 2026-12-02): off for now. The server still keeps the dungeons passed (`road.ruins`),
+// but the road's view builds no ruin, and so flattens no ground and clears no trees. True draws Ta Prohm again.
+export const RUINS_SHOWN = false;
+
 export const RUIN_SITE = Object.freeze({
   tree: 5, // metres: a tree's width, kept between the ruin (crowns included) and a way's edge
   way: 0.8, // metres: half a way's width (wayClearance.js)

@@ -19,3 +19,5 @@ Append only. Times are UTC. Occurred is when the event happened; Recorded is whe
 | 13 | 11:54 | 11:54 | closed | Claude (Opus 5.5) | Status addendum and index row; committed, then merged to `main` and pushed (deploys Pages and Render) | `../../../../STATUS.md` |
 | 14 | 11:54 | 11:54 | amended | Claude (Opus 5.5) | Correction: rows 1 to 12 were recorded at about 11:53, not 11:58 as written; row 12's outcome also occurred about 11:53 | — |
 | 15 | 11:59 | 12:05 | amended | Claude (Opus 5.5) | The Pages deploy failed: `townWalk.test.js` timed out at 5.04 s of vitest's 5 s on the CI runner (1.7 s here, the same with the old camera path); given 30 s. Redeployed: Pages and CI green | `../../../../client/src/scene/__tests__/townWalk.test.js` |
+| 16 | 12:10 | 12:10 | amended | Owner | Ta Prohm in the land off for now: `RUINS_SHOWN = false`; nothing built, the ground unchanged (checked on seed 482082288); deploy | `../architecture.md` |
+| 17 | 12:10 | 12:10 | amended | Claude (Opus 5.5) | Client 504/504; committed on `main` and pushed | `../architecture.md` |

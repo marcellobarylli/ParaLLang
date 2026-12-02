@@ -3,7 +3,10 @@
 import { describe, expect, test } from 'vitest';
 import { createTerrain } from '../../../server/src/road/terrain.js';
 import { createGraph } from '../../../server/src/road/graph.js';
-import { RUIN_SITE, ruinSite, withRuins } from '../scene/ruinSite.js';
+import { RUINS_SHOWN, RUIN_SITE, ruinSite, withRuins } from '../scene/ruinSite.js';
+
+// The owner, 2026-12-02: off for now; the placement below is kept for when it is turned on.
+test('Ta Prohm is not drawn in the land for now', () => expect(RUINS_SHOWN).toBe(false));
 
 const RUIN = { radius: 30, ground: 27 }; // about createTaProhmRuin's
 

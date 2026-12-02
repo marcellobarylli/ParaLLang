@@ -44,7 +44,7 @@ legacy dungeon on the road, Map is the place's own map: walk the camera to any o
 travelling camera keeps to the ways, rounding only the corners at the sites. A unit's gate stands at one site of the
 map (not in a settlement, not walked, not on a mountain) and is entered from the map only. Once Ta Prohm's gate is
 passed, Ta Prohm (in small, with its own giants and trees) stands in the land near the gate's site, between the ways,
-a tree's width off every one, on ground flattened for it. Checked in the browser pane on three seeds; **not on a
+a tree's width off every one, on ground flattened for it; **turned off for now** on the owner's word (`RUINS_SHOWN` in `client/src/scene/ruinSite.js`), the server still keeping which gates were passed. Checked in the browser pane on three seeds; **not on a
 phone**. **Merged to `main` and deployed** on the owner's word.
 [Architecture](docs/rounds/259/architecture.md), [findings](docs/rounds/259/findings.md).
 

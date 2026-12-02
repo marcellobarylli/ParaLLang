@@ -8,7 +8,7 @@
 // same ground.
 import { CircleGeometry, Color, Euler, Group, Matrix4, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Quaternion, Scene, Vector3, WebGLRenderer } from 'three';
 import { ENDLESS, atmosphereFor, chunkHeightAt, createEndlessWorld, createCeleryMan, createFollower, createHole, createLandmark, createMushrooms, createPS1Pipeline, createStandIn, createRoadTrack, createTaProhmRuin, createWeatherEffects, createFigure, loadModels } from '@parallang/aesthetic';
-import { RUIN_SITE, ruinSite, withRuins } from './ruinSite.js';
+import { RUINS_SHOWN, RUIN_SITE, ruinSite, withRuins } from './ruinSite.js';
 import { linesFor } from './lines.js';
 import { landOf } from '../land.js';
 import { clearOfWays } from './wayClearance.js';
@@ -119,7 +119,7 @@ export function createRoadView(canvas, { seed, spacing = 1, pulled = [], ruins: 
   // or (the gate passed while the view is up) at once, its ground rebuilt flat; never seen to pop in near the camera.
   const ruins = new Map(); // dungeon id -> { group, site }
   function placeRuin({ dungeon, node }) {
-    if (dungeon !== 'ta_prohm' || ruins.has(dungeon) || !graph.node(node)) return;
+    if (!RUINS_SHOWN || dungeon !== 'ta_prohm' || ruins.has(dungeon) || !graph.node(node)) return; // off for now (ruinSite.js)
     const made = createTaProhmRuin(world.materials, { seed });
     const site = ruinSite({ graph, terrain, nodeId: node, radius: made.radius, ground: made.ground, avoid: land.mushrooms.map((m) => ({ x: m.x, z: m.z, reach: (m.cap ?? 4) + 4 })) });
     if (!site) { made.group.traverse((object) => object.geometry?.dispose?.()); ruins.set(dungeon, null); return; }
