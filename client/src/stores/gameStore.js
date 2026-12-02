@@ -867,7 +867,7 @@ export function createGameStore({ api: givenApi, storage: baseStorage = browserS
       importCopy: async (text) => {
         let copy;
         try { copy = JSON.parse(text); } catch { copy = null; }
-        if (typeof copy?.save?.learnerId !== 'string') { set({ error: 'That file is not a ParaLLang save.' }); return false; }
+        if (typeof copy?.save?.learnerId !== 'string') { set({ error: 'That file is not an Inkspore save.' }); return false; }
         if (!rawApi.restoreSave) return false;
         try {
           await rawApi.restoreSave({ ...copy, replace: true });

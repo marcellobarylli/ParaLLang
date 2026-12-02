@@ -19,7 +19,7 @@ export function createLearningApi({ baseUrl = API_URL, token = API_TOKEN, fetch:
       });
     } catch (error) {
       if (error?.name === 'AbortError') throw error;
-      throw Object.assign(new Error(`Can't reach the ParaLLang server at ${baseUrl}. Start it with npm run dev:server.`), {
+      throw Object.assign(new Error(`Can't reach the Inkspore server at ${baseUrl}. Start it with npm run dev:server.`), {
         code: 'SERVER_UNREACHABLE',
         retryable: true,
       });
@@ -33,7 +33,7 @@ export function createLearningApi({ baseUrl = API_URL, token = API_TOKEN, fetch:
       const unauthorized = response.status === 401 && data.error?.code === 'UNAUTHORIZED';
       const message = !unauthorized ? data.error?.message || `Request failed (${response.status}).`
         : token ? 'The app\'s EXPO_PUBLIC_PARALLANG_TOKEN does not match the server\'s PARALLANG_TOKEN.'
-          : 'The ParaLLang server needs its token. Start Expo with EXPO_PUBLIC_PARALLANG_TOKEN set to the server\'s PARALLANG_TOKEN.';
+          : 'The Inkspore server needs its token. Start Expo with EXPO_PUBLIC_PARALLANG_TOKEN set to the server\'s PARALLANG_TOKEN.';
       throw Object.assign(new Error(message), {
         status: response.status,
         code: data.error?.code,

@@ -202,7 +202,7 @@ test('a whole run on the screen: title, world map, temple map, seven conversatio
   renderScreen();
 
   // Attract: the title and Enter. The level is a still backdrop here (no WebGL in jsdom).
-  expect(screen.getByRole('heading', { name: 'ParaLLang' })).toBeTruthy();
+  expect(screen.getByRole('heading', { name: 'Inkspore' })).toBeTruthy();
   await titleReady(); // round 175: the title is the road's; the learner and the language arrive behind it
   await toPlaces(user);
 

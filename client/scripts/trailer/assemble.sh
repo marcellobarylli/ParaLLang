@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The portfolio trailer: cuts the frames of capture.mjs (<take>) and descent.mjs (<descent>) into one loop, with the
 # title (title.mjs: <title>/NNNN.png, transparent, at the source rate) over the spores at the end, and writes
-# <out>/parallang-trailer.gif and .mp4.
+# <out>/inkspore-trailer.gif and .mp4.
 #
 #   client/scripts/trailer/assemble.sh <take> <descent> <title> <out> [source fps, 30]
 #
@@ -85,11 +85,11 @@ filter+="${prev}fade=out:st=$(python3 -c "print($total - 1.0)"):d=1.0[body]"
 ffmpeg -loglevel error -y "${args[@]}" -filter_complex "$filter" -map "[body]" -c:v libx264 -crf 12 "$WORK/all.mp4"
 
 # The MP4 (for a <video> that loops) and the GIF (a palette made from the whole loop; it loops forever).
-ffmpeg -loglevel error -y -i "$WORK/all.mp4" -vf "scale=960:540:flags=lanczos" -c:v libx264 -crf 28 -preset slow -pix_fmt yuv420p -movflags +faststart -an "$OUT/parallang-trailer.mp4"
+ffmpeg -loglevel error -y -i "$WORK/all.mp4" -vf "scale=960:540:flags=lanczos" -c:v libx264 -crf 28 -preset slow -pix_fmt yuv420p -movflags +faststart -an "$OUT/inkspore-trailer.mp4"
 GIF_H=$((GIF_W * 9 / 16))
-ffmpeg -loglevel error -y -i "$OUT/parallang-trailer.mp4" -filter_complex "[0:v]fps=${GIF_FPS},scale=${GIF_W}:${GIF_H}:flags=lanczos,split[a][b];[a]palettegen=max_colors=128:stats_mode=full[p];[b][p]paletteuse=dither=none" -loop 0 "$WORK/raw.gif"
-gifsicle -O3 --lossy=100 "$WORK/raw.gif" -o "$OUT/parallang-trailer.gif"
-ffmpeg -loglevel error -y -ss 3 -i "$WORK/all.mp4" -frames:v 1 -q:v 3 "$OUT/parallang-trailer-poster.jpg"
+ffmpeg -loglevel error -y -i "$OUT/inkspore-trailer.mp4" -filter_complex "[0:v]fps=${GIF_FPS},scale=${GIF_W}:${GIF_H}:flags=lanczos,split[a][b];[a]palettegen=max_colors=128:stats_mode=full[p];[b][p]paletteuse=dither=none" -loop 0 "$WORK/raw.gif"
+gifsicle -O3 --lossy=100 "$WORK/raw.gif" -o "$OUT/inkspore-trailer.gif"
+ffmpeg -loglevel error -y -ss 3 -i "$WORK/all.mp4" -frames:v 1 -q:v 3 "$OUT/inkspore-trailer-poster.jpg"
 ls -l "$OUT"
-echo "length: $(ffprobe -v error -show_entries format=duration -of csv=p=0 "$OUT/parallang-trailer.mp4") s"
+echo "length: $(ffprobe -v error -show_entries format=duration -of csv=p=0 "$OUT/inkspore-trailer.mp4") s"
 rm -rf "$WORK"

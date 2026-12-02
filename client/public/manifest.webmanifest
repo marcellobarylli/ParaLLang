@@ -1,6 +1,6 @@
 {
-  "name": "ParaLLang",
-  "short_name": "ParaLLang",
+  "name": "Inkspore",
+  "short_name": "Inkspore",
   "description": "Learn a language by talking your way past absurd characters.",
   "start_url": "./",
   "scope": "./",

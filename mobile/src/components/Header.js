@@ -6,7 +6,7 @@ export default function Header({ hideNav = false, place, dueCount, partyCount = 
   return (
     <View style={styles.header}>
       <View style={styles.titles}>
-        <Title style={styles.title}>ParaLLang</Title>
+        <Title style={styles.title}>Inkspore</Title>
         <Text style={styles.subtitle}>The Crumbling Market{place ? ` — ${place}` : ''}</Text>
       </View>
       {!hideNav && <View style={styles.nav} aria-label="Learning navigation">
@@ -26,7 +26,7 @@ export default function Header({ hideNav = false, place, dueCount, partyCount = 
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: colors.border },
   titles: { flexShrink: 1 },
-  title: { fontSize: type.title2, fontWeight: '800', color: colors.ink },
+  title: { fontSize: type.title2, fontWeight: '800', color: colors.ink, textTransform: 'uppercase' },
   subtitle: { fontSize: type.caption1, color: colors.muted },
   nav: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   spellbook: { flexDirection: 'row', gap: 6, paddingVertical: 8, paddingHorizontal: 10 },

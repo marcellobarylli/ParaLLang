@@ -148,15 +148,15 @@ function TitleScreen({ state, gate = 'open' }) {
   const label = journeyStarting ? (connection === 'ready' ? 'Setting out…' : 'Waking the server…') : ROAD_NAME;
   if (gate !== 'open') {
     return (
-      <section className={`title-screen title-gate ${gate}`} aria-label="ParaLLang" data-connection={connection}>
-        <h1>ParaLLang</h1>
+      <section className={`title-screen title-gate ${gate}`} aria-label="Inkspore" data-connection={connection}>
+        <h1>Inkspore</h1>
         {gate === 'blocked' && <button type="button" className="title-tap">Tap to begin</button>}
       </section>
     );
   }
   return (
-    <section className="title-screen title-open" aria-label="ParaLLang" data-connection={connection}>
-      <h1>ParaLLang</h1>
+    <section className="title-screen title-open" aria-label="Inkspore" data-connection={connection}>
+      <h1>Inkspore</h1>
       {askLanguage ? <TitleLanguageChoice state={state} /> : (
         <>
           {state.freshGame && <TitleLevel state={state} disabled={journeyStarting} />}
@@ -1032,7 +1032,7 @@ export default function DungeonScreen({ useStore, speech = browserSpeech(), ambi
           closed={state.closedObjectives} resolved={state.encounter?.state === 'resolved'} beat={state.beat} tilt={state.display?.tiltLook === true} glitch={state.display?.glitch === true} seed={skySeed} onThunder={() => { if (audioWanted) ambience.thunder?.(); }} />}
 
       <header className="hud" ref={hudRef}>
-        {!atTitle && <div className="hud-title"><strong>ParaLLang</strong><span>{onRoad ? ROAD_NAME : dungeon.name}</span></div>}
+        {!atTitle && <div className="hud-title"><strong>Inkspore</strong><span>{onRoad ? ROAD_NAME : dungeon.name}</span></div>}
         {!atTitle && <LevelChip progression={state.progression} />}
         {!onRoad && !atTitle && phase !== 'world' && (
           <ol className="pips" aria-label={`${cleared.length} of ${dungeon.sites.length} sites cleared`}>

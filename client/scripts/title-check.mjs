@@ -16,7 +16,7 @@ const stats = (page) => page.evaluate(() => window.__parallangRoad?.stats ?? nul
 await game.run(async ({ page, check, shot, tap }) => {
   const opened = Date.now();
   await game.open();
-  await page.getByRole('heading', { name: 'ParaLLang' }).waitFor({ timeout: 20000 });
+  await page.getByRole('heading', { name: 'Inkspore' }).waitFor({ timeout: 20000 });
   check(Date.now() - opened < 5000, `the title is on the screen ${Date.now() - opened} ms after the page was asked for`);
   const buttons = await page.locator('.title-screen button').allTextContents();
   check(buttons.length === 1 && buttons[0] === JOURNEY, `the title's one button is "${buttons.join(' | ')}"`);

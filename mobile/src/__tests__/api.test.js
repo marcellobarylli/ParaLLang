@@ -23,7 +23,7 @@ test('a network failure names the server address and how to start it', async () 
   const fetch = jest.fn(async () => { throw new TypeError('Network request failed'); });
   const api = createLearningApi({ baseUrl: 'http://127.0.0.1:3001', fetch });
   await expect(api.createLearner()).rejects.toMatchObject({
-    message: "Can't reach the ParaLLang server at http://127.0.0.1:3001. Start it with npm run dev:server.",
+    message: "Can't reach the Inkspore server at http://127.0.0.1:3001. Start it with npm run dev:server.",
     code: 'SERVER_UNREACHABLE',
     retryable: true,
   });
@@ -50,7 +50,7 @@ test('a 401 for a missing token names the app setting; other errors keep the ser
   const fetch = jest.fn(async () => response(401, { error: { code: 'UNAUTHORIZED', message: 'A valid X-ParaLLang-Token header is required.' } }));
   const api = createLearningApi({ baseUrl: 'http://127.0.0.1:3001', fetch, token: null });
   await expect(api.getWorld('learner-1')).rejects.toMatchObject({
-    message: "The ParaLLang server needs its token. Start Expo with EXPO_PUBLIC_PARALLANG_TOKEN set to the server's PARALLANG_TOKEN.",
+    message: "The Inkspore server needs its token. Start Expo with EXPO_PUBLIC_PARALLANG_TOKEN set to the server's PARALLANG_TOKEN.",
     status: 401, code: 'UNAUTHORIZED',
   });
   const wrong = jest.fn(async () => response(401, { error: { code: 'UNAUTHORIZED', message: 'A valid X-ParaLLang-Token header is required.' } }));

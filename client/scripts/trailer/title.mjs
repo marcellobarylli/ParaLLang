@@ -1,4 +1,4 @@
-// The trailer's last card: "ParaLLang" in the game's own title lettering (index.css: .hud-title strong), in the colour
+// The trailer's last card: "INKSPORE" (the game's name in capitals, the owner 2026-12-02) in the game's own title lettering (index.css: .hud-title strong), in the colour
 // of the spores in the shaft just before it (aesthetic/src/scene/spores.js, #dde8ee; the owner asked for it), drawn by
 // the installed Chrome at the footage's size (1280 x 720, twice over).
 // The owner (2026-12-01): two parallel white lines, alike, as between a line and its translation in the game; they part,
@@ -25,7 +25,7 @@ const browser = await chromium.launch({ channel: 'chrome', headless: true });
 const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 2 });
 await page.setContent(`<!doctype html><html><body style="margin:0;background:transparent;height:100vh;overflow:hidden">
   <div id="card" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)">
-    <strong id="name" style="display:block;font-family:'Courier New',Courier,monospace;font-weight:700;color:#dde8ee;font-size:124px;line-height:1;letter-spacing:.12em;margin-right:-.12em;text-shadow:0 0 18px rgb(221 232 238 / .35)">ParaLLang</strong>
+    <strong id="name" style="display:block;font-family:'Courier New',Courier,monospace;font-weight:700;color:#dde8ee;font-size:124px;line-height:1;letter-spacing:.12em;margin-right:-.12em;text-shadow:0 0 18px rgb(221 232 238 / .35)">INKSPORE</strong>
   </div>
   <i id="top" style="position:absolute;left:50%;top:50%;background:#fff;box-shadow:0 0 14px rgb(255 255 255 / .45)"></i>
   <i id="bottom" style="position:absolute;left:50%;top:50%;background:#fff;box-shadow:0 0 14px rgb(255 255 255 / .45)"></i>

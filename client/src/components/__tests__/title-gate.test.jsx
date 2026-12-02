@@ -28,7 +28,7 @@ test('blocked: "Tap to begin" alone, and the tap plays the music and then shows 
   vi.useFakeTimers({ shouldAdvanceTime: true });
   const titleMusic = fakeTitleMusic(false);
   await showTitle(titleMusic);
-  expect(screen.getByRole('heading', { name: 'ParaLLang' })).toBeTruthy();
+  expect(screen.getByRole('heading', { name: 'Inkspore' })).toBeTruthy();
   expect(screen.queryByRole('button', { name: JOURNEY })).toBeNull();
   const tap = screen.getByRole('button', { name: 'Tap to begin' });
   expect(titleMusic.play).toHaveBeenCalledOnce();

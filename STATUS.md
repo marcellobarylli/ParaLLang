@@ -34,6 +34,31 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-12-02: the game is called Inkspore (the owner, no round)
+
+"ParaLLang" is taken by another company, so the game is now **Inkspore**: a mushroom of ink, whose spores make whoever
+breathes them dream a new language. The owner first chose Inkcap, then dropped it because inkcap.io (a developer tool)
+already uses it. Inkspore had no trademark in the US register or in WIPO's database, nothing on the web, and its .com
+and .game domains were free (checked 2026-12-02; not a legal clearance, and the owner chose not to file a trademark).
+Only what players see was renamed:
+- The title screen and the top bar show the name in capitals, **INKSPORE** (CSS `text-transform`; screen readers read
+  "Inkspore"; `DungeonScreen.jsx`, `index.css`).
+- The page title, the web app manifest, the welcome dialog, a save-file error and two provider-error messages.
+- The iPhone app's display name and header.
+- `LICENSE` ("Inkspore (formerly ParaLLang)").
+Internal names keep "parallang": package names, the Expo slug, the `X-ParaLLang-*` headers, the localStorage keys, the
+`/ParaLLang/` Pages path, the prompts and the docs.
+
+**The trailer's last card says INKSPORE** (`title.mjs`), and its files are `client/public/trailer/inkspore-trailer.*`
+(`portfolio.json` and `assemble.sh` follow). The trailer was filmed again, but the old shots came from several runs and
+their worlds could not be reproduced, so the new trailer is the old one up to its keyframe at 36.8 s (the cut into the
+shaft), joined without re-encoding to the new ending: the spores in the dark and the INKSPORE card. It is 43.9 s. The
+homepage's Art section (`marcellobarylli.github.io/index.html`) points at the new files and says Inkspore.
+
+Tested: client 513 passed; server 734 of 739 passed (the five failures also fail on the unchanged code: two `runner`
+tests, `anthropic.test.js`, `friend-access.test.js` and one friends' route test); the mobile suite does not run on this
+Mac (`expo-audio` is not installed). The title screen was seen in the browser pane, **not on a phone**.
+
 ## Addendum 2026-12-02: a run on a second device by a link code (the owner, no round)
 
 A friend can play the same run on a laptop and a phone. In Settings, Your save, **Link another device** shows a code
