@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { createLearningApi } from '../api/encounter.js';
 import { loadSettings, saveSettings as persistSettings, settingsProblem, SAME_ORIGIN_API } from '../api/settings.js';
 import { LEVELS, clampImmersion, clampVolume, immersionOf, loadDisplay, saveDisplay, volumesOf, waitModeOf } from '../display.js';
-import { LANGUAGE_KEY, LANGUAGE_SAID_KEY, LEVEL_KEY, NEW_GAME_KEY, SHARE_KEY, chooseSlot, clearSlot, currentSlot, learnerOf, setSlotLanguage, slotSummaries, slottedStorage } from '../slots.js';
+import { LANGUAGE_KEY, LANGUAGE_SAID_KEY, LEVEL_KEY, NEW_GAME_KEY, SHARE_KEY, SLOT_COUNT, chooseSlot, clearSlot, currentSlot, learnerOf, setSlotLanguage, slotSummaries, slottedStorage } from '../slots.js';
 import { unexploredSites } from '../dungeonModel.js';
 import { spellbookWords } from '../wordPop.js';
 export const POP_SEEN_KEY = 'parallang.popSeen'; // round 232: Word Pop's stack, per save slot
@@ -875,6 +875,47 @@ export function createGameStore({ api: givenApi, storage: baseStorage = browserS
           await get().saveSettings(get().settings, { notice: COPY_LOADED });
           return true;
         } catch (error) { set({ error: `The save could not be loaded: ${error.message}` }); return false; }
+      },
+
+      // Device link codes (2026-12-02): a short code for this run, typed on another device to play the same run there.
+      // The slot's own settings (level, share of the language, place last entered) go with it.
+      linkDevice: async () => {
+        const { learnerId } = get();
+        if (!learnerId || !rawApi.createLink) return { error: 'There is no game in this slot yet.' };
+        const slotSettings = Object.fromEntries([['level', LEVEL_KEY], ['share', SHARE_KEY], ['placeId', PLACE_KEY]]
+          .map(([name, key]) => [name, readSlot(key)]).filter(([, value]) => value));
+        try { return await rawApi.createLink(learnerId, slotSettings); }
+        catch (error) { return { error: error.message }; }
+      },
+      // A code from another device: its run is played here from now on. It goes into this slot when this slot's game
+      // has not set out yet, else into the first empty slot; a run this browser already holds is switched to. The page
+      // reloads into it. The slot is chosen before the code is used, since a code works once.
+      joinRun: async (code) => {
+        if (!rawApi.redeemLink) return { error: 'This server cannot link devices.' };
+        const unstarted = !readSlot(LEARNER_KEY) || readSlot(NEW_GAME_KEY) === '1';
+        const empty = Array.from({ length: SLOT_COUNT }, (_, index) => index + 1).find((each) => !learnerOf(baseStorage, each));
+        const target = unstarted ? slot : empty;
+        if (!target) return { error: 'All three save slots hold games. Delete one, then type the code again.' };
+        let run;
+        try { run = await rawApi.redeemLink(code); }
+        catch (error) { return { error: error.message }; }
+        const held = Array.from({ length: SLOT_COUNT }, (_, index) => index + 1).find((each) => learnerOf(baseStorage, each) === run.learnerId);
+        if (held) {
+          if (held === slot) return { error: 'This slot already plays that game.' };
+          chooseSlot(baseStorage, held);
+          reload();
+          return { reloading: true };
+        }
+        // This slot's own new game, made when the title came up, is removed from the server as a new language's is.
+        const unused = target === slot ? readSlot(LEARNER_KEY) : null;
+        if (unused && rawApi.deleteLearner) { try { await rawApi.deleteLearner(unused); } catch { /* an empty save left on the server */ } }
+        clearSlot(baseStorage, target, { current: true });
+        const into = slottedStorage(baseStorage, target);
+        const kept = { [LEARNER_KEY]: run.learnerId, [LANGUAGE_KEY]: run.language, [LANGUAGE_SAID_KEY]: '1', [LEVEL_KEY]: run.slot?.level, [SHARE_KEY]: run.slot?.share, [PLACE_KEY]: run.slot?.placeId, [BACKUP_KEY]: run.copy ? JSON.stringify(run.copy) : null };
+        for (const [key, value] of Object.entries(kept)) if (value) { try { into?.setItem?.(key, value); } catch { /* private mode, or no room for the copy */ } }
+        chooseSlot(baseStorage, target);
+        reload();
+        return { reloading: true, slot: target };
       },
 
       // Round 174: after a conversation is complete, the player may go on talking; nothing more is counted.

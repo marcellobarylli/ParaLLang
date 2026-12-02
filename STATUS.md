@@ -34,6 +34,21 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-12-02: a run on a second device by a link code (the owner, no round)
+
+A friend can play the same run on a laptop and a phone. In Settings, Your save, **Link another device** shows a code
+of six letters and digits (no 0, O, 1, I or L), good once and for ten minutes; on the other device, Menu, Save slots,
+**Join a game from another device** takes it (any case, with or without the dash) and the page reloads into that run.
+It goes into the slot in use when that slot's game has not set out, else into the first empty slot (with all three
+full the code is not spent and the player is told to delete one); a run the browser already holds is switched to.
+The slot's level, share of the language and place, and a fresh copy of the save, come along; the unused new game the
+title had made is removed from the server. Both devices then play one learner on the server: play on one at a time.
+The server keeps the codes in memory (`server/src/link-codes.js`, routes `POST /api/link` and `/api/link/redeem`
+outside the language routes, behind the friend code); a new code for a run replaces the old one, and ten wrong codes
+from one address (hashed) in ten minutes are refused for a while. A restart loses the codes: make another. Tested
+(server 746, client 511), and joined between two origins in the browser pane against the scripted server; **not on a
+phone**. **Merged to `main`** on the owner's word.
+
 ## Addendum 2026-12-02: round 259, the road's looks, the gate from the map, Ta Prohm in the land
 
 On arriving at a site the tracks to all its neighbours are laid at once (a new game has a road from its first site),

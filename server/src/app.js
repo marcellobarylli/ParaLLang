@@ -5,6 +5,7 @@ import { createEncounterRouter } from './routes/encounter.js';
 import { AppError, OUTDATED_CLIENT, requireClient } from './errors.js';
 import { currentRequest, requestContext } from './request-context.js';
 import { clientAddress } from './players.js';
+import { LinkCodes } from './link-codes.js';
 
 const digest = (value) => createHash('sha256').update(String(value)).digest();
 
@@ -39,7 +40,7 @@ export const GEMINI_KEY_HEADER = 'X-Gemini-Key';
 // every client before round 181 did. A language the server does not play is refused, not swapped for another.
 export const LANGUAGE_HEADER = 'X-ParaLLang-Language';
 
-export function createApp({ service, services: given = null, defaultLanguage = null, logger = console, token = null, friendCode = null, saves = null, narratorVoice = null, demo = false, players = null, cloudflare = false }) {
+export function createApp({ service, services: given = null, defaultLanguage = null, logger = console, token = null, friendCode = null, saves = null, narratorVoice = null, demo = false, players = null, cloudflare = false, links = new LinkCodes() }) {
   // A service without content (a test's stub) plays under its own key and lists no language.
   const services = new Map(given ? Object.entries(given) : [[service.content?.language?.code ?? 'default', service]]);
   const fallback = defaultLanguage && services.has(defaultLanguage) ? defaultLanguage : services.keys().next().value;
@@ -60,6 +61,36 @@ export function createApp({ service, services: given = null, defaultLanguage = n
     if (currentRequest()?.access !== 'owner' || !token) return next(new AppError('The player counts are the owner\'s.', { status: 403, code: 'OWNER_ONLY' }));
     if (!players) return next(new AppError('This server does not count players.', { status: 404, code: 'NO_STATS' }));
     return res.json(players.stats());
+  });
+  // Device link codes (link-codes.js, 2026-12-02): a device asks for a code for its run (in its game's language), and
+  // another device trades the code for that run: the learner id, the language, the slot's own settings and a fresh
+  // copy of the save for its browser. Both routes stand outside the language's routes, since the second device does
+  // not yet know the language. Wrong guesses are counted per address (hashed; never kept as it is).
+  const guesser = (req) => {
+    const address = clientAddress(req, { cloudflare });
+    return players?.hash ? players.hash(address) : digest(address).toString('hex').slice(0, 16);
+  };
+  app.post('/api/link', express.json({ limit: '4kb' }), async (req, res, next) => {
+    try {
+      const language = req.get(LANGUAGE_HEADER)?.trim().toLowerCase() || fallback;
+      const service = services.get(language);
+      if (!service) throw new AppError(`This server does not play the language "${language}".`, { status: 400, code: 'LANGUAGE_UNAVAILABLE' });
+      const learnerId = req.get('X-Learner-Id');
+      await service.exportSave(learnerId); // a learner the server does not hold is refused, as on every other route
+      res.json(links.create({ learnerId, language, slot: req.body?.slot }));
+    } catch (error) { next(error); }
+  });
+  app.post('/api/link/redeem', express.json({ limit: '4kb' }), async (req, res, next) => {
+    try {
+      const who = guesser(req);
+      if (links.blocked(who)) throw new AppError('Too many codes that were not right. Wait ten minutes and try again.', { status: 429, code: 'LINK_GUESSES' });
+      const run = links.redeem(req.body?.code, who);
+      if (!run) throw new AppError('That code is not in use. A code works once, for ten minutes: make a new one on the other device.', { status: 404, code: 'LINK_UNKNOWN' });
+      let copy;
+      try { copy = await services.get(run.language).exportSave(run.learnerId); }
+      catch { throw new AppError('The server no longer holds that run. Open it on the other device first, then make a new code.', { status: 404, code: 'LINK_RUN_LOST' }); }
+      res.json({ ...run, copy });
+    } catch (error) { next(error); }
   });
   // Round 202: the narrator's hosted voice. The text to read comes in, a sound file goes out; a friend's own Gemini
   // key is used when they sent one. Without a voice (no key on the server) the answer is NARRATOR_UNAVAILABLE and the

@@ -82,7 +82,32 @@ export function jumpTargets(curriculum, streamlined = true) {
   return targets;
 }
 
-export default function SettingsSheet({ settings, onSave, onClose, dev = false, onDev = null, curriculum = null, onJump = null, jumping = false, spacing = 1, onSpacing = null, panelOpacity = PANEL_OPACITY.default, onPanelOpacity, tiltLook = false, onTiltLook, beginner = true, onBeginner, light = true, onLight, follow = true, onFollow = null, wordReveal = true, onWordReveal = null, waitMode = WAIT_MODES[0].id, onWaitMode = null, glitch = false, onGlitch = null, streamlined = true, onStreamlined, immersion = IMMERSION.default, onImmersion, immersionAuto = false, onImmersionAuto = null, languageName = null, music = true, onMusic, musicSupported = true, voices = true, onVoices, narrator = true, onNarrator = null, narratorVoice = NARRATOR_VOICES[0].id, onNarratorVoice = null, speechSupport = { speak: true, listen: true }, volume = null, onVolume = null, site = SITE, savedAt = null, onExportCopy = null, onImportCopy = null, saveStore = null }) {
+// Device link codes (2026-12-02): a short code that lets another device play this game. The code is shown until it
+// runs out; another press makes a new one (the old one stops working).
+function LinkDevice({ onLink }) {
+  const [link, setLink] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const make = async () => {
+    setBusy(true);
+    setLink(await onLink());
+    setBusy(false);
+  };
+  const until = link?.expiresAt ? new Date(link.expiresAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : null;
+  return (
+    <div className="link-device">
+      <button type="button" className="secondary-button" onClick={make} disabled={busy}>{busy ? 'Making a code…' : link?.code ? 'Make a new code' : 'Link another device'}</button>
+      {link?.code && (
+        <>
+          <p className="link-code" aria-label={`Link code ${link.code.split('').join(' ')}`}>{link.code}</p>
+          <small role="status">On the other device, open the game and go to Menu, Save slots, Join from another device, and type this code. It works once, until {until}. Both devices then play this same game: play on one at a time.</small>
+        </>
+      )}
+      {link?.error && <small role="alert">{link.error}</small>}
+    </div>
+  );
+}
+
+export default function SettingsSheet({ settings, onSave, onClose, dev = false, onDev = null, curriculum = null, onJump = null, jumping = false, spacing = 1, onSpacing = null, panelOpacity = PANEL_OPACITY.default, onPanelOpacity, tiltLook = false, onTiltLook, beginner = true, onBeginner, light = true, onLight, follow = true, onFollow = null, wordReveal = true, onWordReveal = null, waitMode = WAIT_MODES[0].id, onWaitMode = null, glitch = false, onGlitch = null, streamlined = true, onStreamlined, immersion = IMMERSION.default, onImmersion, immersionAuto = false, onImmersionAuto = null, languageName = null, music = true, onMusic, musicSupported = true, voices = true, onVoices, narrator = true, onNarrator = null, narratorVoice = NARRATOR_VOICES[0].id, onNarratorVoice = null, speechSupport = { speak: true, listen: true }, volume = null, onVolume = null, site = SITE, savedAt = null, onExportCopy = null, onImportCopy = null, saveStore = null, onLinkDevice = null }) {
   const immersionPercent = Math.round(clampImmersion(immersion) * 100);
   const [serverUrl, setServerUrl] = useState(settings.serverUrl);
   const [token, setToken] = useState(settings.token);
@@ -324,6 +349,7 @@ export default function SettingsSheet({ settings, onSave, onClose, dev = false, 
               <label className="secondary-button file-button">Load from a file<input type="file" accept="application/json,.json" onChange={upload} className="sr-only" /></label>
             </div>
             {copyNote && <small role="status">{copyNote}</small>}
+            {onLinkDevice && <LinkDevice onLink={onLinkDevice} />}
             <SaveGuide store={saveStore} serverUrl={settings.serverUrl} />
           </Group>
         )}

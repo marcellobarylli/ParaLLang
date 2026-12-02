@@ -15,7 +15,36 @@ const savedLine = (entry, nameOf) => {
   return parts.length ? parts.join(' · ') : 'A game';
 };
 
-export default function SaveSlots({ slots, languages = null, onSwitch, onDelete, onClose }) {
+// Device link codes (2026-12-02): a code made on another device (Settings, Your save, Link another device) brings its
+// game here. The page reloads into it.
+function JoinRun({ onJoin }) {
+  const [code, setCode] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(null);
+  const join = async (event) => {
+    event.preventDefault();
+    setBusy(true);
+    setError(null);
+    const result = await onJoin(code);
+    if (result?.reloading) return;
+    setBusy(false);
+    setError(result?.error ?? 'The game could not be joined.');
+  };
+  return (
+    <form className="join-run" onSubmit={join}>
+      <label htmlFor="join-code"><strong>Join a game from another device</strong></label>
+      <small>On the device that has the game, open Settings, Your save, Link another device, and type the code it shows here.</small>
+      <div className="button-row">
+        <input id="join-code" type="text" autoComplete="off" autoCapitalize="characters" autoCorrect="off" spellCheck="false" maxLength={11}
+          placeholder="ABC-DEF" value={code} onChange={(event) => setCode(event.target.value)} disabled={busy} />
+        <button type="submit" className="primary-button" disabled={busy || code.replace(/[^A-Za-z0-9]/g, '').length < 6}>{busy ? 'Joining…' : 'Join'}</button>
+      </div>
+      {error && <small role="alert">{error}</small>}
+    </form>
+  );
+}
+
+export default function SaveSlots({ slots, languages = null, onSwitch, onDelete, onClose, onJoin = null }) {
   const [confirming, setConfirming] = useState(null);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState(null);
@@ -64,6 +93,7 @@ export default function SaveSlots({ slots, languages = null, onSwitch, onDelete,
           ))}
         </ul>
         {note && <small role="status">{note}</small>}
+        {onJoin && <JoinRun onJoin={onJoin} />}
         <div className="button-row"><button type="button" className="secondary-button" onClick={onClose}>Close</button></div>
       </section>
     </div>

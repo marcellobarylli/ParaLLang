@@ -80,6 +80,9 @@ export function createLearningApi({ getSettings = () => loadSettings(), getGemin
     // Round 146: the server's health check, which says where it keeps its saves (round 145). No token is needed.
     getHealth: () => request('/api/health'),
     restoreSave: (copy) => request('/api/save/restore', { method: 'POST', body: copy }),
+    // Device link codes (2026-12-02): a code for this run, and a code from another device traded for its run.
+    createLink: (learnerId, slot = {}) => request('/api/link', { learnerId, method: 'POST', body: { slot } }),
+    redeemLink: (code) => request('/api/link/redeem', { method: 'POST', body: { code } }),
     // Round 119: the map and the run on it. (The bare path is the one the client of rounds 115 to 118 read; the
     // server answers it with a note to reload.)
     getDungeon: (learnerId, dungeonId) => request(`/api/dungeons/${encodeURIComponent(dungeonId)}/map?client=${CLIENT_CONTRACT}`, { learnerId }),
