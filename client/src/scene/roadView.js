@@ -727,6 +727,8 @@ export function createRoadView(canvas, { seed, spacing = 1, pulled = [], ruins: 
     director.look(lookSource?.look); // round 194: tilt to look, at a hold
     // Round 247: the default view holds the figure, its ground and the sky in what no panel covers.
     director.frame({ share: freeRect(insets, size.width, size.height).height / size.height, tilt: Boolean(lookSource) && !lookSource.idle }); // round 259: a mouse's look sways until dragged
+    // 2026-12-06 (the owner): in a fight (Word Slash, the 3D Word Pop, an exchange played) the camera steps in.
+    director.fight(duelWanted.on && !cine && !fin && (wordSlash.playing || wordThrow.playing || Boolean(duel.state.exchange)));
     const pose = director.update(dt);
     // Round 255: on the surface the descent's and the rise's camera has the shot.
     const scripted = cine ? surfacePose(dt, pose) : fin ? finaleSurface(dt) : null; // round 256: the finale's too
@@ -840,6 +842,7 @@ export function createRoadView(canvas, { seed, spacing = 1, pulled = [], ruins: 
     } else duel.setOpponent(null);
     duel.setActive(duelWanted.on && duelWanted.active && !cine && !fin);
     duel.setLowered(wordThrow.playing); // the player's sword lowered while words are thrown
+    duel.setNear(director.close); // 2026-12-06: and held nearer the eye in a fight
     if (duelWanted.on && duelWanted.down && duel.state.opponent && duel.state.down === null && !duel.state.exchange) duel.play({ down: true });
     duel.update(dt);
     wordThrow.update(dt);
@@ -1051,7 +1054,7 @@ export function createRoadView(canvas, { seed, spacing = 1, pulled = [], ruins: 
     get boidStats() { return boids.stats; },
     get hunters() { return boids.hunters; }, // round 248
     /** What the scene holds now, for the playthrough script. */
-    get stats() { return { frame: { ...director.framing, free: freeRect(insets, size.width, size.height) }, mushrooms: rings.triangles, sinking: sinking ? Math.min(1, sinking.t / (HOLE.open + SINK.seconds + HOLE.close)) : null,
+    get stats() { return { frame: { ...director.framing, free: freeRect(insets, size.width, size.height), close: director.close }, mushrooms: rings.triangles, sinking: sinking ? Math.min(1, sinking.t / (HOLE.open + SINK.seconds + HOLE.close)) : null,
       // Round 243: the hole (how far open, 0 to 1, or null), the follower coming up (seconds in, and how far up), and the triangles of the abyss's fog.
       hole: sinking?.hole ? sinking.hole.group.scale.x : rising ? rising.hole.group.scale.x : null,
       rising: rising ? { seconds: rising.t, up: smooth01((rising.t - HOLE.watch) / SINK.seconds), shown: figures.get(rising.site)?.group.visible === true } : null,

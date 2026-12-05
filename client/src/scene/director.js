@@ -32,6 +32,9 @@ const TARGET_LIFT = EYE - 0.25; // where on a site (and on the path ahead) the c
 // Round 116: how the conversation shapes a hold at a site.
 export const ENGAGE_MAX = 0.35; // at a resolved site the camera stands this fraction of the way in to it
 const ENGAGE_TAU = 0.7; // seconds, the ease of a step in
+// 2026-12-06 (the owner): in a fight (Word Slash, the 3D Word Pop, an exchange played) the camera steps in to this
+// many metres from the site's figure, over `in` seconds, and back over `out`.
+export const FIGHT_STAND = Object.freeze({ distance: 3.2, in: 0.8, out: 1.1 });
 // Round 125: the look a tilt may ask for (the host's tilt.js keeps inside it), and how it is applied.
 // Round 200: the road's free look (tilt.js FREE_LOOK, round 199): 135 degrees to either side and up or down to just
 // short of the vertical, eased quickly (0.25 and 0.18 rad, eased over 0.12 s, before).
@@ -331,8 +334,15 @@ export function createDirector({ dungeon, heightAt = () => 0, fov = 60, aspect =
   // Round 125: the phone's tilt. `looked` eases to `look`. It is the player's hand, not the conversation's, so a new
   // state keeps it; it shapes a hold from zero, `held` seconds in, so a hold still joins its transition.
   const tilt = { look: { yaw: 0, pitch: 0 }, looked: { yaw: 0, pitch: 0 } };
+  const fight = { on: false, close: 0 }; // 2026-12-06: a fight's step in; a new state keeps it, as the tilt
   const shaped = (hold, index, held) => {
-    const along = clamp(ENGAGE_MAX * react.engaged + beatNow(), -0.08, ENGAGE_MAX + 0.06);
+    let along = clamp(ENGAGE_MAX * react.engaged + beatNow(), -0.08, ENGAGE_MAX + 0.06);
+    if (fight.close > 0) {
+      const site = sitePoint(index);
+      const away = Math.hypot(hold.position[0] - site[0], hold.position[1] - site[1], hold.position[2] - site[2]);
+      const stepIn = clamp(1 - FIGHT_STAND.distance / Math.max(1e-6, away), 0, 1);
+      along = lerp(along, Math.max(along, stepIn), fight.close * fight.close * (3 - 2 * fight.close)); // smoothstep
+    }
     const weight = held > 0 ? 1 - Math.exp(-held / LOOK_IN) : 0;
     return turned({ position: lerp3(hold.position, sitePoint(index), along), target: hold.target }, tilt.looked.yaw * weight, tilt.looked.pitch * weight);
   };
@@ -441,6 +451,7 @@ export function createDirector({ dungeon, heightAt = () => 0, fov = 60, aspect =
       const step = Math.max(0, dt);
       react.engaged += (react.level - react.engaged) * (1 - Math.exp(-step / ENGAGE_TAU));
       react.beatAge += step;
+      fight.close = fight.on ? Math.min(1, fight.close + step / FIGHT_STAND.in) : Math.max(0, fight.close - step / FIGHT_STAND.out);
       const ease = 1 - Math.exp(-step / LOOK_TAU);
       tilt.looked.yaw += (tilt.look.yaw - tilt.looked.yaw) * ease;
       tilt.looked.pitch += (tilt.look.pitch - tilt.looked.pitch) * ease;
@@ -454,6 +465,9 @@ export function createDirector({ dungeon, heightAt = () => 0, fov = 60, aspect =
     /** A verdict: 'pass' and 'resolved' push in briefly, 'fail' pulls back. */
     beat(kind) { if (BEAT[kind]) Object.assign(react, { beat: BEAT[kind], beatAge: 0 }); return api; },
     get reaction() { return { level: react.level, engaged: react.engaged }; },
+    /** 2026-12-06 (the owner): whether a fight is on (Word Slash, the 3D Word Pop, an exchange): a hold steps in. */
+    fight(on) { fight.on = Boolean(on); return api; },
+    get close() { return fight.close; },
     /** Round 125: the turn of the line of sight a tilt asks for, in radians: `yaw` to the left, `pitch` up. It shapes a hold at a site. */
     look({ yaw = 0, pitch = 0 } = {}) {
       tilt.look = { yaw: clamp(Number(yaw) || 0, -LOOK_MAX.yaw, LOOK_MAX.yaw), pitch: clamp(Number(pitch) || 0, -LOOK_MAX.pitch, LOOK_MAX.pitch) };
