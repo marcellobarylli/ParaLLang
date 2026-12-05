@@ -96,7 +96,7 @@ const hollowSpread = (spacing = 1) => {
  *                        landscape (farLand.js) fills the view beyond the built ground; once the camera is down
  *                        that sheet is thrown away.
  */
-export function createRoadView(canvas, { seed, spacing = 1, pulled = [], ruins: ruinsAtStart = [], onArrive = () => {}, onRisen = () => {}, onThunder = () => {}, onDescended = () => {}, onAscended = () => {}, onFinaleLine = () => {}, onFinaleLanded = () => {}, onFinaleEnded = () => {}, onWound = () => {}, reducedMotion = false, cloaks: cloaksAtStart = false, now = () => Date.now() } = {}) {
+export function createRoadView(canvas, { seed, spacing = 1, pulled = [], ruins: ruinsAtStart = [], onArrive = () => {}, onRisen = () => {}, onThunder = () => {}, onDescended = () => {}, onAscended = () => {}, onFinaleLine = () => {}, onFinaleLanded = () => {}, onFinaleEnded = () => {}, onWound = () => {}, onDuelSound = () => {}, reducedMotion = false, cloaks: cloaksAtStart = false, now = () => Date.now() } = {}) {
   // Round 213 (issue #23): the land with the pulls the learner has watched; a new pull is a new view.
   const land = landOf(seed, pulled, spacing); // round 255: the graph's spacing
   const { terrain, graph } = land;
@@ -149,7 +149,7 @@ export function createRoadView(canvas, { seed, spacing = 1, pulled = [], ruins: 
   const effects = createWeatherEffects(world, { terrain, reducedMotion });
   // Round 244: flocks of boids, slow, round the camera; they keep off the ground, the trees and the mushrooms.
   // 2026-12-05 (the owner): the duel: the player's sword in first person and the character's in its hand (duel.js).
-  const duel = createDuel({ scene: world.scene, camera, materials: world.materials, frame: () => ({ ...freeRect(insets, size.width, size.height), viewWidth: size.width, viewHeight: size.height }), onWound: () => onWound() });
+  const duel = createDuel({ scene: world.scene, camera, materials: world.materials, frame: () => ({ ...freeRect(insets, size.width, size.height), viewWidth: size.width, viewHeight: size.height }), onWound: () => onWound(), onSound: (kind, delay) => onDuelSound(kind, delay) });
   // 2026-12-05 (the owner): the 3D Word Pop, played at the character talked to while a reply is on its way.
   const wordThrow = createWordThrow({ scene: world.scene, camera, materials: world.materials, duel, canvasRect: () => canvas.getBoundingClientRect() });
   // 2026-12-05 (the owner): Word Slash: a tap on the right word strikes the character, a wrong one lets its blow through.

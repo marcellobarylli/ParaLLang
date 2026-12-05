@@ -34,6 +34,37 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-12-05: the fight is seen and heard; Word Slash the default (the owner, no round)
+
+The owner asked to see the duel: once the reply has come, the text should wait until the exchange has been played
+(they attack, you block, you strike back), with sounds. Word Slash, with its animations and sounds, is the default.
+
+- **The fight before the text.** A verdict of a duel is fought before it is shown (`fightPendingOf` and `fighting` in
+  `EncounterSheet`, `client/src/components/DungeonScreen.jsx`). Once the reply is in and the wait game is over (or at
+  once, with "Nothing"), the panel goes away (`.sheet.fighting`) and the view plays the answer's exchange: the
+  character's lunge, the parry or the blow that gets through, the strike back after a question, the fall on the last
+  heart. The panel comes back after `duelLength` (`client/src/scene/duel.js`): 1.05 s for a block, 1.9 s with a strike,
+  2.4 s with the fall. The exchange is held back until then (`duelView` in `DungeonScreen`), so a reply that comes under
+  Word Slash is no longer played under it, and the swords stay drawn through the winning exchange (before, the
+  character sank at once). The store keeps `fightBeat` and `foughtBeat`.
+- **Sounds.** `createDuel` takes `onSound(kind, delay)` and calls it at each event of an exchange (`DUEL_SOUNDS`): a
+  whoosh as the character's blade comes down, a clang on the block, a body blow when its blow gets through, a whoosh
+  and a hit for the player's strike (a heavier one with a chime for a critical), a thud and a sword's clatter for the
+  fall; a thrown word's hit too. `ambience.clash(kind, delay)` makes them on the spot with Web Audio (`AMBIENCE.sword`:
+  struck-blade partials, falling sines, swept noise) on the Effects volume. Word Slash's strikes and wounds are the
+  duel's, so they are heard too.
+- **Word Slash the default.** It is first in `WAIT_MODES`. The choice is stored as `waitPick`; a stored `wait` of
+  'pop' was every display's default and now reads as Word Slash ('meditation' and 'invaders' are kept). Without a
+  duel, Word Pop is played as before. The 3D Word Pop, switched on, is still played over the default.
+- **Fixed.** The design-variants move earlier today cut the opening of a JSX comment in `SettingsSheet.jsx`, so its
+  text showed in "Display and controls". It is restored, and a test checks the sheet shows no `*/`.
+
+Tests pass (server 774, client 556, aesthetic 148, mobile 320). `client/scripts/word-slash-check.mjs`, run with no wait
+mode set, played Word Slash, then saw the panel away while the exchange played and back after it (15 checks, 0
+problems); `word-throw-check.mjs` passes. `word-pop-check.mjs` fails at "the reply has come and the game goes on" (a
+second Word Pop group, the offline encounter's, is on the page); it fails the same way on the build deployed before
+this change. **Not seen or heard on a phone.** **Merged to `main` and deployed** on the owner's word.
+
 ## Addendum 2026-12-05: design variants moved to Developer (the owner, no round)
 
 The owner asked to unclutter Settings by moving the switches that choose between the default design and a kept

@@ -154,7 +154,7 @@ function beacon([x, z], heightAt) {
 // (shortened by mist in the proportion the road's is). Without a seed the level keeps its fixed preset, as before.
 const GLITCH_SWAY = 0.12; // round 205: the most the wind may tear at a level's leaves; in a gale they would fill the whole view
 const CLOUDS_BELOW = 45; // metres of camera over its target above which the low clouds are hidden: the map is seen from above
-export function createLevelView(canvas, { dungeon, onArrive = () => {}, onThunder = () => {}, onWound = () => {}, reducedMotion = false, seed = null, now = () => Date.now(), glitch = false } = {}) {
+export function createLevelView(canvas, { dungeon, onArrive = () => {}, onThunder = () => {}, onWound = () => {}, onDuelSound = () => {}, reducedMotion = false, seed = null, now = () => Date.now(), glitch = false } = {}) {
   const level = LEVELS[dungeon.level];
   if (!level) throw new Error(`No level view for "${dungeon.level}"`);
   const renderer = new WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
@@ -212,7 +212,7 @@ export function createLevelView(canvas, { dungeon, onArrive = () => {}, onThunde
   world.scene.add(markers);
   // 2026-12-05 (the owner): the duel with the character at the site the camera holds at (duel.js). The level's figures
   // turn their +z to the camera.
-  const duel = createDuel({ scene: world.scene, camera, materials: world.materials, frame: () => ({ ...freeRect(insets, size.width, size.height), viewWidth: size.width, viewHeight: size.height }), onWound: () => onWound() });
+  const duel = createDuel({ scene: world.scene, camera, materials: world.materials, frame: () => ({ ...freeRect(insets, size.width, size.height), viewWidth: size.width, viewHeight: size.height }), onWound: () => onWound(), onSound: (kind, delay) => onDuelSound(kind, delay) });
   // 2026-12-05 (the owner): the 3D Word Pop, played at the character talked to while a reply is on its way.
   const wordThrow = createWordThrow({ scene: world.scene, camera, materials: world.materials, duel, canvasRect: () => canvas.getBoundingClientRect() });
   // 2026-12-05 (the owner): Word Slash: a tap on the right word strikes the character, a wrong one lets its blow through.

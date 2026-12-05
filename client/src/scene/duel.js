@@ -74,6 +74,23 @@ export function foePose(t, { deflected = true, struck = false, won = false, crit
   return pose;
 }
 
+// 2026-12-05 (the owner): the sounds of an exchange, by its events: [kind, delay in seconds]. The lunge's whoosh is
+// heard as the blade comes down (it lands at foeHit); the fall's thud as the knees touch the ground.
+export const DUEL_SOUNDS = Object.freeze({
+  lunge: ['whoosh', 0.2], parry: ['clang', 0], wound: ['wound', 0], swing: ['whoosh', 0.1], strike: ['hit', 0], fall: ['fall', 0.45],
+});
+
+/**
+ * 2026-12-05 (the owner): how long an exchange is watched before the reply's text comes back, in seconds: the lunge and
+ * the parry (or the wound); the player's strike after them when there was one; the character on its knees when it
+ * was beaten. Pure.
+ */
+export function duelLength({ struck = false, won = false } = {}) {
+  if (struck && won) return DUEL_TIMES.fall + 0.85;
+  if (struck) return DUEL_TIMES.playerHit + 0.6;
+  return 1.05;
+}
+
 /** 2026-12-05: a character hit by a thrown word (the 3D Word Pop), `t` seconds after: a short jolt back. Pure. */
 export function flinchPose(t) {
   const k = pulse(t, 0, 0.06, 0.5);
@@ -202,14 +219,15 @@ function overlayMaterial(plain) {
 /**
  * The duel in a view. `scene` and `camera` are the view's; `materials` the world's (the plain one). `frame()` gives
  * the part of the screen the interface leaves free ({ width, height, centreX, centreY } in pixels) and the screen's
- * { viewWidth, viewHeight }. `onWound` is called when the character's lunge gets through (the page flashes red).
+ * { viewWidth, viewHeight }. `onWound` is called when the character's lunge gets through (the page flashes red);
+ * `onSound(kind, delay)` at each event of an exchange, for its sound (DUEL_SOUNDS; 'critical' for a critical's strike).
  *
  *   setOpponent(group, { facing, height })  the figure talked to ('x' or 'z' for the way it faces), or null
  *   setActive(on)                            the player's sword shown and the character on guard
  *   play({ deflected, struck, won })         one exchange; `down: true` instead shows the character beaten at once
  *   update(dt)                               once a frame, after the camera is placed and before the scene is drawn
  */
-export function createDuel({ scene, camera, materials, frame, onWound = () => {} }) {
+export function createDuel({ scene, camera, materials, frame, onWound = () => {}, onSound = () => {} }) {
   const holder = new Group();
   holder.name = 'duel-first-person';
   holder.visible = false;
@@ -290,7 +308,15 @@ export function createDuel({ scene, camera, materials, frame, onWound = () => {}
     if (k >= 1) effect.mesh.visible = false;
   }
 
+  function sound(kind) {
+    const [name, delay] = DUEL_SOUNDS[kind] ?? [];
+    if (!name) return;
+    const critical = kind === 'strike' && exchange?.outcome?.critical === true;
+    try { onSound(critical ? 'critical' : name, delay); } catch { /* a sound is never worth a broken frame */ }
+  }
+
   function fire(kind) {
+    sound(kind);
     if (kind === 'parry') {
       // Where the blades meet: on the way from the eye to the character's sword hand, an arm's length out.
       if (foe) {
@@ -351,6 +377,7 @@ export function createDuel({ scene, camera, materials, frame, onWound = () => {}
       if (!foe) return;
       flinchT = 0;
       flinches += 1;
+      try { onSound('hit', 0); } catch { /* the same */ }
       foe.group.updateMatrixWorld(true);
       if (at) sparks.mesh.position.copy(at);
       else sparks.mesh.position.set(0, foe.height * 0.66, 0).applyMatrix4(foe.group.matrixWorld);

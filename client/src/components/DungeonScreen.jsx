@@ -25,6 +25,7 @@ import PullEvent from './PullEvent.jsx';
 import SaveSlots from './SaveSlots.jsx';
 import PartyPanel, { inParty } from './PartyPanel.jsx';
 import { dockInsets } from '../scene/insets.js';
+import { duelLength } from '../scene/duel.js';
 import { ROAD_NAME } from '../atlas.js';
 import Narration, { hasNarration } from './Narration.jsx';
 import Guidebook, { GuideNote } from './Guidebook.jsx';
@@ -550,8 +551,9 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
   const startBreath = () => {
     if (state.display?.breathing === false) return;
     const mode = waitModeOf(state.display?.waitMode);
-    if (mode === 'slash') { setBreath(encounter?.duel && slashRef?.current ? 'slash' : 'pop'); return; }
+    // The experiment, switched on, is played over the default (Word Slash since 2026-12-05).
     if (state.display?.throw3d === true && encounter?.duel && throwRef?.current) { setBreath('throw'); return; }
+    if (mode === 'slash') { setBreath(encounter?.duel && slashRef?.current ? 'slash' : 'pop'); return; }
     if (mode === 'pop' && popEntry) { toldRef.current = popEntry; setBreath('pop-telling'); state.enterGuide?.('pop_wait'); return; }
     if (mode === 'invaders' || mode === 'pop') { setBreath(mode); return; }
     meditate();
@@ -563,10 +565,23 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
   };
   // A request that fails ends the breathing as a reply does; its message waits with it (the screen shows none while
   // `breathingNow` is set).
-  const breathingNow = breath === 'breathing' || breath === 'invaders' || breath === 'pop' || breath === 'throw' || breath === 'slash';
+  // 2026-12-05 (the owner): the fight is seen. Once the reply has come and the wait is over, the panel stays away while
+  // the answer's exchange is played in the 3D view (the character's attack, the block or the blow that gets through,
+  // the strike back after a question, the fall): `fighting`, for duelLength's seconds. The view plays the exchange only
+  // then (duelView, below), and its text comes back after.
+  const fightBeat = fightPendingOf(state);
+  const fighting = !breath && !isLoading && fightBeat !== null;
+  const fightSeconds = duelLength(assessment?.duel ?? {});
+  useEffect(() => {
+    if (!fighting) return undefined;
+    state.startFight?.(fightBeat);
+    const timer = setTimeout(() => state.endFight?.(fightBeat), fightSeconds * 1000);
+    return () => { clearTimeout(timer); state.endFight?.(fightBeat); };
+  }, [fighting, fightBeat]);
+  const breathingNow = breath === 'breathing' || breath === 'invaders' || breath === 'pop' || breath === 'throw' || breath === 'slash' || fighting;
   useEffect(() => { state.setBreathingNow?.(breathingNow); return () => state.setBreathingNow?.(false); }, [breathingNow]);
   const shownKeyRef = useRef(lineKey);
-  if (!breath) shownKeyRef.current = lineKey;
+  if (!breath && !fighting) shownKeyRef.current = lineKey;
   const shownKey = shownKeyRef.current;
   // Round 235 (the owner): a reply in an open conversation is read aloud only once the player has scrolled the text
   // to its bottom. After an answer the panel brings the correction to its top (below), and a voice starting then
@@ -658,7 +673,7 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
     pin.current = { top: element.scrollTop, until: 0 }; // as far as the text allows
   }, [shownKey, encounter?.id, follow]);
   return (
-    <section className={`sheet${breath === 'breathing' ? ' breathing' : ''}${breath === 'pop' || (pop && !resolved) ? ' popping' : ''}${breath === 'throw' || breath === 'slash' ? ' throwing' : ''}`} aria-label={party ? `${name}, your party` : road ? road.title : site?.name ?? 'Conversation'} style={height === null ? undefined : { '--sheet-h': `${height}px` }}>
+    <section className={`sheet${breath === 'breathing' ? ' breathing' : ''}${breath === 'pop' || (pop && !resolved) ? ' popping' : ''}${breath === 'throw' || breath === 'slash' ? ' throwing' : ''}${fighting ? ' fighting' : ''}`} aria-label={party ? `${name}, your party` : road ? road.title : site?.name ?? 'Conversation'} style={height === null ? undefined : { '--sheet-h': `${height}px` }}>
       {/* Round 132: the panel drags from the top bar's edge down to this strip alone. */}
       <SheetHandle height={height} onHeight={onHeight} />
       <header className="sheet-header">
@@ -734,6 +749,17 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
       {breath === 'pop' && <WordPop ready={!isLoading} name={name} load={state.loadWaitWords} seen={state.popSeen} onPop={state.markPopped} onDone={() => setBreath(null)} onEmpty={meditate} />}
     </section>
   );
+}
+
+/**
+ * 2026-12-05 (the owner): the beat whose exchange of the duel is still to be seen (its id), or null: a verdict of a duel
+ * (not Word Pop) that the page has not yet played in full (`foughtBeat`).
+ */
+export function fightPendingOf(state) {
+  const id = state.beat?.id ?? null;
+  if (id === null || id === state.foughtBeat) return null;
+  if (!state.encounter?.duel || state.encounter.pop || !state.assessment?.duel) return null;
+  return id;
 }
 
 // Round 257: why this encounter is Word Pop, above the game; once it is played, the road's way on follows below.
@@ -946,11 +972,18 @@ export default function DungeonScreen({ useStore, speech = browserSpeech(), ambi
   const [wounds, setWounds] = useState(0);
   const duelEncounter = state.encounter && !state.encounter.pop && state.encounter.duel ? state.encounter : null;
   const lastDuel = state.assessment?.duel ?? null;
+  // 2026-12-05 (the owner): an answer's exchange waits for the sheet's fight (fightPendingOf): the reply that comes under a
+  // wait game is not played under it. While it waits the character neither strikes nor falls; while it is fought the
+  // swords stay drawn, though the duel is already won.
+  const fightNow = state.fightBeat !== null && state.fightBeat !== undefined && state.fightBeat === state.beat?.id;
+  const fightHeld = !fightNow && fightPendingOf(state) !== null;
   const duelView = useMemo(() => (duelEncounter ? {
-    on: true, active: duelEncounter.state === 'ongoing', down: duelEncounter.state === 'resolved' && duelEncounter.duel.hearts.foe.left === 0,
+    on: true, active: duelEncounter.state === 'ongoing' || fightNow, down: duelEncounter.state === 'resolved' && duelEncounter.duel.hearts.foe.left === 0 && !fightHeld,
     primed: duelEncounter.state === 'ongoing' && duelEncounter.duel.primed === true,
-    ...(lastDuel ? { beatId: state.beat?.id ?? null, deflected: lastDuel.deflected, struck: lastDuel.struck, won: lastDuel.won, critical: lastDuel.critical === true } : {}),
-  } : null), [duelEncounter?.id, duelEncounter?.state, duelEncounter?.duel?.hearts.foe.left, duelEncounter?.duel?.primed, lastDuel, state.beat?.id]);
+    ...(lastDuel && !fightHeld ? { beatId: state.beat?.id ?? null, deflected: lastDuel.deflected, struck: lastDuel.struck, won: lastDuel.won, critical: lastDuel.critical === true } : {}),
+  } : null), [duelEncounter?.id, duelEncounter?.state, duelEncounter?.duel?.hearts.foe.left, duelEncounter?.duel?.primed, lastDuel, state.beat?.id, fightNow, fightHeld]);
+  // 2026-12-05 (the owner): the duel's sounds, on the Effects volume.
+  const onDuelSound = (kind, delay) => { if (audioWanted && volume.effects > 0) ambience.clash?.(kind, delay); };
   const onWound = () => setWounds((count) => count + 1);
   const throwRef = useRef(null); // 2026-12-05: the view's 3D Word Pop (scene/wordThrow.js), for the conversation's sheet
   const slashRef = useRef(null); // 2026-12-05: and its Word Slash (scene/wordSlash.js)
@@ -1079,16 +1112,16 @@ export default function DungeonScreen({ useStore, speech = browserSpeech(), ambi
     <div className={`app-shell phase-${atTitle ? 'title' : shellPhase}${titleShown ? ' at-title' : ''}${onRoad ? ' on-road' : ''}${state.settingsOpen ? ' settings-open' : ''}`} style={{ '--panel-alpha': state.display?.panelOpacity ?? 0.7 }}>
       {onRoad && legacy
         ? <DungeonView dungeon={legacy.dungeon} phase={legacyPhase} siteIndex={legacy.startIndex} walkFrom={legacyFrom} sites={legacy.sites} insets={insets} onArrive={onLegacyArrive}
-          closed={state.closedObjectives} resolved={state.encounter?.state === 'resolved'} beat={state.beat} tilt={state.display?.tiltLook === true} glitch={state.display?.glitch === true} seed={skySeed} keeper={legacyKeeper} duel={duelView} onWound={onWound} throwRef={throwRef} slashRef={slashRef} onThunder={() => { if (audioWanted) ambience.thunder?.(); }} />
+          closed={state.closedObjectives} resolved={state.encounter?.state === 'resolved'} beat={state.beat} tilt={state.display?.tiltLook === true} glitch={state.display?.glitch === true} seed={skySeed} keeper={legacyKeeper} duel={duelView} onWound={onWound} onDuelSound={onDuelSound} throwRef={throwRef} slashRef={slashRef} onThunder={() => { if (audioWanted) ambience.thunder?.(); }} />
         : onRoad || atTitle
         ? <RoadView road={state.road} seed={state.titleSeed} titlePulled={state.titlePulled} title={titleSite} shown={state.roadShown} arrival={state.roadArrival} from={state.roadFrom} talking={roadTalking || apparitionNow || (state.roadPhase === 'hub' && Boolean(state.road?.current))} insets={insets} onArrive={state.onRoadArrived} onThunder={() => { if (audioWanted) ambience.thunder?.(); }}
           closed={state.closedObjectives} resolved={state.encounter?.state === 'resolved'} beat={state.beat} tilt={state.display?.tiltLook === true}
           veiled={followerComing} apparition={apparitionNow ? state.roadApparition : null} onRisen={state.onRoadRisen}
           below={['descent', 'ascent'].includes(state.roadBelow) ? state.roadBelow : null} belowSkip={state.roadBelowSkip} onDescended={state.onRoadDescended} onAscended={state.onRoadAscended}
           finale={['flight', 'fading'].includes(state.roadFinale) ? state.roadFinale : state.roadFinale === 'ended' ? 'ended' : null} finaleSkip={state.roadFinaleSkip} finaleWalk={state.road?.finale?.walk ?? null}
-          onFinaleLine={state.onRoadFinaleLine} onFinaleLanded={state.onRoadFinaleLanded} onFinaleEnded={state.onRoadFinaleEnded} cloaks={state.display?.cloaks === true} duel={duelView} onWound={onWound} throwRef={throwRef} slashRef={slashRef} />
+          onFinaleLine={state.onRoadFinaleLine} onFinaleLanded={state.onRoadFinaleLanded} onFinaleEnded={state.onRoadFinaleEnded} cloaks={state.display?.cloaks === true} duel={duelView} onWound={onWound} onDuelSound={onDuelSound} throwRef={throwRef} slashRef={slashRef} />
         : <DungeonView dungeon={dungeon} phase={phase} siteIndex={siteIndex} walkFrom={state.walkFrom} sites={sites} insets={insets} onArrive={state.onCameraArrived}
-          closed={state.closedObjectives} resolved={state.encounter?.state === 'resolved'} beat={state.beat} tilt={state.display?.tiltLook === true} glitch={state.display?.glitch === true} seed={skySeed} duel={duelView} onWound={onWound} throwRef={throwRef} slashRef={slashRef} onThunder={() => { if (audioWanted) ambience.thunder?.(); }} />}
+          closed={state.closedObjectives} resolved={state.encounter?.state === 'resolved'} beat={state.beat} tilt={state.display?.tiltLook === true} glitch={state.display?.glitch === true} seed={skySeed} duel={duelView} onWound={onWound} onDuelSound={onDuelSound} throwRef={throwRef} slashRef={slashRef} onThunder={() => { if (audioWanted) ambience.thunder?.(); }} />}
       {wounds > 0 && <div key={wounds} className="duel-wound" aria-hidden="true" />}
 
       <header className="hud" ref={hudRef}>

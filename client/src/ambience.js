@@ -50,6 +50,35 @@ export const AMBIENCE = Object.freeze({
   // at 0.035, under a fifth of what it was (1.4 × the music's 0.14), so the rain stays in the background.
   rain: Object.freeze({ gain: 0.035, low: 700, high: 5200, ease: 1.5 }),
   thunder: Object.freeze({ gain: 0.09, cutoff: 140, swell: 0.35, lasts: 3.2 }),
+  // 2026-12-05 (the owner): the duel's sounds (`clash`), on the effects bus. Each is a few parts made on the spot: a
+  // `ring` is a struck blade (sine partials at the given ratios of `pitch`, the higher dying sooner), a `thud` a body
+  // blow (a sine falling from `from` to `to` Hz), a `hiss` a band of noise (centred on `band` Hz, sweeping to `sweep`).
+  // `at` delays a part, `lasts` is how long it sounds, `gain` its peak.
+  sword: Object.freeze({
+    whoosh: [{ hiss: true, band: 700, sweep: 2600, gain: 0.32, rise: 0.09, lasts: 0.26, q: 1.4 }],
+    clang: [
+      { ring: [1, 2.76, 5.4, 8.93], pitch: 540, gain: 0.2, lasts: 1.1 },
+      { hiss: true, band: 4200, sweep: 3000, gain: 0.3, rise: 0.004, lasts: 0.06, q: 0.8 },
+    ],
+    hit: [
+      { thud: true, from: 160, to: 55, gain: 0.5, lasts: 0.22 },
+      { hiss: true, band: 1800, sweep: 900, gain: 0.32, rise: 0.005, lasts: 0.12, q: 1.1 },
+    ],
+    critical: [
+      { thud: true, from: 180, to: 50, gain: 0.6, lasts: 0.3 },
+      { hiss: true, band: 2200, sweep: 900, gain: 0.36, rise: 0.005, lasts: 0.16, q: 1.1 },
+      { ring: [1, 2.01, 3.02, 4.2], pitch: 880, gain: 0.12, lasts: 1.4, at: 0.03 },
+    ],
+    wound: [
+      { thud: true, from: 110, to: 38, gain: 0.6, lasts: 0.35 },
+      { hiss: true, band: 900, sweep: 400, gain: 0.3, rise: 0.006, lasts: 0.2, q: 0.9 },
+    ],
+    fall: [
+      { thud: true, from: 85, to: 32, gain: 0.55, lasts: 0.4 },
+      { ring: [1, 2.76, 5.4], pitch: 760, gain: 0.08, lasts: 0.5, at: 0.18 },
+      { ring: [1, 2.76, 5.4], pitch: 700, gain: 0.05, lasts: 0.4, at: 0.34 },
+    ],
+  }),
   // The effects bus by level: it drops a little under a spoken line and is silent while the microphone listens.
   effectLevels: Object.freeze({ full: 1, duck: 0.6, mute: 0 }),
 });
@@ -68,6 +97,7 @@ const volumeOf = (value) => (typeof value === 'number' && Number.isFinite(value)
  *   setLevel(name)       'full', 'duck' (a line is spoken) or 'mute' (the microphone listens)
  *   setRain(amount)      0 (dry) to 1 (a downpour): the sound of rain under the music (round 146)
  *   thunder()            one rumble
+ *   clash(kind, delay)   one of the duel's sounds (AMBIENCE.sword: whoosh, clang, hit, critical, wound, fall), `delay` s on
  *   setVolumes({ master, music, effects }, { ease })   0 to 1 each (round 172). The chain is
  *                        chords → level → music → out ← effects ← rain, thunder; out (the master volume) → speakers.
  */
@@ -90,6 +120,53 @@ export function createAmbience({ scope = typeof window !== 'undefined' ? window 
     const data = buffer.getChannelData(0);
     for (let i = 0; i < length; i++) data[i] = random() * 2 - 1;
     return buffer;
+  }
+  // 2026-12-05: one part of a duel's sound (AMBIENCE.sword), from `at` on the audio clock, into `effects`.
+  function envelope(context, gain, at, peak, rise, lasts) {
+    const node = context.createGain();
+    node.gain.setValueAtTime(0, at);
+    node.gain.linearRampToValueAtTime(peak, at + rise);
+    node.gain.linearRampToValueAtTime(peak * 0.25, at + rise + (lasts - rise) * 0.35);
+    node.gain.linearRampToValueAtTime(0, at + lasts);
+    node.connect(gain);
+    return node;
+  }
+  function swordPart(context, effects, part, at) {
+    if (part.hiss) {
+      if (!context.createBufferSource || !context.createBiquadFilter) return;
+      live.noise ??= live.rain?.buffer ?? noise(context);
+      const source = context.createBufferSource();
+      source.buffer = live.noise;
+      const band = context.createBiquadFilter();
+      band.type = 'bandpass';
+      band.frequency.setValueAtTime(part.band, at);
+      band.frequency.linearRampToValueAtTime(part.sweep, at + part.lasts);
+      if (band.Q) band.Q.value = part.q;
+      source.connect(band);
+      band.connect(envelope(context, effects, at, part.gain, part.rise, part.lasts));
+      source.start(at, random() * 1.5);
+      source.stop(at + part.lasts + 0.05);
+      return;
+    }
+    if (part.thud) {
+      const oscillator = context.createOscillator();
+      oscillator.type = 'sine';
+      oscillator.frequency.setValueAtTime(part.from, at);
+      oscillator.frequency.linearRampToValueAtTime(part.to, at + part.lasts);
+      oscillator.connect(envelope(context, effects, at, part.gain, 0.008, part.lasts));
+      oscillator.start(at);
+      oscillator.stop(at + part.lasts + 0.05);
+      return;
+    }
+    part.ring.forEach((ratio, index) => {
+      const oscillator = context.createOscillator();
+      oscillator.type = 'sine';
+      oscillator.frequency.setValueAtTime(part.pitch * ratio, at);
+      const lasts = part.lasts / (1 + index * 0.7);
+      oscillator.connect(envelope(context, effects, at, part.gain / (1 + index * 0.6), 0.003, lasts));
+      oscillator.start(at);
+      oscillator.stop(at + lasts + 0.05);
+    });
   }
   // The rain's chain, from a looping noise source to the master gain. Null where the browser lacks a part of it.
   function rainChain(context, effects) {
@@ -259,6 +336,16 @@ export function createAmbience({ scope = typeof window !== 'undefined' ? window 
         gain.connect(effects);
         source.start(at);
         source.stop(at + AMBIENCE.thunder.lasts + 0.1);
+        return true;
+      } catch { return false; }
+    },
+    clash(kind, delay = 0) {
+      const parts = AMBIENCE.sword[kind];
+      if (!live || !parts) return false;
+      const { context, effects } = live;
+      try {
+        const start = context.currentTime + Math.max(0, Number(delay) || 0);
+        for (const part of parts) swordPart(context, effects, part, start + (part.at ?? 0));
         return true;
       } catch { return false; }
     },

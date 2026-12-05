@@ -94,7 +94,7 @@ async function throwAt(page, { right = true, wall = null, touch = false } = {}) 
 
 // 1. Ta Prohm: the encounter's wait.
 if (RUN === 'encounter') {
-const first = await openGame({ out: OUT, provider: (content) => new PassingProvider(content), display: { breathing: true, strict: true }, delays: { [DIALOGUE]: 70000 } }); // strict: the scripted grader answers no light turn
+const first = await openGame({ out: OUT, provider: (content) => new PassingProvider(content), display: { breathing: true, strict: true, waitPick: 'pop' }, delays: { [DIALOGUE]: 70000 } }); // strict: the scripted grader answers no light turn
 await first.run(async ({ page, check, shot, arrived, tap, runtime }) => {
   await first.toPortia();
   const alpha = await page.locator('.app-shell').evaluate((node) => getComputedStyle(node).getPropertyValue('--panel-alpha').trim());
@@ -180,7 +180,7 @@ await first.run(async ({ page, check, shot, arrived, tap, runtime }) => {
 // 2. The road: Word Pop over the first conversation's wait; nothing over the walk on (round 231, the owner: the
 // meditation is played between two conversations only when it is the setting).
 if (RUN === 'road') {
-  const road = await openGame({ out: OUT, provider: (content) => new RoadProvider(content), serviceOptions: { seedSource: () => 4242 }, display: { breathing: true, strict: true }, delays: { [DIALOGUE]: 2500 } });
+  const road = await openGame({ out: OUT, provider: (content) => new RoadProvider(content), serviceOptions: { seedSource: () => 4242 }, display: { breathing: true, strict: true, waitPick: 'pop' }, delays: { [DIALOGUE]: 2500 } });
   await road.run(async ({ page, check, shot, runtime, tap }) => {
     await road.open(); // a new game asks the learner's level first (round 216)
     await page.locator('.title-level input[type=radio]').first().check({ timeout: 60000 });
@@ -228,7 +228,7 @@ if (RUN === 'curve') {
     { id: 'l4', target: 'buongiorno', meaning: 'good morning', meanings: ['good morning'] },
     { id: 'l5', target: 'arrivederci a domani', meaning: 'see you tomorrow', meanings: ['see you tomorrow'] },
   ];
-  const game = await openGame({ out: OUT, provider: (content) => new PassingProvider(content), display: { breathing: true, strict: true }, delays: { [DIALOGUE]: 70000 } });
+  const game = await openGame({ out: OUT, provider: (content) => new PassingProvider(content), display: { breathing: true, strict: true, waitPick: 'pop' }, delays: { [DIALOGUE]: 70000 } });
   await game.run(async ({ page, check, shot }) => {
     await page.route('**/api/spellbook/pairs**', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ words: LONG }) }));
     await game.toPortia();

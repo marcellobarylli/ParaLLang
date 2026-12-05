@@ -3,6 +3,8 @@
 // to Word Slash, an answer in a duel opens the game at once: the word hangs on the placard on the character's chest and
 // three answers are buttons at the bottom. The check taps a wrong one (the character's blow gets through), then the
 // right one (the player's sword strikes), and once the reply is in, the last tap; then one heart each is counted.
+// 2026-12-05 (the owner): Word Slash is the default, and after the last tap the panel stays away while the answer's
+// exchange is played (the character's attack, the block, the strike back), and comes back after it.
 //
 //   npm run build -w client
 //   node client/scripts/word-slash-check.mjs [outDir]
@@ -14,7 +16,7 @@ const game = await openGame({
   out: process.argv[2] ?? 'docs/shots/word-slash',
   provider: (content) => new RoadProvider(content),
   serviceOptions: { seedSource: () => 4242 },
-  display: { breathing: true, wait: 'slash' },
+  display: { breathing: true }, // 2026-12-05 (the owner): Word Slash is the default
   delays: { '/api/encounter/dialogue': WAIT },
 });
 
@@ -70,7 +72,15 @@ await game.run(async ({ page, check, shot, tap, say, sent }) => {
   s = await state();
   await tap(buttons.nth(s.options.findIndex((option) => option.right)));
   await page.waitForFunction(() => !document.querySelector('.word-slash'), null, { timeout: 10000 });
-  await page.waitForTimeout(1200);
+  const fightSeen = await page.waitForFunction(() => document.querySelector('section.sheet')?.classList.contains('fighting') && window.__parallangRoad.duel.exchange, null, { timeout: 4000 }).then(() => true, () => false);
+  check(fightSeen, 'after the last tap the panel is away and the answer\'s exchange is played');
+  await page.waitForTimeout(300);
+  await shot('05-the-exchange-before-the-text');
+  const fightStart = Date.now();
+  await page.waitForFunction(() => !document.querySelector('section.sheet')?.classList.contains('fighting'), null, { timeout: 6000 });
+  const fought = Date.now() - fightStart;
+  check(fought > 500, `the text comes back once the exchange has been played (${fought + 300} ms)`);
+  await page.waitForTimeout(600);
   const wounds = sent.filter((entry) => entry.path === '/api/encounter/duel-wound').length;
   const hits = sent.filter((entry) => entry.path === '/api/encounter/duel-hit').length;
   check(wounds === 1 && hits === 1, `the wound and the hit are sent once each (${wounds}, ${hits})`);
@@ -79,5 +89,5 @@ await game.run(async ({ page, check, shot, tap, say, sent }) => {
   check(/You: 2 of 3/.test(after) && /: 2 of 3 hearts$/.test(after), 'the player and the character each lost one heart');
   const banner = await page.locator('.duel-line').textContent();
   check(banner.includes('Your sword struck') && banner.includes('blow got through'), 'the banner tells the strike and the wound');
-  await shot('05-after');
+  await shot('06-after');
 });

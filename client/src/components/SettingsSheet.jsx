@@ -309,7 +309,7 @@ export default function SettingsSheet({ settings, onSave, onClose, dev = false, 
                 {tiltLook && TILT_ANSWERS[tiltAnswer] && <small role="status" className="setting-warning">{TILT_ANSWERS[tiltAnswer]}</small>}
               </>
             )}
- the breathing, on unless switched off. Round 227: one of the choices of "While you wait". Round 228: Word Pop, the default. */}
+            {/* Round 214: the breathing, on unless switched off. Round 227: one of the choices of "While you wait". Round 228: Word Pop, the default. */}
             {onWaitMode && (
               <>
                 <label htmlFor="settings-wait">While you wait</label>

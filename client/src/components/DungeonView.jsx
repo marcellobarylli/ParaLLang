@@ -26,7 +26,7 @@ const START_TRIES = [0, 400, 1500]; // ms before each try
 const hasWebGL = () => typeof window !== 'undefined' && Boolean(window.WebGL2RenderingContext || window.WebGLRenderingContext);
 
 // Round 204: `seed` is the road's: the level then has the road's time of day and weather (levelView.js).
-export default function DungeonView({ dungeon, phase, siteIndex, walkFrom, sites = {}, insets, onArrive, closed = 0, resolved = false, beat = null, tilt = false, seed = null, onThunder = null, glitch = false, keeper = null, duel = null, onWound = null, throwRef = null, slashRef = null }) {
+export default function DungeonView({ dungeon, phase, siteIndex, walkFrom, sites = {}, insets, onArrive, closed = 0, resolved = false, beat = null, tilt = false, seed = null, onThunder = null, glitch = false, keeper = null, duel = null, onWound = null, onDuelSound = null, throwRef = null, slashRef = null }) {
   const canvasRef = useRef(null);
   const viewRef = useRef(null);
   const labelRefs = useRef([]);
@@ -36,6 +36,8 @@ export default function DungeonView({ dungeon, phase, siteIndex, walkFrom, sites
   thunderRef.current = onThunder;
   const woundRef = useRef(onWound); // 2026-12-05: the duel's blow that got through
   woundRef.current = onWound;
+  const duelSoundRef = useRef(onDuelSound); // 2026-12-05: the duel's sounds
+  duelSoundRef.current = onDuelSound;
   const [status, setStatus] = useState(() => (hasWebGL() ? 'loading' : 'unavailable'));
 
   useEffect(() => {
@@ -49,7 +51,7 @@ export default function DungeonView({ dungeon, phase, siteIndex, walkFrom, sites
     const start = (createLevelView, attempt) => {
       if (cancelled) return;
       try {
-        view = createLevelView(canvasRef.current, { dungeon, seed, glitch, reducedMotion: prefersReducedMotion(), onArrive: (mode) => arriveRef.current?.(mode), onThunder: () => thunderRef.current?.(), onWound: () => woundRef.current?.() });
+        view = createLevelView(canvasRef.current, { dungeon, seed, glitch, reducedMotion: prefersReducedMotion(), onArrive: (mode) => arriveRef.current?.(mode), onThunder: () => thunderRef.current?.(), onWound: () => woundRef.current?.(), onDuelSound: (kind, delay) => duelSoundRef.current?.(kind, delay) });
       } catch (error) {
         view = null;
         if (attempt + 1 < START_TRIES.length) { retry = setTimeout(() => start(createLevelView, attempt + 1), START_TRIES[attempt + 1]); return; }

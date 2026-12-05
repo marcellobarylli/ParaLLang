@@ -268,6 +268,33 @@ describe('rain and thunder', () => {
     expect(filter.to[0].gain.events).toEqual([['set', 0, 12], ['ramp', AMBIENCE.thunder.gain, 12 + AMBIENCE.thunder.swell], ['ramp', 0, 12 + AMBIENCE.thunder.lasts]]);
   });
 
+  // 2026-12-05 (the owner): the duel's sounds, made on the spot on the effects bus.
+  test('a clash is a few parts on the effects bus, from its delay on; without the ambience or for an unknown kind, none', () => {
+    const scope = withNoise();
+    const ambience = createAmbience({ scope, random: () => 0.5 });
+    expect(ambience.clash('clang')).toBe(false);
+    ambience.start();
+    const context = scope.contexts[0];
+    context.currentTime = 5;
+    expect(ambience.clash('nothing')).toBe(false);
+    const before = context.made.length;
+    expect(ambience.clash('clang', 0.2)).toBe(true);
+    const made = context.made.slice(before);
+    const rings = made.filter((n) => n.kind === 'oscillator');
+    expect(rings.map((n) => n.started)).toEqual(AMBIENCE.sword.clang[0].ring.map(() => 5.2));
+    expect(rings[0].frequency.events[0]).toEqual(['set', AMBIENCE.sword.clang[0].pitch, 5.2]);
+    const hiss = made.find((n) => n.kind === 'source');
+    expect([hiss.started, hiss.to[0].type]).toEqual([5.2, 'bandpass']);
+    // Every part ends in the effects bus, silent at its start and at its end.
+    for (const part of [...rings, hiss]) {
+      const envelope = part.to.at(-1).kind === 'gain' ? part.to.at(-1) : part.to.at(-1).to.at(-1);
+      expect(envelope.to).toContain(effectsBus(context));
+      expect(envelope.gain.events[0]).toEqual(['set', 0, 5.2]);
+      expect(envelope.gain.events.at(-1)[1]).toBe(0);
+    }
+    for (const kind of ['whoosh', 'hit', 'critical', 'wound', 'fall']) expect(ambience.clash(kind)).toBe(true);
+  });
+
   test('the rain stays in the background: a downpour is far below the music', () => {
     expect(AMBIENCE.rain.gain).toBeLessThan(AMBIENCE.levels.full / 2);
     expect(AMBIENCE.thunder.gain).toBeLessThanOrEqual(AMBIENCE.levels.full);

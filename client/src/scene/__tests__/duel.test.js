@@ -3,7 +3,7 @@
 // and swords put on a figure.
 import { describe, expect, test } from 'vitest';
 import { Group, Mesh, MeshBasicMaterial, PerspectiveCamera, Scene, BoxGeometry } from 'three';
-import { DUEL_TIMES, createDuel, duelTimeline, fallenPose, foePose, playerPose } from '../duel.js';
+import { DUEL_SOUNDS, DUEL_TIMES, createDuel, duelLength, duelTimeline, fallenPose, foePose, playerPose } from '../duel.js';
 
 const kinds = (outcome) => duelTimeline(outcome).map((event) => event.kind);
 
@@ -58,8 +58,9 @@ describe('the duel in a scene', () => {
     figure.add(new Mesh(new BoxGeometry(0.4, 1.8, 0.4)));
     scene.add(figure);
     const wounds = [];
-    const duel = createDuel({ scene, camera, materials: { plain: new MeshBasicMaterial() }, frame: () => ({ width: 400, height: 800, centreX: 200, centreY: 400, viewWidth: 400, viewHeight: 800 }), onWound: () => wounds.push(1) });
-    return { scene, camera, figure, duel, wounds };
+    const sounds = [];
+    const duel = createDuel({ scene, camera, materials: { plain: new MeshBasicMaterial() }, frame: () => ({ width: 400, height: 800, centreX: 200, centreY: 400, viewWidth: 400, viewHeight: 800 }), onWound: () => wounds.push(1), onSound: (kind, delay) => sounds.push([kind, delay]) });
+    return { scene, camera, figure, duel, wounds, sounds };
   };
 
   test('the figure gets a rig and a sword in its hand; its own mesh is kept under the rig', () => {
@@ -108,6 +109,41 @@ describe('the duel in a scene', () => {
     duel.setActive(false);
     for (let k = 0; k < 40; k += 1) duel.update(1 / 40);
     expect(duel.holder.visible).toBe(false);
+    duel.dispose();
+  });
+});
+
+// 2026-12-05 (the owner): the fight is seen before the reply's text comes back, and heard.
+describe('the exchange watched and heard', () => {
+  test('it is watched to the end of what it shows: the parry, the strike after it, the character on its knees', () => {
+    expect(duelLength({ deflected: true })).toBeGreaterThan(DUEL_TIMES.foeHit + 0.4);
+    expect(duelLength({ struck: true })).toBeGreaterThan(DUEL_TIMES.playerHit + 0.3);
+    expect(duelLength({ struck: true, won: true })).toBeGreaterThan(DUEL_TIMES.fall + 0.6);
+    expect(duelLength({ struck: true, won: true })).toBeLessThanOrEqual(DUEL_TIMES.end);
+  });
+
+  test('each event of an exchange is heard once: the lunge\'s whoosh, the clang of the block, the strike, the fall', () => {
+    const scene = new Scene();
+    const camera = new PerspectiveCamera(60, 0.5, 0.3, 900);
+    camera.updateProjectionMatrix();
+    const figure = new Group();
+    figure.add(new Mesh(new BoxGeometry(0.4, 1.8, 0.4)));
+    scene.add(figure);
+    const sounds = [];
+    const duel = createDuel({ scene, camera, materials: { plain: new MeshBasicMaterial() }, frame: () => ({ width: 400, height: 800, centreX: 200, centreY: 400, viewWidth: 400, viewHeight: 800 }), onSound: (kind, delay) => sounds.push([kind, delay]) });
+    duel.setOpponent(figure, { height: 1.8 });
+    duel.setActive(true);
+    duel.play({ deflected: true, struck: true, won: true });
+    for (let k = 0; k < 120; k += 1) duel.update(1 / 40);
+    expect(sounds).toEqual([DUEL_SOUNDS.lunge, DUEL_SOUNDS.parry, DUEL_SOUNDS.swing, DUEL_SOUNDS.strike, DUEL_SOUNDS.fall]);
+    sounds.length = 0;
+    duel.play({ deflected: false, struck: true, critical: true });
+    for (let k = 0; k < 120; k += 1) duel.update(1 / 40);
+    expect(sounds.map(([kind]) => kind)).toEqual(['whoosh', 'wound', 'whoosh', 'critical']);
+    sounds.length = 0;
+    duel.play({ deflected: true, struck: true, from: 0.95 }); // Word Slash's strike, without the lunge
+    for (let k = 0; k < 120; k += 1) duel.update(1 / 40);
+    expect(sounds.map(([kind]) => kind)).toEqual(['whoosh', 'hit']);
     duel.dispose();
   });
 });

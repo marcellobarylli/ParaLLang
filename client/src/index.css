@@ -699,6 +699,8 @@ textarea { font: inherit; font-size: 16px; resize: none; line-height: 1.35; over
 /* 2026-12-05 (the owner): the 3D Word Pop. The sheet fades away so the boards at the bottom of the screen are seen; a
    see-through layer over everything takes the thumb. */
 .sheet.throwing { opacity: .05; pointer-events: none; transition: opacity .35s ease; }
+/* 2026-12-05 (the owner): the panel stays away while the answer's exchange of the duel is played, and comes back after. */
+.sheet.fighting { opacity: 0; pointer-events: none; transition: opacity .3s ease; }
 .word-throw { position: fixed; inset: 0; z-index: 40; pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none; }
 .word-throw-status { position: absolute; left: 50%; top: calc(max(.5rem, env(safe-area-inset-top)) + 3.8rem); transform: translateX(-50%); width: min(92vw, 30rem); margin: 0; padding: .45rem .75rem; text-align: center; font-size: .85rem; color: #f4efe0; background: rgb(20 18 14 / .62); pointer-events: none; }
 .word-throw-skip { position: absolute; right: 12px; bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); padding: .45rem .8rem; background: rgb(20 18 14 / .7); color: #f6dc8c; }

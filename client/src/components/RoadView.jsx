@@ -20,10 +20,12 @@ const hasWebGL = () => typeof window !== 'undefined' && Boolean(window.WebGL2Ren
 // Round 256: `finale` plays the finale after the B2 test ('flight', `finaleSkip` for straight to the road; 'fading'
 // after the last words; null again sends the view home); `finaleWalk` is the journey to fly back over; `onFinaleLine`,
 // `onFinaleLanded` and `onFinaleEnded` as it goes (at once without WebGL).
-export default function RoadView({ road, seed: titleSeed = null, titlePulled = null, title = null, shown, arrival, from, talking, insets, onArrive, onThunder = null, closed = 0, resolved = false, beat = null, tilt = false, veiled = false, apparition = null, onRisen = null, below = null, belowSkip = false, onDescended = null, onAscended = null, finale = null, finaleSkip = false, finaleWalk = null, onFinaleLine = null, onFinaleLanded = null, onFinaleEnded = null, cloaks = false, duel = null, onWound = null, throwRef = null, slashRef = null }) {
+export default function RoadView({ road, seed: titleSeed = null, titlePulled = null, title = null, shown, arrival, from, talking, insets, onArrive, onThunder = null, closed = 0, resolved = false, beat = null, tilt = false, veiled = false, apparition = null, onRisen = null, below = null, belowSkip = false, onDescended = null, onAscended = null, finale = null, finaleSkip = false, finaleWalk = null, onFinaleLine = null, onFinaleLanded = null, onFinaleEnded = null, cloaks = false, duel = null, onWound = null, onDuelSound = null, throwRef = null, slashRef = null }) {
   const canvasRef = useRef(null);
   const woundRef = useRef(onWound); // 2026-12-05: the duel's blow that got through
   woundRef.current = onWound;
+  const duelSoundRef = useRef(onDuelSound); // 2026-12-05: the duel's sounds
+  duelSoundRef.current = onDuelSound;
   const cloaksRef = useRef(cloaks);
   cloaksRef.current = cloaks;
   const viewRef = useRef(null);
@@ -63,7 +65,7 @@ export default function RoadView({ road, seed: titleSeed = null, titlePulled = n
     import('../scene/roadView.js').then(({ createRoadView }) => {
       if (cancelled) return;
       view = createRoadView(canvasRef.current, { seed, spacing: spacingRef.current, pulled: pulledRef.current ?? [], ruins: ruinsRef.current, reducedMotion: prefersReducedMotion(), cloaks: cloaksRef.current, onArrive: (mode) => arriveRef.current?.(mode), onRisen: () => risenRef.current?.(), onThunder: () => thunderRef.current?.(), onDescended: () => descendedRef.current?.(), onAscended: () => ascendedRef.current?.(),
-        onFinaleLine: (line) => finaleRefs.current.line?.(line), onFinaleLanded: () => finaleRefs.current.landed?.(), onFinaleEnded: () => finaleRefs.current.ended?.(), onWound: () => woundRef.current?.() }); // round 256
+        onFinaleLine: (line) => finaleRefs.current.line?.(line), onFinaleLanded: () => finaleRefs.current.landed?.(), onFinaleEnded: () => finaleRefs.current.ended?.(), onWound: () => woundRef.current?.(), onDuelSound: (kind, delay) => duelSoundRef.current?.(kind, delay) }); // round 256
       viewRef.current = view;
       if (throwRef) throwRef.current = view.wordThrow ?? null; // 2026-12-05: the 3D Word Pop
       if (slashRef) slashRef.current = view.wordSlash ?? null; // 2026-12-05: Word Slash

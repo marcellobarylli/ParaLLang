@@ -6,7 +6,7 @@ import React from 'react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import DungeonScreen from '../DungeonScreen.jsx';
+import DungeonScreen, { fightPendingOf } from '../DungeonScreen.jsx';
 import { createGameStore } from '../../stores/gameStore.js';
 import { DUNGEON } from '../../dungeon.js';
 import { ATLAS } from '../../atlas.js';
@@ -738,4 +738,31 @@ test('the reply box takes a paragraph: several lines, Shift+Enter for a new line
   await user.type(box, '{Enter}');
   await waitFor(() => expect(dialogueCalls()).toHaveLength(1));
   expect(JSON.parse(dialogueCalls()[0][1].body).message).toBe('Buongiorno, Portia!\nIo sono Sam.');
+});
+
+// 2026-12-05 (the owner): the fight is seen. Once the reply has come and nothing is played over the wait, the panel stays
+// away while the answer's exchange is played, and comes back after it.
+test('a duel\'s reply waits for its exchange: the panel is away while it is fought, and back after', async () => {
+  const speech = fakeSpeech();
+  const { store } = await openConversation(speech);
+  const sheet = () => document.querySelector('section.sheet');
+  const encounter = { ...store.getState().encounter, duel: { hearts: { player: { left: 3, of: 3 }, foe: { left: 3, of: 3 } } } };
+  act(() => store.setState({ encounter, assessment: { objectiveResults: [], overallFeedback: 'Blocked.', duel: { deflected: true, struck: false } }, beat: { id: 41, kind: 'fail' }, isLoading: false }));
+  await waitFor(() => expect(store.getState().fightBeat).toBe(41));
+  expect(sheet().className).toContain('fighting');
+  expect(store.getState().breathingNow).toBe(true);
+  await waitFor(() => expect(sheet().className).not.toContain('fighting'), { timeout: 3000 });
+  expect(store.getState()).toMatchObject({ fightBeat: null, foughtBeat: 41 });
+  expect(fightPendingOf(store.getState())).toBeNull();
+});
+
+test('only a duel\'s verdict that has not been watched is fought', () => {
+  const duel = { hearts: { player: { left: 3, of: 3 }, foe: { left: 3, of: 3 } } };
+  const state = { encounter: { duel }, assessment: { duel: { deflected: true } }, beat: { id: 7 }, foughtBeat: null };
+  expect(fightPendingOf(state)).toBe(7);
+  expect(fightPendingOf({ ...state, foughtBeat: 7 })).toBeNull();
+  expect(fightPendingOf({ ...state, beat: null })).toBeNull();
+  expect(fightPendingOf({ ...state, encounter: {} })).toBeNull(); // no duel
+  expect(fightPendingOf({ ...state, encounter: { duel, pop: { goal: 5 } } })).toBeNull(); // Word Pop
+  expect(fightPendingOf({ ...state, assessment: { light: true } })).toBeNull();
 });

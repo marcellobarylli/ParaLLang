@@ -32,6 +32,8 @@
 //   or 'invaders' (the shooting game of round 203, waitGame.js). Read only while `breathing` is on.
 //   Round 228: 'pop' (Word Pop, wordPop.js) is added and is the default. It is stored as `wait`: a `waitMode` of
 //   'meditation' kept by round 227 was its default, not a choice, and reads as the new default; 'invaders' is kept.
+//   2026-12-05 (the owner): 'slash' (Word Slash, scene/wordSlash.js) is the default, Word Pop where there is no duel. It
+//   is stored as `waitPick`; a `wait` of 'pop' was the default of its day and reads as the new one.
 // wordReveal (2026-12-01, the owner): whether a character's new line and its translation appear one word at a time,
 //   in both languages together (wordReveal.js). On unless switched off.
 // minimalist (the owner, 2026-12-05): no narration, only the characters' dialogue: the narrator's paragraphs are not
@@ -52,14 +54,17 @@ export const NARRATOR_VOICES = Object.freeze([
 export const narratorVoiceOf = (value) => (NARRATOR_VOICES.some((each) => each.id === value) ? value : NARRATOR_VOICES[0].id);
 
 export const WAIT_MODES = Object.freeze([
+  { id: 'slash', label: 'Word Slash' }, // 2026-12-05 (the owner): in a duel, the default; Word Pop where there is none
   { id: 'pop', label: 'Word Pop' },
   { id: 'meditation', label: 'Meditation' },
   { id: 'invaders', label: 'Space Invaders' },
-  { id: 'slash', label: 'Word Slash' }, // 2026-12-05 (the owner): in a duel; Word Pop where there is none
 ]);
 export const waitModeOf = (value) => (WAIT_MODES.some((each) => each.id === value) ? value : WAIT_MODES[0].id);
-/** The stored choice: round 228's `wait`, else round 227's `waitMode` when it was Space Invaders. */
-const storedWaitMode = (stored) => waitModeOf(stored?.wait ?? (stored?.waitMode === 'invaders' ? 'invaders' : null));
+/**
+ * The stored choice: `waitPick` (2026-12-05); else round 228's `wait` unless it was Word Pop, which every display saved
+ * held as the default of its day and now reads as the new default; else round 227's `waitMode` when it was Space Invaders.
+ */
+const storedWaitMode = (stored) => waitModeOf(stored?.waitPick ?? (stored?.wait && stored.wait !== 'pop' ? stored.wait : null) ?? (stored?.waitMode === 'invaders' ? 'invaders' : null));
 
 export const DISPLAY_KEY = 'parallang.display';
 export const PANEL_OPACITY = Object.freeze({ min: 0, max: 1, step: 0.05, default: 0.7 });
@@ -119,7 +124,7 @@ export function loadDisplay(storage = browserStorage()) {
 
 export function saveDisplay(display, storage = browserStorage()) {
   const value = { panelOpacity: clampPanelOpacity(display?.panelOpacity), tiltLook: display?.tiltLook === true, voices: display?.voices !== false, narrator: display?.narrator !== false, narratorVoice: narratorVoiceOf(display?.narratorVoice), music: display?.music !== false, beginner: display?.beginner !== false, immersion: clampImmersion(display?.immersion), immersionAuto: display?.immersionAuto !== false, level: levelOf(display?.level), light: display?.light === true, checking: display?.light === true ? 'light' : 'strict', streamlined: display?.streamlined !== false, follow: display?.follow !== false, wordReveal: display?.wordReveal !== false, minimalist: display?.minimalist !== false, absurdist: display?.absurdist === true, breathing: display?.breathing !== false, waitMode: waitModeOf(display?.waitMode), glitch: display?.glitch === true, cloaks: display?.cloaks === true, throw3d: display?.throw3d === true, dev: display?.dev === true, volume: volumesOf(display?.volume) };
-  try { storage?.setItem?.(DISPLAY_KEY, JSON.stringify({ ...value, wait: value.waitMode })); } catch { /* private mode: kept for this page only */ }
+  try { storage?.setItem?.(DISPLAY_KEY, JSON.stringify({ ...value, waitPick: value.waitMode })); } catch { /* private mode: kept for this page only */ }
   return value;
 }
 
