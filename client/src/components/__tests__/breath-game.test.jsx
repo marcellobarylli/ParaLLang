@@ -113,7 +113,7 @@ test('the breathing is on unless switched off in Settings ("While you wait"), an
   };
   const first = view();
   const box = screen.getByLabelText('While you wait');
-  expect([...box.options].map((option) => option.textContent)).toEqual(['Word Slash', 'Word Pop', 'Meditation', 'Space Invaders', 'Nothing']);
+  expect([...box.options].map((option) => option.textContent)).toEqual(['Word Slash', 'Word Pop', 'Word Pop 3D', 'Meditation', 'Space Invaders', 'Nothing']);
   expect(box.value).toBe('slash');
   act(() => { fireEvent.change(box, { target: { value: 'none' } }); });
   expect(store.getState().display.breathing).toBe(false);

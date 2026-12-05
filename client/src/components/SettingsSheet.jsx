@@ -109,7 +109,7 @@ function LinkDevice({ onLink }) {
   );
 }
 
-export default function SettingsSheet({ settings, onSave, onClose, dev = false, onDev = null, curriculum = null, onJump = null, jumping = false, spacing = 1, onSpacing = null, panelOpacity = PANEL_OPACITY.default, onPanelOpacity, tiltLook = false, onTiltLook, beginner = true, onBeginner, light = false, onLight, follow = true, onFollow = null, wordReveal = true, onWordReveal = null, minimalist = true, onMinimalist = null, absurdist = false, onAbsurdist = null, waitMode = WAIT_MODES[0].id, onWaitMode = null, glitch = false, onGlitch = null, cloaks = false, onCloaks = null, throw3d = false, onThrow3d = null, streamlined = true, onStreamlined, immersion = IMMERSION.default, onImmersion, immersionAuto = false, onImmersionAuto = null, languageName = null, music = true, onMusic, musicSupported = true, voices = true, onVoices, narrator = true, onNarrator = null, narratorVoice = NARRATOR_VOICES[0].id, onNarratorVoice = null, speechSupport = { speak: true, listen: true }, volume = null, onVolume = null, site = SITE, savedAt = null, onExportCopy = null, onImportCopy = null, saveStore = null, onLinkDevice = null }) {
+export default function SettingsSheet({ settings, onSave, onClose, dev = false, onDev = null, curriculum = null, onJump = null, jumping = false, spacing = 1, onSpacing = null, panelOpacity = PANEL_OPACITY.default, onPanelOpacity, tiltLook = false, onTiltLook, beginner = true, onBeginner, light = false, onLight, follow = true, onFollow = null, wordReveal = true, onWordReveal = null, minimalist = true, onMinimalist = null, absurdist = false, onAbsurdist = null, waitMode = WAIT_MODES[0].id, onWaitMode = null, glitch = false, onGlitch = null, cloaks = false, onCloaks = null, streamlined = true, onStreamlined, immersion = IMMERSION.default, onImmersion, immersionAuto = false, onImmersionAuto = null, languageName = null, music = true, onMusic, musicSupported = true, voices = true, onVoices, narrator = true, onNarrator = null, narratorVoice = NARRATOR_VOICES[0].id, onNarratorVoice = null, speechSupport = { speak: true, listen: true }, volume = null, onVolume = null, site = SITE, savedAt = null, onExportCopy = null, onImportCopy = null, saveStore = null, onLinkDevice = null }) {
   const immersionPercent = Math.round(clampImmersion(immersion) * 100);
   const [serverUrl, setServerUrl] = useState(settings.serverUrl);
   const [token, setToken] = useState(settings.token);
@@ -176,7 +176,7 @@ export default function SettingsSheet({ settings, onSave, onClose, dev = false, 
   const putUnder = (on) => { setUnder(setTreesUnderSites(on)); const target = on ? spread : 1; if (onSpacing && target !== spacing) respace(target); };
   const respread = (value) => { const kept = setHollowSpread(value); setSpread(kept); if (under && onSpacing && kept !== spacing) respace(kept); };
   const volumes = volumesOf(volume);
-  const variants = Boolean(onMinimalist || onAbsurdist || onStreamlined || onGlitch || onCloaks || onThrow3d);
+  const variants = Boolean(onMinimalist || onAbsurdist || onStreamlined || onGlitch || onCloaks);
   return (
     <div className="sheet-backdrop" role="presentation" onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
       <form className="settings-sheet" role="dialog" aria-modal="true" aria-labelledby="settings-title" onSubmit={submit}>
@@ -321,6 +321,8 @@ export default function SettingsSheet({ settings, onSave, onClose, dev = false, 
                   ? 'When you send an answer, the conversation is covered by a small game made of your Spellbook. A word drifts along the top; three translations rest at the bottom. Drag one and let it go with a flick: it slides and rebounds off the walls. The right one pops the word, a wrong one passes through it, and a pop off a wall is a bank shot. When the reply is ready, the game ends at your next pop. Nothing is played over the walk between conversations.'
                   : waitMode === 'slash'
                   ? 'When you send an answer in a duel, a word from your Spellbook hangs on a sign on the character\'s chest, in English or in the language, and three translations wait at the bottom. Tap the right one and your sword strikes; tap a wrong one and the character\'s blow gets through. Your first strike while you wait costs the character a heart, and your first wrong tap costs you one. When the reply is ready, the game ends at your next tap. Where there is no duel, Word Pop is played.'
+                  : waitMode === 'throw'
+                  ? 'When you send an answer in a duel, a word from your Spellbook hangs on a sign on the character\'s chest and you throw the answers at it, spun to curve. A hit costs the character one more heart. Where there is no duel, Word Pop is played.'
                   : waitMode === 'invaders'
                   ? 'When you send an answer, the conversation is covered by a small game: drag left and right to move a figure that fires without pause at invaders coming down in a stream. One that gets past you loses the game, and you wait for the reply as it is. When the reply is ready no more set out, and the panel comes back once the last are dealt with.'
                   : waitMode === 'none'
@@ -465,18 +467,6 @@ export default function SettingsSheet({ settings, onSave, onClose, dev = false, 
                 <small>{cloaks
                   ? 'The characters on the road are cloaked figures with pointed hats, each in its own colour.'
                   : 'The characters on the road are mannequins, each in its own skin tone, clothes and hat. Tick this for the cloaked figures instead.'}</small>
-              </>
-            )}
-            {/* 2026-12-05 (the owner): an experiment, off unless switched on. */}
-            {onThrow3d && (
-              <>
-                <label className="setting-check" htmlFor="settings-throw3d">
-                  <input id="settings-throw3d" type="checkbox" checked={throw3d} onChange={(event) => onThrow3d(event.target.checked)} />
-                  <span>Experimental: 3D Word Pop</span>
-                </label>
-                <small>{throw3d
-                  ? 'While a reply is on its way, the word hangs on a sign on the character\'s chest and you throw the answers at it, spun to curve. A hit costs the character one more heart.'
-                  : 'Word Pop in the world itself: throw the right word at a sign on the character\'s chest while you wait. A hit costs them one more heart.'}</small>
               </>
             )}
           </Group>

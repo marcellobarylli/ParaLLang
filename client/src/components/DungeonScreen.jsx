@@ -543,7 +543,7 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
   useEffect(() => { if (!breathingWanted) setBreath(null); }, [breathingWanted]);
   // Round 228: Word Pop's words are asked for as each line arrives, so the game opens at once when the answer goes.
   useEffect(() => {
-    if (lineKey && state.display?.breathing !== false && (['pop', 'slash'].includes(waitModeOf(state.display?.waitMode)) || state.display?.throw3d === true)) state.prefetchWaitWords?.();
+    if (lineKey && state.display?.breathing !== false && ['pop', 'slash', 'throw'].includes(waitModeOf(state.display?.waitMode))) state.prefetchWaitWords?.();
   }, [lineKey]);
   const breathEntry = state.guideNote?.ahead?.find((entry) => entry.event === 'breath_wait') ?? null;
   const popEntry = state.guideNote?.ahead?.find((entry) => entry.event === 'pop_wait') ?? null;
@@ -551,8 +551,7 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
   const startBreath = () => {
     if (state.display?.breathing === false) return;
     const mode = waitModeOf(state.display?.waitMode);
-    // The experiment, switched on, is played over the default (Word Slash since 2026-12-05).
-    if (state.display?.throw3d === true && encounter?.duel && throwRef?.current) { setBreath('throw'); return; }
+    if (mode === 'throw') { setBreath(encounter?.duel && throwRef?.current ? 'throw' : 'pop'); return; }
     if (mode === 'slash') { setBreath(encounter?.duel && slashRef?.current ? 'slash' : 'pop'); return; }
     if (mode === 'pop' && popEntry) { toldRef.current = popEntry; setBreath('pop-telling'); state.enterGuide?.('pop_wait'); return; }
     if (mode === 'invaders' || mode === 'pop') { setBreath(mode); return; }
@@ -1201,7 +1200,7 @@ export default function DungeonScreen({ useStore, speech = browserSpeech(), ambi
       {state.slotsOpen && <SaveSlots slots={state.saveSlots} languages={state.languages} onSwitch={state.switchSlot} onDelete={state.deleteSlot} onClose={state.closeSlots} onJoin={state.joinRun} />}
       {state.settingsOpen && <SettingsSheet settings={state.settings} onSave={state.saveSettings} onClose={state.closeSettings} panelOpacity={state.display?.panelOpacity} onPanelOpacity={state.setPanelOpacity} tiltLook={state.display?.tiltLook === true} onTiltLook={state.setTiltLook}
         light={state.display?.light === true} onLight={state.setLight}
-        follow={state.display?.follow !== false} onFollow={state.setFollow} wordReveal={state.display?.wordReveal !== false} onWordReveal={state.setWordReveal} minimalist={state.display?.minimalist !== false} onMinimalist={state.setMinimalist} absurdist={state.display?.absurdist === true} onAbsurdist={state.setAbsurdist} waitMode={state.display?.breathing === false ? 'none' : waitModeOf(state.display?.waitMode)} onWaitMode={state.setWaitMode} glitch={state.display?.glitch === true} onGlitch={state.setGlitch} cloaks={state.display?.cloaks === true} onCloaks={state.setCloaks} throw3d={state.display?.throw3d === true} onThrow3d={state.setThrow3d}
+        follow={state.display?.follow !== false} onFollow={state.setFollow} wordReveal={state.display?.wordReveal !== false} onWordReveal={state.setWordReveal} minimalist={state.display?.minimalist !== false} onMinimalist={state.setMinimalist} absurdist={state.display?.absurdist === true} onAbsurdist={state.setAbsurdist} waitMode={state.display?.breathing === false ? 'none' : waitModeOf(state.display?.waitMode)} onWaitMode={state.setWaitMode} glitch={state.display?.glitch === true} onGlitch={state.setGlitch} cloaks={state.display?.cloaks === true} onCloaks={state.setCloaks}
         dev={state.display?.dev === true} onDev={state.setDev} curriculum={state.curriculum} onJump={state.devJump} jumping={state.devJumping} spacing={state.road?.spacing ?? 1} onSpacing={state.devSpacing}
         streamlined={state.display?.streamlined !== false} onStreamlined={state.setStreamlined}
         immersion={state.display?.immersion} onImmersion={state.setImmersion} immersionAuto={state.display?.immersionAuto !== false} onImmersionAuto={state.setImmersionAuto} languageName={state.language?.name}
