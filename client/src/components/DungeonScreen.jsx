@@ -628,10 +628,14 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
     const element = scrollRef.current;
     if (!element) return undefined;
     const user = (extra = 1500) => () => { pin.current.until = Date.now() + extra; };
-    const events = [['touchstart', user(60000)], ['touchmove', user(60000)], ['touchend', user(1800)], ['wheel', user()], ['keydown', user()], ['pointerdown', user(60000)], ['pointerup', user(1800)]];
+    // 2026-12-05 (the owner): a cancelled touch (iOS takes one over for a gesture of its own) ends like a lifted one.
+    const events = [['touchstart', user(60000)], ['touchmove', user(60000)], ['touchend', user(1800)], ['touchcancel', user(1800)], ['wheel', user()], ['keydown', user()], ['pointerdown', user(60000)], ['pointerup', user(1800)], ['pointercancel', user(1800)]];
     for (const [name, handler] of events) element.addEventListener(name, handler, { passive: true });
     const onScroll = () => {
-      if (Date.now() < pin.current.until) pin.current.top = element.scrollTop;
+      // 2026-12-05 (the owner): a flick's momentum on a phone can run longer than the time given after the finger
+      // lifts, and a scroll put back then fights it (the text jitters, and stops). While the player's scroll goes on,
+      // it keeps the time running.
+      if (Date.now() < pin.current.until) { pin.current.top = element.scrollTop; pin.current.until = Math.max(pin.current.until, Date.now() + 400); }
       else if (element.scrollTop !== pin.current.top) element.scrollTop = pin.current.top;
     };
     element.addEventListener('scroll', onScroll, { passive: true });
@@ -660,6 +664,9 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
     seenRef.current = { id: encounter?.id, line: shownKey };
     const element = scrollRef.current;
     if (!follow || !element || !shownKey || seen.id !== encounter?.id || seen.line === shownKey) return;
+    // 2026-12-05 (the owner): the player's own scroll wins. A reply that arrives under a finger, or just after one,
+    // does not move the text (it jumped to the reply and the finger's scroll was lost). The text stays where it is.
+    if (Date.now() < pin.current.until) return;
     const reply = [...element.querySelectorAll('.npc-message')].at(-1);
     if (!reply) return;
     // Round 221 (the owner): the correction of the player's answer is the first thing to read after the breathing, so

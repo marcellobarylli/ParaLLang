@@ -85,7 +85,8 @@ const GATE_SLIP_NOTE = 'This is a gate: an objective not passed was a real mista
 // line, parries it, and one that does neither costs the player a heart. A question the player asks the character is
 // the player's attack and costs the character a heart, one an answer at most. Each side has DUEL_HEARTS. The duel is
 // won when the character has none left (a gate also needs every objective met); a player with none left fights on.
-// The checking is tolerant: an objective is met by its meaning, slips and all, and only an objective not met (or a
+// The parry needs every point the line raised to be addressed (`line_points`, by meaning); one left out lets the
+// thrust through. The checking is tolerant: an objective is met by its meaning, slips and all, and only an objective not met (or a
 // line not answered) costs a heart. Strict checking judges all of it; light checking parries every answer.
 export const DUEL_HEARTS = 3;
 export function duelOf(session) {
@@ -99,9 +100,13 @@ export function duelOf(session) {
 // language strikes as a critical when one is primed (two hearts), else as a question in English does.
 export const DUEL_CRITICAL = 2;
 /** What the narrator is told of an exchange: the block, and the strike. */
-export function duelExchange({ answered, inLanguage, struck, critical }) {
+// 2026-12-05 (the owner): `missed` lists the points of the line the answer left unanswered; the narrator may name them,
+// never say what the answer is.
+export function duelExchange({ answered, inLanguage, struck, critical, missed = [] }) {
   const guard = !answered
-    ? 'your thrust got through: the player did not answer what you said, and lost a heart.'
+    ? missed.length
+      ? `your thrust got through: the player answered, but left something you said unanswered (${missed.map((point) => `"${point}"`).join('; ')}), and lost a heart. Notice and name what they left out, in character, without saying what the answer is.`
+      : 'your thrust got through: the player did not answer what you said, and lost a heart.'
     : inLanguage ? 'the player blocked your thrust with an answer in the language.' : 'the player blocked your thrust, answering in English.';
   const blow = critical ? ' Then their question, in the language, struck you hard: a critical blow that cost you two hearts. Answer their question first, as one who has just been hit hard.'
     : struck ? ' Then their question struck you: answer it first, as one who has just been hit.'
@@ -2072,11 +2077,14 @@ export class LearningService {
     const remaining = definition.encounter.objectives.filter((objective) => !nextPassedIds.includes(objective.id));
     const before = duelOf(current);
     // 2026-12-05 (the owner): the block, the prime, the strike and the critical (duelExchange).
+    // 2026-12-05 (the owner): the parry needs every point of the line addressed. An assessment without `line_points`
+    // is judged as before.
+    const missedPoints = (assessment.line_points ?? []).filter((item) => item.addressed !== true).map((item) => item.point.trim());
     const inLanguage = closing.length > 0 || assessment.answered_in_language === true;
-    const answered = inLanguage || assessment.answered_line === true;
+    const answered = (inLanguage || assessment.answered_line === true) && missedPoints.length === 0;
     const deflected = answered;
     const heartLost = !answered && before.hearts.player.left > 0;
-    const primedNow = inLanguage || (before.primed && answered);
+    const primedNow = answered && (inLanguage || before.primed);
     const asked = assessment.asked_question === true;
     const askedInLanguage = asked && assessment.question_in_language === true;
     const struck = asked && before.hearts.foe.left > 0;
@@ -2099,7 +2107,7 @@ export class LearningService {
     for (const result of assessment.objective_results) {
       for (const evidence of result.vocabulary_evidence) evidence.effective_quality = capAssistedQuality(evidence.quality, anyReveal);
     }
-    const duel = { deflected, heartLost, inLanguage, primed: primedAfter, struck, critical, asked, askedInLanguage, question, won: resolved, ...duelOf({ ...current, heartsUsed: DUEL_HEARTS - playerLeft, foeHits: DUEL_HEARTS - foeLeft, duelPrimed: primedAfter }) };
+    const duel = { deflected, heartLost, ...(missedPoints.length ? { missedPoints } : {}), inLanguage, primed: primedAfter, struck, critical, asked, askedInLanguage, question, won: resolved, ...duelOf({ ...current, heartsUsed: DUEL_HEARTS - playerLeft, foeHits: DUEL_HEARTS - foeLeft, duelPrimed: primedAfter }) };
     const responseAssessment = {
       overallFeedback: assessment.overall_feedback,
       objectiveResults: assessment.objective_results.map((result) => ({
@@ -2117,7 +2125,7 @@ export class LearningService {
       const history = current.transcript.map((item) => item.role === 'player'
         ? { role: 'user', content: item.text }
         : { role: 'assistant', content: item.dialogue.native });
-      const exchange = duelExchange({ answered, inLanguage, struck, critical });
+      const exchange = duelExchange({ answered, inLanguage, struck, critical, missed: missedPoints });
       const generated = await this.narrate(buildNarrationMessages({
         language: this.content.language,
         character: definition.character,

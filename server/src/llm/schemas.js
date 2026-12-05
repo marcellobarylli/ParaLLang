@@ -86,6 +86,12 @@ export const duelGradingResponseSchema = z.object({
     }).strict()),
   }).strict()),
   answered_line: z.boolean(),
+  // 2026-12-05 (the owner): every point the character's line raised, and whether the answer addressed it. Optional, so
+  // an assessment without it is judged as before (by `answered_line` alone).
+  line_points: z.array(z.object({
+    point: z.string().min(1),
+    addressed: z.boolean(),
+  }).strict()).optional(),
   answered_in_language: z.boolean(),
   asked_question: z.boolean(),
   question_in_language: z.boolean(),
