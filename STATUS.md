@@ -34,6 +34,18 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-12-05: the title stays above the clouds (the owner, no round)
+
+The owner's phone often opened the title (on a load, or a new save slot) on the landscape seen from 30 m up, looking
+down at the grass. The title's view is made before the road is read, at 1x; the road read behind it (at 2.5x, or on
+another seed) makes the view again. On iOS Safari the cached scene module resolves before React draws the 'loading'
+state, so `status` in `RoadView.jsx` stayed 'ready' and no effect ran for the new view: `setTitle` was never called and
+the camera kept the director's default pose. A view made again in play could miss its camera move the same way. Each
+view made now counts in `made`, and every effect that sets the view up runs again with it.
+`client/scripts/title-reload-check.mjs` slows React's scheduler as Safari's ordering has it: before the fix every reload
+left the camera 30 m up (mode idle); after it, 2141 m up (mode title), 3 of 3. Client tests pass (556). **Not seen on a
+phone.** **Merged to `main` and deployed** on the owner's word.
+
 ## Addendum 2026-12-05: the Hollow's spread 2.5x for every browser (the owner, no round)
 
 The owner's phone showed "Spread of the Hollow" at 1x and the road's sites at 1x (88 m), though 2.5x is the default.
