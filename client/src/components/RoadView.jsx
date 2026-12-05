@@ -20,8 +20,10 @@ const hasWebGL = () => typeof window !== 'undefined' && Boolean(window.WebGL2Ren
 // Round 256: `finale` plays the finale after the B2 test ('flight', `finaleSkip` for straight to the road; 'fading'
 // after the last words; null again sends the view home); `finaleWalk` is the journey to fly back over; `onFinaleLine`,
 // `onFinaleLanded` and `onFinaleEnded` as it goes (at once without WebGL).
-export default function RoadView({ road, seed: titleSeed = null, titlePulled = null, title = null, shown, arrival, from, talking, insets, onArrive, onThunder = null, closed = 0, resolved = false, beat = null, tilt = false, veiled = false, apparition = null, onRisen = null, below = null, belowSkip = false, onDescended = null, onAscended = null, finale = null, finaleSkip = false, finaleWalk = null, onFinaleLine = null, onFinaleLanded = null, onFinaleEnded = null }) {
+export default function RoadView({ road, seed: titleSeed = null, titlePulled = null, title = null, shown, arrival, from, talking, insets, onArrive, onThunder = null, closed = 0, resolved = false, beat = null, tilt = false, veiled = false, apparition = null, onRisen = null, below = null, belowSkip = false, onDescended = null, onAscended = null, finale = null, finaleSkip = false, finaleWalk = null, onFinaleLine = null, onFinaleLanded = null, onFinaleEnded = null, cloaks = false }) {
   const canvasRef = useRef(null);
+  const cloaksRef = useRef(cloaks);
+  cloaksRef.current = cloaks;
   const viewRef = useRef(null);
   const arriveRef = useRef(onArrive);
   arriveRef.current = onArrive;
@@ -58,7 +60,7 @@ export default function RoadView({ road, seed: titleSeed = null, titlePulled = n
     setStatus('loading');
     import('../scene/roadView.js').then(({ createRoadView }) => {
       if (cancelled) return;
-      view = createRoadView(canvasRef.current, { seed, spacing: spacingRef.current, pulled: pulledRef.current ?? [], ruins: ruinsRef.current, reducedMotion: prefersReducedMotion(), onArrive: (mode) => arriveRef.current?.(mode), onRisen: () => risenRef.current?.(), onThunder: () => thunderRef.current?.(), onDescended: () => descendedRef.current?.(), onAscended: () => ascendedRef.current?.(),
+      view = createRoadView(canvasRef.current, { seed, spacing: spacingRef.current, pulled: pulledRef.current ?? [], ruins: ruinsRef.current, reducedMotion: prefersReducedMotion(), cloaks: cloaksRef.current, onArrive: (mode) => arriveRef.current?.(mode), onRisen: () => risenRef.current?.(), onThunder: () => thunderRef.current?.(), onDescended: () => descendedRef.current?.(), onAscended: () => ascendedRef.current?.(),
         onFinaleLine: (line) => finaleRefs.current.line?.(line), onFinaleLanded: () => finaleRefs.current.landed?.(), onFinaleEnded: () => finaleRefs.current.ended?.() }); // round 256
       viewRef.current = view;
       if (typeof window !== 'undefined') window.__parallangRoad = view; // for the screenshot script and the console
@@ -85,6 +87,8 @@ export default function RoadView({ road, seed: titleSeed = null, titlePulled = n
     else if (status === 'unavailable') arriveRef.current?.(arrival);
   }, [status, shown, seed, land, Boolean(road) && title === null]); // round 175: also when the road comes after the title's button
   useEffect(() => { if (status === 'ready') viewRef.current?.setTalking(talking); }, [status, talking]);
+  // The owner (2026-12-05): the characters' looks, cloaked or dressed (Settings).
+  useEffect(() => { if (status === 'ready') viewRef.current?.setCloaks?.(cloaks); }, [status, cloaks]);
   // Round 243: the follower of the void: hidden until it has come up; its coming is played once per key.
   useEffect(() => { if (status === 'ready') viewRef.current?.setVeiled(veiled); }, [status, veiled, road]);
   useEffect(() => {

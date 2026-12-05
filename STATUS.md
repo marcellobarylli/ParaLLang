@@ -54,9 +54,41 @@ as before (the golden prompts pass). The curriculum's cue for "which of two thin
 "cannot choose between them" (it said the two things look exactly the same).
 Played against Sonnet through the claude CLI, eleven conversations
 ([playtest](docs/playtests/2026-12-05-minimalist-plain/README.md)); the hosted voice reading dialogue was tested with
-a fake Gemini only, **not heard**; not seen on a phone. Tests: server 754, client 517, aesthetic 133 passed. No round
+a fake Gemini only, **not heard**; not seen on a phone. Tests after merging main: server 754, client 519, aesthetic 138 passed. No round
 record: the `round-log` skill is not installed in this cloud session. **Merged to `main` and deployed** on the owner's
 word.
+## Addendum 2026-12-05: the road's characters as dressed mannequins (the owner, no round)
+
+The owner liked the cloaked stand-ins and wanted variety. By default a character of the road is now the follower of
+the void's mannequin, dressed from a wardrobe of handmade pieces (`aesthetic/src/scene/wardrobe.js`): one of 5 pastel
+skin tones, 10 upper garments, 10 lower garments and 20 hats, 10,000 combinations. Each piece has its own shape and
+colours, from a muted palette; only the choice among them is drawn, from the character's name (`wardrobeSeed`), so a
+character looks the same ahead on the map and at its site. The hats: bowler, top hat, beret, bobble beanie, flat cap,
+boater, sun hat, fez, wizard hat, fedora, pith helmet, conical straw hat, bucket hat, turban, chef's toque, tricorn,
+paper crown, nightcap, propeller beanie and baseball cap (the mushroom cap stays the void's). The upper garments: a
+sage jumper, a blue short-sleeved shirt, a waistcoat over a cream shirt, an ochre cardigan, Breton stripes, a plum
+poncho, a rose blouse with puffed sleeves, a teal jacket with lapels, an olive hoodie, an oatmeal jumper with a brick
+scarf. The lower: charcoal trousers, olive shorts with long socks, a navy skirt to the knee, a long rose skirt, jeans
+with rolled cuffs, a moss kilt, ochre culottes with sandals, slate dungarees (with a bib over the chest), plum trousers
+with riding boots, sage balloon trousers. The follower's body is now `mannequinBody` in `endless.js`, shared by the
+followers and the mannequins; the followers are unchanged. Settings has **Cloaked characters**, off by default: on, the
+road shows round 144's stand-ins again, at once (`display.cloaks`; `roadView.setCloaks`). Special characters (the
+followers, Celery Man, Bambieshart) keep their own figures. A figure is 510 to 1,010 triangles, against the stand-in's
+34. Tested (client 515, aesthetic 138 with a new `wardrobe.test.js` that builds all 2,000 garment and hat combinations);
+`client/scripts/mannequin-check.mjs` played the built client to the first site in headless Chromium at phone size:
+a mannequin, then the stand-in once ticked, then the same mannequin again. **Not seen on a phone.** **Merged to `main`**
+on the owner's word (the push to `main` deploys).
+
+## Addendum 2026-12-05: trees under the sites (the owner, no round)
+
+The owner liked the Hollow at a spread of 2.5 and wanted that spacing on the graph itself, with each tree exactly
+below its site. Settings, Developer, has a new checkbox, **Trees under the sites** (off by default). On, it moves the
+road to the graph spacing that equals the Hollow's spread (2.5 by default: 220 m), through round 255's
+`POST /api/road/spacing`, so each wider cell's site is chosen again by the graph's usual score. The Hollow is then
+built at a spread of 1, so every trunk stands at its site's position. Changing the spread while it is on moves the
+graph with it; off, the road goes back to 1× (88 m). The save moves over each time. The flag is this browser's
+(`parallang.hollowUnder`, read by `roadView.js`; `client/src/devSettings.js`). Tested (client 515 passed; a test
+checks every tree of a 2.5× graph's Hollow sits at its node). Not seen in a descent.
 
 ## Addendum 2026-12-02: the game is called Inkspore (the owner, no round)
 

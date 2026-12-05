@@ -801,6 +801,7 @@ export function createGameStore({ api: givenApi, storage: baseStorage = browserS
       setMinimalist: (on) => set({ display: persist({ ...get().display, minimalist: on !== false }) }),
       setAbsurdist: (on) => set({ display: persist({ ...get().display, absurdist: on === true }) }),
       setGlitch: (on) => set({ display: persist({ ...get().display, glitch: on === true }) }), // round 205
+      setCloaks: (on) => set({ display: persist({ ...get().display, cloaks: on === true }) }), // 2026-12-05
       setDev: (on) => set({ display: persist({ ...get().display, dev: on === true }) }), // round 213: developer mode
       // Round 214: the breathing while a reply is on its way.
       setBreathingNow: (on) => { if (get().breathingNow !== (on === true)) set({ breathingNow: on === true }); }, // while it is drawn: nothing is written over it

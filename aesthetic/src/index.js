@@ -12,6 +12,8 @@ export { createWorld, WORLDS } from './worlds.js';
 // Round 144: the endless level is not one of WORLDS: it has no fixed size and takes its landscape from the host.
 export { CELERY, createCeleryMan } from './scene/celery.js';
 export { EFFECTS, ENDLESS, buildChunk, chunkHeightAt, createCairn, createEndlessWorld, createFollower, FOLLOWER_LOOKS, createHole, createLandmark, createMushrooms, createStandIn, createTrack, createRoadTrack, createWeatherEffects } from './scene/endless.js';
+// The owner (2026-12-05): the road's characters as dressed mannequins, drawn from a wardrobe of handmade pieces.
+export { HATS, LOWER_GARMENTS, SKIN_TONES, UPPER_GARMENTS, createMannequin, outfitFor, wardrobeSeed } from './scene/wardrobe.js';
 // Round 246: the villages and towns of the endless level.
 export { TOWN_MATERIALS, buildSettlement } from './scene/town.js';
 // Round 146: the endless level's sky and light at any time of day and in any weather.
