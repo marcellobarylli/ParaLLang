@@ -9,7 +9,7 @@
 import { createDuel } from './duel.js';
 import { createWordThrow } from './wordThrow.js';
 import { CircleGeometry, Color, Euler, Group, Matrix4, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Quaternion, Scene, Vector3, WebGLRenderer } from 'three';
-import { ENDLESS, atmosphereFor, chunkHeightAt, createEndlessWorld, createCeleryMan, createFollower, createHole, createLandmark, createMushrooms, createPS1Pipeline, createStandIn, createTrack, createTaProhmRuin, createWeatherEffects, createFigure, createMannequin, loadModels, wardrobeSeed } from '@parallang/aesthetic';
+import { ENDLESS, atmosphereFor, chunkHeightAt, createEndlessWorld, createCeleryMan, createFollower, createHole, createLandmark, createMushrooms, createProp, createPS1Pipeline, createStandIn, createTrack, createTaProhmRuin, createWeatherEffects, createFigure, createMannequin, loadModels, wardrobeSeed } from '@parallang/aesthetic';
 import { RUINS_SHOWN, RUIN_SITE, ruinSite, withRuins } from './ruinSite.js';
 import { linesFor } from './lines.js';
 import { landOf } from '../land.js';
@@ -207,8 +207,17 @@ export function createRoadView(canvas, { seed, spacing = 1, pulled = [], ruins: 
   // clothes, ahead and at the site), or with `cloaks` on (Settings, off by default) round 144's cloaked stand-in.
   let cloaks = cloaksAtStart === true;
   const plainFigure = (who) => (cloaks || !who.name ? createStandIn(world.materials, { hue: who.hue }) : createMannequin(world.materials, { seed: wardrobeSeed(who.name) }));
-  const figureOf = (who) => (who.kind === 'void' ? createFollower(world.materials) : who.kind === 'boids' ? createFollower(world.materials, { look: 'safari' })
+  const bareFigure = (who) => (who.kind === 'void' ? createFollower(world.materials) : who.kind === 'boids' ? createFollower(world.materials, { look: 'safari' })
     : LOOKS[who.look]?.() ?? dungeonFigure(who.look) ?? plainFigure(who));
+  // The owner (2026-12-05): the thing the character stands beside (`prop`, server/src/road/props.js; aesthetic
+  // props.js), in the figure's group: on its left (-z; the duel's sword is in its right hand), turning with it to the
+  // camera, so both are seen. The duel's rig leaves it out (duel.js).
+  const figureOf = (who) => {
+    const made = bareFigure(who);
+    const prop = who.prop ? createProp(world.materials, who.prop) : null;
+    if (prop) { made.group.add(prop.group); made.prop = who.prop; made.triangles = (made.triangles ?? 0) + prop.triangles; }
+    return made;
+  };
   let rising = null;
   let veiled = false;
   const anchor = new Vector3();
@@ -291,7 +300,7 @@ export function createRoadView(canvas, { seed, spacing = 1, pulled = [], ruins: 
       if (left?.kind === 'figure' && kept.site === previousAt && road.cleared.includes(kept.site) && !reducedMotion && !sinking) sinking = { group: left.group, site: kept.site, ground: left.ground, t: 0, hole: openHole(graph.node(kept.site)) };
       kept = null;
     }
-    if (road.current) kept = road.current.part === 'hollow' ? null : { site: road.at, hue: road.current.character.hue, name: road.current.character.name, kind: road.current.kind, look: road.current.character.look }; // round 255: the follower below is not left standing up here
+    if (road.current) kept = road.current.part === 'hollow' ? null : { site: road.at, hue: road.current.character.hue, name: road.current.character.name, kind: road.current.kind, look: road.current.character.look, prop: road.current.prop ?? null }; // round 255: the follower below is not left standing up here
     else if (kept && !road.cleared.includes(kept.site)) kept = null;
     dropMarkers();
     const place = (id, made, kind) => {
@@ -302,10 +311,10 @@ export function createRoadView(canvas, { seed, spacing = 1, pulled = [], ruins: 
       figures.set(id, { ...made, x: node.x, z: node.z, ground: node.y, hop: 0, kind });
     };
     // Round 243: a follower of the void (a conversation of kind 'void') is its own figure, not a stand-in.
-    if (road.current) place(road.at, figureOf({ kind: road.current.kind, hue: road.current.character.hue, name: road.current.character.name, look: road.current.character.look }), 'figure');
+    if (road.current) place(road.at, figureOf({ kind: road.current.kind, hue: road.current.character.hue, name: road.current.character.name, look: road.current.character.look, prop: road.current.prop ?? null }), 'figure');
     else if (kept) place(kept.site, figureOf(kept), 'figure'); // round 211: complete, still there
     // Round 160: a site ahead that is a legacy dungeon's node shows the dungeon's gate, not a figure.
-    for (const site of road.frontier) place(site.id, site.offer.dungeon ? createLandmark(world.materials) : figureOf({ kind: site.offer.kind === 'boids' ? 'boids' : 'figure', hue: site.offer.character.hue, name: site.offer.character.name, look: site.offer.character.look }), site.offer.dungeon ? 'landmark' : 'figure');
+    for (const site of road.frontier) place(site.id, site.offer.dungeon ? createLandmark(world.materials) : figureOf({ kind: site.offer.kind === 'boids' ? 'boids' : 'figure', hue: site.offer.character.hue, name: site.offer.character.name, look: site.offer.character.look, prop: site.offer.prop ?? null }), site.offer.dungeon ? 'landmark' : 'figure');
     const laid = new Set();
     const lay = (a, b) => {
       const pair = a < b ? `${a}|${b}` : `${b}|${a}`;
@@ -1033,7 +1042,7 @@ export function createRoadView(canvas, { seed, spacing = 1, pulled = [], ruins: 
       hole: sinking?.hole ? sinking.hole.group.scale.x : rising ? rising.hole.group.scale.x : null,
       rising: rising ? { seconds: rising.t, up: smooth01((rising.t - HOLE.watch) / SINK.seconds), shown: figures.get(rising.site)?.group.visible === true } : null,
       veiled, follower: figures.get(at)?.group.name === 'follower',
-      mist: (() => { let n = 0; world.scene.traverse((object) => { if (object.isMesh && object.material?.name === 'mist') n += object.geometry.attributes.position.count / 3; }); return n; })(), chunks: world.chunkCount, triangles: world.triangleCount, ruins: [...ruins].map(([id, ruin]) => (ruin ? { id, x: ruin.site.x, z: ruin.site.z, scale: ruin.site.scale, shown: ruin.group.visible } : { id, placed: false })), figures: figures.size, looks: [...figures.values()].map((figure) => figure.group.name), tracks: tracks.length, mode: director.mode, high, farTiles: farLand?.built ?? 0, highClouds: effects.state.highClouds }; },
+      mist: (() => { let n = 0; world.scene.traverse((object) => { if (object.isMesh && object.material?.name === 'mist') n += object.geometry.attributes.position.count / 3; }); return n; })(), chunks: world.chunkCount, triangles: world.triangleCount, ruins: [...ruins].map(([id, ruin]) => (ruin ? { id, x: ruin.site.x, z: ruin.site.z, scale: ruin.site.scale, shown: ruin.group.visible } : { id, placed: false })), figures: figures.size, looks: [...figures.values()].map((figure) => figure.group.name), props: [...figures.entries()].filter(([, figure]) => figure.prop).map(([site, figure]) => [site, figure.prop]), tracks: tracks.length, mode: director.mode, high, farTiles: farLand?.built ?? 0, highClouds: effects.state.highClouds }; },
     resize,
     step,
     dispose() {

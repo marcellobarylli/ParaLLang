@@ -75,6 +75,22 @@ describe('the duel in a scene', () => {
     expect(figure.children.length).toBe(1);
   });
 
+  // The owner (2026-12-05): a road character's prop (aesthetic props.js) stands still while the character duels.
+  test('a prop in the figure\'s group stays out of the rig, on the side away from the sword', () => {
+    const { figure, duel } = setup();
+    const prop = new Group();
+    prop.name = 'prop:stall';
+    figure.add(prop);
+    duel.setOpponent(figure, { facing: 'x', height: 1.8 });
+    expect(prop.parent).toBe(figure);
+    expect(figure.getObjectByName('duel-sword').position.z).toBeGreaterThan(0); // the right hand; props stand at -z
+    duel.play({ deflected: false, struck: true, won: true });
+    for (let k = 0; k < 120; k += 1) duel.update(1 / 40);
+    expect(prop.position.toArray()).toEqual([0, 0, 0]);
+    expect(prop.rotation.toArray().slice(0, 3)).toEqual([0, 0, 0]);
+    duel.dispose();
+  });
+
   test('an exchange plays to its end: a wound calls back, the first-person sword stays in front of the eye', () => {
     const { figure, duel, wounds, camera } = setup();
     duel.setOpponent(figure, { height: 1.8 });

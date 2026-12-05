@@ -102,8 +102,13 @@ function deepFreeze(value) {
  *   lessonsById     Map(lessonId -> { lesson, unit, stage })
  *   vocabulary      { entries, byId, version(id) }: the curriculum's own entries (ids prefixed c_)
  */
-// "Title: premise" as { title, premise }.
-const splitRole = (role) => { const at = role.indexOf(': '); return { title: role.slice(0, at), premise: role.slice(at + 2) }; };
+// "Title: premise" as { title, premise }; "Title: premise | prop" (2026-12-05) names the thing the character stands
+// beside (road/props.js).
+const splitRole = (text) => {
+  const [role, prop] = text.split(' | ');
+  const at = role.indexOf(': ');
+  return { title: role.slice(0, at), premise: role.slice(at + 2), ...(prop ? { prop: prop.trim() } : {}) };
+};
 
 export function loadCurriculum({ contentDir, language }) {
   const skeletonDir = resolve(contentDir, 'curriculum');

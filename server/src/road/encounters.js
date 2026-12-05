@@ -9,6 +9,7 @@ import { BIOMES, hash } from './terrain.js';
 import { isAbsurdist } from '../style.js';
 import { CHECKPOINT_ROLES, PLAIN_CHECKPOINT_ROLES, PLAIN_REVIEW_ROLES, REVIEW_ROLES, boidwatcherFor, characterFor, followerFor, placeName, roleFor } from './characters.js';
 import { PACING, endsLevel } from './pacing.js';
+import { PROPS, propFor, propSetting } from './props.js';
 
 export { endsLevel };
 
@@ -213,10 +214,13 @@ export function describeActivity({ curriculum, seed, node, step, activity, curre
     : activity.kind === 'unit' ? unit.title // round 173: streamlined mode, the whole unit at once
     : activity.kind === 'repair' ? `${lesson.title}, again`
       : activity.kind === 'checkpoint' ? `The gate: ${unit.title}` : 'Old words, mixed';
-  const character = characterFor({ seed, node, step, role, ratio: stage.ratio, focus: { vocabulary: unit.title, grammar: unit.grammar }, names: curriculum.names ?? null, unitId: unit.id, plain: !absurdist }); // 2026-12-05: named for the unit
   // Round 160: a unit's gate stands in a legacy dungeon.
   const dungeon = activity.kind === 'checkpoint' ? legacyDungeonFor(dungeons, curriculum, unit.id) : gateDungeon;
-  return { unit, stage, lesson, role, title, character, dungeon };
+  // The owner (2026-12-05): the thing the character stands beside (road/props.js); a gate in a legacy dungeon has the
+  // dungeon's own scenery.
+  const prop = dungeon ? null : propFor({ seed, node, step, role, unitId: unit.id });
+  const character = characterFor({ seed, node, step, role, ratio: stage.ratio, focus: { vocabulary: unit.title, grammar: unit.grammar }, names: curriculum.names ?? null, unitId: unit.id, plain: !absurdist, beside: prop ? PROPS[prop].text : null }); // 2026-12-05: named for the unit
+  return { unit, stage, lesson, role, title, character, dungeon, prop };
 }
 
 /**
@@ -228,7 +232,7 @@ export function describeActivity({ curriculum, seed, node, step, activity, curre
  *   currentUnitId          the unit the learner is in (a review speaks at its stage's share of target language)
  */
 export function buildRoadDefinition({ curriculum, language, seed, node, step, activity, currentUnitId, knowledge = null, dungeons = null, followers = null, boidwatcher = null, followerLines = null }) {
-  const { unit, stage, lesson, title, character: described, dungeon } = describeActivity({ curriculum, seed, node, step, activity, currentUnitId, dungeons, followers, boidwatcher });
+  const { unit, stage, lesson, title, character: described, dungeon, prop } = describeActivity({ curriculum, seed, node, step, activity, currentUnitId, dungeons, followers, boidwatcher });
   // Round 243: the follower's meeting is for the prompt (voidWorld), not part of the character's sheet.
   const { meeting = null, ...character } = described;
   // Round 255: the descent's conversations (isDescent): `hollow` the one under the ground; `closing` their last words.
@@ -282,7 +286,8 @@ export function buildRoadDefinition({ curriculum, language, seed, node, step, ac
   // A gate is in its dungeon, and a follower of the void has come up from below: neither is of the settlement. The
   // follower of the boids is met in its street as a visitor.
   const town = !dungeon && (!meeting || activity.kind === 'boids') ? (node.town ?? null) : null;
-  const setting = settingOf(town, node.biome, first, { visitor: Boolean(meeting) });
+  // The owner (2026-12-05): and the thing the character stands beside, the only made thing at a site of the open road.
+  const setting = [settingOf(town, node.biome, first, { visitor: Boolean(meeting) }), meeting || below ? null : propSetting(prop, first, { town })].filter(Boolean).join(' ') || null;
   return Object.freeze({
     encounter: Object.freeze({
       id: `road_${activity.kind}_${activity.lessonId ?? activity.unitId ?? (activity.kind === 'void' ? activity.pull : null) ?? (activity.kind === 'boids' ? activity.meeting : null) ?? 'mixed'}${hollow ? '_hollow' : ''}${end ? '_road' : ''}`, // round 243: a follower's by its pull; round 245: the boidwatcher's by his meeting; round 255: under the ground apart

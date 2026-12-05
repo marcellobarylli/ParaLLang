@@ -68,14 +68,14 @@ const FAREWELLS = [
 // The owner (2026-12-05): with Absurdist off, ordinary farewells, and ordinary people for a review and a gate.
 const PLAIN_FAREWELLS = ['smiles and waves you on.', 'says goodbye and goes back to work.', 'shakes your hand and wishes you a good journey.', 'nods, pleased, and points you up the road.'];
 export const PLAIN_REVIEW_ROLES = [
-  { title: 'Old Acquaintance', premise: 'met you earlier on the road and is glad to talk again' },
-  { title: 'Teacher', premise: 'is walking home from school and likes to practise with learners' },
-  { title: 'Traveller', premise: 'is going the same way and passes the time talking' },
+  { title: 'Old Acquaintance', premise: 'met you earlier on the road, is resting by a bench, and is glad to talk again', prop: 'bench' },
+  { title: 'Teacher', premise: 'is walking home from school, has stopped at the signpost, and likes to practise with learners', prop: 'signpost' },
+  { title: 'Traveller', premise: 'is going the same way, warming up by a small fire, and passes the time talking', prop: 'fire' },
 ];
 export const PLAIN_CHECKPOINT_ROLES = [
-  { title: 'Examiner', premise: 'holds a short spoken test for travellers who want to go on' },
-  { title: 'Gatekeeper', premise: 'keeps the gate and lets through those who can hold a conversation' },
-  { title: 'Guide', premise: 'takes travellers on to the next part of the road once they have shown what they can say' },
+  { title: 'Examiner', premise: 'holds a short spoken test at a little table by the road for travellers who want to go on', prop: 'table' },
+  { title: 'Gatekeeper', premise: 'keeps the gate in the fence across the road and lets through those who can hold a conversation', prop: 'fence' },
+  { title: 'Guide', premise: 'waits at the signpost to take travellers on to the next part of the road once they have shown what they can say', prop: 'signpost' },
 ];
 export const REVIEW_ROLES = [
   { title: 'Wandering Examiner', premise: 'asks travellers for things they already know, for the plain pleasure of being told them again' },
@@ -151,7 +151,8 @@ export function drawName(draw, names = null, unitId = null) {
   return { name: `${pickFrom(FIRST, draw(1))} ${pickFrom(LAST, draw(2))}`, gender: null };
 }
 
-export function characterFor({ seed, node, step, role, ratio, focus, names = null, unitId = null, plain = false }) {
+// `beside` (2026-12-05): the site's prop as the model is told it (road/props.js), in place of a drawn one.
+export function characterFor({ seed, node, step, role, ratio, focus, names = null, unitId = null, plain = false, beside = null }) {
   const draw = drawer(seed + step * 7919, node.i, node.j);
   const { name, gender } = drawName(draw, names, unitId);
   const quirkA = pickFrom(QUIRKS, draw(3));
@@ -160,7 +161,7 @@ export function characterFor({ seed, node, step, role, ratio, focus, names = nul
   const premise = role.premise.charAt(0).toUpperCase() + role.premise.slice(1);
   // 2026-12-05: with Absurdist off (`plain`) the description is the role alone, without the drawn build, garb and prop.
   const appearance = plain ? `${name.split(' ')[0]}, ${/^[aeiou]/i.test(role.title) ? 'an' : 'a'} ${role.title.toLowerCase()}, ${role.premise}.`
-    : `${pickFrom(BUILDS, draw(5))} ${pickFrom(GARB, draw(6))}, ${pickFrom(PROPS, draw(7))}. ${name.split(' ')[0]} is a ${role.title} and ${role.premise}.`;
+    : `${pickFrom(BUILDS, draw(5))} ${pickFrom(GARB, draw(6))}, ${beside ? `beside ${beside}` : pickFrom(PROPS, draw(7))}. ${name.split(' ')[0]} is a ${role.title} and ${role.premise}.`;
   const kinds = ['female', 'male', 'creature', 'funny'];
   return {
     id: `road_${node.i}_${node.j}_${step}`,

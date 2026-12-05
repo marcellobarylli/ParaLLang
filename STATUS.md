@@ -117,6 +117,27 @@ tu"); slips parried ("sto bene grazzie", "come si chiama tu"); English answers a
 asked in English does not strike, as the prompt says. **Not seen on a phone.** **Merged to `main` and
 deployed** on the owner's word.
 
+## Addendum 2026-12-05: a prop at each site, and the conversation stays beside it (the owner, no round)
+
+The owner saw road characters describe tables, candles, rooms and bridges that the site does not show. 100 Sonnet
+subagents played the opening conversations of the first six A1 units ("minimalist plain", Italian); 67 had a handheld
+list, form, ledger or pencil, 20 a shop or door, 17 an inn or café building. The plain roles named buildings, and 46 of
+108 objective cues hand the character a thing to show. Now:
+
+- **Ten props** in `aesthetic/src/scene/props.js` (bench, table, stall, cart, signpost, lantern, fire, well, crates,
+  fence), each one mesh of 63 to about 360 triangles. The web client stands the site's prop on the character's left
+  (`client/src/scene/roadView.js`), away from the duel's sword hand; the duel's rig leaves it standing
+  (`client/src/scene/duel.js`). `client/scripts/props-check.mjs` took a shot of each.
+- **A prop per site** (`server/src/road/props.js`): the plain role's own (`"… | stall"` in `content/curriculum/`), else
+  one for the unit (a café unit gets the table), else one drawn for the site. The offer carries `prop`.
+- **The prompt** says the conversation is out of doors, the prop is the only made thing there, and the character's hands
+  are empty, so a set-up is said aloud. Absurdist descriptions name the same prop.
+
+A re-audit of 50 conversations on the same plans, with scripted replies: list or form 2%, shop or door 2%, inn or café
+6% (three "I run a café in the next village" at a table), and all 50 name their own prop
+([playtest](docs/playtests/2026-12-05-scene-props/README.md)). Tests pass (server 770, client 529, aesthetic 144). The
+props were seen in headless Chromium, not on a phone. **Merged to `main` and deployed** on the owner's word.
+
 ## Addendum 2026-12-05: the hub card in minimalist and plain mode (the owner, no round)
 
 The owner's phone, Absurdist off, showed the road's first card with "Greeter, Third Class" and a paragraph ("A broad

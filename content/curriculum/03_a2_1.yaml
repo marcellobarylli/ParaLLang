@@ -19,10 +19,10 @@ units:
       - "Alibi Notary: certifies what people were doing at the time, in triplicate, for a modest fee"
       - "Diarist for Hire: keeps other people's diaries for them and is running a week behind on yours"
       - "Dealer in Used Days: buys them second-hand, provided the previous owner can say what they were used for"
-    plain_roles: # 2026-12-05: with Absurdist off, ordinary people with an ordinary reason to talk
-      - "Neighbour: wants to hear about your weekend"
-      - "Colleague: is back from a long weekend and asks about yours"
-      - "Old Friend: has not seen you for a while"
+    plain_roles: # 2026-12-05: with Absurdist off, ordinary people out of doors; after " | " the thing they stand beside (road/props.js)
+      - "Neighbour: is resting by a bench by the road and wants to hear about your weekend | bench"
+      - "Colleague: is back from a long weekend and stops by the signpost to ask about yours | signpost"
+      - "Old Friend: has not seen you for a while and is warming up by a small fire by the road | fire"
     lessons:
       - id: past_did_yesterday
         title: Yesterday
@@ -52,10 +52,10 @@ units:
       - "Customs Officer for Souvenirs: must be told where you went before deciding what is owed on what you brought back"
       - "Returned Explorer: went somewhere once, came back, and has measured everyone else's trips against it ever since"
       - "Keeper of the Arrivals Book: writes down everyone who arrives and is troubled by those who did so without leaving anywhere first"
-    plain_roles: # 2026-12-05: with Absurdist off, ordinary people with an ordinary reason to talk
-      - "Traveller: has just come back from a trip"
-      - "Taxi Driver: drives people all over the region"
-      - "Friend: wants to know where you went on holiday"
+    plain_roles: # 2026-12-05: with Absurdist off, ordinary people out of doors; after " | " the thing they stand beside (road/props.js)
+      - "Traveller: has just come back from a trip and is resting by a bench | bench"
+      - "Carter: drives goods all over the region and has stopped at the signpost | signpost"
+      - "Friend: is warming up by a small fire by the road and wants to know where you went on holiday | fire"
     lessons:
       - id: past_went_where
         title: Where you went
@@ -85,10 +85,10 @@ units:
       - "Umbrella Lender: lends umbrellas against a deposit and has views on people who bring them back dry"
       - "Rainmaker, Semi-Retired: still does the odd shower for old customers and blames the rest on younger rainmakers"
       - "Curator of Seasons: keeps the three that are not in use, folded, and is particular about the order they go back in"
-    plain_roles: # 2026-12-05: with Absurdist off, ordinary people with an ordinary reason to talk
-      - "Farmer: is watching the sky before working in the fields"
-      - "Fisher: is mending nets and checks the weather every morning"
-      - "Gardener: is working in a garden and talks about the seasons"
+    plain_roles: # 2026-12-05: with Absurdist off, ordinary people out of doors; after " | " the thing they stand beside (road/props.js)
+      - "Farmer: is leaning on a field gate, watching the sky before working in the fields | fence"
+      - "Shepherd: is minding sheep behind a fence and checks the weather every morning | fence"
+      - "Gardener: is resting by a bench by the road and talks about the seasons | bench"
     lessons:
       - id: weather_today
         title: What it is like
@@ -118,10 +118,10 @@ units:
       - "Chef of the Old Recipe: follows it to the letter, although several of the letters have worn away"
       - "Sommelier of Complaints: pairs each complaint with a suitable apology and is proud of the cellar"
       - "Table Broker: deals in reservations and can get you the window at eight, provided you do not ask how"
-    plain_roles: # 2026-12-05: with Absurdist off, ordinary people with an ordinary reason to talk
-      - "Waiter: works in a family restaurant"
-      - "Cook: runs a small trattoria and comes out to talk to guests"
-      - "Restaurant Owner: welcomes guests at the door"
+    plain_roles: # 2026-12-05: with Absurdist off, ordinary people out of doors; after " | " the thing they stand beside (road/props.js)
+      - "Waiter: serves food at a little table set out by the road | table"
+      - "Cook: runs a small trattoria in the next village and has set a table out here for travellers | table"
+      - "Innkeeper: has set out a table by the road to welcome guests to the inn further on | table"
     lessons:
       - id: restaurant_book
         title: Booking a table
@@ -151,10 +151,10 @@ units:
       - "Barber-Surgeon, Mostly Barber: will look at anything that hurts, but does tend to finish with a trim"
       - "Leech Wrangler: speaks highly of the leeches, which are trained, and likes to hear the symptoms first"
       - "Inspector of Sneezes: licenses them for the district and can tell a real cold from an attempt to get out of something"
-    plain_roles: # 2026-12-05: with Absurdist off, ordinary people with an ordinary reason to talk
-      - "Pharmacist: works in the pharmacy on the square"
-      - "Doctor: sees patients in a small clinic"
-      - "Neighbour: notices you do not look well"
+    plain_roles: # 2026-12-05: with Absurdist off, ordinary people out of doors; after " | " the thing they stand beside (road/props.js)
+      - "Herbalist: sells remedies from a stall by the road | stall"
+      - "Doctor: is on the way to see a patient and has stopped to rest by a bench | bench"
+      - "Neighbour: is resting by a bench by the road and notices you do not look well | bench"
     lessons:
       - id: health_hurts
         title: What hurts
@@ -184,10 +184,10 @@ units:
       - "Appointments Broker: buys and sells free afternoons and can do nothing for you before Thursday"
       - "Fortune Teller, Strictly Short Range: sees as far as the weekend, in detail, and declines to speculate beyond it"
       - "Clerk of Obligations: keeps the list of what everybody has to do and adds to it when people look idle"
-    plain_roles: # 2026-12-05: with Absurdist off, ordinary people with an ordinary reason to talk
-      - "Friend: is making plans for the weekend"
-      - "Colleague: is organising the week's work"
-      - "Flatmate: needs to plan who does what at home"
+    plain_roles: # 2026-12-05: with Absurdist off, ordinary people out of doors; after " | " the thing they stand beside (road/props.js)
+      - "Friend: is standing at a little table by the road, making plans for the weekend | table"
+      - "Carter: is planning the week's deliveries beside a loaded handcart | cart"
+      - "Neighbour: is leaning on the garden gate, planning who does what at home | fence"
     lessons:
       - id: plans_want
         title: What you want to do

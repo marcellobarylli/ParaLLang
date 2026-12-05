@@ -130,7 +130,8 @@ function riggedOf(group, facing) {
   anim.name = 'duel-rig';
   const back = new Group();
   back.rotation.y = -turnBy;
-  for (const child of [...group.children]) back.add(child);
+  // A road character's prop (aesthetic props.js, named 'prop:…') stays where it stands: only the figure duels.
+  for (const child of [...group.children]) if (!child.name?.startsWith('prop:')) back.add(child);
   anim.add(back);
   turn.add(anim);
   group.add(turn);

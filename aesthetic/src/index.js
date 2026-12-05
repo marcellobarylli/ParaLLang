@@ -18,6 +18,8 @@ export { HATS, LOWER_GARMENTS, SKIN_TONES, UPPER_GARMENTS, createMannequin, outf
 export { SWORD, createSword } from './scene/sword.js';
 // 2026-12-05 (the owner): the painted signs of the 3D Word Pop.
 export { SIGN, createSign, signLines } from './scene/sign.js';
+// The owner (2026-12-05): the things a road character stands beside (server/src/road/props.js picks one per site).
+export { PROPS, createProp } from './scene/props.js';
 // Round 246: the villages and towns of the endless level.
 export { TOWN_MATERIALS, buildSettlement } from './scene/town.js';
 // Round 146: the endless level's sky and light at any time of day and in any weather.
