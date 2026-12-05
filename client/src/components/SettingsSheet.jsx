@@ -26,6 +26,8 @@ const TILT_ANSWERS = { denied: 'This browser refused access to the phone\'s moti
 // Round 172: the sheet is in categories (Audio, Language and learning, Display and controls, Your save, Connection,
 // This build), each a section that opens and closes. Audio holds four volume sliders: Master, Music, Effects (the
 // rain, the thunder and the other sounds of the place) and Voices.
+// The owner (2026-12-05): the switches between the default design and a kept alternative (Minimalist, Absurdist,
+// Streamlined, Glitch, Cloaked characters, 3D Word Pop) are in "Developer", below developer mode's own tools.
 
 /** One category of the sheet: a heading that opens and closes it. */
 function Group({ title, open = false, children }) {
@@ -174,37 +176,11 @@ export default function SettingsSheet({ settings, onSave, onClose, dev = false, 
   const putUnder = (on) => { setUnder(setTreesUnderSites(on)); const target = on ? spread : 1; if (onSpacing && target !== spacing) respace(target); };
   const respread = (value) => { const kept = setHollowSpread(value); setSpread(kept); if (under && onSpacing && kept !== spacing) respace(kept); };
   const volumes = volumesOf(volume);
+  const variants = Boolean(onMinimalist || onAbsurdist || onStreamlined || onGlitch || onCloaks || onThrow3d);
   return (
     <div className="sheet-backdrop" role="presentation" onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
       <form className="settings-sheet" role="dialog" aria-modal="true" aria-labelledby="settings-title" onSubmit={submit}>
         <h2 id="settings-title">Settings</h2>
-        {/* The owner (2026-12-05): how the conversations are told. */}
-        {(onMinimalist || onAbsurdist) && (
-          <Group title="Conversations" open>
-            {onMinimalist && (
-              <>
-                <label className="setting-check" htmlFor="settings-minimalist">
-                  <input id="settings-minimalist" type="checkbox" checked={minimalist} onChange={(event) => onMinimalist(event.target.checked)} />
-                  <span>Minimalist</span>
-                </label>
-                <small>{minimalist
-                  ? 'Only the dialogue: no narrator. Each character\'s lines are read in a hosted voice of their own, a woman\'s or a man\'s as the character is.'
-                  : 'A narrator tells the scene around each conversation and on the way, and reads it aloud.'}</small>
-              </>
-            )}
-            {onAbsurdist && (
-              <>
-                <label className="setting-check" htmlFor="settings-absurdist">
-                  <input id="settings-absurdist" type="checkbox" checked={absurdist} onChange={(event) => onAbsurdist(event.target.checked)} />
-                  <span>Absurdist</span>
-                </label>
-                <small>{absurdist
-                  ? 'The characters talk with dry, absurd wit, and what they say does not always make sense.'
-                  : 'The characters talk as real people do, about their work, their place and their day.'} It applies from the character's next line.</small>
-              </>
-            )}
-          </Group>
-        )}
         {(onVolume || onMusic || onVoices) && (
           <Group title="Audio" open>
             {onVolume && VOLUME_ROWS.map(([channel, label, note]) => (
@@ -250,7 +226,7 @@ export default function SettingsSheet({ settings, onSave, onClose, dev = false, 
             )}
           </Group>
         )}
-        {(onImmersion || onLight || onBeginner || onStreamlined) && (
+        {(onImmersion || onLight || onBeginner) && (
           <Group title="Language and learning">
             {onImmersion && (
               <>
@@ -282,17 +258,6 @@ export default function SettingsSheet({ settings, onSave, onClose, dev = false, 
                   : `Strict (the default): every conversation is a sword duel, three hearts each. Answer in ${languageName ?? 'the language you are learning'} to parry the character's blow: slips are forgiven, and you lose a heart only when your answer does not do what was asked. Ask the character a question to strike; three strikes win.`} It applies from your next answer.</small>
               </>
             )}
-            {onStreamlined && (
-              <>
-                <label className="setting-check" htmlFor="settings-streamlined">
-                  <input id="settings-streamlined" type="checkbox" checked={streamlined} onChange={(event) => onStreamlined(event.target.checked)} />
-                  <span>Streamlined</span>
-                </label>
-                <small>{streamlined
-                  ? 'On the road, each unit (Hello and goodbye, Where you are from, ...) is one conversation. Finish it and the unit is done; the next conversation is the next unit. After every three units, their gate: three conversations in an old place, one for each. No reviews or repeats.'
-                  : 'On the road, each unit is three lessons, with reviews, a lesson again when one went badly, and a gate to pass before the next unit.'}</small>
-              </>
-            )}
             {onBeginner && (
               <>
                 <label className="setting-check" htmlFor="settings-beginner">
@@ -304,7 +269,7 @@ export default function SettingsSheet({ settings, onSave, onClose, dev = false, 
             )}
           </Group>
         )}
-        {(onPanelOpacity || onTiltLook || onFollow || onWordReveal || onWaitMode || onGlitch || onCloaks) && (
+        {(onPanelOpacity || onTiltLook || onFollow || onWordReveal || onWaitMode) && (
           <Group title="Display and controls">
             {onFollow && (
               <>
@@ -344,41 +309,7 @@ export default function SettingsSheet({ settings, onSave, onClose, dev = false, 
                 {tiltLook && TILT_ANSWERS[tiltAnswer] && <small role="status" className="setting-warning">{TILT_ANSWERS[tiltAnswer]}</small>}
               </>
             )}
-            {/* Round 205: a fault the owner liked, kept behind a switch. */}
-            {onGlitch && (
-              <>
-                <label className="setting-check" htmlFor="settings-glitch">
-                  <input id="settings-glitch" type="checkbox" checked={glitch} onChange={(event) => onGlitch(event.target.checked)} />
-                  <span>Glitch</span>
-                </label>
-                <small>In Ta Prohm, The Kiln and on Micromort Mountain the wind is allowed to pull the trees' leaves into long shards, more the harder it blows. It began as a fault. It applies at once.</small>
-              </>
-            )}
-            {/* The owner (2026-12-05): the road's characters, cloaked or dressed. */}
-            {onCloaks && (
-              <>
-                <label className="setting-check" htmlFor="settings-cloaks">
-                  <input id="settings-cloaks" type="checkbox" checked={cloaks} onChange={(event) => onCloaks(event.target.checked)} />
-                  <span>Cloaked characters</span>
-                </label>
-                <small>{cloaks
-                  ? 'The characters on the road are cloaked figures with pointed hats, each in its own colour.'
-                  : 'The characters on the road are mannequins, each in its own skin tone, clothes and hat. Tick this for the cloaked figures instead.'}</small>
-              </>
-            )}
-            {/* 2026-12-05 (the owner): an experiment, off unless switched on. */}
-            {onThrow3d && (
-              <>
-                <label className="setting-check" htmlFor="settings-throw3d">
-                  <input id="settings-throw3d" type="checkbox" checked={throw3d} onChange={(event) => onThrow3d(event.target.checked)} />
-                  <span>Experimental: 3D Word Pop</span>
-                </label>
-                <small>{throw3d
-                  ? 'While a reply is on its way, the word hangs on a sign on the character\'s chest and you throw the answers at it, spun to curve. A hit costs the character one more heart.'
-                  : 'Word Pop in the world itself: throw the right word at a sign on the character\'s chest while you wait. A hit costs them one more heart.'}</small>
-              </>
-            )}
-            {/* Round 214: the breathing, on unless switched off. Round 227: one of the choices of "While you wait". Round 228: Word Pop, the default. */}
+ the breathing, on unless switched off. Round 227: one of the choices of "While you wait". Round 228: Word Pop, the default. */}
             {onWaitMode && (
               <>
                 <label htmlFor="settings-wait">While you wait</label>
@@ -424,13 +355,17 @@ export default function SettingsSheet({ settings, onSave, onClose, dev = false, 
             <button type="submit" className="primary-button">Save and connect</button>
           </div>
         </Group>
-        {onDev && (
+        {(onDev || variants) && (
           <Group title="Developer" open={dev}>
-            <label className="setting-check" htmlFor="settings-dev">
-              <input id="settings-dev" type="checkbox" checked={dev} onChange={(event) => onDev(event.target.checked)} />
-              <span>Developer mode</span>
-            </label>
-            <small>Tools for trying the game out. They change your save.</small>
+            {onDev && (
+              <>
+                <label className="setting-check" htmlFor="settings-dev">
+                  <input id="settings-dev" type="checkbox" checked={dev} onChange={(event) => onDev(event.target.checked)} />
+                  <span>Developer mode</span>
+                </label>
+                <small>Tools for trying the game out. They change your save.</small>
+              </>
+            )}
             {dev && onJump && (targets.length > 0 ? (
               <>
                 <label htmlFor="settings-jump">Jump to</label>
@@ -473,6 +408,75 @@ export default function SettingsSheet({ settings, onSave, onClose, dev = false, 
                   <span>Trees under the sites</span>
                 </label>
                 <small>The spread moves onto the road: its sites are laid out again at the spread's spacing (each wider cell's best point is chosen anew), and the Hollow's trees stand exactly below them. Off, the road goes back to 1× (88 m). Your save moves over either way.</small>
+              </>
+            )}
+            {/* The owner (2026-12-05): the switches between the default design and a kept alternative, out of the
+                player's way. They apply whether or not developer mode is on. */}
+            {onMinimalist && (
+              <>
+                <label className="setting-check" htmlFor="settings-minimalist">
+                  <input id="settings-minimalist" type="checkbox" checked={minimalist} onChange={(event) => onMinimalist(event.target.checked)} />
+                  <span>Minimalist</span>
+                </label>
+                <small>{minimalist
+                  ? 'Only the dialogue: no narrator. Each character\'s lines are read in a hosted voice of their own, a woman\'s or a man\'s as the character is.'
+                  : 'A narrator tells the scene around each conversation and on the way, and reads it aloud.'}</small>
+              </>
+            )}
+            {onAbsurdist && (
+              <>
+                <label className="setting-check" htmlFor="settings-absurdist">
+                  <input id="settings-absurdist" type="checkbox" checked={absurdist} onChange={(event) => onAbsurdist(event.target.checked)} />
+                  <span>Absurdist</span>
+                </label>
+                <small>{absurdist
+                  ? 'The characters talk with dry, absurd wit, and what they say does not always make sense.'
+                  : 'The characters talk as real people do, about their work, their place and their day.'} It applies from the character's next line.</small>
+              </>
+            )}
+            {onStreamlined && (
+              <>
+                <label className="setting-check" htmlFor="settings-streamlined">
+                  <input id="settings-streamlined" type="checkbox" checked={streamlined} onChange={(event) => onStreamlined(event.target.checked)} />
+                  <span>Streamlined</span>
+                </label>
+                <small>{streamlined
+                  ? 'On the road, each unit (Hello and goodbye, Where you are from, ...) is one conversation. Finish it and the unit is done; the next conversation is the next unit. After every three units, their gate: three conversations in an old place, one for each. No reviews or repeats.'
+                  : 'On the road, each unit is three lessons, with reviews, a lesson again when one went badly, and a gate to pass before the next unit.'}</small>
+              </>
+            )}
+            {/* Round 205: a fault the owner liked, kept behind a switch. */}
+            {onGlitch && (
+              <>
+                <label className="setting-check" htmlFor="settings-glitch">
+                  <input id="settings-glitch" type="checkbox" checked={glitch} onChange={(event) => onGlitch(event.target.checked)} />
+                  <span>Glitch</span>
+                </label>
+                <small>In Ta Prohm, The Kiln and on Micromort Mountain the wind is allowed to pull the trees' leaves into long shards, more the harder it blows. It began as a fault. It applies at once.</small>
+              </>
+            )}
+            {/* The owner (2026-12-05): the road's characters, cloaked or dressed. */}
+            {onCloaks && (
+              <>
+                <label className="setting-check" htmlFor="settings-cloaks">
+                  <input id="settings-cloaks" type="checkbox" checked={cloaks} onChange={(event) => onCloaks(event.target.checked)} />
+                  <span>Cloaked characters</span>
+                </label>
+                <small>{cloaks
+                  ? 'The characters on the road are cloaked figures with pointed hats, each in its own colour.'
+                  : 'The characters on the road are mannequins, each in its own skin tone, clothes and hat. Tick this for the cloaked figures instead.'}</small>
+              </>
+            )}
+            {/* 2026-12-05 (the owner): an experiment, off unless switched on. */}
+            {onThrow3d && (
+              <>
+                <label className="setting-check" htmlFor="settings-throw3d">
+                  <input id="settings-throw3d" type="checkbox" checked={throw3d} onChange={(event) => onThrow3d(event.target.checked)} />
+                  <span>Experimental: 3D Word Pop</span>
+                </label>
+                <small>{throw3d
+                  ? 'While a reply is on its way, the word hangs on a sign on the character\'s chest and you throw the answers at it, spun to curve. A hit costs the character one more heart.'
+                  : 'Word Pop in the world itself: throw the right word at a sign on the character\'s chest while you wait. A hit costs them one more heart.'}</small>
               </>
             )}
           </Group>
