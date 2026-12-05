@@ -64,6 +64,26 @@ phone size: the road starts in the desert, and Ta Prohm is built on sand with th
 start in the jungle, and its title-screen buttons were already out of date; it was not run. **Not seen on a phone.** **Merged to `main` and deployed** on the
 owner's word.
 
+## Addendum 2026-12-05: design variants moved to Developer (the owner, no round)
+
+The owner asked to unclutter Settings by moving the switches that choose between the default design and a kept
+alternative into the "Developer" group (`client/src/components/SettingsSheet.jsx`). Defaults are unchanged:
+
+| Switch | Default | Was in |
+| --- | --- | --- |
+| Minimalist | on | Conversations (the group is gone) |
+| Absurdist | off | Conversations |
+| Streamlined | on | Language and learning |
+| Glitch | off | Display and controls |
+| Cloaked characters | off | Display and controls |
+| Experimental: 3D Word Pop | off | Display and controls |
+
+They show in Developer whether or not developer mode is on, below its tools; developer mode still opens the group.
+The player's preferences stay where they were: the Audio switches (Ambient music on, Character voices on, Narrator
+reads aloud on), Follow my level (on), Strict checking, Beginner mode (on), Follow the reply (on), Words one at a time
+(on), Tilt to look (off) and While you wait (Word Pop). Tests pass (server 774, client 551, aesthetic 148, mobile 320).
+**Not seen on a phone.** **Merged to `main` and deployed** on the owner's word.
+
 ## Addendum 2026-12-05: legible signs, and Word Slash (the owner, no round)
 
 The owner could not read the 3D Word Pop's signs, the placard on the character's chest least of all, and asked for

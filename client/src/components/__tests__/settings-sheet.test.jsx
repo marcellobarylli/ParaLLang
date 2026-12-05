@@ -1,7 +1,7 @@
 // Round 114: the settings sheet edits the server URL and access token; the gear button in the top bar opens it.
 import React from 'react';
 import { afterEach, expect, test, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import SettingsSheet from '../SettingsSheet.jsx';
 import { measureViewport } from '../../viewport.js';
@@ -319,9 +319,9 @@ test('the language share follows my level by default; the slider chooses a share
   expect(useGameStore.getState().display.immersionAuto).toBe(true);
 });
 
-// The owner (2026-12-05): Conversations, with Minimalist (on by default) and Absurdist (off by default). With
+// The owner (2026-12-05): Minimalist (on by default) and Absurdist (off by default), in Developer. With
 // Minimalist on, the narrator's switch is off-limits and the hosted voice is the characters'.
-test('the Conversations group switches Minimalist and Absurdist and says what each does', () => {
+test('Developer switches Minimalist and Absurdist and says what each does', () => {
   const onMinimalist = vi.fn();
   const onAbsurdist = vi.fn();
   render(<SettingsSheet settings={{ serverUrl: '', token: '' }} onSave={() => {}} onClose={() => {}} onMinimalist={onMinimalist} onAbsurdist={onAbsurdist} onVoices={() => {}} onNarrator={() => {}} onNarratorVoice={() => {}} />);
@@ -338,4 +338,20 @@ test('the Conversations group switches Minimalist and Absurdist and says what ea
   fireEvent.click(absurdist);
   expect(onMinimalist).toHaveBeenCalledWith(false);
   expect(onAbsurdist).toHaveBeenCalledWith(true);
+});
+
+// The owner (2026-12-05): the switches between the default design and a kept alternative are in Developer, shown
+// whether or not developer mode is on; the player's own groups keep only their preferences.
+test('the design variants are in Developer, out of the other groups', () => {
+  const { container } = render(<SettingsSheet settings={{ serverUrl: '', token: '' }} onSave={() => {}} onClose={() => {}} onMinimalist={() => {}} onAbsurdist={() => {}}
+    onStreamlined={() => {}} onGlitch={() => {}} onCloaks={() => {}} onThrow3d={() => {}} onBeginner={() => {}} onTiltLook={() => {}} onDev={() => {}} />);
+  const groups = Object.fromEntries([...container.querySelectorAll('.settings-group')].map((group) => [group.querySelector('summary').textContent, group]));
+  expect(Object.keys(groups)).toEqual(['Language and learning', 'Display and controls', 'Connection', 'Developer', 'This build']);
+  const developer = groups.Developer;
+  expect(developer.open).toBe(false);
+  for (const name of ['Minimalist', 'Absurdist', 'Streamlined', 'Glitch', 'Cloaked characters', 'Experimental: 3D Word Pop']) {
+    expect(within(developer).getByRole('checkbox', { name })).toBeTruthy();
+  }
+  expect(within(groups['Language and learning']).queryByRole('checkbox', { name: 'Streamlined' })).toBeNull();
+  expect(within(groups['Display and controls']).queryByRole('checkbox', { name: 'Glitch' })).toBeNull();
 });
