@@ -34,6 +34,33 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-12-06: the zoom does not follow the panel; the camera steps in for a fight (the owner, no round)
+
+The owner's phone zoomed out whenever the conversation panel was pulled up, and the view was right with the panel
+dragged down. In Word Slash and the 3D Word Pop the camera stood too far from the character and from the player's
+own sword.
+
+- **The zoom.** The road's hold stood back so that 5.1 m round the figure fitted the screen's share that no panel
+  covers (round 247): 6.5 m with the panel down, up to 14 m with it up. The distance is now the whole screen's, 6.5 m,
+  whatever the panel (`framing` in `client/src/scene/roadDirector.js`). The panel still moves the view's middle into
+  the strip it leaves. The player's sword is sized to at least 60% of the screen's height (`DUEL_LOOK.least`,
+  `duel.js`), so a panel pulled up no longer shrinks it to a sliver.
+- **The fight.** While Word Slash or the 3D Word Pop is played, or an exchange of the duel is played, the camera steps
+  in: on the road to 3.4 m, looking at 1.25 m over the feet (`ROAD_CAMERA.duel`, `director.fight`); in a dungeon to
+  3.2 m from the site (`FIGHT_STAND` in `director.js`). It steps in over 0.5 s (0.8 s in a dungeon) and back over
+  0.9 s (1.1 s). The player's sword is held nearer the eye (`DUEL_LOOK.near`: three quarters of the frame high, its
+  grip further into the lower right corner; `duel.setNear`).
+- **The 3D Word Pop.** The placard is 0.82 m wide in place of 1.08 m (`WORD_THROW.placard`): at 3.4 m it reads larger
+  than 1.08 m did at 6.5 m, and 1.08 m hid the character. A throw's speed, gravity, curve and wide margin scale by
+  the eye's distance to the placard over 6.26 m (`WORD_THROW.depth`, `board.k`), so a flick does on the screen what it
+  did before. `word-throw-check.mjs` now picks Word Pop 3D by `waitPick: 'throw'` (the experimental switch is gone).
+
+Client tests pass (559). `client/scripts/panel-zoom-check.mjs` (new) read 6.50 m with the panel up, half way and down,
+and saw the camera stepped in during Word Slash. `word-throw-check.mjs` and `duel-check.mjs` pass.
+`word-slash-check.mjs` fails one timing check ("the text comes back once the exchange has been played", 787 ms); it
+failed the same way before this change (799 ms), because it measures after a slow headless screenshot. **Not seen on a
+phone.** **Merged to `main` and deployed** on the owner's word.
+
 ## Addendum 2026-12-05: the title stays above the clouds (the owner, no round)
 
 The owner's phone often opened the title (on a load, or a new save slot) on the landscape seen from 30 m up, looking

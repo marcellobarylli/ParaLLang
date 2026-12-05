@@ -15,7 +15,7 @@ const game = await openGame({
   out: process.argv[2] ?? 'docs/shots/word-throw',
   provider: (content) => new RoadProvider(content),
   serviceOptions: { seedSource: () => 4242 },
-  display: { breathing: true, throw3d: true },
+  display: { breathing: true, waitPick: 'throw' }, // 2026-12-05: Word Pop 3D is a choice of "While you wait"
   delays: { '/api/encounter/dialogue': WAIT },
 });
 

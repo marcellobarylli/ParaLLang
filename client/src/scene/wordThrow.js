@@ -35,8 +35,14 @@ export const WORD_THROW = Object.freeze({
   ending: 0.6,
   // At 1.85 m tall: width; height up the figure; out in front. Wide, so its word can be read from where the player
   // stands (the owner, later on 2026-12-05: legible first).
-  placard: Object.freeze({ width: 1.08, at: 0.6, out: 0.24 }),
+  // 2026-12-06 (the owner): 0.82 m in place of 1.08 m, because the camera now steps in to about 3.4 m for the game
+  // (roadDirector's ROAD_CAMERA.duel), where 1.08 m hid the character; it reads larger than 1.08 m did at 6.5 m.
+  placard: Object.freeze({ width: 0.82, at: 0.6, out: 0.24 }),
   body: 0.26, // half the width of the character, at 1.85 m, for a board that hits it beside the placard
+  // 2026-12-06: the distance from the eye to the placard the throw's numbers were made for (the camera at 6.5 m). A
+  // throw at another distance (the camera steps in to about 3.4 m for the game) scales its speed, gravity, curve and
+  // the margin of a wide miss by that distance over this, so a flick does on the screen what it did at 6.5 m.
+  depth: 6.26,
 });
 
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
@@ -70,9 +76,10 @@ export function launchVelocity(from, to, speed, up = new Vector3(0, 1, 0), gravi
  * board's { pos, vel, spin, angle, curve } change in place; `curve` adds up the radians its heading turned.
  */
 export function flightStep(board, dt, right, gravity = WORD_THROW.gravity) {
-  const pull = WORD_THROW.curveK * board.spin;
+  const k = board.k ?? 1; // 2026-12-06: the throw's scale (WORD_THROW.depth)
+  const pull = WORD_THROW.curveK * board.spin * k;
   const speed = Math.max(0.5, board.vel.length());
-  board.vel.y -= gravity * dt;
+  board.vel.y -= gravity * k * dt;
   board.vel.addScaledVector(right, pull * dt);
   board.pos.addScaledVector(board.vel, dt);
   board.curve += Math.abs((pull * dt) / speed);
@@ -227,13 +234,14 @@ export function createWordThrow({ scene, camera, materials, duel, canvasRect }) 
     const look = new Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
     const depth = new Vector3().subVectors(centre, eye).dot(look) / Math.max(0.05, toward.dot(look));
     const target = eye.clone().addScaledVector(toward, depth);
+    board.k = Math.min(1.5, Math.max(0.3, new Vector3().subVectors(centre, eye).dot(look) / WORD_THROW.depth)); // 2026-12-06
     // A flick too weak to reach lands on the ground that share of the way there.
     const reach = reachOf(flickSpeed);
     if (reach < 1) {
       target.sub(board.pos).multiplyScalar(reach).add(board.pos);
       target.y = centre.y - WORD_THROW.placard.at * placard.foe.height;
     }
-    board.vel.copy(launchVelocity(board.pos, target, throwSpeed(flickSpeed)));
+    board.vel.copy(launchVelocity(board.pos, target, throwSpeed(flickSpeed) * board.k, undefined, WORD_THROW.gravity * board.k));
     board.state = 'flying';
     board.t = 0;
     board.curve = 0;
@@ -305,7 +313,7 @@ export function createWordThrow({ scene, camera, materials, duel, canvasRect }) 
       }
       const ground = placard ? centre.y - WORD_THROW.placard.at * placard.foe.height : board.pos.y - 10;
       const eye = new Vector3().setFromMatrixPosition(camera.matrixWorld);
-      const past = new Vector3().subVectors(board.pos, eye).dot(flat.forward) > new Vector3().subVectors(centre, eye).dot(flat.forward) + 4;
+      const past = new Vector3().subVectors(board.pos, eye).dot(flat.forward) > new Vector3().subVectors(centre, eye).dot(flat.forward) + 4 * (board.k ?? 1);
       if (board.pos.y < ground) { board.pos.y = ground; miss(board, 'short'); return; }
       if (past || board.t > 3) { miss(board, 'wide'); return; }
       return;

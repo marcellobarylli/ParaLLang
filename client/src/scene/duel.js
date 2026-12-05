@@ -18,7 +18,10 @@ import { createSword } from '@parallang/aesthetic';
 export const DUEL_TIMES = Object.freeze({ foeHit: 0.42, swing: 1.05, playerHit: 1.3, fall: 1.55, end: 2.4 });
 // 2026-12-05 (the owner): Word Slash strikes without the character's lunge first: its exchange starts here.
 export const DUEL_SLASH_FROM = 0.95;
-export const DUEL_LOOK = Object.freeze({ depth: 0.62, grip: [0.74, 0.97], span: 0.5, shake: 0.06, sparks: 0.45, foeSword: 1.2, lunge: 0.85 });
+export const DUEL_LOOK = Object.freeze({ depth: 0.62, grip: [0.74, 0.97], span: 0.5, shake: 0.06, sparks: 0.45, foeSword: 1.2, lunge: 0.85,
+  // 2026-12-06 (the owner): in a fight (the camera stepped in, setNear) the sword is held nearer the eye: larger, its
+  // grip further into the lower right corner.
+  near: Object.freeze({ grip: Object.freeze([0.8, 1.04]), span: 0.74 }), least: 0.6 });
 
 const clamp01 = (t) => Math.min(1, Math.max(0, t));
 const smooth = (t) => { const c = clamp01(t); return c * c * (3 - 2 * c); };
@@ -246,6 +249,7 @@ export function createDuel({ scene, camera, materials, frame, onWound = () => {}
   mine.group.add(glow.group);
   let primed = false;
   let lowered = false; // the player's sword out of the way (the 3D Word Pop's boards are thrown)
+  let near = 0; // 2026-12-06: how far the camera has stepped in for a fight, 0 to 1
   let primedShown = 0;
   let flinchT = Infinity;
   let flinches = 0;
@@ -289,11 +293,14 @@ export function createDuel({ scene, camera, materials, frame, onWound = () => {}
   function placeMine(pose) {
     const { height, viewHeight } = frame();
     const depth = DUEL_LOOK.depth + pose.push;
-    inFrame(DUEL_LOOK.grip[0] + pose.x, DUEL_LOOK.grip[1] - pose.y + (1 - smooth(shown)) * 0.6, depth, point);
+    const k = smooth(near);
+    const [across, down] = [lerp(DUEL_LOOK.grip[0], DUEL_LOOK.near.grip[0], k), lerp(DUEL_LOOK.grip[1], DUEL_LOOK.near.grip[1], k)];
+    inFrame(across + pose.x, down - pose.y + (1 - smooth(shown)) * 0.6, depth, point);
     grip.position.copy(point);
-    // As long as half the free frame is high, whatever the screen.
-    const frameHigh = 2 * depth * Math.tan((camera.fov * Math.PI) / 360) * (height / viewHeight);
-    grip.scale.setScalar((DUEL_LOOK.span * frameHigh) / mine.reach);
+    // As long as half the free frame is high, whatever the screen (nearer three quarters in a fight). 2026-12-06: the
+    // frame is taken as at least `least` of the screen, so a panel pulled up no longer shrinks the sword to a sliver.
+    const frameHigh = 2 * depth * Math.tan((camera.fov * Math.PI) / 360) * Math.max(DUEL_LOOK.least, height / viewHeight);
+    grip.scale.setScalar((lerp(DUEL_LOOK.span, DUEL_LOOK.near.span, k) * frameHigh) / mine.reach);
     grip.rotation.set(-0.55 + pose.pitch, 0.25, pose.roll, 'YXZ');
   }
 
@@ -372,6 +379,8 @@ export function createDuel({ scene, camera, materials, frame, onWound = () => {}
     // 2026-12-05: the gold of a primed critical on the player's blade.
     setPrimed(on) { primed = Boolean(on); },
     setLowered(on) { lowered = Boolean(on); },
+    /** 2026-12-06: how far the camera has stepped in for a fight (0 to 1): the sword is held nearer the eye. */
+    setNear(value) { near = Math.min(1, Math.max(0, Number(value) || 0)); },
     // 2026-12-05: the character jolted by a word thrown at it (the 3D Word Pop), with sparks where it struck.
     flinch(at = null) {
       if (!foe) return;

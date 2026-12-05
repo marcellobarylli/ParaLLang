@@ -50,6 +50,13 @@ export const ROAD_CAMERA = Object.freeze({
   // little above (the black hole under a character is a disc, not a line), and looks at the middle of that span, so
   // about two fifths of the free view is over the horizon: the mushrooms behind, the flocks in the sky.
   frame: Object.freeze({ fov: 60, below: 0.5, above: 4.6, near: 6.5, far: 14, rise: 0.09 }),
+  // 2026-12-06 (the owner): the hold's distance no longer follows the panel. Dragged down, the panel left the view at
+  // `near` (6.5 m), the distance the owner wants; pulled up, it sent the camera back to 14 m. The distance is now the
+  // whole screen's, so the panel only moves the view's middle (setViewOffset), not the zoom.
+  // And in a fight (Word Slash, the 3D Word Pop, an exchange played) the camera steps in to `distance` metres and
+  // looks at `aim` metres over the figure's feet, the placard on its chest; it steps in over `in` seconds and back
+  // over `out`.
+  duel: Object.freeze({ distance: 3.4, aim: 1.25, in: 0.5, out: 0.9 }),
   // And a very gentle sway of the look itself, a degree or two, when the tilt is not turning it.
   sway: Object.freeze({ yaw: 0.03, pitch: 0.01, periods: Object.freeze([13, 29, 19]), fadeIn: 2.5 }),
   // Round 175: the title screen. `distance` is from the site, along a line `pitch` radians under the level; the
@@ -143,26 +150,33 @@ export function createRoadDirector({ heightAt, waterY = 0, spacing = 1 }) {
   let titleAt = { distance: ROAD_CAMERA.title.distance[0], angle: 0 }; // round 175
   let free = 1; // round 247: the share of the screen's height that no panel covers
   let tilting = false; // and whether the phone's tilt turns the look (then nothing else sways it)
+  let close = 0; // 2026-12-06: how far the camera has stepped in for a fight, 0 to 1
+  let closeTarget = 0;
   // Round 247: where the camera stands at a site for what the view must hold: how far back, how high over the
   // figure's feet, and the height over them it looks at.
   const framing = () => {
     const { fov, below, above, near, far, rise } = ROAD_CAMERA.frame;
-    const distance = clamp((below + above) / (2 * Math.tan((fov * Math.PI) / 360) * free), near, far);
+    const distance = clamp((below + above) / (2 * Math.tan((fov * Math.PI) / 360)), near, far); // 2026-12-06: not `free`
     return { distance, eye: ROAD_CAMERA.eye + rise * distance, aim: (above - below) / 2 };
   };
+  // 2026-12-06: the hold's aim, stepped in for a fight.
+  const stepped = () => close * close * (3 - 2 * close); // smoothstep: a gentler start and end than `ease`
+  const aimNow = () => lerp(framing().aim, ROAD_CAMERA.duel.aim, stepped());
   let descent = null; // round 175: { r0, r1, pitch0, pitch1, yaw0, yaw1, duration } of a zoom down from the title
 
-  const siteTarget = () => [site.x, heightAt(site.x, site.z) + framing().aim, site.z];
+  const siteTarget = () => [site.x, heightAt(site.x, site.z) + aimNow(), site.z];
   function holdPose(time) {
     const sway = 0.1 * Math.sin(time * 0.23) + 0.05 * Math.sin(time * 0.11 + 1.3);
     const [c, s] = [Math.cos(sway), Math.sin(sway)];
     const dir = [from[0] * c - from[1] * s, from[0] * s + from[1] * c];
     const push = (beat.t < 1 ? Math.sin(Math.PI * beat.t) * (BEAT[beat.kind] ?? 0) : 0);
     const frame = framing();
-    const distance = frame.distance * (1 - engage - push);
+    const near = stepped(); // 2026-12-06: stepped in for a fight
+    const distance = lerp(frame.distance * (1 - engage - push), ROAD_CAMERA.duel.distance * (1 - push), near);
     const [x, z] = [site.x + dir[0] * distance, site.z + dir[1] * distance];
     // Over the figure's feet by the frame's height, and at eye height over its own ground or higher, whatever the slope.
-    const y = Math.max(ground(x, z) + ROAD_CAMERA.eye, heightAt(site.x, site.z) + frame.eye) + 0.12 * Math.sin(time * 0.31);
+    const eye = lerp(frame.eye, ROAD_CAMERA.eye + ROAD_CAMERA.frame.rise * distance, near);
+    const y = Math.max(ground(x, z) + ROAD_CAMERA.eye, heightAt(site.x, site.z) + eye) + 0.12 * Math.sin(time * 0.31);
     return { position: [x, y, z], target: siteTarget() };
   }
   function wanderPose(time) {
@@ -302,6 +316,9 @@ export function createRoadDirector({ heightAt, waterY = 0, spacing = 1 }) {
      * follows; and whether the phone's tilt is turning the look (the gentle sway is the default view's alone).
      */
     frame({ share = free, tilt = tilting } = {}) { free = clamp(Number(share) || 1, 0.3, 1); tilting = Boolean(tilt); },
+    /** 2026-12-06 (the owner): whether a fight is on (Word Slash, the 3D Word Pop, an exchange): the hold steps in. */
+    fight(on) { closeTarget = on ? 1 : 0; },
+    get close() { return close; },
     get framing() { return framing(); },
     /** Round 194: the turn of the line of sight a tilt asks for, in radians: `yaw` to the left, `pitch` up. It shapes a hold. */
     look({ yaw = 0, pitch = 0 } = {}) {
@@ -317,6 +334,8 @@ export function createRoadDirector({ heightAt, waterY = 0, spacing = 1 }) {
       tilt.looked.yaw += (tilt.look.yaw - tilt.looked.yaw) * lookEase;
       tilt.looked.pitch += (tilt.look.pitch - tilt.looked.pitch) * lookEase;
       engage += (engageTarget - engage) * (1 - Math.exp(-dt / 0.7));
+      const { in: stepIn, out: stepOut } = ROAD_CAMERA.duel;
+      close = closeTarget > close ? Math.min(closeTarget, close + dt / stepIn) : Math.max(closeTarget, close - dt / stepOut);
       if (beat.t < 1) beat.t = Math.min(1, beat.t + dt / 0.9);
       if (mode === 'title') {
         pose = titlePose(t);

@@ -279,6 +279,8 @@ export function createLevelView(canvas, { dungeon, onArrive = () => {}, onThunde
     resize();
     applyView(dt);
     director.look(lookSource?.look);
+    // 2026-12-06 (the owner): in a fight (Word Slash, the 3D Word Pop, an exchange played) the camera steps in.
+    director.fight(duelWanted.on && (wordSlash.playing || wordThrow.playing || Boolean(duel.state.exchange)));
     const pose = director.update(dt);
     camera.position.set(...pose.position);
     camera.lookAt(...pose.target);
@@ -358,6 +360,7 @@ export function createLevelView(canvas, { dungeon, onArrive = () => {}, onThunde
     duel.setOpponent(opponent?.group ?? null, { facing: 'z', height: opponent?.height ?? 1.85 });
     duel.setActive(Boolean(opponent) && duelWanted.active);
     duel.setLowered(wordThrow.playing); // the player's sword lowered while words are thrown
+    duel.setNear(director.close); // 2026-12-06: and held nearer the eye in a fight
     if (opponent && duelWanted.down && duel.state.down === null && !duel.state.exchange) duel.play({ down: true });
     duel.update(dt);
     wordThrow.update(dt);
