@@ -20,9 +20,8 @@
 // follow (round 190): whether a character's new reply is brought to the top of the conversation panel. On unless
 //   switched off (off, the panel stays where the player left it, round 140).
 // glitch (round 205): whether the wind may tear the legacy dungeons' leaves into shards (levelView.js). Off unless switched on.
-// throw3d (2026-12-05, the owner, experimental): Word Pop in 3D while a reply is on its way in a duel (scene/wordThrow.js):
-//   the words are thrown at a placard on the character's chest. Off unless switched on; with it, it is what is played
-//   while you wait (unless that is Nothing), where there is a character to throw at.
+// Word Pop 3D (2026-12-05, the owner): the wait mode 'throw' (scene/wordThrow.js): the words are thrown at a placard on the
+//   character's chest in a duel; where there is none, Word Pop is played.
 // cloaks (2026-12-05): whether the road's characters are the cloaked stand-ins of round 144. Off unless switched on;
 //   off, each is a mannequin dressed from the wardrobe (aesthetic wardrobe.js).
 // dev (round 213): developer mode: Settings shows "Developer", with a jump to any unit of the curriculum. Off unless switched on.
@@ -56,6 +55,7 @@ export const narratorVoiceOf = (value) => (NARRATOR_VOICES.some((each) => each.i
 export const WAIT_MODES = Object.freeze([
   { id: 'slash', label: 'Word Slash' }, // 2026-12-05 (the owner): in a duel, the default; Word Pop where there is none
   { id: 'pop', label: 'Word Pop' },
+  { id: 'throw', label: 'Word Pop 3D' }, // 2026-12-05 (the owner): in a duel; Word Pop where there is none
   { id: 'meditation', label: 'Meditation' },
   { id: 'invaders', label: 'Space Invaders' },
 ]);
@@ -119,11 +119,11 @@ export const volumesOf = (volume) => Object.fromEntries(VOLUME_CHANNELS.map((cha
 export function loadDisplay(storage = browserStorage()) {
   let stored = null;
   try { stored = JSON.parse(storage?.getItem?.(DISPLAY_KEY) ?? 'null'); } catch { stored = null; }
-  return { panelOpacity: clampPanelOpacity(stored?.panelOpacity), tiltLook: stored?.tiltLook === true, voices: stored?.voices !== false, narrator: stored?.narrator !== false, narratorVoice: narratorVoiceOf(stored?.narratorVoice), music: stored?.music !== false, beginner: stored?.beginner !== false, immersion: clampImmersion(stored?.immersion), immersionAuto: stored?.immersionAuto !== false, level: levelOf(stored?.level), light: stored?.checking === 'light', checking: stored?.checking === 'light' ? 'light' : 'strict', streamlined: stored?.streamlined !== false, follow: stored?.follow !== false, wordReveal: stored?.wordReveal !== false, minimalist: stored?.minimalist !== false, absurdist: stored?.absurdist === true, breathing: stored?.breathing !== false, waitMode: storedWaitMode(stored), glitch: stored?.glitch === true, cloaks: stored?.cloaks === true, throw3d: stored?.throw3d === true, dev: stored?.dev === true, volume: volumesOf(stored?.volume) };
+  return { panelOpacity: clampPanelOpacity(stored?.panelOpacity), tiltLook: stored?.tiltLook === true, voices: stored?.voices !== false, narrator: stored?.narrator !== false, narratorVoice: narratorVoiceOf(stored?.narratorVoice), music: stored?.music !== false, beginner: stored?.beginner !== false, immersion: clampImmersion(stored?.immersion), immersionAuto: stored?.immersionAuto !== false, level: levelOf(stored?.level), light: stored?.checking === 'light', checking: stored?.checking === 'light' ? 'light' : 'strict', streamlined: stored?.streamlined !== false, follow: stored?.follow !== false, wordReveal: stored?.wordReveal !== false, minimalist: stored?.minimalist !== false, absurdist: stored?.absurdist === true, breathing: stored?.breathing !== false, waitMode: storedWaitMode(stored), glitch: stored?.glitch === true, cloaks: stored?.cloaks === true, dev: stored?.dev === true, volume: volumesOf(stored?.volume) };
 }
 
 export function saveDisplay(display, storage = browserStorage()) {
-  const value = { panelOpacity: clampPanelOpacity(display?.panelOpacity), tiltLook: display?.tiltLook === true, voices: display?.voices !== false, narrator: display?.narrator !== false, narratorVoice: narratorVoiceOf(display?.narratorVoice), music: display?.music !== false, beginner: display?.beginner !== false, immersion: clampImmersion(display?.immersion), immersionAuto: display?.immersionAuto !== false, level: levelOf(display?.level), light: display?.light === true, checking: display?.light === true ? 'light' : 'strict', streamlined: display?.streamlined !== false, follow: display?.follow !== false, wordReveal: display?.wordReveal !== false, minimalist: display?.minimalist !== false, absurdist: display?.absurdist === true, breathing: display?.breathing !== false, waitMode: waitModeOf(display?.waitMode), glitch: display?.glitch === true, cloaks: display?.cloaks === true, throw3d: display?.throw3d === true, dev: display?.dev === true, volume: volumesOf(display?.volume) };
+  const value = { panelOpacity: clampPanelOpacity(display?.panelOpacity), tiltLook: display?.tiltLook === true, voices: display?.voices !== false, narrator: display?.narrator !== false, narratorVoice: narratorVoiceOf(display?.narratorVoice), music: display?.music !== false, beginner: display?.beginner !== false, immersion: clampImmersion(display?.immersion), immersionAuto: display?.immersionAuto !== false, level: levelOf(display?.level), light: display?.light === true, checking: display?.light === true ? 'light' : 'strict', streamlined: display?.streamlined !== false, follow: display?.follow !== false, wordReveal: display?.wordReveal !== false, minimalist: display?.minimalist !== false, absurdist: display?.absurdist === true, breathing: display?.breathing !== false, waitMode: waitModeOf(display?.waitMode), glitch: display?.glitch === true, cloaks: display?.cloaks === true, dev: display?.dev === true, volume: volumesOf(display?.volume) };
   try { storage?.setItem?.(DISPLAY_KEY, JSON.stringify({ ...value, waitPick: value.waitMode })); } catch { /* private mode: kept for this page only */ }
   return value;
 }
