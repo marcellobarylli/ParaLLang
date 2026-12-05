@@ -367,7 +367,9 @@ test('on the road: a walk into the village by the start, and the conversation th
   assert.deepEqual({ name: definition.scene.name, place: definition.scene.place }, { name: crossing.town.place, place: `the village of ${village.name}` });
   assert.equal(definition.road.place, `${crossing.town.place}, ${village.name}`);
   const first = definition.character.name.split(' ')[0];
-  assert.equal(definition.setting, settingOf(crossing.town, crossing.biome, first));
+  // 2026-12-05: and the thing the character stands beside there (road/props.js).
+  assert.ok(definition.setting.startsWith(settingOf(crossing.town, crossing.biome, first)));
+  assert.match(definition.setting, new RegExp(`${first} stands beside .*, at the corner, out of doors\\. ${first}.s hands are empty`));
   const turnOf = (call) => JSON.parse(call.messages.at(-1).content.split('TURN DATA: ').at(-1).trim());
   const greeting = turnOf(provider.calls.filter((call) => call.options.schemaName !== 'dialogue_assessment').at(-1));
   assert.equal(greeting.task, 'greeting');
@@ -383,9 +385,11 @@ test('on the road: a walk into the village by the start, and the conversation th
   const next = view.frontier.find((site) => site.town && site.from === view.at);
   assert.ok(next, 'another crossing of the village is a way on');
   assert.equal(next.way, 'street');
-  // A conversation in the open country is told no setting.
+  // A conversation in the open country is told it is out of doors, with only its prop there (2026-12-05).
   const { runtime: other, provider: plain, learnerId: walker } = await roadRuntime(t, { seed });
   await startHere(other, walker);
-  assert.equal(other.service.definition(other.service.encounters.get(walker)).setting, undefined);
-  assert.equal(turnOf(plain.calls.at(-1)).scene.includes('This conversation takes place'), false);
+  const open = other.service.definition(other.service.encounters.get(walker)).setting;
+  assert.match(open, /^This conversation takes place out of doors, on the open road/);
+  assert.doesNotMatch(open, /village|town/);
+  assert.ok(turnOf(plain.calls.at(-1)).scene.endsWith(open));
 });

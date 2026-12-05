@@ -19,10 +19,10 @@ units:
       - "Bearer of Invitations: delivers them by hand and waits on the doorstep for the answer, however long it takes"
       - "Hermit, Sociable: withdrew from the world years ago and has been inviting it round ever since"
       - "Keeper of the Guest List: holds the list for an event nobody has announced and would like to know whether you are coming"
-    plain_roles: # 2026-12-05: with Absurdist off, ordinary people with an ordinary reason to talk
-      - "Neighbour: is having a party on Saturday"
-      - "Colleague: is organising dinner after work"
-      - "Friend: has two tickets for a concert"
+    plain_roles: # 2026-12-05: with Absurdist off, ordinary people out of doors; after " | " the thing they stand beside (road/props.js)
+      - "Neighbour: is leaning on the garden gate and is having a party on Saturday | fence"
+      - "Colleague: is standing at a little table by the road, organising dinner after work | table"
+      - "Friend: is resting by a bench by the road and has two tickets for a concert | bench"
     lessons:
       - id: invitations_invite
         title: Inviting
@@ -52,10 +52,10 @@ units:
       - "Assayer of Sizes: tests whether the bigger thing is in fact bigger, and issues a certificate either way"
       - "Runner-Up, Professional: comes second in competitions for a living, so that the winner has somebody to beat"
       - "Dealer in Second-Best: stocks only the next best thing and will explain at length what it is next to"
-    plain_roles: # 2026-12-05: with Absurdist off, ordinary people with an ordinary reason to talk
-      - "Estate Agent: is showing two flats"
-      - "Shop Assistant: is helping you choose between two things"
-      - "Traveller: has lived in two cities and compares them"
+    plain_roles: # 2026-12-05: with Absurdist off, ordinary people out of doors; after " | " the thing they stand beside (road/props.js)
+      - "Stallholder: has two kinds of everything on the stall and helps you choose | stall"
+      - "Pedlar: has two of most things in a handcart and compares them for you | cart"
+      - "Traveller: has lived in two cities and compares them, resting by a bench | bench"
     lessons:
       - id: comparisons_more
         title: More and less
@@ -85,10 +85,10 @@ units:
       - "Night Porter by Daylight: was put on the wrong shift years ago and is too polite to mention it"
       - "Stationmaster of the Late Train: has been expecting the same train for some time and keeps its tea warm"
       - "Inspector of Pillows: grades them by rank and will not issue a second one without the proper form"
-    plain_roles: # 2026-12-05: with Absurdist off, ordinary people with an ordinary reason to talk
-      - "Hotel Receptionist: is checking guests in"
-      - "Ticket Clerk: works at the station's ticket office"
-      - "Guesthouse Owner: rents rooms to travellers"
+    plain_roles: # 2026-12-05: with Absurdist off, ordinary people out of doors; after " | " the thing they stand beside (road/props.js)
+      - "Guide: takes travellers on to the next town and is waiting at the signpost | signpost"
+      - "Carter: takes travellers and their bags on a handcart for a fare | cart"
+      - "Innkeeper: keeps a guesthouse down the road and waits by the lamp post for travellers who need a room | lantern"
     lessons:
       - id: travel_room
         title: A room
@@ -118,10 +118,10 @@ units:
       - "Oldest Inhabitant, Acting: is standing in until the real one gets back and has learned the reminiscences by heart"
       - "Restorer of Childhoods: touches up faded ones for a fee and needs to know what colour everything was"
       - "Ghost of the Former Tenant: is not haunting anybody, exactly, but does keep mentioning where the furniture used to be"
-    plain_roles: # 2026-12-05: with Absurdist off, ordinary people with an ordinary reason to talk
-      - "Grandparent: has lived here for eighty years and remembers the old town"
-      - "Shopkeeper: has run the same shop for forty years"
-      - "Old Teacher: taught at the village school for a long time"
+    plain_roles: # 2026-12-05: with Absurdist off, ordinary people out of doors; after " | " the thing they stand beside (road/props.js)
+      - "Grandparent: has lived here for eighty years, remembers how this road used to be, and is resting by a bench | bench"
+      - "Stallholder: has kept the same stall by this road for forty years | stall"
+      - "Old Teacher: taught at the village school for a long time and is drawing water at the old well | well"
     lessons:
       - id: used_to_child
         title: As a child
@@ -151,10 +151,10 @@ units:
       - "Seller of Next Year's Calendars: has them in stock already and hints that some of the months are better than others"
       - "Notary of Promises: writes them down, stamps them, and reads them back to people at awkward moments"
       - "Weathercock, Ambitious: is tired of saying where the wind is and would like to move on to where it will be"
-    plain_roles: # 2026-12-05: with Absurdist off, ordinary people with an ordinary reason to talk
-      - "Student: is finishing school and thinking about next year"
-      - "Young Neighbour: is about to move to a new city"
-      - "Fortune-Teller: reads palms at a fair, only for fun"
+    plain_roles: # 2026-12-05: with Absurdist off, ordinary people out of doors; after " | " the thing they stand beside (road/props.js)
+      - "Student: is finishing school, thinking about next year, and is resting by a bench by the road | bench"
+      - "Young Neighbour: is about to move to a new city and is loading a handcart | cart"
+      - "Fortune-Teller: reads palms by a small fire at the roadside, only for fun | fire"
     lessons:
       - id: future_next_year
         title: Next year
@@ -184,10 +184,10 @@ units:
       - "Guild Registrar: must enter every traveller under a trade and has no column for none"
       - "Apprentice of Long Standing: has been learning the trade for thirty years and expects to be let near the tools any day now"
       - "Inspector of Job Titles: checks that people are what they say they are and has doubts about most of them"
-    plain_roles: # 2026-12-05: with Absurdist off, ordinary people with an ordinary reason to talk
-      - "Student: is studying at the university here"
-      - "Office Worker: is on a lunch break"
-      - "Job Seeker: is looking for work and has an interview tomorrow"
+    plain_roles: # 2026-12-05: with Absurdist off, ordinary people out of doors; after " | " the thing they stand beside (road/props.js)
+      - "Student: is studying at the university in town and is resting by a bench | bench"
+      - "Carter: works on the roads and is on a break beside a handcart | cart"
+      - "Job Seeker: is looking for work and has an interview tomorrow, and is waiting at the signpost | signpost"
     lessons:
       - id: work_job
         title: What you do

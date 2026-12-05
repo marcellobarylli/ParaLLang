@@ -514,12 +514,13 @@ export const roadMethods = {
       town: node.town ? { kind: node.town.kind, name: node.town.name } : null }; }; // `town`: round 246, a crossing of a village or a town
     const offer = (node, step, activity) => {
       if (activity.kind === 'egg') return this.eggOffer(road, node, activity); // round 249
-      const { unit, stage, title, character, dungeon } = describeActivity({ curriculum, seed: road.seed, node, step, activity, currentUnitId, dungeons: this.content.dungeons, followers: this.content.followers, boidwatcher: this.content.boidwatcher });
+      const { unit, stage, title, character, dungeon, prop } = describeActivity({ curriculum, seed: road.seed, node, step, activity, currentUnitId, dungeons: this.content.dungeons, followers: this.content.followers, boidwatcher: this.content.boidwatcher });
       return {
         kind: activity.kind, title, unitId: unit.id, unitTitle: unit.title, cefr: stage.cefr, why: activity.why ?? null,
         // Round 160: a gate stands in a legacy dungeon: walking to its site enters that dungeon.
         dungeon: dungeon ? { id: dungeon.id, name: dungeon.name, siteName: dungeon.site.name } : null,
         character: { name: character.name, role: character.species, description: character.appearance, hue: character.hue },
+        ...(prop ? { prop } : {}), // the owner (2026-12-05): the thing the character stands beside (road/props.js)
         // Round 255: a follower's pull, and whether it is the descent's conversation and which of its two.
         ...(activity.kind === 'void' ? { pull: activity.pull ?? null, descent: isDescent(activity), finale: isFinale(activity), part: activity.part ?? null } : {}), // `finale`: round 256
       };

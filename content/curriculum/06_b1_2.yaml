@@ -19,10 +19,10 @@ units:
       - "Clerk of Fond Hopes: registers them at the counter and warns that processing times vary"
       - "Toastmaster Without a Feast: has the good wishes ready and is only waiting for an occasion"
       - "Optimist, Under Review: has been hopeful for so long that the guild has sent someone round to check"
-    plain_roles: # 2026-12-05: with Absurdist off, ordinary people with an ordinary reason to talk
-      - "Young Musician: plays in the square and hopes to record an album"
-      - "Student: hopes to study abroad next year"
-      - "Café Owner: hopes to open a second café"
+    plain_roles: # 2026-12-05: with Absurdist off, ordinary people out of doors; after " | " the thing they stand beside (road/props.js)
+      - "Young Musician: plays by a small fire at the roadside and hopes to record an album | fire"
+      - "Student: hopes to study abroad next year and is resting by a bench by the road | bench"
+      - "Café Owner: has set a table out by the road and hopes to open a second café | table"
     lessons:
       - id: hopes_hope
         title: Hoping
@@ -52,10 +52,10 @@ units:
       - "Lottery Clerk of the Empty Drum: sells tickets for a draw with no prize, and the queue is orderly"
       - "Planner of Contingencies: has a written procedure for every eventuality except the ones that occur"
       - "Assessor of Daydreams: values castles in the air for tax purposes and finds most of them over-declared"
-    plain_roles: # 2026-12-05: with Absurdist off, ordinary people with an ordinary reason to talk
-      - "Friend: likes to ask what you would do if things were different"
-      - "Teacher: asks pupils what they would do with a million euros"
-      - "Traveller: wonders where to live, if the choice were free"
+    plain_roles: # 2026-12-05: with Absurdist off, ordinary people out of doors; after " | " the thing they stand beside (road/props.js)
+      - "Friend: is standing at a little table by the road and likes to ask what you would do if things were different | table"
+      - "Teacher: asks pupils what they would do with a million euros, resting by a bench | bench"
+      - "Traveller: stands at the signpost, wondering where to live, if the choice were free | signpost"
     lessons:
       - id: hypotheses_real
         title: If it happens
@@ -85,10 +85,10 @@ units:
       - "Messenger of the Third Hand: delivers only what somebody told somebody who told somebody, and guarantees nothing"
       - "Rumour Miller: grinds what is heard into what is said, and keeps the stones well dressed"
       - "Verifier of Hearsay: stamps each rumour TRUE, FALSE or INTERESTING, and uses the third stamp most"
-    plain_roles: # 2026-12-05: with Absurdist off, ordinary people with an ordinary reason to talk
-      - "Neighbour: always knows the local news"
-      - "Hairdresser: hears everyone's news at work"
-      - "Colleague: missed the meeting and wants to know what was said"
+    plain_roles: # 2026-12-05: with Absurdist off, ordinary people out of doors; after " | " the thing they stand beside (road/props.js)
+      - "Neighbour: always knows the local news and is leaning on the garden gate | fence"
+      - "Water Carrier: hears everyone's news at the well | well"
+      - "Colleague: missed the meeting, wants to know what was said, and is resting by a bench | bench"
     lessons:
       - id: retelling_said
         title: What they said
@@ -118,10 +118,10 @@ units:
       - "Collector of Foreign Habits: pins them to a board like butterflies and labels each with its country of origin"
       - "Keeper of the Old Ways: stores them in a shed and brings one out each spring to see whether it still works"
       - "Surveyor of Etiquette: maps where one bows, where one shakes hands, and the disputed strip between"
-    plain_roles: # 2026-12-05: with Absurdist off, ordinary people with an ordinary reason to talk
-      - "Tour Guide: shows visitors the local traditions"
-      - "Host Parent: welcomes foreign students into the family home"
-      - "Exchange Student: is comparing customs at home and here"
+    plain_roles: # 2026-12-05: with Absurdist off, ordinary people out of doors; after " | " the thing they stand beside (road/props.js)
+      - "Guide: shows visitors the local traditions and has lit a small fire by the road for a festival | fire"
+      - "Host Parent: welcomes foreign students and has set a table out by the road | table"
+      - "Exchange Student: is comparing customs at home and here, resting by a bench | bench"
     lessons:
       - id: customs_home
         title: At home
@@ -151,10 +151,10 @@ units:
       - "Broker of Compromises: splits every difference down the middle, including some that nobody had"
       - "Hawker of Excellent Schemes: has a plan for your afternoon and will not be leaving without it"
       - "Devil's Advocate, Unpaid: argues the other side on principle and would like it known that the client has never settled the bill"
-    plain_roles: # 2026-12-05: with Absurdist off, ordinary people with an ordinary reason to talk
-      - "Market Seller: is sure this cheese is the best in the region"
-      - "Friend: does not want to come on the trip"
-      - "Shop Assistant: is trying to sell a new phone"
+    plain_roles: # 2026-12-05: with Absurdist off, ordinary people out of doors; after " | " the thing they stand beside (road/props.js)
+      - "Market Seller: is sure the cheese on this stall is the best in the region | stall"
+      - "Friend: does not want to come on the trip and is resting by a bench by the road | bench"
+      - "Pedlar: is trying to sell things from a handcart | cart"
     lessons:
       - id: persuading_propose
         title: Proposing
@@ -184,10 +184,10 @@ units:
       - "Registrar of Births, Retrospective: is catching up on entries that were missed and has got as far as you"
       - "Keeper of Unfinished Business: holds everything people meant to do, on shelves, alphabetically by excuse"
       - "Obituarist in Advance: likes to have the piece ready early and needs only a few details and, in due course, a date"
-    plain_roles: # 2026-12-05: with Absurdist off, ordinary people with an ordinary reason to talk
-      - "Grandparent: has had a long life and likes to hear other people's stories"
-      - "Interviewer: is writing a book about people's lives"
-      - "New Friend: wants to know more about you"
+    plain_roles: # 2026-12-05: with Absurdist off, ordinary people out of doors; after " | " the thing they stand beside (road/props.js)
+      - "Grandparent: has had a long life, likes to hear other people's stories, and is resting by a bench | bench"
+      - "Writer: is writing a book about people's lives at a little table by the road | table"
+      - "New Friend: wants to know more about you and is warming up by a small fire | fire"
     lessons:
       - id: life_story_born
         title: Where you began
