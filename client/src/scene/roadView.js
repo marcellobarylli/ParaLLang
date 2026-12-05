@@ -185,6 +185,7 @@ export function createRoadView(canvas, { seed, spacing = 1, pulled = [], ruins: 
   // ({ points, node }). Round 259: no cairn is left where a conversation was finished; the character went down a hole.
   let kept = null;
   let sinking = null;
+  let leftProps = []; // the props of the sinking figure, left standing
   let waiting = null;
   // Round 243: the hole a character goes down through lies on the ground as the chunk's mesh has it, or on the water
   // over it. `rising` is a follower of the void coming up at the player's site ({ site, t, hole }), and
@@ -276,7 +277,7 @@ export function createRoadView(canvas, { seed, spacing = 1, pulled = [], ruins: 
 
   const dropMarkers = () => {
     for (const child of [...markers.children]) {
-      if (child === sinking?.group || child === cine?.figure?.group) continue; // round 255: nor the descent's follower
+      if (child === sinking?.group || child === cine?.figure?.group || leftProps.includes(child)) continue; // round 255: nor the descent's follower
       markers.remove(child);
       child.traverse((object) => object.geometry?.dispose?.());
     }
@@ -301,7 +302,11 @@ export function createRoadView(canvas, { seed, spacing = 1, pulled = [], ruins: 
     // Round 211: moving on from a site whose conversation was completed keeps its figure, to sink before the walk.
     if (kept && kept.site !== road.at) {
       const left = figures.get(kept.site);
-      if (left?.kind === 'figure' && kept.site === previousAt && road.cleared.includes(kept.site) && !reducedMotion && !sinking) sinking = { group: left.group, site: kept.site, ground: left.ground, t: 0, hole: openHole(graph.node(kept.site)) };
+      if (left?.kind === 'figure' && kept.site === previousAt && road.cleared.includes(kept.site) && !reducedMotion && !sinking) {
+        sinking = { group: left.group, site: kept.site, ground: left.ground, t: 0, hole: openHole(graph.node(kept.site)) };
+        // The prop is left standing where it was: only the figure sinks (it stays in `markers` until the markers are dropped).
+        for (const child of [...left.group.children]) if (child.name?.startsWith('prop:')) { markers.attach(child); leftProps.push(child); }
+      }
       kept = null;
     }
     if (road.current) kept = road.current.part === 'hollow' ? null : { site: road.at, hue: road.current.character.hue, name: road.current.character.name, kind: road.current.kind, look: road.current.character.look, prop: road.current.prop ?? null }; // round 255: the follower below is not left standing up here
@@ -342,6 +347,8 @@ export function createRoadView(canvas, { seed, spacing = 1, pulled = [], ruins: 
   function endSink() {
     if (!sinking) return;
     markers.remove(sinking.group);
+    for (const prop of leftProps) { markers.remove(prop); prop.traverse((object) => object.geometry?.dispose?.()); }
+    leftProps = [];
     sinking.group.traverse((object) => object.geometry?.dispose?.());
     dropHole(sinking.hole);
     sinking = null;
