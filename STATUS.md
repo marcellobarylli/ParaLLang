@@ -34,6 +34,26 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-12-05: every point answered, or a heart; the player's scroll wins (the owner, no round)
+
+- **Every point answered.** The duel's judge lists the points the character's line raised (`line_points`: each
+  question, and each thing said that calls for a response, marked `addressed` by meaning, slips allowed;
+  `grading_duel.txt`, `schemas.js`). An answer that leaves one out lets the thrust through and costs a heart, and drops
+  a primed critical (`duelTurn`, `learning-service.js`). The narrator is told which points were missed and names them
+  in character, without the answer (`duelExchange`). An assessment without the list is judged as before. Light
+  checking is unchanged. **The real grader was not called:** how well it lists points is untested.
+- **The player's scroll wins.** A reply arriving under a finger, or within 1.8 s of one, moved the text to the reply
+  and reset the scroll's pin, so the player's scroll was snapped back (`EncounterSheet`, `DungeonScreen.jsx`). The
+  follow now waits while the player scrolls, a scroll that goes on keeps the window open (momentum), and `touchcancel`
+  and `pointercancel` end like a lift. `client/scripts/sheet-scroll-check.mjs` reproduced the jump (389 to 405 px in
+  one step) before the fix and passes after it, in every wait mode.
+
+Tests pass (server 775, client 556, aesthetic 152). `duel-check.mjs` (with a new step: a missed point costs a heart),
+`sheet-scroll-check.mjs` and `title-reload-check.mjs` pass. `word-slash-check.mjs` fails at "the text comes back once
+the exchange has been played" (about 700 ms), and `follow-check.mjs` times out; both fail the same way without these
+changes. Done by two subagents, reviewed and merged here. **Not seen on a phone.** **Merged to `main` and deployed** on
+the owner's word.
+
 ## Addendum 2026-12-05: the title stays above the clouds (the owner, no round)
 
 The owner's phone often opened the title (on a load, or a new save slot) on the landscape seen from 30 m up, looking
