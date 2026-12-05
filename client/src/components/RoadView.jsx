@@ -45,6 +45,12 @@ export default function RoadView({ road, seed: titleSeed = null, titlePulled = n
   const titleRef = useRef(title);
   titleRef.current = title;
   const [status, setStatus] = useState(() => (hasWebGL() ? 'loading' : 'unavailable'));
+  // The owner (2026-12-05): how many views have been made. A view made again (the road read behind the title has
+  // another spacing, seed or pulls) can come up before React has drawn its 'loading' (iOS Safari resolves the cached
+  // module at once), so `status` stays 'ready' and the effects below would not run for the new view: the title's
+  // camera was left at the view's default pose, 30 m over the landscape's origin. Each effect that sets up the view
+  // runs again with `made`.
+  const [made, setMade] = useState(0);
   // Round 213 (issue #23): the pulls the learner has watched lower the land; a new pull is another level too.
   const pulled = road?.pulled ?? (road ? null : titlePulled) ?? null; // before the road is read, the pulls this browser remembers
   const spacing = road?.spacing ?? 1; // round 255: the graph's spacing (a developer's setting)
@@ -70,6 +76,7 @@ export default function RoadView({ road, seed: titleSeed = null, titlePulled = n
       if (throwRef) throwRef.current = view.wordThrow ?? null; // 2026-12-05: the 3D Word Pop
       if (slashRef) slashRef.current = view.wordSlash ?? null; // 2026-12-05: Word Slash
       if (typeof window !== 'undefined') window.__parallangRoad = view; // for the screenshot script and the console
+      setMade((count) => count + 1);
       setStatus('ready');
     }).catch((error) => {
       console.warn('The 3D road could not start:', error);
@@ -85,25 +92,25 @@ export default function RoadView({ road, seed: titleSeed = null, titlePulled = n
   }, [seed, land]);
 
   // The markers follow the server's view of the road.
-  useEffect(() => { if (status === 'ready' && road) viewRef.current?.setRoad(road); }, [status, road]);
+  useEffect(() => { if (status === 'ready' && road) viewRef.current?.setRoad(road); }, [status, made, road]);
   // Round 175: the title screen's camera, over the site it names.
-  useEffect(() => { if (status === 'ready' && title !== null) viewRef.current?.setTitle(title); }, [status, title, seed]);
+  useEffect(() => { if (status === 'ready' && title !== null) viewRef.current?.setTitle(title); }, [status, made, title, seed]);
   // Each camera move the store asks for is taken once (`shown` counts them). Not while the title is up.
   useEffect(() => {
     if (!road || titleRef.current !== null) return;
     if (status === 'ready') viewRef.current?.show({ at: road.at, from, mode: arrival });
     else if (status === 'unavailable') arriveRef.current?.(arrival);
-  }, [status, shown, seed, land, Boolean(road) && title === null]); // round 175: also when the road comes after the title's button
-  useEffect(() => { if (status === 'ready') viewRef.current?.setTalking(talking); }, [status, talking]);
+  }, [status, made, shown, seed, land, Boolean(road) && title === null]); // round 175: also when the road comes after the title's button
+  useEffect(() => { if (status === 'ready') viewRef.current?.setTalking(talking); }, [status, made, talking]);
   // The owner (2026-12-05): the characters' looks, cloaked or dressed (Settings).
-  useEffect(() => { if (status === 'ready') viewRef.current?.setCloaks?.(cloaks); }, [status, cloaks]);
+  useEffect(() => { if (status === 'ready') viewRef.current?.setCloaks?.(cloaks); }, [status, made, cloaks]);
   // Round 243: the follower of the void: hidden until it has come up; its coming is played once per key.
-  useEffect(() => { if (status === 'ready') viewRef.current?.setVeiled(veiled); }, [status, veiled, road]);
+  useEffect(() => { if (status === 'ready') viewRef.current?.setVeiled(veiled); }, [status, made, veiled, road]);
   useEffect(() => {
     if (apparition === null) return;
     if (status === 'ready') viewRef.current?.appear();
     else if (status === 'unavailable') risenRef.current?.();
-  }, [status, apparition]);
+  }, [status, made, apparition]);
   // Round 255: the descent into the Hollow and the rise; the Hollow's module is fetched while its follower talks.
   useEffect(() => {
     if (below === 'descent') {
@@ -113,8 +120,8 @@ export default function RoadView({ road, seed: titleSeed = null, titlePulled = n
       if (status === 'ready') viewRef.current?.ascend();
       else if (status === 'unavailable') ascendedRef.current?.();
     }
-  }, [status, below]);
-  useEffect(() => { if (status === 'ready' && road?.current?.descent) viewRef.current?.prefetchHollow?.(); }, [status, road?.current?.descent]);
+  }, [status, made, below]);
+  useEffect(() => { if (status === 'ready' && road?.current?.descent) viewRef.current?.prefetchHollow?.(); }, [status, made, road?.current?.descent]);
   // Round 256: the finale: the flight and the road, the fade at the end, and home again.
   // Codex critique 2, finding 13: what was played is noted only once it is acted on (not while the renderer loads), and
   // a new renderer (a change of landscape) has played nothing.
@@ -131,13 +138,13 @@ export default function RoadView({ road, seed: titleSeed = null, titlePulled = n
       if (status === 'ready') viewRef.current?.finaleFade();
       else if (status === 'unavailable') finaleRefs.current.ended?.();
     } else if (finale === null && was !== null && status === 'ready') viewRef.current?.finaleHome();
-  }, [status, finale]);
+  }, [status, made, finale]);
   useEffect(() => {
     if (status === 'ready' && talking) viewRef.current?.setEncounter({ closed, resolved, beatId: beat?.id ?? null, beatKind: beat?.kind ?? null });
-  }, [status, talking, closed, resolved, beat]);
-  useEffect(() => { if (status === 'ready' && insets) viewRef.current?.setInsets(insets); }, [status, insets]);
+  }, [status, made, talking, closed, resolved, beat]);
+  useEffect(() => { if (status === 'ready' && insets) viewRef.current?.setInsets(insets); }, [status, made, insets]);
   // 2026-12-05 (the owner): the duel with the character at the site (scene/duel.js), each exchange played once.
-  useEffect(() => { if (status === 'ready') viewRef.current?.setDuel?.(talking && duel ? duel : { on: false }); }, [status, talking, duel]);
+  useEffect(() => { if (status === 'ready') viewRef.current?.setDuel?.(talking && duel ? duel : { on: false }); }, [status, made, talking, duel]);
   // Round 194: tilt to look, as the dungeon's view has it (DungeonView.jsx, round 125). iOS Safari sends orientation
   // events only after the page has asked from inside a tap: Settings asks when the box is ticked, and on a later visit
   // the first click anywhere asks.
@@ -155,7 +162,7 @@ export default function RoadView({ road, seed: titleSeed = null, titlePulled = n
       window.removeEventListener('click', ask, { capture: true });
       viewRef.current?.setLook(null);
     };
-  }, [status, tilt, seed]);
+  }, [status, made, tilt, seed]);
   // Round 259: on a computer (a mouse; tilt off), the world can be dragged to look round, with an eye for a pointer
   // over it (useDragLook.js); not on the title screen, whose camera is the title's.
   const dragLook = useDragLook(canvasRef, viewRef, status === 'ready' && !tilt && title === null, `${seed}|${land}`);
