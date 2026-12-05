@@ -1110,7 +1110,7 @@ export default function DungeonScreen({ useStore, speech = browserSpeech(), ambi
   const panelBack = roadTalking ? `Back to ${state.encounter?.character?.name ?? 'the conversation'}` : 'Back to the road';
 
   return (
-    <div className={`app-shell phase-${atTitle ? 'title' : shellPhase}${titleShown ? ' at-title' : ''}${onRoad ? ' on-road' : ''}${state.settingsOpen ? ' settings-open' : ''}`} style={{ '--panel-alpha': state.display?.panelOpacity ?? 0.3 }}>
+    <div className={`app-shell phase-${atTitle ? 'title' : shellPhase}${titleShown ? ' at-title' : ''}${onRoad ? ' on-road' : ''}${state.settingsOpen ? ' settings-open' : ''}`} style={{ '--panel-alpha': state.display?.panelOpacity ?? 0.45 }}>
       {onRoad && legacy
         ? <DungeonView dungeon={legacy.dungeon} phase={legacyPhase} siteIndex={legacy.startIndex} walkFrom={legacyFrom} sites={legacy.sites} insets={insets} onArrive={onLegacyArrive}
           closed={state.closedObjectives} resolved={state.encounter?.state === 'resolved'} beat={state.beat} tilt={state.display?.tiltLook === true} glitch={state.display?.glitch === true} seed={skySeed} biome={legacyBiome} keeper={legacyKeeper} duel={duelView} onWound={onWound} onDuelSound={onDuelSound} throwRef={throwRef} slashRef={slashRef} onThunder={() => { if (audioWanted) ambience.thunder?.(); }} />

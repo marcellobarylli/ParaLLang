@@ -67,7 +67,7 @@ export const waitModeOf = (value) => (WAIT_MODES.some((each) => each.id === valu
 const storedWaitMode = (stored) => waitModeOf(stored?.waitPick ?? (stored?.wait && stored.wait !== 'pop' ? stored.wait : null) ?? (stored?.waitMode === 'invaders' ? 'invaders' : null));
 
 export const DISPLAY_KEY = 'parallang.display';
-export const PANEL_OPACITY = Object.freeze({ min: 0, max: 1, step: 0.05, default: 0.3 });
+export const PANEL_OPACITY = Object.freeze({ min: 0, max: 1, step: 0.05, default: 0.45 });
 
 /** A number on the slider's scale: clamped, rounded to the step; the default for anything that is not a number. */
 export function clampPanelOpacity(value) {
