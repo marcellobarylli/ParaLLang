@@ -160,3 +160,26 @@ test('a Word Pop hit after an answer costs one more heart, once an answer, and w
   assert.ok(won.roadResult, 'the road counts the duel won by a hit');
   assert.ok(won.xpGained > 0);
 });
+
+// 2026-12-05 (the owner): a wrong tap in Word Slash lets the character's blow through: one heart, once an answer.
+test('a Word Slash wound after an answer costs the player a heart and the primed critical, once an answer', async (t) => {
+  const { runtime, learnerId, encounter, say } = await inDuel(t);
+  const wound = (current) => runtime.service.duelWound(learnerId, { encounterId: current.id, version: current.version, attemptId: randomUUID() });
+  const hit = (current) => runtime.service.duelHit(learnerId, { encounterId: current.id, version: current.version, attemptId: randomUUID() });
+  await assert.rejects(wound(encounter), /only after an answer/);
+  const first = await say(encounter, 'Where do you live', { answered: true, asked: true });
+  assert.deepEqual(hearts(first.encounter), [3, 2]);
+  const hurt = await wound(first.encounter);
+  assert.deepEqual([hearts(hurt.encounter), hurt.assessment.duel.wound, hurt.assessment.duel.heartLost, hurt.encounter.state], [[2, 2], true, true, 'ongoing']);
+  assert.equal(hurt.encounter.duel.primed, false);
+  await assert.rejects(wound(hurt.encounter), /had its wound/);
+  // The same answer's hit still counts after its wound (WordSlash.jsx sends the wound first).
+  const struck = await hit(hurt.encounter);
+  assert.deepEqual(hearts(struck.encounter), [2, 1]);
+  const replayId = randomUUID();
+  const second = await say(struck.encounter, 'banana', {});
+  const once = await runtime.service.duelWound(learnerId, { encounterId: second.encounter.id, version: second.encounter.version, attemptId: replayId });
+  const again = await runtime.service.duelWound(learnerId, { encounterId: second.encounter.id, version: second.encounter.version, attemptId: replayId });
+  assert.deepEqual(hearts(again.encounter), hearts(once.encounter)); // the same attempt is answered as before
+  assert.equal(again.replayed, true);
+});

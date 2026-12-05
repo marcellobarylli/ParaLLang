@@ -34,6 +34,31 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-12-05: legible signs, and Word Slash (the owner, no round)
+
+The owner could not read the 3D Word Pop's signs, the placard on the character's chest least of all, and asked for
+legibility over the style. The owner also asked for a second game, Word Slash.
+
+- **The signs.** The world is drawn at 240 lines and scaled up (`ps1/pipeline.js`), so a painted word was a few
+  pixels. A sign's face is now on its own layer (`SIGN.layer`), painted in a bold sans-serif on a 512-texel canvas with
+  smooth filtering, unlit, and `renderSignFaces` in `aesthetic/src/scene/sign.js` draws that layer over the finished
+  frame at the screen's resolution (`roadView.js`, `levelView.js`). It shows over what stands in front of it, the
+  character's sword included. The placard is 1.08 m wide in place of 0.74 m (`WORD_THROW.placard`).
+- **Word Slash** (Settings, "While you wait": Word Slash). In a duel, while the reply is awaited, the word hangs on the
+  placard, in English or in the language at random, and three answers are buttons at the bottom in large plain type
+  (`client/src/components/WordSlash.jsx`, `client/src/scene/wordSlash.js`). A right tap plays the duel's strike,
+  started after the character's lunge (`play({ from })` in `duel.js`). A wrong tap plays the character's blow getting
+  through, and the right answer is shown. New words follow each tap; once the reply is in, the next tap is the last.
+  The first right tap of an answer costs the character a heart (`POST /api/encounter/duel-hit`, as the 3D Word Pop's
+  hit). The first wrong tap costs the player a heart and a primed critical (`POST /api/encounter/duel-wound`,
+  `duelWound` in `learning-service.js`). The wound is sent first, so a hit on the last heart still wins. Without a duel,
+  Word Pop is played.
+
+Tests pass (server 774, client 550, aesthetic 148). `client/scripts/word-slash-check.mjs` played Word Slash in headless
+Chromium at phone size: a wrong tap let the blow through, a right tap struck, the last tap after the reply ended it,
+and both sides went from 3 to 2 hearts ([check](docs/playtests/2026-12-05-word-slash/README.md)). `word-throw-check.mjs`
+passes with the new signs. **Not seen on a phone.** **Merged to `main` and deployed** on the owner's word.
+
 ## Addendum 2026-12-05: the duel's second rules, the practice check, and a 3D Word Pop (the owner, no round)
 
 The owner changed the duel's rules, the check on a correction's practice line, and asked for Word Pop played in the

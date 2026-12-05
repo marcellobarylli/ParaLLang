@@ -998,7 +998,7 @@ export function createGameStore({ api: givenApi, storage: baseStorage = browserS
       // 2026-12-05 (the owner): a word thrown home in the 3D Word Pop costs the character one more heart. It is sent
       // once the game is over, after the answer's reply has been taken, so it names the conversation as it now is.
       // The turn's verdict stays on the screen, its duel marked with the hit; a hit on the last heart wins.
-      duelHit: async () => {
+      duelHit: async (via = 'throw') => { // 'throw' (the 3D Word Pop) or 'slash' (Word Slash)
         const { learnerId, encounter, isLoading } = get();
         if (!learnerId || !encounter?.duel || encounter.state !== 'ongoing' || isLoading || !(encounter.duel.hearts.foe.left > 0)) return;
         const epoch = requestEpoch;
@@ -1010,7 +1010,7 @@ export function createGameStore({ api: givenApi, storage: baseStorage = browserS
           takeGuide(result.guidebook);
           const before = get().assessment;
           const assessment = before
-            ? { ...before, duel: { ...(before.duel ?? {}), ...result.assessment.duel, hit: true }, ...(result.assessment.heartBonus ? { heartBonus: result.assessment.heartBonus } : {}) }
+            ? { ...before, duel: { ...(before.duel ?? {}), ...result.assessment.duel, hit: true, hitBy: via }, ...(result.assessment.heartBonus ? { heartBonus: result.assessment.heartBonus } : {}) }
             : result.assessment;
           const resolved = result.encounter.state === 'resolved';
           set({
@@ -1023,6 +1023,24 @@ export function createGameStore({ api: givenApi, storage: baseStorage = browserS
           await (result.encounter.partyConversation ? refreshParty(learnerId) : refreshProgress(learnerId));
         } catch {
           // A hit that cannot be counted (the conversation moved on) is let go: it was a game played while waiting.
+        }
+      },
+
+      // 2026-12-05 (the owner): a wrong tap in Word Slash lets the character's blow through: the player loses a heart,
+      // once an answer, sent once the game is over (before any hit, which may end the conversation).
+      duelWound: async () => {
+        const { learnerId, encounter, isLoading } = get();
+        if (!learnerId || !encounter?.duel || encounter.state !== 'ongoing' || isLoading) return;
+        const epoch = requestEpoch;
+        const version = encounter.version;
+        try {
+          const result = await api.duelWound(learnerId, { encounterId: encounter.id, version, attemptId: attemptId() });
+          if (epoch !== requestEpoch || get().learnerId !== learnerId || get().encounter?.version !== version) return;
+          const before = get().assessment;
+          const assessment = before ? { ...before, duel: { ...(before.duel ?? {}), ...result.assessment.duel, wound: true } } : result.assessment;
+          set({ encounter: result.encounter, spellbook: withSpellbook(result.spellbook), assessment });
+        } catch {
+          // A wound that cannot be counted (the conversation moved on) is let go, as a hit is.
         }
       },
 

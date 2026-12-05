@@ -1909,6 +1909,39 @@ export class LearningService {
     });
   }
 
+  // 2026-12-05 (the owner): Word Slash. A wrong tap while the reply was awaited lets the character's blow through: the
+  // player loses one heart, once an answer, and a primed critical with it (a blow got through). Sent after the answer.
+  async duelWound(learnerId, request) {
+    if (!request?.attemptId) throw validationError('A stable attempt ID is required.');
+    return this.serialized(learnerId, async () => {
+      const envelope = await this.loadEnvelope(learnerId);
+      const fingerprint = payloadHash({ kind: 'duel_wound', encounterId: request.encounterId, version: request.version });
+      const existing = receiptOf(envelope, request.attemptId);
+      if (existing) {
+        if (existing.payloadHash !== fingerprint) throw conflictError('This attempt ID was already used for different input.', 'ATTEMPT_REUSE');
+        return this.replay(existing.response, envelope);
+      }
+      const current = this.encounters.get(learnerId);
+      this.validateVersion(current, request.encounterId, request.version);
+      if (current.pop) throw conflictError('This encounter is played as Word Pop.', 'POP_ENCOUNTER');
+      if (current.state !== 'ongoing') throw validationError('This encounter is already complete. Restart to play again.');
+      if (!(current.committedPlayerTurns > 0)) throw validationError('A wound counts only after an answer.');
+      if (current.duelWoundTurn === current.committedPlayerTurns) throw conflictError('This answer has had its wound.', 'DUEL_WOUND_SPENT');
+      const used = current.heartsUsed ?? 0;
+      const stagedEncounter = { ...clone(current), heartsUsed: Math.min(DUEL_HEARTS, used + 1), duelPrimed: false, duelWoundTurn: current.committedPlayerTurns, version: current.version + 1 };
+      const stagedEnvelope = clone(envelope);
+      const timestamp = nowIso(this.clock);
+      const response = {
+        encounter: this.serializeEncounter(stagedEncounter), assessment: { duel: { wound: true, heartLost: used < DUEL_HEARTS, ...duelOf(stagedEncounter) } },
+        spellbook: this.spellbookSnapshot(stagedEnvelope, stagedEncounter), xpGained: 0, progression: this.progression(stagedEnvelope), replayed: false,
+      };
+      stagedEnvelope.spellbook.processedAssessments[request.attemptId] = { kind: 'dialogue', payloadHash: fingerprint, committedAt: timestamp, response: forReceipt(response) };
+      await this.storage.save(stagedEnvelope, { keepReceiptId: request.attemptId });
+      this.encounters.set(learnerId, stagedEncounter);
+      return response;
+    });
+  }
+
   // Round 257: an open conversation turned into Word Pop where it stands (what was met stays met; the rest is popped).
   toPop(learnerId, envelope, current, reason) {
     const encounter = { ...current, version: current.version + 1, pop: { reason, goal: POP_GOAL, words: this.popWords(this.definition(current)) } };

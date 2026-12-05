@@ -8,8 +8,9 @@
 // same ground.
 import { createDuel } from './duel.js';
 import { createWordThrow } from './wordThrow.js';
+import { createWordSlash } from './wordSlash.js';
 import { CircleGeometry, Color, Euler, Group, Matrix4, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Quaternion, Scene, Vector3, WebGLRenderer } from 'three';
-import { ENDLESS, atmosphereFor, chunkHeightAt, createEndlessWorld, createCeleryMan, createFollower, createHole, createLandmark, createMushrooms, createProp, createPS1Pipeline, createStandIn, createTrack, createTaProhmRuin, createWeatherEffects, createFigure, createMannequin, loadModels, wardrobeSeed } from '@parallang/aesthetic';
+import { ENDLESS, atmosphereFor, chunkHeightAt, createEndlessWorld, createCeleryMan, createFollower, createHole, createLandmark, createMushrooms, createProp, createPS1Pipeline, createStandIn, createTrack, createTaProhmRuin, createWeatherEffects, createFigure, createMannequin, loadModels, wardrobeSeed, renderSignFaces } from '@parallang/aesthetic';
 import { RUINS_SHOWN, RUIN_SITE, ruinSite, withRuins } from './ruinSite.js';
 import { linesFor } from './lines.js';
 import { landOf } from '../land.js';
@@ -151,6 +152,8 @@ export function createRoadView(canvas, { seed, spacing = 1, pulled = [], ruins: 
   const duel = createDuel({ scene: world.scene, camera, materials: world.materials, frame: () => ({ ...freeRect(insets, size.width, size.height), viewWidth: size.width, viewHeight: size.height }), onWound: () => onWound() });
   // 2026-12-05 (the owner): the 3D Word Pop, played at the character talked to while a reply is on its way.
   const wordThrow = createWordThrow({ scene: world.scene, camera, materials: world.materials, duel, canvasRect: () => canvas.getBoundingClientRect() });
+  // 2026-12-05 (the owner): Word Slash: a tap on the right word strikes the character, a wrong one lets its blow through.
+  const wordSlash = createWordSlash({ materials: world.materials, duel });
   const duelWanted = { on: false, active: false, beatId: null, down: false };
   const boids = createBoids(world, { obstacles: land.mushrooms, seed: Math.floor(Math.random() * 0x7fffffff) }); // new flocks each view
   let weather = currentWeather(seed, now());
@@ -832,9 +835,11 @@ export function createRoadView(canvas, { seed, spacing = 1, pulled = [], ruins: 
     if (duelWanted.on && duelWanted.down && duel.state.opponent && duel.state.down === null && !duel.state.exchange) duel.play({ down: true });
     duel.update(dt);
     wordThrow.update(dt);
+    wordSlash.update(dt);
     boids.update(dt, camera);
     world.update(dt, camera);
     pipeline.render(world.scene, camera);
+    renderSignFaces(renderer, world.scene, camera); // the words on signs, sharp, over the 240-line frame (aesthetic sign.js)
     if (director.arrived && !notified && director.mode !== 'title') {
       notified = true;
       onArrive(director.mode);
@@ -1015,6 +1020,7 @@ export function createRoadView(canvas, { seed, spacing = 1, pulled = [], ruins: 
     },
     get duel() { return duel.state; },
     get wordThrow() { return wordThrow; },
+    get wordSlash() { return wordSlash; },
     setInsets(next) {
       for (const side of Object.keys(insetTarget)) insetTarget[side] = Math.max(0, Number(next?.[side]) || 0);
       if (!insetsSet) Object.assign(insets, insetTarget);
@@ -1053,6 +1059,7 @@ export function createRoadView(canvas, { seed, spacing = 1, pulled = [], ruins: 
       dropHollow(); spores.dispose(); daylight.geometry.dispose(); daylight.material.dispose(); // round 255
       endFinale(); blackSheet.geometry.dispose(); blackSheet.material.dispose(); // round 256
       wordThrow.dispose();
+      wordSlash.dispose();
       duel.dispose();
       canvas.removeEventListener('webglcontextlost', onContextLost);
       world.scene.traverse((object) => {

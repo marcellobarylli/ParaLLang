@@ -1,13 +1,17 @@
 // 2026-12-05 (the owner): a painted wooden sign, for the 3D Word Pop. The words are things: the word to hit hangs on a
 // cord round the character's neck, a placard on its chest ('target'), and the answers are small boards the player
 // throws at it ('puck'). A board of flat-shaded planks in the plain material, as the sword and the mannequins are, and
-// in front of it a face that carries the painted word: a small canvas painted once, drawn with nearest filtering like
-// the world's own textures (ps1/textures.js), so the letters are as chunky as everything else.
+// in front of it a face that carries the painted word.
+//
+// The owner (later on 2026-12-05): the words must be legible before they match the style. The world is drawn at 240
+// lines and scaled up (ps1/pipeline.js), so a word painted in it is a smear of a few pixels at the distance of the
+// character. The face is therefore not drawn with the world: it is on its own layer (SIGN.layer), painted large in a
+// plain sans-serif on a fine canvas with smooth filtering, and the views draw that layer over the finished frame at the
+// screen's own resolution (renderSignFaces). It is drawn over whatever stands in front of it (the character's sword).
 //
 // The board lies in the xy plane, its face towards +z, its middle at the origin. Without a document (node, the tests)
 // the face is left unpainted. Returns { group, face, width, height, setText(text), triangles, dispose() }.
-import { CanvasTexture, Group, Mesh, NearestFilter, PlaneGeometry, SRGBColorSpace } from 'three';
-import { createPS1Material } from '../ps1/material.js';
+import { CanvasTexture, Group, LinearFilter, LinearMipmapLinearFilter, Mesh, MeshBasicMaterial, PlaneGeometry, SRGBColorSpace } from 'three';
 import { FIGURE_KIT } from './endless.js';
 
 const { bucket, tri: oneSide, geometryFrom } = FIGURE_KIT;
@@ -15,8 +19,9 @@ const tri = (out, a, b, c, colour) => { oneSide(out, a, b, c, colour); oneSide(o
 const shade = (colour, by) => colour.map((v) => Math.min(1, v * by));
 
 export const SIGN = Object.freeze({
-  pixelsWide: 160, // the painted face's width in texels: low, for the world's chunky look
-  font: '700 {size}px Georgia, "Times New Roman", serif',
+  pixelsWide: 512, // the painted face's width in texels: fine, so the letters stay sharp
+  font: '800 {size}px "Helvetica Neue", Arial, "Segoe UI", system-ui, sans-serif',
+  layer: 7, // the faces' layer: kept out of the world's 240-line pass, drawn over it at full resolution
   looks: Object.freeze({
     puck: Object.freeze({ wood: [0.55, 0.38, 0.22], seam: [0.36, 0.24, 0.14], paint: '#e9dcb8', ink: '#3b2414', rim: '#b79c6b', thick: 0.09 }),
     target: Object.freeze({ wood: [0.4, 0.27, 0.16], seam: [0.25, 0.16, 0.1], paint: '#2a2618', ink: '#f6dc8c', rim: '#c9a24a', thick: 0.06, cord: [0.62, 0.52, 0.34] }),
@@ -62,16 +67,17 @@ function paint(canvas, text, look) {
   context.fillStyle = look.rim;
   for (let k = 0; k < 7; k += 1) context.fillRect(random() * width, random() * height, 6 + random() * 26, 1 + random() * 2);
   context.globalAlpha = 1;
+  const edge = Math.max(3, Math.round(width / 60));
   context.strokeStyle = look.rim;
-  context.lineWidth = 3;
-  context.strokeRect(3, 3, width - 6, height - 6);
+  context.lineWidth = edge;
+  context.strokeRect(edge, edge, width - 2 * edge, height - 2 * edge);
   const lines = signLines(text);
-  let size = Math.floor(height * (lines.length > 1 ? 0.36 : 0.56));
+  let size = Math.floor(height * (lines.length > 1 ? 0.4 : 0.66));
   const fits = () => {
     context.font = SIGN.font.replace('{size}', String(size));
-    return lines.every((line) => context.measureText(line).width <= width - 16);
+    return lines.every((line) => context.measureText(line).width <= width - 6 * edge);
   };
-  while (size > 9 && !fits()) size -= 1;
+  while (size > 9 && !fits()) size -= 2;
   context.fillStyle = look.ink;
   context.textAlign = 'center';
   context.textBaseline = 'middle';
@@ -119,17 +125,21 @@ export function createSign(materials, { text = '', width = 0.3, height = null, k
     canvas.width = SIGN.pixelsWide;
     canvas.height = Math.max(16, Math.round(SIGN.pixelsWide * (faceHigh / faceWide)));
     texture = new CanvasTexture(canvas);
-    texture.magFilter = NearestFilter;
-    texture.minFilter = NearestFilter;
-    texture.generateMipmaps = false;
+    texture.magFilter = LinearFilter;
+    texture.minFilter = LinearMipmapLinearFilter;
+    texture.generateMipmaps = true;
+    texture.anisotropy = 4;
     texture.colorSpace = SRGBColorSpace;
   }
-  const faceMaterial = texture ? createPS1Material(materials.plain.uniforms ?? {}, { name: 'sign-face', map: texture, doubleSided: false }) : materials.plain;
+  const faceMaterial = texture ? new MeshBasicMaterial({ name: 'sign-face', map: texture, fog: false, toneMapped: false }) : materials.plain;
   const face = new Mesh(new PlaneGeometry(faceWide, faceHigh), faceMaterial);
   face.name = 'sign-face';
   face.position.z = 0.002;
+  face.layers.set(SIGN.layer); // drawn by renderSignFaces, not with the world
+  if (texture) liveFaces += 1;
   group.add(face);
   let shown = null;
+  let disposed = false;
   const setText = (next) => {
     const words = String(next ?? '');
     if (words === shown) return;
@@ -142,6 +152,34 @@ export function createSign(materials, { text = '', width = 0.3, height = null, k
     triangles: out.positions.length / 9 + 2,
     get text() { return shown; },
     setText,
-    dispose() { board.geometry.dispose(); face.geometry.dispose(); if (texture) { texture.dispose(); faceMaterial.dispose(); } },
+    dispose() {
+      if (disposed) return;
+      disposed = true;
+      if (texture) liveFaces -= 1;
+      board.geometry.dispose(); face.geometry.dispose(); if (texture) { texture.dispose(); faceMaterial.dispose(); }
+    },
   };
+}
+
+let liveFaces = 0; // painted signs made and not yet disposed: with none, renderSignFaces draws nothing
+
+/**
+ * Draws the signs' faces (SIGN.layer) over the frame already on the screen, at the screen's resolution: after the
+ * world's pass (ps1/pipeline.js). The depth is cleared first, so a face shows over what stands before it.
+ */
+export function renderSignFaces(renderer, scene, camera) {
+  if (liveFaces <= 0) return false;
+  const mask = camera.layers.mask;
+  const autoClear = renderer.autoClear;
+  const background = scene.background;
+  camera.layers.set(SIGN.layer);
+  renderer.autoClear = false;
+  scene.background = null;
+  renderer.setRenderTarget(null);
+  renderer.clearDepth();
+  renderer.render(scene, camera);
+  scene.background = background;
+  renderer.autoClear = autoClear;
+  camera.layers.mask = mask;
+  return true;
 }

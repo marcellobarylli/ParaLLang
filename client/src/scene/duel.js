@@ -16,6 +16,8 @@ import { createSword } from '@parallang/aesthetic';
 // Seconds of an exchange: the character's lunge lands at `foeHit`; the player's swing (when they asked a question)
 // starts at `swing` and lands at `playerHit`; a beaten character falls at `fall`; it is all over by `end`.
 export const DUEL_TIMES = Object.freeze({ foeHit: 0.42, swing: 1.05, playerHit: 1.3, fall: 1.55, end: 2.4 });
+// 2026-12-05 (the owner): Word Slash strikes without the character's lunge first: its exchange starts here.
+export const DUEL_SLASH_FROM = 0.95;
 export const DUEL_LOOK = Object.freeze({ depth: 0.62, grip: [0.74, 0.97], span: 0.5, shake: 0.06, sparks: 0.45, foeSword: 1.2, lunge: 0.85 });
 
 const clamp01 = (t) => Math.min(1, Math.max(0, t));
@@ -332,10 +334,14 @@ export function createDuel({ scene, camera, materials, frame, onWound = () => {}
       active = Boolean(on);
       if (!active) { exchange = null; }
     },
-    play({ deflected = true, struck = false, won = false, critical = false, down: beaten = false } = {}) {
+    // `from` (seconds) starts the exchange part way in, its earlier events passed over: Word Slash's strike begins after
+    // the character's lunge (DUEL_SLASH_FROM).
+    play({ deflected = true, struck = false, won = false, critical = false, down: beaten = false, from = 0 } = {}) {
       if (beaten) { exchange = null; down = 0; return; } // it sinks to its knees (won by a thrown word, or found beaten)
       down = null;
-      exchange = { outcome: { deflected, struck, won, critical }, t: 0, fired: new Set() };
+      const outcome = { deflected, struck, won, critical };
+      const start = Math.max(0, Number(from) || 0);
+      exchange = { outcome, t: start, fired: new Set(duelTimeline(outcome).filter((event) => event.at < start).map((event) => event.at + event.kind)) };
     },
     // 2026-12-05: the gold of a primed critical on the player's blade.
     setPrimed(on) { primed = Boolean(on); },

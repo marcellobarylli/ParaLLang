@@ -10,6 +10,7 @@ import BreathGame, { BreathIntro } from './BreathGame.jsx';
 import WaitGame from './WaitGame.jsx';
 import WordPop from './WordPop.jsx';
 import WordThrow from './WordThrow.jsx';
+import WordSlash from './WordSlash.jsx';
 import { browserSpeech } from '../speech.js';
 import { updateIfNewer } from '../viewport.js';
 import { BUILD_ID } from '../build.js';
@@ -505,7 +506,7 @@ export const atBottom = (element) => element.scrollHeight - element.scrollTop - 
 // sends, starts the microphone or leaves.
 // Round 144: with `road` ({ title, subtitle }) it is a conversation of The Journey 2: the same sheet, with the
 // road's way on under a finished conversation (RoadResolved).
-function EncounterSheet({ state, site, sites, party = false, road = null, speech, height = null, onHeight = () => {}, throwRef = null }) {
+function EncounterSheet({ state, site, sites, party = false, road = null, speech, height = null, onHeight = () => {}, throwRef = null, slashRef = null }) {
   const { encounter, assessment, language, isLoading, encounterLoading } = state;
   const scrollRef = useRef(null);
   const { speaker, listener } = speech;
@@ -532,14 +533,16 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
   // on the same card as the meditation's ('pop-telling'), and entered.
   // 2026-12-05 (the owner): and the 3D Word Pop ('throw': WordThrow.jsx, scene/wordThrow.js), an experiment switched on in
   // Settings, played in a duel at the character itself; where it cannot be (too few words, nobody to throw at), Word Pop.
-  const [breath, setBreath] = useState(null); // null | 'telling' | 'breathing' | 'invaders' | 'pop-telling' | 'pop' | 'throw'
+  // 2026-12-05 (the owner): and Word Slash ('slash': WordSlash.jsx, scene/wordSlash.js), a choice of "While you wait",
+  // played in a duel; without one, or where it cannot be, Word Pop.
+  const [breath, setBreath] = useState(null); // null | 'telling' | 'breathing' | 'invaders' | 'pop-telling' | 'pop' | 'throw' | 'slash'
   useEffect(() => { setBreath(null); }, [encounter?.id]);
   // Round 218: switched off in Settings while it runs, it ends at once and the reply is shown.
   const breathingWanted = state.display?.breathing !== false;
   useEffect(() => { if (!breathingWanted) setBreath(null); }, [breathingWanted]);
   // Round 228: Word Pop's words are asked for as each line arrives, so the game opens at once when the answer goes.
   useEffect(() => {
-    if (lineKey && state.display?.breathing !== false && (waitModeOf(state.display?.waitMode) === 'pop' || state.display?.throw3d === true)) state.prefetchWaitWords?.();
+    if (lineKey && state.display?.breathing !== false && (['pop', 'slash'].includes(waitModeOf(state.display?.waitMode)) || state.display?.throw3d === true)) state.prefetchWaitWords?.();
   }, [lineKey]);
   const breathEntry = state.guideNote?.ahead?.find((entry) => entry.event === 'breath_wait') ?? null;
   const popEntry = state.guideNote?.ahead?.find((entry) => entry.event === 'pop_wait') ?? null;
@@ -547,6 +550,7 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
   const startBreath = () => {
     if (state.display?.breathing === false) return;
     const mode = waitModeOf(state.display?.waitMode);
+    if (mode === 'slash') { setBreath(encounter?.duel && slashRef?.current ? 'slash' : 'pop'); return; }
     if (state.display?.throw3d === true && encounter?.duel && throwRef?.current) { setBreath('throw'); return; }
     if (mode === 'pop' && popEntry) { toldRef.current = popEntry; setBreath('pop-telling'); state.enterGuide?.('pop_wait'); return; }
     if (mode === 'invaders' || mode === 'pop') { setBreath(mode); return; }
@@ -559,7 +563,7 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
   };
   // A request that fails ends the breathing as a reply does; its message waits with it (the screen shows none while
   // `breathingNow` is set).
-  const breathingNow = breath === 'breathing' || breath === 'invaders' || breath === 'pop' || breath === 'throw';
+  const breathingNow = breath === 'breathing' || breath === 'invaders' || breath === 'pop' || breath === 'throw' || breath === 'slash';
   useEffect(() => { state.setBreathingNow?.(breathingNow); return () => state.setBreathingNow?.(false); }, [breathingNow]);
   const shownKeyRef = useRef(lineKey);
   if (!breath) shownKeyRef.current = lineKey;
@@ -654,7 +658,7 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
     pin.current = { top: element.scrollTop, until: 0 }; // as far as the text allows
   }, [shownKey, encounter?.id, follow]);
   return (
-    <section className={`sheet${breath === 'breathing' ? ' breathing' : ''}${breath === 'pop' || (pop && !resolved) ? ' popping' : ''}${breath === 'throw' ? ' throwing' : ''}`} aria-label={party ? `${name}, your party` : road ? road.title : site?.name ?? 'Conversation'} style={height === null ? undefined : { '--sheet-h': `${height}px` }}>
+    <section className={`sheet${breath === 'breathing' ? ' breathing' : ''}${breath === 'pop' || (pop && !resolved) ? ' popping' : ''}${breath === 'throw' || breath === 'slash' ? ' throwing' : ''}`} aria-label={party ? `${name}, your party` : road ? road.title : site?.name ?? 'Conversation'} style={height === null ? undefined : { '--sheet-h': `${height}px` }}>
       {/* Round 132: the panel drags from the top bar's edge down to this strip alone. */}
       <SheetHandle height={height} onHeight={onHeight} />
       <header className="sheet-header">
@@ -725,6 +729,8 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
       {pop && !resolved && <WordPop key={encounter.id} goal={pop.goal} note={(POP_NOTES[pop.reason] ?? POP_NOTES.offline)(name)} ready={false} name={name} load={() => pop.words} seen={state.popSeen} onPop={state.markPopped} onDone={(score) => state.finishPop(score)} onEmpty={() => state.finishPop({ popped: pop.goal })} />}
       {breath === 'throw' && <WordThrow game={throwRef?.current} ready={!isLoading} name={name} load={state.loadWaitWords} seen={state.popSeen} onPop={state.markPopped}
         onDone={(score) => { setBreath(null); if (score?.hits > 0) state.duelHit?.(); }} onFail={() => setBreath('pop')} />}
+      {breath === 'slash' && <WordSlash game={slashRef?.current} ready={!isLoading} name={name} languageName={state.language?.name ?? 'the language'} load={state.loadWaitWords} seen={state.popSeen} onPop={state.markPopped}
+        onDone={async (score) => { setBreath(null); if (score?.wounds > 0) await state.duelWound?.(); if (score?.hits > 0) await state.duelHit?.('slash'); }} onFail={() => setBreath('pop')} />}
       {breath === 'pop' && <WordPop ready={!isLoading} name={name} load={state.loadWaitWords} seen={state.popSeen} onPop={state.markPopped} onDone={() => setBreath(null)} onEmpty={meditate} />}
     </section>
   );
@@ -746,7 +752,8 @@ function DuelLine({ duel, name, language }) {
         : duel.inLanguage === false ? `⚔ Blocked, in English. Answer in ${tongue} to prime a critical.` : `⚔ Blocked in ${tongue}: a critical is primed.`}</p>}
       {duel.struck && <p className={duel.critical ? 'duel-struck duel-critical' : 'duel-struck'}>{duel.critical ? `✦ Critical! Your question in ${tongue} struck twice` : '⚔ Your question struck'}{duel.question ? `: “${duel.question}”` : '.'}</p>}
       {duel.struck && !duel.critical && duel.primed && duel.askedInLanguage === false && <p className="duel-hint">Ask in {tongue} to land the primed critical.</p>}
-      {duel.hit && <p className="duel-struck">✦ Your thrown word hit {name}: one more heart.</p>}
+      {duel.wound && <p className="duel-hint">✦ A wrong word in Word Slash: {name}'s blow got through, and you lost a heart.</p>}
+      {duel.hit && <p className="duel-struck">{duel.hitBy === 'slash' ? `⚔ Your sword struck ${name} in Word Slash: one more heart.` : `✦ Your thrown word hit ${name}: one more heart.`}</p>}
       {!duel.hit && !duel.struck && !duel.won && <p className="duel-hint">No question this time, so no strike. Ask {name} something to strike.</p>}
       {duel.won && <p className="duel-won">⚔ {name} is beaten. You win the duel.</p>}
     </div>
@@ -946,6 +953,7 @@ export default function DungeonScreen({ useStore, speech = browserSpeech(), ambi
   } : null), [duelEncounter?.id, duelEncounter?.state, duelEncounter?.duel?.hearts.foe.left, duelEncounter?.duel?.primed, lastDuel, state.beat?.id]);
   const onWound = () => setWounds((count) => count + 1);
   const throwRef = useRef(null); // 2026-12-05: the view's 3D Word Pop (scene/wordThrow.js), for the conversation's sheet
+  const slashRef = useRef(null); // 2026-12-05: and its Word Slash (scene/wordSlash.js)
   const lookedAt = placeWalk && placeWalk.key === legacyKey ? placeWalk.siteId : null;
   const legacy = useMemo(() => {
     const bundle = legacyId ? state.legacy?.[legacyId] : null;
@@ -1071,16 +1079,16 @@ export default function DungeonScreen({ useStore, speech = browserSpeech(), ambi
     <div className={`app-shell phase-${atTitle ? 'title' : shellPhase}${titleShown ? ' at-title' : ''}${onRoad ? ' on-road' : ''}${state.settingsOpen ? ' settings-open' : ''}`} style={{ '--panel-alpha': state.display?.panelOpacity ?? 0.7 }}>
       {onRoad && legacy
         ? <DungeonView dungeon={legacy.dungeon} phase={legacyPhase} siteIndex={legacy.startIndex} walkFrom={legacyFrom} sites={legacy.sites} insets={insets} onArrive={onLegacyArrive}
-          closed={state.closedObjectives} resolved={state.encounter?.state === 'resolved'} beat={state.beat} tilt={state.display?.tiltLook === true} glitch={state.display?.glitch === true} seed={skySeed} keeper={legacyKeeper} duel={duelView} onWound={onWound} throwRef={throwRef} onThunder={() => { if (audioWanted) ambience.thunder?.(); }} />
+          closed={state.closedObjectives} resolved={state.encounter?.state === 'resolved'} beat={state.beat} tilt={state.display?.tiltLook === true} glitch={state.display?.glitch === true} seed={skySeed} keeper={legacyKeeper} duel={duelView} onWound={onWound} throwRef={throwRef} slashRef={slashRef} onThunder={() => { if (audioWanted) ambience.thunder?.(); }} />
         : onRoad || atTitle
         ? <RoadView road={state.road} seed={state.titleSeed} titlePulled={state.titlePulled} title={titleSite} shown={state.roadShown} arrival={state.roadArrival} from={state.roadFrom} talking={roadTalking || apparitionNow || (state.roadPhase === 'hub' && Boolean(state.road?.current))} insets={insets} onArrive={state.onRoadArrived} onThunder={() => { if (audioWanted) ambience.thunder?.(); }}
           closed={state.closedObjectives} resolved={state.encounter?.state === 'resolved'} beat={state.beat} tilt={state.display?.tiltLook === true}
           veiled={followerComing} apparition={apparitionNow ? state.roadApparition : null} onRisen={state.onRoadRisen}
           below={['descent', 'ascent'].includes(state.roadBelow) ? state.roadBelow : null} belowSkip={state.roadBelowSkip} onDescended={state.onRoadDescended} onAscended={state.onRoadAscended}
           finale={['flight', 'fading'].includes(state.roadFinale) ? state.roadFinale : state.roadFinale === 'ended' ? 'ended' : null} finaleSkip={state.roadFinaleSkip} finaleWalk={state.road?.finale?.walk ?? null}
-          onFinaleLine={state.onRoadFinaleLine} onFinaleLanded={state.onRoadFinaleLanded} onFinaleEnded={state.onRoadFinaleEnded} cloaks={state.display?.cloaks === true} duel={duelView} onWound={onWound} throwRef={throwRef} />
+          onFinaleLine={state.onRoadFinaleLine} onFinaleLanded={state.onRoadFinaleLanded} onFinaleEnded={state.onRoadFinaleEnded} cloaks={state.display?.cloaks === true} duel={duelView} onWound={onWound} throwRef={throwRef} slashRef={slashRef} />
         : <DungeonView dungeon={dungeon} phase={phase} siteIndex={siteIndex} walkFrom={state.walkFrom} sites={sites} insets={insets} onArrive={state.onCameraArrived}
-          closed={state.closedObjectives} resolved={state.encounter?.state === 'resolved'} beat={state.beat} tilt={state.display?.tiltLook === true} glitch={state.display?.glitch === true} seed={skySeed} duel={duelView} onWound={onWound} throwRef={throwRef} onThunder={() => { if (audioWanted) ambience.thunder?.(); }} />}
+          closed={state.closedObjectives} resolved={state.encounter?.state === 'resolved'} beat={state.beat} tilt={state.display?.tiltLook === true} glitch={state.display?.glitch === true} seed={skySeed} duel={duelView} onWound={onWound} throwRef={throwRef} slashRef={slashRef} onThunder={() => { if (audioWanted) ambience.thunder?.(); }} />}
       {wounds > 0 && <div key={wounds} className="duel-wound" aria-hidden="true" />}
 
       <header className="hud" ref={hudRef}>
@@ -1115,13 +1123,13 @@ export default function DungeonScreen({ useStore, speech = browserSpeech(), ambi
         {apparitionNow && !followerComing && <section className="caption" role="status"><span>{state.roadError ?? 'Someone is about to speak…'}</span></section>}
         {onRoad && state.roadPhase === 'travel' && <RoadCaption state={state} />}
         {onRoad && state.roadPhase === 'travel' && state.roadBreathing && <RoadBreath state={state} />}
-        {roadTalking && <EncounterSheet state={state} site={null} sites={{}} speech={speech} height={sheetHeight} onHeight={setSheetHeight} throwRef={throwRef}
+        {roadTalking && <EncounterSheet state={state} site={null} sites={{}} speech={speech} height={sheetHeight} onHeight={setSheetHeight} throwRef={throwRef} slashRef={slashRef}
           road={{ led, title: roadEncounter?.road.title ?? 'A conversation', subtitle: roadEncounter?.road.place ?? '' }} />}
         {atTitle && <TitleScreen state={state} gate={titleGate} />}
         {!onRoad && phase === 'world' && <WorldCard state={state} cleared={cleared} />}
         {!onRoad && phase === 'overview' && <OverviewCard state={state} sites={sites} />}
         {!onRoad && (phase === 'approach' || phase === 'walk') && <TravelCaption state={state} site={site} />}
-        {!onRoad && inEncounter && <EncounterSheet state={state} site={site} sites={sites} speech={speech} height={sheetHeight} onHeight={setSheetHeight} throwRef={throwRef} />}
+        {!onRoad && inEncounter && <EncounterSheet state={state} site={site} sites={sites} speech={speech} height={sheetHeight} onHeight={setSheetHeight} throwRef={throwRef} slashRef={slashRef} />}
         {!onRoad && phase === 'site' && site && <SiteCard state={state} sites={sites} site={site} />}
         {!onRoad && inParty_ && <EncounterSheet state={state} site={site} sites={sites} party speech={speech} height={sheetHeight} onHeight={setSheetHeight} />}
         {!onRoad && phase === 'victory' && <VictoryCard state={state} />}

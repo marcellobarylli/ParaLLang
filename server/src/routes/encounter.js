@@ -46,6 +46,11 @@ export function createEncounterRouter(service) {
     try { res.json(await service.duelHit(learnerId(req), req.body ?? {})); }
     catch (error) { next(error); }
   });
+  // 2026-12-05 (the owner): a wrong tap in Word Slash lets the character's blow through.
+  router.post('/duel-wound', async (req, res, next) => {
+    try { res.json(await service.duelWound(learnerId(req), req.body ?? {})); }
+    catch (error) { next(error); }
+  });
   router.post('/help', async (req, res, next) => {
     try { res.json(await service.revealEncounterHelp(learnerId(req), req.body ?? {})); }
     catch (error) { next(error); }

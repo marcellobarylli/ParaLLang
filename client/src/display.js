@@ -55,6 +55,7 @@ export const WAIT_MODES = Object.freeze([
   { id: 'pop', label: 'Word Pop' },
   { id: 'meditation', label: 'Meditation' },
   { id: 'invaders', label: 'Space Invaders' },
+  { id: 'slash', label: 'Word Slash' }, // 2026-12-05 (the owner): in a duel; Word Pop where there is none
 ]);
 export const waitModeOf = (value) => (WAIT_MODES.some((each) => each.id === value) ? value : WAIT_MODES[0].id);
 /** The stored choice: round 228's `wait`, else round 227's `waitMode` when it was Space Invaders. */

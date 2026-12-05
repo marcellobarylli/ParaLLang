@@ -33,7 +33,9 @@ export const WORD_THROW = Object.freeze({
   lie: 0.4, // seconds a missed board lies or tumbles before it comes back
   between: 0.75, // seconds from a hit to the next words
   ending: 0.6,
-  placard: Object.freeze({ width: 0.74, at: 0.63, out: 0.2 }), // at 1.85 m tall: width; height up the figure; out in front
+  // At 1.85 m tall: width; height up the figure; out in front. Wide, so its word can be read from where the player
+  // stands (the owner, later on 2026-12-05: legible first).
+  placard: Object.freeze({ width: 1.08, at: 0.6, out: 0.24 }),
   body: 0.26, // half the width of the character, at 1.85 m, for a board that hits it beside the placard
 });
 
@@ -85,6 +87,16 @@ export function crossing(a, b, centre, normal) {
   const db = new Vector3().subVectors(b, centre).dot(normal);
   if (!(da > 0 && db <= 0)) return null;
   return da / (da - db);
+}
+
+/** The placard with `text` hung on the chest of `foe` (the duel's: { anim, height }); its face towards the player. */
+export function hangPlacardOn(foe, materials, text) {
+  const scale = foe.height / 1.85;
+  const sign = createSign(materials, { text, width: WORD_THROW.placard.width * scale, kind: 'target' });
+  sign.group.position.set(WORD_THROW.placard.out * scale, WORD_THROW.placard.at * foe.height, 0);
+  sign.group.rotation.y = Math.PI / 2; // its face (+z) to the rig's +x, towards the player
+  foe.anim.add(sign.group);
+  return sign;
 }
 
 /** A new game of `words` (the Spellbook's), or null when there are not three to make one of. */
@@ -171,13 +183,7 @@ export function createWordThrow({ scene, camera, materials, duel, canvasRect }) 
 
   function hangPlacard() {
     const foe = duel.foe;
-    if (!foe) return null;
-    const scale = foe.height / 1.85;
-    const sign = createSign(materials, { text: game.prompt.text, width: WORD_THROW.placard.width * scale, kind: 'target' });
-    sign.group.position.set(WORD_THROW.placard.out * scale, WORD_THROW.placard.at * foe.height, 0);
-    sign.group.rotation.y = Math.PI / 2; // its face (+z) to the rig's +x, towards the player
-    foe.anim.add(sign.group);
-    return { sign, foe, pulse: Infinity };
+    return foe ? { sign: hangPlacardOn(foe, materials, game.prompt.text), foe, pulse: Infinity } : null;
   }
   function dropPlacard() {
     if (!placard) return;

@@ -30,3 +30,28 @@ test('a long text is painted on two lines split at the most even space', () => {
   assert.deepEqual(signLines('come ti chiami'), ['come ti', 'chiami']);
   assert.deepEqual(signLines('what are you called'), ['what are', 'you called']);
 });
+
+// The owner (later on 2026-12-05): the words legible first. The face is kept out of the world's 240-line pass.
+test('the painted face is on its own layer, unlit and smoothly filtered, and is drawn only while a sign is about', async () => {
+  const { SIGN, renderSignFaces } = await import('../src/index.js');
+  const canvas = { width: 0, height: 0, getContext: () => null };
+  const sign = createSign(materials, { text: 'ciao', width: 0.5, document: { createElement: () => canvas } });
+  assert.equal(SIGN.pixelsWide, 512);
+  assert.equal(canvas.width, 512);
+  assert.ok(sign.face.layers.isEnabled(SIGN.layer));
+  assert.ok(!sign.face.layers.isEnabled(0), 'not drawn with the world');
+  assert.equal(sign.face.material.type, 'MeshBasicMaterial');
+  assert.equal(sign.face.material.map.magFilter, 1006); // LinearFilter
+  const calls = [];
+  const renderer = { autoClear: true, setRenderTarget: () => calls.push('target'), clearDepth: () => calls.push('depth'), render: (scene, camera) => calls.push(`render:${camera.layers.mask}`) };
+  const camera = { layers: { mask: 1, set(layer) { this.mask = 1 << layer; } } };
+  const scene = { background: 'sky' };
+  assert.equal(renderSignFaces(renderer, scene, camera), true);
+  assert.deepEqual(calls, ['target', 'depth', `render:${1 << SIGN.layer}`]);
+  assert.equal(camera.layers.mask, 1);
+  assert.equal(renderer.autoClear, true);
+  assert.equal(scene.background, 'sky');
+  sign.dispose();
+  sign.dispose(); // twice is once
+  assert.equal(renderSignFaces(renderer, scene, camera), false);
+});

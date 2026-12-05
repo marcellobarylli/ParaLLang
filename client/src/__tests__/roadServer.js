@@ -37,6 +37,7 @@ export function createRoadServer({ seed = 4242, titleSeeds = false, duel = false
     sendDialogue: (learnerId, { duel: asked, ...payload }) => service.submitDialogue(learnerId, duel ? { ...payload, duel: asked } : { ...payload, ...(payload.light || payload.chat ? {} : { beginner: true }) }),
     finishPop: (learnerId, payload) => service.finishPop(learnerId, payload), // round 257
     duelHit: (learnerId, payload) => service.duelHit(learnerId, payload), // 2026-12-05: the 3D Word Pop's hit
+    duelWound: (learnerId, payload) => service.duelWound(learnerId, payload), // 2026-12-05: Word Slash's wound
     revealHelp: (learnerId, payload) => service.revealEncounterHelp(learnerId, payload),
     getSpellbook: (learnerId) => service.getSpellbook(learnerId),
     createReview: (learnerId, vocabularyId) => service.createReviewChallenge(learnerId, vocabularyId ?? null),

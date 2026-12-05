@@ -103,6 +103,7 @@ export function createLearningApi({ getSettings = () => loadSettings(), getGemin
     finishPop: (learnerId, payload) => request('/api/encounter/pop', { learnerId, method: 'POST', body: payload }),
     // 2026-12-05 (the owner): a hit in the 3D Word Pop, after the answer's reply ({ encounterId, version, attemptId }).
     duelHit: (learnerId, payload) => request('/api/encounter/duel-hit', { learnerId, method: 'POST', body: payload }),
+    duelWound: (learnerId, payload) => request('/api/encounter/duel-wound', { learnerId, method: 'POST', body: payload }),
     revealHelp: (learnerId, payload) => request('/api/encounter/help', { learnerId, method: 'POST', body: payload }),
     // Round 157: the guidebook's entries, and their being read when it is opened.
     getGuidebook: (learnerId) => request('/api/guidebook', { learnerId }),

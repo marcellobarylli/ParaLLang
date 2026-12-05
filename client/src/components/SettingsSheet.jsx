@@ -388,6 +388,8 @@ export default function SettingsSheet({ settings, onSave, onClose, dev = false, 
                 </select>
                 <small>{waitMode === 'pop'
                   ? 'When you send an answer, the conversation is covered by a small game made of your Spellbook. A word drifts along the top; three translations rest at the bottom. Drag one and let it go with a flick: it slides and rebounds off the walls. The right one pops the word, a wrong one passes through it, and a pop off a wall is a bank shot. When the reply is ready, the game ends at your next pop. Nothing is played over the walk between conversations.'
+                  : waitMode === 'slash'
+                  ? 'When you send an answer in a duel, a word from your Spellbook hangs on a sign on the character\'s chest, in English or in the language, and three translations wait at the bottom. Tap the right one and your sword strikes; tap a wrong one and the character\'s blow gets through. Your first strike while you wait costs the character a heart, and your first wrong tap costs you one. When the reply is ready, the game ends at your next tap. Where there is no duel, Word Pop is played.'
                   : waitMode === 'invaders'
                   ? 'When you send an answer, the conversation is covered by a small game: drag left and right to move a figure that fires without pause at invaders coming down in a stream. One that gets past you loses the game, and you wait for the reply as it is. When the reply is ready no more set out, and the panel comes back once the last are dealt with.'
                   : waitMode === 'none'

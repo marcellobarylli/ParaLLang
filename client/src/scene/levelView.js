@@ -14,10 +14,11 @@ import {
   AdditiveBlending, BufferGeometry, CircleGeometry, CylinderGeometry, DoubleSide, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial,
   OctahedronGeometry, PerspectiveCamera, RingGeometry, Vector3, WebGLRenderer,
 } from 'three';
-import { ATMOSPHERE, PRESETS, TA_PROHM, atmosphereFor, createFigure, createMannequin, createStandIn, wardrobeSeed, createPS1Pipeline, createWeatherEffects, createWorld, micromortHeightAt, taProhmHeightAt } from '@parallang/aesthetic';
+import { ATMOSPHERE, PRESETS, TA_PROHM, atmosphereFor, createFigure, createMannequin, createStandIn, wardrobeSeed, createPS1Pipeline, createWeatherEffects, createWorld, micromortHeightAt, taProhmHeightAt, renderSignFaces } from '@parallang/aesthetic';
 import { linesFor } from './lines.js';
 import { createDuel } from './duel.js';
 import { createWordThrow } from './wordThrow.js';
+import { createWordSlash } from './wordSlash.js';
 import { currentWeather, onWeatherPin } from './weatherClock.js';
 import { createDirector, pathPoints } from './director.js';
 import { freeRect } from './insets.js';
@@ -214,6 +215,8 @@ export function createLevelView(canvas, { dungeon, onArrive = () => {}, onThunde
   const duel = createDuel({ scene: world.scene, camera, materials: world.materials, frame: () => ({ ...freeRect(insets, size.width, size.height), viewWidth: size.width, viewHeight: size.height }), onWound: () => onWound() });
   // 2026-12-05 (the owner): the 3D Word Pop, played at the character talked to while a reply is on its way.
   const wordThrow = createWordThrow({ scene: world.scene, camera, materials: world.materials, duel, canvasRect: () => canvas.getBoundingClientRect() });
+  // 2026-12-05 (the owner): Word Slash: a tap on the right word strikes the character, a wrong one lets its blow through.
+  const wordSlash = createWordSlash({ materials: world.materials, duel });
   const duelWanted = { on: false, active: false, beatId: null, down: false };
   // Which sites the fog hides, by id (setProgress). Before the first report nothing is hidden.
   let hidden = new Set();
@@ -351,8 +354,10 @@ export function createLevelView(canvas, { dungeon, onArrive = () => {}, onThunde
     if (opponent && duelWanted.down && duel.state.down === null && !duel.state.exchange) duel.play({ down: true });
     duel.update(dt);
     wordThrow.update(dt);
+    wordSlash.update(dt);
     world.update(dt, camera);
     pipeline.render(world.scene, camera);
+    renderSignFaces(renderer, world.scene, camera); // the words on signs, sharp, over the 240-line frame (aesthetic sign.js)
     placeLabels();
     if (director.arrived && !notified) {
       notified = true;
@@ -496,9 +501,11 @@ export function createLevelView(canvas, { dungeon, onArrive = () => {}, onThunde
     },
     get duel() { return duel.state; },
     get wordThrow() { return wordThrow; },
+    get wordSlash() { return wordSlash; },
     dispose() {
       disposed = true;
       wordThrow.dispose();
+      wordSlash.dispose();
       duel.dispose();
       unpin();
       cancelAnimationFrame(raf);
