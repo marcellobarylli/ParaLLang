@@ -24,7 +24,7 @@ const fill = (text, name) => String(text).replaceAll('{name}', name);
 // Round 160 (issue #8): the legacy dungeons as nodes of the road. A unit of the curriculum ends at its gate, and the
 // gate stands in one of the old dungeons: the site of the road where a gate is offered is a dungeon's node, and
 // walking to it enters the dungeon. Which dungeon follows from the curriculum alone: the unit's place in it, taken
-// round LEGACY_ORDER (the first unit's gate is Ta Prohm, in the jungle the road starts in). Nothing is drawn at random.
+// round LEGACY_ORDER (the first unit's gate is Ta Prohm; since 2026-12-05 it takes the look of the biome it stands in). Nothing is drawn at random.
 export const LEGACY_ORDER = Object.freeze(['ta_prohm', 'the_kiln', 'micromort_mountain']);
 // Round 218: the gate that ends a level of the curriculum (A1 to A2, A2 to B1: the change that pulls the land, round
 // 213) stands in Angkor Wat, whatever the turn of LEGACY_ORDER would give. The other gates go round LEGACY_ORDER as

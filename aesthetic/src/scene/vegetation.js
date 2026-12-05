@@ -158,8 +158,14 @@ function scatter(rng, count, sample, margin = 0, spacing = 0, taken = []) {
   return out;
 }
 
-export function buildVegetation(b, surface, rng) {
+/**
+ * Angkor Wat's planting. 2026-12-05: with `spots` (a skin's, skins.js) the jungle trees, and the palms unless the
+ * skin keeps them, are not built: their places and heights go into `spots` for the country's own trees. `lilies`
+ * false leaves the moat bare (frozen).
+ */
+export function buildVegetation(b, surface, rng, { spots = null, palms = true, lilies: lily = true } = {}) {
   const taken = [];
+  const tree = (x, z, height = [9, 17]) => (spots ? spots.push([x, z, rng.range(...height)]) : jungleTree(b, rng, x, z));
   const ring = (min, max) => () => {
     for (;;) {
       const x = rng.range(-max, max);
@@ -180,7 +186,7 @@ export function buildVegetation(b, surface, rng) {
     [9, ring(30, 47.5)],
     [8, ring(73.5, 80)],
   ];
-  for (const [count, sample] of palmZones) for (const [x, z] of scatter(rng, count, sample, 0.5, 3.2, taken)) palm(b, rng, x, z);
+  for (const [count, sample] of palmZones) for (const [x, z] of scatter(rng, count, sample, 0.5, 3.2, taken)) (palms || !spots ? palm(b, rng, x, z) : tree(x, z, [7, 11]));
 
   // The jungle wall beyond the moat, leaving the approach open
   const jungle = scatter(
@@ -197,8 +203,8 @@ export function buildVegetation(b, surface, rng) {
     7,
     taken,
   );
-  for (const [x, z] of jungle) jungleTree(b, rng, x, z);
-  for (const [x, z] of scatter(rng, 10, () => [rng.range(-47, 47), rng.range(-47, -28)], 1, 8, taken)) jungleTree(b, rng, x, z);
+  for (const [x, z] of jungle) tree(x, z);
+  for (const [x, z] of scatter(rng, 10, () => [rng.range(-47, 47), rng.range(-47, -28)], 1, 8, taken)) tree(x, z);
 
   for (const [x, z] of scatter(rng, 55, ring(51.6, 110), 0.3, 2.5, taken)) bush(b, rng, x, z);
   for (const [x, z] of scatter(rng, 16, () => [rng.sign() * rng.range(8, 26), rng.range(92, 150)], 0.3, 4, taken)) bush(b, rng, x, z);
@@ -214,5 +220,5 @@ export function buildVegetation(b, surface, rng) {
   ];
   for (const [count, sample] of tuftZones) for (const [x, z] of scatter(rng, count, sample, 0, 0)) tuft(surface, rng, x, z);
 
-  lilies(surface, rng, 90);
+  if (lily) lilies(surface, rng, 90);
 }

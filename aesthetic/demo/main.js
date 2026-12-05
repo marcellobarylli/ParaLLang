@@ -4,9 +4,11 @@
 // URL parameters (for screenshots and comparisons):
 //   ?scene=angkor|taprohm  ?preset=golden|dawn|day|jungle|corrupted  ?t=0.25 (tour position)  ?pause=1  ?ps1=0
 //   ?lines=240|480|0  ?corruption=0.6  ?ui=0  ?orbit=yaw,pitch,distance  ?cam=x,y,z,lookX,lookY,lookZ
+//   ?biome=desert|snow|…  the level in the look of a biome of the road (scene/skins.js)
 
 import { PerspectiveCamera, Timer, WebGLRenderer } from 'three';
-import { PRESETS, WORLDS, createCameraRig, createPS1Pipeline, createWorld } from '../src/index.js';
+import { PRESETS, WORLDS, createCameraRig, createPS1Pipeline, createWorld, levelSkin } from '../src/index.js';
+import { BIOMES } from '../../server/src/road/terrain.js';
 
 const params = new URLSearchParams(location.search);
 const canvas = document.getElementById('view');
@@ -14,7 +16,9 @@ const renderer = new WebGLRenderer({ canvas, antialias: false, powerPreference: 
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 
 const sceneId = WORLDS[params.get('scene')] ? params.get('scene') : 'angkor';
-const world = createWorld(sceneId, { seed: 7, ...(params.get('preset') ? { preset: params.get('preset') } : {}) });
+const biome = params.get('biome');
+const skin = biome === 'snow' ? levelSkin('peaks', BIOMES.peaks, { cover: 'snow' }) : biome ? levelSkin(biome, BIOMES[biome]) : null;
+const world = createWorld(sceneId, { seed: 7, skin, ...(params.get('preset') ? { preset: params.get('preset') } : {}) });
 const camera = new PerspectiveCamera(60, 1, 0.3, 700);
 const pipeline = createPS1Pipeline(renderer, { uniforms: world.uniforms });
 const rig = createCameraRig(camera, { keyframes: world.tour, target: world.orbitTarget });

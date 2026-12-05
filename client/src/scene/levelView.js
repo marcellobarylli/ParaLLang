@@ -14,7 +14,8 @@ import {
   AdditiveBlending, BufferGeometry, CircleGeometry, CylinderGeometry, DoubleSide, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial,
   OctahedronGeometry, PerspectiveCamera, RingGeometry, Vector3, WebGLRenderer,
 } from 'three';
-import { ATMOSPHERE, PRESETS, TA_PROHM, atmosphereFor, createFigure, createMannequin, createStandIn, wardrobeSeed, createPS1Pipeline, createWeatherEffects, createWorld, micromortHeightAt, taProhmHeightAt, renderSignFaces } from '@parallang/aesthetic';
+import { BIOMES } from '../../../server/src/road/terrain.js';
+import { ATMOSPHERE, PRESETS, TA_PROHM, atmosphereFor, levelSkin, createFigure, createMannequin, createStandIn, wardrobeSeed, createPS1Pipeline, createWeatherEffects, createWorld, micromortHeightAt, taProhmHeightAt, renderSignFaces } from '@parallang/aesthetic';
 import { linesFor } from './lines.js';
 import { createDuel } from './duel.js';
 import { createWordThrow } from './wordThrow.js';
@@ -26,10 +27,10 @@ import { freeRect } from './insets.js';
 const FOV = 60;
 // What the host needs to know about each aesthetic level a dungeon may name.
 const LEVELS = {
-  taprohm: { heightAt: taProhmHeightAt, box: { minX: -TA_PROHM.outer, maxX: TA_PROHM.outer, minZ: -TA_PROHM.outer, maxZ: TA_PROHM.outer } },
+  taprohm: { heightAt: taProhmHeightAt, box: { minX: -TA_PROHM.outer, maxX: TA_PROHM.outer, minZ: -TA_PROHM.outer, maxZ: TA_PROHM.outer }, skins: true }, // `skins`: 2026-12-05, skinOf
   // Round 133: The Kiln is Ta Prohm's plan under another theme: the same heights and the same box.
   kiln: { heightAt: taProhmHeightAt, box: { minX: -TA_PROHM.outer, maxX: TA_PROHM.outer, minZ: -TA_PROHM.outer, maxZ: TA_PROHM.outer } },
-  angkor: { heightAt: angkorHeightAt, box: { minX: -70, maxX: 70, minZ: -70, maxZ: 70 }, climb: true }, // round 251: its walks climb stairs
+  angkor: { heightAt: angkorHeightAt, box: { minX: -70, maxX: 70, minZ: -70, maxZ: 70 }, climb: true, skins: true }, // round 251: its walks climb stairs
   // Round 133: the mountain climbs from the valley at +z to the summit plateau at -z; the orbit looks at its middle.
   micromort: { heightAt: micromortHeightAt, box: { minX: -100, maxX: 100, minZ: -200, maxZ: 100, centreY: 50 } },
 };
@@ -154,12 +155,18 @@ function beacon([x, z], heightAt) {
 // (shortened by mist in the proportion the road's is). Without a seed the level keeps its fixed preset, as before.
 const GLITCH_SWAY = 0.12; // round 205: the most the wind may tear at a level's leaves; in a gale they would fill the whole view
 const CLOUDS_BELOW = 45; // metres of camera over its target above which the low clouds are hidden: the map is seen from above
-export function createLevelView(canvas, { dungeon, onArrive = () => {}, onThunder = () => {}, onWound = () => {}, reducedMotion = false, seed = null, now = () => Date.now(), glitch = false } = {}) {
+// 2026-12-05 (the owner): with a `biome` (the road's country where the dungeon is entered: a key of BIOMES, or
+// 'snow'), Ta Prohm and Angkor Wat take its look: its ground, its trees, its leaves and moss (aesthetic's skins.js).
+export function skinOf(biome) {
+  if (biome === 'snow') return levelSkin('peaks', BIOMES.peaks, { cover: 'snow' });
+  return BIOMES[biome] ? levelSkin(biome, BIOMES[biome]) : null;
+}
+export function createLevelView(canvas, { dungeon, onArrive = () => {}, onThunder = () => {}, onWound = () => {}, reducedMotion = false, seed = null, biome = null, now = () => Date.now(), glitch = false } = {}) {
   const level = LEVELS[dungeon.level];
   if (!level) throw new Error(`No level view for "${dungeon.level}"`);
   const renderer = new WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio || 1, 2));
-  const world = createWorld(dungeon.level, { seed: 7 });
+  const world = createWorld(dungeon.level, { seed: 7, skin: level.skins ? skinOf(biome) : null });
   const camera = new PerspectiveCamera(FOV, 1, 0.3, 900);
   const pipeline = createPS1Pipeline(renderer, { uniforms: world.uniforms });
   const director = createDirector({ dungeon, heightAt: level.heightAt, fov: FOV, levelBox: level.box, climb: level.climb === true });

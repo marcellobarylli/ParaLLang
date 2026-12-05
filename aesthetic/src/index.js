@@ -9,6 +9,7 @@ export { createTempleWorld, createMaterials, createWorldKit, assembleWorld } fro
 export { createTaProhmWorld, createKilnWorld, createTaProhmRuin, TA_PROHM_RUIN, TA_PROHM, TA_PROHM_TOUR, taProhmHeightAt, isClear as taProhmIsClear } from './scene/taprohm.js';
 export { createMicromortWorld, MICROMORT, MICROMORT_TOUR, micromortHeightAt } from './scene/micromort.js';
 export { createWorld, WORLDS } from './worlds.js';
+export { levelSkin } from './scene/skins.js';
 // Round 144: the endless level is not one of WORLDS: it has no fixed size and takes its landscape from the host.
 export { CELERY, createCeleryMan } from './scene/celery.js';
 export { EFFECTS, ENDLESS, buildChunk, chunkHeightAt, createCairn, createEndlessWorld, createFollower, FOLLOWER_LOOKS, createHole, createLandmark, createMushrooms, createStandIn, createTrack, createRoadTrack, createWeatherEffects } from './scene/endless.js';

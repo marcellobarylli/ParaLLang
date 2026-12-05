@@ -8,6 +8,7 @@ import { assembleWorld, createWorldKit } from './world.js';
 import { PRESETS } from './presets.js';
 import { createRandom, smoothstep, valueNoise2 } from '../util/random.js';
 import { createPS1Material } from '../ps1/material.js';
+import { skinGround, skinMaterials, skinTrees } from './skins.js';
 
 // Ta Prohm, the second level: a flat monastery temple, facing east (+z here, as at Angkor Wat
 // the visitor approaches from +z), with galleried enclosures around a central sanctuary and
@@ -443,7 +444,7 @@ export function isClear(x, z) {
   return true;
 }
 
-function buildPlanting(b, surface, rng) {
+function buildPlanting(b, surface, rng, spots = null) {
   const W = TA_PROHM.outer;
   const scatter = (count, sample, test) => {
     const out = [];
@@ -463,9 +464,11 @@ function buildPlanting(b, surface, rng) {
   };
   const outside = (x, z) => !(Math.abs(x) < 12 + Math.max(0, z - 60) * 0.15 && z > 50);
   const ground = taProhmHeightAt;
-  for (const [x, z] of scatter(52, ring(W + 4, 150), outside)) jungleTree(b, rng, x, z, { ground, height: [16, 28] });
-  for (const [x, z] of scatter(14, ring(36, W - 3), isClear)) jungleTree(b, rng, x, z, { ground, height: [10, 16] });
-  for (const [x, z] of scatter(5, ring(22, 31), isClear)) jungleTree(b, rng, x, z, { ground, height: [8, 12] });
+  // 2026-12-05: under a skin (skins.js) the jungle trees' places and heights are kept in `spots`, for the road's trees.
+  const tree = (x, z, height) => (spots ? spots.push([x, z, rng.range(...height)]) : jungleTree(b, rng, x, z, { ground, height }));
+  for (const [x, z] of scatter(52, ring(W + 4, 150), outside)) tree(x, z, [16, 28]);
+  for (const [x, z] of scatter(14, ring(36, W - 3), isClear)) tree(x, z, [10, 16]);
+  for (const [x, z] of scatter(5, ring(22, 31), isClear)) tree(x, z, [8, 12]);
   for (const [x, z] of scatter(40, ring(10, 90), (x, z) => isClear(x, z) && outside(x, z) && Math.abs(x) > 3)) bush(b, rng, x, z, ground);
   for (const [x, z] of scatter(200, ring(4, 70), (x, z) => isClear(x, z) || Math.max(Math.abs(x), Math.abs(z)) > W + 2)) tuft(surface, rng, x, z, ground);
 
@@ -609,13 +612,31 @@ const THEMES = {
   },
 };
 
-function buildLevel(options, theme) {
+// 2026-12-05 (the owner): Ta Prohm under a skin (skins.js), entered from another country than the jungle. The plan
+// is the jungle's; what grows, the ground, the moss and the leaves are the country's.
+const DRY_STONE = { ...STONE, color: [0.96, 0.9, 0.8], moss: 0.3, grime: 0.5 };
+function skinned(theme, skin) {
+  return {
+    ...theme,
+    name: `ta-prohm-${skin.key}`,
+    stone: skin.bare ? DRY_STONE : JUNGLE_STONE,
+    builder: (rng, seed) => (skin.bare ? new CharBuilder(rng, { moss: skin.moss }, seed) : new MeshBuilder(rng, { shade: canopyShade, moss: skin.moss })),
+    materials: (uniforms, textures, materials) => skinMaterials(skin, uniforms, textures, materials),
+    shafts: skin.shafts,
+    ground: { ...theme.ground, key: skin.ground ?? theme.ground.key, color: skinGround(skin, theme.ground.color) },
+    skin,
+  };
+}
+
+function buildLevel(options, base) {
+  const theme = options.skin && base === THEMES.jungle ? skinned(base, options.skin) : base;
   const { seed = 7, preset = theme.preset } = options;
   const kit = createWorldKit(seed);
-  if (theme.materials) Object.assign(kit.materials, theme.materials(kit.uniforms, kit.textures));
+  if (theme.materials) Object.assign(kit.materials, theme.materials(kit.uniforms, kit.textures, kit.materials));
   const { rng } = kit;
   const props = theme.builder(rng, seed);
   const surface = theme.builder(rng, seed);
+  const spots = theme.skin ? [] : null;
 
   TP = theme.stone;
   try {
@@ -624,8 +645,8 @@ function buildLevel(options, theme) {
     buildLibrary(props);
     buildOuterEnclosure(props, rng);
     buildGiants(props, rng);
-    buildShafts(props, { smoke: theme.smoke });
-    buildPlanting(props, surface, rng);
+    if (theme.shafts !== false) buildShafts(props, { smoke: theme.smoke });
+    buildPlanting(props, surface, rng, spots);
     buildGround(surface, props, { grid: TA_PROHM.grid, heightAt: taProhmHeightAt, ...theme.ground });
     if (theme.embers) buildEmbers(props, seed);
   } finally {
@@ -642,10 +663,11 @@ function buildLevel(options, theme) {
     layout: TA_PROHM,
     tour: TA_PROHM_TOUR,
     orbitTarget: [0, 6, 0],
+    extras: spots ? [skinTrees(theme.skin, kit.materials, spots, taProhmHeightAt, seed)] : [],
   });
 }
 
-/** Builds the Ta Prohm level. Same interface as createTempleWorld. */
+/** Builds the Ta Prohm level. Same interface as createTempleWorld. With `skin` (skins.js), in another country's look. */
 export function createTaProhmWorld(options = {}) {
   return buildLevel(options, THEMES.jungle);
 }

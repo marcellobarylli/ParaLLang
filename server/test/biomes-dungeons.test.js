@@ -5,7 +5,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import test from 'node:test';
 import { loadGameContent } from '../src/content-loader.js';
-import { BIOME, BIOMES, TALLEST_TREE, TERRAIN, createTerrain } from '../src/road/terrain.js';
+import { BIOME, BIOMES, START_BIOMES, TALLEST_TREE, TERRAIN, createTerrain, startBiome } from '../src/road/terrain.js';
 import { PULL } from '../src/road/pulls.js';
 import { createGraph, graphFor } from '../src/road/graph.js';
 import { LEGACY_ORDER, LEVEL_GATE, endsLevel, legacyDungeonFor, legacyGateFor } from '../src/road/encounters.js';
@@ -44,16 +44,23 @@ test('a biome says how wooded the country is, which trees grow and what colour i
   assert.equal(PULL.depth, 26);
 });
 
-test('every road starts in the jungle, and far enough off the other biomes are found', () => {
+test('every road starts in its seed\'s biome, any of the eight lowland ones, and far enough off the others are found', () => {
+  // 2026-12-05 (the owner): the start is the seed's (startBiome); it had been the jungle for every road.
+  assert.deepEqual([...START_BIOMES].sort(), BIOME.table.flat().filter((key, k, all) => all.indexOf(key) === k).sort());
+  const starts = new Set();
+  for (let seed = 1; seed <= 200; seed += 1) starts.add(startBiome(seed));
+  assert.deepEqual([...starts].sort(), [...START_BIOMES].sort(), 'every starting biome is some seed\'s');
   for (const seed of [1, 7, 42, 4242, 123456, 2 ** 31 - 2]) {
     const terrain = createTerrain(seed);
+    const start = startBiome(seed);
+    assert.equal(startBiome(seed), start, 'the start is a pure function of the seed');
     for (let angle = 0; angle < 6.28; angle += 0.4) {
-      for (const far of [0, 200, 450, BIOME.home]) assert.equal(terrain.biomeAt(Math.cos(angle) * far, Math.sin(angle) * far), 'jungle', `seed ${seed}, ${far} m out`);
+      for (const far of [0, 200, 450, BIOME.home]) assert.equal(terrain.biomeAt(Math.cos(angle) * far, Math.sin(angle) * far), start, `seed ${seed}, ${far} m out`);
       // Round 246: and no high peaks rise within BIOME.peaks.clear of the origin.
       assert.notEqual(terrain.biomeAt(Math.cos(angle) * BIOME.peaks.clear, Math.sin(angle) * BIOME.peaks.clear), 'peaks');
     }
     const graph = createGraph(terrain);
-    assert.equal(graph.node(graph.start).biome, 'jungle');
+    assert.equal(graph.node(graph.start).biome, start);
     const seen = new Set();
     for (let x = -12000; x <= 12000; x += 400) for (let z = -12000; z <= 12000; z += 400) seen.add(terrain.biomeAt(x, z));
     assert.deepEqual([...seen].sort(), Object.keys(BIOMES).sort(), `seed ${seed} has all ten within 12 km`);
@@ -162,8 +169,8 @@ test('the first unit: the gate is counted down, offered at a site that is Ta Pro
   const lessons = content.curriculum.units[0].lessons.length;
   assert.deepEqual(view.gate, { unitId: content.curriculum.units[0].id, unitTitle: content.curriculum.units[0].title, hops: lessons + 1, dungeon: { id: 'ta_prohm', name: 'Ta Prohm' } });
   assert.equal(view.here.dungeon, null);
-  assert.equal(view.here.biome, 'jungle');
-  assert.equal(view.here.biomeName, 'Jungle');
+  assert.equal(view.here.biome, startBiome(view.seed)); // 2026-12-05: the seed's starting biome
+  assert.equal(view.here.biomeName, BIOMES[startBiome(view.seed)].name);
   // Walk the rails until a site ahead offers the gate.
   let gateSite = null;
   const hops = [view.gate.hops];

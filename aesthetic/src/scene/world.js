@@ -4,7 +4,7 @@ import { createTextures } from '../ps1/textures.js';
 import { PALETTE, hexToRgb } from '../palette.js';
 import { createRandom } from '../util/random.js';
 import { MeshBuilder } from './geometry.js';
-import { LAYOUT } from './layout.js';
+import { LAYOUT, heightAt } from './layout.js';
 import { PRESETS } from './presets.js';
 import { buildLion, buildRubble, buildShrine, buildStele, buildWallFig } from './ruins.js';
 import { createSky } from './sky.js';
@@ -12,6 +12,7 @@ import { buildCauseways, buildEnclosure, buildLibraries, buildTemple } from './t
 import { buildTerrain } from './terrain.js';
 import { buildVegetation } from './vegetation.js';
 import { TOUR } from '../camera.js';
+import { skinGround, skinMaterials, skinTrees } from './skins.js';
 
 export function createMaterials(uniforms, textures) {
   const m = (options) => createPS1Material(uniforms, options);
@@ -80,13 +81,15 @@ export function createWorldKit(seed = 7) {
  * corruption and effect toggles. Every level returns this same interface, so hosts can swap
  * levels without knowing which one they run.
  */
-export function assembleWorld(kit, { name, props, surface, preset, reflections, waterY = 0, layout, tour, orbitTarget }) {
+export function assembleWorld(kit, { name, props, surface, preset, reflections, waterY = 0, layout, tour, orbitTarget, extras = [] }) {
   const { uniforms, materials, textures, seed } = kit;
   const scene = new Scene();
   scene.name = name;
   const sky = createSky(uniforms, seed);
   const propsGroup = props.build(materials, 'props');
   const surfaceGroup = surface.build(materials, 'surface');
+  // 2026-12-05: what a level adds already built (a skin's trees, skins.js), mirrored with the props.
+  for (const extra of extras) propsGroup.add(extra);
   scene.add(sky.group, surfaceGroup, propsGroup);
 
   // The PS1 had no reflections; games faked them with mirrored geometry under translucent
@@ -191,11 +194,15 @@ export function assembleWorld(kit, { name, props, surface, preset, reflections, 
  *           setPreset(name), setCorruption(v), setEffects({ jitter, affine }), stats }.
  */
 export function createTempleWorld(options = {}) {
-  const { seed = 7, preset = 'golden', reflections = true } = options;
+  // 2026-12-05 (the owner): `skin` (skins.js): Angkor Wat in the look of the country it is entered from.
+  const { seed = 7, preset = 'golden', skin = null } = options;
+  const reflections = options.reflections ?? !skin?.ice;
   const kit = createWorldKit(seed);
+  if (skin) Object.assign(kit.materials, skinMaterials(skin, kit.uniforms, kit.textures, kit.materials));
   const { rng } = kit;
-  const props = new MeshBuilder(rng);
-  const surface = new MeshBuilder(rng);
+  const props = new MeshBuilder(rng, { moss: skin?.moss });
+  const surface = new MeshBuilder(rng, { moss: skin?.moss });
+  const spots = skin ? [] : null;
 
   buildTemple(props);
   buildEnclosure(props);
@@ -206,11 +213,12 @@ export function createTempleWorld(options = {}) {
   buildStele(props, 9.5, 86, -0.5);
   for (const s of [-1, 1]) buildLion(props, s * 5.2, 90.6, 0);
   buildRubble(props, rng);
-  buildTerrain(surface, props);
-  buildVegetation(props, surface, rng);
+  buildTerrain(surface, props, skin ? { key: skin.ground ?? 'ground', color: (color) => skinGround(skin, color) } : {});
+  buildVegetation(props, surface, rng, { spots, palms: skin?.palms !== false, lilies: !skin?.ice });
 
   return assembleWorld(kit, {
-    name: 'angkor-dead-branch',
+    name: skin ? `angkor-${skin.key}` : 'angkor-dead-branch',
+    extras: spots ? [skinTrees(skin, kit.materials, spots, heightAt, seed)] : [],
     props,
     surface,
     preset,

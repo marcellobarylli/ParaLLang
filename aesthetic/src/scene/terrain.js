@@ -86,7 +86,10 @@ export function buildGround(surface, props, cfg) {
   if (banks.length) props.add('laterite', geometryFrom(banks), { uvScale: 0.25, jitter: 0.05, ...bank });
 }
 
-/** The Angkor Wat site: moat, pools and the avenue. */
-export function buildTerrain(surface, props) {
-  buildGround(surface, props, { grid: LAYOUT.grid, heightAt, isWater, color: groundColor, waterY: LAYOUT.waterY });
+/**
+ * The Angkor Wat site: moat, pools and the avenue. 2026-12-05: `key` and `color` (a skin's, skins.js) change the
+ * ground's material and colour.
+ */
+export function buildTerrain(surface, props, { key = 'ground', color = (c) => c } = {}) {
+  buildGround(surface, props, { grid: LAYOUT.grid, heightAt, isWater, color: color(groundColor), key, waterY: LAYOUT.waterY });
 }

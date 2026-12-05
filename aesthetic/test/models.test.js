@@ -11,7 +11,8 @@ import { BIOMES, createTerrain } from '../../server/src/road/terrain.js';
 const FILE = resolve(import.meta.dirname, '..', '..', 'client', 'public', 'models', 'nature.glb');
 const bytes = readFileSync(FILE);
 const models = await loadModels(null, { bytes: bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) });
-const terrain = createTerrain(4242);
+// 2026-12-05: seed 3, a road that starts in the jungle (startBiome); 4242's now starts in the desert.
+const terrain = createTerrain(3);
 const meshes = (object) => { const out = []; object.traverse((o) => o.isMesh && out.push(o)); return out; };
 const trianglesOf = (object) => meshes(object).reduce((sum, mesh) => sum + mesh.geometry.attributes.position.count / 3, 0);
 

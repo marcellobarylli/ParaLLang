@@ -930,6 +930,8 @@ export default function DungeonScreen({ useStore, speech = browserSpeech(), ambi
   // dungeon's host is its own chunk). The gate's keeper is a character without a model, so the site shows its beacon.
   // Round 185: a gate of streamlined mode has a conversation at each of several of the dungeon's sites (`siteId`).
   const legacyId = onRoad ? state.road?.here?.dungeon?.id ?? null : null;
+  // 2026-12-05 (the owner): the country the dungeon is entered from, whose look Ta Prohm and Angkor Wat take.
+  const legacyBiome = onRoad ? (state.road?.here?.cover === 'snow' ? 'snow' : state.road?.here?.biome ?? null) : null;
   const legacySite = onRoad ? state.road?.here?.dungeon?.siteId ?? null : null;
   // Round 249: an easter egg's character has a figure of its own (Eduardo, or Bambieshart fallen), which stands there.
   const legacyFigure = onRoad ? state.road?.here?.dungeon?.figure ?? null : null;
@@ -1079,7 +1081,7 @@ export default function DungeonScreen({ useStore, speech = browserSpeech(), ambi
     <div className={`app-shell phase-${atTitle ? 'title' : shellPhase}${titleShown ? ' at-title' : ''}${onRoad ? ' on-road' : ''}${state.settingsOpen ? ' settings-open' : ''}`} style={{ '--panel-alpha': state.display?.panelOpacity ?? 0.7 }}>
       {onRoad && legacy
         ? <DungeonView dungeon={legacy.dungeon} phase={legacyPhase} siteIndex={legacy.startIndex} walkFrom={legacyFrom} sites={legacy.sites} insets={insets} onArrive={onLegacyArrive}
-          closed={state.closedObjectives} resolved={state.encounter?.state === 'resolved'} beat={state.beat} tilt={state.display?.tiltLook === true} glitch={state.display?.glitch === true} seed={skySeed} keeper={legacyKeeper} duel={duelView} onWound={onWound} throwRef={throwRef} slashRef={slashRef} onThunder={() => { if (audioWanted) ambience.thunder?.(); }} />
+          closed={state.closedObjectives} resolved={state.encounter?.state === 'resolved'} beat={state.beat} tilt={state.display?.tiltLook === true} glitch={state.display?.glitch === true} seed={skySeed} biome={legacyBiome} keeper={legacyKeeper} duel={duelView} onWound={onWound} throwRef={throwRef} slashRef={slashRef} onThunder={() => { if (audioWanted) ambience.thunder?.(); }} />
         : onRoad || atTitle
         ? <RoadView road={state.road} seed={state.titleSeed} titlePulled={state.titlePulled} title={titleSite} shown={state.roadShown} arrival={state.roadArrival} from={state.roadFrom} talking={roadTalking || apparitionNow || (state.roadPhase === 'hub' && Boolean(state.road?.current))} insets={insets} onArrive={state.onRoadArrived} onThunder={() => { if (audioWanted) ambience.thunder?.(); }}
           closed={state.closedObjectives} resolved={state.encounter?.state === 'resolved'} beat={state.beat} tilt={state.display?.tiltLook === true}
