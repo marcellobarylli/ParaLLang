@@ -150,6 +150,8 @@ const characterSchema = z.object({
   personality: z.object({
     tone: z.string().min(1),
     quirks: z.array(z.string().min(1)).min(1),
+    // The owner (2026-12-05): the quirks told with Absurdist off; without them, every quirk is.
+    plain_quirks: z.array(z.string().min(1)).min(1).optional(),
     humour_style: z.string().min(1),
   }).strict(),
   appearance: z.string().min(1),
@@ -244,6 +246,14 @@ const styleGuideSchema = z.object({
   // Round 156 (issue #6): the rules of the narrative field and what the narrator knows and never says.
   narrator: z.object({ rules: z.array(z.string().min(1)).min(1), knows: z.string().min(1) }).strict().optional(),
   rules: z.array(z.string().min(1)).min(1),
+  // The owner (2026-12-05): the Absurdist and Minimalist switches (server/src/style.js; prompt-builder.js).
+  opening: z.string().min(1).optional(),
+  humour: z.object({ a1: z.string().min(1), other: z.string().min(1) }).strict().optional(),
+  plain: z.object({
+    opening: z.string().min(1), tone: z.string().min(1), quirks: z.string().min(1), rules: z.array(z.string().min(1)).min(1),
+    humour: z.object({ a1: z.string().min(1), other: z.string().min(1) }).strict(),
+  }).strict().optional(),
+  minimalist: z.object({ narrator: z.string().min(1), language: z.string().min(1) }).strict().optional(),
 }).strict();
 
 // Round 157 (issue #5): the guidebook's entries (content/narration/guidebook.yaml, optional; narration.js).
@@ -253,6 +263,8 @@ const guidebookSchema = z.object({
     title: z.string().min(1),
     when: z.object({ event: z.string().min(1) }).catchall(z.union([z.string(), z.number(), z.boolean()])),
     text: z.string().min(1),
+    // The owner (2026-12-05): an entry that is only narration, which minimalist mode does not enter (style.js).
+    narration: z.boolean().optional(),
   }).strict()),
 }).strict();
 

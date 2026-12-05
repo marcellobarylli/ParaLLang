@@ -42,7 +42,7 @@ test('requests go to the server URL and carry the token header; 401 and no answe
   settings.serverUrl = '';
   await api.getSpellbook('learner-1');
   expect(fetchImpl.mock.calls[1][0]).toBe('/api/spellbook');
-  expect(fetchImpl.mock.calls[1][1].headers).toEqual({ 'X-Learner-Id': 'learner-1' });
+  expect(fetchImpl.mock.calls[1][1].headers).toEqual({ 'X-Learner-Id': 'learner-1', 'X-ParaLLang-Style': 'minimalist plain' }); // 2026-12-05: the default switches
 
   const refused = createLearningApi({ getSettings: () => settings, fetchImpl: async () => ({ ok: false, status: 401, json: async () => ({ error: { code: 'UNAUTHORIZED', message: 'A valid X-ParaLLang-Token header is required.' } }) }) });
   await expect(refused.createLearner(null)).rejects.toThrow(/refused the access token\. Check it in Settings/);

@@ -48,11 +48,39 @@ export function conversationLevel(level) {
   const band = String(level ?? '').trim().toUpperCase().slice(0, 2);
   return CONVERSATION_LEVELS.includes(band) ? band : band.startsWith('B') || band.startsWith('C') ? 'B1' : 'A1';
 }
-export function conversationRules(level, variables) {
+// The owner (2026-12-05): `humour` is the style guide's humour line for the level ({ a1, other }), the Absurdist one
+// unless the switch is off (styleOf below); filled in before the rest of the template.
+export const ABSURD_HUMOUR = Object.freeze({
+  a1: "- The dialogue stays simple, and it is still funny: most lines carry one short absurd touch of {{enemy.name}}'s own (their odd trade, a certainty, what they are wrong about) in plain words, as a statement.",
+  other: 'This is where the absurd humour lives.',
+});
+export function conversationRules(level, variables, humour = ABSURD_HUMOUR) {
   const band = conversationLevel(level);
+  const line = band === 'A1' ? humour.a1 : humour.other;
   const rules = [loadTemplate(`system/conversation_${band.toLowerCase()}.txt`), loadTemplate('system/conversation_shared.txt')]
-    .map((text) => fillTemplate(text, variables).trimEnd()).join('\n');
+    .map((text) => fillTemplate(text.replace('{{style.humour}}', () => line), variables).trimEnd()).join('\n');
   return { level: band, rules };
+}
+
+// The owner (2026-12-05): the player's switches (server/src/style.js) applied to the style guide. Absurdist (the
+// default for a request without the switches) is the guide as it was; plain takes the guide's `plain` opening, tone,
+// rules and humour, and adds its note to the quirks. Minimalist replaces the narrator's block and the narrative's
+// language rules with the guide's `minimalist` ones: the narration is not shown, and the dialogue carries the scene.
+export const ABSURD_OPENING = 'You narrate ParaLLang with dry, absurdist wit.';
+export function styleOf(styleGuide, style = null) {
+  const plain = style?.absurdist === false && styleGuide.plain ? styleGuide.plain : null;
+  const minimalist = style?.minimalist === true && styleGuide.minimalist ? styleGuide.minimalist : null;
+  return {
+    opening: plain?.opening ?? styleGuide.opening ?? ABSURD_OPENING,
+    tone: plain?.tone ?? styleGuide.tone,
+    narratorVoice: styleGuide.narrator_voice,
+    rules: plain?.rules ?? styleGuide.rules,
+    humour: plain?.humour ?? styleGuide.humour ?? ABSURD_HUMOUR,
+    quirksNote: plain?.quirks ?? null,
+    plain: Boolean(plain),
+    narrator: minimalist ? null : styleGuide.narrator ?? null,
+    minimalist,
+  };
 }
 
 // Round 019: an encounter's ambient vocabulary, as one extra line after the learning data; empty when it has none, so
@@ -112,8 +140,12 @@ export function buildNarrationMessages({
   // said plainly, without the wit or the character's quirks (encounter/first_greeting.txt). Only the greeting; the
   // replies after it are in character as before. Without it the prompt is byte for byte as before.
   opening = false,
+  // The owner (2026-12-05): the player's Minimalist and Absurdist switches ({ minimalist, absurdist }, server/src/style.js).
+  // Without them (null) the prompt is byte for byte as before.
+  style = null,
 }) {
-  const conversation = conversationRules(level, { enemy: { name: character.name }, language: { name: language.name } });
+  const voice = styleOf(styleGuide, style);
+  const conversation = conversationRules(level, { enemy: { name: character.name }, language: { name: language.name } }, voice.humour);
   const dialogueRules = fillTemplate(loadTemplate(full ? 'system/dialogue_full.txt' : 'system/dialogue_mixed.txt'), {
     language: { name: language.name, targetRatio: Math.round(targetRatio * 100), wordsPer20: Math.round(targetRatio * 20) },
   }).trimEnd();
@@ -123,16 +155,23 @@ export function buildNarrationMessages({
   const system = fillTemplate(loadTemplate('system/base.txt'), {
     worldBlock,
     conversation,
-    enemy: { name: character.name, species: character.species, tone: character.personality.tone, quirks: character.personality.quirks.join('; ') },
+    enemy: { name: character.name, species: character.species, tone: character.personality.tone, quirks: ((voice.plain && character.personality.plain_quirks) || character.personality.quirks).join('; ') + (voice.quirksNote ? `. ${voice.quirksNote}` : '') },
     style: {
-      tone: styleGuide.tone, narratorVoice: styleGuide.narrator_voice, rules: styleGuide.rules.map((rule) => `- ${rule}`).join('\n'),
+      opening: voice.opening,
+      tone: voice.tone, narratorVoice: voice.narratorVoice, rules: voice.rules.map((rule) => `- ${rule}`).join('\n'),
       // Round 156 (issue #6): the narrator's own rules and what it knows and never says; nothing for a style guide without them.
-      narrator: styleGuide.narrator
-        ? `\n\nTHE NARRATOR (the \`narrative\` field):\n${styleGuide.narrator.rules.map((rule) => `- ${rule}`).join('\n')}\nWHAT THE NARRATOR KNOWS AND NEVER SAYS: ${styleGuide.narrator.knows}.`
+      narrator: voice.minimalist
+        ? `\n\n${voice.minimalist.narrator}`
+        : voice.narrator
+        ? `\n\nTHE NARRATOR (the \`narrative\` field):\n${voice.narrator.rules.map((rule) => `- ${rule}`).join('\n')}\nWHAT THE NARRATOR KNOWS AND NEVER SAYS: ${voice.narrator.knows}.`
         : '',
     },
     language: {
       name: language.name,
+      // The owner (2026-12-05): the narrative's language rules (system/narrative_language.txt), or minimalist's.
+      narrativeRules: fillTemplate(voice.minimalist ? voice.minimalist.language : loadTemplate('system/narrative_language.txt'), {
+        language: { name: language.name, narrativeRatio: Math.round(narrativeRatio(targetRatio) * 100), narrativePer20: Math.max(1, Math.round(narrativeRatio(targetRatio) * 20)) },
+      }).trimEnd(),
       writingRule: writingRule(language),
       targetRatio: Math.round(targetRatio * 100),
       // Round 026 (backlog E1): a worked example beside the percentage, from the same ratio, so the two agree.

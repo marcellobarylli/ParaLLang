@@ -236,9 +236,12 @@ describe('the voice space and the narrator', () => {
     ]);
     expect(passageParts({ segments: [{ text: 'On a stone: ' }, { text: 'Chi va piano', kind: 'truth', lang: 'it' }, { text: '. Then the road.' }] }, 'it-IT'))
       .toEqual([{ text: 'On a stone: ', narrator: true, tag: null, told: true }, { text: 'Chi va piano', narrator: false, tag: 'it', told: true }, { text: '. Then the road.', narrator: true, tag: null, told: true }]);
-    expect(narratorOn({ voices: true })).toBe(true);
-    expect(narratorOn({ voices: true, narrator: false })).toBe(false);
-    expect(narratorOn({ voices: false, narrator: true })).toBe(false);
+    expect(narratorOn({ voices: true, minimalist: false })).toBe(true);
+    expect(narratorOn({ voices: true, narrator: false, minimalist: false })).toBe(false);
+    expect(narratorOn({ voices: false, narrator: true, minimalist: false })).toBe(false);
+    // 2026-12-05: minimalist mode, on unless switched off, has no narration to read.
+    expect(narratorOn({ voices: true })).toBe(false);
+    expect(narratorOn({ voices: true, narrator: true, minimalist: true })).toBe(false);
   });
 
   test('a reply waits for the passage being narrated; otherwise it stops what was being read', () => {

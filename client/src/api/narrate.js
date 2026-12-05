@@ -14,11 +14,12 @@ export function createNarratorClips({ getSettings = () => loadSettings(), getGem
   let off = false;
   let pausedUntil = 0;
   const kept = new Map();
-  return async function clipOf(text) {
+  // The owner (2026-12-05): `style` 'dialogue' is a character's line read in the same voice (minimalist mode).
+  return async function clipOf(text, { style = null } = {}) {
     const line = String(text ?? '').trim();
     if (!line || line.length > NARRATE_MAX_CHARS || off || now() < pausedUntil) return null;
     const voice = getVoice() ?? null; // round 208: the voice picked in Settings; a clip is kept by voice and text
-    const id = `${voice}|${line}`;
+    const id = style ? `${voice}|${style}|${line}` : `${voice}|${line}`;
     if (kept.has(id)) return kept.get(id);
     const doFetch = fetchImpl ?? globalThis.fetch;
     if (typeof doFetch !== 'function') return null;
@@ -29,7 +30,7 @@ export function createNarratorClips({ getSettings = () => loadSettings(), getGem
       response = await doFetch(`${serverUrl}/api/narrate`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...(token ? { [TOKEN_HEADER]: token } : {}), ...(geminiKey ? { [GEMINI_KEY_HEADER]: geminiKey } : {}) },
-        body: JSON.stringify({ text: line, ...(voice ? { voice } : {}) }),
+        body: JSON.stringify({ text: line, ...(voice ? { voice } : {}), ...(style ? { style } : {}) }),
       });
     } catch { pausedUntil = now() + NARRATE_PAUSE_MS; return null; }
     if (!response.ok) {

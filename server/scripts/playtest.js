@@ -11,6 +11,10 @@
 //       lesson, the second); --kind checkpoint the unit's checkpoint; --kind review (or any kind) with --picks the
 //       objectives given, as a review asks for them.
 //
+//       2026-12-05: --step N plays the conversation as the run's Nth (step 0's greeting is plain, round 258).
+//       --style "minimalist plain" (or "narrated absurdist") sends the web client's switches as
+//       X-ParaLLang-Style for every line of the conversation; without it the conversation is played as before.
+//
 //   node scripts/playtest.js say --port 3101 --dir <dir> --learner <id> "what the player says"
 //       One reply of the player; prints the character's answer. After the third reply the turn is a "keep chatting" one.
 //
@@ -59,7 +63,7 @@ async function serve() {
   const outer = express();
   outer.post('/playtest/place', express.json(), async (req, res) => {
     try {
-      const { learnerId, unitId, lessonId, kind, picks } = req.body;
+      const { learnerId, unitId, lessonId, kind, picks, step = null } = req.body;
       const curriculum = content.curriculum;
       const envelope = await storage.load(learnerId);
       const road = envelope.road;
@@ -91,6 +95,8 @@ async function serve() {
       }
       // Streamlined mode off, so the road keeps the activity placed here; the stage's ratio comes from the unit.
       road.streamlined = false;
+      // 2026-12-05: --step N plays a later conversation of the run (step 0's greeting is said plainly, round 258).
+      if (Number.isInteger(step) && step > 0) road.step = step;
       road.current = { node: road.at, step: road.step, activity };
       await storage.save(envelope);
       res.json({ ok: true, activity });
@@ -100,10 +106,10 @@ async function serve() {
   outer.listen(port, '127.0.0.1', () => console.log(`playtest server on ${base}, saves in ${dir}/saves`));
 }
 
-async function call(path, { method = 'GET', body, learnerId } = {}) {
+async function call(path, { method = 'GET', body, learnerId, style = null } = {}) {
   const response = await fetch(`${base}${path}`, {
     method,
-    headers: { 'content-type': 'application/json', ...(learnerId ? { 'X-Learner-Id': learnerId } : {}) },
+    headers: { 'content-type': 'application/json', ...(learnerId ? { 'X-Learner-Id': learnerId } : {}), ...(style ? { 'X-ParaLLang-Style': style } : {}) },
     ...(body ? { body: JSON.stringify(body) } : {}),
   });
   const data = await response.json();
@@ -136,14 +142,15 @@ async function start() {
   mkdirSync(join(dir, 'sessions'), { recursive: true });
   mkdirSync(join(dir, 'transcripts'), { recursive: true });
   const { learnerId } = await call('/api/learner', { method: 'POST', body: {} });
-  await call('/api/road', { learnerId });
-  await call('/playtest/place', { method: 'POST', body: { learnerId, unitId: option('unit'), lessonId: option('lesson'), kind: option('kind'), picks: option('picks') } });
+  const style = option('style');
+  await call('/api/road', { learnerId, style });
+  await call('/playtest/place', { method: 'POST', body: { learnerId, unitId: option('unit'), lessonId: option('lesson'), kind: option('kind'), picks: option('picks'), ...(option('step') ? { step: Number(option('step')) } : {}) } });
   // Round 177: the game's default is the learner's level (no share sent): --immersion auto, the default here too.
   const raw = option('immersion', 'auto');
   const immersion = raw === 'auto' ? null : Number(raw);
-  const started = await call('/api/encounter/start', { method: 'POST', learnerId, body: { road: true, ...(immersion !== null ? { immersion } : {}) } });
+  const started = await call('/api/encounter/start', { method: 'POST', learnerId, style, body: { road: true, ...(immersion !== null ? { immersion } : {}) } });
   const encounter = started.encounter;
-  const session = { learnerId, encounterId: encounter.id, version: encounter.version, mode: option('mode', 'beginner'), immersion, unit: option('unit'), lesson: option('lesson'), road: encounter.road ?? null };
+  const session = { learnerId, encounterId: encounter.id, version: encounter.version, mode: option('mode', 'beginner'), immersion, unit: option('unit'), lesson: option('lesson'), road: encounter.road ?? null, style };
   writeFileSync(sessionPath(learnerId), JSON.stringify(session, null, 2));
   const npc = lastNpc(encounter);
   log(learnerId, { kind: 'start', session, encounter: { road: encounter.road, openObjectives: encounter.openObjectives, exchange: encounter.exchange, character: encounter.character }, npc: { narrative: npc.narrative, native: npc.dialogue.native, translation: npc.dialogue.translation } });
@@ -161,7 +168,7 @@ async function say() {
   const session = JSON.parse(readFileSync(sessionPath(learnerId), 'utf8'));
   const chat = session.complete === true;
   const flags = chat ? { chat: true } : session.mode === 'light' ? { light: true } : session.mode === 'beginner' ? { beginner: true } : {};
-  const result = await call('/api/encounter/dialogue', { method: 'POST', learnerId, body: { encounterId: session.encounterId, version: session.version, attemptId: randomUUID(), message, ...(session.immersion != null ? { immersion: session.immersion } : {}), ...flags } });
+  const result = await call('/api/encounter/dialogue', { method: 'POST', learnerId, style: session.style ?? null, body: { encounterId: session.encounterId, version: session.version, attemptId: randomUUID(), message, ...(session.immersion != null ? { immersion: session.immersion } : {}), ...flags } });
   const encounter = result.encounter;
   session.version = encounter.version;
   if (encounter.state !== 'ongoing') session.complete = true;

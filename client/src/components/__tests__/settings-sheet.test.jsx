@@ -66,8 +66,8 @@ test('moving the slider on the dungeon screen sets the panels at once, hides the
   const requests = fetchMock.mock.calls.length;
   fireEvent.change(screen.getByLabelText('Text panel opacity'), { target: { value: '30' } });
   expect(shell.style.getPropertyValue('--panel-alpha')).toBe('0.3');
-  expect(useGameStore.getState().display).toEqual({ panelOpacity: 0.3, tiltLook: false, voices: true, narrator: true, narratorVoice: 'Algenib', music: true, beginner: true, immersion: 1, immersionAuto: true, level: null, light: true, strict: false, streamlined: true, follow: true, wordReveal: true, breathing: true, waitMode: 'pop', glitch: false, dev: false, volume: { master: 1, music: 1, effects: 1, voice: 1 } });
-  expect(JSON.parse(localStorage.getItem('parallang.display'))).toEqual({ panelOpacity: 0.3, tiltLook: false, voices: true, narrator: true, narratorVoice: 'Algenib', music: true, beginner: true, immersion: 1, immersionAuto: true, level: null, light: true, strict: false, streamlined: true, follow: true, wordReveal: true, breathing: true, waitMode: 'pop', wait: 'pop', glitch: false, dev: false, volume: { master: 1, music: 1, effects: 1, voice: 1 } });
+  expect(useGameStore.getState().display).toEqual({ panelOpacity: 0.3, tiltLook: false, voices: true, narrator: true, narratorVoice: 'Algenib', music: true, beginner: true, immersion: 1, immersionAuto: true, level: null, light: true, strict: false, streamlined: true, follow: true, wordReveal: true, minimalist: true, absurdist: false, breathing: true, waitMode: 'pop', glitch: false, dev: false, volume: { master: 1, music: 1, effects: 1, voice: 1 } });
+  expect(JSON.parse(localStorage.getItem('parallang.display'))).toEqual({ panelOpacity: 0.3, tiltLook: false, voices: true, narrator: true, narratorVoice: 'Algenib', music: true, beginner: true, immersion: 1, immersionAuto: true, level: null, light: true, strict: false, streamlined: true, follow: true, wordReveal: true, minimalist: true, absurdist: false, breathing: true, waitMode: 'pop', wait: 'pop', glitch: false, dev: false, volume: { master: 1, music: 1, effects: 1, voice: 1 } });
   expect(screen.getByRole('dialog', { name: 'Settings' })).toBeTruthy();
   expect(fetchMock.mock.calls.length).toBe(requests);
   await user.click(screen.getByRole('button', { name: 'Close' }));
@@ -140,8 +140,8 @@ test('the box on the dungeon screen switches the preference and stores it', asyn
   render(<App />);
   await openMenu(user, 'Settings');
   await user.click(screen.getByLabelText('Tilt to look'));
-  expect(useGameStore.getState().display).toEqual({ panelOpacity: 0.7, tiltLook: true, voices: true, narrator: true, narratorVoice: 'Algenib', music: true, beginner: true, immersion: 1, immersionAuto: true, level: null, light: true, strict: false, streamlined: true, follow: true, wordReveal: true, breathing: true, waitMode: 'pop', glitch: false, dev: false, volume: { master: 1, music: 1, effects: 1, voice: 1 } });
-  expect(JSON.parse(localStorage.getItem('parallang.display'))).toEqual({ panelOpacity: 0.7, tiltLook: true, voices: true, narrator: true, narratorVoice: 'Algenib', music: true, beginner: true, immersion: 1, immersionAuto: true, level: null, light: true, strict: false, streamlined: true, follow: true, wordReveal: true, breathing: true, waitMode: 'pop', wait: 'pop', glitch: false, dev: false, volume: { master: 1, music: 1, effects: 1, voice: 1 } });
+  expect(useGameStore.getState().display).toEqual({ panelOpacity: 0.7, tiltLook: true, voices: true, narrator: true, narratorVoice: 'Algenib', music: true, beginner: true, immersion: 1, immersionAuto: true, level: null, light: true, strict: false, streamlined: true, follow: true, wordReveal: true, minimalist: true, absurdist: false, breathing: true, waitMode: 'pop', glitch: false, dev: false, volume: { master: 1, music: 1, effects: 1, voice: 1 } });
+  expect(JSON.parse(localStorage.getItem('parallang.display'))).toEqual({ panelOpacity: 0.7, tiltLook: true, voices: true, narrator: true, narratorVoice: 'Algenib', music: true, beginner: true, immersion: 1, immersionAuto: true, level: null, light: true, strict: false, streamlined: true, follow: true, wordReveal: true, minimalist: true, absurdist: false, breathing: true, waitMode: 'pop', wait: 'pop', glitch: false, dev: false, volume: { master: 1, music: 1, effects: 1, voice: 1 } });
   expect(screen.getByLabelText('Tilt to look').checked).toBe(true);
   await user.click(screen.getByLabelText('Tilt to look'));
   expect(useGameStore.getState().display.tiltLook).toBe(false);
@@ -177,7 +177,7 @@ test('the voices box on the dungeon screen switches the preference and stores it
   await openMenu(user, 'Settings');
   expect(speech.speaker.prime).toHaveBeenCalledOnce(); // the first tap on the page
   await user.click(screen.getByLabelText('Character voices'));
-  expect(useGameStore.getState().display).toEqual({ panelOpacity: 0.7, tiltLook: false, voices: false, narrator: true, narratorVoice: 'Algenib', music: true, beginner: true, immersion: 1, immersionAuto: true, level: null, light: true, strict: false, streamlined: true, follow: true, wordReveal: true, breathing: true, waitMode: 'pop', glitch: false, dev: false, volume: { master: 1, music: 1, effects: 1, voice: 1 } });
+  expect(useGameStore.getState().display).toEqual({ panelOpacity: 0.7, tiltLook: false, voices: false, narrator: true, narratorVoice: 'Algenib', music: true, beginner: true, immersion: 1, immersionAuto: true, level: null, light: true, strict: false, streamlined: true, follow: true, wordReveal: true, minimalist: true, absurdist: false, breathing: true, waitMode: 'pop', glitch: false, dev: false, volume: { master: 1, music: 1, effects: 1, voice: 1 } });
   expect(JSON.parse(localStorage.getItem('parallang.display')).voices).toBe(false);
   await user.click(screen.getByLabelText('Character voices'));
   expect(useGameStore.getState().display.voices).toBe(true);
@@ -334,4 +334,24 @@ test('the language share follows my level by default; the slider chooses a share
   expect(screen.getByText(/Every line a character speaks is in Italian\. Its translation shows under it/)).toBeTruthy();
   await user.click(screen.getByLabelText('Follow my level'));
   expect(useGameStore.getState().display.immersionAuto).toBe(true);
+});
+
+// The owner (2026-12-05): Conversations, with Minimalist (on by default) and Absurdist (off by default). With
+// Minimalist on, the narrator's switch is off-limits and the hosted voice is the characters'.
+test('the Conversations group switches Minimalist and Absurdist and says what each does', () => {
+  const onMinimalist = vi.fn();
+  const onAbsurdist = vi.fn();
+  render(<SettingsSheet settings={{ serverUrl: '', token: '' }} onSave={() => {}} onClose={() => {}} onMinimalist={onMinimalist} onAbsurdist={onAbsurdist} onVoices={() => {}} onNarrator={() => {}} onNarratorVoice={() => {}} />);
+  const minimalist = screen.getByRole('checkbox', { name: 'Minimalist' });
+  const absurdist = screen.getByRole('checkbox', { name: 'Absurdist' });
+  expect(minimalist.checked).toBe(true);
+  expect(absurdist.checked).toBe(false);
+  expect(screen.getByText(/Only the dialogue: no narrator/)).toBeTruthy();
+  expect(screen.getByText(/talk as real people do/)).toBeTruthy();
+  expect(screen.getByRole('checkbox', { name: 'Narrator reads aloud' }).disabled).toBe(true);
+  expect(screen.getByLabelText('Voice').disabled).toBe(false);
+  fireEvent.click(minimalist);
+  fireEvent.click(absurdist);
+  expect(onMinimalist).toHaveBeenCalledWith(false);
+  expect(onAbsurdist).toHaveBeenCalledWith(true);
 });

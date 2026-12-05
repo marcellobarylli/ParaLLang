@@ -6,6 +6,7 @@ import { AppError, OUTDATED_CLIENT, requireClient } from './errors.js';
 import { currentRequest, requestContext } from './request-context.js';
 import { clientAddress } from './players.js';
 import { LinkCodes } from './link-codes.js';
+import { STYLE_HEADER, parseStyle } from './style.js';
 
 const digest = (value) => createHash('sha256').update(String(value)).digest();
 
@@ -54,6 +55,8 @@ export function createApp({ service, services: given = null, defaultLanguage = n
   app.get('/api/health', (req, res) => res.json({ status: 'ok', languages, defaultLanguage: fallback, ...(saves ? { saves: saves() } : {}), ...(narratorVoice?.status ? { narrator: narratorVoice.status() } : {}) })); // round 202: whether the narrator has a hosted voice, and how its last call went
   if (token) app.use(requireToken(token, friendCode, demo));
   else app.use((req, res, next) => requestContext.run({ access: 'owner' }, next));
+  // The owner (2026-12-05): the player's Minimalist and Absurdist switches (style.js), for the prompts of this request.
+  app.use((req, res, next) => { const context = currentRequest(); const style = parseStyle(req.get(STYLE_HEADER)); if (context && style) context.style = style; next(); });
   // Round 257: who is playing, by a keyed hash of their address (players.js); the address is not kept.
   if (players) app.use((req, res, next) => { const context = currentRequest(); if (context) context.player = players.seen(clientAddress(req, { cloudflare }), context.access); next(); });
   // Round 257: the owner's count of players (owner's token only).
@@ -99,7 +102,7 @@ export function createApp({ service, services: given = null, defaultLanguage = n
     try {
       // Round 257: the demo reads with the device's voice; the hosted voice is paid for.
       if (!narratorVoice || currentRequest()?.access === 'demo') throw new AppError('The narrator has no hosted voice on this server.', { status: 503, code: 'NARRATOR_UNAVAILABLE', details: { pause: false } });
-      const clip = await narratorVoice.speak(req.body?.text, { apiKey: currentRequest()?.geminiKey ?? null, voice: req.body?.voice ?? null });
+      const clip = await narratorVoice.speak(req.body?.text, { apiKey: currentRequest()?.geminiKey ?? null, voice: req.body?.voice ?? null, style: req.body?.style ?? null }); // 2026-12-05: `style: 'dialogue'`, a character's line
       res.set({ 'Content-Type': clip.type, 'Cache-Control': 'private, max-age=86400' }).send(clip.audio);
     } catch (error) { next(error); }
   });

@@ -15,12 +15,15 @@
 #                                                              asks for it to be entered (narration.js, CLIENT_EVENTS)
 #             pop_wait                                         (round 238) the first Word Pop of a game, which the page
 #                                                              tells and enters in the same way
+#   narration  (optional) true for an entry that is only narration: minimalist mode does not enter it
 #   text    the entry, in English, in the narrator's voice. It may say how things are done here; like every other
 #           narration it does not say why the world is so.
 entries:
+  # The owner (2026-12-05): not entered in minimalist mode, the default ("nobody needs it").
   - id: the_road
     title: The road
     when: { event: road_enter }
+    narration: true
     text: >-
       No road ends. Where water is in the way the road goes through it as a ford; where a mountain is in the way,
       over it as a pass; and where there is no land at all there is a ferry. A traveller who stops choosing is

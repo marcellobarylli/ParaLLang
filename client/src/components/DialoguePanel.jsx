@@ -71,8 +71,13 @@ function useScrolledPast(element, changes) {
   return past;
 }
 
-/** Round 221: whether `message` (a line of the character) carries its narration: the first line, and the last once the conversation is over. */
-export function narratedLine(encounter, message) {
+/**
+ * Round 221: whether `message` (a line of the character) carries its narration: the first line, and the last once the
+ * conversation is over. The owner (2026-12-05): none in minimalist mode (`display.minimalist`, on unless switched off;
+ * a caller without a display keeps round 221's rule).
+ */
+export function narratedLine(encounter, message, display = { minimalist: false }) {
+  if (display?.minimalist !== false) return false;
   const lines = (encounter?.transcript ?? []).filter((entry) => entry.role === 'npc');
   if (!lines.length || !message) return false;
   return message.id === lines[0].id || (encounter.state !== 'ongoing' && message.id === lines.at(-1).id);
@@ -82,7 +87,7 @@ export function narratedLine(encounter, message) {
 // that answer, so the character's reply to it is the last thing before the box the player writes in.
 // The owner (2026-12-01): `wordReveal`, the character's newest line and its translation appear one word at a time, in
 // both languages together (BilingualText.jsx).
-export default function DialoguePanel({ encounter, language, isLoading, onHelp, onSpeak = null, onSayWord = null, beginner = false, light = false, afterAnswer = null, wordReveal = false }) {
+export default function DialoguePanel({ encounter, language, minimalist = false, isLoading, onHelp, onSpeak = null, onSayWord = null, beginner = false, light = false, afterAnswer = null, wordReveal = false }) {
   const [box, setBox] = useState(null);
   const past = useScrolledPast(box, `${encounter?.id}:${encounter?.version}:${encounter?.transcript?.length}:${isLoading}`);
   const [unfolded, setUnfolded] = useState(false);
@@ -105,7 +110,7 @@ export default function DialoguePanel({ encounter, language, isLoading, onHelp, 
   ));
   // Round 221 (the owner): the narration frames a conversation. Only the character's first line and the line that
   // ends it carry the narrator's paragraph; the lines between are the character's alone.
-  const told = (message) => narratedLine(encounter, message);
+  const told = (message) => narratedLine(encounter, message, { minimalist });
   const newest = encounter.transcript.findLast((message) => message.role === 'npc')?.id ?? null;
   const [opening, ...rest] = encounter.transcript;
   const lastAnswer = rest.findLast((message) => message.role !== 'npc')?.id ?? null;

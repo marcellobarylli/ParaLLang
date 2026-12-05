@@ -12,6 +12,7 @@ import { characterExcuse } from './llm/excuse.js';
 import { ProviderError, isDown, isSpent } from './llm/provider-error.js';
 import { DEMO, PlayerLedger } from './players.js';
 import { currentRequest } from './request-context.js';
+import { isMinimalist, requestStyle } from './style.js';
 import { applyMove, currentLocationId, gateFor, sealedMessage, visitedSet, worldSnapshot } from './world.js';
 import { cleared as clearedSite, freshRun, gateFor as gateOfSite, isComplete, moveProblem, moved, readRun, siteOf, siteStates } from './dungeon.js';
 import { roadMethods } from './road/service.js';
@@ -332,7 +333,8 @@ export class LearningService {
   // Round 157 (issue #5): the guidebook. What happened may enter entries (content/narration/guidebook.yaml): each is
   // entered once, unread, in the envelope given, which the caller saves. Returns whether any was entered.
   enterGuide(envelope, event) {
-    const entering = entriesFor(this.content.guide ?? [], event, envelope.guidebook ?? {});
+    // The owner (2026-12-05): minimalist mode enters no entry that is only narration (the road's first step).
+    const entering = entriesFor(this.content.guide ?? [], event, envelope.guidebook ?? {}).filter((entry) => !(entry.narration && isMinimalist()));
     if (!entering.length) return false;
     const at = nowIso(this.clock);
     envelope.guidebook = { ...(envelope.guidebook ?? {}), ...Object.fromEntries(entering.map((entry) => [entry.id, { at, read: false }])) };
@@ -1289,7 +1291,8 @@ export class LearningService {
     // The road's day turns in 45 minutes, and a turn that read the clock again moved dusk to night, or night to dawn,
     // partway through a conversation.
     const weather = this.sceneWeather(definition);
-    const generated = (immersion === null && !known.length ? await this.prefetchedGreeting(learnerId, definition) : null)
+    // 2026-12-05: a greeting written ahead was written without the player's switches; with them it is written now.
+    const generated = (immersion === null && !known.length && !requestStyle() ? await this.prefetchedGreeting(learnerId, definition) : null)
       ?? await this.narrate(this.greetingMessages(definition, locationId, ratioBonus, immersion, known, weather), definition, this.ratioFor(0, definition, ratioBonus, immersion));
     const npcMessage = this.canonicalizeNarration(generated, definition);
     const stagedEnvelope = clone(envelope);
@@ -1327,6 +1330,7 @@ export class LearningService {
       language: this.content.language,
       character: definition.character,
       styleGuide: this.content.styleGuide,
+      style: requestStyle(), // 2026-12-05: the player's Minimalist and Absurdist switches
       locationName: definition.scene?.name ?? this.sceneName({ definitionId: definition.encounter.id, locationId }),
       objectives: this.voiced(definition.encounter.objectives, known),
       vocabularyById: this.lookup,
@@ -1741,6 +1745,7 @@ export class LearningService {
           language: this.content.language,
           character: definition.character,
           styleGuide: this.content.styleGuide,
+          style: requestStyle(), // 2026-12-05: the player's Minimalist and Absurdist switches
           locationName: this.sceneName(current),
           objectives: this.voiced(remaining, current.known),
           vocabularyById: this.lookup,
@@ -1935,6 +1940,7 @@ export class LearningService {
       language: this.content.language,
       character: definition.character,
       styleGuide: this.content.styleGuide,
+      style: requestStyle(), // 2026-12-05: the player's Minimalist and Absurdist switches
       locationName: this.sceneName(current),
       objectives: this.voiced(objectives, current.known),
       vocabularyById: this.lookup,
@@ -1988,6 +1994,7 @@ export class LearningService {
       language: this.content.language,
       character: definition.character,
       styleGuide: this.content.styleGuide,
+      style: requestStyle(), // 2026-12-05: the player's Minimalist and Absurdist switches
       locationName: this.sceneName(current),
       objectives: [],
       vocabularyById: this.lookup,

@@ -184,6 +184,6 @@ units:
       - id: likes_prefer
         title: What you prefer
         objectives:
-          - { id: i_prefer, ask: "Tell {name} which of two things you prefer", cue: "{name} is holding up two things that look, to you, exactly the same." }
+          - { id: i_prefer, ask: "Tell {name} which of two things you prefer", cue: "{name} is holding up two things and cannot choose between them." }
           - { id: because, ask: "Give {name} a reason for something you prefer, with 'because'", setup: "{name} asks which of two things the player prefers, or the player has said so" }
           - { id: me_too, ask: "{name} says what they like: say 'me too' or 'me neither'", setup: "{name} states, plainly, a like or a dislike of {name}'s own that the player could share, and asks whether the player feels the same" }

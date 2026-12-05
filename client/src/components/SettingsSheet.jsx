@@ -107,7 +107,7 @@ function LinkDevice({ onLink }) {
   );
 }
 
-export default function SettingsSheet({ settings, onSave, onClose, dev = false, onDev = null, curriculum = null, onJump = null, jumping = false, spacing = 1, onSpacing = null, panelOpacity = PANEL_OPACITY.default, onPanelOpacity, tiltLook = false, onTiltLook, beginner = true, onBeginner, light = true, onLight, follow = true, onFollow = null, wordReveal = true, onWordReveal = null, waitMode = WAIT_MODES[0].id, onWaitMode = null, glitch = false, onGlitch = null, streamlined = true, onStreamlined, immersion = IMMERSION.default, onImmersion, immersionAuto = false, onImmersionAuto = null, languageName = null, music = true, onMusic, musicSupported = true, voices = true, onVoices, narrator = true, onNarrator = null, narratorVoice = NARRATOR_VOICES[0].id, onNarratorVoice = null, speechSupport = { speak: true, listen: true }, volume = null, onVolume = null, site = SITE, savedAt = null, onExportCopy = null, onImportCopy = null, saveStore = null, onLinkDevice = null }) {
+export default function SettingsSheet({ settings, onSave, onClose, dev = false, onDev = null, curriculum = null, onJump = null, jumping = false, spacing = 1, onSpacing = null, panelOpacity = PANEL_OPACITY.default, onPanelOpacity, tiltLook = false, onTiltLook, beginner = true, onBeginner, light = true, onLight, follow = true, onFollow = null, wordReveal = true, onWordReveal = null, minimalist = true, onMinimalist = null, absurdist = false, onAbsurdist = null, waitMode = WAIT_MODES[0].id, onWaitMode = null, glitch = false, onGlitch = null, streamlined = true, onStreamlined, immersion = IMMERSION.default, onImmersion, immersionAuto = false, onImmersionAuto = null, languageName = null, music = true, onMusic, musicSupported = true, voices = true, onVoices, narrator = true, onNarrator = null, narratorVoice = NARRATOR_VOICES[0].id, onNarratorVoice = null, speechSupport = { speak: true, listen: true }, volume = null, onVolume = null, site = SITE, savedAt = null, onExportCopy = null, onImportCopy = null, saveStore = null, onLinkDevice = null }) {
   const immersionPercent = Math.round(clampImmersion(immersion) * 100);
   const [serverUrl, setServerUrl] = useState(settings.serverUrl);
   const [token, setToken] = useState(settings.token);
@@ -173,6 +173,33 @@ export default function SettingsSheet({ settings, onSave, onClose, dev = false, 
     <div className="sheet-backdrop" role="presentation" onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
       <form className="settings-sheet" role="dialog" aria-modal="true" aria-labelledby="settings-title" onSubmit={submit}>
         <h2 id="settings-title">Settings</h2>
+        {/* The owner (2026-12-05): how the conversations are told. */}
+        {(onMinimalist || onAbsurdist) && (
+          <Group title="Conversations" open>
+            {onMinimalist && (
+              <>
+                <label className="setting-check" htmlFor="settings-minimalist">
+                  <input id="settings-minimalist" type="checkbox" checked={minimalist} onChange={(event) => onMinimalist(event.target.checked)} />
+                  <span>Minimalist</span>
+                </label>
+                <small>{minimalist
+                  ? 'Only the dialogue: no narrator. The characters\' lines are read in the hosted voice (Voice, under Audio).'
+                  : 'A narrator tells the scene around each conversation and on the way, and reads it aloud.'}</small>
+              </>
+            )}
+            {onAbsurdist && (
+              <>
+                <label className="setting-check" htmlFor="settings-absurdist">
+                  <input id="settings-absurdist" type="checkbox" checked={absurdist} onChange={(event) => onAbsurdist(event.target.checked)} />
+                  <span>Absurdist</span>
+                </label>
+                <small>{absurdist
+                  ? 'The characters talk with dry, absurd wit, and what they say does not always make sense.'
+                  : 'The characters talk as real people do, about their work, their place and their day.'} It applies from the character's next line.</small>
+              </>
+            )}
+          </Group>
+        )}
         {(onVolume || onMusic || onVoices) && (
           <Group title="Audio" open>
             {onVolume && VOLUME_ROWS.map(([channel, label, note]) => (
@@ -198,17 +225,17 @@ export default function SettingsSheet({ settings, onSave, onClose, dev = false, 
                 {onNarrator && (
                   <>
                     <label className="setting-check" htmlFor="settings-narrator">
-                      <input id="settings-narrator" type="checkbox" checked={narrator} onChange={(event) => onNarrator(event.target.checked)} disabled={!speechSupport.speak || !voices} />
+                      <input id="settings-narrator" type="checkbox" checked={narrator} onChange={(event) => onNarrator(event.target.checked)} disabled={!speechSupport.speak || !voices || minimalist} />
                       <span>Narrator reads aloud</span>
                     </label>
-                    <small>A storyteller reads the narration in English before each line and on the way; its words in the language are said as they sound.</small>
+                    <small>{minimalist ? 'Minimalist has no narration to read.' : 'A storyteller reads the narration in English before each line and on the way; its words in the language are said as they sound.'}</small>
                     {onNarratorVoice && (
                       <>
-                        <label htmlFor="settings-narrator-voice">Narrator's voice</label>
-                        <select id="settings-narrator-voice" value={narratorVoice} onChange={(event) => onNarratorVoice(event.target.value)} disabled={!speechSupport.speak || !voices || !narrator}>
+                        <label htmlFor="settings-narrator-voice">{minimalist ? 'Voice' : 'Narrator\'s voice'}</label>
+                        <select id="settings-narrator-voice" value={narratorVoice} onChange={(event) => onNarratorVoice(event.target.value)} disabled={!speechSupport.speak || !voices || (!narrator && !minimalist)}>
                           {NARRATOR_VOICES.map((each) => <option key={each.id} value={each.id}>{each.label}</option>)}
                         </select>
-                        <small>The hosted voice that reads the narration, where the server has one.</small>
+                        <small>{minimalist ? 'The hosted voice that reads the characters\' lines, where the server has one.' : 'The hosted voice that reads the narration, where the server has one.'}</small>
                       </>
                     )}
                   </>

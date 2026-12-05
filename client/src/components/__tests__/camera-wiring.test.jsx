@@ -30,7 +30,8 @@ vi.mock('../../scene/levelView.js', () => ({
 }));
 
 const response = (data) => ({ ok: true, status: 200, json: async () => data });
-const memoryStorage = () => { const values = new Map([['parallang.display', '{"strict":true}']]); // round 198: these are strict checking's tests
+// Round 198: these are strict checking's tests. 2026-12-05: and narrated mode's, unless a test gives its own display.
+const memoryStorage = (display = '{"strict":true,"minimalist":false}') => { const values = new Map([['parallang.display', display]]);
   return { getItem: (key) => values.get(key) ?? null, setItem: (key, value) => { values.set(key, value); } }; };
 const index = (siteId) => DUNGEON.sites.findIndex((site) => site.id === siteId);
 const encounterOf = (siteId) => DUNGEON.sites[index(siteId)].encounterId;
@@ -446,6 +447,18 @@ test('by default a new line of the character comes to the top of the panel; with
   } finally {
     Element.prototype.getBoundingClientRect = original;
   }
+});
+
+// The owner (2026-12-05): minimalist mode, the default, has no narration: the line's narrative is neither shown nor
+// read, and the character's line is a told part in the dialogue's style, for the hosted voice that read the narration.
+test('in minimalist mode a line is read by the hosted voice and its narrative is neither shown nor read', async () => {
+  const speech = fakeSpeech();
+  const { user } = await openConversation(speech, memoryStorage('{"strict":true}'));
+  expect(speech.spoken).toEqual([{ text: 'Allora?', tag: 'it-IT', voice: PORTIA, told: true, style: 'dialogue' }]);
+  expect(speech.told).toEqual([]);
+  expect(screen.queryByText('A pause.')).toBeNull();
+  await user.click(screen.getAllByRole('button', { name: 'Hear Portia say this line' })[0]);
+  expect(speech.spoken.at(-1)).toEqual({ text: 'Allora?', tag: 'it-IT', voice: PORTIA, told: true, style: 'dialogue' });
 });
 
 // Round 235 (the owner): a reply is read aloud only once the player has scrolled the text to its bottom; with nothing

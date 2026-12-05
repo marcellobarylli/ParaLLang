@@ -5,7 +5,7 @@ import { ROAD_MAP, createMapView, renderMap } from '../roadMap.js';
 import { MUSHROOM_PIXELS, mushroomPaths } from '../mushroomMark.js';
 import { ROAD_NAME } from '../atlas.js';
 import Narration, { hasNarration } from './Narration.jsx';
-import { narratorOn, useReadPassage } from '../narratorVoice.js';
+import { minimalistOn, narratorOn, useReadPassage } from '../narratorVoice.js';
 import { GuideNote } from './Guidebook.jsx';
 import OdysseyChart from './OdysseyChart.jsx';
 
@@ -183,8 +183,8 @@ export function HubCard({ state }) {
       {/* Round 246: at a crossing of a village or a town, the settlement comes first: "Village of Nether Wattle · Jungle". */}
       {!road.here.dungeon && (road.here.biomeName || road.here.town) && <p className="biome-line">{[townLine(road.here.town), road.here.biomeName].filter(Boolean).join(' · ')}{gateLine(road.gate)}</p>}
       {!road.here.dungeon && <WeatherLine seed={road.seed} />}
-      {/* Round 156: what the narrator said of the arrival here. */}
-      <Narration narration={road.narration} />
+      {/* Round 156: what the narrator said of the arrival here (2026-12-05: not in minimalist mode). */}
+      {!minimalistOn(state.display) && <Narration narration={road.narration} />}
       <GuideNote note={state.guideNote} onOpen={state.openGuidebook} />
       {waiting ? (
         <>
@@ -213,11 +213,12 @@ export function HubCard({ state }) {
 export function RoadCaption({ state }) {
   const { road, roadArrived, encounterLoading, roadError, roadBreathing } = state;
   const told = !roadBreathing && !roadError;
+  const narration = minimalistOn(state.display) ? null : road?.narration; // 2026-12-05: minimalist mode shows no narration
   useReadPassage(told ? road?.narration : null, road?.at, { on: told && narratorOn(state.display), tag: state.language?.tag }); // round 196
   if (roadError) return <section className="caption caption-problem" role="alert"><span>{roadError}</span></section>;
   if (roadBreathing) return null;
   const text = roadArrived && encounterLoading ? `${firstName(road?.current?.character)} is getting ready to talk…` : road?.here?.dungeon ? `Entering ${road.here.dungeon.name}…` : `On the way to ${road?.here?.name ?? 'the next site'}…`;
-  return <section className="caption" role="status">{hasNarration(road?.narration) ? <Narration narration={road.narration} after={text} /> : <span>{text}</span>}</section>;
+  return <section className="caption" role="status">{hasNarration(narration) ? <Narration narration={narration} after={text} /> : <span>{text}</span>}</section>;
 }
 
 /**
@@ -230,7 +231,8 @@ export function FinaleCaption({ state }) {
   const { road, roadFinale, roadFinaleLine } = state;
   const finale = road?.finale ?? null;
   const told = roadFinale === 'flight' && roadFinaleLine === 'road' ? finale?.narration ?? null : null;
-  useReadPassage(told, 'finale_road', { on: Boolean(told) && narratorOn(state.display), tag: state.language?.tag });
+  // 2026-12-05: the ending's passage is read in minimalist mode too (the voices and the narrator switches still hold).
+  useReadPassage(told, 'finale_road', { on: Boolean(told) && state.display?.voices !== false && state.display?.narrator !== false, tag: state.language?.tag });
   if (roadFinale === 'ended') {
     return (
       <div className="welcome-backdrop finale-backdrop">

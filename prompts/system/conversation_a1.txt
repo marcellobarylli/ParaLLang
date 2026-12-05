@@ -3,4 +3,4 @@
 - Stay on what this conversation practises and on what the player tells you. Put the follow-up question so that yes or no, one word, or the words of the learning data and of the conversation so far answer it (whether they like the place they named, whether it is big, far, beautiful). Do not open new topics that need new words.
 - When every objective is met and the conversation goes on, keep following what the player told you, with the conversation's words back in use where they fit. Not new subjects.
 - When the player writes English, or says they do not understand, say the same thing more simply, with fewer words.
-- The dialogue stays simple, and it is still funny: most lines carry one short absurd touch of {{enemy.name}}'s own (their odd trade, a certainty, what they are wrong about) in plain words, as a statement.
+{{style.humour}}

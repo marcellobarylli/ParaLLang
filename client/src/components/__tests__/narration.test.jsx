@@ -29,7 +29,8 @@ const road = (extra = {}) => ({
   id: 'the_long_way', name: 'The Journey 2', seed: 7, step: 0, at: '0,0', here: { id: '0,0', name: 'The Patient Meadow', cover: 'meadow', at: [0, 0] },
   current: null, trail: ['0,0'], cleared: [], frontier: [], rails: null, log: [], narration: null, ...extra,
 });
-const state = (extra = {}) => ({ road: road(), curriculum: null, display: {}, openRoadPanel() {}, leaveRoad() {}, ...extra });
+// 2026-12-05: narrated mode (minimalist off); the last test below is minimalist's.
+const state = (extra = {}) => ({ road: road(), curriculum: null, display: { minimalist: false }, openRoadPanel() {}, leaveRoad() {}, ...extra });
 
 test('the road\'s card tells the arrival, and an empty site is told in the narrator\'s voice', () => {
   render(<HubCard state={state({ road: road({ narration: { id: 'road_first_step', segments: [{ text: 'You step onto the road.' }] } }) })} />);
@@ -118,4 +119,14 @@ test('a conversation of a streamlined gate says which of three it was', () => {
   expect(screen.getByText(/The gate, 1 of 3: 50 % said cleanly\. Further in, someone else is waiting\./)).toBeTruthy();
   rerender(<RoadResolved state={state({ roadResult: { kind: 'gate', score: 1, part: 3, of: 3, opened: { unitTitle: 'Numbers' } } })} encounter={encounter} />);
   expect(screen.getByText(/Through the gate: all 3 conversations.*A new unit begins: Numbers\./)).toBeTruthy();
+});
+
+// The owner (2026-12-05): minimalist mode, the default, shows no narration on the road: the card has no passage, and
+// the caption says only what the game is doing.
+test('in minimalist mode the road\'s card and caption show no narration', () => {
+  const told = road({ current: { character: { name: 'Erasmus Quill' } }, narration: { id: 'ford_thread', segments: [{ text: 'You wade the ford.' }] } });
+  render(<RoadCaption state={state({ road: told, display: {}, roadArrived: false, roadBreathing: false })} />);
+  expect(screen.getByRole('status').textContent).toBe('On the way to The Patient Meadow…');
+  render(<HubCard state={state({ display: {}, road: road({ narration: { id: 'road_first_step', segments: [{ text: 'You step onto the road.' }] } }) })} />);
+  expect(screen.queryByText('You step onto the road.')).toBeNull();
 });

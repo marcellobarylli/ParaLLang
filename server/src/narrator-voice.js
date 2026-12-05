@@ -28,8 +28,22 @@ export const NARRATOR_STYLE = [
   'Speak only the words under TRANSCRIPT. Never say these notes or the headings aloud.',
   '#### TRANSCRIPT',
 ].join('\n');
+// The owner (2026-12-05): in minimalist mode there is no narration, and the same voice reads the characters' lines
+// instead (`style: 'dialogue'`). The notes are an actor's in a radio play, speaking to a traveller face to face, mostly
+// in the language being learned and clearly enough for a learner to follow.
+export const DIALOGUE_STYLE = [
+  '# AUDIO PROFILE: A character in the story',
+  'Someone a traveller meets on the road, talking to them face to face: natural, warm and alive, as an actor in a radio play speaks a line. The line is said as a real person says it, with the feeling its words carry; any humour is in the words and is left to speak for itself.',
+  '### DIRECTOR\'S NOTES',
+  'Style: conversational and expressive, never a storyteller\'s reading and never a caricature.',
+  'Pace: unhurried and clear, so that a learner of the language can follow every word, with natural pauses between sentences.',
+  'Accent: the words of each language are said as a native speaker of that language says them.',
+  'Speak only the words under TRANSCRIPT. Never say these notes or the headings aloud.',
+  '#### TRANSCRIPT',
+].join('\n');
+export const VOICE_STYLES = Object.freeze(['narration', 'dialogue']);
 /** The notes for a voice (round 209 gave the female voices their own; round 210's notes have no "he" or "she"). */
-export const narratorStyleFor = () => NARRATOR_STYLE;
+export const narratorStyleFor = (speaker, style = 'narration') => (style === 'dialogue' ? DIALOGUE_STYLE : NARRATOR_STYLE);
 export const NARRATOR_MAX_CHARS = 1500;
 const ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models';
 const TIMEOUT_MS = 25_000;
@@ -72,21 +86,22 @@ export function createNarratorVoice({ apiKey = null, model = NARRATOR_MODEL, voi
     model, voice,
     status: () => ({ hosted: Boolean(apiKey), model, voice, last }),
     available: (key = null) => Boolean(key || apiKey),
-    async speak(text, { apiKey: given = null, voice: asked = null } = {}) {
+    async speak(text, { apiKey: given = null, voice: asked = null, style: askedStyle = null } = {}) {
       const speaker = NARRATOR_VOICES.includes(asked) ? asked : voice;
+      const style = VOICE_STYLES.includes(askedStyle) ? askedStyle : 'narration';
       const line = String(text ?? '').replace(/\s+/g, ' ').trim();
       if (!line || !/[\p{L}\p{N}]/u.test(line)) throw new AppError('Nothing to read.', { status: 400, code: 'VALIDATION_ERROR' });
       if (line.length > NARRATOR_MAX_CHARS) throw new AppError('That is too long to read in one go.', { status: 400, code: 'VALIDATION_ERROR' });
       const key = given || apiKey;
       if (!key) throw unavailable('The narrator has no hosted voice on this server.', { pause: false });
-      const id = createHash('sha256').update(`${model}|${speaker}|${line}`).digest('hex');
+      const id = createHash('sha256').update(style === 'narration' ? `${model}|${speaker}|${line}` : `${model}|${speaker}|${style}|${line}`).digest('hex');
       const kept = clips.get(id);
       if (kept) { clips.delete(id); clips.set(id, kept); return kept; }
       const longest = longestSeconds(line);
-      let clip = await take(line, speaker, key, longest);
+      let clip = await take(line, speaker, key, longest, style);
       if (clip.overlong) {
         logger.warn?.(`narrator voice: ${clip.overlong}; asked again`);
-        clip = await take(line, speaker, key, longest);
+        clip = await take(line, speaker, key, longest, style);
       }
       if (clip.overlong) {
         last = `failed (${clip.overlong})`;
@@ -101,14 +116,14 @@ export function createNarratorVoice({ apiKey = null, model = NARRATOR_MODEL, voi
   };
 
   // One call to the model: { audio, type }, with `overlong` saying why when it is longer than the line needs.
-  async function take(line, speaker, key, longest) {
+  async function take(line, speaker, key, longest, style = 'narration') {
     let response;
     try {
       response = await fetchImpl(`${ENDPOINT}/${encodeURIComponent(model)}:generateContent`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
         body: JSON.stringify({
-          contents: [{ parts: [{ text: `${narratorStyleFor(speaker)}\n${line}` }] }],
+          contents: [{ parts: [{ text: `${narratorStyleFor(speaker, style)}\n${line}` }] }],
           generationConfig: { responseModalities: ['AUDIO'], maxOutputTokens: Math.ceil(longest * AUDIO_TOKENS_PER_SECOND), speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: speaker } } } },
         }),
         signal: AbortSignal.timeout(TIMEOUT_MS),

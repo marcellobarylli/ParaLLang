@@ -34,6 +34,30 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-12-05: Minimalist and Absurdist (the owner, no round)
+
+Two switches in Settings, Conversations, sent with every request as `X-ParaLLang-Style` (`server/src/style.js`):
+- **Minimalist, on by default.** No narration: the italic line around a conversation, the travel passages and the
+  road's and the dungeon sites' arrival text are neither shown nor read. The model writes only a bare stage direction
+  and is told that the dialogue carries the scene. Each character's line is read by the hosted Gemini voice that read
+  the narration (the Voice picked under Audio), with an actor's notes (`DIALOGUE_STYLE` in
+  `server/src/narrator-voice.js`); with no hosted voice (the demo, no key) the character's device voice reads it. The
+  guidebook's "The road" entry is not entered (`narration: true` in `content/narration/guidebook.yaml`). The finale's
+  passage is still shown and read.
+- **Absurdist, off by default.** On is the Pratchett manner, as before. Off, the prompt takes the style guide's `plain`
+  opening, tone, rules and humour lines (`content/narration/style_guide.yaml`): every line makes literal sense, the
+  characters' work, place, day and neighbours show, set-ups happen as in real life, and a world secret is told
+  plainly. A road character's two drawn quirks are dropped and its role's premise kept. The world block and the
+  keep-chatting secrets are unchanged.
+A request without the header (the iPhone app, an old page) plays narrated and absurdist; its prompts are byte for byte
+as before (the golden prompts pass). The curriculum's cue for "which of two things you prefer" now says the character
+"cannot choose between them" (it said the two things look exactly the same).
+Played against Sonnet through the claude CLI, eleven conversations
+([playtest](docs/playtests/2026-12-05-minimalist-plain/README.md)); the hosted voice reading dialogue was tested with
+a fake Gemini only, **not heard**; not seen on a phone. Tests: server 754, client 517, aesthetic 133 passed. No round
+record: the `round-log` skill is not installed in this cloud session. **Merged to `main` and deployed** on the owner's
+word.
+
 ## Addendum 2026-12-02: the game is called Inkspore (the owner, no round)
 
 "ParaLLang" is taken by another company, so the game is now **Inkspore**: a mushroom of ink, whose spores make whoever

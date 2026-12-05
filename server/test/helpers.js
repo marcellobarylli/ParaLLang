@@ -187,10 +187,11 @@ export async function createRuntime({ provider = new FixtureProvider(), clock = 
   };
 }
 
-export async function api(runtime, path, { learnerId, method = 'GET', body, token = runtime.token } = {}) {
+export async function api(runtime, path, { learnerId, method = 'GET', body, token = runtime.token, headers: extra = {} } = {}) {
   const response = await fetch(`${runtime.baseUrl}${path}`, {
     method,
     headers: {
+      ...extra,
       ...(body ? { 'Content-Type': 'application/json' } : {}),
       ...(learnerId ? { 'X-Learner-Id': learnerId } : {}),
       ...(token ? { 'X-ParaLLang-Token': token } : {}),

@@ -12,7 +12,7 @@ import WordPop from './WordPop.jsx';
 import { browserSpeech } from '../speech.js';
 import { updateIfNewer } from '../viewport.js';
 import { BUILD_ID } from '../build.js';
-import { narrativeParts, narratorOn, useReadPassage } from '../narratorVoice.js';
+import { linePart, minimalistOn, narrativeParts, narratorOn, useReadPassage } from '../narratorVoice.js';
 import { browserAmbience } from '../ambience.js';
 import { TITLE_MUSIC, browserTitleMusic } from '../titleMusic.js';
 import { LEVELS, volumesOf, waitModeOf } from '../display.js';
@@ -442,8 +442,8 @@ function SiteCard({ state, sites, site }) {
         <SiteNumber index={state.siteIndex} />
         <span className="site-text"><strong>{site.name}</strong><small>{name}{status.cleared ? ' · cleared' : ' has not let you pass yet'}</small></span>
       </header>
-      {/* Round 156: what the narrator says of this site. */}
-      <Narration narration={state.narration} />
+      {/* Round 156: what the narrator says of this site (2026-12-05: not in minimalist mode). */}
+      {!minimalistOn(state.display) && <Narration narration={state.narration} />}
       <GuideNote note={state.guideNote} onOpen={state.openGuidebook} />
       {status.cleared && site.saveable && (inParty(state.party, site.encounterId)
         ? <p className="party-note" role="status">{name} is in your party.</p>
@@ -472,7 +472,8 @@ function TravelCaption({ state, site }) {
     : `${phase === 'walk' ? 'Walking to' : 'Approaching'} ${site?.name ?? 'the next site'}…`;
   // Round 156: on the way to a site, the narrator tells what is there. Round 166: the passage stays until the
   // character is ready to talk, and what the game is doing is its last sentence (as on the road, Road.jsx).
-  return <section className="caption" role="status">{hasNarration(state.narration) ? <Narration narration={state.narration} after={text} /> : <span>{text}</span>}</section>;
+  const narration = minimalistOn(state.display) ? null : state.narration; // 2026-12-05: minimalist mode shows no narration
+  return <section className="caption" role="status">{hasNarration(narration) ? <Narration narration={narration} after={text} /> : <span>{text}</span>}</section>;
 }
 
 // Round 120: after a saveable character lets the player pass, they may be saved to the party (the app's SAVE / LEAVE
@@ -512,7 +513,8 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
   const lineKey = lastLine ? `${encounter.id}:${encounter.transcript.length}:${lastLine.id}` : null; // a new line, not a revealed translation
   // Round 184: a target-language word of the narration is said in the language's plain voice when tapped.
   const sayWord = (word) => speaker.speak({ text: word, tag: language?.tag });
-  const speakLine = (message) => speaker.speak({ text: message.dialogue.native, tag: language?.tag, voice: encounter?.character?.voice });
+  // 2026-12-05: in minimalist mode a line is read by the hosted voice that read the narration (linePart).
+  const speakLine = (message) => speaker.say([linePart(message.dialogue.native, language?.tag, encounter?.character?.voice, state.display)]);
   // Round 196: a new line comes with its narrative read first, by the narrator (unless switched off), and waits for a
   // travel passage still being read.
   const narrating = narratorOn(state.display);
@@ -568,8 +570,8 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
     if (!lastLine || !speaker.supported) return undefined;
     const read = () => {
       voicedRef.current = { id: encounter?.id, line: shownKey };
-      const told = narrating && narratedLine(encounter, lastLine) ? narrativeParts(lastLine.narrative, lastLine.narrativeWords, language?.tag) : [];
-      speaker.say([...told, { text: lastLine.dialogue.native, tag: language?.tag, voice: encounter?.character?.voice }], { after: true });
+      const told = narrating && narratedLine(encounter, lastLine, state.display) ? narrativeParts(lastLine.narrative, lastLine.narrativeWords, language?.tag) : [];
+      speaker.say([...told, linePart(lastLine.dialogue.native, language?.tag, encounter?.character?.voice, state.display)], { after: true });
     };
     const element = scrollRef.current;
     const reply = voicedRef.current.id === encounter?.id && voicedRef.current.line !== shownKey;
@@ -663,7 +665,7 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
       </header>
       <div className="sheet-scroll" ref={scrollRef}>
         {encounter?.demo && !pop && <p className="demo-note">Demo: {encounter.demo.left} of {encounter.demo.limit} spoken conversations left after this one.</p>}
-        {pop ? <PopNote pop={pop} name={name} resolved={resolved} failed={Boolean(state.error) && !isLoading} onRetry={() => state.finishPop({ popped: pop.goal })} /> : <DialoguePanel encounter={encounter} language={language} isLoading={isLoading} onHelp={state.revealHelp} onSpeak={speaker.supported ? speakLine : null} onSayWord={voicesOn && speaker.supported ? sayWord : null} beginner={gate || state.display?.beginner !== false} light={!gate && state.display?.light === true}
+        {pop ? <PopNote pop={pop} name={name} resolved={resolved} failed={Boolean(state.error) && !isLoading} onRetry={() => state.finishPop({ popped: pop.goal })} /> : <DialoguePanel encounter={encounter} language={language} minimalist={minimalistOn(state.display)} isLoading={isLoading} onHelp={state.revealHelp} onSpeak={speaker.supported ? speakLine : null} onSayWord={voicesOn && speaker.supported ? sayWord : null} beginner={gate || state.display?.beginner !== false} light={!gate && state.display?.light === true}
           wordReveal={state.display?.wordReveal !== false} afterAnswer={assessment && (
             <section className="assessment-banner" aria-live="polite">
               {/* Round 153: a light turn is not an assessment: what was understood, and what of the objectives it covered. */}
@@ -1107,7 +1109,7 @@ export default function DungeonScreen({ useStore, speech = browserSpeech(), ambi
       {state.settingsOpen && <SettingsSheet settings={state.settings} onSave={state.saveSettings} onClose={state.closeSettings} panelOpacity={state.display?.panelOpacity} onPanelOpacity={state.setPanelOpacity} tiltLook={state.display?.tiltLook === true} onTiltLook={state.setTiltLook}
         beginner={state.display?.beginner !== false} onBeginner={state.setBeginner}
         light={state.display?.light === true} onLight={state.setLight}
-        follow={state.display?.follow !== false} onFollow={state.setFollow} wordReveal={state.display?.wordReveal !== false} onWordReveal={state.setWordReveal} waitMode={state.display?.breathing === false ? 'none' : waitModeOf(state.display?.waitMode)} onWaitMode={state.setWaitMode} glitch={state.display?.glitch === true} onGlitch={state.setGlitch}
+        follow={state.display?.follow !== false} onFollow={state.setFollow} wordReveal={state.display?.wordReveal !== false} onWordReveal={state.setWordReveal} minimalist={state.display?.minimalist !== false} onMinimalist={state.setMinimalist} absurdist={state.display?.absurdist === true} onAbsurdist={state.setAbsurdist} waitMode={state.display?.breathing === false ? 'none' : waitModeOf(state.display?.waitMode)} onWaitMode={state.setWaitMode} glitch={state.display?.glitch === true} onGlitch={state.setGlitch}
         dev={state.display?.dev === true} onDev={state.setDev} curriculum={state.curriculum} onJump={state.devJump} jumping={state.devJumping} spacing={state.road?.spacing ?? 1} onSpacing={state.devSpacing}
         streamlined={state.display?.streamlined !== false} onStreamlined={state.setStreamlined}
         immersion={state.display?.immersion} onImmersion={state.setImmersion} immersionAuto={state.display?.immersionAuto !== false} onImmersionAuto={state.setImmersionAuto} languageName={state.language?.name}

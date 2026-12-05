@@ -1,4 +1,5 @@
 import { DEMO_HEADER, GEMINI_KEY_HEADER, TOKEN_HEADER, announceAccessProblem, loadGeminiKey, loadSettings } from './settings.js';
+import { loadDisplay, styleHeader } from '../display.js';
 
 // Round 114: requests go to the server URL from the settings (empty: this page's origin, as with the dev proxy) and
 // carry the access token, when one is set, as X-ParaLLang-Token.
@@ -8,12 +9,15 @@ export const CLIENT_CONTRACT = 121;
 
 // Round 181: the language of this game, sent as X-ParaLLang-Language (server/src/app.js). None: the server's default.
 export const LANGUAGE_HEADER = 'X-ParaLLang-Language';
+// The owner (2026-12-05): the Minimalist and Absurdist switches of Settings, read by the server's prompts.
+export const STYLE_HEADER = 'X-ParaLLang-Style';
 
-export function createLearningApi({ getSettings = () => loadSettings(), getGeminiKey = () => loadGeminiKey(), getLanguage = () => null, fetchImpl } = {}) {
+export function createLearningApi({ getSettings = () => loadSettings(), getGeminiKey = () => loadGeminiKey(), getLanguage = () => null, getStyle = () => styleHeader(loadDisplay()), fetchImpl } = {}) {
   async function request(path, { learnerId, method = 'GET', body, signal } = {}) {
     const { serverUrl, token, demo } = getSettings();
     const geminiKey = getGeminiKey();
     const language = getLanguage();
+    const style = getStyle();
     const doFetch = fetchImpl ?? globalThis.fetch;
     let response;
     try {
@@ -25,6 +29,7 @@ export function createLearningApi({ getSettings = () => loadSettings(), getGemin
           ...(token ? { [TOKEN_HEADER]: token } : demo ? { [DEMO_HEADER]: '1' } : {}),
           ...(geminiKey ? { [GEMINI_KEY_HEADER]: geminiKey } : {}),
           ...(language ? { [LANGUAGE_HEADER]: language } : {}),
+          ...(style ? { [STYLE_HEADER]: style } : {}),
         },
         body: body ? JSON.stringify(body) : undefined,
         signal,

@@ -300,6 +300,15 @@ it calls Claude through the owner's subscription (the `claude-cli` adapter).
   the italic line before each reply, then the reply, and the travel passage on the way, which the next reply waits
   for. Its words in the language are said in the language's voice (`client/src/narratorVoice.js`).
   `node client/scripts/narrator-voice-check.mjs` checks it in headless Chromium with a fake speech engine.
+  "Minimalist" and "Absurdist" (the owner, 2026-12-05; Settings, Conversations) are sent with every request as
+  `X-ParaLLang-Style` (`server/src/style.js`). Minimalist, on by default, shows and reads no narration (the italic
+  line, the travel passages, the road's arrival text) and does not enter the guidebook's "The road"; the model writes
+  only a bare stage direction and the dialogue carries the scene; each character's line is read by the hosted voice
+  that read the narration, with an actor's notes (`DIALOGUE_STYLE` in `server/src/narrator-voice.js`), the device's
+  voice reading it where there is none. Absurdist, off by default, is the Pratchett manner as before; off, the prompt
+  takes the style guide's `plain` opening, tone, rules and humour lines and drops the road characters' drawn quirks.
+  A request without the header (the iPhone app) plays narrated and absurdist, as before.
+  `node server/scripts/playtest.js start ... --style "minimalist plain" --step 12` plays a conversation so.
   "Ambient music" (round 127, on by default) plays quiet generated chords with the Web Audio API
   (`client/src/ambience.js`): no audio file, never the same twice, lowered while a line is read aloud and silent
   while the microphone listens. It starts at the first tap. `node client/scripts/music-check.mjs` checks it in

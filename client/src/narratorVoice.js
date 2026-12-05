@@ -36,8 +36,17 @@ export const narrativeParts = (narrative, words, tag) => joined(narrativePieces(
   ? { text: piece, narrator: true, tag: null, told: true }
   : { text: piece.word, narrator: false, tag, told: true })));
 
-/** Whether the narrator reads: "Character voices" on, and "Narrator reads aloud" not switched off. */
-export const narratorOn = (display) => display?.voices !== false && display?.narrator !== false;
+/** Whether the narrator reads: "Character voices" on, "Narrator reads aloud" not switched off, and not minimalist. */
+export const narratorOn = (display) => display?.voices !== false && display?.narrator !== false && display?.minimalist === false;
+/** The owner (2026-12-05): minimalist mode, on unless switched off: no narration, only the dialogue. */
+export const minimalistOn = (display) => display?.minimalist !== false;
+/**
+ * A character's line as it is read: in minimalist mode by the hosted voice that read the narration (`told`, with the
+ * dialogue's notes), the character's own device voice reading it where there is none; otherwise in the device voice.
+ */
+export const linePart = (text, tag, voice, display) => (minimalistOn(display) && display?.voices !== false
+  ? { text, tag, voice, told: true, style: 'dialogue' }
+  : { text, tag, voice });
 
 // The passage read last, so a caption shown again (the same walk, the road read again) is not read twice.
 let lastPassage = null;

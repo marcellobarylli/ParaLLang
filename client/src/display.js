@@ -27,6 +27,10 @@
 //   'meditation' kept by round 227 was its default, not a choice, and reads as the new default; 'invaders' is kept.
 // wordReveal (2026-12-01, the owner): whether a character's new line and its translation appear one word at a time,
 //   in both languages together (wordReveal.js). On unless switched off.
+// minimalist (the owner, 2026-12-05): no narration, only the characters' dialogue: the narrator's paragraphs are not
+//   shown or read, and the characters' lines are read by the hosted voice that read the narration. On unless switched off.
+// absurdist (the owner, 2026-12-05): the characters talk in the Pratchett manner, which often makes no literal sense.
+//   Off unless switched on: off, they talk as real people do. Both go to the server as X-ParaLLang-Style (styleHeader).
 // immersion (round 148): the share of a character's lines in the language being learned, 0.1 to 1. 1 unless moved.
 import { browserStorage } from './api/settings.js';
 
@@ -102,11 +106,14 @@ export const volumesOf = (volume) => Object.fromEntries(VOLUME_CHANNELS.map((cha
 export function loadDisplay(storage = browserStorage()) {
   let stored = null;
   try { stored = JSON.parse(storage?.getItem?.(DISPLAY_KEY) ?? 'null'); } catch { stored = null; }
-  return { panelOpacity: clampPanelOpacity(stored?.panelOpacity), tiltLook: stored?.tiltLook === true, voices: stored?.voices !== false, narrator: stored?.narrator !== false, narratorVoice: narratorVoiceOf(stored?.narratorVoice), music: stored?.music !== false, beginner: stored?.beginner !== false, immersion: clampImmersion(stored?.immersion), immersionAuto: stored?.immersionAuto !== false, level: levelOf(stored?.level), light: stored?.strict !== true, strict: stored?.strict === true, streamlined: stored?.streamlined !== false, follow: stored?.follow !== false, wordReveal: stored?.wordReveal !== false, breathing: stored?.breathing !== false, waitMode: storedWaitMode(stored), glitch: stored?.glitch === true, dev: stored?.dev === true, volume: volumesOf(stored?.volume) };
+  return { panelOpacity: clampPanelOpacity(stored?.panelOpacity), tiltLook: stored?.tiltLook === true, voices: stored?.voices !== false, narrator: stored?.narrator !== false, narratorVoice: narratorVoiceOf(stored?.narratorVoice), music: stored?.music !== false, beginner: stored?.beginner !== false, immersion: clampImmersion(stored?.immersion), immersionAuto: stored?.immersionAuto !== false, level: levelOf(stored?.level), light: stored?.strict !== true, strict: stored?.strict === true, streamlined: stored?.streamlined !== false, follow: stored?.follow !== false, wordReveal: stored?.wordReveal !== false, minimalist: stored?.minimalist !== false, absurdist: stored?.absurdist === true, breathing: stored?.breathing !== false, waitMode: storedWaitMode(stored), glitch: stored?.glitch === true, dev: stored?.dev === true, volume: volumesOf(stored?.volume) };
 }
 
 export function saveDisplay(display, storage = browserStorage()) {
-  const value = { panelOpacity: clampPanelOpacity(display?.panelOpacity), tiltLook: display?.tiltLook === true, voices: display?.voices !== false, narrator: display?.narrator !== false, narratorVoice: narratorVoiceOf(display?.narratorVoice), music: display?.music !== false, beginner: display?.beginner !== false, immersion: clampImmersion(display?.immersion), immersionAuto: display?.immersionAuto !== false, level: levelOf(display?.level), light: display?.light !== false, strict: display?.light === false, streamlined: display?.streamlined !== false, follow: display?.follow !== false, wordReveal: display?.wordReveal !== false, breathing: display?.breathing !== false, waitMode: waitModeOf(display?.waitMode), glitch: display?.glitch === true, dev: display?.dev === true, volume: volumesOf(display?.volume) };
+  const value = { panelOpacity: clampPanelOpacity(display?.panelOpacity), tiltLook: display?.tiltLook === true, voices: display?.voices !== false, narrator: display?.narrator !== false, narratorVoice: narratorVoiceOf(display?.narratorVoice), music: display?.music !== false, beginner: display?.beginner !== false, immersion: clampImmersion(display?.immersion), immersionAuto: display?.immersionAuto !== false, level: levelOf(display?.level), light: display?.light !== false, strict: display?.light === false, streamlined: display?.streamlined !== false, follow: display?.follow !== false, wordReveal: display?.wordReveal !== false, minimalist: display?.minimalist !== false, absurdist: display?.absurdist === true, breathing: display?.breathing !== false, waitMode: waitModeOf(display?.waitMode), glitch: display?.glitch === true, dev: display?.dev === true, volume: volumesOf(display?.volume) };
   try { storage?.setItem?.(DISPLAY_KEY, JSON.stringify({ ...value, wait: value.waitMode })); } catch { /* private mode: kept for this page only */ }
   return value;
 }
+
+/** The owner (2026-12-05): the two switches as the server reads them (server/src/style.js). */
+export const styleHeader = (display) => `${display?.minimalist !== false ? 'minimalist' : 'narrated'} ${display?.absurdist === true ? 'absurdist' : 'plain'}`;

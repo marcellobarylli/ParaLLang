@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { createLearningApi } from '../api/encounter.js';
 import { loadSettings, saveSettings as persistSettings, settingsProblem, SAME_ORIGIN_API } from '../api/settings.js';
-import { LEVELS, clampImmersion, clampVolume, immersionOf, loadDisplay, saveDisplay, volumesOf, waitModeOf } from '../display.js';
+import { LEVELS, clampImmersion, clampVolume, immersionOf, loadDisplay, saveDisplay, styleHeader, volumesOf, waitModeOf } from '../display.js';
 import { LANGUAGE_KEY, LANGUAGE_SAID_KEY, LEVEL_KEY, NEW_GAME_KEY, SHARE_KEY, SLOT_COUNT, chooseSlot, clearSlot, currentSlot, learnerOf, setSlotLanguage, slotSummaries, slottedStorage } from '../slots.js';
 import { unexploredSites } from '../dungeonModel.js';
 import { spellbookWords } from '../wordPop.js';
@@ -135,7 +135,7 @@ export function createGameStore({ api: givenApi, storage: baseStorage = browserS
     // cannot be had back, so the page says what happened and starts a new one, instead of leaving a dead conversation
     // on the screen. (The code is for a server that sends one; today's sends only the message.)
     const isLostLearner = (error) => error?.code === 'UNKNOWN_LEARNER' || /unknown learner id/i.test(error?.message ?? '');
-    const rawApi = givenApi ?? createLearningApi({ getSettings: () => get().settings, getLanguage: () => readSlot(LANGUAGE_KEY) });
+    const rawApi = givenApi ?? createLearningApi({ getSettings: () => get().settings, getLanguage: () => readSlot(LANGUAGE_KEY), getStyle: () => styleHeader(get().display) });
     const api = new Proxy(rawApi, {
       get(target, key) {
         const call = target[key];
@@ -796,6 +796,10 @@ export function createGameStore({ api: givenApi, storage: baseStorage = browserS
       setLight: (on) => set({ display: persist({ ...get().display, light: on === true }) }), // round 198: light is the default
       setFollow: (on) => set({ display: persist({ ...get().display, follow: on !== false }) }),
       setWordReveal: (on) => set({ display: persist({ ...get().display, wordReveal: on !== false }) }),
+      // The owner (2026-12-05): Minimalist (no narration; the lines in the hosted voice) and Absurdist. The server reads
+      // both from every request's X-ParaLLang-Style (api/encounter.js), so the next line follows the change.
+      setMinimalist: (on) => set({ display: persist({ ...get().display, minimalist: on !== false }) }),
+      setAbsurdist: (on) => set({ display: persist({ ...get().display, absurdist: on === true }) }),
       setGlitch: (on) => set({ display: persist({ ...get().display, glitch: on === true }) }), // round 205
       setDev: (on) => set({ display: persist({ ...get().display, dev: on === true }) }), // round 213: developer mode
       // Round 214: the breathing while a reply is on its way.

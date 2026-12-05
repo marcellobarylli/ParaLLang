@@ -133,7 +133,9 @@ export function characterFor({ seed, node, step, role, ratio, focus }) {
     id: `road_${node.i}_${node.j}_${step}`,
     name,
     species: role.title,
-    personality: { tone: pickFrom(TONES, draw(8)), quirks: [premise, quirkA, quirkB], humour_style: 'In the manner of the style guide: the narrator dry and fond, the character entirely in earnest' },
+    // The owner (2026-12-05): with Absurdist off only the role's premise is told; the two drawn quirks (distances in
+    // sandwiches, a road that moves at night) are the Pratchett manner's (prompt-builder.js styleOf).
+    personality: { tone: pickFrom(TONES, draw(8)), quirks: [premise, quirkA, quirkB], plain_quirks: [premise], humour_style: 'In the manner of the style guide: the narrator dry and fond, the character entirely in earnest' },
     appearance,
     combat_style: 'earnest conversation',
     difficulty: 1,
