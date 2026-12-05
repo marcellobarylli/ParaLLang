@@ -18,6 +18,11 @@ import { z } from 'zod';
 import { matchCanonicalVocabulary } from '../language-engine.js';
 
 export const CURRICULUM_PREFIX = 'c_';
+// The owner (2026-12-05): content/languages/<code>/names.yaml. A first name is one word, so "Tell Giacomo ..." reads.
+const namesSchema = z.object({
+  first: z.array(z.string().regex(/^\S+$/)).min(20),
+  of: z.record(z.string(), z.string().min(1)),
+}).strict();
 const idSchema = z.string().regex(/^[a-z][a-z0-9_]*$/);
 
 const stageSchema = z.object({
@@ -183,8 +188,17 @@ export function loadCurriculum({ contentDir, language }) {
     stages.push(stageOut);
   }
   if (!stages.length) return null;
+  // The owner (2026-12-05): the pack's names for the road's characters (names.yaml): first names, and a second name
+  // for each unit. Optional; without the file the characters keep round 144's names. With it, every unit needs one.
+  const namesFile = resolve(contentDir, 'languages', language.code, 'names.yaml');
+  const names = existsSync(namesFile) ? namesSchema.parse(parse(namesFile)) : null;
+  if (names) {
+    const missing = units.filter((unit) => !names.of[unit.id]).map((unit) => unit.id);
+    if (missing.length) throw new Error(`Names (${language.code}): no second name for the units ${missing.join(', ')}`);
+    if (new Set(names.first).size !== names.first.length) throw new Error(`Names (${language.code}): a first name is listed twice`);
+  }
   return deepFreeze({
-    stages, units, lessonsById,
+    stages, units, lessonsById, names,
     vocabulary: { entries: allEntries, byId, versionOf: (id) => versionById.get(id) },
     reference: { id: `curriculum-${language.code}`, title: `ParaLLang curriculum, ${language.name} (authored; awaits the owner's review)`, url: 'https://github.com/marcellobarylli/ParaLLang/blob/main/docs/curriculum.md' },
   });

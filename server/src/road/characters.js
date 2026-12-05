@@ -1,7 +1,7 @@
 // Round 144: who stands at a site of The Journey 2. There are no assets and no authored cast: a character is
 // drawn from what the conversation is about. Its trade comes from the roles of the curriculum unit (content, so a
-// unit about ordering is met by waiters and landladies) and the rest (name, temperament, habits, looks, voice) from
-// the pools below, in the style guide's voice: trades, guilds and paperwork taken seriously, the absurd treated as
+// unit about ordering is met by waiters and landladies), its name from the pack's names.yaml (2026-12-05, nameFor)
+// and the rest (temperament, habits, looks, voice) from the pools below, in the style guide's voice: trades, guilds and paperwork taken seriously, the absurd treated as
 // ordinary. Pure: the same seed, site, step and unit give the same character on every call.
 //
 // The owner asked for placeholders, "no assets needed, just descriptions": the sheet's `appearance` is the
@@ -120,9 +120,20 @@ export function placeName(seed, node) {
  *   ratio        the stage's share of target language
  *   focus        { vocabulary, grammar }: what the conversation is about, for the sheet
  */
-export function characterFor({ seed, node, step, role, ratio, focus }) {
+/**
+ * The owner (2026-12-05): a character's name, simpler than round 144's: a first name of the language (the pack's
+ * names.yaml, `first`) and, for the second, what the conversation is about (`of[unitId]`): "Giacomo di Salve" talks
+ * about hello and goodbye. In the Absurdist and the plain manner alike. Without the pack's names, round 144's.
+ */
+export function nameFor(draw, names = null, unitId = null) {
+  const of = names && unitId ? names.of?.[unitId] : null;
+  if (of && names.first?.length) return `${pickFrom(names.first, draw(1))} ${of}`;
+  return `${pickFrom(FIRST, draw(1))} ${pickFrom(LAST, draw(2))}`;
+}
+
+export function characterFor({ seed, node, step, role, ratio, focus, names = null, unitId = null }) {
   const draw = drawer(seed + step * 7919, node.i, node.j);
-  const name = `${pickFrom(FIRST, draw(1))} ${pickFrom(LAST, draw(2))}`;
+  const name = nameFor(draw, names, unitId);
   const quirkA = pickFrom(QUIRKS, draw(3));
   let quirkB = pickFrom(QUIRKS, draw(4));
   if (quirkB === quirkA) quirkB = QUIRKS[(QUIRKS.indexOf(quirkA) + 7) % QUIRKS.length];

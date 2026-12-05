@@ -211,7 +211,7 @@ export function describeActivity({ curriculum, seed, node, step, activity, curre
     : activity.kind === 'unit' ? unit.title // round 173: streamlined mode, the whole unit at once
     : activity.kind === 'repair' ? `${lesson.title}, again`
       : activity.kind === 'checkpoint' ? `The gate: ${unit.title}` : 'Old words, mixed';
-  const character = characterFor({ seed, node, step, role, ratio: stage.ratio, focus: { vocabulary: unit.title, grammar: unit.grammar } });
+  const character = characterFor({ seed, node, step, role, ratio: stage.ratio, focus: { vocabulary: unit.title, grammar: unit.grammar }, names: curriculum.names ?? null, unitId: unit.id }); // 2026-12-05: named for the unit
   // Round 160: a unit's gate stands in a legacy dungeon.
   const dungeon = activity.kind === 'checkpoint' ? legacyDungeonFor(dungeons, curriculum, unit.id) : gateDungeon;
   return { unit, stage, lesson, role, title, character, dungeon };

@@ -34,6 +34,19 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-12-05: the road's characters named for what they talk about (the owner, no round)
+
+A player found the road characters' names (Barnaby Puddingstone, Ottoline Cobbett) jarring. A character is now named
+by a first name drawn from 100 common first names of the language and, for the second name, what its conversation is
+about: one per unit, in the language ("Giacomo di Salve" for hello and goodbye, "Aurora del Caffè" for ordering,
+"Bruno di Dove" for where you are from). Each pack has `content/languages/<code>/names.yaml` (`first`, and `of` with
+one entry for each of the 36 units; the loader refuses a pack that misses a unit); `nameFor` in
+`server/src/road/characters.js` draws it, the same in the Absurdist and the plain manner. Japanese and Chinese take the
+topic word as the second name (Haruto Konnichiwa, Wěi Nǐhǎo). The authored characters (the followers, Celery Man,
+Bambieshart, the legacy dungeons' cast) keep their names. A conversation under way when this is deployed may
+show its character under the new name after a reload. The names are Claude's, **not read by native speakers**. Seen in three live
+greetings (Sonnet, Italian); tests pass. **Merged to `main` and deployed** on the owner's word.
+
 ## Addendum 2026-12-05: Minimalist and Absurdist (the owner, no round)
 
 Two switches in Settings, Conversations, sent with every request as `X-ParaLLang-Style` (`server/src/style.js`):
