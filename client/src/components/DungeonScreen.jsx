@@ -672,6 +672,8 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
               <strong>{assessment.light ? 'Understood' : 'Assessment'}</strong><p>{assessment.overallFeedback}</p>
               {assessment.correction && <CorrectionCard key={encounter?.version} correction={assessment.correction} language={language} speaker={speaker} listener={listener} onUse={resolved || gate || assessment.light ? null : state.setDraft} />}
               {assessment.objectiveResults.filter((result) => !assessment.light || result.passed).map((result) => <p key={result.objectiveId}>{result.corrected ? '✎' : result.passed ? '✓' : '→'} {result.feedback}</p>)}
+              {/* 2026-12-05 (the owner): the duel's exchange: parried or not, and the player's question. */}
+              {assessment.duel && <DuelLine duel={assessment.duel} name={name} />}
               {/* Round 242: the gate passed: a bonus for the hearts kept, more for all of them. */}
               {assessment.heartBonus && <p className="heart-bonus">{assessment.heartBonus.full ? `All hearts kept: +${assessment.heartBonus.xp} XP bonus` : assessment.heartBonus.hearts > 0 ? `${assessment.heartBonus.hearts} of ${assessment.heartBonus.of} hearts kept: +${assessment.heartBonus.xp} XP bonus` : 'Passed with no hearts left: no bonus this time'}</p>}
               {state.xpGained > 0 && <p className="xp-line">+{state.xpGained} XP{state.levelUp ? ` · Level ${state.levelUp}` : ''}</p>}
@@ -727,6 +729,18 @@ const POP_NOTES = {
   demo: (name) => `The demo's spoken conversations are used up. ${name} plays Word Hockey with you instead: pop five words of this lesson to move on.`,
   offline: (name) => `The characters have lost their voices for a while. Pop five words of this lesson with ${name} to move on.`,
 };
+// 2026-12-05 (the owner): what one exchange of the duel did.
+function DuelLine({ duel, name }) {
+  return (
+    <div className="duel-line">
+      <p className={duel.deflected ? 'duel-parried' : 'duel-wounded'}>{duel.deflected ? `⚔ Parried: you answered ${name}.` : `⚔ ${name}'s blow got through${duel.heartLost ? ': one heart lost' : ''}. Answer what ${name} asks, in the language, to parry.`}</p>
+      {duel.struck && <p className="duel-struck">⚔ Your question struck{duel.question ? `: “${duel.question}”` : '.'}</p>}
+      {!duel.struck && !duel.won && <p className="duel-hint">No question this time, so no strike. Ask {name} something to strike.</p>}
+      {duel.won && <p className="duel-won">⚔ {name} is beaten. You win the duel.</p>}
+    </div>
+  );
+}
+
 function PopNote({ pop, name, resolved, failed = false, onRetry }) {
   return (
     <section className="pop-note" role="status">
@@ -907,6 +921,17 @@ export default function DungeonScreen({ useStore, speech = browserSpeech(), ambi
   // at the road's site only; the conversation stays at the road's site (`home`).
   const legacyKey = legacyId ? `${legacyId}|${legacySite}` : null;
   const [placeWalk, setPlaceWalk] = useState(null); // { key, siteId }
+  // 2026-12-05 (the owner): the duel in the 3D view: on in a conversation (not Word Pop), the swords drawn while it goes
+  // on, each answer's exchange played once (by the verdict's beat), the character beaten once the duel is won. A blow
+  // that gets through flashes the screen red once (`wounds` counts them).
+  const [wounds, setWounds] = useState(0);
+  const duelEncounter = state.encounter && !state.encounter.pop && state.encounter.duel ? state.encounter : null;
+  const lastDuel = state.assessment?.duel ?? null;
+  const duelView = useMemo(() => (duelEncounter ? {
+    on: true, active: duelEncounter.state === 'ongoing', down: duelEncounter.state === 'resolved' && duelEncounter.duel.hearts.foe.left === 0,
+    ...(lastDuel ? { beatId: state.beat?.id ?? null, deflected: lastDuel.deflected, struck: lastDuel.struck, won: lastDuel.won } : {}),
+  } : null), [duelEncounter?.id, duelEncounter?.state, duelEncounter?.duel?.hearts.foe.left, lastDuel, state.beat?.id]);
+  const onWound = () => setWounds((count) => count + 1);
   const lookedAt = placeWalk && placeWalk.key === legacyKey ? placeWalk.siteId : null;
   const legacy = useMemo(() => {
     const bundle = legacyId ? state.legacy?.[legacyId] : null;
@@ -1032,16 +1057,17 @@ export default function DungeonScreen({ useStore, speech = browserSpeech(), ambi
     <div className={`app-shell phase-${atTitle ? 'title' : shellPhase}${titleShown ? ' at-title' : ''}${onRoad ? ' on-road' : ''}${state.settingsOpen ? ' settings-open' : ''}`} style={{ '--panel-alpha': state.display?.panelOpacity ?? 0.7 }}>
       {onRoad && legacy
         ? <DungeonView dungeon={legacy.dungeon} phase={legacyPhase} siteIndex={legacy.startIndex} walkFrom={legacyFrom} sites={legacy.sites} insets={insets} onArrive={onLegacyArrive}
-          closed={state.closedObjectives} resolved={state.encounter?.state === 'resolved'} beat={state.beat} tilt={state.display?.tiltLook === true} glitch={state.display?.glitch === true} seed={skySeed} keeper={legacyKeeper} onThunder={() => { if (audioWanted) ambience.thunder?.(); }} />
+          closed={state.closedObjectives} resolved={state.encounter?.state === 'resolved'} beat={state.beat} tilt={state.display?.tiltLook === true} glitch={state.display?.glitch === true} seed={skySeed} keeper={legacyKeeper} duel={duelView} onWound={onWound} onThunder={() => { if (audioWanted) ambience.thunder?.(); }} />
         : onRoad || atTitle
         ? <RoadView road={state.road} seed={state.titleSeed} titlePulled={state.titlePulled} title={titleSite} shown={state.roadShown} arrival={state.roadArrival} from={state.roadFrom} talking={roadTalking || apparitionNow || (state.roadPhase === 'hub' && Boolean(state.road?.current))} insets={insets} onArrive={state.onRoadArrived} onThunder={() => { if (audioWanted) ambience.thunder?.(); }}
           closed={state.closedObjectives} resolved={state.encounter?.state === 'resolved'} beat={state.beat} tilt={state.display?.tiltLook === true}
           veiled={followerComing} apparition={apparitionNow ? state.roadApparition : null} onRisen={state.onRoadRisen}
           below={['descent', 'ascent'].includes(state.roadBelow) ? state.roadBelow : null} belowSkip={state.roadBelowSkip} onDescended={state.onRoadDescended} onAscended={state.onRoadAscended}
           finale={['flight', 'fading'].includes(state.roadFinale) ? state.roadFinale : state.roadFinale === 'ended' ? 'ended' : null} finaleSkip={state.roadFinaleSkip} finaleWalk={state.road?.finale?.walk ?? null}
-          onFinaleLine={state.onRoadFinaleLine} onFinaleLanded={state.onRoadFinaleLanded} onFinaleEnded={state.onRoadFinaleEnded} cloaks={state.display?.cloaks === true} />
+          onFinaleLine={state.onRoadFinaleLine} onFinaleLanded={state.onRoadFinaleLanded} onFinaleEnded={state.onRoadFinaleEnded} cloaks={state.display?.cloaks === true} duel={duelView} onWound={onWound} />
         : <DungeonView dungeon={dungeon} phase={phase} siteIndex={siteIndex} walkFrom={state.walkFrom} sites={sites} insets={insets} onArrive={state.onCameraArrived}
-          closed={state.closedObjectives} resolved={state.encounter?.state === 'resolved'} beat={state.beat} tilt={state.display?.tiltLook === true} glitch={state.display?.glitch === true} seed={skySeed} onThunder={() => { if (audioWanted) ambience.thunder?.(); }} />}
+          closed={state.closedObjectives} resolved={state.encounter?.state === 'resolved'} beat={state.beat} tilt={state.display?.tiltLook === true} glitch={state.display?.glitch === true} seed={skySeed} duel={duelView} onWound={onWound} onThunder={() => { if (audioWanted) ambience.thunder?.(); }} />}
+      {wounds > 0 && <div key={wounds} className="duel-wound" aria-hidden="true" />}
 
       <header className="hud" ref={hudRef}>
         {!atTitle && <div className="hud-title"><strong>Inkspore</strong><span>{onRoad ? ROAD_NAME : dungeon.name}</span></div>}
@@ -1117,7 +1143,6 @@ export default function DungeonScreen({ useStore, speech = browserSpeech(), ambi
 
       {state.slotsOpen && <SaveSlots slots={state.saveSlots} languages={state.languages} onSwitch={state.switchSlot} onDelete={state.deleteSlot} onClose={state.closeSlots} onJoin={state.joinRun} />}
       {state.settingsOpen && <SettingsSheet settings={state.settings} onSave={state.saveSettings} onClose={state.closeSettings} panelOpacity={state.display?.panelOpacity} onPanelOpacity={state.setPanelOpacity} tiltLook={state.display?.tiltLook === true} onTiltLook={state.setTiltLook}
-        beginner={state.display?.beginner !== false} onBeginner={state.setBeginner}
         light={state.display?.light === true} onLight={state.setLight}
         follow={state.display?.follow !== false} onFollow={state.setFollow} wordReveal={state.display?.wordReveal !== false} onWordReveal={state.setWordReveal} minimalist={state.display?.minimalist !== false} onMinimalist={state.setMinimalist} absurdist={state.display?.absurdist === true} onAbsurdist={state.setAbsurdist} waitMode={state.display?.breathing === false ? 'none' : waitModeOf(state.display?.waitMode)} onWaitMode={state.setWaitMode} glitch={state.display?.glitch === true} onGlitch={state.setGlitch} cloaks={state.display?.cloaks === true} onCloaks={state.setCloaks}
         dev={state.display?.dev === true} onDev={state.setDev} curriculum={state.curriculum} onJump={state.devJump} jumping={state.devJumping} spacing={state.road?.spacing ?? 1} onSpacing={state.devSpacing}

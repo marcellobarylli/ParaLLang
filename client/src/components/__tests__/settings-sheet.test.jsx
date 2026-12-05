@@ -66,8 +66,8 @@ test('moving the slider on the dungeon screen sets the panels at once, hides the
   const requests = fetchMock.mock.calls.length;
   fireEvent.change(screen.getByLabelText('Text panel opacity'), { target: { value: '30' } });
   expect(shell.style.getPropertyValue('--panel-alpha')).toBe('0.3');
-  expect(useGameStore.getState().display).toEqual({ panelOpacity: 0.3, tiltLook: false, voices: true, narrator: true, narratorVoice: 'Algenib', music: true, beginner: true, immersion: 1, immersionAuto: true, level: null, light: true, strict: false, streamlined: true, follow: true, wordReveal: true, minimalist: true, absurdist: false, breathing: true, waitMode: 'pop', glitch: false, cloaks: false, dev: false, volume: { master: 1, music: 1, effects: 1, voice: 1 } });
-  expect(JSON.parse(localStorage.getItem('parallang.display'))).toEqual({ panelOpacity: 0.3, tiltLook: false, voices: true, narrator: true, narratorVoice: 'Algenib', music: true, beginner: true, immersion: 1, immersionAuto: true, level: null, light: true, strict: false, streamlined: true, follow: true, wordReveal: true, minimalist: true, absurdist: false, breathing: true, waitMode: 'pop', wait: 'pop', glitch: false, cloaks: false, dev: false, volume: { master: 1, music: 1, effects: 1, voice: 1 } });
+  expect(useGameStore.getState().display).toEqual({ panelOpacity: 0.3, tiltLook: false, voices: true, narrator: true, narratorVoice: 'Algenib', music: true, beginner: true, immersion: 1, immersionAuto: true, level: null, light: false, checking: 'strict', streamlined: true, follow: true, wordReveal: true, minimalist: true, absurdist: false, breathing: true, waitMode: 'pop', glitch: false, cloaks: false, dev: false, volume: { master: 1, music: 1, effects: 1, voice: 1 } });
+  expect(JSON.parse(localStorage.getItem('parallang.display'))).toEqual({ panelOpacity: 0.3, tiltLook: false, voices: true, narrator: true, narratorVoice: 'Algenib', music: true, beginner: true, immersion: 1, immersionAuto: true, level: null, light: false, checking: 'strict', streamlined: true, follow: true, wordReveal: true, minimalist: true, absurdist: false, breathing: true, waitMode: 'pop', wait: 'pop', glitch: false, cloaks: false, dev: false, volume: { master: 1, music: 1, effects: 1, voice: 1 } });
   expect(screen.getByRole('dialog', { name: 'Settings' })).toBeTruthy();
   expect(fetchMock.mock.calls.length).toBe(requests);
   await user.click(screen.getByRole('button', { name: 'Close' }));
@@ -140,8 +140,8 @@ test('the box on the dungeon screen switches the preference and stores it', asyn
   render(<App />);
   await openMenu(user, 'Settings');
   await user.click(screen.getByLabelText('Tilt to look'));
-  expect(useGameStore.getState().display).toEqual({ panelOpacity: 0.7, tiltLook: true, voices: true, narrator: true, narratorVoice: 'Algenib', music: true, beginner: true, immersion: 1, immersionAuto: true, level: null, light: true, strict: false, streamlined: true, follow: true, wordReveal: true, minimalist: true, absurdist: false, breathing: true, waitMode: 'pop', glitch: false, cloaks: false, dev: false, volume: { master: 1, music: 1, effects: 1, voice: 1 } });
-  expect(JSON.parse(localStorage.getItem('parallang.display'))).toEqual({ panelOpacity: 0.7, tiltLook: true, voices: true, narrator: true, narratorVoice: 'Algenib', music: true, beginner: true, immersion: 1, immersionAuto: true, level: null, light: true, strict: false, streamlined: true, follow: true, wordReveal: true, minimalist: true, absurdist: false, breathing: true, waitMode: 'pop', wait: 'pop', glitch: false, cloaks: false, dev: false, volume: { master: 1, music: 1, effects: 1, voice: 1 } });
+  expect(useGameStore.getState().display).toEqual({ panelOpacity: 0.7, tiltLook: true, voices: true, narrator: true, narratorVoice: 'Algenib', music: true, beginner: true, immersion: 1, immersionAuto: true, level: null, light: false, checking: 'strict', streamlined: true, follow: true, wordReveal: true, minimalist: true, absurdist: false, breathing: true, waitMode: 'pop', glitch: false, cloaks: false, dev: false, volume: { master: 1, music: 1, effects: 1, voice: 1 } });
+  expect(JSON.parse(localStorage.getItem('parallang.display'))).toEqual({ panelOpacity: 0.7, tiltLook: true, voices: true, narrator: true, narratorVoice: 'Algenib', music: true, beginner: true, immersion: 1, immersionAuto: true, level: null, light: false, checking: 'strict', streamlined: true, follow: true, wordReveal: true, minimalist: true, absurdist: false, breathing: true, waitMode: 'pop', wait: 'pop', glitch: false, cloaks: false, dev: false, volume: { master: 1, music: 1, effects: 1, voice: 1 } });
   expect(screen.getByLabelText('Tilt to look').checked).toBe(true);
   await user.click(screen.getByLabelText('Tilt to look'));
   expect(useGameStore.getState().display.tiltLook).toBe(false);
@@ -177,7 +177,7 @@ test('the voices box on the dungeon screen switches the preference and stores it
   await openMenu(user, 'Settings');
   expect(speech.speaker.prime).toHaveBeenCalledOnce(); // the first tap on the page
   await user.click(screen.getByLabelText('Character voices'));
-  expect(useGameStore.getState().display).toEqual({ panelOpacity: 0.7, tiltLook: false, voices: false, narrator: true, narratorVoice: 'Algenib', music: true, beginner: true, immersion: 1, immersionAuto: true, level: null, light: true, strict: false, streamlined: true, follow: true, wordReveal: true, minimalist: true, absurdist: false, breathing: true, waitMode: 'pop', glitch: false, cloaks: false, dev: false, volume: { master: 1, music: 1, effects: 1, voice: 1 } });
+  expect(useGameStore.getState().display).toEqual({ panelOpacity: 0.7, tiltLook: false, voices: false, narrator: true, narratorVoice: 'Algenib', music: true, beginner: true, immersion: 1, immersionAuto: true, level: null, light: false, checking: 'strict', streamlined: true, follow: true, wordReveal: true, minimalist: true, absurdist: false, breathing: true, waitMode: 'pop', glitch: false, cloaks: false, dev: false, volume: { master: 1, music: 1, effects: 1, voice: 1 } });
   expect(JSON.parse(localStorage.getItem('parallang.display')).voices).toBe(false);
   await user.click(screen.getByLabelText('Character voices'));
   expect(useGameStore.getState().display.voices).toBe(true);
@@ -258,25 +258,9 @@ test('Settings says when the browser cannot play the music', () => {
   expect(screen.getByText('This browser cannot play it.')).toBeTruthy();
 });
 
-// Round 129: beginner mode.
-test('"Beginner mode" is ticked by default, says what it does, and the box on the screen stores the choice', async () => {
-  const user = userEvent.setup();
-  vi.stubGlobal('fetch', vi.fn(async () => new Promise(() => {})));
-  useGameStore.setState({ settingsOpen: false, error: null, display: { panelOpacity: 0.7, tiltLook: false, voices: true, narrator: true, narratorVoice: 'Algenib', music: false, beginner: true, immersion: 1, immersionAuto: true, level: null, light: false } });
-  render(<App />);
-  await openMenu(user, 'Settings');
-  const box = screen.getByLabelText('Beginner mode');
-  expect(box.checked).toBe(true);
-  expect(screen.getByText(/corrected for you and costs one heart; you move on/)).toBeTruthy();
-  await user.click(box);
-  expect(useGameStore.getState().display.beginner).toBe(false);
-  expect(JSON.parse(localStorage.getItem('parallang.display')).beginner).toBe(false);
-  await user.click(screen.getByLabelText('Beginner mode'));
-  expect(useGameStore.getState().display.beginner).toBe(true);
-});
-
-// Round 153 (issue #1): strict or light checking.
-test('"How answers are checked" is Strict unless Light is picked; the choice is stored and Beginner mode steps back', async () => {
+// 2026-12-05 (the owner): strict checking is the duel's and the default; Beginner mode is no longer offered (every
+// strict answer is corrected, and only an answer that does not do what was asked costs a heart).
+test('"How answers are checked" is Strict unless Light is picked; the choice is stored; no Beginner mode', async () => {
   const user = userEvent.setup();
   vi.stubGlobal('fetch', vi.fn(async () => new Promise(() => {})));
   useGameStore.setState({ settingsOpen: false, error: null, display: { panelOpacity: 0.7, tiltLook: false, voices: true, narrator: true, narratorVoice: 'Algenib', music: false, beginner: true, immersion: 1, immersionAuto: true, level: null, light: false }, language: { code: 'it', name: 'Italian', tag: 'it-IT' } });
@@ -284,15 +268,14 @@ test('"How answers are checked" is Strict unless Light is picked; the choice is 
   await openMenu(user, 'Settings');
   expect(screen.getByRole('group', { name: 'How answers are checked' })).toBeTruthy();
   expect(screen.getByRole('radio', { name: 'Strict' }).checked).toBe(true);
-  expect(screen.getByText(/Strict: each answer is marked against what the conversation asks for/)).toBeTruthy();
+  expect(screen.getByText(/every conversation is a sword duel, three hearts each/)).toBeTruthy();
+  expect(screen.queryByLabelText('Beginner mode')).toBeNull();
   await user.click(screen.getByRole('radio', { name: 'Light' }));
   expect(useGameStore.getState().display.light).toBe(true);
-  expect(JSON.parse(localStorage.getItem('parallang.display')).light).toBe(true);
-  expect(screen.getByText(/Light: nothing is marked\. The character works out what you meant, you are shown it in Italian/)).toBeTruthy();
-  expect(screen.getByLabelText('Beginner mode').disabled).toBe(true);
+  expect(JSON.parse(localStorage.getItem('parallang.display')).checking).toBe('light');
+  expect(screen.getByText(/Light: nothing is marked\. Every answer parries/)).toBeTruthy();
   await user.click(screen.getByRole('radio', { name: 'Strict' }));
   expect(useGameStore.getState().display.light).toBe(false);
-  expect(screen.getByLabelText('Beginner mode').disabled).toBe(false);
 });
 
 // Round 195: the tree models are always on; Settings has no switch for them, and an old stored choice is dropped.

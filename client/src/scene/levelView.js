@@ -16,6 +16,7 @@ import {
 } from 'three';
 import { ATMOSPHERE, PRESETS, TA_PROHM, atmosphereFor, createFigure, createMannequin, createStandIn, wardrobeSeed, createPS1Pipeline, createWeatherEffects, createWorld, micromortHeightAt, taProhmHeightAt } from '@parallang/aesthetic';
 import { linesFor } from './lines.js';
+import { createDuel } from './duel.js';
 import { currentWeather, onWeatherPin } from './weatherClock.js';
 import { createDirector, pathPoints } from './director.js';
 import { freeRect } from './insets.js';
@@ -151,7 +152,7 @@ function beacon([x, z], heightAt) {
 // (shortened by mist in the proportion the road's is). Without a seed the level keeps its fixed preset, as before.
 const GLITCH_SWAY = 0.12; // round 205: the most the wind may tear at a level's leaves; in a gale they would fill the whole view
 const CLOUDS_BELOW = 45; // metres of camera over its target above which the low clouds are hidden: the map is seen from above
-export function createLevelView(canvas, { dungeon, onArrive = () => {}, onThunder = () => {}, reducedMotion = false, seed = null, now = () => Date.now(), glitch = false } = {}) {
+export function createLevelView(canvas, { dungeon, onArrive = () => {}, onThunder = () => {}, onWound = () => {}, reducedMotion = false, seed = null, now = () => Date.now(), glitch = false } = {}) {
   const level = LEVELS[dungeon.level];
   if (!level) throw new Error(`No level view for "${dungeon.level}"`);
   const renderer = new WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
@@ -207,6 +208,10 @@ export function createLevelView(canvas, { dungeon, onArrive = () => {}, onThunde
   markers.add(...patches.map((patch) => patch.group), ...ribbons.map((ribbon) => ribbon.mesh), ...beacons.filter(Boolean).map((b) => b.group), ...figures.filter(Boolean).map((figure) => figure.group));
   for (const b of beacons.filter(Boolean)) for (const child of b.group.children) child.renderOrder = 10;
   world.scene.add(markers);
+  // 2026-12-05 (the owner): the duel with the character at the site the camera holds at (duel.js). The level's figures
+  // turn their +z to the camera.
+  const duel = createDuel({ scene: world.scene, camera, materials: world.materials, frame: () => ({ ...freeRect(insets, size.width, size.height), viewWidth: size.width, viewHeight: size.height }), onWound: () => onWound() });
+  const duelWanted = { on: false, active: false, beatId: null, down: false };
   // Which sites the fog hides, by id (setProgress). Before the first report nothing is hidden.
   let hidden = new Set();
   const siteAnchors = dungeon.sites.map((site) => new Vector3(site.at[0], level.heightAt(site.at[0], site.at[1]) + 1.2, site.at[1]));
@@ -335,6 +340,12 @@ export function createLevelView(canvas, { dungeon, onArrive = () => {}, onThunde
       b.ring.scale.setScalar(1 + 0.35 * b.flare);
     });
 
+    const atSite = (mode === 'approach' || mode === 'walk') && director.arrived;
+    const opponent = duelWanted.on && atSite ? figures[director.site] : null;
+    duel.setOpponent(opponent?.group ?? null, { facing: 'z', height: opponent?.height ?? 1.85 });
+    duel.setActive(Boolean(opponent) && duelWanted.active);
+    if (opponent && duelWanted.down && duel.state.down === null && !duel.state.exchange) duel.play({ down: true });
+    duel.update(dt);
     world.update(dt, camera);
     pipeline.render(world.scene, camera);
     placeLabels();
@@ -471,8 +482,16 @@ export function createLevelView(canvas, { dungeon, onArrive = () => {}, onThunde
     /** Round 204: the weather showing (null without a seed) and what its effects show, for tests and the console. */
     get weather() { return weather; },
     get effects() { return effects ? { ...effects.state } : null; },
+    /** 2026-12-05 (the owner): the duel, as the road's view takes it (roadView.js setDuel). */
+    setDuel({ on = false, active = false, beatId = null, deflected = true, struck = false, won = false, down = false } = {}) {
+      const fresh = beatId !== null && beatId !== duelWanted.beatId;
+      Object.assign(duelWanted, { on: Boolean(on), active: Boolean(active), beatId, down: Boolean(down) });
+      if (on && fresh) duel.play({ deflected, struck, won });
+    },
+    get duel() { return duel.state; },
     dispose() {
       disposed = true;
+      duel.dispose();
       unpin();
       cancelAnimationFrame(raf);
       canvas.removeEventListener('webglcontextlost', onContextLost);

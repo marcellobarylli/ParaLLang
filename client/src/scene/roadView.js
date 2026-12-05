@@ -6,6 +6,7 @@
 // The landscape and its graph are the server's own functions (server/src/road/terrain.js and graph.js), bundled
 // here: the seed the server sends, and from round 213 the pulls (pulls.js), are all the client needs to stand on the
 // same ground.
+import { createDuel } from './duel.js';
 import { CircleGeometry, Color, Euler, Group, Matrix4, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Quaternion, Scene, Vector3, WebGLRenderer } from 'three';
 import { ENDLESS, atmosphereFor, chunkHeightAt, createEndlessWorld, createCeleryMan, createFollower, createHole, createLandmark, createMushrooms, createPS1Pipeline, createStandIn, createTrack, createTaProhmRuin, createWeatherEffects, createFigure, createMannequin, loadModels, wardrobeSeed } from '@parallang/aesthetic';
 import { RUINS_SHOWN, RUIN_SITE, ruinSite, withRuins } from './ruinSite.js';
@@ -93,7 +94,7 @@ const hollowSpread = (spacing = 1) => {
  *                        landscape (farLand.js) fills the view beyond the built ground; once the camera is down
  *                        that sheet is thrown away.
  */
-export function createRoadView(canvas, { seed, spacing = 1, pulled = [], ruins: ruinsAtStart = [], onArrive = () => {}, onRisen = () => {}, onThunder = () => {}, onDescended = () => {}, onAscended = () => {}, onFinaleLine = () => {}, onFinaleLanded = () => {}, onFinaleEnded = () => {}, reducedMotion = false, cloaks: cloaksAtStart = false, now = () => Date.now() } = {}) {
+export function createRoadView(canvas, { seed, spacing = 1, pulled = [], ruins: ruinsAtStart = [], onArrive = () => {}, onRisen = () => {}, onThunder = () => {}, onDescended = () => {}, onAscended = () => {}, onFinaleLine = () => {}, onFinaleLanded = () => {}, onFinaleEnded = () => {}, onWound = () => {}, reducedMotion = false, cloaks: cloaksAtStart = false, now = () => Date.now() } = {}) {
   // Round 213 (issue #23): the land with the pulls the learner has watched; a new pull is a new view.
   const land = landOf(seed, pulled, spacing); // round 255: the graph's spacing
   const { terrain, graph } = land;
@@ -145,6 +146,9 @@ export function createRoadView(canvas, { seed, spacing = 1, pulled = [], ruins: 
   // the same sky). The light is set a few times a second; the rain, the stars and the rest every frame.
   const effects = createWeatherEffects(world, { terrain, reducedMotion });
   // Round 244: flocks of boids, slow, round the camera; they keep off the ground, the trees and the mushrooms.
+  // 2026-12-05 (the owner): the duel: the player's sword in first person and the character's in its hand (duel.js).
+  const duel = createDuel({ scene: world.scene, camera, materials: world.materials, frame: () => ({ ...freeRect(insets, size.width, size.height), viewWidth: size.width, viewHeight: size.height }), onWound: () => onWound() });
+  const duelWanted = { on: false, active: false, beatId: null, down: false };
   const boids = createBoids(world, { obstacles: land.mushrooms, seed: Math.floor(Math.random() * 0x7fffffff) }); // new flocks each view
   let weather = currentWeather(seed, now());
   let sinceLight = Infinity;
@@ -806,6 +810,14 @@ export function createRoadView(canvas, { seed, spacing = 1, pulled = [], ruins: 
         onRisen();
       }
     }
+    // 2026-12-05: the duel with the character at the player's site, while its conversation is up (not in a cutscene).
+    if (duelWanted.on && !cine && !fin) {
+      const figure = figures.get(at);
+      duel.setOpponent(figure?.kind === 'figure' ? figure.group : null, { facing: 'x', height: figure?.height ?? 1.85 });
+    } else duel.setOpponent(null);
+    duel.setActive(duelWanted.on && duelWanted.active && !cine && !fin);
+    if (duelWanted.on && duelWanted.down && duel.state.opponent && duel.state.down === null && !duel.state.exchange) duel.play({ down: true });
+    duel.update(dt);
     boids.update(dt, camera);
     world.update(dt, camera);
     pipeline.render(world.scene, camera);
@@ -976,6 +988,17 @@ export function createRoadView(canvas, { seed, spacing = 1, pulled = [], ruins: 
       }
       talk.beatId = beatId;
     },
+    /**
+     * 2026-12-05 (the owner): the duel. `on` while the conversation at the player's site is up, `active` while it goes
+     * on (the swords drawn); a new `beatId` plays one exchange ({ deflected, struck, won }); `down` shows the character
+     * beaten (a duel won before the view was made).
+     */
+    setDuel({ on = false, active = false, beatId = null, deflected = true, struck = false, won = false, down = false } = {}) {
+      const fresh = beatId !== null && beatId !== duelWanted.beatId;
+      Object.assign(duelWanted, { on: Boolean(on), active: Boolean(active), beatId, down: Boolean(down) });
+      if (on && fresh) duel.play({ deflected, struck, won });
+    },
+    get duel() { return duel.state; },
     setInsets(next) {
       for (const side of Object.keys(insetTarget)) insetTarget[side] = Math.max(0, Number(next?.[side]) || 0);
       if (!insetsSet) Object.assign(insets, insetTarget);
@@ -1013,6 +1036,7 @@ export function createRoadView(canvas, { seed, spacing = 1, pulled = [], ruins: 
       farLand?.dispose();
       dropHollow(); spores.dispose(); daylight.geometry.dispose(); daylight.material.dispose(); // round 255
       endFinale(); blackSheet.geometry.dispose(); blackSheet.material.dispose(); // round 256
+      duel.dispose();
       canvas.removeEventListener('webglcontextlost', onContextLost);
       world.scene.traverse((object) => {
         object.geometry?.dispose?.();

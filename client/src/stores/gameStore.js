@@ -793,7 +793,7 @@ export function createGameStore({ api: givenApi, storage: baseStorage = browserS
       // Round 129: beginner mode, sent with each answer.
       setBeginner: (on) => set({ display: persist({ ...get().display, beginner: on !== false }) }),
       // Round 153: strict or light checking of answers, sent with each answer.
-      setLight: (on) => set({ display: persist({ ...get().display, light: on === true }) }), // round 198: light is the default
+      setLight: (on) => set({ display: persist({ ...get().display, light: on === true }) }), // 2026-12-05: strict is the default again
       setFollow: (on) => set({ display: persist({ ...get().display, follow: on !== false }) }),
       setWordReveal: (on) => set({ display: persist({ ...get().display, wordReveal: on !== false }) }),
       // The owner (2026-12-05): Minimalist (no narration; the lines in the hosted voice) and Absurdist. The server reads
@@ -940,7 +940,7 @@ export function createGameStore({ api: givenApi, storage: baseStorage = browserS
         try {
           // Round 129: beginner mode travels with the answer (the server grades strictly without it).
           // Round 153: so does light mode, in which the server checks nothing; it takes the place of beginner mode.
-          const result = await api.sendDialogue(learnerId, { encounterId, version, attemptId: attemptId(), message: text, ...(chat ? { chat: true } : state.encounter.gate === true ? { beginner: true } : state.display?.light === true ? { light: true } : state.display?.beginner !== false ? { beginner: true } : {}), /* round 242: a gate is always strict */ ...(immersionOf(state) !== null ? { immersion: immersionOf(state) } : {}) });
+          const result = await api.sendDialogue(learnerId, { encounterId, version, attemptId: attemptId(), message: text, ...(chat ? { chat: true } : { duel: true, ...(state.encounter.gate !== true && state.display?.light === true ? { light: true } : {}) }), /* 2026-12-05: every answer is an exchange of the duel; round 242: a gate is always strict */ ...(immersionOf(state) !== null ? { immersion: immersionOf(state) } : {}) });
           if (epoch !== requestEpoch || get().learnerId !== learnerId || get().encounter?.version !== version) return;
           // A chat after the end: only the conversation grows.
           if (chat) { set({ encounter: result.encounter, spellbook: withSpellbook(result.spellbook), assessment: null, isLoading: false, pendingInput: null, draft: '' }); return; }
