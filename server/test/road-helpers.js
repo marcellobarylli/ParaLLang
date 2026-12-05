@@ -35,6 +35,17 @@ export class RoadProvider extends PassingProvider {
       const passed = said && !this.spoil.has(objective.id);
       return { objective_id: objective.id, passed, attempted: said, feedback: passed ? `Passed ${objective.id}.` : `Keep working on ${objective.id}.`, vocabulary_evidence: passed ? evidence : [] };
     });
+    // 2026-12-05: the duel's judge. An objective said is met; an answer meeting one, or with no English in it, answers
+    // the line; an interrogative word of Italian, or a question mark, asks a question.
+    if (/sword duel fought with words/.test(system)) {
+      const asked = /\?|\b(come|dove|quando|perch[eé]|chi|cosa|quanto|quale)\b/i.test(answer);
+      const answered = results.some((result) => result.attempted) || !/\b(the|is|not|you|I)\b/i.test(answer);
+      return {
+        objective_results: results.map((result) => ({ ...result, met: result.attempted && !this.spoil.has(result.objective_id) })),
+        answered_line: answered, asked_question: asked, question: asked ? answer : null,
+        overall_feedback: 'Fixture assessment applied.', correction: null, correction_translation: null,
+      };
+    }
     // The strict grader's schema has neither `attempted` nor a correction; the beginner's has both.
     if (!/complete beginner|gate of the curriculum/.test(system)) return { objective_results: results.map(({ attempted, ...result }) => result), overall_feedback: 'Fixture assessment applied.' };
     const corrected = this.correct && results.some((result) => result.attempted && !result.passed);

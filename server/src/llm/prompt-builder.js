@@ -143,6 +143,9 @@ export function buildNarrationMessages({
   // The owner (2026-12-05): the player's Minimalist and Absurdist switches ({ minimalist, absurdist }, server/src/style.js).
   // Without them (null) the prompt is byte for byte as before.
   style = null,
+  // 2026-12-05 (the owner): the encounter as a sword duel: what this exchange did ({ exchange, foe, player, ending },
+  // encounter/duel.txt). Without it the prompt is byte for byte as before.
+  duel = null,
 }) {
   const voice = styleOf(styleGuide, style);
   const conversation = conversationRules(level, { enemy: { name: character.name }, language: { name: language.name } }, voice.humour);
@@ -195,6 +198,7 @@ export function buildNarrationMessages({
   }
   if (continuation) turnData.earlier_conversation = continuation.lines;
   if (playerInput !== null && earlierNarration.length) turnData.earlier_narration = earlierNarration;
+  if (duel && playerInput !== null) turnData.duel = fillTemplate(loadTemplate('encounter/duel.txt'), { enemy: { name: character.name }, language: { name: language.name }, ...duel }).trim();
   // Round 197: the world shows after the conversation is complete, in the replies of "keep chatting"
   // (encounter/world_postscript.txt); the conversation itself is about the player. Replaces round 189's world moment.
   if (postscript && playerInput !== null) turnData.world_postscript = fillTemplate(loadTemplate('encounter/world_postscript.txt'), { enemy: { name: character.name } }).trim();
@@ -231,9 +235,12 @@ export function narrativeRatio(targetRatio) {
 
 // Round 242: `gate` marks a gate of the curriculum (the legacy dungeons' tests): always strict, with a heart lost for
 // a real mistake and none for a small slip. Its grader answers in the beginner's schema.
-export function buildGradingMessages({ language, objectives, vocabularyById, conversationContext, playerInput, ordered = false, beginner = false, gate = false }) {
+export function buildGradingMessages({ language, objectives, vocabularyById, conversationContext, playerInput, ordered = false, beginner = false, gate = false, duel = false }) {
   const rubric = targetData(objectives, vocabularyById, { forms: true });
-  const system = gate
+  // 2026-12-05 (the owner): the duel's judge: objectives met by meaning, the parry and the question (language/grading_duel.txt).
+  const system = duel
+    ? fillTemplate(loadTemplate('language/grading_duel.txt'), { language: { ...language, writingRule: writingRule(language) }, rubric: JSON.stringify(rubric) })
+    : gate
     ? fillTemplate(loadTemplate('language/grading_gate.txt'), { language: { ...language, writingRule: writingRule(language) }, rubric: JSON.stringify(rubric), order: beginnerOrderLine(objectives, ordered) })
     : beginner
     ? fillTemplate(loadTemplate('language/grading_beginner.txt'), { language: { ...language, writingRule: writingRule(language) }, rubric: JSON.stringify(rubric), order: beginnerOrderLine(objectives, ordered) })

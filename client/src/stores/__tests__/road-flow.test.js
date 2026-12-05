@@ -439,3 +439,27 @@ test('a Word Pop encounter is finished like a conversation, and the road goes on
   expect(server.provider.calls.length).toBe(calls);
   expect(s().road.rails).toBeTruthy();
 });
+
+// 2026-12-05 (the owner): the duel, as the page plays it: every answer is an exchange; an answer in English that does
+// nothing asked costs a heart; three questions beat the character and finish the conversation.
+test('a duel on the road: a heart lost to an empty answer, three questions win, and the road goes on', async () => {
+  const server = createRoadServer({ duel: true });
+  const { s } = await onTheRoad({ server });
+  s().onRoadArrived();
+  await s().roadTalk();
+  expect(s().encounter.duel.hearts).toEqual({ player: { left: 3, of: 3 }, foe: { left: 3, of: 3 } });
+  await s().sendMessage('I do not know');
+  expect(s().assessment.duel).toMatchObject({ deflected: false, heartLost: true, struck: false });
+  expect(s().encounter.duel.hearts.player.left).toBe(2);
+  const beat = s().beat.id;
+  await s().sendMessage(`${server.fullAnswer(s().learnerId)} E tu, come stai?`);
+  expect(s().assessment.duel).toMatchObject({ deflected: true, struck: true });
+  expect(s().beat.id).toBe(beat + 1);
+  expect(s().encounter.state).toBe('ongoing', 'every objective met, but the character still stands');
+  await s().sendMessage('Dove abiti');
+  await s().sendMessage('Quanto costa');
+  expect(s().assessment.duel).toMatchObject({ struck: true, won: true });
+  expect(s().encounter.state).toBe('resolved');
+  expect(s().encounter.duel.hearts).toEqual({ player: { left: 2, of: 3 }, foe: { left: 0, of: 3 } });
+  await vi.waitFor(() => expect(s().road.current).toBe(null));
+});

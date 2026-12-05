@@ -321,6 +321,19 @@ textarea { font: inherit; font-size: 16px; resize: none; line-height: 1.35; over
 .correction-card { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; max-width: 100%; box-sizing: border-box; gap: .35rem; margin: .5rem 0; padding: .6rem .7rem; background: rgb(0 0 0 / .32); border: 2px solid; border-color: var(--lo) var(--hi) var(--hi) var(--lo); }
 .correction-text { margin: 0; font-size: 1.1rem; color: var(--gold); }
 .correction-note { margin: 0; font-size: .85rem; }
+/* 2026-12-05 (the owner): the duel. Both sides' hearts in the objective box, the exchange's lines under an answer, and
+   a red flash over the screen when the character's blow gets through (once a heart, half a second: no rapid flashing). */
+.duel-hearts { display: flex; flex-wrap: wrap; gap: .2rem 1.2rem; margin-top: .35rem; align-items: baseline; }
+.duel-side { display: inline-flex; gap: .4rem; align-items: baseline; font-size: .85rem; }
+.duel-side .hearts { color: #e0584f; font-size: 1.05rem; letter-spacing: .12em; }
+.duel-side.foe .hearts { color: #c9a24a; }
+.duel-rules { flex-basis: 100%; opacity: .8; }
+.duel-line p { margin: .15rem 0; }
+.duel-parried, .duel-struck, .duel-won { color: #d8c27a; font-weight: 600; }
+.duel-wounded { color: #e0584f; font-weight: 600; }
+.duel-hint { opacity: .75; font-size: .85rem; }
+.duel-wound { position: fixed; inset: 0; pointer-events: none; z-index: 40; background: radial-gradient(ellipse at center, rgba(200, 20, 20, 0) 35%, rgba(200, 20, 20, .55) 100%); animation: duel-wound .55s ease-out forwards; }
+@keyframes duel-wound { from { opacity: 1; } to { opacity: 0; } }
 .heart-lost { color: #e0584f; font-weight: 700; }
 .practice-row { display: flex; flex-direction: column; gap: .4rem; min-width: 0; }
 .practice-row textarea { display: block; width: 100%; box-sizing: border-box; min-width: 0; overflow-wrap: anywhere; }

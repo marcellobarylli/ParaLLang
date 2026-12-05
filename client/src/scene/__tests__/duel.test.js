@@ -1,0 +1,97 @@
+// @vitest-environment node
+// 2026-12-05 (the owner): the duel in the 3D views (scene/duel.js): the order of an exchange, the poses, and the rig
+// and swords put on a figure.
+import { describe, expect, test } from 'vitest';
+import { Group, Mesh, MeshBasicMaterial, PerspectiveCamera, Scene, BoxGeometry } from 'three';
+import { DUEL_TIMES, createDuel, duelTimeline, fallenPose, foePose, playerPose } from '../duel.js';
+
+const kinds = (outcome) => duelTimeline(outcome).map((event) => event.kind);
+
+describe('an exchange', () => {
+  test('the character lunges first; parried or through; then the player\'s strike when they asked; a fall on the last heart', () => {
+    expect(kinds({ deflected: true })).toEqual(['lunge', 'parry']);
+    expect(kinds({ deflected: false })).toEqual(['lunge', 'wound']);
+    expect(kinds({ deflected: true, struck: true })).toEqual(['lunge', 'parry', 'swing', 'strike']);
+    expect(kinds({ deflected: false, struck: true, won: true })).toEqual(['lunge', 'wound', 'swing', 'strike', 'fall']);
+    expect(kinds({ deflected: true, won: true })).toEqual(['lunge', 'parry'], 'no fall without a strike');
+    const times = duelTimeline({ struck: true, won: true }).map((event) => event.at);
+    expect([...times].sort((a, b) => a - b)).toEqual(times);
+    expect(Math.max(...times)).toBeLessThan(DUEL_TIMES.end);
+  });
+
+  test('the character lunges at the player when its blow lands, and recoils when struck', () => {
+    const rest = foePose(null, {}, 0);
+    expect(foePose(DUEL_TIMES.foeHit, { deflected: false }).x).toBeGreaterThan(rest.x + 0.3);
+    expect(foePose(DUEL_TIMES.foeHit, { deflected: false }).lean).toBeLessThan(-0.2);
+    const struck = foePose(DUEL_TIMES.playerHit + 0.09, { struck: true });
+    expect(struck.x).toBeLessThan(-0.2);
+    expect(struck.lean).toBeGreaterThan(0.3);
+    expect(foePose(DUEL_TIMES.end, { struck: true }).x).toBeCloseTo(0, 5);
+  });
+
+  test('a beaten character kneels and drops its sword', () => {
+    const fallen = fallenPose(5);
+    expect(fallen.y).toBeLessThan(-0.3);
+    expect(fallen.dropped).toBe(1);
+    expect(foePose(DUEL_TIMES.fall + 2, { struck: true, won: true }).dropped).toBe(1);
+  });
+
+  test('the player\'s sword rises to parry, drops when the blow gets through, and cuts across when they strike', () => {
+    const guard = playerPose(null, {}, 0);
+    const parry = playerPose(DUEL_TIMES.foeHit - 0.04, { deflected: true });
+    expect(parry.y).toBeGreaterThan(guard.y + 0.2);
+    expect(parry.roll).toBeGreaterThan(guard.roll + 0.8);
+    expect(playerPose(DUEL_TIMES.foeHit + 0.08, { deflected: false }).y).toBeLessThan(guard.y - 0.15);
+    const cut = playerPose(DUEL_TIMES.playerHit + 0.04, { struck: true });
+    expect(cut.x).toBeLessThan(-0.35);
+    expect(cut.pitch).toBeGreaterThan(1);
+    expect(playerPose(DUEL_TIMES.end, { struck: true }).x).toBeCloseTo(0, 2);
+  });
+});
+
+describe('the duel in a scene', () => {
+  const setup = () => {
+    const scene = new Scene();
+    const camera = new PerspectiveCamera(60, 0.5, 0.3, 900);
+    camera.updateProjectionMatrix();
+    const figure = new Group();
+    figure.add(new Mesh(new BoxGeometry(0.4, 1.8, 0.4)));
+    scene.add(figure);
+    const wounds = [];
+    const duel = createDuel({ scene, camera, materials: { plain: new MeshBasicMaterial() }, frame: () => ({ width: 400, height: 800, centreX: 200, centreY: 400, viewWidth: 400, viewHeight: 800 }), onWound: () => wounds.push(1) });
+    return { scene, camera, figure, duel, wounds };
+  };
+
+  test('the figure gets a rig and a sword in its hand; its own mesh is kept under the rig', () => {
+    const { figure, duel } = setup();
+    const mesh = figure.children[0];
+    duel.setOpponent(figure, { facing: 'x', height: 1.8 });
+    expect(figure.getObjectByName('duel-rig')).toBeTruthy();
+    expect(figure.getObjectByName('duel-sword')).toBeTruthy();
+    expect(mesh.parent?.parent?.name).toBe('duel-rig');
+    duel.setOpponent(null);
+    expect(figure.getObjectByName('duel-sword')).toBeUndefined();
+    duel.setOpponent(figure, { facing: 'z' }); // the rig is made once
+    expect(figure.children.length).toBe(1);
+  });
+
+  test('an exchange plays to its end: a wound calls back, the first-person sword stays in front of the eye', () => {
+    const { figure, duel, wounds, camera } = setup();
+    duel.setOpponent(figure, { height: 1.8 });
+    duel.setActive(true);
+    duel.play({ deflected: false, struck: true, won: true });
+    for (let k = 0; k < 120; k += 1) duel.update(1 / 40);
+    expect(wounds.length).toBe(1);
+    expect(duel.state.exchange).toBeNull();
+    expect(duel.state.down).toBeGreaterThan(0);
+    expect(duel.holder.visible).toBe(true);
+    const grip = duel.holder.children[0];
+    expect(grip.position.z).toBeLessThan(-camera.near); // past the near plane
+    expect(grip.position.x).toBeGreaterThan(0); // at the right
+    expect(grip.position.y).toBeLessThan(0); // and low
+    duel.setActive(false);
+    for (let k = 0; k < 40; k += 1) duel.update(1 / 40);
+    expect(duel.holder.visible).toBe(false);
+    duel.dispose();
+  });
+});

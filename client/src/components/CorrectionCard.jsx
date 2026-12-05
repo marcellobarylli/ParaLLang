@@ -71,7 +71,9 @@ export default function CorrectionCard({ correction, language, speaker = null, l
                 : 'No hearts left to lose. To get past, say it again in your reply.'}
         </p>
       )}
-      {!correction.heartLost && !correction.light && !correction.gate && (
+      {/* 2026-12-05 (the owner): in the duel a slip costs nothing; only an answer that parried nothing costs a heart. */}
+      {correction.duel && <p className="correction-note">{correction.heartLost ? `${correction.heartsLeft} ${correction.heartsLeft === 1 ? 'heart' : 'hearts'} left.` : 'Only slips: what you meant got across, and no heart is lost.'}</p>}
+      {!correction.heartLost && !correction.light && !correction.gate && !correction.duel && (
         <p className="correction-note">
           No hearts left, so this one has to be said right to move on.
           {onUse && <> <button type="button" className="text-button" onClick={() => onUse(correction.text)}>Put it in the reply box</button></>}
