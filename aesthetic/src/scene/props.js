@@ -5,8 +5,10 @@
 // it beside the character.
 //
 // A prop is built on the group's origin, the character's feet, beside the character: the character faces +x and the
-// prop stands on its left (+z), a little behind, so the camera that looks at the character sees both. One mesh in the
-// plain material, flat-shaded and vertex-coloured like the mannequins, a few hundred triangles at most.
+// prop stands on its left (-z), a little behind, so the camera that looks at the character sees both. Its right (+z) is
+// the sword hand of the duels (client/src/scene/duel.js), so a lunge does not cut through the prop. The builders below
+// lay each prop out on +z and createProp mirrors it across the character's facing. One mesh in the plain material,
+// flat-shaded and vertex-coloured like the mannequins, a few hundred triangles at most.
 import { Group, Mesh } from 'three';
 import { FIGURE_KIT } from './endless.js';
 
@@ -211,6 +213,22 @@ function fence(out) {
   box(out, C.woodPale, x + 0.12, 0.3, 1.65, 0.04, 0.63, 0.08, { turn: 0.32 });
 }
 
+// Mirrors a built prop from +z to -z: z and the normals' z change sign, and each triangle's second and third corners
+// swap, so its front still faces out.
+function toLeft(data) {
+  const sizes = { positions: 3, normals: 3, uvs: 2, colors: 3 };
+  for (const [key, size] of Object.entries(sizes)) {
+    const array = data[key];
+    if (key === 'positions' || key === 'normals') for (let k = 2; k < array.length; k += 3) array[k] = -array[k];
+    for (let start = 0; start < array.length; start += size * 3) {
+      for (let n = 0; n < size; n += 1) {
+        const [b, c] = [start + size + n, start + 2 * size + n];
+        [array[b], array[c]] = [array[c], array[b]];
+      }
+    }
+  }
+}
+
 /** The props, by the id the server names (server/src/road/props.js), each with how to build it. */
 export const PROPS = Object.freeze({ bench, table, stall, cart, signpost, lantern, fire, well, crates, fence });
 
@@ -223,6 +241,7 @@ export function createProp(materials, id) {
   if (!build) return null;
   const data = bucket();
   build(data);
+  toLeft(data);
   const group = new Group();
   group.name = `prop:${id}`;
   group.add(new Mesh(geometryFrom(data), materials.plain));

@@ -33,7 +33,9 @@ Two causes:
 
 - **Ten props** (`aesthetic/src/scene/props.js`): bench, table (two chairs, two cups), stall (awning, fruit crates),
   handcart, signpost, lamp post with lantern, fire in a ring of stones, well, crates and barrel, fence with a gate.
-  Each is one mesh in the plain material, 63 to about 360 triangles, at most 2.3 m tall, on the character's left.
+  Each is one mesh in the plain material, 63 to about 360 triangles, at most 2.3 m tall, on the character's left
+  (-z). The sword duel merged the same day puts the character's sword in its right hand (+z), and its rig leaves the
+  prop standing while the character lunges and kneels.
   `shots/` has each beside a character (`all-props.jpg` is the sheet), taken with `client/scripts/props-check.mjs`.
 - **A prop per site** (`server/src/road/props.js`). A plain role names its own (`"Stallholder: … | stall"` in
   `content/curriculum/`); otherwise the unit's subject picks (a café unit gets the table, directions the signpost);

@@ -107,7 +107,7 @@ function LinkDevice({ onLink }) {
   );
 }
 
-export default function SettingsSheet({ settings, onSave, onClose, dev = false, onDev = null, curriculum = null, onJump = null, jumping = false, spacing = 1, onSpacing = null, panelOpacity = PANEL_OPACITY.default, onPanelOpacity, tiltLook = false, onTiltLook, beginner = true, onBeginner, light = true, onLight, follow = true, onFollow = null, wordReveal = true, onWordReveal = null, minimalist = true, onMinimalist = null, absurdist = false, onAbsurdist = null, waitMode = WAIT_MODES[0].id, onWaitMode = null, glitch = false, onGlitch = null, cloaks = false, onCloaks = null, streamlined = true, onStreamlined, immersion = IMMERSION.default, onImmersion, immersionAuto = false, onImmersionAuto = null, languageName = null, music = true, onMusic, musicSupported = true, voices = true, onVoices, narrator = true, onNarrator = null, narratorVoice = NARRATOR_VOICES[0].id, onNarratorVoice = null, speechSupport = { speak: true, listen: true }, volume = null, onVolume = null, site = SITE, savedAt = null, onExportCopy = null, onImportCopy = null, saveStore = null, onLinkDevice = null }) {
+export default function SettingsSheet({ settings, onSave, onClose, dev = false, onDev = null, curriculum = null, onJump = null, jumping = false, spacing = 1, onSpacing = null, panelOpacity = PANEL_OPACITY.default, onPanelOpacity, tiltLook = false, onTiltLook, beginner = true, onBeginner, light = false, onLight, follow = true, onFollow = null, wordReveal = true, onWordReveal = null, minimalist = true, onMinimalist = null, absurdist = false, onAbsurdist = null, waitMode = WAIT_MODES[0].id, onWaitMode = null, glitch = false, onGlitch = null, cloaks = false, onCloaks = null, streamlined = true, onStreamlined, immersion = IMMERSION.default, onImmersion, immersionAuto = false, onImmersionAuto = null, languageName = null, music = true, onMusic, musicSupported = true, voices = true, onVoices, narrator = true, onNarrator = null, narratorVoice = NARRATOR_VOICES[0].id, onNarratorVoice = null, speechSupport = { speak: true, listen: true }, volume = null, onVolume = null, site = SITE, savedAt = null, onExportCopy = null, onImportCopy = null, saveStore = null, onLinkDevice = null }) {
   const immersionPercent = Math.round(clampImmersion(immersion) * 100);
   const [serverUrl, setServerUrl] = useState(settings.serverUrl);
   const [token, setToken] = useState(settings.token);
@@ -274,12 +274,12 @@ export default function SettingsSheet({ settings, onSave, onClose, dev = false, 
               <>
                 <fieldset className="setting-choice">
                   <legend>How answers are checked</legend>
-                  <label><input type="radio" name="settings-checking" checked={light} onChange={() => onLight(true)} /><span>Light</span></label>
                   <label><input type="radio" name="settings-checking" checked={!light} onChange={() => onLight(false)} /><span>Strict</span></label>
+                  <label><input type="radio" name="settings-checking" checked={light} onChange={() => onLight(true)} /><span>Light</span></label>
                 </fieldset>
                 <small>{light
-                  ? `Light: nothing is marked. The character works out what you meant, you are shown it in ${languageName ?? 'the language you are learning'}, and the conversation goes on. Each turn is quicker.`
-                  : 'Strict: each answer is marked against what the conversation asks for before the character replies.'} It applies from your next answer.</small>
+                  ? `Light: nothing is marked. Every answer parries the character's blow; a question still strikes. The character works out what you meant, you are shown it in ${languageName ?? 'the language you are learning'}, and the duel goes on. Each turn is quicker.`
+                  : `Strict (the default): every conversation is a sword duel, three hearts each. Answer in ${languageName ?? 'the language you are learning'} to parry the character's blow: slips are forgiven, and you lose a heart only when your answer does not do what was asked. Ask the character a question to strike; three strikes win.`} It applies from your next answer.</small>
               </>
             )}
             {onStreamlined && (

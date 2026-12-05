@@ -562,22 +562,22 @@ test('beginner mode: with no heart left the correction says so and can be put in
   expect(screen.getByLabelText('Your response').value).toBe('Buongiorno!');
 });
 
-test('the answer is sent as a beginner\'s while the mode is on, and plainly when it is off; off shows no hearts', async () => {
+// 2026-12-05 (the owner): every answer is an exchange of the duel; strict unless light is picked. The objective box
+// shows both sides' hearts.
+test('the answer is sent as an exchange of the duel; the box shows both sides\' hearts', async () => {
   const speech = fakeSpeech();
   const { user, store } = await openConversation(speech);
   const body = () => JSON.parse(dialogueCalls().at(-1)[1].body);
+  act(() => store.setState({ encounter: { ...store.getState().encounter, duel: { hearts: { player: { left: 2, of: 3 }, foe: { left: 1, of: 3 } } } } }));
+  expect(screen.getAllByLabelText('You: 2 of 3 hearts').length).toBeGreaterThan(0);
+  expect(screen.getAllByLabelText(/: 1 of 3 hearts$/).length).toBeGreaterThan(0);
+  expect(screen.getAllByText(/Ask .* a question to strike/).length).toBeGreaterThan(0);
   await user.type(screen.getByLabelText('Your response'), 'wrong');
   await user.click(screen.getByRole('button', { name: 'Send' }));
   await waitFor(() => expect(dialogueCalls()).toHaveLength(1));
-  expect(body().beginner).toBe(true);
-  await waitFor(() => expect(screen.getByLabelText('Your response').value).toBe(''));
-  act(() => store.getState().setBeginner(false));
-  act(() => store.setState({ encounter: { ...store.getState().encounter, hearts: { used: 0, limit: 3 } } }));
-  expect(screen.queryByLabelText(/hearts left/)).toBeNull();
-  await user.type(screen.getByLabelText('Your response'), 'wrong');
-  await user.click(screen.getByRole('button', { name: 'Send' }));
-  await waitFor(() => expect(dialogueCalls()).toHaveLength(2));
+  expect(body().duel).toBe(true);
   expect('beginner' in body()).toBe(false);
+  expect('light' in body()).toBe(false);
 });
 
 // Round 153 (issue #1): light mode. Nothing is marked: the answer goes out as `light`, and what comes back is shown as
@@ -603,6 +603,7 @@ test('light mode: the answer is sent as light and not as a beginner\'s; the repl
   await waitFor(() => expect(dialogueCalls()).toHaveLength(1));
   const body = JSON.parse(dialogueCalls()[0][1].body);
   expect(body.light).toBe(true);
+  expect(body.duel).toBe(true);
   expect('beginner' in body).toBe(false);
   await waitFor(() => expect(screen.getByLabelText('Your response').value).toBe(''));
   act(() => store.setState({

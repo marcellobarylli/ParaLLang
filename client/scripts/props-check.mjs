@@ -36,9 +36,11 @@ await game.run(async ({ page, check, shot, runtime }) => {
     await page.getByRole('button', { name: 'The Journey 2: Journathan Returns (again)' }).click({ timeout: 60000 });
     await page.waitForFunction((want) => window.__parallangRoad?.stats?.props?.some(([, prop]) => prop === want), id, { timeout: 60000 });
     await page.evaluate(() => { document.querySelector('.dock').style.visibility = 'hidden'; window.__parallangRoad.pinWeather({ phase: 0.3, rain: 0, cloud: 0.15, wind: 0.2 }); });
-    await page.waitForTimeout(9000);
-    const stats = await page.evaluate(() => ({ props: window.__parallangRoad.stats.props, triangles: window.__parallangRoad.stats.triangles }));
-    check(stats.props.some(([, prop]) => prop === id), `${id} stands at the site (scene ${stats.triangles} triangles)`);
+    // The camera comes down from above the land; wait until it stands at the site and the far land is put away.
+    await page.waitForFunction(() => { const s = window.__parallangRoad.stats; return s.mode === 'hold' && !s.high; }, null, { timeout: 60000 }).catch(() => {});
+    await page.waitForTimeout(3000);
+    const stats = await page.evaluate(() => ({ props: window.__parallangRoad.stats.props, triangles: window.__parallangRoad.stats.triangles, mode: window.__parallangRoad.stats.mode }));
+    check(stats.props.some(([, prop]) => prop === id), `${id} stands at the site (scene ${stats.triangles} triangles, camera ${stats.mode})`);
     await shot(`prop-${id}`);
   }
 });

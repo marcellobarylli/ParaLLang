@@ -34,6 +34,48 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-12-05: the encounter as a sword duel; strict by default (the owner, no round)
+
+The owner rebuilt the web client's encounters as sword duels. Topics, encounter content and curriculum units are
+unchanged; the rules of an exchange changed.
+
+- **The sword.** `createSword` in `aesthetic/src/scene/sword.js`: a 1.1 m arming sword of about 300 triangles (blade
+  with a fuller, brass crossguard and pommel, leather grip), exported from `aesthetic`.
+- **The animation.** `client/src/scene/duel.js` holds the player's sword in first person, at the lower right of the
+  free part of the screen, and puts the same sword in the hand of the character being talked to (road figures and the
+  dungeons' keepers, through a rig inserted under the figure's own group). Each answer plays one exchange: the
+  character winds up and lunges; the player's sword rises to parry (a clang where the blades meet) or drops, and the
+  blow gets through (a camera shake and a red flash at the edges of the screen); if the player asked a question, the
+  player's sword cuts across with a trail and strikes the character (sparks, the character recoils). On its last heart
+  the character kneels and drops its sword. `roadView.js` and `levelView.js` take `setDuel`.
+- **The rules.** Both sides have 3 hearts. The character's line is its attack: an answer in the language that meets an
+  open objective, or answers the line, parries it; an answer that does neither costs the player a heart. A question
+  the player asks costs the character a heart, one per answer at most. Not asking costs nothing. The duel is won when
+  the character has no hearts left; a gate also needs every objective met, and keeps round 242's heart bonus. The
+  round 174 limit of three replies does not apply. A player with no hearts left fights on (round 242: nothing resets).
+- **The judge.** `prompts/language/grading_duel.txt` (`duelGradingResponseSchema`). It is tolerant: an objective is met
+  when its meaning got across in the language, with slips, wrong endings or a few English words; it is not met only
+  when the answer is in English, means something else, or does not try. An objective met with slips closes as
+  corrected and costs nothing; the correction card says so. The judge decides whether the player asked a question by
+  the words and their order, never by punctuation, because dictation drops question marks. The narrator gets a duel
+  note (`prompts/encounter/duel.txt`) so the line shows the parry, the lunge or the wince.
+- **Strict is the default** again (`checking: 'strict'` in `parallang.display`; the older `strict` key is not read).
+  Strict and Light both duel: in Light nothing is marked, every answer parries, and the one narration call reports
+  whether a question was asked (`lightDuelTurnSchema`). The Beginner mode option is no longer shown. The duel is asked
+  for per answer (`duel: true`), so the iPhone app and requests without it play as before.
+- **The screen.** `DuelHearts` in `DialoguePanel.jsx` shows both sides' hearts and the rule line; the assessment banner
+  says what the exchange did (`DuelLine` in `DungeonScreen.jsx`).
+
+Tests pass (server 767, client 528, aesthetic 141), with new tests in `server/test/duel.test.js`,
+`client/src/scene/__tests__/duel.test.js`, `aesthetic/test/sword.test.js` and a road duel in `road-flow.test.js`.
+`client/scripts/duel-check.mjs` played a road duel in headless Chromium at phone size (parry, wound, strikes, the
+character beaten, the road going on), and `client/scripts/duel-gate-check.mjs` won Ta Prohm's gate as a duel.
+`server/scripts/duel-grading.js` sent 12 answers to the judge through the claude CLI (Sonnet): all 12 were judged by
+the prompt's rules. Dictated questions without a question mark struck ("sono di londra e tu dove abiti", "di dove sei
+tu"); slips parried ("sto bene grazzie", "come si chiama tu"); English answers and "banana" did not parry. A question
+asked in English does not strike, as the prompt says. **Not seen on a phone.** **Merged to `main` and
+deployed** on the owner's word.
+
 ## Addendum 2026-12-05: a prop at each site, and the conversation stays beside it (the owner, no round)
 
 The owner saw road characters describe tables, candles, rooms and bridges that the site does not show. 100 Sonnet
@@ -43,7 +85,8 @@ list, form, ledger or pencil, 20 a shop or door, 17 an inn or café building. Th
 
 - **Ten props** in `aesthetic/src/scene/props.js` (bench, table, stall, cart, signpost, lantern, fire, well, crates,
   fence), each one mesh of 63 to about 360 triangles. The web client stands the site's prop on the character's left
-  (`client/src/scene/roadView.js`); `client/scripts/props-check.mjs` took a shot of each.
+  (`client/src/scene/roadView.js`), away from the duel's sword hand; the duel's rig leaves it standing
+  (`client/src/scene/duel.js`). `client/scripts/props-check.mjs` took a shot of each.
 - **A prop per site** (`server/src/road/props.js`): the plain role's own (`"… | stall"` in `content/curriculum/`), else
   one for the unit (a café unit gets the table), else one drawn for the site. The offer carries `prop`.
 - **The prompt** says the conversation is out of doors, the prop is the only made thing there, and the character's hands
@@ -51,7 +94,7 @@ list, form, ledger or pencil, 20 a shop or door, 17 an inn or café building. Th
 
 A re-audit of 50 conversations on the same plans, with scripted replies: list or form 2%, shop or door 2%, inn or café
 6% (three "I run a café in the next village" at a table), and all 50 name their own prop
-([playtest](docs/playtests/2026-12-05-scene-props/README.md)). Tests pass (server 764, client 522, aesthetic 140). The
+([playtest](docs/playtests/2026-12-05-scene-props/README.md)). Tests pass (server 770, client 529, aesthetic 144). The
 props were seen in headless Chromium, not on a phone. **Merged to `main` and deployed** on the owner's word.
 
 ## Addendum 2026-12-05: the hub card in minimalist and plain mode (the owner, no round)

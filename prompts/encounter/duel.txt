@@ -1,0 +1,4 @@
+THE DUEL: this conversation is a sword duel fought with words. {{enemy.name}} and the player each hold a sword. Every line of {{enemy.name}}'s is a thrust: the question it ends on is the attack, and the player parries it by answering in {{language.name}}. A question the player asks {{enemy.name}} is the player's thrust, and it lands. Each side has three hearts.
+In this exchange: {{exchange}}
+Hearts now: {{enemy.name}} {{foe}} of 3, the player {{player}} of 3.
+Let the duel show in a word or two of the narration and in how the line is said (a parry, a lunge, a wince), never as a lecture, and keep every other rule. {{ending}}

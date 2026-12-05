@@ -16,7 +16,10 @@ export const cleanUp = () => { for (const dir of dirs.splice(0)) rmSync(dir, { r
 
 /** A server with an empty save directory. `seed` fixes the landscape of a new road. */
 // Round 175: `titleSeeds` lets a new road take the seed the title screen proposes; without it every road is `seed`'s.
-export function createRoadServer({ seed = 4242, titleSeeds = false } = {}) {
+// 2026-12-05: the page asks for the duel with every answer (`duel: true`). The flows of the road are tested under the
+// rules before it (a conversation complete on its answers), so the request is passed on without it; `duel: true` keeps
+// it, for the tests of the duel itself.
+export function createRoadServer({ seed = 4242, titleSeeds = false, duel = false } = {}) {
   content ??= loadGameContent({ language: 'it' });
   const saveDir = mkdtempSync(join(tmpdir(), 'parallang-client-road-'));
   dirs.push(saveDir);
@@ -31,7 +34,7 @@ export function createRoadServer({ seed = 4242, titleSeeds = false } = {}) {
     recruit: (learnerId, encounterId) => service.recruit(learnerId, { encounterId }),
     startEncounter: (learnerId, { restart = false, encounterId = null, dungeonId = null, road = false, immersion = null } = {}) => service.startEncounter(learnerId, { restart, encounterId, dungeonId, road, immersion }),
     currentEncounter: (learnerId) => service.currentEncounter(learnerId),
-    sendDialogue: (learnerId, payload) => service.submitDialogue(learnerId, payload),
+    sendDialogue: (learnerId, { duel: asked, ...payload }) => service.submitDialogue(learnerId, duel ? { ...payload, duel: asked } : { ...payload, ...(payload.light || payload.chat ? {} : { beginner: true }) }),
     finishPop: (learnerId, payload) => service.finishPop(learnerId, payload), // round 257
     revealHelp: (learnerId, payload) => service.revealEncounterHelp(learnerId, payload),
     getSpellbook: (learnerId) => service.getSpellbook(learnerId),

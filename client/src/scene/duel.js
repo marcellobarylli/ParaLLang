@@ -1,0 +1,402 @@
+// 2026-12-05 (the owner): the encounter as a sword duel, as the 3D views show it. The player holds a sword in first
+// person (no arm: the sword moves as if an unseen hand held it) at the lower right of the free part of the screen;
+// the character talked to holds the same sword (aesthetic sword.js) in its right hand.
+//
+// Each answer is one exchange (`play`): the character lunges (its line was the attack); the player's sword parries it
+// with a clang of sparks, or misses and the screen flashes red and shakes (a heart lost). If the player asked a
+// question their sword swings across the screen and strikes the character, who recoils with a burst of sparks; on its
+// last heart it sinks to its knees and drops its sword. Between exchanges both stand on guard.
+//
+// The figures are single meshes, so a figure's animations move all of it: a rig is put between the figure's group and
+// its children (`riggedOf`), its +x the way the figure faces, and the sword hangs from the hand inside it. The views
+// set the figure's group's own place, turn and scale every frame; the rig only adds to them.
+import { AdditiveBlending, BufferGeometry, DoubleSide, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial, Vector3 } from 'three';
+import { createSword } from '@parallang/aesthetic';
+
+// Seconds of an exchange: the character's lunge lands at `foeHit`; the player's swing (when they asked a question)
+// starts at `swing` and lands at `playerHit`; a beaten character falls at `fall`; it is all over by `end`.
+export const DUEL_TIMES = Object.freeze({ foeHit: 0.42, swing: 1.05, playerHit: 1.3, fall: 1.55, end: 2.4 });
+export const DUEL_LOOK = Object.freeze({ depth: 0.62, grip: [0.74, 0.97], span: 0.5, shake: 0.06, sparks: 0.45, foeSword: 1.2, lunge: 0.85 });
+
+const clamp01 = (t) => Math.min(1, Math.max(0, t));
+const smooth = (t) => { const c = clamp01(t); return c * c * (3 - 2 * c); };
+const lerp = (a, b, t) => a + (b - a) * t;
+// A pulse: up from `a` to its peak at `b` and down to nothing by `c` (seconds).
+const pulse = (t, a, b, c) => (t <= a || t >= c ? 0 : t < b ? smooth((t - a) / (b - a)) : 1 - smooth((t - b) / (c - b)));
+
+/**
+ * The events of one exchange, in time order: [{ at, kind }], kind one of 'lunge' (the character attacks), 'parry'
+ * (the player's sword meets it) or 'wound' (it gets through), 'swing' and 'strike' (the player's question), 'fall'
+ * (the character beaten). Pure, for the tests.
+ */
+export function duelTimeline({ deflected = true, struck = false, won = false } = {}) {
+  const events = [{ at: 0, kind: 'lunge' }, { at: DUEL_TIMES.foeHit, kind: deflected ? 'parry' : 'wound' }];
+  if (struck) events.push({ at: DUEL_TIMES.swing, kind: 'swing' }, { at: DUEL_TIMES.playerHit, kind: 'strike' });
+  if (struck && won) events.push({ at: DUEL_TIMES.fall, kind: 'fall' });
+  return events;
+}
+
+/**
+ * The character's pose at `t` seconds into an exchange, in its rig's space (+x towards the player): { x, y, lean,
+ * twist, sword } with `sword` the sword's turn about the hand in the plane the player sees (radians about the rig's
+ * x: positive raises the tip to the character's right, the player's left; negative swings it across and down).
+ * `guard` is the time on guard, for the breathing sway. Pure.
+ */
+export function foePose(t, { deflected = true, struck = false, won = false } = {}, guard = 0) {
+  const sway = 0.03 * Math.sin(guard * 2.1);
+  const pose = { x: 0, y: 0, lean: sway, twist: 0.05 * Math.sin(guard * 1.3), sword: -0.45 + 0.04 * Math.sin(guard * 1.7) };
+  if (t === null) return pose;
+  // The lunge: drawn back and the sword raised high to its right (to 0.26 s), then forward with a cut down and across
+  // at the player (to foeHit), and back.
+  const wind = pulse(t, 0, 0.26, DUEL_TIMES.foeHit);
+  const lunge = pulse(t, 0.22, DUEL_TIMES.foeHit, 0.95);
+  pose.x += -0.15 * wind + DUEL_LOOK.lunge * lunge;
+  pose.lean += 0.16 * wind - 0.3 * lunge;
+  pose.sword += 1.25 * wind - 1.6 * lunge;
+  // A parried lunge is knocked back a little; one that got through follows on.
+  if (deflected) {
+    const knocked = pulse(t, DUEL_TIMES.foeHit, DUEL_TIMES.foeHit + 0.1, 0.8);
+    pose.x -= 0.12 * knocked;
+    pose.sword += 0.9 * knocked;
+  }
+  // The player's strike: knocked back, leaning away, turned aside.
+  if (struck) {
+    const hurt = pulse(t, DUEL_TIMES.playerHit, DUEL_TIMES.playerHit + 0.09, DUEL_TIMES.playerHit + (won ? 0.3 : 0.75));
+    pose.x -= 0.28 * hurt;
+    pose.lean += 0.42 * hurt;
+    pose.twist += 0.5 * hurt;
+    pose.sword += 0.6 * hurt;
+  }
+  if (struck && won) Object.assign(pose, fallenPose(t - DUEL_TIMES.fall));
+  return pose;
+}
+
+/** A beaten character, `t` seconds after it began to fall: down on its knees, bowed, the sword dropped. */
+export function fallenPose(t) {
+  const down = smooth(t / 0.7);
+  return { x: -0.1 * down, y: -0.36 * down, lean: -0.5 * down, twist: 0.15 * down, sword: -0.45, dropped: down };
+}
+
+/**
+ * The player's sword at `t` seconds into an exchange, in the camera's free frame: { x, y } offsets in fractions of
+ * the frame's height, `roll` (the blade's lean, radians, positive to the left), `pitch` (positive tips it away) and
+ * `push` (metres away from the eye). Pure.
+ */
+export function playerPose(t, { deflected = true, struck = false } = {}, guard = 0) {
+  const pose = { x: 0.004 * Math.sin(guard * 1.7), y: 0.006 * Math.sin(guard * 2.3), roll: 0.38, pitch: 0.15, push: 0 };
+  if (t === null) return pose;
+  // The parry: up and across, the blade flat in front of the face, as the lunge lands; or a moment late, and low.
+  const block = pulse(t, 0.12, DUEL_TIMES.foeHit - 0.04, 0.85);
+  if (deflected) {
+    pose.x += -0.2 * block;
+    pose.y += 0.24 * block;
+    pose.roll += 0.95 * block;
+    pose.pitch += 0.25 * block;
+  } else {
+    const late = pulse(t, DUEL_TIMES.foeHit, DUEL_TIMES.foeHit + 0.08, 0.9);
+    pose.y -= 0.18 * late;
+    pose.roll -= 0.35 * late;
+  }
+  if (struck) {
+    // The swing: drawn back up to the right, then down across to the lower left through the character, and back.
+    const back = pulse(t, DUEL_TIMES.swing, DUEL_TIMES.swing + 0.16, DUEL_TIMES.playerHit);
+    const cut = pulse(t, DUEL_TIMES.swing + 0.14, DUEL_TIMES.playerHit + 0.04, DUEL_TIMES.playerHit + 0.55);
+    pose.x += 0.06 * back - 0.42 * cut;
+    pose.y += 0.12 * back - 0.06 * cut;
+    pose.roll += -0.75 * back + 1.5 * cut;
+    pose.pitch += -0.25 * back + 1.05 * cut;
+    pose.push += 0.22 * cut;
+  }
+  return pose;
+}
+
+// The figure's rig: `turn` makes the rig's +x the way the figure faces, `anim` is moved, and `back` undoes `turn` for
+// the figure's own children. Made once per group and kept (a group made again has none).
+function riggedOf(group, facing) {
+  let rig = group.userData.duelRig;
+  if (rig) return rig;
+  const turnBy = facing === 'z' ? -Math.PI / 2 : 0; // a rotation of -90 degrees about y takes +x to +z
+  const turn = new Group();
+  turn.name = 'duel-turn';
+  turn.rotation.y = turnBy;
+  const anim = new Group();
+  anim.name = 'duel-rig';
+  const back = new Group();
+  back.rotation.y = -turnBy;
+  // A road character's prop (aesthetic props.js, named 'prop:…') stays where it stands: only the figure duels.
+  for (const child of [...group.children]) if (!child.name?.startsWith('prop:')) back.add(child);
+  anim.add(back);
+  turn.add(anim);
+  group.add(turn);
+  rig = { turn, anim, back };
+  group.userData.duelRig = rig;
+  return rig;
+}
+
+// A burst of light: a star of thin spikes and a ring, additive, drawn over everything, that swells and fades.
+function createBurst(colour) {
+  const positions = [];
+  const spikes = 10;
+  for (let k = 0; k < spikes; k += 1) {
+    const a = (k / spikes) * Math.PI * 2 + (k % 2) * 0.17;
+    const long = k % 2 ? 0.55 : 1;
+    const side = 0.09;
+    positions.push(0, 0, 0, Math.cos(a - side) * 0.18, Math.sin(a - side) * 0.18, 0, Math.cos(a) * long, Math.sin(a) * long, 0);
+    positions.push(0, 0, 0, Math.cos(a) * long, Math.sin(a) * long, 0, Math.cos(a + side) * 0.18, Math.sin(a + side) * 0.18, 0);
+  }
+  for (let k = 0; k < 24; k += 1) {
+    const [a0, a1] = [(k / 24) * Math.PI * 2, ((k + 1) / 24) * Math.PI * 2];
+    const [r0, r1] = [0.62, 0.7];
+    const p = (a, r) => [Math.cos(a) * r, Math.sin(a) * r, 0];
+    positions.push(...p(a0, r0), ...p(a1, r0), ...p(a1, r1), ...p(a0, r0), ...p(a1, r1), ...p(a0, r1));
+  }
+  const geometry = new BufferGeometry();
+  geometry.setAttribute('position', new Float32BufferAttribute(positions, 3));
+  const material = new MeshBasicMaterial({ color: colour, transparent: true, opacity: 0, blending: AdditiveBlending, depthTest: false, depthWrite: false, side: DoubleSide, fog: false });
+  const mesh = new Mesh(geometry, material);
+  mesh.renderOrder = 1002;
+  mesh.frustumCulled = false;
+  mesh.visible = false;
+  return { mesh, t: Infinity, size: 1 };
+}
+
+// The arc the player's blade leaves in the air: a crescent, additive, in the camera's frame.
+function createTrail(colour = 0xeaf2ff, from = 0.42, to = 1.08) {
+  const positions = [];
+  const steps = 16;
+  for (let k = 0; k < steps; k += 1) {
+    const [a0, a1] = [Math.PI * (from + (to - from) * (k / steps)), Math.PI * (from + (to - from) * ((k + 1) / steps))];
+    const width = (n) => 0.02 + 0.12 * Math.sin(Math.PI * n);
+    const p = (a, r) => [Math.cos(a) * r, Math.sin(a) * r, 0];
+    const [w0, w1] = [width(k / steps), width((k + 1) / steps)];
+    positions.push(...p(a0, 1), ...p(a1, 1), ...p(a1, 1 - w1), ...p(a0, 1), ...p(a1, 1 - w1), ...p(a0, 1 - w0));
+  }
+  const geometry = new BufferGeometry();
+  geometry.setAttribute('position', new Float32BufferAttribute(positions, 3));
+  const material = new MeshBasicMaterial({ color: colour, transparent: true, opacity: 0, blending: AdditiveBlending, depthTest: false, depthWrite: false, side: DoubleSide, fog: false });
+  const mesh = new Mesh(geometry, material);
+  mesh.renderOrder = 1001;
+  mesh.frustumCulled = false;
+  mesh.visible = false;
+  return mesh;
+}
+
+// The sword's material for the first-person view: the plain material's look, drawn over the scene (never hidden in a
+// wall or the ground in front of the eye). It shares the plain material's uniforms, so its light and fog follow the sky.
+function overlayMaterial(plain) {
+  const material = plain.clone();
+  if (plain.uniforms) material.uniforms = plain.uniforms;
+  Object.assign(material, { depthTest: false, depthWrite: false });
+  return material;
+}
+
+/**
+ * The duel in a view. `scene` and `camera` are the view's; `materials` the world's (the plain one). `frame()` gives
+ * the part of the screen the interface leaves free ({ width, height, centreX, centreY } in pixels) and the screen's
+ * { viewWidth, viewHeight }. `onWound` is called when the character's lunge gets through (the page flashes red).
+ *
+ *   setOpponent(group, { facing, height })  the figure talked to ('x' or 'z' for the way it faces), or null
+ *   setActive(on)                            the player's sword shown and the character on guard
+ *   play({ deflected, struck, won })         one exchange; `down: true` instead shows the character beaten at once
+ *   update(dt)                               once a frame, after the camera is placed and before the scene is drawn
+ */
+export function createDuel({ scene, camera, materials, frame, onWound = () => {} }) {
+  const holder = new Group();
+  holder.name = 'duel-first-person';
+  holder.visible = false;
+  scene.add(holder);
+  const mine = createSword(materials, { material: overlayMaterial(materials.plain) });
+  mine.mesh.renderOrder = 1000;
+  mine.mesh.frustumCulled = false;
+  const grip = new Group(); // turned and moved in the camera's frame
+  grip.add(mine.group);
+  holder.add(grip);
+  const trail = createTrail(); // round the grip, from straight up to the left: where the tip goes in the cut
+  holder.add(trail);
+  const gash = createTrail(0xff3b2f, 0.1, 0.9); // the character's blow across the screen, when it gets through
+  holder.add(gash);
+  let gashT = Infinity;
+  const clang = createBurst(0xfff1c4);
+  holder.add(clang.mesh);
+  const sparks = createBurst(0xffd27a);
+  scene.add(sparks.mesh);
+  let foe = null; // { group, rig, sword, height }
+  let active = false;
+  let shown = 0; // how far the player's sword is raised into view, 0 to 1
+  let exchange = null; // { outcome, t, fired: Set }
+  let down = null; // seconds since the character fell, or null
+  let guard = 0;
+  const shake = { t: Infinity };
+  const point = new Vector3();
+  const ray = new Vector3();
+
+  function dropFoe() {
+    if (!foe) return;
+    foe.rig.anim.position.set(0, 0, 0);
+    foe.rig.anim.rotation.set(0, 0, 0);
+    foe.rig.anim.remove(foe.sword.group);
+    foe.sword.mesh.geometry.dispose();
+    foe = null;
+  }
+
+  // A point of the free frame (fractions across and down) at `depth` metres in front of the eye, in the camera's space.
+  function inFrame(across, down, depth, out) {
+    const { width, height, centreX, centreY, viewWidth, viewHeight } = frame();
+    const px = centreX + (across - 0.5) * width;
+    const py = centreY + (down - 0.5) * height;
+    ray.set((px / viewWidth) * 2 - 1, 1 - (py / viewHeight) * 2, 0.5).applyMatrix4(camera.projectionMatrixInverse);
+    return out.copy(ray).multiplyScalar(depth / -ray.z);
+  }
+
+  function placeMine(pose) {
+    const { height, viewHeight } = frame();
+    const depth = DUEL_LOOK.depth + pose.push;
+    inFrame(DUEL_LOOK.grip[0] + pose.x, DUEL_LOOK.grip[1] - pose.y + (1 - smooth(shown)) * 0.6, depth, point);
+    grip.position.copy(point);
+    // As long as half the free frame is high, whatever the screen.
+    const frameHigh = 2 * depth * Math.tan((camera.fov * Math.PI) / 360) * (height / viewHeight);
+    grip.scale.setScalar((DUEL_LOOK.span * frameHigh) / mine.reach);
+    grip.rotation.set(-0.55 + pose.pitch, 0.25, pose.roll, 'YXZ');
+  }
+
+  function burst(effect, size) { effect.t = 0; effect.size = size; effect.mesh.visible = true; }
+  function tickBurst(effect, dt, life) {
+    if (!effect.mesh.visible) return;
+    effect.t += dt;
+    const k = effect.t / life;
+    effect.mesh.material.opacity = k < 0.25 ? 1 : 1 - smooth((k - 0.25) / 0.75);
+    effect.mesh.scale.setScalar(effect.size * (0.35 + 0.9 * smooth(k * 1.6)));
+    effect.mesh.rotation.z = effect.t * 3;
+    if (k >= 1) effect.mesh.visible = false;
+  }
+
+  function fire(kind) {
+    if (kind === 'parry') {
+      // Where the blades meet: on the way from the eye to the character's sword hand, an arm's length out.
+      if (foe) {
+        foe.group.updateMatrixWorld(true);
+        point.set(0, foe.height * 0.55, 0).applyMatrix4(foe.group.matrixWorld);
+        holder.worldToLocal(point);
+        point.multiplyScalar((DUEL_LOOK.depth + 0.1) / Math.max(0.5, -point.z));
+      } else inFrame(0.5, 0.5, DUEL_LOOK.depth + 0.1, point);
+      clang.mesh.position.copy(point);
+      burst(clang, 0.11);
+    } else if (kind === 'wound') {
+      shake.t = 0;
+      gashT = 0;
+      onWound();
+    } else if (kind === 'strike' && foe) {
+      foe.group.updateMatrixWorld(true);
+      sparks.mesh.position.set(0, foe.height * 0.62, 0).applyMatrix4(foe.group.matrixWorld);
+      burst(sparks, foe.height * DUEL_LOOK.sparks * Math.max(0.2, foe.group.scale.x));
+    }
+  }
+
+  return {
+    holder,
+    setOpponent(group, { facing = 'x', height = 1.85 } = {}) {
+      if ((foe?.group ?? null) === (group ?? null)) return;
+      dropFoe();
+      down = null;
+      if (!group) return;
+      const rig = riggedOf(group, facing);
+      const sword = createSword(materials, { scale: DUEL_LOOK.foeSword });
+      // In the right hand (the figure's right is +z in the rig), the hand where a mannequin's hangs, scaled to its height.
+      sword.group.position.set(0.13 * (height / 1.85), 0.41 * height, 0.26 * (height / 1.85));
+      sword.group.name = 'duel-sword';
+      rig.anim.add(sword.group);
+      foe = { group, rig, sword, height };
+    },
+    setActive(on) {
+      active = Boolean(on);
+      if (!active) { exchange = null; }
+    },
+    play({ deflected = true, struck = false, won = false, down: beaten = false } = {}) {
+      if (beaten) { exchange = null; down = 10; return; }
+      down = null;
+      exchange = { outcome: { deflected, struck, won }, t: 0, fired: new Set() };
+    },
+    update(dt) {
+      guard += dt;
+      shown = clamp01(shown + (active ? dt : -dt) / 0.45);
+      holder.visible = shown > 0;
+      holder.position.copy(camera.position);
+      holder.quaternion.copy(camera.quaternion);
+      holder.updateMatrixWorld(true);
+      if (exchange) {
+        exchange.t += dt;
+        for (const event of duelTimeline(exchange.outcome)) {
+          if (event.at <= exchange.t && !exchange.fired.has(event.at + event.kind)) { exchange.fired.add(event.at + event.kind); fire(event.kind); }
+        }
+        if (exchange.outcome.won && exchange.t >= DUEL_TIMES.fall) down = exchange.t - DUEL_TIMES.fall;
+        if (exchange.t >= DUEL_TIMES.end) exchange = null;
+      } else if (down !== null) down += dt;
+      const t = exchange ? exchange.t : null;
+      const outcome = exchange?.outcome ?? {};
+      // The character.
+      if (foe) {
+        const pose = down !== null && !exchange ? fallenPose(down) : foePose(t, outcome, guard);
+        const { anim } = foe.rig;
+        anim.position.set(pose.x, pose.y, 0);
+        anim.rotation.set(0, pose.twist, pose.lean);
+        const sword = foe.sword.group;
+        sword.visible = active || down !== null;
+        if (pose.dropped) {
+          // Dropped: it falls from the hand to lie on the ground at the figure's feet.
+          sword.position.set(lerp(0.13, 0.4, pose.dropped), lerp(0.41 * foe.height, 0.03, pose.dropped), lerp(0.26, 0.45, pose.dropped));
+          sword.rotation.set(lerp(-0.45, -Math.PI / 2, pose.dropped), 0, lerp(-0.3, 0, pose.dropped));
+        } else {
+          sword.position.set(0.13 * (foe.height / 1.85), 0.41 * foe.height, 0.26 * (foe.height / 1.85));
+          // About the hand: up and a little towards the player, turned in the plane the player sees by `sword`.
+          sword.rotation.set(pose.sword, 0, -0.3);
+        }
+      }
+      // The player's sword, in the camera's frame.
+      if (holder.visible) {
+        holder.position.copy(camera.position);
+        holder.quaternion.copy(camera.quaternion);
+        const pose = playerPose(t, outcome, guard);
+        placeMine(pose);
+        const cut = t === null || !outcome.struck ? 0 : pulse(t, DUEL_TIMES.swing + 0.16, DUEL_TIMES.playerHit, DUEL_TIMES.playerHit + 0.3);
+        trail.visible = cut > 0.01;
+        if (trail.visible) {
+          trail.position.copy(grip.position);
+          trail.scale.setScalar(grip.scale.x * mine.reach * 0.95);
+          trail.rotation.set(0, 0, 0);
+          trail.material.opacity = 0.75 * cut;
+        }
+      }
+      // The red gash of a blow that got through: across the screen from the upper right, fading.
+      gashT += dt;
+      gash.visible = holder.visible && gashT < 0.45;
+      if (gash.visible) {
+        inFrame(0.62, 0.3, DUEL_LOOK.depth + 0.15, point);
+        gash.position.copy(point);
+        const { height, viewHeight } = frame();
+        gash.scale.setScalar(Math.tan((camera.fov * Math.PI) / 360) * (DUEL_LOOK.depth + 0.15) * (height / viewHeight) * 1.3);
+        gash.rotation.set(0, 0, 0.9);
+        gash.material.opacity = 0.85 * (1 - smooth(gashT / 0.45));
+      }
+      tickBurst(clang, dt, 0.32);
+      tickBurst(sparks, dt, 0.45);
+      sparks.mesh.quaternion.copy(camera.quaternion);
+      // The page shakes when the lunge gets through: the camera is moved a little, this frame only.
+      shake.t += dt;
+      if (shake.t < 0.4) {
+        const k = (1 - shake.t / 0.4) * DUEL_LOOK.shake;
+        camera.position.x += (Math.random() - 0.5) * k;
+        camera.position.y += (Math.random() - 0.5) * k;
+        holder.position.copy(camera.position);
+      }
+    },
+    get state() {
+      return { active, shown, exchange: exchange ? { ...exchange.outcome, t: exchange.t } : null, down, opponent: Boolean(foe), swordInHand: Boolean(foe?.sword.group.parent) };
+    },
+    dispose() {
+      dropFoe();
+      scene.remove(holder);
+      scene.remove(sparks.mesh);
+      for (const mesh of [mine.mesh, trail, gash, clang.mesh, sparks.mesh]) { mesh.geometry.dispose(); mesh.material.dispose?.(); }
+    },
+  };
+}

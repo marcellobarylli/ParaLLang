@@ -69,6 +69,37 @@ export const beginnerGradingResponseSchema = z.object({
   correction_translation: z.string().nullable(),
 }).strict();
 
+// 2026-12-05 (the owner): the duel's judge. Each objective is `met` by its meaning (slips allowed) besides the strict
+// `passed`; `answered_line` is the parry (the character's line answered in the target language) and `asked_question`
+// the player's attack, judged by the words, since dictation drops question marks. No objective is open once all are met.
+export const duelGradingResponseSchema = z.object({
+  objective_results: z.array(z.object({
+    objective_id: z.string().min(1),
+    met: z.boolean(),
+    passed: z.boolean(),
+    attempted: z.boolean(),
+    feedback: z.string().min(1),
+    vocabulary_evidence: z.array(z.object({
+      vocabulary_id: z.string().min(1),
+      evidence: z.string().min(1),
+      quality: z.number().int().min(0).max(5),
+    }).strict()),
+  }).strict()),
+  answered_line: z.boolean(),
+  asked_question: z.boolean(),
+  question: z.string().nullable(),
+  overall_feedback: z.string().min(1),
+  correction: z.string().nullable(),
+  correction_translation: z.string().nullable(),
+}).strict();
+
+// The duel in light mode: the one reply also says whether the player asked a question (the attack).
+export const lightDuelTurnSchema = encounterResponseSchema.extend({
+  player: lightTurnSchema.shape.player.extend({
+    asked_question: z.boolean().describe('True when the player asked the character a real question of their own in the target language, judged by the words, since dictation drops question marks'),
+  }).strict(),
+}).strict();
+
 // Round 053 (backlog A10): the map card's atmosphere line. Length is checked by the service, not the schema.
 export const locationAtmosphereSchema = z.object({
   atmosphere: z.string().min(1),

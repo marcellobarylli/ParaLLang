@@ -31,12 +31,27 @@ function ObjectiveContent({ encounter, language, beginner, light }) {
       )}
       {/* The owner (2026-12-01): the one small line under the objectives. English is the game's own language. */}
       {encounter.state === 'ongoing' && <small className="objective-advice">Try to answer as much as possible in {language?.name ?? 'the language you are learning'}. You can say the rest in English.</small>}
-      {beginner && !light && encounter.hearts && (
+      {/* 2026-12-05 (the owner): the duel: both sides' hearts, and how a blow is parried and struck. */}
+      {encounter.duel && <DuelHearts duel={encounter.duel} name={name} language={language} ongoing={encounter.state === 'ongoing'} />}
+      {!encounter.duel && beginner && !light && encounter.hearts && (
         <small className="hearts" aria-label={`${encounter.hearts.limit - encounter.hearts.used} of ${encounter.hearts.limit} hearts left`}>
           {'♥'.repeat(Math.max(0, encounter.hearts.limit - encounter.hearts.used))}{'♡'.repeat(Math.min(encounter.hearts.limit, encounter.hearts.used))}
         </small>
       )}
     </>
+  );
+}
+
+const heartRow = ({ left, of }) => `${'♥'.repeat(Math.max(0, left))}${'♡'.repeat(Math.max(0, of - left))}`;
+// 2026-12-05 (the owner): the duel's hearts, the player's and the character's, and its two rules.
+export function DuelHearts({ duel, name, language, ongoing = true }) {
+  const { player, foe } = duel.hearts;
+  return (
+    <div className="duel-hearts">
+      <span className="duel-side" aria-label={`You: ${player.left} of ${player.of} hearts`}><span>You</span> <span className="hearts">{heartRow(player)}</span></span>
+      <span className="duel-side foe" aria-label={`${name}: ${foe.left} of ${foe.of} hearts`}><span>{name}</span> <span className="hearts">{heartRow(foe)}</span></span>
+      {ongoing && <small className="duel-rules">⚔ Answer in {language?.name ?? 'the language'} to parry {name}'s blow. Ask {name} a question to strike.</small>}
+    </div>
   );
 }
 
