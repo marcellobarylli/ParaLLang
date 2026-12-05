@@ -16,6 +16,8 @@ export { EFFECTS, ENDLESS, buildChunk, chunkHeightAt, createCairn, createEndless
 export { HATS, LOWER_GARMENTS, SKIN_TONES, UPPER_GARMENTS, createMannequin, outfitFor, wardrobeSeed } from './scene/wardrobe.js';
 // 2026-12-05 (the owner): the sword of the duels, held in first person and by the character.
 export { SWORD, createSword } from './scene/sword.js';
+// 2026-12-05 (the owner): the painted signs of the 3D Word Pop.
+export { SIGN, createSign, signLines } from './scene/sign.js';
 // Round 246: the villages and towns of the endless level.
 export { TOWN_MATERIALS, buildSettlement } from './scene/town.js';
 // Round 146: the endless level's sky and light at any time of day and in any weather.

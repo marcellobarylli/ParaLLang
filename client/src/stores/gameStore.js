@@ -802,6 +802,7 @@ export function createGameStore({ api: givenApi, storage: baseStorage = browserS
       setAbsurdist: (on) => set({ display: persist({ ...get().display, absurdist: on === true }) }),
       setGlitch: (on) => set({ display: persist({ ...get().display, glitch: on === true }) }), // round 205
       setCloaks: (on) => set({ display: persist({ ...get().display, cloaks: on === true }) }), // 2026-12-05
+      setThrow3d: (on) => set({ display: persist({ ...get().display, throw3d: on === true }) }), // 2026-12-05, experimental
       setDev: (on) => set({ display: persist({ ...get().display, dev: on === true }) }), // round 213: developer mode
       // Round 214: the breathing while a reply is on its way.
       setBreathingNow: (on) => { if (get().breathingNow !== (on === true)) set({ breathingNow: on === true }); }, // while it is drawn: nothing is written over it
@@ -991,6 +992,37 @@ export function createGameStore({ api: givenApi, storage: baseStorage = browserS
           await get().takeTurn(result, learnerId);
         } catch (error) {
           if (epoch === requestEpoch && get().learnerId === learnerId) set({ error: error.message, isLoading: false });
+        }
+      },
+
+      // 2026-12-05 (the owner): a word thrown home in the 3D Word Pop costs the character one more heart. It is sent
+      // once the game is over, after the answer's reply has been taken, so it names the conversation as it now is.
+      // The turn's verdict stays on the screen, its duel marked with the hit; a hit on the last heart wins.
+      duelHit: async () => {
+        const { learnerId, encounter, isLoading } = get();
+        if (!learnerId || !encounter?.duel || encounter.state !== 'ongoing' || isLoading || !(encounter.duel.hearts.foe.left > 0)) return;
+        const epoch = requestEpoch;
+        const version = encounter.version;
+        try {
+          const result = await api.duelHit(learnerId, { encounterId: encounter.id, version, attemptId: attemptId() });
+          if (epoch !== requestEpoch || get().learnerId !== learnerId || get().encounter?.version !== version) return;
+          const levelUp = takeProgression(result.progression);
+          takeGuide(result.guidebook);
+          const before = get().assessment;
+          const assessment = before
+            ? { ...before, duel: { ...(before.duel ?? {}), ...result.assessment.duel, hit: true }, ...(result.assessment.heartBonus ? { heartBonus: result.assessment.heartBonus } : {}) }
+            : result.assessment;
+          const resolved = result.encounter.state === 'resolved';
+          set({
+            encounter: result.encounter, spellbook: withSpellbook(result.spellbook), assessment,
+            xpGained: (get().xpGained ?? 0) + (Number.isInteger(result.xpGained) ? result.xpGained : 0), levelUp: levelUp || get().levelUp,
+          }); // no new beat: the exchange is not played again; a beaten character sinks where it stands
+          if (!resolved) return;
+          if (result.encounter.road) { await get().roadFinished(result, learnerId); return; }
+          backup(learnerId);
+          await (result.encounter.partyConversation ? refreshParty(learnerId) : refreshProgress(learnerId));
+        } catch {
+          // A hit that cannot be counted (the conversation moved on) is let go: it was a game played while waiting.
         }
       },
 

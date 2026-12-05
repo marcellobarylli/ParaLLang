@@ -42,7 +42,7 @@ export function duelTimeline({ deflected = true, struck = false, won = false } =
  * x: positive raises the tip to the character's right, the player's left; negative swings it across and down).
  * `guard` is the time on guard, for the breathing sway. Pure.
  */
-export function foePose(t, { deflected = true, struck = false, won = false } = {}, guard = 0) {
+export function foePose(t, { deflected = true, struck = false, won = false, critical = false } = {}, guard = 0) {
   const sway = 0.03 * Math.sin(guard * 2.1);
   const pose = { x: 0, y: 0, lean: sway, twist: 0.05 * Math.sin(guard * 1.3), sword: -0.45 + 0.04 * Math.sin(guard * 1.7) };
   if (t === null) return pose;
@@ -61,7 +61,8 @@ export function foePose(t, { deflected = true, struck = false, won = false } = {
   }
   // The player's strike: knocked back, leaning away, turned aside.
   if (struck) {
-    const hurt = pulse(t, DUEL_TIMES.playerHit, DUEL_TIMES.playerHit + 0.09, DUEL_TIMES.playerHit + (won ? 0.3 : 0.75));
+    // 2026-12-05: a critical (two hearts) knocks the character further and longer.
+    const hurt = pulse(t, DUEL_TIMES.playerHit, DUEL_TIMES.playerHit + 0.09, DUEL_TIMES.playerHit + (won ? 0.3 : critical ? 0.95 : 0.75)) * (critical ? 1.6 : 1);
     pose.x -= 0.28 * hurt;
     pose.lean += 0.42 * hurt;
     pose.twist += 0.5 * hurt;
@@ -69,6 +70,12 @@ export function foePose(t, { deflected = true, struck = false, won = false } = {
   }
   if (struck && won) Object.assign(pose, fallenPose(t - DUEL_TIMES.fall));
   return pose;
+}
+
+/** 2026-12-05: a character hit by a thrown word (the 3D Word Pop), `t` seconds after: a short jolt back. Pure. */
+export function flinchPose(t) {
+  const k = pulse(t, 0, 0.06, 0.5);
+  return { x: -0.16 * k, lean: 0.28 * k, twist: -0.3 * k };
 }
 
 /** A beaten character, `t` seconds after it began to fall: down on its knees, bowed, the sword dropped. */
@@ -210,6 +217,17 @@ export function createDuel({ scene, camera, materials, frame, onWound = () => {}
   const grip = new Group(); // turned and moved in the camera's frame
   grip.add(mine.group);
   holder.add(grip);
+  // 2026-12-05: a critical primed (an answer in the language): the blade glows gold until it is spent.
+  const glow = createSword(materials, { scale: 1.07, material: new MeshBasicMaterial({ color: 0xffc94a, transparent: true, opacity: 0, blending: AdditiveBlending, depthTest: false, depthWrite: false, side: DoubleSide }) });
+  glow.mesh.renderOrder = 1001;
+  glow.mesh.frustumCulled = false;
+  glow.group.position.y = -0.006;
+  mine.group.add(glow.group);
+  let primed = false;
+  let lowered = false; // the player's sword out of the way (the 3D Word Pop's boards are thrown)
+  let primedShown = 0;
+  let flinchT = Infinity;
+  let flinches = 0;
   const trail = createTrail(); // round the grip, from straight up to the left: where the tip goes in the cut
   holder.add(trail);
   const gash = createTrail(0xff3b2f, 0.1, 0.9); // the character's blow across the screen, when it gets through
@@ -287,7 +305,10 @@ export function createDuel({ scene, camera, materials, frame, onWound = () => {}
     } else if (kind === 'strike' && foe) {
       foe.group.updateMatrixWorld(true);
       sparks.mesh.position.set(0, foe.height * 0.62, 0).applyMatrix4(foe.group.matrixWorld);
-      burst(sparks, foe.height * DUEL_LOOK.sparks * Math.max(0.2, foe.group.scale.x));
+      const critical = exchange?.outcome?.critical === true;
+      sparks.mesh.material.color.setHex(critical ? 0xffe9a8 : 0xffd27a);
+      burst(sparks, foe.height * DUEL_LOOK.sparks * (critical ? 1.9 : 1) * Math.max(0.2, foe.group.scale.x));
+      if (critical) shake.t = 0.12; // the critical lands hard enough to be felt
     }
   }
 
@@ -310,14 +331,30 @@ export function createDuel({ scene, camera, materials, frame, onWound = () => {}
       active = Boolean(on);
       if (!active) { exchange = null; }
     },
-    play({ deflected = true, struck = false, won = false, down: beaten = false } = {}) {
-      if (beaten) { exchange = null; down = 10; return; }
+    play({ deflected = true, struck = false, won = false, critical = false, down: beaten = false } = {}) {
+      if (beaten) { exchange = null; down = 0; return; } // it sinks to its knees (won by a thrown word, or found beaten)
       down = null;
-      exchange = { outcome: { deflected, struck, won }, t: 0, fired: new Set() };
+      exchange = { outcome: { deflected, struck, won, critical }, t: 0, fired: new Set() };
     },
+    // 2026-12-05: the gold of a primed critical on the player's blade.
+    setPrimed(on) { primed = Boolean(on); },
+    setLowered(on) { lowered = Boolean(on); },
+    // 2026-12-05: the character jolted by a word thrown at it (the 3D Word Pop), with sparks where it struck.
+    flinch(at = null) {
+      if (!foe) return;
+      flinchT = 0;
+      flinches += 1;
+      foe.group.updateMatrixWorld(true);
+      if (at) sparks.mesh.position.copy(at);
+      else sparks.mesh.position.set(0, foe.height * 0.66, 0).applyMatrix4(foe.group.matrixWorld);
+      sparks.mesh.material.color.setHex(0xf6dc8c);
+      burst(sparks, foe.height * DUEL_LOOK.sparks * 0.8 * Math.max(0.2, foe.group.scale.x));
+    },
+    // The character's rig (its +x towards the player) and height, for what hangs on it (the 3D Word Pop's placard).
+    get foe() { return foe ? { group: foe.group, anim: foe.rig.anim, height: foe.height } : null; },
     update(dt) {
       guard += dt;
-      shown = clamp01(shown + (active ? dt : -dt) / 0.45);
+      shown = clamp01(shown + (active && !lowered ? dt : -dt) / 0.45);
       holder.visible = shown > 0;
       holder.position.copy(camera.position);
       holder.quaternion.copy(camera.quaternion);
@@ -335,6 +372,8 @@ export function createDuel({ scene, camera, materials, frame, onWound = () => {}
       // The character.
       if (foe) {
         const pose = down !== null && !exchange ? fallenPose(down) : foePose(t, outcome, guard);
+        flinchT += dt;
+        if (flinchT < 0.5 && down === null) { const jolt = flinchPose(flinchT); pose.x += jolt.x; pose.lean += jolt.lean; pose.twist += jolt.twist; }
         const { anim } = foe.rig;
         anim.position.set(pose.x, pose.y, 0);
         anim.rotation.set(0, pose.twist, pose.lean);
@@ -350,7 +389,10 @@ export function createDuel({ scene, camera, materials, frame, onWound = () => {}
           sword.rotation.set(pose.sword, 0, -0.3);
         }
       }
-      // The player's sword, in the camera's frame.
+      // The player's sword, in the camera's frame; gold while a critical is primed, pulsing.
+      primedShown = clamp01(primedShown + (primed ? dt : -dt) / 0.35);
+      glow.mesh.material.opacity = primedShown * (0.32 + 0.14 * Math.sin(guard * 5));
+      glow.group.visible = primedShown > 0;
       if (holder.visible) {
         holder.position.copy(camera.position);
         holder.quaternion.copy(camera.quaternion);
@@ -389,13 +431,13 @@ export function createDuel({ scene, camera, materials, frame, onWound = () => {}
       }
     },
     get state() {
-      return { active, shown, exchange: exchange ? { ...exchange.outcome, t: exchange.t } : null, down, opponent: Boolean(foe), swordInHand: Boolean(foe?.sword.group.parent) };
+      return { active, shown, exchange: exchange ? { ...exchange.outcome, t: exchange.t } : null, down, opponent: Boolean(foe), swordInHand: Boolean(foe?.sword.group.parent), primed, flinching: flinchT < 0.5, flinches };
     },
     dispose() {
       dropFoe();
       scene.remove(holder);
       scene.remove(sparks.mesh);
-      for (const mesh of [mine.mesh, trail, gash, clang.mesh, sparks.mesh]) { mesh.geometry.dispose(); mesh.material.dispose?.(); }
+      for (const mesh of [mine.mesh, glow.mesh, trail, gash, clang.mesh, sparks.mesh]) { mesh.geometry.dispose(); mesh.material.dispose?.(); }
     },
   };
 }

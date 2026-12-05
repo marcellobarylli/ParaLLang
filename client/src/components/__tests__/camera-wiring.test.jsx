@@ -525,9 +525,13 @@ test('beginner mode: the hearts, the corrected sentence with its heart, and a pr
   expect(screen.getByRole('button', { name: 'Check' }).disabled).toBe(true);
   await user.type(box, 'Buongiorno! Me chiamo Luigione. Come ti chiami?');
   await user.click(screen.getByRole('button', { name: 'Check' }));
-  // Round 201: a try that is not the sentence is green too.
-  expect(screen.getByText('✓ Yeah, pretty good. You probably said it right.').className).toContain('right');
-  expect(screen.queryByText(/Not quite/)).toBeNull();
+  // 2026-12-05: a slip passes, and is named (one word in five may be wrong); more is not yet right.
+  expect(screen.getByText(/✓ Right, with small slips/).className).toContain('right');
+  expect(screen.getByText(/✓ Right, with small slips/).textContent).toBe('✓ Right, with small slips: Mi.');
+  await user.clear(box);
+  await user.type(box, 'Buongiorno! Mi chiamo Luigione. Dove abiti?');
+  await user.click(screen.getByRole('button', { name: 'Check' }));
+  expect(screen.getByText(/Not yet\./).textContent).toBe('Not yet. Look again at Come, ti, chiami?. Try once more.');
   await user.clear(box);
   await user.type(box, 'buongiorno mi chiamo luigione come ti chiami');
   await user.click(screen.getByRole('button', { name: 'Check' }));

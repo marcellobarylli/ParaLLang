@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { sameSentence } from '../practice.js';
+import { practiceVerdict } from '../practice.js';
 import { pairSentences } from '../sentences.js';
 import SentenceText from './SentenceText.jsx';
 
@@ -8,7 +8,7 @@ import SentenceText from './SentenceText.jsx';
 // the corrected sentence): the practice is checked here in the app, sends nothing and costs nothing.
 export default function CorrectionCard({ correction, language, speaker = null, listener = null, onUse = null }) {
   const [attempt, setAttempt] = useState('');
-  const [verdict, setVerdict] = useState(null); // null, 'right' or 'near'
+  const [verdict, setVerdict] = useState(null); // null, or practiceVerdict's { verdict: 'right' | 'close' | 'off', look }
   const [listening, setListening] = useState(false);
   const boxRef = useRef(null);
   const verdictRef = useRef(null);
@@ -34,9 +34,9 @@ export default function CorrectionCard({ correction, language, speaker = null, l
   const languageName = language?.name ?? 'the target language';
   const check = (text = attempt) => {
     if (!text.trim()) return;
-    // Round 201: the practice is for trying, not for marking, and a microphone mishears: a try that is not the
-    // sentence word for word is green too, and the app says so with a straight face.
-    setVerdict(sameSentence(text, correction.text) ? 'right' : 'near');
+    // 2026-12-05 (the owner): checked, tolerantly (practiceVerdict): slips of a letter or two pass, as a microphone
+    // mishears; a wrong or missing word is named. It still costs nothing and holds nothing back.
+    setVerdict(practiceVerdict(text, correction.text));
   };
   const listen = () => {
     if (listening) { listener.stop(); return; }
@@ -71,8 +71,8 @@ export default function CorrectionCard({ correction, language, speaker = null, l
                 : 'No hearts left to lose. To get past, say it again in your reply.'}
         </p>
       )}
-      {/* 2026-12-05 (the owner): in the duel a slip costs nothing; only an answer that parried nothing costs a heart. */}
-      {correction.duel && <p className="correction-note">{correction.heartLost ? `${correction.heartsLeft} ${correction.heartsLeft === 1 ? 'heart' : 'hearts'} left.` : 'Only slips: what you meant got across, and no heart is lost.'}</p>}
+      {/* 2026-12-05 (the owner): in the duel a slip costs nothing, nor does English; only an answer that answers nothing costs a heart. */}
+      {correction.duel && <p className="correction-note">{correction.heartLost ? `${correction.heartsLeft} ${correction.heartsLeft === 1 ? 'heart' : 'hearts'} left.` : correction.english ? `Blocked in English, so no heart is lost. Said in ${languageName}, it primes a critical.` : 'Only slips: what you meant got across, and no heart is lost.'}</p>}
       {!correction.heartLost && !correction.light && !correction.gate && !correction.duel && (
         <p className="correction-note">
           No hearts left, so this one has to be said right to move on.
@@ -92,8 +92,9 @@ export default function CorrectionCard({ correction, language, speaker = null, l
         <button type="submit" className="secondary-button" disabled={!attempt.trim()}>Check</button>
         </div>
       </form>
-      {verdict === 'right' && <p ref={verdictRef} className="practice-verdict right" role="status">✓ That's it.</p>}
-      {verdict === 'near' && <p ref={verdictRef} className="practice-verdict right" role="status">✓ Yeah, pretty good. You probably said it right.</p>}
+      {verdict?.verdict === 'right' && <p ref={verdictRef} className="practice-verdict right" role="status">✓ That's it.</p>}
+      {verdict?.verdict === 'close' && <p ref={verdictRef} className="practice-verdict right" role="status">✓ Right, with small slips{verdict.look.length ? <>: <span lang={language?.tag}>{verdict.look.join(', ')}</span></> : ''}.</p>}
+      {verdict?.verdict === 'off' && <p ref={verdictRef} className="practice-verdict off" role="status">Not yet.{verdict.look.length ? <> Look again at <span lang={language?.tag}>{verdict.look.join(', ')}</span>.</> : ''} Try once more.</p>}
     </section>
   );
 }

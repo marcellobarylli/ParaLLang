@@ -1,6 +1,7 @@
 // 2026-12-05 (the owner): the duel at a gate in a legacy dungeon (levelView.js). A learner is walked along the road on
 // the server (scripted model) until Ta Prohm's gate is offered; the built client enters it in headless Chromium, the
-// keeper holds a sword, and the gate is won by three questions once every objective is met.
+// keeper holds a sword, and the gate is won once every objective is met: the full answer in Italian with a question in
+// Italian is a critical (two hearts), and one more question takes the last.
 //
 //   npm run build -w client
 //   node client/scripts/duel-gate-check.mjs [outDir]
@@ -48,13 +49,13 @@ await game.run(async ({ page, check, shot, tap, say, runtime }) => {
   const learnerId = await page.evaluate(() => localStorage.getItem('parallang.learnerId'));
   const full = () => { const session = runtime.service.encounters.get(learnerId); return runtime.service.definition(session).encounter.objectives.map((objective) => objective.accepted_examples[0]).join(' '); };
   const replies = () => page.locator('.dialogue-panel article.npc-message').count();
-  for (const text of [`${full()} E tu come stai`, 'Dove abiti', 'Quanto costa']) {
+  for (const text of [`${full()} E tu come stai`, 'Dove abiti']) {
     const before = await replies();
     await say(text);
     await page.waitForFunction((n) => document.querySelectorAll('.dialogue-panel article.npc-message').length > n, before, { timeout: 60000 });
     await page.waitForTimeout(2600);
   }
-  check((await page.locator('.duel-won').count()) === 1, 'three questions with every objective met win the gate');
+  check((await page.locator('.duel-won').count()) === 1, 'a critical and one more question, with every objective met, win the gate');
   const state = await page.evaluate(() => window.__parallangLevel.duel);
   check(state.down > 0, `the keeper is beaten (${JSON.stringify(state)})`);
   await page.evaluate(() => { document.querySelector('.dock').style.visibility = 'hidden'; });

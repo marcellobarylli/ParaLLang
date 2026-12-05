@@ -107,7 +107,7 @@ function LinkDevice({ onLink }) {
   );
 }
 
-export default function SettingsSheet({ settings, onSave, onClose, dev = false, onDev = null, curriculum = null, onJump = null, jumping = false, spacing = 1, onSpacing = null, panelOpacity = PANEL_OPACITY.default, onPanelOpacity, tiltLook = false, onTiltLook, beginner = true, onBeginner, light = false, onLight, follow = true, onFollow = null, wordReveal = true, onWordReveal = null, minimalist = true, onMinimalist = null, absurdist = false, onAbsurdist = null, waitMode = WAIT_MODES[0].id, onWaitMode = null, glitch = false, onGlitch = null, cloaks = false, onCloaks = null, streamlined = true, onStreamlined, immersion = IMMERSION.default, onImmersion, immersionAuto = false, onImmersionAuto = null, languageName = null, music = true, onMusic, musicSupported = true, voices = true, onVoices, narrator = true, onNarrator = null, narratorVoice = NARRATOR_VOICES[0].id, onNarratorVoice = null, speechSupport = { speak: true, listen: true }, volume = null, onVolume = null, site = SITE, savedAt = null, onExportCopy = null, onImportCopy = null, saveStore = null, onLinkDevice = null }) {
+export default function SettingsSheet({ settings, onSave, onClose, dev = false, onDev = null, curriculum = null, onJump = null, jumping = false, spacing = 1, onSpacing = null, panelOpacity = PANEL_OPACITY.default, onPanelOpacity, tiltLook = false, onTiltLook, beginner = true, onBeginner, light = false, onLight, follow = true, onFollow = null, wordReveal = true, onWordReveal = null, minimalist = true, onMinimalist = null, absurdist = false, onAbsurdist = null, waitMode = WAIT_MODES[0].id, onWaitMode = null, glitch = false, onGlitch = null, cloaks = false, onCloaks = null, throw3d = false, onThrow3d = null, streamlined = true, onStreamlined, immersion = IMMERSION.default, onImmersion, immersionAuto = false, onImmersionAuto = null, languageName = null, music = true, onMusic, musicSupported = true, voices = true, onVoices, narrator = true, onNarrator = null, narratorVoice = NARRATOR_VOICES[0].id, onNarratorVoice = null, speechSupport = { speak: true, listen: true }, volume = null, onVolume = null, site = SITE, savedAt = null, onExportCopy = null, onImportCopy = null, saveStore = null, onLinkDevice = null }) {
   const immersionPercent = Math.round(clampImmersion(immersion) * 100);
   const [serverUrl, setServerUrl] = useState(settings.serverUrl);
   const [token, setToken] = useState(settings.token);
@@ -364,6 +364,18 @@ export default function SettingsSheet({ settings, onSave, onClose, dev = false, 
                 <small>{cloaks
                   ? 'The characters on the road are cloaked figures with pointed hats, each in its own colour.'
                   : 'The characters on the road are mannequins, each in its own skin tone, clothes and hat. Tick this for the cloaked figures instead.'}</small>
+              </>
+            )}
+            {/* 2026-12-05 (the owner): an experiment, off unless switched on. */}
+            {onThrow3d && (
+              <>
+                <label className="setting-check" htmlFor="settings-throw3d">
+                  <input id="settings-throw3d" type="checkbox" checked={throw3d} onChange={(event) => onThrow3d(event.target.checked)} />
+                  <span>Experimental: 3D Word Pop</span>
+                </label>
+                <small>{throw3d
+                  ? 'While a reply is on its way, the word hangs on a sign on the character\'s chest and you throw the answers at it, spun to curve. A hit costs the character one more heart.'
+                  : 'Word Pop in the world itself: throw the right word at a sign on the character\'s chest while you wait. A hit costs them one more heart.'}</small>
               </>
             )}
             {/* Round 214: the breathing, on unless switched off. Round 227: one of the choices of "While you wait". Round 228: Word Pop, the default. */}

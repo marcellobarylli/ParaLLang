@@ -1,11 +1,13 @@
 // 2026-12-05 (the owner): what the duel's judge makes of an answer. Each case is one answer to a road conversation,
 // graded by the live model with the duel's judge (prompts/language/grading_duel.txt) and then by the duel's rules as
-// duelTurn applies them: parried (an objective met, or the line answered), a heart lost (neither), a question asked.
+// duelTurn applies them: blocked (the line answered, in any language: no heart lost), primed (answered in the language,
+// or an objective met: a critical is primed), asked (a question back: damage), askedInLanguage (asked in the language:
+// the critical, if primed).
 //
 //   node scripts/duel-grading.js <cases.json> [--model sonnet] [--language it] [--jobs 4] [--out results.json]
 //
 // A case: { "unit": "greetings", "line": "Ciao! Come ti chiami?", "answer": "mi chiamo Ada e tu",
-//           "expect": { "parried": true, "asked": true }, "why": "..." }
+//           "expect": { "blocked": true, "primed": true, "asked": true, "askedInLanguage": true }, "why": "..." }
 // The answer is graded against the objectives of that unit's gate conversation (composeGatePart).
 // It uses the claude CLI signed in on this machine (as scripts/gate-grading.js does); never for the game's server.
 
@@ -44,9 +46,11 @@ async function grade(item) {
   }), duelGradingResponseSchema, { schemaName: 'dialogue_assessment', temperature: 0.2 });
   const assessment = service.validateAssessment(raw, objectives, item.answer, duelGradingResponseSchema, curriculum.vocabulary.entries);
   const met = assessment.objective_results.filter((result) => result.passed || result.met || result.understood).map((result) => result.objective_id.split('__').at(-1));
-  const parried = met.length > 0 || assessment.answered_line === true;
+  const primed = met.length > 0 || assessment.answered_in_language === true;
+  const blocked = primed || assessment.answered_line === true;
   const asked = assessment.asked_question === true;
-  const got = { parried, asked };
+  const askedInLanguage = asked && assessment.question_in_language === true;
+  const got = { blocked, primed, asked, askedInLanguage };
   const agree = Object.entries(item.expect).every(([key, value]) => got[key] === value);
   return { ...item, got, agree, met, answeredLine: assessment.answered_line, question: assessment.question, correction: assessment.correction, feedback: assessment.overall_feedback };
 }

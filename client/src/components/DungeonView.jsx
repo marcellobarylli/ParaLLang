@@ -26,7 +26,7 @@ const START_TRIES = [0, 400, 1500]; // ms before each try
 const hasWebGL = () => typeof window !== 'undefined' && Boolean(window.WebGL2RenderingContext || window.WebGLRenderingContext);
 
 // Round 204: `seed` is the road's: the level then has the road's time of day and weather (levelView.js).
-export default function DungeonView({ dungeon, phase, siteIndex, walkFrom, sites = {}, insets, onArrive, closed = 0, resolved = false, beat = null, tilt = false, seed = null, onThunder = null, glitch = false, keeper = null, duel = null, onWound = null }) {
+export default function DungeonView({ dungeon, phase, siteIndex, walkFrom, sites = {}, insets, onArrive, closed = 0, resolved = false, beat = null, tilt = false, seed = null, onThunder = null, glitch = false, keeper = null, duel = null, onWound = null, throwRef = null }) {
   const canvasRef = useRef(null);
   const viewRef = useRef(null);
   const labelRefs = useRef([]);
@@ -59,6 +59,7 @@ export default function DungeonView({ dungeon, phase, siteIndex, walkFrom, sites
       }
       view.setLabels(labelRefs.current);
       viewRef.current = view;
+      if (throwRef) throwRef.current = view.wordThrow ?? null; // 2026-12-05: the 3D Word Pop
       if (typeof window !== 'undefined') window.__parallangLevel = view; // for the screenshot script and the console
       setStatus('ready');
     };
@@ -70,6 +71,7 @@ export default function DungeonView({ dungeon, phase, siteIndex, walkFrom, sites
       cancelled = true;
       clearTimeout(retry);
       viewRef.current = null;
+      if (throwRef) throwRef.current = null;
       // Round 160: a level that is left is gone: on the road no dungeon exists until one is entered.
       if (typeof window !== 'undefined' && window.__parallangLevel === view) window.__parallangLevel = undefined;
       view?.dispose();

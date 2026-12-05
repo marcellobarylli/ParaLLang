@@ -344,6 +344,7 @@ textarea { font: inherit; font-size: 16px; resize: none; line-height: 1.35; over
 .correction-card .speaker-row > p { min-width: 0; overflow-wrap: anywhere; }
 .practice-verdict { margin: 0; font-size: .9rem; }
 .practice-verdict.right { color: #8fd18a; }
+.practice-verdict.off { color: #e8b26a; }
 .listen-note { flex: none; margin: 0; padding: .4rem .75rem; font-size: .85rem; color: var(--gold); }
 .build-line { margin: .5rem 0 0; color: var(--dim); font-size: .7rem; line-height: 1.4; overflow-wrap: anywhere; }
 .build-line strong { color: var(--gold); }
@@ -689,3 +690,20 @@ textarea { font: inherit; font-size: 16px; resize: none; line-height: 1.35; over
 .finale-words span { color: var(--gold-hi); }
 .finale-translation { color: var(--ink); opacity: .8; font-style: italic; }
 .finale-backdrop { background: rgb(0 0 0 / .55); }
+
+/* 2026-12-05 (the owner): a primed critical, and one landed. */
+.duel-primed { color: #ffc94a; font-size: .78rem; letter-spacing: .02em; text-shadow: 0 0 6px rgb(255 201 74 / .55); animation: duel-primed 1.4s ease-in-out infinite; }
+@keyframes duel-primed { 50% { opacity: .55; } }
+.duel-critical { color: #ffc94a; font-weight: 700; }
+
+/* 2026-12-05 (the owner): the 3D Word Pop. The sheet fades away so the boards at the bottom of the screen are seen; a
+   see-through layer over everything takes the thumb. */
+.sheet.throwing { opacity: .05; pointer-events: none; transition: opacity .35s ease; }
+.word-throw { position: fixed; inset: 0; z-index: 40; pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none; }
+.word-throw-status { position: absolute; left: 50%; top: calc(max(.5rem, env(safe-area-inset-top)) + 3.8rem); transform: translateX(-50%); width: min(92vw, 30rem); margin: 0; padding: .45rem .75rem; text-align: center; font-size: .85rem; color: #f4efe0; background: rgb(20 18 14 / .62); pointer-events: none; }
+.word-throw-skip { position: absolute; right: 12px; bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); padding: .45rem .8rem; background: rgb(20 18 14 / .7); color: #f6dc8c; }
+.word-throw-labels { position: absolute; left: 0; right: 0; top: 38%; display: grid; justify-items: center; gap: .3rem; pointer-events: none; }
+.word-throw-label { margin: 0; padding: .2rem .6rem; font: 700 1.05rem "Courier New", Courier, monospace; color: #f6dc8c; text-shadow: 0 2px 0 #1a1c1b, 0 0 10px rgb(228 184 71 / .6); animation: word-throw-label 1.3s ease-out forwards; }
+.word-throw-label.curve { color: #e6a3c4; text-shadow: 0 2px 0 #1a1c1b, 0 0 12px rgb(230 163 196 / .7); }
+.word-throw-label.miss { color: #ecece4; font-size: .9rem; opacity: .85; }
+@keyframes word-throw-label { 0% { transform: translateY(8px) scale(.85); opacity: 0; } 15% { transform: none; opacity: 1; } 75% { opacity: 1; } 100% { transform: translateY(-18px); opacity: 0; } }

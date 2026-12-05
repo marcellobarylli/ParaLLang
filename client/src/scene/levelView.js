@@ -17,6 +17,7 @@ import {
 import { ATMOSPHERE, PRESETS, TA_PROHM, atmosphereFor, createFigure, createMannequin, createStandIn, wardrobeSeed, createPS1Pipeline, createWeatherEffects, createWorld, micromortHeightAt, taProhmHeightAt } from '@parallang/aesthetic';
 import { linesFor } from './lines.js';
 import { createDuel } from './duel.js';
+import { createWordThrow } from './wordThrow.js';
 import { currentWeather, onWeatherPin } from './weatherClock.js';
 import { createDirector, pathPoints } from './director.js';
 import { freeRect } from './insets.js';
@@ -211,6 +212,8 @@ export function createLevelView(canvas, { dungeon, onArrive = () => {}, onThunde
   // 2026-12-05 (the owner): the duel with the character at the site the camera holds at (duel.js). The level's figures
   // turn their +z to the camera.
   const duel = createDuel({ scene: world.scene, camera, materials: world.materials, frame: () => ({ ...freeRect(insets, size.width, size.height), viewWidth: size.width, viewHeight: size.height }), onWound: () => onWound() });
+  // 2026-12-05 (the owner): the 3D Word Pop, played at the character talked to while a reply is on its way.
+  const wordThrow = createWordThrow({ scene: world.scene, camera, materials: world.materials, duel, canvasRect: () => canvas.getBoundingClientRect() });
   const duelWanted = { on: false, active: false, beatId: null, down: false };
   // Which sites the fog hides, by id (setProgress). Before the first report nothing is hidden.
   let hidden = new Set();
@@ -344,8 +347,10 @@ export function createLevelView(canvas, { dungeon, onArrive = () => {}, onThunde
     const opponent = duelWanted.on && atSite ? figures[director.site] : null;
     duel.setOpponent(opponent?.group ?? null, { facing: 'z', height: opponent?.height ?? 1.85 });
     duel.setActive(Boolean(opponent) && duelWanted.active);
+    duel.setLowered(wordThrow.playing); // the player's sword lowered while words are thrown
     if (opponent && duelWanted.down && duel.state.down === null && !duel.state.exchange) duel.play({ down: true });
     duel.update(dt);
+    wordThrow.update(dt);
     world.update(dt, camera);
     pipeline.render(world.scene, camera);
     placeLabels();
@@ -483,14 +488,17 @@ export function createLevelView(canvas, { dungeon, onArrive = () => {}, onThunde
     get weather() { return weather; },
     get effects() { return effects ? { ...effects.state } : null; },
     /** 2026-12-05 (the owner): the duel, as the road's view takes it (roadView.js setDuel). */
-    setDuel({ on = false, active = false, beatId = null, deflected = true, struck = false, won = false, down = false } = {}) {
+    setDuel({ on = false, active = false, beatId = null, deflected = true, struck = false, won = false, critical = false, primed = false, down = false } = {}) {
       const fresh = beatId !== null && beatId !== duelWanted.beatId;
       Object.assign(duelWanted, { on: Boolean(on), active: Boolean(active), beatId, down: Boolean(down) });
-      if (on && fresh) duel.play({ deflected, struck, won });
+      if (on && fresh) duel.play({ deflected, struck, won, critical });
+      duel.setPrimed(on && primed);
     },
     get duel() { return duel.state; },
+    get wordThrow() { return wordThrow; },
     dispose() {
       disposed = true;
+      wordThrow.dispose();
       duel.dispose();
       unpin();
       cancelAnimationFrame(raf);

@@ -35,14 +35,17 @@ export class RoadProvider extends PassingProvider {
       const passed = said && !this.spoil.has(objective.id);
       return { objective_id: objective.id, passed, attempted: said, feedback: passed ? `Passed ${objective.id}.` : `Keep working on ${objective.id}.`, vocabulary_evidence: passed ? evidence : [] };
     });
-    // 2026-12-05: the duel's judge. An objective said is met; an answer meeting one, or with no English in it, answers
-    // the line; an interrogative word of Italian, or a question mark, asks a question.
+    // 2026-12-05: the duel's judge. An objective said is met. An answer with English words in it is in English; one
+    // meeting an objective, or with letters and no English, answers the line in Italian; "yes", "no", "I" or "my"
+    // answer it in English. An interrogative word, or a question mark, asks a question, in the answer's language.
     if (/sword duel fought with words/.test(system)) {
-      const asked = /\?|\b(come|dove|quando|perch[eé]|chi|cosa|quanto|quale)\b/i.test(answer);
-      const answered = results.some((result) => result.attempted) || !/\b(the|is|not|you|I)\b/i.test(answer);
+      const english = /\b(the|is|not|you|I|my|yes|no|what|where|how|who|why)\b/i.test(answer);
+      const asked = /\?|\b(come|dove|quando|perch[eé]|chi|cosa|quanto|quale|what|where|how|who|why|and you)\b/i.test(answer);
+      const inLanguage = results.some((result) => result.attempted) || (!english && /\p{L}{2,}/u.test(answer));
       return {
         objective_results: results.map((result) => ({ ...result, met: result.attempted && !this.spoil.has(result.objective_id) })),
-        answered_line: answered, asked_question: asked, question: asked ? answer : null,
+        answered_line: inLanguage || /\b(I|my|yes|no)\b/i.test(answer), answered_in_language: inLanguage,
+        asked_question: asked, question_in_language: asked && !english, question: asked ? answer : null,
         overall_feedback: 'Fixture assessment applied.', correction: null, correction_translation: null,
       };
     }

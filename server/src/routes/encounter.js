@@ -41,6 +41,11 @@ export function createEncounterRouter(service) {
     try { res.json(await service.finishPop(learnerId(req), req.body ?? {})); }
     catch (error) { next(error); }
   });
+  // 2026-12-05 (the owner): a hit in the 3D Word Pop, after an answer's reply ({ encounterId, version, attemptId }).
+  router.post('/duel-hit', async (req, res, next) => {
+    try { res.json(await service.duelHit(learnerId(req), req.body ?? {})); }
+    catch (error) { next(error); }
+  });
   router.post('/help', async (req, res, next) => {
     try { res.json(await service.revealEncounterHelp(learnerId(req), req.body ?? {})); }
     catch (error) { next(error); }

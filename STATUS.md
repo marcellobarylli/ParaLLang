@@ -34,6 +34,47 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-12-05: the duel's second rules, the practice check, and a 3D Word Pop (the owner, no round)
+
+The owner changed the duel's rules, the check on a correction's practice line, and asked for Word Pop played in the
+world. This replaces the rules and the judge's last sentence in the addendum below.
+
+- **The rules.** No answer: the character's blow gets through (a heart lost). An answer in English blocks it. An answer
+  in the language blocks it and primes a critical (the player's sword glows gold). A question in English strikes once
+  (one heart). A question in the language lands the primed critical (two hearts, `DUEL_CRITICAL`); unprimed it strikes
+  once. An answer and a question in the language in one message is a critical at once. A prime stays until a question
+  in the language spends it, and is lost when a blow gets through. The judge reports `answered_in_language` and
+  `question_in_language` (`duelGradingResponseSchema`, `prompts/language/grading_duel.txt`). Light keeps one heart per
+  question and has no criticals, because it narrates and judges in one call. `DuelHearts` shows "✦ Critical primed";
+  `DuelLine` says blocked, primed or critical. Strict is the default (`checking: 'strict'`, unchanged since the
+  addendum below).
+- **The practice check.** The correction card no longer says "you probably got it right". `practiceVerdict` in
+  `client/src/practice.js` aligns the practised words with the correction's: a slip within a word's tolerance (one
+  letter from 3 letters, two from 6) is forgiven, and one wrong, missing or extra word per five is allowed. It says
+  "✓ That's it.", "✓ Right, with small slips: …" or "Not yet. Look again at …".
+- **The 3D Word Pop** (experimental, off by default: Settings, "Experimental: 3D Word Pop", `throw3d` in
+  `parallang.display`). In a duel, while the reply is awaited, the word to translate hangs on a placard on the
+  character's chest and three answers rest as boards at the bottom of the screen. The player flicks a board: the
+  direction aims, the speed sets the reach (a weak flick falls short), and a thumb circled before the flick spins the
+  board like a shuriken and curves it. There are no bank shots. A miss (wrong word knocked off, short, wide) comes back
+  to the hand; a hit makes the character flinch and deals new words. Once the reply is in, the next throw is the last.
+  The first hit costs the character one more heart (`POST /api/encounter/duel-hit`, `duelHit` in
+  `learning-service.js`: once per answer, after the answer). The words are fetched while the line is shown, so the game
+  opens with Send. It replaces the chosen "While you wait" game (unless that is Nothing) where there is a duel, and
+  falls back to the 2D Word Pop otherwise. Code: `client/src/scene/wordThrow.js`, `client/src/components/WordThrow.jsx`.
+- **The sign.** `createSign` in `aesthetic/src/scene/sign.js`: planks, battens and a painted face on a 160-texel canvas
+  with nearest filtering. The placard is dark with gold letters on a cord; a thrown board is cream with dark letters.
+
+Tests pass (server 771, client 541, aesthetic 144). `client/scripts/word-throw-check.mjs` played the 3D Word Pop in
+headless Chromium at phone size with the reply held back 26 s: the game opened 0.8 s after Send; a wrong word bounced
+off and came back; a slow push was no throw; a weak flick fell short; a wild one went wide; the right word hit, the
+character flinched and new words came; a flick aimed 90 px left of the placard and spun clockwise curved onto it; the
+last throw after the reply ended the game; the hit was sent once, and the character went from 3 to 2 hearts.
+`duel-check.mjs` and `duel-gate-check.mjs` were updated to the new rules and pass. `duel-grading.js` sent 15 answers to
+the judge through the claude CLI (Sonnet): all 15 were judged by the new rules, among them "I'm good thanks" (blocked,
+not primed), "where are you from" (a plain strike) and "bene grazie. how about you" (primed, a plain strike).
+**Not seen on a phone.** **Merged to `main` and deployed** on the owner's word.
+
 ## Addendum 2026-12-05: the encounter as a sword duel; strict by default (the owner, no round)
 
 The owner rebuilt the web client's encounters as sword duels. Topics, encounter content and curriculum units are

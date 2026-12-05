@@ -1,0 +1,147 @@
+// 2026-12-05 (the owner): a painted wooden sign, for the 3D Word Pop. The words are things: the word to hit hangs on a
+// cord round the character's neck, a placard on its chest ('target'), and the answers are small boards the player
+// throws at it ('puck'). A board of flat-shaded planks in the plain material, as the sword and the mannequins are, and
+// in front of it a face that carries the painted word: a small canvas painted once, drawn with nearest filtering like
+// the world's own textures (ps1/textures.js), so the letters are as chunky as everything else.
+//
+// The board lies in the xy plane, its face towards +z, its middle at the origin. Without a document (node, the tests)
+// the face is left unpainted. Returns { group, face, width, height, setText(text), triangles, dispose() }.
+import { CanvasTexture, Group, Mesh, NearestFilter, PlaneGeometry, SRGBColorSpace } from 'three';
+import { createPS1Material } from '../ps1/material.js';
+import { FIGURE_KIT } from './endless.js';
+
+const { bucket, tri: oneSide, geometryFrom } = FIGURE_KIT;
+const tri = (out, a, b, c, colour) => { oneSide(out, a, b, c, colour); oneSide(out, a, c, b, colour); };
+const shade = (colour, by) => colour.map((v) => Math.min(1, v * by));
+
+export const SIGN = Object.freeze({
+  pixelsWide: 160, // the painted face's width in texels: low, for the world's chunky look
+  font: '700 {size}px Georgia, "Times New Roman", serif',
+  looks: Object.freeze({
+    puck: Object.freeze({ wood: [0.55, 0.38, 0.22], seam: [0.36, 0.24, 0.14], paint: '#e9dcb8', ink: '#3b2414', rim: '#b79c6b', thick: 0.09 }),
+    target: Object.freeze({ wood: [0.4, 0.27, 0.16], seam: [0.25, 0.16, 0.1], paint: '#2a2618', ink: '#f6dc8c', rim: '#c9a24a', thick: 0.06, cord: [0.62, 0.52, 0.34] }),
+  }),
+});
+
+function box(out, [x0, y0, z0], [x1, y1, z1], colour) {
+  const v = (x, y, z) => [x, y, z];
+  const faces = [
+    [v(x0, y0, z1), v(x1, y0, z1), v(x1, y1, z1), v(x0, y1, z1), 1],
+    [v(x1, y0, z0), v(x0, y0, z0), v(x0, y1, z0), v(x1, y1, z0), 0.7],
+    [v(x0, y1, z1), v(x1, y1, z1), v(x1, y1, z0), v(x0, y1, z0), 1.1],
+    [v(x0, y0, z0), v(x1, y0, z0), v(x1, y0, z1), v(x0, y0, z1), 0.6],
+    [v(x1, y0, z1), v(x1, y0, z0), v(x1, y1, z0), v(x1, y1, z1), 0.85],
+    [v(x0, y0, z0), v(x0, y0, z1), v(x0, y1, z1), v(x0, y1, z0), 0.75],
+  ];
+  for (const [a, b, c, d, by] of faces) { tri(out, a, b, c, shade(colour, by)); tri(out, a, c, d, shade(colour, by)); }
+}
+
+/** The lines `text` is painted in on a face `per` letters wide at most: one line, or two split at a space. */
+export function signLines(text) {
+  const words = String(text ?? '').trim().split(/\s+/).filter(Boolean);
+  if (words.length < 2 || [...words.join(' ')].length <= 12) return [words.join(' ')];
+  let best = null;
+  for (let k = 1; k < words.length; k += 1) {
+    const lines = [words.slice(0, k).join(' '), words.slice(k).join(' ')];
+    const longest = Math.max(...lines.map((line) => [...line].length));
+    if (!best || longest < best.longest) best = { lines, longest };
+  }
+  return best.lines;
+}
+
+function paint(canvas, text, look) {
+  const context = canvas.getContext('2d');
+  if (!context) return;
+  const { width, height } = canvas;
+  context.fillStyle = look.paint;
+  context.fillRect(0, 0, width, height);
+  // Worn paint: a few streaks of the board showing through, the same for the same word.
+  let seed = [...String(text)].reduce((sum, letter) => (sum * 31 + letter.codePointAt(0)) % 9973, 7);
+  const random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  context.globalAlpha = 0.18;
+  context.fillStyle = look.rim;
+  for (let k = 0; k < 7; k += 1) context.fillRect(random() * width, random() * height, 6 + random() * 26, 1 + random() * 2);
+  context.globalAlpha = 1;
+  context.strokeStyle = look.rim;
+  context.lineWidth = 3;
+  context.strokeRect(3, 3, width - 6, height - 6);
+  const lines = signLines(text);
+  let size = Math.floor(height * (lines.length > 1 ? 0.36 : 0.56));
+  const fits = () => {
+    context.font = SIGN.font.replace('{size}', String(size));
+    return lines.every((line) => context.measureText(line).width <= width - 16);
+  };
+  while (size > 9 && !fits()) size -= 1;
+  context.fillStyle = look.ink;
+  context.textAlign = 'center';
+  context.textBaseline = 'middle';
+  const step = size * 1.05;
+  lines.forEach((line, k) => context.fillText(line, width / 2, height / 2 + (k - (lines.length - 1) / 2) * step + 1));
+}
+
+/**
+ * A sign `width` metres wide (its height a share of that) saying `text`. `kind` is 'puck' (a thrown board) or
+ * 'target' (the placard, hung on a cord: `hang` adds it). `document` paints the face (the page's, by default).
+ */
+export function createSign(materials, { text = '', width = 0.3, height = null, kind = 'puck', hang = kind === 'target', document = globalThis.document } = {}) {
+  const look = SIGN.looks[kind] ?? SIGN.looks.puck;
+  const high = height ?? width * (kind === 'target' ? 0.5 : 0.44);
+  const thick = width * look.thick;
+  const out = bucket();
+  // Two planks, a seam between them, and a frame of battens round the face.
+  const half = [width / 2, high / 2];
+  box(out, [-half[0], 0.01 * high, -thick], [half[0], half[1], 0], look.wood);
+  box(out, [-half[0], -half[1], -thick], [half[0], -0.01 * high, 0], shade(look.wood, 0.92));
+  box(out, [-half[0], -0.012 * high, -thick * 1.02], [half[0], 0.012 * high, 0.001], look.seam);
+  const batten = width * 0.05;
+  box(out, [-half[0] - batten * 0.3, half[1] - batten, 0], [half[0] + batten * 0.3, half[1] + batten * 0.25, thick * 0.4], shade(look.wood, 1.15));
+  box(out, [-half[0] - batten * 0.3, -half[1] - batten * 0.25, 0], [half[0] + batten * 0.3, -half[1] + batten, thick * 0.4], shade(look.wood, 1.15));
+  if (hang) { // a cord from the top corners to a knot above the middle
+    const knot = [0, half[1] + high * 0.75, -thick * 0.5];
+    const cord = width * 0.012;
+    for (const side of [-1, 1]) {
+      const at = [side * half[0] * 0.8, half[1], -thick * 0.5];
+      tri(out, [at[0] - cord, at[1], at[2]], [at[0] + cord, at[1], at[2]], [knot[0] + cord * side, knot[1], knot[2]], look.cord);
+      tri(out, [at[0] - cord, at[1], at[2]], [knot[0] + cord * side, knot[1], knot[2]], [knot[0] - cord * side, knot[1], knot[2]], look.cord);
+    }
+  }
+  const group = new Group();
+  group.name = `sign-${kind}`;
+  const board = new Mesh(geometryFrom(out), materials.plain);
+  board.name = 'sign-board';
+  group.add(board);
+  // The painted face, just in front of the planks and inside the battens.
+  const faceWide = width - 0.02 * width;
+  const faceHigh = high - 2 * batten;
+  const canvas = document?.createElement?.('canvas') ?? null;
+  let texture = null;
+  if (canvas) {
+    canvas.width = SIGN.pixelsWide;
+    canvas.height = Math.max(16, Math.round(SIGN.pixelsWide * (faceHigh / faceWide)));
+    texture = new CanvasTexture(canvas);
+    texture.magFilter = NearestFilter;
+    texture.minFilter = NearestFilter;
+    texture.generateMipmaps = false;
+    texture.colorSpace = SRGBColorSpace;
+  }
+  const faceMaterial = texture ? createPS1Material(materials.plain.uniforms ?? {}, { name: 'sign-face', map: texture, doubleSided: false }) : materials.plain;
+  const face = new Mesh(new PlaneGeometry(faceWide, faceHigh), faceMaterial);
+  face.name = 'sign-face';
+  face.position.z = 0.002;
+  group.add(face);
+  let shown = null;
+  const setText = (next) => {
+    const words = String(next ?? '');
+    if (words === shown) return;
+    shown = words;
+    if (canvas && texture) { paint(canvas, words, look); texture.needsUpdate = true; }
+  };
+  setText(text);
+  return {
+    group, board, face, width, height: high, kind,
+    triangles: out.positions.length / 9 + 2,
+    get text() { return shown; },
+    setText,
+    dispose() { board.geometry.dispose(); face.geometry.dispose(); if (texture) { texture.dispose(); faceMaterial.dispose(); } },
+  };
+}

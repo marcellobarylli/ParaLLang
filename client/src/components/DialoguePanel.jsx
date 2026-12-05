@@ -49,8 +49,10 @@ export function DuelHearts({ duel, name, language, ongoing = true }) {
   return (
     <div className="duel-hearts">
       <span className="duel-side" aria-label={`You: ${player.left} of ${player.of} hearts`}><span>You</span> <span className="hearts">{heartRow(player)}</span></span>
+      {ongoing && duel.primed && <span className="duel-primed" aria-label="A critical is primed">✦ Critical primed</span>}
       <span className="duel-side foe" aria-label={`${name}: ${foe.left} of ${foe.of} hearts`}><span>{name}</span> <span className="hearts">{heartRow(foe)}</span></span>
-      {ongoing && <small className="duel-rules">⚔ Answer in {language?.name ?? 'the language'} to parry {name}'s blow. Ask {name} a question to strike.</small>}
+      {/* 2026-12-05 (the owner): the second rules. */}
+      {ongoing && <small className="duel-rules">⚔ Answer {name} to block; in {language?.name ?? 'the language'}, it primes a critical. Ask {name} a question to strike; in {language?.name ?? 'the language'}, with a critical primed, it strikes twice.</small>}
     </div>
   );
 }
