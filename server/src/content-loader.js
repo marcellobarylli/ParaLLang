@@ -174,6 +174,9 @@ const characterSchema = z.object({
     rate: z.number().min(0.5).max(2).optional(),
     // Round 196: a point among the device's voices of the language (0 to 1, in name order), in place of the kind's.
     pick: z.number().min(0).max(1).optional(),
+    // 2026-12-05: the character's sex where the kind does not say it (a creature who is a he or a she); the hosted
+    // voice that reads its lines is of the same sex. A female or male kind says it already.
+    gender: z.enum(['female', 'male']).optional(),
   }).strict().optional(),
 }).strict();
 

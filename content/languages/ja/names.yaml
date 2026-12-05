@@ -1,8 +1,10 @@
 # The owner (2026-12-05): the names of the road's characters, after a player found the old ones (Barnaby
-# Puddingstone, Ottoline Cobbett) jarring. A character's first name is drawn from `first`, 100 common Japanese
+# Puddingstone, Ottoline Cobbett) jarring. A character's first name is drawn from `female` or `male` (2026-12-05: the voice that reads
+# the character's lines is of the same sex), 100 common Japanese
 # first names, and the second name is what its conversation is about: the unit's entry in `of` (server/src/road/
 # characters.js nameFor). Authored by Claude for the owner's review, not read by a native speaker.
-first: ["Haruto", "Yui", "Sōta", "Hina", "Ren", "Aoi", "Yūto", "Sakura", "Riku", "Mei", "Kaito", "Yuna", "Hayato", "Rin", "Daiki", "Saki", "Kenta", "Misaki", "Takumi", "Nanami", "Shō", "Ayaka", "Ryō", "Haruka", "Kōki", "Mio", "Yūki", "Miyu", "Daisuke", "Natsuki", "Takeshi", "Emi", "Hiroshi", "Kaori", "Kenji", "Yōko", "Satoshi", "Akiko", "Makoto", "Keiko", "Tatsuya", "Naomi", "Shin", "Asuka", "Kazuki", "Chihiro", "Tomoya", "Mai", "Yūsuke", "Ayumi", "Naoki", "Rika", "Jun", "Erika", "Masato", "Kana", "Taichi", "Momoka", "Shun", "Koharu", "Ryūji", "Chiyo", "Akira", "Fumiko", "Isamu", "Hanako", "Minoru", "Kiyoko", "Osamu", "Setsuko", "Tadashi", "Michiko", "Hideo", "Sachiko", "Noboru", "Tomoko", "Yoshio", "Masako", "Kōji", "Hiroko", "Tetsuya", "Noriko", "Shinji", "Reiko", "Hikaru", "Ai", "Sora", "Kaede", "Itsuki", "Hotaru", "Arata", "Tsubasa", "Minato", "Akane", "Yamato", "Suzu", "Kōta", "Nao", "Gen", "Sayaka"]
+female: ["Yui", "Hina", "Aoi", "Sakura", "Mei", "Yuna", "Rin", "Saki", "Misaki", "Nanami", "Ayaka", "Haruka", "Mio", "Miyu", "Natsuki", "Emi", "Kaori", "Yōko", "Akiko", "Keiko", "Naomi", "Asuka", "Chihiro", "Mai", "Ayumi", "Rika", "Erika", "Kana", "Momoka", "Koharu", "Chiyo", "Fumiko", "Hanako", "Kiyoko", "Setsuko", "Michiko", "Sachiko", "Tomoko", "Masako", "Hiroko", "Noriko", "Reiko", "Ai", "Kaede", "Hotaru", "Akane", "Suzu", "Sayaka"]
+male: ["Haruto", "Sōta", "Ren", "Yūto", "Riku", "Kaito", "Hayato", "Daiki", "Kenta", "Takumi", "Shō", "Ryō", "Kōki", "Yūki", "Daisuke", "Takeshi", "Hiroshi", "Kenji", "Satoshi", "Makoto", "Tatsuya", "Shin", "Kazuki", "Tomoya", "Yūsuke", "Naoki", "Jun", "Masato", "Taichi", "Shun", "Ryūji", "Akira", "Isamu", "Minoru", "Osamu", "Tadashi", "Hideo", "Noboru", "Yoshio", "Kōji", "Tetsuya", "Shinji", "Hikaru", "Sora", "Itsuki", "Arata", "Minato", "Yamato", "Kōta", "Nao", "Gen", "Tsubasa"]
 of:
   greetings: "Konnichiwa"
   origins: "Furusato"

@@ -5,7 +5,7 @@ import test from 'node:test';
 import { loadGameContent } from '../src/content-loader.js';
 import { buildNarrationMessages, styleOf } from '../src/llm/prompt-builder.js';
 import { STYLE_HEADER, parseStyle } from '../src/style.js';
-import { DIALOGUE_STYLE, NARRATOR_STYLE, createNarratorVoice } from '../src/narrator-voice.js';
+import { DIALOGUE_STYLE, DIALOGUE_VOICES, NARRATOR_STYLE, createNarratorVoice, dialogueVoiceFor } from '../src/narrator-voice.js';
 import { api } from './helpers.js';
 import { road, roadRuntime, startHere } from './road-helpers.js';
 
@@ -119,4 +119,27 @@ test('the hosted voice reads a character\'s line with an actor\'s notes, kept ap
   assert.equal(calls[1].contents[0].parts[0].text, `${NARRATOR_STYLE}\nCiao! Come ti chiami?`);
   assert.match(DIALOGUE_STYLE, /radio play/);
   assert.doesNotMatch(DIALOGUE_STYLE, /storyteller narrating|fantasy tale/);
+});
+
+// 2026-12-05: a character's line is read in a voice of the character's sex, the same for that character every time.
+test('a character\'s line is read by a voice of its sex, fixed by its name, whatever the narrator\'s voice', async () => {
+  const calls = [];
+  const fetchImpl = async (url, init) => {
+    calls.push(JSON.parse(init.body).generationConfig.speechConfig.voiceConfig.prebuiltVoiceConfig.voiceName);
+    return { ok: true, status: 200, json: async () => ({ candidates: [{ content: { parts: [{ inlineData: { mimeType: 'audio/L16;codec=pcm;rate=24000', data: Buffer.from([1, 0, 2, 0]).toString('base64') } }] } }] }) };
+  };
+  const voice = createNarratorVoice({ apiKey: 'key', fetchImpl, logger: { warn() {} } });
+  await voice.speak('Ciao!', { style: 'dialogue', gender: 'female', character: 'Giulia di Salve', voice: 'Algenib' });
+  await voice.speak('Ciao!', { style: 'dialogue', gender: 'male', character: 'Marco di Salve', voice: 'Sulafat' });
+  assert.ok(DIALOGUE_VOICES.female.includes(calls[0]), calls[0]);
+  assert.ok(DIALOGUE_VOICES.male.includes(calls[1]), calls[1]);
+  assert.equal(calls[0], dialogueVoiceFor('female', 'Giulia di Salve'));
+  // Over many names each sex keeps to its own voices, and more than one of them is used.
+  const women = new Set(); const men = new Set();
+  for (let i = 0; i < 60; i += 1) { women.add(dialogueVoiceFor('female', `W${i}`)); men.add(dialogueVoiceFor('male', `M${i}`)); }
+  assert.ok([...women].every((name) => DIALOGUE_VOICES.female.includes(name)) && women.size > 3);
+  assert.ok([...men].every((name) => DIALOGUE_VOICES.male.includes(name)) && men.size > 2);
+  assert.equal(DIALOGUE_VOICES.female.filter((name) => DIALOGUE_VOICES.male.includes(name)).length, 0);
+  // Neither sex: any of them, still fixed by the name.
+  assert.equal(dialogueVoiceFor(null, 'Hub'), dialogueVoiceFor('neither', 'Hub'));
 });

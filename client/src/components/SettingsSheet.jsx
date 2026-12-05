@@ -188,7 +188,7 @@ export default function SettingsSheet({ settings, onSave, onClose, dev = false, 
                   <span>Minimalist</span>
                 </label>
                 <small>{minimalist
-                  ? 'Only the dialogue: no narrator. The characters\' lines are read in the hosted voice (Voice, under Audio).'
+                  ? 'Only the dialogue: no narrator. Each character\'s lines are read in a hosted voice of their own, a woman\'s or a man\'s as the character is.'
                   : 'A narrator tells the scene around each conversation and on the way, and reads it aloud.'}</small>
               </>
             )}
@@ -236,11 +236,11 @@ export default function SettingsSheet({ settings, onSave, onClose, dev = false, 
                     <small>{minimalist ? 'Minimalist has no narration to read.' : 'A storyteller reads the narration in English before each line and on the way; its words in the language are said as they sound.'}</small>
                     {onNarratorVoice && (
                       <>
-                        <label htmlFor="settings-narrator-voice">{minimalist ? 'Voice' : 'Narrator\'s voice'}</label>
+                        <label htmlFor="settings-narrator-voice">Narrator's voice</label>
                         <select id="settings-narrator-voice" value={narratorVoice} onChange={(event) => onNarratorVoice(event.target.value)} disabled={!speechSupport.speak || !voices || (!narrator && !minimalist)}>
                           {NARRATOR_VOICES.map((each) => <option key={each.id} value={each.id}>{each.label}</option>)}
                         </select>
-                        <small>{minimalist ? 'The hosted voice that reads the characters\' lines, where the server has one.' : 'The hosted voice that reads the narration, where the server has one.'}</small>
+                        <small>{minimalist ? 'The hosted voice that reads the ending\'s narration. Each character has a voice of its own.' : 'The hosted voice that reads the narration, where the server has one.'}</small>
                       </>
                     )}
                   </>

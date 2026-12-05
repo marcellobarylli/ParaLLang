@@ -15,11 +15,13 @@ export function createNarratorClips({ getSettings = () => loadSettings(), getGem
   let pausedUntil = 0;
   const kept = new Map();
   // The owner (2026-12-05): `style` 'dialogue' is a character's line read in the same voice (minimalist mode).
-  return async function clipOf(text, { style = null } = {}) {
+  // 2026-12-05: with it, the character's `gender` and name (`character`): the server reads the line in a voice of the
+  // character's sex, the same for that character every time.
+  return async function clipOf(text, { style = null, gender = null, character = null } = {}) {
     const line = String(text ?? '').trim();
     if (!line || line.length > NARRATE_MAX_CHARS || off || now() < pausedUntil) return null;
     const voice = getVoice() ?? null; // round 208: the voice picked in Settings; a clip is kept by voice and text
-    const id = style ? `${voice}|${style}|${line}` : `${voice}|${line}`;
+    const id = style ? `${style}|${gender}|${character}|${line}` : `${voice}|${line}`;
     if (kept.has(id)) return kept.get(id);
     const doFetch = fetchImpl ?? globalThis.fetch;
     if (typeof doFetch !== 'function') return null;
@@ -30,7 +32,7 @@ export function createNarratorClips({ getSettings = () => loadSettings(), getGem
       response = await doFetch(`${serverUrl}/api/narrate`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...(token ? { [TOKEN_HEADER]: token } : {}), ...(geminiKey ? { [GEMINI_KEY_HEADER]: geminiKey } : {}) },
-        body: JSON.stringify({ text: line, ...(voice ? { voice } : {}), ...(style ? { style } : {}) }),
+        body: JSON.stringify({ text: line, ...(voice ? { voice } : {}), ...(style ? { style, ...(gender ? { gender } : {}), ...(character ? { character } : {}) } : {}) }),
       });
     } catch { pausedUntil = now() + NARRATE_PAUSE_MS; return null; }
     if (!response.ok) {

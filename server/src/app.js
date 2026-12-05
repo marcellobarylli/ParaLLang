@@ -102,7 +102,7 @@ export function createApp({ service, services: given = null, defaultLanguage = n
     try {
       // Round 257: the demo reads with the device's voice; the hosted voice is paid for.
       if (!narratorVoice || currentRequest()?.access === 'demo') throw new AppError('The narrator has no hosted voice on this server.', { status: 503, code: 'NARRATOR_UNAVAILABLE', details: { pause: false } });
-      const clip = await narratorVoice.speak(req.body?.text, { apiKey: currentRequest()?.geminiKey ?? null, voice: req.body?.voice ?? null, style: req.body?.style ?? null }); // 2026-12-05: `style: 'dialogue'`, a character's line
+      const clip = await narratorVoice.speak(req.body?.text, { apiKey: currentRequest()?.geminiKey ?? null, voice: req.body?.voice ?? null, style: req.body?.style ?? null, gender: req.body?.gender ?? null, character: typeof req.body?.character === 'string' ? req.body.character.slice(0, 200) : null }); // 2026-12-05: `style: 'dialogue'`, a character's line
       res.set({ 'Content-Type': clip.type, 'Cache-Control': 'private, max-age=86400' }).send(clip.audio);
     } catch (error) { next(error); }
   });

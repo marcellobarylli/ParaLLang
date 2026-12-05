@@ -3,7 +3,7 @@
 // the speaker reads a line with them; the listener writes what the browser's recognition hears.
 import { describe, expect, test, vi } from 'vitest';
 import { LISTEN_PROBLEMS, NARRATOR, VOICE_KINDS, createListener, createSpeaker, pickVoice, spokenText, voiceProfile } from '../speech.js';
-import { narrativeParts, narratorOn, passageParts } from '../narratorVoice.js';
+import { genderOf, linePart, narrativeParts, narratorOn, passageParts } from '../narratorVoice.js';
 import { createNarratorClips } from '../api/narrate.js';
 
 const voice = (name, lang) => ({ name, lang, localService: true });
@@ -295,6 +295,34 @@ describe('the hosted narrator', () => {
     await tick(); await tick();
     expect(scope.spoken.map((utterance) => utterance.text)).toEqual(['Buongiorno!']);
     expect(speaker.speaking).toBe(false);
+  });
+
+  // The owner (2026-12-05): in minimalist mode a character's line is a clip of its own, asked for with the character's
+  // sex and name, so the server reads it in a voice of the same sex, the same for that character every time.
+  test('a character\'s line is asked for with its sex and name, apart from any narration', async () => {
+    const scope = hostedScope();
+    const speaker = createSpeaker(scope);
+    const asked = [];
+    speaker.hosted = async (text, options) => { asked.push([text, options ?? null]); return { text }; };
+    speaker.say([linePart('Ciao! Come stai?', 'it-IT', { kind: 'creature', gender: 'female' }, {}, 'Giulia di Salve'), linePart('E tu?', 'it-IT', { kind: 'male' }, {}, 'Marco di Salve')]);
+    await tick(); await tick();
+    expect(asked).toEqual([['Ciao! Come stai?', { style: 'dialogue', gender: 'female', character: 'Giulia di Salve' }]]);
+    scope.players[0].onended();
+    await tick(); await tick();
+    expect(asked.at(-1)).toEqual(['E tu?', { style: 'dialogue', gender: 'male', character: 'Marco di Salve' }]);
+    expect(genderOf({ kind: 'funny' })).toBe(null);
+  });
+
+  test('a clip request carries the character\'s sex and name, and each is kept apart', async () => {
+    const bodies = [];
+    const clips = createNarratorClips({ getSettings: () => ({ serverUrl: 'https://s', token: 't' }), getGeminiKey: () => null, getVoice: () => 'Algenib', now: () => 0, fetchImpl: async (url, init) => { bodies.push(JSON.parse(init.body)); return { ok: true, status: 200, blob: async () => ({ size: 3 }) }; } });
+    await clips('Ciao!', { style: 'dialogue', gender: 'female', character: 'Giulia di Salve' });
+    await clips('Ciao!', { style: 'dialogue', gender: 'male', character: 'Marco di Salve' });
+    await clips('Ciao!', { style: 'dialogue', gender: 'female', character: 'Giulia di Salve' }); // kept
+    expect(bodies).toEqual([
+      { text: 'Ciao!', voice: 'Algenib', style: 'dialogue', gender: 'female', character: 'Giulia di Salve' },
+      { text: 'Ciao!', voice: 'Algenib', style: 'dialogue', gender: 'male', character: 'Marco di Salve' },
+    ]);
   });
 
   test('no clip: the device reads the narration part by part, then the line', async () => {

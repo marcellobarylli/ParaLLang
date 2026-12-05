@@ -69,7 +69,7 @@ test('a defeated Gerald can be saved to the party once; Portia cannot; nobody jo
   }
 
   const resolved = await defeatGerald(runtime, learnerId);
-  assert.deepEqual(resolved.character, { id: 'imp_coffee_001', name: 'Gerald', saveable: true, voice: { kind: 'creature', pitch: 1.7, rate: 1.15 } });
+  assert.deepEqual(resolved.character, { id: 'imp_coffee_001', name: 'Gerald', saveable: true, voice: { kind: 'creature', gender: 'male', pitch: 1.7, rate: 1.15 } });
   const world = await api(runtime, '/api/world', { learnerId });
   assert.deepEqual(world.data.world.locations.find((l) => l.id === 'coffee_cart').encounter,
     { id: 'imp_coffee_greeting', completed: true, characterName: 'Gerald', characterId: 'imp_coffee_001', saveable: true });

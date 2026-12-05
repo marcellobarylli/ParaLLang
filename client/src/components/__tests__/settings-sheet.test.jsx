@@ -349,7 +349,8 @@ test('the Conversations group switches Minimalist and Absurdist and says what ea
   expect(screen.getByText(/Only the dialogue: no narrator/)).toBeTruthy();
   expect(screen.getByText(/talk as real people do/)).toBeTruthy();
   expect(screen.getByRole('checkbox', { name: 'Narrator reads aloud' }).disabled).toBe(true);
-  expect(screen.getByLabelText('Voice').disabled).toBe(false);
+  expect(screen.getByLabelText('Narrator\'s voice').disabled).toBe(false);
+  expect(screen.getByText(/a woman's or a man's as the character is/)).toBeTruthy();
   fireEvent.click(minimalist);
   fireEvent.click(absurdist);
   expect(onMinimalist).toHaveBeenCalledWith(false);

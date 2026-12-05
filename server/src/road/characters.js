@@ -126,14 +126,22 @@ export function placeName(seed, node) {
  * about hello and goodbye. In the Absurdist and the plain manner alike. Without the pack's names, round 144's.
  */
 export function nameFor(draw, names = null, unitId = null) {
+  return drawName(draw, names, unitId).name;
+}
+// The name and, where the pack's names say it, the character's sex (2026-12-05: `female` or `male`, about one in two
+// each), which the voice reading its lines follows (speech.js, the hosted voice). Without the pack's names, null.
+export function drawName(draw, names = null, unitId = null) {
   const of = names && unitId ? names.of?.[unitId] : null;
-  if (of && names.first?.length) return `${pickFrom(names.first, draw(1))} ${of}`;
-  return `${pickFrom(FIRST, draw(1))} ${pickFrom(LAST, draw(2))}`;
+  if (of && names.female?.length && names.male?.length) {
+    const gender = draw(15) < 0.5 ? 'female' : 'male';
+    return { name: `${pickFrom(names[gender], draw(1))} ${of}`, gender };
+  }
+  return { name: `${pickFrom(FIRST, draw(1))} ${pickFrom(LAST, draw(2))}`, gender: null };
 }
 
 export function characterFor({ seed, node, step, role, ratio, focus, names = null, unitId = null }) {
   const draw = drawer(seed + step * 7919, node.i, node.j);
-  const name = nameFor(draw, names, unitId);
+  const { name, gender } = drawName(draw, names, unitId);
   const quirkA = pickFrom(QUIRKS, draw(3));
   let quirkB = pickFrom(QUIRKS, draw(4));
   if (quirkB === quirkA) quirkB = QUIRKS[(QUIRKS.indexOf(quirkA) + 7) % QUIRKS.length];
@@ -156,7 +164,8 @@ export function characterFor({ seed, node, step, role, ratio, focus, names = nul
     // Round 196: a point in the space of voices, each axis drawn on its own: `pick` is which of the device's voices of
     // the language (speech.js takes them in name order), with the pitch and the rate wide enough to be heard apart
     // and now and then to be funny. `kind` is what a client without `pick` falls back on.
-    voice: { kind: pickFrom(kinds, draw(9)), pick: Math.round(draw(14) * 1000) / 1000, pitch: Math.round((VOICE_SPACE.pitch[0] + (VOICE_SPACE.pitch[1] - VOICE_SPACE.pitch[0]) * draw(10)) * 100) / 100, rate: Math.round((VOICE_SPACE.rate[0] + (VOICE_SPACE.rate[1] - VOICE_SPACE.rate[0]) * draw(11)) * 100) / 100 },
+    // 2026-12-05: a named woman or man has that kind and `gender`, which picks the hosted voice of the same sex.
+    voice: { kind: gender ?? pickFrom(kinds, draw(9)), ...(gender ? { gender } : {}), pick: Math.round(draw(14) * 1000) / 1000, pitch: Math.round((VOICE_SPACE.pitch[0] + (VOICE_SPACE.pitch[1] - VOICE_SPACE.pitch[0]) * draw(10)) * 100) / 100, rate: Math.round((VOICE_SPACE.rate[0] + (VOICE_SPACE.rate[1] - VOICE_SPACE.rate[0]) * draw(11)) * 100) / 100 },
     farewell: `${name.split(' ')[0]} ${pickFrom(FAREWELLS, draw(12))}`,
     // A colour for the placeholder figure, as a hue in [0, 1).
     hue: Math.round(draw(13) * 100) / 100,
@@ -228,7 +237,7 @@ export function boidwatcherFor({ boidwatcher, meeting: number, node, step, ratio
     language_profile: { base_target_ratio: ratio, vocabulary_focus: [focus.vocabulary], grammar_focus: [focus.grammar] },
     defeat_condition: { type: 'comprehension_and_response', description: focus.vocabulary },
     saveable: false,
-    voice: { kind: 'male', pick: 0.31, pitch: sad ? 0.9 : 1.2, rate: sad ? VOICE_SPACE.rate[0] : VOICE_SPACE.rate[1] },
+    voice: { kind: 'male', gender: 'male', pick: 0.31, pitch: sad ? 0.9 : 1.2, rate: sad ? VOICE_SPACE.rate[0] : VOICE_SPACE.rate[1] },
     farewell: meeting.farewell,
     hue: 0.12, // khaki, for anything that draws him as a stand-in
     meeting,

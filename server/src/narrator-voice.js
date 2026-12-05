@@ -12,7 +12,22 @@ export const NARRATOR_MODEL = 'gemini-3.8-flash-tts';
 // Gacrux "mature", Algenib "gravelly"); any other name is read as the default. Round 207's Puck is gone.
 // Round 209: Algenib is the default, and three voices Google lists as female: Sulafat, Vindemiatrix and Aoede.
 export const NARRATOR_VOICES = Object.freeze(['Algenib', 'Charon', 'Gacrux', 'Sulafat', 'Vindemiatrix', 'Aoede']);
-export const FEMALE_VOICES = Object.freeze(['Sulafat', 'Vindemiatrix', 'Aoede']);
+// 2026-12-05: Google's Cloud Text-to-Speech page on Gemini-TTS lists Gacrux as female (round 209 had it as male).
+export const FEMALE_VOICES = Object.freeze(['Sulafat', 'Vindemiatrix', 'Aoede', 'Gacrux']);
+// The owner (2026-12-05): the voice that reads a character's lines (`style: 'dialogue'`) is of the character's sex,
+// and the same for that character every time (drawn from its name). Only voices Google's page gives a sex: Aoede,
+// Gacrux, Kore and Leda female, Charon, Fenrir and Puck male; Sulafat, Vindemiatrix and Algenib as round 209 had them.
+// A character of neither (a follower of the void, Errata) is read by any of them.
+export const DIALOGUE_VOICES = Object.freeze({
+  female: Object.freeze(['Kore', 'Aoede', 'Leda', 'Gacrux', 'Sulafat', 'Vindemiatrix']),
+  male: Object.freeze(['Charon', 'Puck', 'Fenrir', 'Algenib']),
+});
+/** The voice of a character's lines: one of its sex's (any, for neither), fixed by its name. */
+export function dialogueVoiceFor(gender, character) {
+  const pool = DIALOGUE_VOICES[gender] ?? [...DIALOGUE_VOICES.female, ...DIALOGUE_VOICES.male];
+  const at = createHash('sha256').update(String(character ?? '')).digest().readUInt32BE(0) % pool.length;
+  return pool[at];
+}
 export const NARRATOR_VOICE = 'Algenib';
 // Round 206: the direction is a set of notes above a marked transcript (the layout of Google's prompting guide for
 // its speech models), not a sentence run on into the text, which the voice read aloud as part of the story. The notes
@@ -86,9 +101,12 @@ export function createNarratorVoice({ apiKey = null, model = NARRATOR_MODEL, voi
     model, voice,
     status: () => ({ hosted: Boolean(apiKey), model, voice, last }),
     available: (key = null) => Boolean(key || apiKey),
-    async speak(text, { apiKey: given = null, voice: asked = null, style: askedStyle = null } = {}) {
-      const speaker = NARRATOR_VOICES.includes(asked) ? asked : voice;
+    async speak(text, { apiKey: given = null, voice: asked = null, style: askedStyle = null, gender = null, character = null } = {}) {
       const style = VOICE_STYLES.includes(askedStyle) ? askedStyle : 'narration';
+      // 2026-12-05: a character's line is read in a voice of the character's sex (dialogueVoiceFor), whatever the
+      // narrator's voice picked in Settings.
+      const speaker = style === 'dialogue' ? dialogueVoiceFor(gender === 'female' || gender === 'male' ? gender : null, character)
+        : NARRATOR_VOICES.includes(asked) ? asked : voice;
       const line = String(text ?? '').replace(/\s+/g, ' ').trim();
       if (!line || !/[\p{L}\p{N}]/u.test(line)) throw new AppError('Nothing to read.', { status: 400, code: 'VALIDATION_ERROR' });
       if (line.length > NARRATOR_MAX_CHARS) throw new AppError('That is too long to read in one go.', { status: 400, code: 'VALIDATION_ERROR' });

@@ -141,11 +141,11 @@ export function createSpeaker(scope = typeof window !== 'undefined' ? window : {
     for (const utterance of utterances) synthesis.speak(utterance);
   });
   // One narration as a clip. False when there is none to play, and the device's voice then reads it.
-  const playClip = async (text, mine, style = null) => {
+  const playClip = async (text, mine, style = null, who = null) => {
     let timer = null;
     const waited = new Promise((resolve) => { timer = setTimeout(() => resolve(null), CLIP_WAIT_MS); });
     let blob = null;
-    try { blob = await Promise.race([Promise.resolve(style ? hosted(text, { style }) : hosted(text)).catch(() => null), waited]); } finally { clearTimeout(timer); }
+    try { blob = await Promise.race([Promise.resolve(style ? hosted(text, { style, ...(who ?? {}) }) : hosted(text)).catch(() => null), waited]); } finally { clearTimeout(timer); }
     if (run !== mine) return true; // stopped meanwhile: nothing more to read
     const audio = blob ? playerOf() : null;
     const makeUrl = scope.URL?.createObjectURL;
@@ -174,8 +174,8 @@ export function createSpeaker(scope = typeof window !== 'undefined' ? window : {
       const last = steps.at(-1);
       // The owner (2026-12-05): a told part with a `style` ('dialogue', a character's line in minimalist mode) is a clip
       // of its own, read with that style's notes.
-      if (part.told && last?.told && (last.style ?? null) === (part.style ?? null)) { last.text += part.text; last.utterances.push(utterance); }
-      else steps.push({ told: part.told === true, style: part.style ?? null, text: part.text, utterances: [utterance] });
+      if (part.told && last?.told && (last.style ?? null) === (part.style ?? null) && !part.style) { last.text += part.text; last.utterances.push(utterance); }
+      else steps.push({ told: part.told === true, style: part.style ?? null, who: part.style ? { gender: part.gender ?? null, character: part.character ?? null } : null, text: part.text, utterances: [utterance] });
     }
     if (!steps.length) return [];
     if (!(after && passage)) cancel();
@@ -186,7 +186,7 @@ export function createSpeaker(scope = typeof window !== 'undefined' ? window : {
     tail = tail.then(async () => {
       for (const step of steps) {
         if (run !== mine) return;
-        const played = step.told && spokenText(step.text).length > 0 ? await playClip(spokenText(step.text), mine, step.style) : false;
+        const played = step.told && spokenText(step.text).length > 0 ? await playClip(spokenText(step.text), mine, step.style, step.who) : false;
         if (run !== mine) return;
         if (!played) await speakAll(step.utterances);
       }

@@ -34,6 +34,21 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-12-05: a character's voice is of the character's sex (the owner, no round)
+
+In minimalist mode a character's lines are read in a hosted Gemini voice; it was the narrator's, whoever spoke. The
+voice is now a woman's for a woman and a man's for a man. Each pack's `names.yaml` lists its first names as `female`
+and `male` (Italian, French, Spanish and German 50 and 50; Japanese and Chinese 48 and 52), so a road character's sex
+is its first name's, and its voice sheet carries `gender`. Marginalia is `female` and Gerald `male` in their YAML; the
+followers of the void, Errata and Flick are neither. `/api/narrate` with `style: 'dialogue'` takes `gender` and
+`character`, and `dialogueVoiceFor` in `server/src/narrator-voice.js` picks from six women's voices (Kore, Aoede, Leda,
+Gacrux, Sulafat, Vindemiatrix) or four men's (Charon, Puck, Fenrir, Algenib) by a hash of the name, so a character keeps
+one voice. Without a known sex it picks from all ten. The device's own voices (the fallback) already followed the
+sheet's `kind`. The sexes are those of Google's Gemini-TTS voice list
+(https://cloud.google.com/text-to-speech/docs/gemini-tts); Settings called Gacrux male, which it is not, and now says
+"mature, female". Tests pass (server 760, client 521, aesthetic 138); **no clip was heard**, because this session has
+no Gemini key. **Merged to `main` and deployed** on the owner's word.
+
 ## Addendum 2026-12-05: the road's characters named for what they talk about (the owner, no round)
 
 A player found the road characters' names (Barnaby Puddingstone, Ottoline Cobbett) jarring. A character is now named

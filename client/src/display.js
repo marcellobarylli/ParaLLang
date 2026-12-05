@@ -39,7 +39,7 @@ import { browserStorage } from './api/settings.js';
 export const NARRATOR_VOICES = Object.freeze([
   { id: 'Algenib', label: 'Algenib (gravelly)' },
   { id: 'Charon', label: 'Charon (the storyteller)' },
-  { id: 'Gacrux', label: 'Gacrux (mature)' },
+  { id: 'Gacrux', label: 'Gacrux (mature, female)' }, // 2026-12-05: Google lists Gacrux as female
   { id: 'Sulafat', label: 'Sulafat (warm, female)' },
   { id: 'Vindemiatrix', label: 'Vindemiatrix (gentle, female)' },
   { id: 'Aoede', label: 'Aoede (breezy, female)' },

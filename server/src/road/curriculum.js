@@ -19,10 +19,12 @@ import { matchCanonicalVocabulary } from '../language-engine.js';
 
 export const CURRICULUM_PREFIX = 'c_';
 // The owner (2026-12-05): content/languages/<code>/names.yaml. A first name is one word, so "Tell Giacomo ..." reads.
+// 2026-12-05: women's and men's names apart, so that the voice reading a character's lines is of the same sex.
 const namesSchema = z.object({
-  first: z.array(z.string().regex(/^\S+$/)).min(20),
+  female: z.array(z.string().regex(/^\S+$/)).min(10),
+  male: z.array(z.string().regex(/^\S+$/)).min(10),
   of: z.record(z.string(), z.string().min(1)),
-}).strict();
+}).strict().transform((names) => ({ ...names, first: [...names.female, ...names.male] }));
 const idSchema = z.string().regex(/^[a-z][a-z0-9_]*$/);
 
 const stageSchema = z.object({

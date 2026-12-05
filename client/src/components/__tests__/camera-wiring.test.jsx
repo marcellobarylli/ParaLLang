@@ -454,11 +454,11 @@ test('by default a new line of the character comes to the top of the panel; with
 test('in minimalist mode a line is read by the hosted voice and its narrative is neither shown nor read', async () => {
   const speech = fakeSpeech();
   const { user } = await openConversation(speech, memoryStorage('{"strict":true}'));
-  expect(speech.spoken).toEqual([{ text: 'Allora?', tag: 'it-IT', voice: PORTIA, told: true, style: 'dialogue' }]);
+  expect(speech.spoken).toEqual([{ text: 'Allora?', tag: 'it-IT', voice: PORTIA, told: true, style: 'dialogue', gender: 'female', character: 'Portia' }]);
   expect(speech.told).toEqual([]);
   expect(screen.queryByText('A pause.')).toBeNull();
   await user.click(screen.getAllByRole('button', { name: 'Hear Portia say this line' })[0]);
-  expect(speech.spoken.at(-1)).toEqual({ text: 'Allora?', tag: 'it-IT', voice: PORTIA, told: true, style: 'dialogue' });
+  expect(speech.spoken.at(-1)).toEqual({ text: 'Allora?', tag: 'it-IT', voice: PORTIA, told: true, style: 'dialogue', gender: 'female', character: 'Portia' });
 });
 
 // Round 235 (the owner): a reply is read aloud only once the player has scrolled the text to its bottom; with nothing

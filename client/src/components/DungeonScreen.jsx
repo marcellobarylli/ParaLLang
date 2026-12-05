@@ -514,7 +514,7 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
   // Round 184: a target-language word of the narration is said in the language's plain voice when tapped.
   const sayWord = (word) => speaker.speak({ text: word, tag: language?.tag });
   // 2026-12-05: in minimalist mode a line is read by the hosted voice that read the narration (linePart).
-  const speakLine = (message) => speaker.say([linePart(message.dialogue.native, language?.tag, encounter?.character?.voice, state.display)]);
+  const speakLine = (message) => speaker.say([linePart(message.dialogue.native, language?.tag, encounter?.character?.voice, state.display, encounter?.character?.name)]);
   // Round 196: a new line comes with its narrative read first, by the narrator (unless switched off), and waits for a
   // travel passage still being read.
   const narrating = narratorOn(state.display);
@@ -571,7 +571,7 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
     const read = () => {
       voicedRef.current = { id: encounter?.id, line: shownKey };
       const told = narrating && narratedLine(encounter, lastLine, state.display) ? narrativeParts(lastLine.narrative, lastLine.narrativeWords, language?.tag) : [];
-      speaker.say([...told, linePart(lastLine.dialogue.native, language?.tag, encounter?.character?.voice, state.display)], { after: true });
+      speaker.say([...told, linePart(lastLine.dialogue.native, language?.tag, encounter?.character?.voice, state.display, encounter?.character?.name)], { after: true });
     };
     const element = scrollRef.current;
     const reply = voicedRef.current.id === encounter?.id && voicedRef.current.line !== shownKey;

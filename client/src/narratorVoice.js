@@ -44,9 +44,11 @@ export const minimalistOn = (display) => display?.minimalist !== false;
  * A character's line as it is read: in minimalist mode by the hosted voice that read the narration (`told`, with the
  * dialogue's notes), the character's own device voice reading it where there is none; otherwise in the device voice.
  */
-export const linePart = (text, tag, voice, display) => (minimalistOn(display) && display?.voices !== false
-  ? { text, tag, voice, told: true, style: 'dialogue' }
+export const linePart = (text, tag, voice, display, name = null) => (minimalistOn(display) && display?.voices !== false
+  ? { text, tag, voice, told: true, style: 'dialogue', gender: genderOf(voice), character: name }
   : { text, tag, voice });
+/** 2026-12-05: the character's sex, for the hosted voice: the sheet's `gender`, or a female or male kind; else null. */
+export const genderOf = (voice) => voice?.gender ?? (voice?.kind === 'female' || voice?.kind === 'male' ? voice.kind : null);
 
 // The passage read last, so a caption shown again (the same walk, the road read again) is not read twice.
 let lastPassage = null;
