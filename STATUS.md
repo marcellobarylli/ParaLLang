@@ -65,7 +65,7 @@ world. This replaces the rules and the judge's last sentence in the addendum bel
 - **The sign.** `createSign` in `aesthetic/src/scene/sign.js`: planks, battens and a painted face on a 160-texel canvas
   with nearest filtering. The placard is dark with gold letters on a cord; a thrown board is cream with dark letters.
 
-Tests pass (server 771, client 541, aesthetic 144). `client/scripts/word-throw-check.mjs` played the 3D Word Pop in
+Tests pass on the tree merged with main (server 773, client 542, aesthetic 147). `client/scripts/word-throw-check.mjs` played the 3D Word Pop in
 headless Chromium at phone size with the reply held back 26 s: the game opened 0.8 s after Send; a wrong word bounced
 off and came back; a slow push was no throw; a weak flick fell short; a wild one went wide; the right word hit, the
 character flinched and new words came; a flick aimed 90 px left of the placard and spun clockwise curved onto it; the
