@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { loadGameContent } from '../src/content-loader.js';
 import { PACING } from '../src/road/pacing.js';
 import { api } from './helpers.js';
-import { moveTo, road, roadRuntime, startHere, talkHere } from './road-helpers.js';
+import { answer, moveTo, road, roadRuntime, startHere, talkHere } from './road-helpers.js';
 
 const jump = (runtime, learnerId, body) => api(runtime, '/api/road/jump', { learnerId, method: 'POST', body });
 const seen = (runtime, learnerId, number) => api(runtime, '/api/road/event', { learnerId, method: 'POST', body: { number } });
@@ -111,6 +111,22 @@ test('a watched pull puts a follower of the void where the learner stands, every
   // Walking on leaves them behind, as any conversation may be left.
   view = (await moveTo(runtime, learnerId, view.road.rails, { leave: true })).data;
   assert.notEqual(view.road.current?.kind, 'void');
+});
+
+// 2026-12-05 (the owner): a follower of the void is no duel. Its encounter carries none, an answer sent with
+// `duel: true` is the plain conversation's turn, and a hit or a wound is refused.
+test('a follower of the void is a plain conversation, not a duel', async (t) => {
+  const { runtime, content, learnerId } = await roadRuntime(t, { streamlined: true });
+  await talkHere(runtime, learnerId);
+  await pullAfter(runtime, learnerId, content.curriculum.units, 5, 1);
+  const started = await startHere(runtime, learnerId);
+  assert.equal(started.data.encounter.road.kind, 'void');
+  assert.equal(started.data.encounter.duel, null);
+  const turn = await answer(runtime, learnerId, started.data.encounter, 'Ciao, mi chiamo Ada.', { duel: true });
+  assert.equal(turn.assessment?.duel, undefined, 'no exchange of the duel');
+  assert.equal(turn.encounter.duel, null);
+  await assert.rejects(runtime.service.duelHit(learnerId, { encounterId: turn.encounter.id, version: turn.encounter.version, attemptId: 'hit-1' }), /no duel/);
+  await assert.rejects(runtime.service.duelWound(learnerId, { encounterId: turn.encounter.id, version: turn.encounter.version, attemptId: 'wound-1' }), /no duel/);
 });
 
 test('the full pacing has its follower too, and a pull beyond the last meeting is met by the last', async (t) => {

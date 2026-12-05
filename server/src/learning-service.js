@@ -68,6 +68,9 @@ export const GATE_BONUS = Object.freeze({ heart: 10, full: 20 }); // experience 
 export const gateBonusOf = (heartsLeft) => GATE_BONUS.heart * heartsLeft + (heartsLeft === GATE_HEARTS ? GATE_BONUS.full : 0);
 export const GATE_KINDS = Object.freeze(['gate', 'checkpoint']);
 export const isGateSession = (session) => GATE_KINDS.includes(session?.road?.activity?.kind);
+// 2026-12-05 (the owner): a follower of the void (a road conversation of kind 'void') is no duel. It is the plain
+// conversation of before, whatever the client asks for, and its encounter carries no duel.
+export const isVoidSession = (session) => session?.road?.activity?.kind === 'void';
 // The objectives of a gate's answer that cost a heart: tried and neither passed nor understood (a pass the grader gave
 // whose words could not be verified, such as a typo). None when the correction only mends accents (`trivial`, by
 // `mendsAccents`).
@@ -953,7 +956,7 @@ export class LearningService {
       openObjectives: encounter.state === 'ongoing' ? this.activeObjectives(encounter).map(({ id, prompt }) => ({ id, prompt })) : [],
       // Round 129: the hearts of beginner mode. A new conversation (and Start over) has them all.
       hearts: { used: encounter.heartsUsed ?? 0, limit: isGateSession(encounter) ? GATE_HEARTS : BEGINNER_HEARTS },
-      duel: duelOf(encounter), // 2026-12-05: the duel's hearts, the player's and the character's
+      duel: isVoidSession(encounter) ? null : duelOf(encounter), // 2026-12-05: the duel's hearts, the player's and the character's; none for a follower of the void
       // Round 154: where a light conversation stands in its exchange of turns (the player's turns so far).
       exchange: { turn: encounter.committedPlayerTurns, ...this.lightExchange(), limit: Number.isFinite(this.exchangeLimit) && !isGateSession(encounter) ? this.exchangeLimit : null }, // round 174: the replies to completion
       transcript,
@@ -1678,8 +1681,9 @@ export class LearningService {
       // Round 242: a gate of the curriculum is always strict, whatever the client asks for.
       const gate = isGateSession(current);
       // 2026-12-05 (the owner): the duel. Strict checking (and every gate) judges the parry and the attack.
-      if (request.duel === true && !(request.light === true && !gate)) return this.duelTurn({ learnerId, request, fingerprint, envelope, current, definition, objectives, message, gate });
-      if ((request.light === true && !gate) || objectives.length === 0) return this.lightTurn({ learnerId, request, fingerprint, envelope, current, definition, objectives, message, duel: request.duel === true });
+      const duelAsked = request.duel === true && !isVoidSession(current);
+      if (duelAsked && !(request.light === true && !gate)) return this.duelTurn({ learnerId, request, fingerprint, envelope, current, definition, objectives, message, gate });
+      if ((request.light === true && !gate) || objectives.length === 0) return this.lightTurn({ learnerId, request, fingerprint, envelope, current, definition, objectives, message, duel: duelAsked });
       // Round 129: beginner mode, asked for by the client with each answer. The grader also says what the player
       // tried and gives their answer in correct target language; a heart pays for a corrected answer.
       const beginner = gate || request.beginner === true;
@@ -1880,6 +1884,7 @@ export class LearningService {
       const current = this.encounters.get(learnerId);
       this.validateVersion(current, request.encounterId, request.version);
       if (current.pop) throw conflictError('This encounter is played as Word Pop.', 'POP_ENCOUNTER');
+      if (isVoidSession(current)) throw conflictError('A follower of the void is no duel.', 'NO_DUEL');
       if (current.state !== 'ongoing') throw validationError('This encounter is already complete. Restart to play again.');
       if (!(current.committedPlayerTurns > 0)) throw validationError('A hit counts only after an answer.');
       if (current.duelHitTurn === current.committedPlayerTurns) throw conflictError('This answer has had its hit.', 'DUEL_HIT_SPENT');
@@ -1924,6 +1929,7 @@ export class LearningService {
       const current = this.encounters.get(learnerId);
       this.validateVersion(current, request.encounterId, request.version);
       if (current.pop) throw conflictError('This encounter is played as Word Pop.', 'POP_ENCOUNTER');
+      if (isVoidSession(current)) throw conflictError('A follower of the void is no duel.', 'NO_DUEL');
       if (current.state !== 'ongoing') throw validationError('This encounter is already complete. Restart to play again.');
       if (!(current.committedPlayerTurns > 0)) throw validationError('A wound counts only after an answer.');
       if (current.duelWoundTurn === current.committedPlayerTurns) throw conflictError('This answer has had its wound.', 'DUEL_WOUND_SPENT');

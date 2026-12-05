@@ -543,14 +543,15 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
   useEffect(() => { if (!breathingWanted) setBreath(null); }, [breathingWanted]);
   // Round 228: Word Pop's words are asked for as each line arrives, so the game opens at once when the answer goes.
   useEffect(() => {
-    if (lineKey && state.display?.breathing !== false && ['pop', 'slash', 'throw'].includes(waitModeOf(state.display?.waitMode))) state.prefetchWaitWords?.();
+    if (lineKey && state.display?.breathing !== false && (encounter?.road?.kind === 'void' || ['pop', 'slash', 'throw'].includes(waitModeOf(state.display?.waitMode)))) state.prefetchWaitWords?.();
   }, [lineKey]);
   const breathEntry = state.guideNote?.ahead?.find((entry) => entry.event === 'breath_wait') ?? null;
   const popEntry = state.guideNote?.ahead?.find((entry) => entry.event === 'pop_wait') ?? null;
   const toldRef = useRef(null); // the entry while it is being told (the store stops offering it once it is entered)
   const startBreath = () => {
     if (state.display?.breathing === false) return;
-    const mode = waitModeOf(state.display?.waitMode);
+    // 2026-12-05 (the owner): a follower of the void is no duel; its wait is always Word Pop (Word Hockey).
+    const mode = encounter?.road?.kind === 'void' ? 'pop' : waitModeOf(state.display?.waitMode);
     if (mode === 'throw') { setBreath(encounter?.duel && throwRef?.current ? 'throw' : 'pop'); return; }
     if (mode === 'slash') { setBreath(encounter?.duel && slashRef?.current ? 'slash' : 'pop'); return; }
     if (mode === 'pop' && popEntry) { toldRef.current = popEntry; setBreath('pop-telling'); state.enterGuide?.('pop_wait'); return; }
