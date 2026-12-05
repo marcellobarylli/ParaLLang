@@ -44,6 +44,8 @@ export class RoadProvider extends PassingProvider {
       const inLanguage = results.some((result) => result.attempted) || (!english && /\p{L}{2,}/u.test(answer));
       return {
         objective_results: results.map((result) => ({ ...result, met: result.attempted && !this.spoil.has(result.objective_id) })),
+        // An answer saying "altrove" leaves one point of the line unanswered.
+        line_points: [{ point: 'the first question', addressed: true }, { point: 'the second question', addressed: !/\baltrove\b/i.test(answer) }],
         answered_line: inLanguage || /\b(I|my|yes|no)\b/i.test(answer), answered_in_language: inLanguage,
         asked_question: asked, question_in_language: asked && !english, question: asked ? answer : null,
         overall_feedback: 'Fixture assessment applied.', correction: null, correction_translation: null,

@@ -54,6 +54,13 @@ await game.run(async ({ page, check, shot, tap, say, runtime }) => {
   check((await page.locator('.duel-struck').count()) === 1 && (await page.locator('.duel-critical').count()) === 0, 'the English question strikes once, no critical');
   check(/2 of 3/.test(await foe() ?? ''), `the character loses one heart (${await foe()})`);
 
+  // An answer in Italian that leaves a point of the line unanswered (the scripted judge marks "altrove" so): a heart.
+  before = await replies();
+  await say('Sto bene altrove');
+  await page.waitForFunction((n) => document.querySelectorAll('.dialogue-panel article.npc-message').length > n, before, { timeout: 60000 });
+  await page.waitForTimeout(2600);
+  check((await hearts()).some((label) => label === 'You: 1 of 3 hearts'), `a point left unanswered costs a heart (${(await hearts()).join(', ')})`);
+
   // The full answer in Italian and a question in Italian: primed, and the critical lands at once.
   const learnerId = await page.evaluate(() => localStorage.getItem('parallang.learnerId'));
   const session = runtime.service.encounters.get(learnerId);
