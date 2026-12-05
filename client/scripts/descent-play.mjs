@@ -13,7 +13,7 @@
 //   await s.playRoadEvent(); await s.endRoadEvent();   // the stitching from A2 to B1; the follower comes up
 //   await s.sendMessage('ok');                         // its "Follow me": the descent starts by itself after the read
 // (s = window.__parallang.store.getState(), read again after each step.) With the browser pane hidden, frames do not
-// run: window.__parallangRoad.step(1 / 30) moves the view by hand. localStorage 'parallang.hollowSpread' = '2'/'2.5'
+// run: window.__parallangRoad.step(1 / 30) moves the view by hand. localStorage 'parallang.hollowSpreadPick' = '2'/'2.5'
 // spreads the Hollow's trees.
 import { loadGameContent } from '../../server/src/content-loader.js';
 import { createRuntime } from '../../server/test/helpers.js';

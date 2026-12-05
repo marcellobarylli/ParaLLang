@@ -64,8 +64,12 @@ test('the Hollow\'s spread is kept in this browser: 1, 2 or 2.5, the owner\'s 2.
   expect(HOLLOW_SPREAD).toBe(2.5);
   expect(hollowSpread(storage)).toBe(2.5);
   expect(setHollowSpread(1, storage)).toBe(1);
-  expect(storage.values.get('parallang.hollowSpread')).toBe('1'); // the key roadView.js reads
+  expect(storage.values.get('parallang.hollowSpreadPick')).toBe('1'); // the key roadView.js reads
   expect(hollowSpread(storage)).toBe(1);
+  // 2026-12-05 (the owner): a spread kept under round 255's key was picked before 2.5 was the default: not read.
+  const old = memory();
+  old.setItem('parallang.hollowSpread', '1');
+  expect(hollowSpread(old)).toBe(2.5);
   expect(setHollowSpread(7, storage)).toBe(2.5);
   expect(hollowSpread(storage)).toBe(2.5);
   expect(hollowSpread({ getItem() { throw new Error('private'); } })).toBe(2.5);

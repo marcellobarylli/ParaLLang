@@ -82,7 +82,7 @@ await game.run(async ({ page, check }) => {
   // The shaft lasts until the Hollow is built (roadView.js, DESCENT.shaft): its code is held back here, so the camera
   // stays in the dark with the spores long enough for the title to come up over them (the owner asked for that).
   await page.route(/\/assets\/hollow-[^/]+\.js$/, async (route) => { await new Promise((done) => setTimeout(done, 300000)); await route.fallback().catch(() => {}); });
-  await page.addInitScript(() => localStorage.setItem('parallang.hollowSpread', '2.5'));
+  await page.addInitScript(() => localStorage.setItem('parallang.hollowSpreadPick', '2.5'));
   await game.toRoad();
   await page.evaluate(() => window.__parallangRoad.pinWeather({ phase: 0.5, rain: 0, cloud: 0.2, wind: 0.15 }));
   const store = (code) => page.evaluate(`(async () => { const s = () => window.__parallang.store.getState(); ${code} })()`);

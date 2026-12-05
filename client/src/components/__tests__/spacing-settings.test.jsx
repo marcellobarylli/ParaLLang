@@ -5,7 +5,7 @@ import userEvent from '@testing-library/user-event';
 import SettingsSheet from '../SettingsSheet.jsx';
 import { hollowSpread, treesUnderSites } from '../../devSettings.js';
 
-afterEach(() => { cleanup(); globalThis.localStorage?.removeItem('parallang.hollowSpread'); globalThis.localStorage?.removeItem('parallang.hollowUnder'); });
+afterEach(() => { cleanup(); globalThis.localStorage?.removeItem('parallang.hollowSpreadPick'); globalThis.localStorage?.removeItem('parallang.hollowSpread'); globalThis.localStorage?.removeItem('parallang.hollowUnder'); });
 
 const base = { settings: { serverUrl: 'https://s.example', token: 't' }, onSave() {}, onClose() {}, onDev() {}, site: { build: 'b', latestBuild: async () => 'b', reload() {}, viewport: () => ({ installed: false, window: [390, 844], layoutHeight: 844, unitHeight: 844, screen: [390, 844], gap: 0 }) } };
 

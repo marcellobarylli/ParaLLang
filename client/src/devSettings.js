@@ -8,7 +8,9 @@
 
 export const SPACINGS = Object.freeze([1, 2, 2.5]); // times 88 m: the graph's spacing (server/src/road/graph.js)
 export const HOLLOW_SPREADS = Object.freeze([1, 2, 2.5]); // how much wider the Hollow lays out the map's sites
-const SPREAD_KEY = 'parallang.hollowSpread'; // roadView.js reads the same key
+// 2026-12-05 (the owner): 2.5 for everyone. A spread kept under round 255's key ('parallang.hollowSpread') was picked
+// before 2.5 was the default and is no longer read; a pick from now on is kept under this one.
+const SPREAD_KEY = 'parallang.hollowSpreadPick'; // roadView.js reads the same key
 export const HOLLOW_SPREAD = 2.5; // the default, the owner's choice (roadView.js has its own copy)
 
 /** The Hollow's spread this browser keeps: 1, 2 or 2.5 (HOLLOW_SPREAD when none is kept or the storage cannot be read). */

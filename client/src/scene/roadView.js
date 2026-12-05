@@ -64,7 +64,8 @@ const loadVoidRoad = () => import('@parallang/aesthetic/voidRoad');
 // A camera's orientation for a heading (dx, dz) and a pitch (radians; negative looks down).
 const headingQuaternion = (dx, dz, pitch) => new Quaternion().setFromEuler(new Euler(pitch, Math.atan2(-dx, -dz), 0, 'YXZ'));
 const quaternionLooking = (eye, target, up) => new Quaternion().setFromRotationMatrix(new Matrix4().lookAt(eye, target, up));
-// The owner (2026-12-01): 2.5 by default; the developer's setting (`parallang.hollowSpread`: 1, 2 or 2.5) overrides it.
+// The owner (2026-12-01): 2.5 by default; the developer's setting (`parallang.hollowSpreadPick`: 1, 2 or 2.5; 2026-12-05: round 255's
+// `parallang.hollowSpread` is no longer read) overrides it.
 export const HOLLOW_SPREAD = 2.5;
 // The owner (2026-12-05): with "Trees under the sites" (`parallang.hollowUnder`) the graph carries the spread, so the
 // Hollow is built at 1x and every trunk stands exactly below its site. On by default (only '0' is off), and only on a
@@ -72,7 +73,7 @@ export const HOLLOW_SPREAD = 2.5;
 const hollowSpread = (spacing = 1) => {
   try {
     if (globalThis.localStorage?.getItem('parallang.hollowUnder') !== '0' && spacing > 1) return 1;
-    const value = Number(globalThis.localStorage?.getItem('parallang.hollowSpread'));
+    const value = Number(globalThis.localStorage?.getItem('parallang.hollowSpreadPick'));
     return [1, 2, 2.5].includes(value) ? value : HOLLOW_SPREAD;
   } catch { return HOLLOW_SPREAD; }
 };

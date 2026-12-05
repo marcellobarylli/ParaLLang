@@ -34,6 +34,15 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-12-05: the Hollow's spread 2.5x for every browser (the owner, no round)
+
+The owner's phone showed "Spread of the Hollow" at 1x and the road's sites at 1x (88 m), though 2.5x is the default.
+The browser kept a spread of 1 under `parallang.hollowSpread`, picked in Developer before 2.5 became the default, and
+"Trees under the sites" moves the road to the kept spread on entering it (`spacingFor`, `roadSlice.js`). The spread is
+now kept under `parallang.hollowSpreadPick` (`devSettings.js`, `roadView.js`); the old key is no longer read, so every
+browser is at 2.5x and the road is moved over to 2.5x the next time it is entered. A pick from now on is kept. Tests
+pass. **Not seen on a phone.** **Merged to `main` and deployed** on the owner's word.
+
 ## Addendum 2026-12-05: the fight is seen and heard; Word Slash the default (the owner, no round)
 
 The owner asked to see the duel: once the reply has come, the text should wait until the exchange has been played
