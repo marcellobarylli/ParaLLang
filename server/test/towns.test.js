@@ -336,7 +336,7 @@ test('an arrival in a village or a town gets a passage of its own, before the co
 
 test('on the road: a walk into the village by the start, and the conversation there knows where it is', async (t) => {
   const seed = 42;
-  const { runtime, provider, learnerId } = await roadRuntime(t, { seed });
+  const { runtime, provider, learnerId } = await roadRuntime(t, { seed, spacing: 1 });
   const terrain = createTerrain(seed);
   const graph = createGraph(terrain);
   const village = settlements(terrain, 4).find(home);

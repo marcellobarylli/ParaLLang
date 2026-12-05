@@ -42,6 +42,7 @@
 
 import { immersionOf, waitModeOf } from '../display.js';
 import { NEW_GAME_KEY } from '../slots.js';
+import { hollowSpread, treesUnderSites } from '../devSettings.js';
 
 // Round 175: the landscape the title screen shows, kept in this browser: { seed, at }.
 export const TITLE_KEY = 'parallang.title';
@@ -106,6 +107,15 @@ export function createRoadSlice({ set, get, api, quiet, withSpellbook, takeProgr
     const wanted = get().display?.streamlined !== false;
     if (!api.setRoadMode || (view.road.streamlined ?? wanted) === wanted) return view;
     try { const told = await api.setRoadMode(learnerId, wanted); return usable(told) ? told : view; } catch { return view; }
+  };
+
+  // The owner (2026-12-05): with "Trees under the sites" on (the default) the road is laid out at the Hollow's spread
+  // (2.5x unless the developer's setting says otherwise). A save at another spacing (a road from before) is moved over
+  // once, as the setting itself does; a server without the route, or a failed move, leaves the road as it is.
+  const spacingFor = async (learnerId, view) => {
+    const wanted = treesUnderSites() ? hollowSpread() : null;
+    if (!wanted || !api.setRoadSpacing || !Number.isFinite(view.road?.spacing) || view.road.spacing === wanted) return view;
+    try { const moved = await api.setRoadSpacing(learnerId, wanted); return usable(moved) ? moved : view; } catch { return view; }
   };
 
   // Round 231 (the owner): something is played over the walk only when Settings' "While you wait" chose it: the
@@ -257,6 +267,8 @@ export function createRoadSlice({ set, get, api, quiet, withSpellbook, takeProgr
         if (!usable(view)) throw new Error('The server is being updated. Try again in a few minutes.');
         // Round 173: the road takes this browser's streamlined setting before it is shown.
         view = await modeFor(learnerId, view);
+        if (get().mode !== 'road' || get().learnerId !== learnerId) return;
+        view = await spacingFor(learnerId, view); // the owner (2026-12-05): 2.5x with the trees under the sites
         if (get().mode !== 'road' || get().learnerId !== learnerId) return;
         roadRequest += 1;
         takeRoad(view);

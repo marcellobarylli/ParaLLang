@@ -29,6 +29,8 @@ test('the spacing moves the save over, and a walk on the wider graph has its con
   expect(s().roadPhase).toBe('encounter');
   await s().sendMessage(server.fullAnswer(s().learnerId));
   await vi.waitFor(() => expect(s().road.current).toBe(null));
+  expect(s().road.spacing).toBe(2.5); // a new road (the owner, 2026-12-05)
+  expect(await s().devSpacing(1)).toBe(true);
   expect(s().road.spacing).toBe(1);
   const shown = s().roadShown;
 
@@ -48,4 +50,29 @@ test('the spacing moves the save over, and a walk on the wider graph has its con
   expect(talk).toHaveBeenCalled();
   expect(await s().devSpacing(1)).toBe(true);
   expect(s().road.spacing).toBe(1);
+});
+
+// The owner (2026-12-05): 2.5x with the trees under the sites is the default. A save still at 1x is moved over once
+// on entering the road; with the setting off ('0') it is left where it is.
+test('a road at 1x is moved to 2.5x on entering the road, unless "Trees under the sites" is off', async () => {
+  const kept = new Map();
+  vi.stubGlobal('localStorage', { getItem: (key) => kept.get(key) ?? null, setItem: (key, value) => kept.set(key, value), removeItem: (key) => kept.delete(key) });
+  try {
+    const server = createRoadServer();
+    const store = createGameStore({ api: server.api, storage: memoryStorage(), dungeon: DUNGEON, atlas: ATLAS });
+    const s = () => store.getState();
+    await s().initialize();
+    s().enter();
+    await s().enterRoad();
+    expect(s().road.spacing).toBe(2.5);
+    expect(await s().devSpacing(1)).toBe(true);
+    s().leaveRoad();
+    await s().enterRoad();
+    expect(s().road.spacing).toBe(2.5);
+    kept.set('parallang.hollowUnder', '0');
+    expect(await s().devSpacing(1)).toBe(true);
+    s().leaveRoad();
+    await s().enterRoad();
+    expect(s().road.spacing).toBe(1);
+  } finally { vi.unstubAllGlobals(); }
 });

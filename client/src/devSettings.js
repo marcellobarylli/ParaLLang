@@ -3,7 +3,8 @@
 // kept here, read by the Hollow when it is built (roadView.js). The owner chose 2.5 as its default (2026-12-01).
 // The owner (2026-12-05): "Trees under the sites" moves the Hollow's spread onto the graph: the road's sites are laid
 // out at that spacing (the server picks each wider cell's site again) and the Hollow is built at 1x, so every trunk
-// stands exactly below its site. Off by default (the players' graph stays 1x).
+// stands exactly below its site. On by default since the owner's word later that day (a new road is 2.5x on the server;
+// a save at another spacing is moved over once on entering the road, roadSlice.js). Off is kept as '0'.
 
 export const SPACINGS = Object.freeze([1, 2, 2.5]); // times 88 m: the graph's spacing (server/src/road/graph.js)
 export const HOLLOW_SPREADS = Object.freeze([1, 2, 2.5]); // how much wider the Hollow lays out the map's sites
@@ -29,11 +30,11 @@ const UNDER_KEY = 'parallang.hollowUnder'; // roadView.js reads the same key
 
 /** Whether this browser builds the Hollow's trees exactly under the graph's sites (at a spread of 1). */
 export function treesUnderSites(storage = globalThis.localStorage) {
-  try { return storage?.getItem(UNDER_KEY) === '1'; } catch { return false; }
+  try { return storage?.getItem(UNDER_KEY) !== '0'; } catch { return true; }
 }
 
 /** Keeps "Trees under the sites" on or off. Answers what was kept. */
 export function setTreesUnderSites(on, storage = globalThis.localStorage) {
-  try { if (on) storage?.setItem(UNDER_KEY, '1'); else storage?.removeItem(UNDER_KEY); } catch { return false; }
+  try { storage?.setItem(UNDER_KEY, on ? '1' : '0'); } catch { return true; }
   return Boolean(on);
 }

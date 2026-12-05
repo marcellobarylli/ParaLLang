@@ -144,7 +144,7 @@ export const isStreamlined = (road) => road?.streamlined !== false;
 const modeOf = (road) => ({ streamlined: isStreamlined(road) });
 
 /** A road that has not been walked: the learner stands at the start with the first lesson waiting. */
-export function freshRoad(seed, curriculum, streamlined = true, spacing = 1) {
+export function freshRoad(seed, curriculum, streamlined = true, spacing = GRAPH.defaultSpacing) {
   const graph = graphOf(seed, spacing);
   const road = { seed, step: 0, at: graph.start, trail: [graph.start], cleared: [], current: null, progress: emptyProgress(), log: [], walk: [graph.start], hops: 0, streamlined, ...spaced(spacing) };
   const [first] = plan(curriculum, road.progress, 0, modeOf(road));

@@ -37,9 +37,13 @@ test('the spacing and the spread are shown in developer mode only; the spacing a
 test('"Trees under the sites" lays the graph out at the spread, builds the Hollow at 1x, and off goes back to 1x', async () => {
   const user = userEvent.setup();
   const onSpacing = vi.fn(async () => true);
-  const view = render(<SettingsSheet {...base} dev spacing={1} onSpacing={onSpacing} />);
+  const view = render(<SettingsSheet {...base} dev spacing={2.5} onSpacing={onSpacing} />);
   const under = screen.getByLabelText('Trees under the sites');
-  expect(under.checked).toBe(false);
+  expect(under.checked).toBe(true); // on by default (the owner, later on 2026-12-05)
+  await user.click(under);
+  expect(onSpacing).toHaveBeenLastCalledWith(1);
+  expect(treesUnderSites()).toBe(false);
+  view.rerender(<SettingsSheet {...base} dev spacing={1} onSpacing={onSpacing} />);
   await user.click(under);
   expect(onSpacing).toHaveBeenLastCalledWith(2.5); // the spread's default
   expect(treesUnderSites()).toBe(true);

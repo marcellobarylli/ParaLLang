@@ -64,10 +64,11 @@ const quaternionLooking = (eye, target, up) => new Quaternion().setFromRotationM
 // The owner (2026-12-01): 2.5 by default; the developer's setting (`parallang.hollowSpread`: 1, 2 or 2.5) overrides it.
 export const HOLLOW_SPREAD = 2.5;
 // The owner (2026-12-05): with "Trees under the sites" (`parallang.hollowUnder`) the graph carries the spread, so the
-// Hollow is built at 1x and every trunk stands exactly below its site.
-const hollowSpread = () => {
+// Hollow is built at 1x and every trunk stands exactly below its site. On by default (only '0' is off), and only on a
+// graph wider than 1x: a road still at 1x keeps the Hollow's own spread.
+const hollowSpread = (spacing = 1) => {
   try {
-    if (globalThis.localStorage?.getItem('parallang.hollowUnder') === '1') return 1;
+    if (globalThis.localStorage?.getItem('parallang.hollowUnder') !== '0' && spacing > 1) return 1;
     const value = Number(globalThis.localStorage?.getItem('parallang.hollowSpread'));
     return [1, 2, 2.5].includes(value) ? value : HOLLOW_SPREAD;
   } catch { return HOLLOW_SPREAD; }
@@ -365,7 +366,7 @@ export function createRoadView(canvas, { seed, spacing = 1, pulled = [], ruins: 
     if (hollowWanted) return hollowWanted;
     const { site, facing } = cine;
     hollowWanted = loadHollow()
-      .then(({ createHollow }) => new Promise((resolve) => { setTimeout(() => resolve(disposed ? null : createHollow({ graph, at: site, facing, uniforms: world.uniforms, spread: hollowSpread() })), 0); }))
+      .then(({ createHollow }) => new Promise((resolve) => { setTimeout(() => resolve(disposed ? null : createHollow({ graph, at: site, facing, uniforms: world.uniforms, spread: hollowSpread(graph.spacing) })), 0); }))
       .then((made) => { hollow = made; if (cine) cine.ready = true; return made; })
       .catch((error) => { console.warn('The Hollow could not be built:', error?.message ?? error); if (cine) { cine.ready = true; cine.failed = true; } return null; });
     return hollowWanted;

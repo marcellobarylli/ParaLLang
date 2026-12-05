@@ -74,12 +74,13 @@ test('the Hollow\'s spread is kept in this browser: 1, 2 or 2.5, the owner\'s 2.
 // The owner (2026-12-05): "Trees under the sites" (the graph at the spread, the Hollow at 1x).
 test('with the trees under the sites, each of the Hollow\'s trees stands exactly below a site of the wider graph', () => {
   const storage = memory();
+  expect(treesUnderSites(storage)).toBe(true); // on by default (the owner, later on 2026-12-05)
+  expect(setTreesUnderSites(false, storage)).toBe(false);
+  expect(storage.values.get('parallang.hollowUnder')).toBe('0'); // the key roadView.js reads
   expect(treesUnderSites(storage)).toBe(false);
   expect(setTreesUnderSites(true, storage)).toBe(true);
-  expect(storage.values.get('parallang.hollowUnder')).toBe('1'); // the key roadView.js reads
-  expect(setTreesUnderSites(false, storage)).toBe(false);
-  expect(storage.values.has('parallang.hollowUnder')).toBe(false);
-  expect(treesUnderSites({ getItem() { throw new Error('private'); } })).toBe(false);
+  expect(storage.values.get('parallang.hollowUnder')).toBe('1');
+  expect(treesUnderSites({ getItem() { throw new Error('private'); } })).toBe(true);
 
   const { graph } = landOf(SEED, [], 2.5);
   const origin = graph.node(graph.start);

@@ -41,7 +41,10 @@ export const GRAPH = Object.freeze({
   easy: 0.12, // a natural way costs at most this much more than its length in cells (about half of all ways do)
   reach: 40, // how many cells a forced way may cross to find the next site
   cache: 6000, // entries kept per cache before it is emptied
-  spacings: Object.freeze([1, 2, 2.5]), // round 255: a road's spacing, times `cell`; 1 is the players' (the owner's decision)
+  spacings: Object.freeze([1, 2, 2.5]), // round 255: a road's spacing, times `cell`
+  // The owner (2026-12-05): a new road is laid out at 2.5 (220 m), the Hollow's spread, so its trees stand under the
+  // sites. A save without `spacing` is a road from before and stays at 1x.
+  defaultSpacing: 2.5,
   keepOff: 66, // round 255, wider spacings: metres a site of the open country keeps from a settlement's outer streets
   cluster: 50, // round 259: about how many cells (and so sites) a neighbourhood of the road's look holds
   surfaces: 10, // round 259: how many looks the road has (the web's textures.js ROAD_SURFACES)

@@ -34,6 +34,18 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-12-05: 2.5x and the trees under the sites by default (the owner, no round)
+
+The owner made the 2.5x graph and "Trees under the sites" the default. A new road is laid out at 2.5x, 220 m
+(`GRAPH.defaultSpacing` in `server/src/road/graph.js`, used by `freshRoad`). A save that keeps no `spacing` is a road
+from before and stays 1x on the server; the web client moves it over to the Hollow's spread once, on entering the road
+(`spacingFor` in `client/src/stores/roadSlice.js`, through round 255's `POST /api/road/spacing`). A conversation under
+way on the road is dropped by that move, as with the setting. "Trees under the sites" is on unless switched off, which
+is kept as `parallang.hollowUnder` = '0'. Off, a road is left at its spacing. The Hollow is built at 1x only on a graph
+wider than 1x. Three server tests written for the 1x land now make their road at 1x (`roadRuntime(t, { spacing: 1 })`).
+Tests pass (server 761, client 522); a new road in headless Chromium has 220 m cells, and the mannequin check passes on
+it. Not seen on a phone. **Merged to `main` and deployed** on the owner's word.
+
 ## Addendum 2026-12-05: the dressed mannequins in the legacy dungeons (the owner, no round)
 
 The road's dressed mannequins had not reached the legacy dungeons: on the road, a gate's keeper in Ta Prohm, The Kiln,

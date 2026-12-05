@@ -43,12 +43,14 @@ export class RoadProvider extends PassingProvider {
 }
 
 // Round 173: streamlined mode is on by default; the tests of the full pacing switch it off (`streamlined: true` keeps it).
-export async function roadRuntime(t, { language = 'it', seed = 4242, streamlined = false, serviceOptions = {}, appOptions = {}, clock } = {}) {
+// `spacing`: the graph's, for a test written for that land (a new road is 2.5x since 2026-12-05); the road is made at it.
+export async function roadRuntime(t, { language = 'it', seed = 4242, streamlined = false, spacing = null, serviceOptions = {}, appOptions = {}, clock } = {}) {
   const content = loadGameContent({ language });
   const provider = new RoadProvider(content);
   const runtime = await createRuntime({ language, content, provider, serviceOptions: { seedSource: () => seed, ...serviceOptions }, appOptions, ...(clock ? { clock } : {}) });
   t?.after(runtime.close);
   const { data: { learnerId } } = await api(runtime, '/api/learner', { method: 'POST', body: {} });
+  if (spacing !== null) await api(runtime, '/api/road/spacing', { learnerId, method: 'POST', body: { spacing } });
   if (!streamlined) await setMode(runtime, learnerId, false);
   return { runtime, content, provider, learnerId };
 }

@@ -289,7 +289,7 @@ test('the road opens with the first lesson at the start, and a walk on rails goe
 });
 
 test('a move obeys the frontier, the map offers a choice of kinds, and a conversation under way is not walked out of by accident', async (t) => {
-  const { runtime, learnerId } = await roadRuntime(t);
+  const { runtime, learnerId } = await roadRuntime(t, { spacing: 1 });
   const graph = createGraph(createTerrain(4242));
   const first = (await road(runtime, learnerId)).data;
   assert.equal((await moveTo(runtime, learnerId, '500,500')).data.error.code, 'NOT_ADJACENT');

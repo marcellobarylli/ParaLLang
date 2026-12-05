@@ -9,6 +9,7 @@ import { createPull, PULL, withPulls } from '../src/road/pulls.js';
 import { ringAround } from '../src/road/mushrooms.js';
 import { api } from './helpers.js';
 import { moveTo, road, roadRuntime, talkHere } from './road-helpers.js';
+import { freshRoad } from '../src/road/service.js';
 
 const SEEDS = [1, 42, 4242];
 const WIDER = [2, 2.5];
@@ -119,7 +120,7 @@ test('the pulls and the fairy rings reach as far in cells of the graph as at 1x'
 });
 
 test('a save moved over to 2x and 2.5x and back keeps a valid road: where it stands, its sites and its pulls are sites of the new graph', async (t) => {
-  const { runtime, learnerId } = await roadRuntime(t);
+  const { runtime, learnerId } = await roadRuntime(t, { spacing: 1 });
   // A few conversations and walks on the rails, then a pull and a special character placed on the walk.
   for (let n = 0; n < 5; n += 1) {
     await talkHere(runtime, learnerId);
@@ -175,4 +176,20 @@ test('a save moved over to 2x and 2.5x and back keeps a valid road: where it sta
   const turn = await talkHere(runtime, learnerId);
   assert.equal(turn.encounter.state, 'resolved');
   assert.equal((await setSpacing(runtime, learnerId, 3)).status, 400);
+});
+
+// The owner (2026-12-05): a new road is laid out at 2.5x (the Hollow's spread, its trees under the sites); a save
+// from before, which keeps no spacing, stays at 1x until it is moved over.
+test('a new road is 2.5x by default, and a road from before keeps 1x', async (t) => {
+  const { runtime, learnerId } = await roadRuntime(t, { streamlined: true });
+  const view = (await road(runtime, learnerId)).data.road;
+  assert.equal(view.spacing, 2.5);
+  assert.equal(createGraph(createTerrain(view.seed), { spacing: 2.5 }).node(view.at) !== null, true);
+  assert.equal((await runtime.storage.load(learnerId)).road.spacing, 2.5);
+  const saved = await runtime.storage.load(learnerId);
+  const old = freshRoad(saved.road.seed, runtime.service.curriculum(), true, 1);
+  assert.equal(old.spacing, undefined);
+  saved.road = old;
+  await runtime.storage.save(saved);
+  assert.equal((await road(runtime, learnerId)).data.road.spacing, 1);
 });
