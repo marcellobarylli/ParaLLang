@@ -221,6 +221,71 @@ function clipTri(points) {
   return out;
 }
 
+// The trees of a list ({ x, y, z, height, kind, tint }, as terrain.treesIn gives them) into the buckets `bark`,
+// `leaves` and `solid` (trees stamped from models). 2026-12-05: out of buildChunk, so a level can plant the road's
+// trees (createTrees).
+function drawTrees(trees, { bark, leaves, solid }, { models = null, detail = true } = {}) {
+  for (const tree of trees) {
+    const { x, z, y, height } = tree;
+    // Round 162 (issue #11): with models, a tree is one of its kind's, picked and turned by the tree's own number.
+    const shapes = models?.[tree.kind];
+    if (shapes?.length) {
+      const shape = shapes[Math.min(shapes.length - 1, Math.floor(tree.tint * shapes.length))];
+      const light = 0.86 + 0.28 * ((tree.tint * 7) % 1);
+      stampModel(solid, shape, x, y - 0.15, z, height, tree.tint * Math.PI * 2, [light, light, light * 0.96]);
+      continue;
+    }
+    const green = tree.kind === 'fir' ? [0.5 + 0.2 * tree.tint, 0.82 + 0.18 * tree.tint, 0.6 + 0.2 * tree.tint]
+      : tree.kind === 'palm' ? [0.66 + 0.2 * tree.tint, 1.08, 0.5 + 0.16 * tree.tint]
+        : tree.kind === 'broad' ? [0.56 + 0.22 * tree.tint, 0.96 + 0.1 * tree.tint, 0.5 + 0.18 * tree.tint]
+          : tree.kind === 'shrub' ? [1.0 + 0.2 * tree.tint, 1.02, 0.6 + 0.2 * tree.tint]
+            : [0.86 + 0.3 * tree.tint, 1.05, 0.62 + 0.3 * tree.tint];
+    // Round 246: the trees of the new biomes.
+    if (tree.kind === 'redwood') { redwood(bark, leaves, x, y, z, height, [0.42 + 0.14 * tree.tint, 0.7 + 0.14 * tree.tint, 0.46 + 0.12 * tree.tint], tree.tint * 6, detail); continue; }
+    if (tree.kind === 'acacia') { acacia(bark, leaves, x, y, z, height, [0.74 + 0.2 * tree.tint, 0.92, 0.42 + 0.14 * tree.tint], tree.tint * 6, detail); continue; }
+    if (tree.kind === 'cactus') { cactus(leaves, x, y, z, height, [0.5 + 0.12 * tree.tint, 0.86 + 0.1 * tree.tint, 0.5], tree.tint * 6, detail); continue; }
+    if (tree.kind === 'ember' || tree.kind === 'blossom') {
+      const palette = tree.kind === 'ember' ? EMBERS : BLOSSOMS;
+      if (detail) trunk(bark, x, y - 0.2, z, 0.24 + height * 0.012, height * 0.44, 4, tree.kind === 'ember' ? [0.6, 0.5, 0.44] : [0.5, 0.4, 0.4]);
+      ball(leaves, x, y + height * 0.62, z, height * (tree.kind === 'ember' ? 0.36 : 0.42), height * 0.6, palette[Math.floor(tree.tint * 7.3) % palette.length].map((v) => v * (0.88 + 0.2 * ((tree.tint * 13) % 1))), tree.tint * 6);
+      continue;
+    }
+    // Round 160: the jungle's and the steppe's trees.
+    if (tree.kind === 'palm') { palm(bark, leaves, x, y, z, height, green, tree.tint * 6, detail); continue; }
+    if (tree.kind === 'shrub') { ball(leaves, x, y + height * 0.3, z, height * 0.62, height * 0.9, green, tree.tint * 6); continue; }
+    if (tree.kind === 'broad') {
+      if (detail) trunk(bark, x, y - 0.2, z, 0.3 + height * 0.014, height * 0.66, 4, [0.62, 0.54, 0.44]);
+      broad(leaves, x, y, z, height, green, tree.tint * 6);
+      continue;
+    }
+    if (detail) trunk(bark, x, y - 0.2, z, 0.26 + height * 0.012, height * 0.42, 4, [0.72, 0.62, 0.52]);
+    if (tree.kind === 'fir') {
+      cone(leaves, x, y + height * 0.22, z, height * 0.3, height * 0.5, 6, green, tree.tint * 6);
+      if (detail) cone(leaves, x, y + height * 0.52, z, height * 0.2, height * 0.48, 6, green, tree.tint * 9);
+    } else {
+      ball(leaves, x, y + height * 0.62, z, height * 0.34, height * 0.62, green, tree.tint * 6);
+    }
+  }
+}
+
+/**
+ * 2026-12-05 (the owner): the road's trees as one group in a level's materials (bark, leaves, plain): a legacy
+ * dungeon entered from another biome than the jungle grows that biome's trees (scene/skins.js).
+ */
+export function createTrees(materials, trees, { detail = true } = {}) {
+  const buckets = { bark: bucket(), leaves: bucket(), solid: bucket() };
+  drawTrees(trees, buckets, { detail });
+  const group = new Group();
+  group.name = 'trees';
+  for (const [key, material] of [['bark', materials.bark], ['leaves', materials.skinLeaves ?? materials.leaves], ['solid', materials.plain]]) {
+    if (!buckets[key].positions.length) continue;
+    const mesh = new Mesh(geometryFrom(buckets[key]), material);
+    mesh.name = `trees:${material.name}`;
+    group.add(mesh);
+  }
+  return group;
+}
+
 /**
  * Round 243: the height of the ground as a chunk's mesh has it at (x, z): the two flat triangles of the cell the
  * point lies in, which is a little off the terrain's own height between the cell's corners. What lies on the ground
@@ -360,47 +425,7 @@ export function buildChunk(terrain, materials, cx, cz, { detail = true, models =
   const bark = bucket();
   const leaves = bucket();
   const solid = bucket(); // round 162: trees stamped from models, coloured by vertex alone
-  for (const tree of terrain.treesIn(cx, cz)) {
-    const { x, z, y, height } = tree;
-    // Round 162 (issue #11): with models, a tree is one of its kind's, picked and turned by the tree's own number.
-    const shapes = models?.[tree.kind];
-    if (shapes?.length) {
-      const shape = shapes[Math.min(shapes.length - 1, Math.floor(tree.tint * shapes.length))];
-      const light = 0.86 + 0.28 * ((tree.tint * 7) % 1);
-      stampModel(solid, shape, x, y - 0.15, z, height, tree.tint * Math.PI * 2, [light, light, light * 0.96]);
-      continue;
-    }
-    const green = tree.kind === 'fir' ? [0.5 + 0.2 * tree.tint, 0.82 + 0.18 * tree.tint, 0.6 + 0.2 * tree.tint]
-      : tree.kind === 'palm' ? [0.66 + 0.2 * tree.tint, 1.08, 0.5 + 0.16 * tree.tint]
-        : tree.kind === 'broad' ? [0.56 + 0.22 * tree.tint, 0.96 + 0.1 * tree.tint, 0.5 + 0.18 * tree.tint]
-          : tree.kind === 'shrub' ? [1.0 + 0.2 * tree.tint, 1.02, 0.6 + 0.2 * tree.tint]
-            : [0.86 + 0.3 * tree.tint, 1.05, 0.62 + 0.3 * tree.tint];
-    // Round 246: the trees of the new biomes.
-    if (tree.kind === 'redwood') { redwood(bark, leaves, x, y, z, height, [0.42 + 0.14 * tree.tint, 0.7 + 0.14 * tree.tint, 0.46 + 0.12 * tree.tint], tree.tint * 6, detail); continue; }
-    if (tree.kind === 'acacia') { acacia(bark, leaves, x, y, z, height, [0.74 + 0.2 * tree.tint, 0.92, 0.42 + 0.14 * tree.tint], tree.tint * 6, detail); continue; }
-    if (tree.kind === 'cactus') { cactus(leaves, x, y, z, height, [0.5 + 0.12 * tree.tint, 0.86 + 0.1 * tree.tint, 0.5], tree.tint * 6, detail); continue; }
-    if (tree.kind === 'ember' || tree.kind === 'blossom') {
-      const palette = tree.kind === 'ember' ? EMBERS : BLOSSOMS;
-      if (detail) trunk(bark, x, y - 0.2, z, 0.24 + height * 0.012, height * 0.44, 4, tree.kind === 'ember' ? [0.6, 0.5, 0.44] : [0.5, 0.4, 0.4]);
-      ball(leaves, x, y + height * 0.62, z, height * (tree.kind === 'ember' ? 0.36 : 0.42), height * 0.6, palette[Math.floor(tree.tint * 7.3) % palette.length].map((v) => v * (0.88 + 0.2 * ((tree.tint * 13) % 1))), tree.tint * 6);
-      continue;
-    }
-    // Round 160: the jungle's and the steppe's trees.
-    if (tree.kind === 'palm') { palm(bark, leaves, x, y, z, height, green, tree.tint * 6, detail); continue; }
-    if (tree.kind === 'shrub') { ball(leaves, x, y + height * 0.3, z, height * 0.62, height * 0.9, green, tree.tint * 6); continue; }
-    if (tree.kind === 'broad') {
-      if (detail) trunk(bark, x, y - 0.2, z, 0.3 + height * 0.014, height * 0.66, 4, [0.62, 0.54, 0.44]);
-      broad(leaves, x, y, z, height, green, tree.tint * 6);
-      continue;
-    }
-    if (detail) trunk(bark, x, y - 0.2, z, 0.26 + height * 0.012, height * 0.42, 4, [0.72, 0.62, 0.52]);
-    if (tree.kind === 'fir') {
-      cone(leaves, x, y + height * 0.22, z, height * 0.3, height * 0.5, 6, green, tree.tint * 6);
-      if (detail) cone(leaves, x, y + height * 0.52, z, height * 0.2, height * 0.48, 6, green, tree.tint * 9);
-    } else {
-      ball(leaves, x, y + height * 0.62, z, height * 0.34, height * 0.62, green, tree.tint * 6);
-    }
-  }
+  drawTrees(terrain.treesIn(cx, cz), { bark, leaves, solid }, { models, detail });
   // Round 192: ferns, flowers and little bushes, on the near chunks only (further out they are lost in the fog).
   const petals = solid; // vertex colour alone, as the models are
   if (undergrowth && terrain.undergrowthIn) {

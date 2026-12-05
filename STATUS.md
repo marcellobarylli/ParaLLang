@@ -65,6 +65,36 @@ problems); `word-throw-check.mjs` passes. `word-pop-check.mjs` fails at "the rep
 second Word Pop group, the offline encounter's, is on the page); it fails the same way on the build deployed before
 this change. **Not seen or heard on a phone.** **Merged to `main` and deployed** on the owner's word.
 
+## Addendum 2026-12-05: a start in any biome; Ta Prohm and Angkor Wat in the biome's look (the owner, no round)
+
+Every save slot had started in the jungle. The owner asked for starts anywhere, and for Ta Prohm and Angkor Wat to
+take the look of the country they stand in.
+
+- **The start.** `startBiome(seed)` in `server/src/road/terrain.js` picks one of the eight biomes of `BIOME.table`
+  (`START_BIOMES`: redwood, jungle, emberwood, woodland, blossom, steppe, savanna, desert) from the road's seed. Round
+  the origin (`BIOME.home`) the two biome noises are pushed into that biome's cell of the table; the jungle's push is
+  the one it always had. The high peaks and the red rock desert are never a start. Over 400 seeds each biome starts
+  between 42 and 59 roads. **Games under way get the new land**: heights, the graph and the towns do not depend on the
+  start, so their sites stay valid; their trees, ground colours and biome names change.
+- **The skins.** `aesthetic/src/scene/skins.js`: `levelSkin(key, BIOMES[key], { cover })` makes a skin from the
+  road's biome (none for the jungle; one snow skin wherever the site's cover is snow). Under a skin Ta Prohm
+  (`taprohm.js`) and Angkor Wat (`world.js`, `vegetation.js`, `terrain.js`) keep their plan, walls, heights and routes.
+  The jungle trees' places get the road's trees of that biome (`createTrees`, drawn by endless.js's `drawTrees`), the
+  ground is the biome's (sand in the desert, snow on snow, else the level's own tinted by the biome), the leaves and
+  tufts are tinted, and in an arid biome (`wet` 0.66 or more) or snow the giants stand bare and the stone is dusty.
+  Angkor Wat keeps its palms where the biome grows palms; under snow its moat is ice. The Kiln and Micromort Mountain
+  are unchanged.
+- **The client.** `DungeonScreen.jsx` passes the biome of the site the dungeon is entered from (`road.here.biome`, or
+  `snow`) to `DungeonView` and `createLevelView` (`skinOf` in `levelView.js`). The world map's places keep the jungle.
+- **The demo.** `aesthetic/demo` takes `?biome=desert` (or any key, or `snow`).
+
+Tests pass (server 774, client 550, aesthetic 152, mobile 320). Three tests that read seed 4242's land as jungle now
+read seed 3's, which starts in the jungle. `client/scripts/skin-check.mjs` played seed 4242 in headless Chromium at
+phone size: the road starts in the desert, and Ta Prohm is built on sand with the desert's trees
+([check](docs/playtests/2026-12-05-biome-skins/README.md)). `dungeon-node-check.mjs` (round 160) expects seed 4242 to
+start in the jungle, and its title-screen buttons were already out of date; it was not run. **Not seen on a phone.** **Merged to `main` and deployed** on the
+owner's word.
+
 ## Addendum 2026-12-05: design variants moved to Developer (the owner, no round)
 
 The owner asked to unclutter Settings by moving the switches that choose between the default design and a kept

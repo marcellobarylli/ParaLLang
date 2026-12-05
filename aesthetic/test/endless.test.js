@@ -10,7 +10,8 @@ import { ABYSS, PULL, withPulls } from '../../server/src/road/pulls.js';
 import { SPECIALS } from '../../server/src/road/eggs.js';
 import { FIGURES } from '../src/scene/figures.js';
 
-const terrain = createTerrain(4242);
+// 2026-12-05: seed 3, a road that starts in the jungle (startBiome); 4242's now starts in the desert.
+const terrain = createTerrain(3);
 const meshes = (object) => { const out = []; object.traverse((o) => o.isMesh && out.push(o)); return out; };
 
 describe('the endless level', () => {
@@ -228,7 +229,7 @@ describe('the endless level', () => {
   test('the same seed builds the same chunk', () => {
     const materials = createEndlessWorld({ terrain }).materials;
     const one = meshes(buildChunk(terrain, materials, 2, -3))[0].geometry.attributes.position.array;
-    const two = meshes(buildChunk(createTerrain(4242), materials, 2, -3))[0].geometry.attributes.position.array;
+    const two = meshes(buildChunk(createTerrain(3), materials, 2, -3))[0].geometry.attributes.position.array;
     assert.deepEqual(Array.from(one), Array.from(two));
   });
 

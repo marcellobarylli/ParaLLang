@@ -26,7 +26,9 @@ const START_TRIES = [0, 400, 1500]; // ms before each try
 const hasWebGL = () => typeof window !== 'undefined' && Boolean(window.WebGL2RenderingContext || window.WebGLRenderingContext);
 
 // Round 204: `seed` is the road's: the level then has the road's time of day and weather (levelView.js).
-export default function DungeonView({ dungeon, phase, siteIndex, walkFrom, sites = {}, insets, onArrive, closed = 0, resolved = false, beat = null, tilt = false, seed = null, onThunder = null, glitch = false, keeper = null, duel = null, onWound = null, onDuelSound = null, throwRef = null, slashRef = null }) {
+// 2026-12-05: `biome` is the road's country where the dungeon is entered (a key of BIOMES, or 'snow'): the level
+// takes its look (aesthetic's scene/skins.js).
+export default function DungeonView({ dungeon, phase, siteIndex, walkFrom, sites = {}, insets, onArrive, closed = 0, resolved = false, beat = null, tilt = false, seed = null, biome = null, onThunder = null, glitch = false, keeper = null, duel = null, onWound = null, onDuelSound = null, throwRef = null, slashRef = null }) {
   const canvasRef = useRef(null);
   const viewRef = useRef(null);
   const labelRefs = useRef([]);
@@ -51,7 +53,7 @@ export default function DungeonView({ dungeon, phase, siteIndex, walkFrom, sites
     const start = (createLevelView, attempt) => {
       if (cancelled) return;
       try {
-        view = createLevelView(canvasRef.current, { dungeon, seed, glitch, reducedMotion: prefersReducedMotion(), onArrive: (mode) => arriveRef.current?.(mode), onThunder: () => thunderRef.current?.(), onWound: () => woundRef.current?.(), onDuelSound: (kind, delay) => duelSoundRef.current?.(kind, delay) });
+        view = createLevelView(canvasRef.current, { dungeon, seed, biome, glitch, reducedMotion: prefersReducedMotion(), onArrive: (mode) => arriveRef.current?.(mode), onThunder: () => thunderRef.current?.(), onWound: () => woundRef.current?.(), onDuelSound: (kind, delay) => duelSoundRef.current?.(kind, delay) });
       } catch (error) {
         view = null;
         if (attempt + 1 < START_TRIES.length) { retry = setTimeout(() => start(createLevelView, attempt + 1), START_TRIES[attempt + 1]); return; }
@@ -80,7 +82,7 @@ export default function DungeonView({ dungeon, phase, siteIndex, walkFrom, sites
       if (typeof window !== 'undefined' && window.__parallangLevel === view) window.__parallangLevel = undefined;
       view?.dispose();
     };
-  }, [dungeon.id, dungeon.level, seed]);
+  }, [dungeon.id, dungeon.level, seed, biome]);
 
   // Round 205: "Glitch" in Settings, applied at once.
   useEffect(() => { if (status === 'ready') viewRef.current?.setGlitch?.(glitch); }, [status, glitch]);

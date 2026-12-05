@@ -5,7 +5,8 @@ import { createTerrain } from '../../../../server/src/road/terrain.js';
 import { createGraph } from '../../../../server/src/road/graph.js';
 import { clearOfWays, clearance, waySegments } from '../wayClearance.js';
 
-const terrain = createTerrain(4242);
+// 2026-12-05: seed 3, a road that starts in the jungle (startBiome); 4242's now starts in the desert.
+const terrain = createTerrain(3);
 const graph = createGraph(terrain);
 const CHUNK = 48;
 const cleared = clearOfWays(terrain, graph, CHUNK);

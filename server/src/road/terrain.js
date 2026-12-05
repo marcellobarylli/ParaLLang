@@ -27,8 +27,9 @@ export const TERRAIN = Object.freeze({
 // Round 160 (issue #8): biomes. A biome is a kind of country, hundreds of metres across: it says how wet the ground
 // has to be before trees close over it, how thickly each kind of ground is wooded, which trees grow, and what colour
 // the grass is. Within a biome a point still has its `cover` (water, shore, meadow, forest, highland, snow), which
-// comes from its height and its moisture as before. The road starts in the jungle: around the origin the biome is
-// always the first of BIOME.order, out to BIOME.home metres, and beyond that a very low noise chooses.
+// comes from its height and its moisture as before. Around the origin the biome is always the road's starting biome,
+// out to BIOME.home metres, and beyond that a very low noise chooses. 2026-12-05 (the owner): the starting biome is
+// the seed's (startBiome), any of the eight of BIOME.table; it had been the jungle for every road.
 //
 //   name      what the player is shown
 //   wet       the moisture above which the ground is forest
@@ -125,7 +126,7 @@ export const BIOME = Object.freeze({
   // The first is the starting biome. The first three are round 160's; a point's biome is read from two very low
   // noises, how wet the country is and how warm (round 246), and a third that raises the high peaks.
   order: Object.freeze(['jungle', 'woodland', 'steppe', 'redwood', 'emberwood', 'blossom', 'savanna', 'desert', 'peaks', 'mesa']),
-  home: 620, // metres round the origin that are always the starting biome
+  home: 620, // metres round the origin that are always the starting biome (startBiome)
   edge: 380, // and the width of the margin over which the noise takes over
   scale: 2400, // metres: the size of the noises that choose a biome
   cuts: Object.freeze([0.56, 0.44]), // wetness: above the first the country is wet, under the second dry
@@ -268,6 +269,20 @@ export function ridged(x, y, seed, octaves = 4) {
  *
  * Round 213: a learner's pulls lower this land (pulls.js `withPulls`, which wraps what this returns).
  */
+// 2026-12-05 (the owner): the biome a road starts in, a pure function of its seed: one of the eight biomes of
+// BIOME.table (never the high peaks or the plateau's desert, which need ground the start does not have).
+export const START_BIOMES = Object.freeze([...new Set(BIOME.table.flat())]);
+export function startBiome(seed = 1) {
+  const s = (Number(seed) | 0) || 1;
+  return START_BIOMES[Math.floor(hash2(s, 0, 977) * START_BIOMES.length)];
+}
+// Its cell of BIOME.table: [row (wet, middling, dry), column (cool, mild, hot)].
+function startCell(seed) {
+  const biome = startBiome(seed);
+  const row = BIOME.table.findIndex((cells) => cells.includes(biome));
+  return [row, BIOME.table[row].indexOf(biome)];
+}
+
 export function createTerrain(seed = 1) {
   const s = (Number(seed) | 0) || 1;
   const P = BIOME.peaks;
@@ -275,8 +290,12 @@ export function createTerrain(seed = 1) {
   // Round 246: the three very low noises a biome is read from. Round the origin the country is the starting biome:
   // `home` is 1 there and nothing beyond the margin.
   const homeOf = (x, z) => 1 - smoothstep(BIOME.home, BIOME.home + BIOME.edge, Math.hypot(x, z));
-  const wetOf = (x, z, home) => fbm(x / BIOME.scale + 3.3, z / BIOME.scale - 8.1, s + 83, 2) + home;
-  const heatOf = (x, z, home) => { const n = fbm(x / BIOME.scale - 17.9, z / BIOME.scale + 41.3, s + 89, 2); return n + (0.5 - n) * home; };
+  // 2026-12-05: round the origin the two noises are pushed into the starting biome's cell of BIOME.table: a wet row
+  // up by `home`, a dry row down by it, a middle row (or column) to 0.5. The jungle's push is the one it always had.
+  const [startRow, startColumn] = startCell(s);
+  const push = (n, k, home) => (k === 1 ? n + (0.5 - n) * home : n + (k === 0 ? home : -home));
+  const wetOf = (x, z, home) => push(fbm(x / BIOME.scale + 3.3, z / BIOME.scale - 8.1, s + 83, 2), startRow, home);
+  const heatOf = (x, z, home) => push(fbm(x / BIOME.scale - 17.9, z / BIOME.scale + 41.3, s + 89, 2), 2 - startColumn, home);
   // How much of the high peaks a point has: nothing, to 1 in their middle.
   function peakOf(x, z) {
     const r = Math.hypot(x, z);
