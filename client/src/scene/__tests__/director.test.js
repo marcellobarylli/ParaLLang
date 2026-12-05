@@ -7,7 +7,7 @@ import { describe, expect, test } from 'vitest';
 import { taProhmHeightAt } from '@parallang/aesthetic';
 import { DUNGEON } from '../../dungeon.js';
 import { routePoints } from '../director.js';
-import { CLEAR, DURATIONS, ENGAGE_MAX, EYE, LOOK_MAX, STANDOFF, WALK_SPEED, arrivalPoints, blendPoses, createDirector, dropPoses, measurePath, pathPoints, turnPoses, walkFraction } from '../director.js';
+import { CLEAR, DURATIONS, ENGAGE_MAX, EYE, FIGHT_STAND, LOOK_MAX, STANDOFF, WALK_SPEED, arrivalPoints, blendPoses, createDirector, dropPoses, measurePath, pathPoints, turnPoses, walkFraction } from '../director.js';
 import { blocked } from '../../__tests__/taProhmPlan.js';
 import { dockInsets, freeRect } from '../insets.js';
 
@@ -405,6 +405,22 @@ describe('the camera follows the conversation', () => {
       expect(previous / start).toBeLessThan(1 - ENGAGE_MAX + 0.12);
       d.engage(0); // Start over: the camera steps back out
       run(d, 8);
+      expect(toSite(d.pose, index)).toBeGreaterThan(start - 0.6);
+    }
+  });
+
+  // 2026-12-06 (the owner): in a fight (Word Slash, the 3D Word Pop, an exchange) the camera steps in, and back after.
+  test('a fight steps the camera in to FIGHT_STAND of the site, and its end steps it back', () => {
+    for (let index = 0; index <= lastSite; index++) {
+      const d = holdAt(index);
+      const start = toSite(d.pose, index);
+      d.fight(true);
+      run(d, 1.5, (pose, before) => expect(distance(pose.position, before.position)).toBeLessThan(0.45)); // a quick step (12 m/s at most), no jump
+      expect(d.close).toBe(1);
+      expect(toSite(d.pose, index)).toBeLessThan(Math.min(start, FIGHT_STAND.distance) + 0.5);
+      d.fight(false);
+      run(d, 2);
+      expect(d.close).toBe(0);
       expect(toSite(d.pose, index)).toBeGreaterThan(start - 0.6);
     }
   });

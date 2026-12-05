@@ -102,7 +102,7 @@ describe('a game in a scene', () => {
     const first = game.state.prompt;
     const right = game.state.boards.findIndex((board) => board.right);
     expect(game.throwAt(right)).toBe(true);
-    run(0.4);
+    run(0.7); // 2026-12-06: at 4 m a throw flies as one at 6.26 m did (WORD_THROW.depth): slower
     expect(events.some((event) => event.kind === 'hit')).toBe(true);
     expect(duel.state.flinching).toBe(true);
     expect(game.state.hits).toBe(1);
@@ -116,7 +116,7 @@ describe('a game in a scene', () => {
     game.start({ words: WORDS, onEvent: (event) => events.push(event), random: () => 0.3 });
     const wrong = game.state.boards.findIndex((board) => !board.right);
     game.throwAt(wrong);
-    run(0.4);
+    run(0.7);
     expect(events.find((event) => event.kind === 'miss')).toMatchObject({ how: 'knocked' });
     run(1.2);
     expect(game.state.boards[wrong].state).toBe('rest');

@@ -193,36 +193,55 @@ test('at a hold a tilt turns the look, not the place; on a glide it does nothing
 
 // Round 247 (the owner): without the tilt, the view at a site holds the whole figure, the ground it stands on and
 // the sky behind it, in whatever part of the screen no panel covers; and the look sways a very little.
-test('the default view holds the figure\'s feet, its ground and the sky, whatever share of the screen is free', () => {
+test('the default view holds the figure\'s feet, its ground and the sky on the whole screen', () => {
   const half = Math.tan((ROAD_CAMERA.frame.fov * Math.PI) / 360); // the whole screen's half height, one metre out
-  const distances = [];
+  const director = make();
+  director.frame({ share: 1, tilt: true }); // the tilt's flag only stills the sway, so the frame is read exactly
+  director.stand(start);
+  const { position, target } = director.pose;
+  const flat = Math.hypot(position[0] - start.x, position[2] - start.z);
+  expect(flat).toBeCloseTo(ROAD_CAMERA.frame.near, 5);
+  // Angles as the camera sees them, as heights over its line of sight one metre out.
+  const reach = Math.hypot(flat, position[1] - target[1]);
+  const axis = (target[1] - position[1]) / flat;
+  const seen = (height) => ((start.y + height - position[1]) / flat - axis) / (1 + axis * axis); // small angles: close enough
+  const window = half;
+  expect(seen(0)).toBeGreaterThan(-window); // the feet, and the hole under them
+  expect(seen(-0.3)).toBeGreaterThan(-window * 1.02);
+  expect(seen(2)).toBeLessThan(window); // the head
+  expect(seen(ROAD_CAMERA.frame.above - 0.4)).toBeLessThan(window); // and sky over it
+  expect(-axis).toBeLessThan(window * 0.5); // the horizon is well inside the view: sky over it, ground under it
+  expect(-axis).toBeGreaterThan(-window * 0.5);
+  expect(position[1]).toBeGreaterThan(start.y + ROAD_CAMERA.eye); // seen from a little above: the hole is a disc
+  expect(reach).toBeGreaterThan(flat - 1e-9);
+});
+
+// 2026-12-06 (the owner): a panel pulled up sent the camera back to 14 m; the distance is now the whole screen's.
+test('the hold\'s distance does not follow the panel', () => {
   for (const share of [1, 0.7, 0.5, 0.4, 0.3]) {
     const director = make();
-    director.frame({ share, tilt: true }); // the tilt's flag only stills the sway, so the frame is read exactly
+    director.frame({ share, tilt: true });
     director.stand(start);
-    const { position, target } = director.pose;
-    const flat = Math.hypot(position[0] - start.x, position[2] - start.z);
-    distances.push(flat);
-    expect(flat).toBeGreaterThanOrEqual(ROAD_CAMERA.frame.near - 1e-6);
-    expect(flat).toBeLessThanOrEqual(ROAD_CAMERA.frame.far + 1e-6);
-    // Angles as the camera sees them, as heights over its line of sight one metre out.
-    const reach = Math.hypot(flat, position[1] - target[1]);
-    const axis = (target[1] - position[1]) / flat;
-    const seen = (height) => ((start.y + height - position[1]) / flat - axis) / (1 + axis * axis); // small angles: close enough
-    const window = half * share;
-    expect(seen(0)).toBeGreaterThan(-window); // the feet, and the hole under them
-    expect(seen(-0.3)).toBeGreaterThan(-window * 1.02);
-    expect(seen(2)).toBeLessThan(window); // the head
-    expect(seen(ROAD_CAMERA.frame.above - 0.4)).toBeLessThan(window); // and sky over it
-    expect(-axis).toBeLessThan(window * 0.5); // the horizon is well inside the view: sky over it, ground under it
-    expect(-axis).toBeGreaterThan(-window * 0.5);
-    expect(position[1]).toBeGreaterThan(start.y + ROAD_CAMERA.eye); // seen from a little above: the hole is a disc
-    expect(reach).toBeGreaterThan(flat - 1e-9);
+    const { position } = director.pose;
+    expect(Math.hypot(position[0] - start.x, position[2] - start.z)).toBeCloseTo(ROAD_CAMERA.frame.near, 5);
   }
-  // The less of the screen is free, the further back; with all of it free, as near as it goes.
-  for (let n = 1; n < distances.length; n += 1) expect(distances[n]).toBeGreaterThanOrEqual(distances[n - 1] - 1e-9);
-  expect(distances[0]).toBeCloseTo(ROAD_CAMERA.frame.near, 5);
-  expect(distances.at(-1)).toBeCloseTo(ROAD_CAMERA.frame.far, 5);
+});
+
+// 2026-12-06 (the owner): in a fight the camera steps in to the duel's distance, and back after it.
+test('a fight steps the hold in, and its end steps it back', () => {
+  const director = make();
+  director.frame({ share: 1, tilt: true });
+  director.stand(start);
+  const away = () => { const { position } = director.pose; return Math.hypot(position[0] - start.x, position[2] - start.z); };
+  director.fight(true);
+  for (let n = 0; n < 60; n += 1) director.update(1 / 60);
+  expect(director.close).toBe(1);
+  expect(away()).toBeLessThan(ROAD_CAMERA.duel.distance * 1.1);
+  expect(director.pose.target[1] - start.y).toBeCloseTo(ROAD_CAMERA.duel.aim, 1);
+  director.fight(false);
+  for (let n = 0; n < 120; n += 1) director.update(1 / 60);
+  expect(director.close).toBe(0);
+  expect(away()).toBeGreaterThan(ROAD_CAMERA.frame.near * 0.85);
 });
 
 test('without the tilt the look sways a very little; with it, not at all', () => {
