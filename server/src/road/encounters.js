@@ -6,7 +6,8 @@
 
 import { worldFor } from '../content-loader.js';
 import { BIOMES, hash } from './terrain.js';
-import { CHECKPOINT_ROLES, REVIEW_ROLES, boidwatcherFor, characterFor, followerFor, placeName, roleFor } from './characters.js';
+import { isAbsurdist } from '../style.js';
+import { CHECKPOINT_ROLES, PLAIN_CHECKPOINT_ROLES, PLAIN_REVIEW_ROLES, REVIEW_ROLES, boidwatcherFor, characterFor, followerFor, placeName, roleFor } from './characters.js';
 import { PACING, endsLevel } from './pacing.js';
 
 export { endsLevel };
@@ -187,7 +188,8 @@ export const isFinale = (activity) => activity?.kind === 'void' && (activity.fin
 export const isLed = (activity) => isDescent(activity) || isFinale(activity);
 
 /** What the map and the site card say of an activity at a site, without building its conversation. */
-export function describeActivity({ curriculum, seed, node, step, activity, currentUnitId, dungeons = null, followers = null, boidwatcher = null }) {
+// `absurdist` (2026-12-05): the Pratchett manner's roles and descriptions; off, ordinary people (the request's style by default).
+export function describeActivity({ curriculum, seed, node, step, activity, currentUnitId, dungeons = null, followers = null, boidwatcher = null, absurdist = isAbsurdist() }) {
   const unit = unitOf(curriculum, activity, currentUnitId);
   const stage = curriculum.stages.find((candidate) => candidate.id === unit.stageId);
   // Round 243: after a pull, a follower of the void: an authored figure, not one of the road's drawn characters.
@@ -201,9 +203,9 @@ export function describeActivity({ curriculum, seed, node, step, activity, curre
     return { unit, stage, lesson: null, role: { title: character.species, premise: '' }, title: character.meeting.title, character, dungeon: null };
   }
   const lesson = activity.lessonId ? curriculum.lessonsById.get(activity.lessonId)?.lesson : null;
-  const role = activity.kind === 'review' ? roleFor(seed, node, step, REVIEW_ROLES)
-    : activity.kind === 'checkpoint' || activity.kind === 'gate' ? roleFor(seed, node, step, CHECKPOINT_ROLES)
-      : roleFor(seed, node, step, unit.roles);
+  const role = activity.kind === 'review' ? roleFor(seed, node, step, absurdist ? REVIEW_ROLES : PLAIN_REVIEW_ROLES)
+    : activity.kind === 'checkpoint' || activity.kind === 'gate' ? roleFor(seed, node, step, absurdist ? CHECKPOINT_ROLES : PLAIN_CHECKPOINT_ROLES)
+      : roleFor(seed, node, step, absurdist ? unit.roles : (unit.plainRoles ?? unit.roles));
   // Round 185: a gate of streamlined mode is legacyGateFor's dungeon, at the site of its conversation.
   const gateDungeon = activity.kind === 'gate' ? legacyGateFor(dungeons, curriculum, activity.gateId, activity.part) : null;
   const title = activity.kind === 'lesson' ? lesson.title
@@ -211,7 +213,7 @@ export function describeActivity({ curriculum, seed, node, step, activity, curre
     : activity.kind === 'unit' ? unit.title // round 173: streamlined mode, the whole unit at once
     : activity.kind === 'repair' ? `${lesson.title}, again`
       : activity.kind === 'checkpoint' ? `The gate: ${unit.title}` : 'Old words, mixed';
-  const character = characterFor({ seed, node, step, role, ratio: stage.ratio, focus: { vocabulary: unit.title, grammar: unit.grammar }, names: curriculum.names ?? null, unitId: unit.id }); // 2026-12-05: named for the unit
+  const character = characterFor({ seed, node, step, role, ratio: stage.ratio, focus: { vocabulary: unit.title, grammar: unit.grammar }, names: curriculum.names ?? null, unitId: unit.id, plain: !absurdist }); // 2026-12-05: named for the unit
   // Round 160: a unit's gate stands in a legacy dungeon.
   const dungeon = activity.kind === 'checkpoint' ? legacyDungeonFor(dungeons, curriculum, unit.id) : gateDungeon;
   return { unit, stage, lesson, role, title, character, dungeon };

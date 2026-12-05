@@ -23,6 +23,10 @@ units:
       - "Doorkeeper Without a Door: guards an entrance that was removed for cleaning years ago and has not been told"
       - "Census Taker: has been counting the people on this road since before it was a road and is missing exactly one"
       - "Retired Echo: used to repeat things for a living and now waits, out of habit, for someone else to speak first"
+    plain_roles: # 2026-12-05: with Absurdist off, ordinary people with an ordinary reason to talk
+      - "Neighbour: lives on this street and says hello to everyone who passes"
+      - "Shopkeeper: is opening the shop for the day and greets the first people by"
+      - "New Arrival: moved here last week and is glad to meet someone"
     lessons:
       - id: greetings_hello
         title: Saying hello
@@ -52,6 +56,10 @@ units:
       - "Cartographer of Elsewhere: draws only the places people say they are from, and the map is getting crowded"
       - "Homesick Milestone: a stone that insists it is from a much better road than this one"
       - "Innkeeper of the Halfway House: has never found out halfway to where, and asks every guest in case one of them knows"
+    plain_roles: # 2026-12-05: with Absurdist off, ordinary people with an ordinary reason to talk
+      - "Traveller: is resting on a bench and likes to know where people come from"
+      - "Student: is studying abroad here and is curious about other places"
+      - "Innkeeper: welcomes guests and always asks where they have come from"
     lessons:
       - id: origins_from
         title: Where from
@@ -81,6 +89,10 @@ units:
       - "Fast Talker: was cursed to speak at twice the usual speed and has made peace with being asked to slow down"
       - "Professional Apologiser: says sorry on behalf of people who are too busy, at a reasonable hourly rate"
       - "Toll Keeper of the Polite Bridge: the toll is one courteous word, and the bridge knows the difference"
+    plain_roles: # 2026-12-05: with Absurdist off, ordinary people with an ordinary reason to talk
+      - "Market Seller: is busy at a stall and is polite with every customer"
+      - "Porter: carries bags at the station and has just bumped into you"
+      - "Librarian: helps visitors politely and expects the same"
     lessons:
       - id: courtesy_please
         title: Please and thank you
@@ -110,6 +122,10 @@ units:
       - "Clerk of Small Sums: adds up things nobody asked about and presents the total with pride"
       - "Haggler by Appointment: holds a royal warrant for arguing about prices and has never once paid one"
       - "Keeper of the Birthday Ledger: records everyone's age and disapproves of how quickly people change it"
+    plain_roles: # 2026-12-05: with Absurdist off, ordinary people with an ordinary reason to talk
+      - "Market Seller: sells fruit by the kilo and adds up prices aloud"
+      - "Teacher: is counting pupils after a school trip"
+      - "Grandparent: is sitting on a bench and happy to talk about birthdays"
     lessons:
       - id: numbers_count
         title: Counting
@@ -139,6 +155,10 @@ units:
       - "Landlady of the Travelling Inn: the inn follows its customers down the road at a discreet distance"
       - "Cook Who Does One Dish: it is a very good dish, and the menu is long only out of optimism"
       - "Tea Lady of the Crossroads: serves refreshment to travellers who cannot decide, and has regulars"
+    plain_roles: # 2026-12-05: with Absurdist off, ordinary people with an ordinary reason to talk
+      - "Waiter: works in a small café and takes your order"
+      - "Barista: makes coffee at a busy counter"
+      - "Café Owner: runs a café by the road and likes regular customers"
     lessons:
       - id: cafe_order
         title: Something to drink
@@ -168,6 +188,10 @@ units:
       - "Matchmaker for Objects: introduces people to things they might like and takes a small commission"
       - "Collector of Opinions: keeps them in jars, labelled, and is short of a few common ones"
       - "Enthusiast: likes everything, loudly, and is suspicious of anyone who does not"
+    plain_roles: # 2026-12-05: with Absurdist off, ordinary people with an ordinary reason to talk
+      - "Neighbour: is having a coffee outside and likes talking about films, food and music"
+      - "Student: is looking for something to do this weekend"
+      - "Bookseller: runs a stall and likes to know what people enjoy"
     lessons:
       - id: likes_like
         title: I like it

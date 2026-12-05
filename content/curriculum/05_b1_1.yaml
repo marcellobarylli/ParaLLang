@@ -19,6 +19,10 @@ units:
       - "Umpire of Arguments: awards points in other people's disagreements and has never yet declared a winner"
       - "Keeper of the Public Opinion: looks after it on behalf of the public, who have not asked for it back"
       - "Contrarian by Appointment: is retained by the town to disagree with whatever was said last, for balance"
+    plain_roles: # 2026-12-05: with Absurdist off, ordinary people with an ordinary reason to talk
+      - "Journalist: is asking people's opinions for the local paper"
+      - "Neighbour: has strong views about the new square"
+      - "Café Regular: reads the newspaper every morning and likes to discuss it"
     lessons:
       - id: opinions_give
         title: Giving an opinion
@@ -48,6 +52,10 @@ units:
       - "Consulting Busybody: gives advice by the quarter-hour and refunds nothing if it is taken"
       - "Sage, Newly Qualified: passed the examination last week and is anxious to try it out on somebody"
       - "Dispenser of Second Thoughts: sells them to people who have already decided, at a small premium for lateness"
+    plain_roles: # 2026-12-05: with Absurdist off, ordinary people with an ordinary reason to talk
+      - "Pharmacist: gives advice to customers every day"
+      - "Older Colleague: has done this job for years"
+      - "Friend: has a problem and wants your advice"
     lessons:
       - id: advice_ask
         title: Asking for advice
@@ -77,6 +85,10 @@ units:
       - "Chronicler of Minor Incidents: is writing the complete history of things that nearly happened"
       - "Witness, Professional: was present at most events of note and at several that have not occurred yet"
       - "Storyteller Without an Ending: has forty beginnings in stock and hopes to borrow the rest"
+    plain_roles: # 2026-12-05: with Absurdist off, ordinary people with an ordinary reason to talk
+      - "Old Sailor: likes to tell stories about the sea"
+      - "Bus Driver: has seen a lot on the road"
+      - "Neighbour: had a strange day yesterday and wants to tell someone"
     lessons:
       - id: stories_scene
         title: Setting the scene
@@ -106,6 +118,10 @@ units:
       - "Clerk of Missed Connections: issues certificates of lateness and is sorry, in a general way, for your loss"
       - "Auditor of Bills: finds one error in every bill presented and, where there is none, supplies it"
       - "Complaints Officer, Second Window: deals only with complaints about the first window, of which there are many"
+    plain_roles: # 2026-12-05: with Absurdist off, ordinary people with an ordinary reason to talk
+      - "Hotel Receptionist: deals with guests' problems"
+      - "Station Clerk: helps passengers whose trains are late"
+      - "Police Officer: helps travellers who have lost things"
     lessons:
       - id: problems_lost
         title: A lost bag
@@ -135,6 +151,10 @@ units:
       - "Professional Mourner, Between Engagements: is keeping in practice and will be sad about anything, on request"
       - "Licensed Worrier: worries on behalf of clients who lack the time, and sends a weekly statement"
       - "Keeper of the Cheerful Disposition: has charge of the only one in town and lends it out on market days"
+    plain_roles: # 2026-12-05: with Absurdist off, ordinary people with an ordinary reason to talk
+      - "Friend: has had a hard week"
+      - "Neighbour: has just had good news"
+      - "Student: is nervous about an exam tomorrow"
     lessons:
       - id: feelings_how
         title: How you feel
@@ -164,6 +184,10 @@ units:
       - "Chamberlain of the Front Step: decides who may ask what of the household, and in what tone"
       - "Petitions Clerk: accepts requests only in the conditional and returns the rest unopened"
       - "Borrower by Profession: has borrowed something from everyone on the road and is, in principle, about to return it"
+    plain_roles: # 2026-12-05: with Absurdist off, ordinary people with an ordinary reason to talk
+      - "Hotel Concierge: helps guests with requests"
+      - "Office Receptionist: answers questions at the front desk"
+      - "Shop Assistant: works in a busy department store"
     lessons:
       - id: polite_requests_favour
         title: Asking a favour

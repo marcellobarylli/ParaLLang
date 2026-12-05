@@ -51,7 +51,10 @@ test('the hub names the place, describes who waits in words, and says where the 
   const { current, here } = s().road;
   expect(within(card).getByRole('heading', { name: here.name })).toBeTruthy();
   expect(card.textContent).toContain(current.character.name);
-  expect(card.textContent).toContain(current.character.description);
+  // 2026-12-05: minimalist mode (the default) names who waits and their role, without the paragraph about them.
+  expect(card.textContent).toContain(current.character.role);
+  expect(card.textContent).not.toContain(current.character.description);
+  expect(card.querySelector('.description')).toBe(null);
   expect(card.textContent).toContain('A1 · unit 1 of');
   // Round 232: the title may show the road read before this browser's pacing is applied; the lesson comes with it
   // (on a busy machine a moment later).
@@ -126,7 +129,7 @@ test('after a conversation "Choose next destination from map" opens the map, whi
   expect(within(map).getAllByRole('button', { pressed: true })).toHaveLength(1);
   const target = s().road.frontier.find((site) => !site.recommended && site.offer.kind !== 'egg') ?? s().road.frontier[0];
   await user.click(map.querySelectorAll('.map-ahead')[s().road.frontier.indexOf(target)]);
-  expect(map.textContent).toContain(target.offer.character.description);
+  expect(map.textContent).not.toContain(target.offer.character.description); // 2026-12-05: minimalist mode
   await user.click(within(map).getByRole('button', { name: 'Walk here' }));
   await vi.waitFor(() => expect(s().road.at).toBe(target.id));
   expect(s().roadPanel).toBe(null);

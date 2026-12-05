@@ -189,7 +189,8 @@ export function HubCard({ state }) {
       {waiting ? (
         <>
           <p className="who"><strong>{waiting.character.name}</strong>, {waiting.character.role}</p>
-          <p className="description">{waiting.character.description}</p>
+          {/* The owner (2026-12-05): minimalist mode shows who waits, not a paragraph about them. */}
+          {!minimalistOn(state.display) && <p className="description">{waiting.character.description}</p>}
           {/* The owner (2026-12-01): the unit's title only where the exercise's title does not already say it. */}
           <p className="what"><span className={`kind-tag kind-${waiting.kind}`}>{KIND[waiting.kind]?.label ?? waiting.kind}</span> {waiting.title}{waiting.unitTitle && waiting.kind !== 'void' && waiting.kind !== 'boids' && !waiting.title?.includes(waiting.unitTitle) && <small> · {waiting.unitTitle}</small>}</p>
           <button type="button" className="primary-button big-button" onClick={() => state.roadTalk()} disabled={loading || state.roadTravelling}>{talkLabel}</button>
@@ -453,7 +454,7 @@ export function RoadMap({ state, onClose, closeLabel = 'Back to the road' }) {
           one other line like it. */}
       {journey && state.journeyRemark && (
         <aside className="journey-remark" aria-label="The narrator, on your journey">
-          <Narration narration={state.journeyRemark} />
+          {!minimalistOn(state.display) && <Narration narration={state.journeyRemark} />}
           <OdysseyChart />
         </aside>
       )}
@@ -464,7 +465,7 @@ export function RoadMap({ state, onClose, closeLabel = 'Back to the road' }) {
       {chosen && !walked && (
         <section className="map-choice" aria-live="polite">
           <OfferLine offer={chosen.offer} />
-          <p className="description">{chosen.offer.character.description}</p>
+          {!minimalistOn(state.display) && <p className="description">{chosen.offer.character.description}</p>}
           {/* Round 175: from a conversation under way too: it is left unfinished, as Leave leaves it. */}
           <button type="button" className="primary-button big-button" onClick={() => state.roadTravel(chosen.id)} disabled={busy || state.roadEventLoading}>{leaving ? 'Leave the conversation and walk here' : chosen.offer.dungeon ? `Enter ${chosen.offer.dungeon.name}` : 'Walk here'}</button>
           {leaving && <small className="way-why">{state.encounter.character?.name ?? 'They'} will not have let you pass; the conversation can be had again later.</small>}

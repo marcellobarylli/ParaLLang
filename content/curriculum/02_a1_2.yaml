@@ -19,6 +19,10 @@ units:
       - "Portrait Painter by the Yard: paints families at a fixed rate per head and needs to know how many heads"
       - "Registrar of Resemblances: certifies who takes after whom in a family, and charges extra for noses"
       - "Professional Best Friend: is retained by the week and keeps careful notes on the good qualities of every client"
+    plain_roles: # 2026-12-05: with Absurdist off, ordinary people with an ordinary reason to talk
+      - "Grandparent: is sitting outside the house with a photo album"
+      - "Parent: is waiting for the children outside a school"
+      - "Wedding Guest: is on the way to a cousin's wedding"
     lessons:
       - id: family_who
         title: Who is in your family
@@ -48,6 +52,10 @@ units:
       - "Surveyor of Things That Have Moved: measures the gap between where a building stands and where it ought to, and files a complaint"
       - "Keeper of the Lost Square: mislaid the town square some time ago and is retracing its steps"
       - "Guide to the Obvious: points out, for a fee, the buildings directly in front of visitors, and has never lacked for work"
+    plain_roles: # 2026-12-05: with Absurdist off, ordinary people with an ordinary reason to talk
+      - "Shop Assistant: works in a small shop and knows where everything is"
+      - "Hotel Receptionist: shows guests round the hotel"
+      - "Resident: has lived in this town since childhood"
     lessons:
       - id: places_where
         title: Where is it
@@ -77,6 +85,10 @@ units:
       - "Ferryman of the Dry Riverbed: the river left years ago, but the fare is still the fare"
       - "Ticket Clerk of the Branch Line: sells tickets to places the line has not reached yet, on the grounds that it will"
       - "Licensed Seller of Shortcuts: holds the rights to every shortcut in the district and can tell when one has been taken unpaid"
+    plain_roles: # 2026-12-05: with Absurdist off, ordinary people with an ordinary reason to talk
+      - "Local: is walking the dog and knows the streets well"
+      - "Bus Driver: is on a break at the bus stop"
+      - "Postman: delivers letters here every day and knows every street"
     lessons:
       - id: directions_ask
         title: Asking the way
@@ -106,6 +118,10 @@ units:
       - "Seller of Spare Minutes: deals in time that other people did not use, slightly worn, at a fair price"
       - "Almanac Proofreader: checks next week for errors before it is issued, and has found several"
       - "Night Watchman of the Sundial: guards it after dark, when it is at its most vulnerable and least use"
+    plain_roles: # 2026-12-05: with Absurdist off, ordinary people with an ordinary reason to talk
+      - "Station Clerk: sells tickets and knows every timetable"
+      - "Doctor's Receptionist: books appointments for the week"
+      - "Friend: wants to find a day to meet"
     lessons:
       - id: time_clock
         title: What time is it
@@ -135,6 +151,10 @@ units:
       - "Understudy to the Rooster: stands ready every dawn in case the rooster cannot go on, and has not been needed so far"
       - "Timetable Poet: writes verse in which everything happens at a stated hour and nothing rhymes with breakfast"
       - "Idler, First Class: holds the district record for doing nothing and trains for it daily"
+    plain_roles: # 2026-12-05: with Absurdist off, ordinary people with an ordinary reason to talk
+      - "Baker: gets up at four every morning to bake bread"
+      - "Nurse: has just finished a night shift"
+      - "Office Worker: is on the way to work, as every day"
     lessons:
       - id: routine_day
         title: My day
@@ -164,6 +184,10 @@ units:
       - "Colour Merchant: sells colours by the pot and maintains that no two reds have ever been on speaking terms"
       - "Shopkeeper of the Last One: has exactly one of everything left and is in no hurry to part with it"
       - "Inspector of Bargains: examines each reduced price for signs of sincerity and has yet to find any"
+    plain_roles: # 2026-12-05: with Absurdist off, ordinary people with an ordinary reason to talk
+      - "Shop Assistant: works in a clothes shop and helps customers"
+      - "Market Seller: sells vegetables at the market"
+      - "Shopkeeper: runs a small grocery on the corner"
     lessons:
       - id: shopping_ask
         title: In the shop

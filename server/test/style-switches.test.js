@@ -143,3 +143,26 @@ test('a character\'s line is read by a voice of its sex, fixed by its name, what
   // Neither sex: any of them, still fixed by the name.
   assert.equal(dialogueVoiceFor(null, 'Hub'), dialogueVoiceFor('neither', 'Hub'));
 });
+
+// The owner (2026-12-05, from the hub card): with Absurdist off a road character is an ordinary person: a plain role
+// of the unit, a description of the role alone, and a plain farewell. A request without the header plays as before.
+test('with Absurdist off a road character has a plain role, description and farewell', async () => {
+  const { describeActivity } = await import('../src/road/encounters.js');
+  const { loadGameContent } = await import('../src/content-loader.js');
+  const { curriculum } = loadGameContent({ language: 'it' });
+  const greetings = curriculum.units.find((unit) => unit.id === 'greetings');
+  assert.ok(greetings.plainRoles.length >= 3);
+  for (const unit of curriculum.units) assert.notDeepEqual(unit.plainRoles, unit.roles, unit.id);
+  for (let i = 0; i < 12; i += 1) {
+    const at = { curriculum, seed: 4242, node: { i, j: i + 1 }, step: i, activity: { kind: 'unit', unitId: 'greetings', picks: [] }, currentUnitId: 'greetings' };
+    const plain = describeActivity({ ...at, absurdist: false }).character;
+    const absurd = describeActivity({ ...at, absurdist: true }).character;
+    assert.ok(greetings.plainRoles.some((role) => role.title === plain.species), plain.species);
+    assert.ok(greetings.roles.some((role) => role.title === absurd.species), absurd.species);
+    assert.match(plain.appearance, new RegExp(`^${plain.name.split(' ')[0]}, an? [a-z]`));
+    assert.doesNotMatch(plain.appearance, /cupboard|clipboard|regulation|teapot/);
+    assert.match(plain.farewell, /waves you on|goes back to work|good journey|up the road/);
+    assert.equal(plain.name, absurd.name);
+    assert.deepEqual(describeActivity(at).character, absurd, 'no style: as before');
+  }
+});

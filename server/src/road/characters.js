@@ -65,6 +65,18 @@ const FAREWELLS = [
   'hands you an invisible receipt and seems hurt when you do not check it.',
   'looks at the sky, then at you, and allows that things could be worse.',
 ];
+// The owner (2026-12-05): with Absurdist off, ordinary farewells, and ordinary people for a review and a gate.
+const PLAIN_FAREWELLS = ['smiles and waves you on.', 'says goodbye and goes back to work.', 'shakes your hand and wishes you a good journey.', 'nods, pleased, and points you up the road.'];
+export const PLAIN_REVIEW_ROLES = [
+  { title: 'Old Acquaintance', premise: 'met you earlier on the road and is glad to talk again' },
+  { title: 'Teacher', premise: 'is walking home from school and likes to practise with learners' },
+  { title: 'Traveller', premise: 'is going the same way and passes the time talking' },
+];
+export const PLAIN_CHECKPOINT_ROLES = [
+  { title: 'Examiner', premise: 'holds a short spoken test for travellers who want to go on' },
+  { title: 'Gatekeeper', premise: 'keeps the gate and lets through those who can hold a conversation' },
+  { title: 'Guide', premise: 'takes travellers on to the next part of the road once they have shown what they can say' },
+];
 export const REVIEW_ROLES = [
   { title: 'Wandering Examiner', premise: 'asks travellers for things they already know, for the plain pleasure of being told them again' },
   { title: 'Rememberer', premise: 'is paid to remember things on behalf of other people and has mislaid a few of yours' },
@@ -139,14 +151,16 @@ export function drawName(draw, names = null, unitId = null) {
   return { name: `${pickFrom(FIRST, draw(1))} ${pickFrom(LAST, draw(2))}`, gender: null };
 }
 
-export function characterFor({ seed, node, step, role, ratio, focus, names = null, unitId = null }) {
+export function characterFor({ seed, node, step, role, ratio, focus, names = null, unitId = null, plain = false }) {
   const draw = drawer(seed + step * 7919, node.i, node.j);
   const { name, gender } = drawName(draw, names, unitId);
   const quirkA = pickFrom(QUIRKS, draw(3));
   let quirkB = pickFrom(QUIRKS, draw(4));
   if (quirkB === quirkA) quirkB = QUIRKS[(QUIRKS.indexOf(quirkA) + 7) % QUIRKS.length];
   const premise = role.premise.charAt(0).toUpperCase() + role.premise.slice(1);
-  const appearance = `${pickFrom(BUILDS, draw(5))} ${pickFrom(GARB, draw(6))}, ${pickFrom(PROPS, draw(7))}. ${name.split(' ')[0]} is a ${role.title} and ${role.premise}.`;
+  // 2026-12-05: with Absurdist off (`plain`) the description is the role alone, without the drawn build, garb and prop.
+  const appearance = plain ? `${name.split(' ')[0]}, ${/^[aeiou]/i.test(role.title) ? 'an' : 'a'} ${role.title.toLowerCase()}, ${role.premise}.`
+    : `${pickFrom(BUILDS, draw(5))} ${pickFrom(GARB, draw(6))}, ${pickFrom(PROPS, draw(7))}. ${name.split(' ')[0]} is a ${role.title} and ${role.premise}.`;
   const kinds = ['female', 'male', 'creature', 'funny'];
   return {
     id: `road_${node.i}_${node.j}_${step}`,
@@ -166,7 +180,7 @@ export function characterFor({ seed, node, step, role, ratio, focus, names = nul
     // and now and then to be funny. `kind` is what a client without `pick` falls back on.
     // 2026-12-05: a named woman or man has that kind and `gender`, which picks the hosted voice of the same sex.
     voice: { kind: gender ?? pickFrom(kinds, draw(9)), ...(gender ? { gender } : {}), pick: Math.round(draw(14) * 1000) / 1000, pitch: Math.round((VOICE_SPACE.pitch[0] + (VOICE_SPACE.pitch[1] - VOICE_SPACE.pitch[0]) * draw(10)) * 100) / 100, rate: Math.round((VOICE_SPACE.rate[0] + (VOICE_SPACE.rate[1] - VOICE_SPACE.rate[0]) * draw(11)) * 100) / 100 },
-    farewell: `${name.split(' ')[0]} ${pickFrom(FAREWELLS, draw(12))}`,
+    farewell: `${name.split(' ')[0]} ${pickFrom(plain ? PLAIN_FAREWELLS : FAREWELLS, draw(12))}`,
     // A colour for the placeholder figure, as a hue in [0, 1).
     hue: Math.round(draw(13) * 100) / 100,
   };

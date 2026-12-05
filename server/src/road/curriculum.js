@@ -41,6 +41,8 @@ const stageSchema = z.object({
     grammar: z.string().min(1),
     // Who the player may meet in this unit, "Title: what they are like". The generator picks one per site.
     roles: z.array(z.string().regex(/^[^:]+: .+$/)).min(3),
+    // The owner (2026-12-05): with Absurdist off, ordinary people with an ordinary reason to talk, in the same form.
+    plain_roles: z.array(z.string().regex(/^[^:]+: .+$/)).min(3).optional(),
     lessons: z.array(z.object({
       id: idSchema,
       title: z.string().min(1),
@@ -100,6 +102,9 @@ function deepFreeze(value) {
  *   lessonsById     Map(lessonId -> { lesson, unit, stage })
  *   vocabulary      { entries, byId, version(id) }: the curriculum's own entries (ids prefixed c_)
  */
+// "Title: premise" as { title, premise }.
+const splitRole = (role) => { const at = role.indexOf(': '); return { title: role.slice(0, at), premise: role.slice(at + 2) }; };
+
 export function loadCurriculum({ contentDir, language }) {
   const skeletonDir = resolve(contentDir, 'curriculum');
   const packDir = resolve(contentDir, 'languages', language.code, 'curriculum');
@@ -164,7 +169,8 @@ export function loadCurriculum({ contentDir, language }) {
       seenUnits.add(unit.id);
       const unitOut = {
         id: unit.id, title: unit.title, canDo: unit.can_do, grammar: pack.grammar[unit.id] ?? unit.grammar,
-        roles: unit.roles.map((role) => { const at = role.indexOf(': '); return { title: role.slice(0, at), premise: role.slice(at + 2) }; }),
+        roles: unit.roles.map(splitRole),
+        plainRoles: (unit.plain_roles ?? unit.roles).map(splitRole), // 2026-12-05: with Absurdist off
         stageId: stage.id, index: units.length, lessons: [],
       };
       for (const lesson of unit.lessons) {

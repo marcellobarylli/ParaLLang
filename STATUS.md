@@ -34,6 +34,25 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-12-05: the hub card in minimalist and plain mode (the owner, no round)
+
+The owner's phone, Absurdist off, showed the road's first card with "Greeter, Third Class" and a paragraph ("A broad
+figure built like a cupboard… licensed by a guild to say hello professionally"). Plain mode had dropped only the drawn
+quirks; the unit's roles and the drawn build, garb and prop were the Pratchett manner's in both modes. Now:
+
+- **Minimalist** (on by default): the hub card and the map's choice name who waits and their role, without the
+  paragraph about them; the narrator's remark on the journey is not shown either (`client/src/components/Road.jsx`).
+- **Absurdist off**: each of the 36 units has `plain_roles` in `content/curriculum/` (three ordinary people with an
+  ordinary reason to talk: a neighbour, a shopkeeper, a newcomer for hello and goodbye), with plain roles for a review
+  and a gate and plain farewells (`server/src/road/characters.js`). The description is the role alone ("Matteo, a
+  neighbour, lives on this street and says hello to everyone who passes."). No role says "he" or "she", because a
+  character's sex comes from its name. `describeActivity` reads the request's style; a request without the header plays
+  as before.
+
+Two live greetings (Sonnet, "minimalist plain", hello and goodbye): "I moved here last week, and my list of neighbours'
+names is still short", and "Buonasera. I say it to everyone on this street". Tests pass (server 762, client 522). The
+roles are Claude's. **Merged to `main` and deployed** on the owner's word.
+
 ## Addendum 2026-12-05: 2.5x and the trees under the sites by default (the owner, no round)
 
 The owner made the 2.5x graph and "Trees under the sites" the default. A new road is laid out at 2.5x, 220 m
