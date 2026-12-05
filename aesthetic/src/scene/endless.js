@@ -660,6 +660,44 @@ function limb(out, a, b, ra, rb, sides, color) {
   }
 }
 
+// The owner (2026-12-05): the mannequin under every follower and every dressed figure of the road: a pose mannequin (an oval head,
+// a chest, a pelvis, limbs in two parts with a ball at each joint), standing on the origin and facing +x, each part in
+// the colour `p` gives it (foot, shin, knee, thigh, pelvis, waist, chest, shoulder, upperArm, elbow, forearm, hand,
+// neck, head). `pose` 'T' holds the arms straight out. Its crown is at 1.84 m and its face at about 1.62 m.
+export function mannequinBody(out, p, pose = 'stand') {
+  for (const side of [-1, 1]) {
+    const z = side * 0.11;
+    limb(out, [-0.05, 0.035, z], [0.17, 0.03, z], 0.05, 0.035, 4, p.foot); // the foot
+    limb(out, [0, 0.07, z], [0.01, 0.5, z], 0.04, 0.055, 5, p.shin); // the shin
+    ball(out, 0.01, 0.5, z, 0.062, 0.14, p.knee, 0.4); // the knee
+    limb(out, [0.01, 0.5, z], [0, 0.95, side * 0.1], 0.058, 0.078, 5, p.thigh); // the thigh
+    const arm = side * 0.235;
+    ball(out, 0, 1.455, arm, 0.085, 0.1, p.shoulder, 0.4); // the shoulder, no higher than the yoke it ends
+    if (pose === 'T') {
+      // Round 256: arms straight out to the sides, palms down, as the follower flies (the owner: "T-pose").
+      limb(out, [0, 1.47, arm], [0, 1.47, side * 0.55], 0.047, 0.04, 5, p.upperArm); // the upper arm
+      ball(out, 0, 1.47, side * 0.55, 0.05, 0.11, p.elbow, 0.4); // the elbow
+      limb(out, [0, 1.47, side * 0.55], [0, 1.47, side * 0.83], 0.04, 0.03, 5, p.forearm); // the forearm
+      ball(out, 0, 1.465, side * 0.88, 0.042, 0.13, p.hand, 0.2); // the hand
+      continue;
+    }
+    limb(out, [0, 1.47, arm], [0.02, 1.13, side * 0.27], 0.047, 0.04, 5, p.upperArm); // the upper arm
+    ball(out, 0.02, 1.13, side * 0.27, 0.05, 0.11, p.elbow, 0.4); // the elbow
+    limb(out, [0.02, 1.13, side * 0.27], [0.11, 0.84, side * 0.25], 0.04, 0.03, 5, p.forearm); // the forearm
+    ball(out, 0.125, 0.76, side * 0.25, 0.042, 0.13, p.hand, 0.2); // the hand
+  }
+  ball(out, 0, 0.98, 0, 0.165, 0.26, p.pelvis, Math.PI / 4); // the pelvis
+  ball(out, 0, 1.13, 0, 0.085, 0.16, p.waist, 0.3); // the joint of the waist
+  limb(out, [0, 1.14, 0], [0, 1.52, 0], 0.105, 0.185, 6, p.chest); // the chest, wider at the shoulders
+  ball(out, 0, 1.5, 0, 0.185, 0.12, p.chest, Math.PI / 6); // its top
+  // The yoke: a bar through the top of the chest from shoulder to shoulder, so no light shows between them.
+  limb(out, [0, 1.47, -0.245], [0, 1.47, 0.245], 0.075, 0.075, 6, p.chest);
+  limb(out, [0, 1.5, 0], [0, 1.62, 0], 0.04, 0.04, 4, p.neck); // the neck
+  // The head: an oval, in three bands.
+  const head = [[1.58, 0.045], [1.66, 0.1], [1.76, 0.105], [1.84, 0.06]];
+  for (let n = 1; n < head.length; n += 1) limb(out, [0, head[n - 1][0], 0], [0, head[n][0], 0], head[n - 1][1], head[n][1], 6, p.head);
+}
+
 // Round 245: the looks of the follower's figure. `void` is round 243's (all black, in the void material, the mushroom's
 // cap and the white points); `safari` is the follower of the boids': skin, khaki shirt and shorts, long socks, brown
 // boots, a pith helmet and binoculars, in the plain material, lit as the land is.
@@ -692,37 +730,7 @@ export function createFollower(materials, { look = 'void', pose = 'stand' } = {}
   const c = style.colours;
   const data = bucket();
   const white = [1, 1, 1];
-  for (const side of [-1, 1]) {
-    const z = side * 0.11;
-    limb(data, [-0.05, 0.035, z], [0.17, 0.03, z], 0.05, 0.035, 4, c.boot); // the foot
-    limb(data, [0, 0.07, z], [0.01, 0.5, z], 0.04, 0.055, 5, c.sock); // the shin
-    ball(data, 0.01, 0.5, z, 0.062, 0.14, c.skin, 0.4); // the knee
-    limb(data, [0.01, 0.5, z], [0, 0.95, side * 0.1], 0.058, 0.078, 5, c.shorts); // the thigh
-    const arm = side * 0.235;
-    ball(data, 0, 1.455, arm, 0.085, 0.1, c.shirt, 0.4); // the shoulder, no higher than the yoke it ends
-    if (pose === 'T') {
-      // Round 256: arms straight out to the sides, palms down, as the follower flies (the owner: "T-pose").
-      limb(data, [0, 1.47, arm], [0, 1.47, side * 0.55], 0.047, 0.04, 5, c.shirt); // the upper arm
-      ball(data, 0, 1.47, side * 0.55, 0.05, 0.11, c.skin, 0.4); // the elbow
-      limb(data, [0, 1.47, side * 0.55], [0, 1.47, side * 0.83], 0.04, 0.03, 5, c.skin); // the forearm
-      ball(data, 0, 1.465, side * 0.88, 0.042, 0.13, c.skin, 0.2); // the hand
-      continue;
-    }
-    limb(data, [0, 1.47, arm], [0.02, 1.13, side * 0.27], 0.047, 0.04, 5, c.shirt); // the upper arm
-    ball(data, 0.02, 1.13, side * 0.27, 0.05, 0.11, c.skin, 0.4); // the elbow
-    limb(data, [0.02, 1.13, side * 0.27], [0.11, 0.84, side * 0.25], 0.04, 0.03, 5, c.skin); // the forearm
-    ball(data, 0.125, 0.76, side * 0.25, 0.042, 0.13, c.skin, 0.2); // the hand
-  }
-  ball(data, 0, 0.98, 0, 0.165, 0.26, c.shorts, Math.PI / 4); // the pelvis
-  ball(data, 0, 1.13, 0, 0.085, 0.16, c.shirt, 0.3); // the joint of the waist
-  limb(data, [0, 1.14, 0], [0, 1.52, 0], 0.105, 0.185, 6, c.shirt); // the chest, wider at the shoulders
-  ball(data, 0, 1.5, 0, 0.185, 0.12, c.shirt, Math.PI / 6); // its top
-  // The yoke: a bar through the top of the chest from shoulder to shoulder, so no light shows between them.
-  limb(data, [0, 1.47, -0.245], [0, 1.47, 0.245], 0.075, 0.075, 6, c.shirt);
-  limb(data, [0, 1.5, 0], [0, 1.62, 0], 0.04, 0.04, 4, c.skin); // the neck
-  // The head: an oval, in three bands.
-  const head = [[1.58, 0.045], [1.66, 0.1], [1.76, 0.105], [1.84, 0.06]];
-  for (let n = 1; n < head.length; n += 1) limb(data, [0, head[n - 1][0], 0], [0, head[n][0], 0], head[n - 1][1], head[n][1], 6, c.skin);
+  mannequinBody(data, { foot: c.boot, shin: c.sock, knee: c.skin, thigh: c.shorts, pelvis: c.shorts, waist: c.shirt, chest: c.shirt, shoulder: c.shirt, upperArm: c.shirt, elbow: c.skin, forearm: c.skin, hand: c.skin, neck: c.skin, head: c.skin }, pose);
   if (style.hat === 'pith') pithHelmet(data, 1.84, c);
   else {
     // The cap: the mushroom's own, of a mushroom 0.56 m tall, set where that mushroom's stem would end.
@@ -747,6 +755,9 @@ export function createFollower(materials, { look = 'void', pose = 'stand' } = {}
   group.add(new Mesh(geometryFrom(data), materials[style.material]));
   return { group, focus: 1.62, height: style.hat === 'pith' ? 1.94 : 1.95, triangles: data.positions.length / 9, points: points.length };
 }
+
+// The owner (2026-12-05): the tools the dressed mannequins of the road (wardrobe.js) are built with.
+export const FIGURE_KIT = Object.freeze({ bucket, tri, ball, cone, limb, geometryFrom, pithHelmet });
 
 /**
  * Round 243: the black hole that opens in the ground under a character who goes down through it, and from which a

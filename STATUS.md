@@ -34,6 +34,28 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-12-05: the road's characters as dressed mannequins (the owner, no round)
+
+The owner liked the cloaked stand-ins and wanted variety. By default a character of the road is now the follower of
+the void's mannequin, dressed from a wardrobe of handmade pieces (`aesthetic/src/scene/wardrobe.js`): one of 5 pastel
+skin tones, 10 upper garments, 10 lower garments and 20 hats, 10,000 combinations. Each piece has its own shape and
+colours, from a muted palette; only the choice among them is drawn, from the character's name (`wardrobeSeed`), so a
+character looks the same ahead on the map and at its site. The hats: bowler, top hat, beret, bobble beanie, flat cap,
+boater, sun hat, fez, wizard hat, fedora, pith helmet, conical straw hat, bucket hat, turban, chef's toque, tricorn,
+paper crown, nightcap, propeller beanie and baseball cap (the mushroom cap stays the void's). The upper garments: a
+sage jumper, a blue short-sleeved shirt, a waistcoat over a cream shirt, an ochre cardigan, Breton stripes, a plum
+poncho, a rose blouse with puffed sleeves, a teal jacket with lapels, an olive hoodie, an oatmeal jumper with a brick
+scarf. The lower: charcoal trousers, olive shorts with long socks, a navy skirt to the knee, a long rose skirt, jeans
+with rolled cuffs, a moss kilt, ochre culottes with sandals, slate dungarees (with a bib over the chest), plum trousers
+with riding boots, sage balloon trousers. The follower's body is now `mannequinBody` in `endless.js`, shared by the
+followers and the mannequins; the followers are unchanged. Settings has **Cloaked characters**, off by default: on, the
+road shows round 144's stand-ins again, at once (`display.cloaks`; `roadView.setCloaks`). Special characters (the
+followers, Celery Man, Bambieshart) keep their own figures. A figure is 510 to 1,010 triangles, against the stand-in's
+34. Tested (client 515, aesthetic 138 with a new `wardrobe.test.js` that builds all 2,000 garment and hat combinations);
+`client/scripts/mannequin-check.mjs` played the built client to the first site in headless Chromium at phone size:
+a mannequin, then the stand-in once ticked, then the same mannequin again. **Not seen on a phone.** **Merged to `main`**
+on the owner's word (the push to `main` deploys).
+
 ## Addendum 2026-12-05: trees under the sites (the owner, no round)
 
 The owner liked the Hollow at a spread of 2.5 and wanted that spacing on the graph itself, with each tree exactly

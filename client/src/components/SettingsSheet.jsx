@@ -107,7 +107,7 @@ function LinkDevice({ onLink }) {
   );
 }
 
-export default function SettingsSheet({ settings, onSave, onClose, dev = false, onDev = null, curriculum = null, onJump = null, jumping = false, spacing = 1, onSpacing = null, panelOpacity = PANEL_OPACITY.default, onPanelOpacity, tiltLook = false, onTiltLook, beginner = true, onBeginner, light = true, onLight, follow = true, onFollow = null, wordReveal = true, onWordReveal = null, waitMode = WAIT_MODES[0].id, onWaitMode = null, glitch = false, onGlitch = null, streamlined = true, onStreamlined, immersion = IMMERSION.default, onImmersion, immersionAuto = false, onImmersionAuto = null, languageName = null, music = true, onMusic, musicSupported = true, voices = true, onVoices, narrator = true, onNarrator = null, narratorVoice = NARRATOR_VOICES[0].id, onNarratorVoice = null, speechSupport = { speak: true, listen: true }, volume = null, onVolume = null, site = SITE, savedAt = null, onExportCopy = null, onImportCopy = null, saveStore = null, onLinkDevice = null }) {
+export default function SettingsSheet({ settings, onSave, onClose, dev = false, onDev = null, curriculum = null, onJump = null, jumping = false, spacing = 1, onSpacing = null, panelOpacity = PANEL_OPACITY.default, onPanelOpacity, tiltLook = false, onTiltLook, beginner = true, onBeginner, light = true, onLight, follow = true, onFollow = null, wordReveal = true, onWordReveal = null, waitMode = WAIT_MODES[0].id, onWaitMode = null, glitch = false, onGlitch = null, cloaks = false, onCloaks = null, streamlined = true, onStreamlined, immersion = IMMERSION.default, onImmersion, immersionAuto = false, onImmersionAuto = null, languageName = null, music = true, onMusic, musicSupported = true, voices = true, onVoices, narrator = true, onNarrator = null, narratorVoice = NARRATOR_VOICES[0].id, onNarratorVoice = null, speechSupport = { speak: true, listen: true }, volume = null, onVolume = null, site = SITE, savedAt = null, onExportCopy = null, onImportCopy = null, saveStore = null, onLinkDevice = null }) {
   const immersionPercent = Math.round(clampImmersion(immersion) * 100);
   const [serverUrl, setServerUrl] = useState(settings.serverUrl);
   const [token, setToken] = useState(settings.token);
@@ -277,7 +277,7 @@ export default function SettingsSheet({ settings, onSave, onClose, dev = false, 
             )}
           </Group>
         )}
-        {(onPanelOpacity || onTiltLook || onFollow || onWordReveal || onWaitMode || onGlitch) && (
+        {(onPanelOpacity || onTiltLook || onFollow || onWordReveal || onWaitMode || onGlitch || onCloaks) && (
           <Group title="Display and controls">
             {onFollow && (
               <>
@@ -325,6 +325,18 @@ export default function SettingsSheet({ settings, onSave, onClose, dev = false, 
                   <span>Glitch</span>
                 </label>
                 <small>In Ta Prohm, The Kiln and on Micromort Mountain the wind is allowed to pull the trees' leaves into long shards, more the harder it blows. It began as a fault. It applies at once.</small>
+              </>
+            )}
+            {/* The owner (2026-12-05): the road's characters, cloaked or dressed. */}
+            {onCloaks && (
+              <>
+                <label className="setting-check" htmlFor="settings-cloaks">
+                  <input id="settings-cloaks" type="checkbox" checked={cloaks} onChange={(event) => onCloaks(event.target.checked)} />
+                  <span>Cloaked characters</span>
+                </label>
+                <small>{cloaks
+                  ? 'The characters on the road are cloaked figures with pointed hats, each in its own colour.'
+                  : 'The characters on the road are mannequins, each in its own skin tone, clothes and hat. Tick this for the cloaked figures instead.'}</small>
               </>
             )}
             {/* Round 214: the breathing, on unless switched off. Round 227: one of the choices of "While you wait". Round 228: Word Pop, the default. */}
