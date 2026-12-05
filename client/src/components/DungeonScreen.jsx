@@ -928,6 +928,16 @@ export default function DungeonScreen({ useStore, speech = browserSpeech(), ambi
       sites: Object.fromEntries(bundle.sites.map((entry, index) => [entry.id, { state: index === startIndex ? 'current' : legacyFigure && index !== home ? 'hidden' : 'visited', cleared: false, reachable: false }])),
     };
   }, [legacyId, legacySite, legacyFigure, legacySpotKey, lookedAt, state.legacy]);
+  // The owner (2026-12-05): the gate's keeper stands at the gate's site as the road's characters do, a mannequin dressed
+  // by its name (or cloaked, with the switch on); it had the beacon of a character without a model. A special character
+  // (legacyFigure) keeps its own figure. The keeper stays after the conversation, until the player walks on.
+  const keeperNow = legacy && !legacyFigure ? state.road?.current?.character ?? null : null;
+  const keeperSeen = useRef(null);
+  if (!legacy || legacyFigure) keeperSeen.current = null;
+  else if (keeperNow?.name) keeperSeen.current = { key: legacyKey, name: keeperNow.name, hue: keeperNow.hue ?? null };
+  else if (keeperSeen.current?.key !== legacyKey) keeperSeen.current = null;
+  const legacyKeeper = keeperSeen.current && legacy
+    ? { site: legacy.dungeon.sites[legacy.home].id, name: keeperSeen.current.name, hue: keeperSeen.current.hue, cloaks: state.display?.cloaks === true } : null;
   // Round 191: the legacy dungeon's camera on rails, as the dungeon mode had it. It enters on foot, from outside the
   // gate, and from one of the gate's encounters to the next it walks the path between their sites at eye height
   // (director.walk), through the gate passages, in place of a drop from the sky to each. `legacyTrail` remembers the
@@ -1022,7 +1032,7 @@ export default function DungeonScreen({ useStore, speech = browserSpeech(), ambi
     <div className={`app-shell phase-${atTitle ? 'title' : shellPhase}${titleShown ? ' at-title' : ''}${onRoad ? ' on-road' : ''}${state.settingsOpen ? ' settings-open' : ''}`} style={{ '--panel-alpha': state.display?.panelOpacity ?? 0.7 }}>
       {onRoad && legacy
         ? <DungeonView dungeon={legacy.dungeon} phase={legacyPhase} siteIndex={legacy.startIndex} walkFrom={legacyFrom} sites={legacy.sites} insets={insets} onArrive={onLegacyArrive}
-          closed={state.closedObjectives} resolved={state.encounter?.state === 'resolved'} beat={state.beat} tilt={state.display?.tiltLook === true} glitch={state.display?.glitch === true} seed={skySeed} onThunder={() => { if (audioWanted) ambience.thunder?.(); }} />
+          closed={state.closedObjectives} resolved={state.encounter?.state === 'resolved'} beat={state.beat} tilt={state.display?.tiltLook === true} glitch={state.display?.glitch === true} seed={skySeed} keeper={legacyKeeper} onThunder={() => { if (audioWanted) ambience.thunder?.(); }} />
         : onRoad || atTitle
         ? <RoadView road={state.road} seed={state.titleSeed} titlePulled={state.titlePulled} title={titleSite} shown={state.roadShown} arrival={state.roadArrival} from={state.roadFrom} talking={roadTalking || apparitionNow || (state.roadPhase === 'hub' && Boolean(state.road?.current))} insets={insets} onArrive={state.onRoadArrived} onThunder={() => { if (audioWanted) ambience.thunder?.(); }}
           closed={state.closedObjectives} resolved={state.encounter?.state === 'resolved'} beat={state.beat} tilt={state.display?.tiltLook === true}

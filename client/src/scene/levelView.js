@@ -7,11 +7,14 @@
 // figure faces the camera, bobs, hops when an objective is passed, and shrinks away as the camera steps through the
 // place where it stands.
 // Round 125: tilt to look. A look source (tilt.js) turns the camera's line of sight at a site.
+// The owner (2026-12-05): on the road, the keeper of a gate in a legacy dungeon stands at its site as the road's
+// characters do (setKeeper): a mannequin dressed from the wardrobe by its name, or the cloaked stand-in. It showed the
+// beacon before, as a character without a model.
 import {
   AdditiveBlending, BufferGeometry, CircleGeometry, CylinderGeometry, DoubleSide, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial,
   OctahedronGeometry, PerspectiveCamera, RingGeometry, Vector3, WebGLRenderer,
 } from 'three';
-import { ATMOSPHERE, PRESETS, TA_PROHM, atmosphereFor, createFigure, createPS1Pipeline, createWeatherEffects, createWorld, micromortHeightAt, taProhmHeightAt } from '@parallang/aesthetic';
+import { ATMOSPHERE, PRESETS, TA_PROHM, atmosphereFor, createFigure, createMannequin, createStandIn, wardrobeSeed, createPS1Pipeline, createWeatherEffects, createWorld, micromortHeightAt, taProhmHeightAt } from '@parallang/aesthetic';
 import { linesFor } from './lines.js';
 import { currentWeather, onWeatherPin } from './weatherClock.js';
 import { createDirector, pathPoints } from './director.js';
@@ -195,6 +198,9 @@ export function createLevelView(canvas, { dungeon, onArrive = () => {}, onThunde
     return { ...figure, x, z, ground: level.heightAt(x, z), hop: 0, shown: 0, faces: Number.isFinite(site.faces) ? site.faces : null }; // `faces`: round 259
   });
   const beacons = dungeon.sites.map((site, index) => (figures[index] ? null : beacon(site.at, level.heightAt)));
+  // The level's own figures, kept while a keeper (setKeeper) stands in one's place.
+  const authored = figures.slice();
+  let keeper = null; // { index, key }
   const patches = dungeon.sites.map((site) => fogPatch(site.at, level.heightAt));
   const markers = new Group();
   markers.name = 'dungeon-markers';
@@ -311,6 +317,7 @@ export function createLevelView(canvas, { dungeon, onArrive = () => {}, onThunde
     });
     beacons.forEach((b, index) => {
       if (!b) return;
+      if (keeper?.index === index) { b.group.visible = false; return; } // the keeper stands there
       const on = (mode === 'approach' || mode === 'walk') && director.site === index;
       b.opacity = ease(b.opacity, on ? 1 : 0, dt, 0.5);
       b.group.visible = b.opacity > 0.02;
@@ -407,10 +414,42 @@ export function createLevelView(canvas, { dungeon, onArrive = () => {}, onThunde
     /** Round 119: the fog. `sites` is the run's `progress.sites`: a site whose state is 'hidden' gets a patch and loses its ribbons. */
     setProgress(sites) { hidden = new Set(Object.entries(sites ?? {}).filter(([, site]) => site.state === 'hidden').map(([id]) => id)); },
     get hiddenSites() { return [...hidden]; },
+    /**
+     * The owner (2026-12-05): the road's character at a site of the level, as the road shows it. `next` is { site, name,
+     * hue, cloaks }: a mannequin dressed by `name` (aesthetic wardrobe.js), or with `cloaks` the stand-in in `hue`. It
+     * takes the place of the site's figure or beacon; null puts those back.
+     */
+    setKeeper(next) {
+      const index = next ? dungeon.sites.findIndex((site) => site.id === next.site) : -1;
+      const name = index >= 0 && typeof next.name === 'string' && next.name ? next.name : null;
+      const key = name ? `${index}|${name}|${next.cloaks === true}|${next.hue ?? ''}` : null;
+      if (key === (keeper?.key ?? null)) return;
+      if (keeper) {
+        const left = figures[keeper.index];
+        markers.remove(left.group);
+        left.group.traverse((object) => object.geometry?.dispose?.());
+        figures[keeper.index] = authored[keeper.index];
+        keeper = null;
+      }
+      if (!name) return;
+      const made = next.cloaks === true ? createStandIn(world.materials, { hue: Number.isFinite(next.hue) ? next.hue : 0.1 }) : createMannequin(world.materials, { seed: wardrobeSeed(name) });
+      made.group.rotation.y = -Math.PI / 2; // the road's figures face +x; the level turns a figure's +z to the camera
+      const group = new Group();
+      group.name = `keeper:${made.group.name}`;
+      group.add(made.group);
+      const [x, z] = dungeon.sites[index].at;
+      const ground = level.heightAt(x, z);
+      group.position.set(x, ground, z);
+      group.visible = false;
+      markers.add(group);
+      if (authored[index]) authored[index].group.visible = false;
+      figures[index] = { name: made.group.name, keeper: name, group, x, z, ground, hop: 0, shown: 0, faces: null, focus: made.focus, height: made.height, triangles: made.triangles };
+      keeper = { index, key };
+    },
     /** Round 122: each site's figure as the scene holds it, for the playthrough: null for a site with a beacon. */
     get figures() {
       return figures.map((figure, index) => figure && {
-        name: figure.name, site: dungeon.sites[index].id, visible: figure.group.visible, scale: figure.group.scale.x, facing: figure.group.rotation.y, lift: figure.group.position.y - figure.ground,
+        name: figure.name, ...(figure.keeper ? { keeper: figure.keeper } : {}), site: dungeon.sites[index].id, visible: figure.group.visible, scale: figure.group.scale.x, facing: figure.group.rotation.y, lift: figure.group.position.y - figure.ground,
         position: [figure.x, figure.ground, figure.z], focus: figure.focus, height: figure.height, triangles: figure.triangles,
       });
     },

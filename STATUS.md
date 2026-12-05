@@ -34,6 +34,20 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-12-05: the dressed mannequins in the legacy dungeons (the owner, no round)
+
+The road's dressed mannequins had not reached the legacy dungeons: on the road, a gate's keeper in Ta Prohm, The Kiln,
+Micromort Mountain or Angkor Wat stood as a gold beacon, a character without a model. The keeper now stands at the gate's site as on the
+road, a mannequin dressed by its name (`wardrobeSeed`), or the cloaked stand-in with "Cloaked characters" on, switched
+at once. It stays after the conversation until the player walks on. `setKeeper` in `client/src/scene/levelView.js`
+puts it in place of the site's figure or beacon; `DungeonScreen.jsx` passes the current road character. Special
+characters (Eduardo, Bambieshart) keep their own figures, and so does the legacy cast (Portia, Gerald, Mortimer, Flick,
+Marginalia, Errata) in the dungeons themselves. `client/scripts/legacy-keeper-check.mjs` walked a learner into Ta Prohm
+in headless Chromium at phone size: Davide di Salve stood at the Face Gate as a mannequin of 864 triangles, turned into
+the stand-in and back, and stayed after the gate was passed. **Over the triangle budget:** the scene then holds 64,482
+triangles, against the style's 64,000 (`maxTrianglesPerScene`), and up to about 64,630 with the heaviest clothes. Tests
+pass (client 521). **Not seen on a phone.** **Merged to `main` and deployed** on the owner's word.
+
 ## Addendum 2026-12-05: a character's voice is of the character's sex (the owner, no round)
 
 In minimalist mode a character's lines are read in a hosted Gemini voice; it was the narrator's, whoever spoke. The

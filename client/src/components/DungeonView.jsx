@@ -26,7 +26,7 @@ const START_TRIES = [0, 400, 1500]; // ms before each try
 const hasWebGL = () => typeof window !== 'undefined' && Boolean(window.WebGL2RenderingContext || window.WebGLRenderingContext);
 
 // Round 204: `seed` is the road's: the level then has the road's time of day and weather (levelView.js).
-export default function DungeonView({ dungeon, phase, siteIndex, walkFrom, sites = {}, insets, onArrive, closed = 0, resolved = false, beat = null, tilt = false, seed = null, onThunder = null, glitch = false }) {
+export default function DungeonView({ dungeon, phase, siteIndex, walkFrom, sites = {}, insets, onArrive, closed = 0, resolved = false, beat = null, tilt = false, seed = null, onThunder = null, glitch = false, keeper = null }) {
   const canvasRef = useRef(null);
   const viewRef = useRef(null);
   const labelRefs = useRef([]);
@@ -112,6 +112,8 @@ export default function DungeonView({ dungeon, phase, siteIndex, walkFrom, sites
   useEffect(() => { if (status === 'ready' && insets) viewRef.current?.setInsets(insets); }, [status, insets]);
   // Round 119: the fog. A hidden site has a dark patch over it, no ribbon and no label.
   useEffect(() => { if (status === 'ready') viewRef.current?.setProgress(sites); }, [status, sites]);
+  // The owner (2026-12-05): the road's character at the gate's site, dressed as on the road (levelView setKeeper).
+  useEffect(() => { if (status === 'ready') viewRef.current?.setKeeper?.(keeper); }, [status, keeper?.site, keeper?.name, keeper?.hue, keeper?.cloaks]);
 
   return (
     <>
