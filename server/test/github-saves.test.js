@@ -199,8 +199,8 @@ test('a file that changed underneath is read again and written; a copy is writte
   const { data: { learnerId } } = await api(runtime, '/api/learner', { method: 'POST', body: {} });
   await road(runtime, learnerId);
   const path = saveFilePath('saves', 'it', learnerId);
-  // No flush: the timer writes it.
-  for (let waited = 0; waited < 3000 && !github.file('saves', path); waited += 20) await new Promise((done) => setTimeout(done, 20));
+  // No flush: the timer writes it. (The learner's first save, before the road, may be written first: wait for the road.)
+  for (let waited = 0; waited < 3000 && !github.file('saves', path)?.save?.road; waited += 20) await new Promise((done) => setTimeout(done, 20));
   assert.equal(github.file('saves', path).save.road.step, 0);
   // Another instance of the server wrote the file meanwhile (a deploy overlapping the old process).
   github.state.branches.get('saves').get(path).sha = 'changed-elsewhere';
