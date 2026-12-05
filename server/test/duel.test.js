@@ -27,9 +27,10 @@ async function inDuel(t, options = {}) {
     const marker = 'AUTHORED RUBRIC: ';
     const system = messages[0].content;
     const rubric = JSON.parse(system.slice(system.indexOf(marker) + marker.length, system.indexOf('\nReturn only structured JSON.')));
-    const { met = [], passed = [], answered = false, italian = false, asked = false, askedItalian = false, correction = null } = next ?? {};
+    const { met = [], passed = [], answered = false, italian = false, asked = false, askedItalian = false, correction = null, points } = next ?? {};
     return {
       objective_results: rubric.map((objective) => ({ objective_id: objective.id, met: met.includes(objective.id) || passed.includes(objective.id), passed: passed.includes(objective.id), attempted: met.includes(objective.id), feedback: 'Fine.', vocabulary_evidence: [] })),
+      ...(points ? { line_points: points.map(([point, addressed]) => ({ point, addressed })) } : {}),
       answered_line: answered || italian, answered_in_language: italian, asked_question: asked || askedItalian, question_in_language: askedItalian, question: asked || askedItalian ? 'E tu?' : null,
       overall_feedback: 'Well fought.', correction, correction_translation: correction ? 'Corrected.' : null,
     };
@@ -73,6 +74,21 @@ test('English blocks; the language blocks and primes; an answer that answers not
   assert.deepEqual(hearts(nothing.encounter), [2, 3]);
   assert.deepEqual([nothing.assessment.duel.deflected, nothing.encounter.duel.primed], [false, false]);
   assert.match(turnData(provider).duel, /your thrust got through/);
+});
+
+test('the parry needs every point of the line addressed: one missed costs a heart, all addressed parries, no list is as before', async (t) => {
+  const { provider, encounter, say } = await inDuel(t);
+  const all = await say(encounter, 'Abito a Roma e sto bene', { italian: true, points: [['where they live', true], ['how they are', true]] });
+  assert.deepEqual([hearts(all.encounter), all.assessment.duel.deflected, all.encounter.duel.primed, all.assessment.duel.missedPoints], [[3, 3], true, true, undefined]);
+  const missed = await say(all.encounter, 'Abito a Roma', { italian: true, points: [['where they live', true], ['how they are', false]] });
+  assert.deepEqual([hearts(missed.encounter), missed.assessment.duel.deflected, missed.assessment.duel.heartLost, missed.encounter.duel.primed], [[2, 3], false, true, false]);
+  assert.deepEqual(missed.assessment.duel.missedPoints, ['how they are']);
+  assert.match(turnData(provider).duel, /your thrust got through: the player answered, but left something you said unanswered \("how they are"\), and lost a heart/);
+  assert.match(judgeSystem(provider), /line_points/);
+  const old = await say(missed.encounter, 'Abito a Roma', { italian: true });
+  assert.deepEqual([hearts(old.encounter), old.assessment.duel.deflected, old.assessment.duel.missedPoints], [[2, 3], true, undefined]);
+  const empty = await say(old.encounter, 'Sto bene', { italian: true, points: [] });
+  assert.deepEqual([hearts(empty.encounter), empty.assessment.duel.deflected], [[2, 3], true]);
 });
 
 test('a question in the language strikes twice when a critical is primed, once otherwise, and spends the prime', async (t) => {
