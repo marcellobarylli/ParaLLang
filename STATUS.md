@@ -34,6 +34,17 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-12-05: trees under the sites (the owner, no round)
+
+The owner liked the Hollow at a spread of 2.5 and wanted that spacing on the graph itself, with each tree exactly
+below its site. Settings, Developer, has a new checkbox, **Trees under the sites** (off by default). On, it moves the
+road to the graph spacing that equals the Hollow's spread (2.5 by default: 220 m), through round 255's
+`POST /api/road/spacing`, so each wider cell's site is chosen again by the graph's usual score. The Hollow is then
+built at a spread of 1, so every trunk stands at its site's position. Changing the spread while it is on moves the
+graph with it; off, the road goes back to 1× (88 m). The save moves over each time. The flag is this browser's
+(`parallang.hollowUnder`, read by `roadView.js`; `client/src/devSettings.js`). Tested (client 515 passed; a test
+checks every tree of a 2.5× graph's Hollow sits at its node). Not seen in a descent.
+
 ## Addendum 2026-12-02: the game is called Inkspore (the owner, no round)
 
 "ParaLLang" is taken by another company, so the game is now **Inkspore**: a mushroom of ink, whose spores make whoever

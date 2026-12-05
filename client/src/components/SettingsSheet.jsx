@@ -3,7 +3,7 @@ import { IMMERSION, NARRATOR_VOICES, PANEL_OPACITY, VOLUME, WAIT_MODES, clampImm
 import { BUILD_ID } from '../build.js';
 import { requestTiltPermission } from '../scene/tilt.js';
 import { describeViewport, latestBuild, measureViewport, reloadPage } from '../viewport.js';
-import { HOLLOW_SPREADS, SPACINGS, hollowSpread, setHollowSpread } from '../devSettings.js';
+import { HOLLOW_SPREADS, SPACINGS, hollowSpread, setHollowSpread, setTreesUnderSites, treesUnderSites } from '../devSettings.js';
 import SaveGuide from './SaveGuide.jsx';
 
 // Round 118: which build runs, what the browser reports about its viewport (so a screenshot of Settings carries
@@ -168,6 +168,11 @@ export default function SettingsSheet({ settings, onSave, onClose, dev = false, 
     setSpacingNote(done ? `Done. The road's sites are ${Math.round(88 * value)} m apart; you stand at the nearest one to where you were.` : 'The spacing could not be changed. Is the road open, and the server connected?');
   };
   const [spread, setSpread] = useState(() => hollowSpread());
+  // The owner (2026-12-05): "Trees under the sites" lays the graph out at the Hollow's spread and builds the Hollow at
+  // 1x, so each trunk stands below its site; off, the graph goes back to 1x.
+  const [under, setUnder] = useState(() => treesUnderSites());
+  const putUnder = (on) => { setUnder(setTreesUnderSites(on)); const target = on ? spread : 1; if (onSpacing && target !== spacing) respace(target); };
+  const respread = (value) => { const kept = setHollowSpread(value); setSpread(kept); if (under && onSpacing && kept !== spacing) respace(kept); };
   const volumes = volumesOf(volume);
   return (
     <div className="sheet-backdrop" role="presentation" onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
@@ -404,10 +409,17 @@ export default function SettingsSheet({ settings, onSave, onClose, dev = false, 
             {dev && (
               <>
                 <label htmlFor="settings-spread">Spread of the Hollow</label>
-                <select id="settings-spread" value={String(spread)} onChange={(event) => setSpread(setHollowSpread(Number(event.target.value)))}>
+                <select id="settings-spread" value={String(spread)} onChange={(event) => respread(Number(event.target.value))} disabled={jumping}>
                   {HOLLOW_SPREADS.map((value) => <option key={value} value={String(value)}>{`${value}×`}</option>)}
                 </select>
-                <small>Under the world the trees stand at the map's sites, this much further apart; the road above is unchanged. Kept in this browser, and read the next time the Hollow is built.</small>
+                <small>{under
+                  ? 'The road\'s sites are laid out this far apart, and under the world each tree stands below its site.'
+                  : 'Under the world the trees stand at the map\'s sites, this much further apart; the road above is unchanged. Kept in this browser, and read the next time the Hollow is built.'}</small>
+                <label className="setting-check" htmlFor="settings-under">
+                  <input id="settings-under" type="checkbox" checked={under} onChange={(event) => putUnder(event.target.checked)} disabled={jumping} />
+                  <span>Trees under the sites</span>
+                </label>
+                <small>The spread moves onto the road: its sites are laid out again at the spread's spacing (each wider cell's best point is chosen anew), and the Hollow's trees stand exactly below them. Off, the road goes back to 1× (88 m). Your save moves over either way.</small>
               </>
             )}
           </Group>

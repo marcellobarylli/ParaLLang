@@ -63,7 +63,15 @@ const headingQuaternion = (dx, dz, pitch) => new Quaternion().setFromEuler(new E
 const quaternionLooking = (eye, target, up) => new Quaternion().setFromRotationMatrix(new Matrix4().lookAt(eye, target, up));
 // The owner (2026-12-01): 2.5 by default; the developer's setting (`parallang.hollowSpread`: 1, 2 or 2.5) overrides it.
 export const HOLLOW_SPREAD = 2.5;
-const hollowSpread = () => { try { const value = Number(globalThis.localStorage?.getItem('parallang.hollowSpread')); return [1, 2, 2.5].includes(value) ? value : HOLLOW_SPREAD; } catch { return HOLLOW_SPREAD; } };
+// The owner (2026-12-05): with "Trees under the sites" (`parallang.hollowUnder`) the graph carries the spread, so the
+// Hollow is built at 1x and every trunk stands exactly below its site.
+const hollowSpread = () => {
+  try {
+    if (globalThis.localStorage?.getItem('parallang.hollowUnder') === '1') return 1;
+    const value = Number(globalThis.localStorage?.getItem('parallang.hollowSpread'));
+    return [1, 2, 2.5].includes(value) ? value : HOLLOW_SPREAD;
+  } catch { return HOLLOW_SPREAD; }
+};
 
 /**
  * Starts rendering the road of `seed` into `canvas`. Throws if WebGL is not available.

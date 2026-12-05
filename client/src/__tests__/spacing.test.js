@@ -4,7 +4,8 @@
 import { describe, expect, test } from 'vitest';
 import { landKey, landOf } from '../land.js';
 import { createWebWave } from '../pullEvent.js';
-import { HOLLOW_SPREAD, HOLLOW_SPREADS, SPACINGS, hollowSpread, setHollowSpread } from '../devSettings.js';
+import { HOLLOW_SPREAD, HOLLOW_SPREADS, SPACINGS, hollowSpread, setHollowSpread, setTreesUnderSites, treesUnderSites } from '../devSettings.js';
+import { hollowSites } from '@parallang/aesthetic/hollow';
 import { ROAD_CAMERA, createRoadDirector } from '../scene/roadDirector.js';
 
 const SEED = 4242;
@@ -68,4 +69,27 @@ test('the Hollow\'s spread is kept in this browser: 1, 2 or 2.5, the owner\'s 2.
   expect(setHollowSpread(7, storage)).toBe(2.5);
   expect(hollowSpread(storage)).toBe(2.5);
   expect(hollowSpread({ getItem() { throw new Error('private'); } })).toBe(2.5);
+});
+
+// The owner (2026-12-05): "Trees under the sites" (the graph at the spread, the Hollow at 1x).
+test('with the trees under the sites, each of the Hollow\'s trees stands exactly below a site of the wider graph', () => {
+  const storage = memory();
+  expect(treesUnderSites(storage)).toBe(false);
+  expect(setTreesUnderSites(true, storage)).toBe(true);
+  expect(storage.values.get('parallang.hollowUnder')).toBe('1'); // the key roadView.js reads
+  expect(setTreesUnderSites(false, storage)).toBe(false);
+  expect(storage.values.has('parallang.hollowUnder')).toBe(false);
+  expect(treesUnderSites({ getItem() { throw new Error('private'); } })).toBe(false);
+
+  const { graph } = landOf(SEED, [], 2.5);
+  const origin = graph.node(graph.start);
+  const trees = hollowSites(graph, graph.start, [1, 0], { spread: 1 });
+  expect(trees.length).toBeGreaterThan(20);
+  for (const tree of trees) {
+    expect(tree.x).toBe(tree.node.x - origin.x);
+    expect(tree.z).toBe(tree.node.z - origin.z);
+    expect(graph.node(tree.id)).toEqual(tree.node);
+  }
+  // Nearest trees are about one wider cell apart (220 m), not 2.5 times 88 m of the players' graph spread again.
+  expect(trees[0].distance).toBeGreaterThan(88);
 });

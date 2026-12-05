@@ -3,9 +3,9 @@ import { afterEach, expect, test, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import SettingsSheet from '../SettingsSheet.jsx';
-import { hollowSpread } from '../../devSettings.js';
+import { hollowSpread, treesUnderSites } from '../../devSettings.js';
 
-afterEach(() => { cleanup(); globalThis.localStorage?.removeItem('parallang.hollowSpread'); });
+afterEach(() => { cleanup(); globalThis.localStorage?.removeItem('parallang.hollowSpread'); globalThis.localStorage?.removeItem('parallang.hollowUnder'); });
 
 const base = { settings: { serverUrl: 'https://s.example', token: 't' }, onSave() {}, onClose() {}, onDev() {}, site: { build: 'b', latestBuild: async () => 'b', reload() {}, viewport: () => ({ installed: false, window: [390, 844], layoutHeight: 844, unitHeight: 844, screen: [390, 844], gap: 0 }) } };
 
@@ -31,4 +31,24 @@ test('the spacing and the spread are shown in developer mode only; the spacing a
   await user.selectOptions(spread, '1');
   expect(hollowSpread()).toBe(1);
   expect(spread.value).toBe('1');
+});
+
+// The owner (2026-12-05): the Hollow's spread moved onto the graph, so the trees stand under the road's sites.
+test('"Trees under the sites" lays the graph out at the spread, builds the Hollow at 1x, and off goes back to 1x', async () => {
+  const user = userEvent.setup();
+  const onSpacing = vi.fn(async () => true);
+  const view = render(<SettingsSheet {...base} dev spacing={1} onSpacing={onSpacing} />);
+  const under = screen.getByLabelText('Trees under the sites');
+  expect(under.checked).toBe(false);
+  await user.click(under);
+  expect(onSpacing).toHaveBeenLastCalledWith(2.5); // the spread's default
+  expect(treesUnderSites()).toBe(true);
+  expect(await screen.findByText(/sites are 220 m apart/)).toBeTruthy();
+  view.rerender(<SettingsSheet {...base} dev spacing={2.5} onSpacing={onSpacing} />);
+  await user.selectOptions(screen.getByLabelText('Spread of the Hollow'), '2');
+  expect(onSpacing).toHaveBeenLastCalledWith(2); // the graph follows the spread
+  view.rerender(<SettingsSheet {...base} dev spacing={2} onSpacing={onSpacing} />);
+  await user.click(screen.getByLabelText('Trees under the sites'));
+  expect(onSpacing).toHaveBeenLastCalledWith(1);
+  expect(treesUnderSites()).toBe(false);
 });
