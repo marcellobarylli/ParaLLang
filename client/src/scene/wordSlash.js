@@ -3,19 +3,22 @@
 // language at random, so the roles reverse; three answers are buttons at the bottom of the page (WordSlash.jsx). A
 // tap on the right one: the player's sword strikes the character (the duel's own swing, started after the lunge). A
 // tap on a wrong one: the character's blow gets through (the duel's own wound). Then new words. Once the reply has
-// come, the next tap is the last.
+// come, the next tap is the last. Whatever happens (a strike, a clash, a wound) the word goes to the bottom of the
+// stack and new words come: the words cycle.
 // 2026-12-06 (the owner): a race. Both swing as the words are dealt: the character winds up while the player reads
 // (duel.setWindup). A right tap within `slash` seconds lands first (the player's strike); one within `hit` seconds
 // meets the character's blade half way (a clash: the swords meet, nobody is hurt); after `hit` seconds the character's
 // blow lands by itself (a wound, as a wrong tap's). The windows are SLASH_WINDOWS.
 import { DUEL_SLASH_FROM, DUEL_WIND } from './duel.js';
-import { dealThrow, hangPlacardOn, newThrow, scoreHit } from './wordThrow.js';
+import { WORD_THROW, dealThrow, hangPlacardOn, newThrow, scoreHit, toBottom } from './wordThrow.js';
 
 export const WORD_SLASH = Object.freeze({
   afterHit: 1.2, // seconds from a right tap to the next words: the swing lands at about 0.35 s
   afterWound: 1.4, // and from a wrong one: the blow lands at 0.42 s, and the right answer is shown a while
   afterClash: 1.1, // and from a clash: the blades meet at about 0.2 s
   ending: 0.5,
+  // 2026-12-06 (the owner): the placard on the character's chest, half the 3D Word Pop's (metres, at 1.85 m tall).
+  placard: WORD_THROW.placard.width / 2,
 });
 
 // 2026-12-06 (the owner): the race's windows in seconds, the same for everyone: a right tap before `slash` strikes,
@@ -86,7 +89,7 @@ export function createWordSlash({ materials, duel }) {
       if (!made) return false;
       game = Object.assign(made, { wounds: 0, clashes: 0, picks: 0, picked: null, elapsed: 0, windows: null });
       onEvent = listener;
-      placard = hangPlacardOn(foe, materials, game.prompt.text);
+      placard = hangPlacardOn(foe, materials, game.prompt.text, { width: WORD_SLASH.placard });
       deal();
       return true;
     },
@@ -113,6 +116,7 @@ export function createWordSlash({ materials, duel }) {
         game.wait = WORD_SLASH.afterClash;
       } else {
         game.wounds += 1;
+        toBottom(game); // 2026-12-06 (the owner): the words cycle whatever happens
         duel.play({ deflected: false, from: windFrom(windupAt(time, game.windows.hit)) });
         game.wait = WORD_SLASH.afterWound;
       }
@@ -141,6 +145,7 @@ export function createWordSlash({ materials, duel }) {
         if (game.elapsed < game.windows.hit) return;
         const right = game.options.findIndex((each) => each.right);
         game.wounds += 1;
+        toBottom(game);
         duel.setWindup?.(0);
         duel.play({ deflected: false, from: DUEL_WIND });
         game.wait = WORD_SLASH.afterWound;

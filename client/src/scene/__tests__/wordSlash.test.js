@@ -40,7 +40,7 @@ describe('Word Slash', () => {
     expect(state.options).toHaveLength(3);
     expect(state.options.filter((option) => option.right)).toHaveLength(1);
     expect(state.placard.text).toBe(state.prompt.text);
-    expect(state.placard.width).toBeCloseTo(WORD_THROW.placard.width);
+    expect(state.placard.width).toBeCloseTo(WORD_THROW.placard.width / 2); // 2026-12-06 (the owner): half the 3D Word Pop's
     expect(figure.getObjectByName('sign-target')).toBeTruthy();
     expect(events[0]).toMatchObject({ kind: 'deal', text: state.prompt.text, options: state.options.map((option) => option.text) });
     expect(['target', 'meaning']).toContain(events[0].sense);

@@ -98,4 +98,20 @@ describe('Word Slash, the race', () => {
     expect(events.at(-1)).toMatchObject({ kind: 'done', wounds: 2, hits: 0, clashes: 0 });
     expect(slash.playing).toBe(false);
   });
+
+  test('the words cycle whatever happens: struck, clashed, wrong or too slow, each word waits for all the others', () => {
+    const { duel, slash } = setup();
+    const shown = [slash.state.prompt.id];
+    const outcomes = ['hit', 'wrong', 'late', 'clash', 'wrong'];
+    for (const outcome of outcomes) {
+      if (outcome === 'late') run(slash, duel, slash.state.windows.hit + 0.05);
+      else if (outcome === 'clash') { run(slash, duel, slash.state.windows.slash + 0.2); slash.pick(rightOf(slash)); }
+      else if (outcome === 'wrong') slash.pick(slash.state.options.findIndex((option) => !option.right));
+      else slash.pick(rightOf(slash));
+      run(slash, duel, WORD_SLASH.afterWound + 0.1);
+      shown.push(slash.state.prompt.id);
+    }
+    // Five words in the deck: the first five shown are five different ones.
+    expect(new Set(shown.slice(0, WORDS.length)).size).toBe(WORDS.length);
+  });
 });

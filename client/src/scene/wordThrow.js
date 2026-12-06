@@ -96,10 +96,13 @@ export function crossing(a, b, centre, normal) {
   return da / (da - db);
 }
 
-/** The placard with `text` hung on the chest of `foe` (the duel's: { anim, height }); its face towards the player. */
-export function hangPlacardOn(foe, materials, text) {
+/**
+ * The placard with `text` hung on the chest of `foe` (the duel's: { anim, height }); its face towards the player.
+ * `width` (metres, at 1.85 m tall) is WORD_THROW's unless given (2026-12-06: Word Slash's is half of it).
+ */
+export function hangPlacardOn(foe, materials, text, { width = WORD_THROW.placard.width } = {}) {
   const scale = foe.height / 1.85;
-  const sign = createSign(materials, { text, width: WORD_THROW.placard.width * scale, kind: 'target' });
+  const sign = createSign(materials, { text, width: width * scale, kind: 'target' });
   sign.group.position.set(WORD_THROW.placard.out * scale, WORD_THROW.placard.at * foe.height, 0);
   sign.group.rotation.y = Math.PI / 2; // its face (+z) to the rig's +x, towards the player
   foe.anim.add(sign.group);
@@ -126,13 +129,18 @@ export function dealThrow(game, random = Math.random) {
   return game;
 }
 
+/** The word shown goes to the bottom of the stack: the others come before it again. */
+export function toBottom(game) {
+  const done = game.stack.find((word) => word.id === game.prompt.id);
+  if (done) game.stack = [...game.stack.filter((word) => word !== done), done];
+}
+
 /** A hit: the word goes to the bottom of the stack (round 232), and is counted. */
 export function scoreHit(game, curved) {
   game.hits += 1;
   game.popped += 1;
   if (curved) game.curves += 1;
-  const done = game.stack.find((word) => word.id === game.prompt.id);
-  if (done) game.stack = [...game.stack.filter((word) => word !== done), done];
+  toBottom(game);
   game.popIds.push(game.prompt.id);
 }
 

@@ -49,9 +49,16 @@ the first hit of a game change the hearts, as before.
 - **Heard coming.** A wind rises with it: a band of noise swept up and swelling, with a step at 1.5 s
   (`ambience.windup`, `AMBIENCE.wind`), on the Effects volume. A tap stops it at once.
 
-Tests pass (client 566, with `wordSlashRace.test.js` and the wind's test). `word-slash-check.mjs` checks the late
+- **The words cycle** whatever happens: a strike, a clash, a wrong tap or a late blow sends the word to the bottom of
+  the stack (`toBottom`, `wordThrow.js`), so every other word comes before it again (before, a missed word stayed on
+  top and came back two words later).
+- **The sign** on the character's chest is half the size in Word Slash (`WORD_SLASH.placard`; the 3D Word Pop's
+  target keeps its size), and every sign is painted in Courier New (`SIGN.font`, `aesthetic/src/scene/sign.js`).
+
+Tests pass (client 567, with `wordSlashRace.test.js`, the cycle's test and the wind's test; aesthetic 152). `word-slash-check.mjs` checks the late
 blow, the clash, the border's swell (soft at 1.40 s, full at 2.52 s) and no clock; it still fails at "the text comes
-back once the exchange has been played" (733 ms), as before this change. **Not seen or heard on a phone.** **Merged
+back once the exchange has been played" (about 600 ms), as before this change. Its taps now wait for fresh words, as
+a headless screenshot takes longer than the race. **Not seen or heard on a phone.** **Merged
 to `main` and deployed.**
 
 ## Addendum 2026-12-06: the zoom does not follow the panel; the camera steps in for a fight (the owner, no round)
