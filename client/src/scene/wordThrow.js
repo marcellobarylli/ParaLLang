@@ -126,13 +126,18 @@ export function dealThrow(game, random = Math.random) {
   return game;
 }
 
+/** The word shown goes to the bottom of the stack: the others come before it again. */
+export function toBottom(game) {
+  const done = game.stack.find((word) => word.id === game.prompt.id);
+  if (done) game.stack = [...game.stack.filter((word) => word !== done), done];
+}
+
 /** A hit: the word goes to the bottom of the stack (round 232), and is counted. */
 export function scoreHit(game, curved) {
   game.hits += 1;
   game.popped += 1;
   if (curved) game.curves += 1;
-  const done = game.stack.find((word) => word.id === game.prompt.id);
-  if (done) game.stack = [...game.stack.filter((word) => word !== done), done];
+  toBottom(game);
   game.popIds.push(game.prompt.id);
 }
 

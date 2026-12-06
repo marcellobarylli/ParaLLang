@@ -45,6 +45,12 @@ await game.run(async ({ page, check, shot, tap, say, sent }) => {
   await page.waitForTimeout(500);
   await shot('01-word-and-answers');
 
+  // 2026-12-06: a screenshot here takes longer than the race's 2.5 s: the taps wait for fresh words.
+  const fresh = async () => {
+    await page.waitForFunction(() => { const st = window.__parallangRoad.wordSlash.state; return st.phase === 'play' && st.elapsed < 0.6; }, null, { timeout: 10000 });
+    return state();
+  };
+  s = await fresh();
   // A wrong tap: the character's blow gets through.
   const wrong = s.options.findIndex((option) => !option.right);
   await tap(buttons.nth(wrong));
@@ -61,6 +67,7 @@ await game.run(async ({ page, check, shot, tap, say, sent }) => {
   check(s.prompt.text !== undefined, `new words: "${s.prompt.text}"`);
   await page.waitForTimeout(300);
   await shot('03-next-word');
+  s = await fresh();
   await tap(buttons.nth(s.options.findIndex((option) => option.right)));
   await page.waitForFunction(() => window.__parallangRoad.duel.exchange?.struck === true, null, { timeout: 3000 });
   await page.waitForTimeout(380);
@@ -97,16 +104,18 @@ await game.run(async ({ page, check, shot, tap, say, sent }) => {
   check((await state()).clashes === 1, 'a right tap between 1.5 s and 2.5 s: the blades clash');
 
   // The reply comes: the next tap is the last. Taps keep it from the character's blow meanwhile.
-  // 2026-12-06: or the reply lands between two rounds (then the game ends without a last tap).
+  // (A reply that comes during an exchange ends the game once the exchange is over: there is then no last tap.)
+  const inPlay = () => page.waitForFunction(() => !window.__parallangRoad.wordSlash.playing || window.__parallangRoad.wordSlash.state.phase === 'play', null, { timeout: 10000 });
   for (let n = 0; n < 40; n += 1) {
-    await page.waitForFunction(() => window.__parallangRoad.wordSlash.state.phase === 'play' || window.__parallangRoad.wordSlash.state.ready, null, { timeout: 10000 });
+    await inPlay();
     s = await state();
-    if (s.ready) break;
+    if (!s.playing || s.ready) break;
     await tap(buttons.nth(s.options.findIndex((option) => option.right)));
   }
-  check(await page.getByRole('button', { name: 'Read the reply' }).count() === 1, 'once the reply is in, "Read the reply" is offered');
-  s = await state();
-  if (s.phase === 'play') await tap(buttons.nth(s.options.findIndex((option) => option.right)));
+  if (s.playing) {
+    check(await page.getByRole('button', { name: 'Read the reply' }).count() === 1, 'once the reply is in, "Read the reply" is offered');
+    if (s.phase === 'play') await tap(buttons.nth(s.options.findIndex((option) => option.right)));
+  } else console.log('     the reply came during an exchange: the game ended with it');
   await page.waitForFunction(() => !document.querySelector('.word-slash'), null, { timeout: 10000 });
   const fightSeen = await page.waitForFunction(() => document.querySelector('section.sheet')?.classList.contains('fighting') && window.__parallangRoad.duel.exchange, null, { timeout: 4000 }).then(() => true, () => false);
   check(fightSeen, 'after the last tap the panel is away and the answer\'s exchange is played');

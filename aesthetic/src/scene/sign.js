@@ -20,7 +20,7 @@ const shade = (colour, by) => colour.map((v) => Math.min(1, v * by));
 
 export const SIGN = Object.freeze({
   pixelsWide: 512, // the painted face's width in texels: fine, so the letters stay sharp
-  font: '800 {size}px "Helvetica Neue", Arial, "Segoe UI", system-ui, sans-serif',
+  font: 'bold {size}px "Courier New", Courier, monospace', // 2026-12-06 (the owner): Courier New on every sign
   layer: 7, // the faces' layer: kept out of the world's 240-line pass, drawn over it at full resolution
   looks: Object.freeze({
     puck: Object.freeze({ wood: [0.55, 0.38, 0.22], seam: [0.36, 0.24, 0.14], paint: '#e9dcb8', ink: '#3b2414', rim: '#b79c6b', thick: 0.09 }),
