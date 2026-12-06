@@ -46,37 +46,48 @@ the title, the captions and the cards are framed as before.
 
 Client tests pass (561). `client/scripts/panel-zoom-check.mjs` moved the panel's top from 60 to 240 to 814 px and read
 the same framed part of the screen each time (its middle and height within 2 px) and the same 6.5 m; the shots show
-the character and the sword in the same place. **Not seen on a phone.** On `claude/focused-volta-rveit0` with the
-two addenda below; **not merged to `main` or deployed** (waits for the owner's word).
+the character and the sword in the same place. **Not seen on a phone.** **Merged to `main` and deployed** on the owner's word.
 
-## Addendum 2026-12-06: Word Slash turn by turn, no text over the view, a half-size placard (the owner, no round)
+## Addendum 2026-12-06: Word Slash is a race, seen and heard coming (the owner, no round)
 
-The owner asked to drop the line of instructions over Word Slash and the label of the translation after a strike, and
-to make the game turn based: a strike, then a deflect, then a strike.
+Both sides swing as the words are dealt. A right tap within 1.5 s strikes first (the player's strike, as before). A
+right tap from 1.5 s to 2.5 s meets the character's blade half way: the blades clash, nobody is hurt, and the word
+counts as known. At 2.5 s the character's blow lands by itself ("Too slow", a wound, as a wrong tap's). The windows
+are the owner's, the same for every level (`SLASH_WINDOWS`, `client/src/scene/wordSlash.js`). Only the first wound and
+the first hit of a game change the hearts, as before.
 
-- **No text.** `WordSlash.jsx` shows no instructions ("Tap the Italian for the word on …'s sign …") and no label after a
-  tap ("Hit! good morning = buongiorno"). The buttons' colours say what was right: green for the right answer, red for
-  a wrong tap. "Read the reply" still comes once the reply is in.
-- **Turns** (`client/src/scene/wordSlash.js`). The player strikes first; then the character attacks; and so on.
-  On a strike turn the answers are at the bottom, as before. The right one strikes (a hit). A wrong one is met by the
-  character's blade (`blocked` in `duel.js`: the swing stops half way with a clang); nobody loses a heart.
-  On a deflect turn the character raises its sword and holds it, trembling (`duel.raise`, the lunge's wind-up at its
-  height, `DUEL_RAISED_FROM`). The answers rise into a red guard, the middle one lower, over a bar of the time left
-  (`WORD_SLASH.deflectWindow`, 4.5 s). The right one in time is a parry: the blade comes down on the player's sword
-  with a clang. A wrong one, or none in time, lets the blow through (the duel's wound).
-- **The stakes are unchanged.** The first hit of an answer costs the character a heart, the first wound costs the
-  player one (`POST /api/encounter/duel-hit`, `duel-wound`). A parried word is learnt as a struck one is.
-- **The placard and the type.** The placard is half as wide again, 0.41 m (`WORD_THROW.placard`, for Word Slash and
-  Word Pop 3D alike), because the camera now stands at 3.4 m. Its word is in Courier New and splits onto two lines past
-  7 letters (`SIGN.looks.target`: `font`, `per`; `signLines(text, per)` in `aesthetic/src/scene/sign.js`). Word Slash's
-  answers are in Courier New too. Headless Chromium here has no Courier New and drew a fallback monospace.
+- **Seen coming.** The character winds up its sword while the player reads (`duel.setWindup`, `DUEL_WIND`), and its
+  swing goes on from there. The screen's border swells: soft gold through the strike's window, a step up at 1.5 s, then
+  amber to red with a quickening throb to the blow (`.word-slash-edge`, `index.css`). It follows the game's own clock
+  (a paused animation set each frame), so a slow frame cannot put it out of step. There is no clock or bar.
+- **Heard coming.** A wind rises with it: a band of noise swept up and swelling, with a step at 1.5 s
+  (`ambience.windup`, `AMBIENCE.wind`), on the Effects volume. A tap stops it at once.
 
-Tests pass (client 561, aesthetic 152). `client/scripts/word-slash-check.mjs`, rewritten for the turns, played a wrong strike (met,
-no heart), a wrong deflect (the blow through), a right strike and a right deflect (a parry), with no instructions or
-labels on the page; each side lost one heart. `word-throw-check.mjs` passes with the half-size placard. The Word Slash
-check's one timing step failed on the first run, the same as before, and passed on the last two
-([addendum below](#addendum-2026-12-06-the-zoom-does-not-follow-the-panel-the-camera-steps-in-for-a-fight-the-owner-no-round)).
-**Not seen on a phone.** On `claude/focused-volta-rveit0`; **not merged to `main` or deployed** (waits for the owner's word).
+Tests pass (client 566, with `wordSlashRace.test.js` and the wind's test). `word-slash-check.mjs` checks the late
+blow, the clash, the border's swell (soft at 1.40 s, full at 2.52 s) and no clock; it still fails at "the text comes
+back once the exchange has been played" (733 ms), as before this change. **Not seen or heard on a phone.** **Merged
+to `main` and deployed.**
+## Addendum 2026-12-06: no text over Word Slash, a half-size placard in Courier New; the turns not kept (the owner, no round)
+
+The owner asked to drop the line of instructions over Word Slash and the label of the translation after a tap, for a
+placard half the size now that the camera stands at 3.4 m, and for Courier New on it and on the answers.
+
+- **No text.** `WordSlash.jsx` shows no instructions and no label after a tap ("Hit! … = …", "Clash!", "Too slow:",
+  "Wrong:"). The buttons' colours say what was right: the right answer green (also when the blow landed for want of a
+  tap), a wrong tap red. "Read the reply" still comes once the reply is in.
+- **The placard.** 0.41 m wide (`WORD_THROW.placard`, for Word Slash and Word Pop 3D alike). Its word is in Courier New
+  and goes onto two lines past 7 letters (`SIGN.looks.target`: `font`, `per`; `signLines(text, per)` in
+  `aesthetic/src/scene/sign.js`). Word Slash's answers are in Courier New too. Headless Chromium here has no Courier New
+  and drew a fallback monospace.
+- **Turns, not kept.** This session also made Word Slash turn based (an untimed strike, then a deflect against a
+  sword held raised, with a red guard and a 4.5 s bar). Another session meanwhile made it a race (the addendum above),
+  and the owner chose the race. The turns are in this branch's history (commit 82d26c4) and were not merged.
+
+Tests pass (client 566, aesthetic 152). `word-slash-check.mjs` passes (0 problems): it now checks that a tap shows no
+text and the right answer goes green, and its wait for the next round also stops when the reply lands between two
+rounds (the race then ends with no last tap). `word-throw-check.mjs` and `panel-zoom-check.mjs` pass. **Not seen on a
+phone.** **Merged to `main` and deployed** on the owner's word.
+
 
 ## Addendum 2026-12-06: the zoom does not follow the panel; the camera steps in for a fight (the owner, no round)
 

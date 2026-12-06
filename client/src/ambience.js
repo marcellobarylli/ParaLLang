@@ -54,6 +54,10 @@ export const AMBIENCE = Object.freeze({
   // `ring` is a struck blade (sine partials at the given ratios of `pitch`, the higher dying sooner), a `thud` a body
   // blow (a sine falling from `from` to `to` Hz), a `hiss` a band of noise (centred on `band` Hz, sweeping to `sweep`).
   // `at` delays a part, `lasts` is how long it sounds, `gain` its peak.
+  // 2026-12-06 (the owner): Word Slash's race, heard: a wind that rises while the character winds up (`windup`), a
+  // band of noise swept from `band` up to `sweep` and swelling to `gain` by the strike's window's end, then a step up
+  // (`step`) and on to `peak` (band `top`) as the clash's window runs out.
+  wind: Object.freeze({ band: 320, sweep: 900, gain: 0.07, step: 1500, stepGain: 0.14, top: 2800, peak: 0.26, q: 2.2, fade: 0.08 }),
   sword: Object.freeze({
     whoosh: [{ hiss: true, band: 700, sweep: 2600, gain: 0.32, rise: 0.09, lasts: 0.26, q: 1.4 }],
     clang: [
@@ -97,6 +101,7 @@ const volumeOf = (value) => (typeof value === 'number' && Number.isFinite(value)
  *   setLevel(name)       'full', 'duck' (a line is spoken) or 'mute' (the microphone listens)
  *   setRain(amount)      0 (dry) to 1 (a downpour): the sound of rain under the music (round 146)
  *   thunder()            one rumble
+ *   windup({ slash, hit }) 2026-12-06: Word Slash's rising wind, from now to `hit` s (a step up at `slash`); null stops it
  *   clash(kind, delay)   one of the duel's sounds (AMBIENCE.sword: whoosh, clang, hit, critical, wound, fall), `delay` s on
  *   setVolumes({ master, music, effects }, { ease })   0 to 1 each (round 172). The chain is
  *                        chords → level → music → out ← effects ← rain, thunder; out (the master volume) → speakers.
@@ -336,6 +341,51 @@ export function createAmbience({ scope = typeof window !== 'undefined' ? window 
         gain.connect(effects);
         source.start(at);
         source.stop(at + AMBIENCE.thunder.lasts + 0.1);
+        return true;
+      } catch { return false; }
+    },
+    windup(windows = null) {
+      if (!live) return false;
+      const { context, effects } = live;
+      const { band, sweep, gain: low, step, stepGain, top, peak, q, fade } = AMBIENCE.wind;
+      if (live.wind) {
+        const { source, gain } = live.wind;
+        live.wind = null;
+        try {
+          const now = context.currentTime;
+          gain.gain.cancelScheduledValues?.(now);
+          gain.gain.setValueAtTime(gain.gain.value, now);
+          gain.gain.linearRampToValueAtTime(0, now + fade);
+          source.stop(now + fade + 0.02);
+        } catch { /* gone already */ }
+      }
+      if (!windows || !context.createBufferSource || !context.createBiquadFilter) return false;
+      try {
+        const now = context.currentTime;
+        const [slash, hit] = [Math.max(0.1, Number(windows.slash) || 1.5), Math.max(0.2, Number(windows.hit) || 2.5)];
+        live.noise ??= live.rain?.buffer ?? noise(context);
+        const source = context.createBufferSource();
+        source.buffer = live.noise;
+        source.loop = true;
+        const filter = context.createBiquadFilter();
+        filter.type = 'bandpass';
+        if (filter.Q) filter.Q.value = q;
+        filter.frequency.setValueAtTime(band, now);
+        filter.frequency.linearRampToValueAtTime(sweep, now + slash);
+        filter.frequency.linearRampToValueAtTime(step, now + slash + 0.06);
+        filter.frequency.linearRampToValueAtTime(top, now + hit);
+        const gain = context.createGain();
+        gain.gain.setValueAtTime(0, now);
+        gain.gain.linearRampToValueAtTime(low, now + slash);
+        gain.gain.linearRampToValueAtTime(stepGain, now + slash + 0.06);
+        gain.gain.linearRampToValueAtTime(peak, now + hit);
+        gain.gain.linearRampToValueAtTime(0, now + hit + fade);
+        source.connect(filter);
+        filter.connect(gain);
+        gain.connect(effects);
+        source.start(now, random() * 1.5);
+        source.stop(now + hit + fade + 0.05);
+        live.wind = { source, gain };
         return true;
       } catch { return false; }
     },

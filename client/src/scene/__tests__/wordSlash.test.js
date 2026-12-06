@@ -1,10 +1,9 @@
 // @vitest-environment node
 // 2026-12-05 (the owner): Word Slash (scene/wordSlash.js): the word on the placard, a right tap a strike, a wrong one a
 // wound, new words after each, the last tap once the reply has come; and the duel's strike begun after the lunge.
-// 2026-12-06 (the owner): turn by turn, a strike and then a deflect against a sword held raised.
 import { describe, expect, test } from 'vitest';
 import { BoxGeometry, Group, Mesh, MeshBasicMaterial, PerspectiveCamera, Scene } from 'three';
-import { DUEL_RAISED_FROM, DUEL_SLASH_FROM, createDuel } from '../duel.js';
+import { DUEL_SLASH_FROM, createDuel } from '../duel.js';
 import { WORD_SLASH, createWordSlash } from '../wordSlash.js';
 import { WORD_THROW } from '../wordThrow.js';
 
@@ -64,57 +63,17 @@ describe('Word Slash', () => {
     expect(slash.state.prompt.text).not.toBe(before);
   });
 
-  // 2026-12-06 (the owner): turn by turn: a wrong strike is met by the character's blade, and nobody is hurt.
-  test('a wrong tap on a strike turn: the character\'s blade meets the swing, and nobody is hurt', () => {
+  test('a wrong tap lets the character\'s blow through; the right answer is told', () => {
     const { duel, slash, events, wounds, onEvent } = setup();
     slash.start({ words: WORDS, onEvent });
-    expect(slash.state.turn).toBe('strike');
-    const right = slash.state.options.findIndex((option) => option.right);
-    const wrong = slash.state.options.findIndex((option) => !option.right);
-    expect(slash.pick(wrong)).toBe('blocked');
-    expect(duel.state.exchange).toMatchObject({ struck: true, blocked: true, deflected: true });
-    run(slash, duel, 0.6);
-    expect(wounds).toHaveLength(0);
-    expect(events.find((event) => event.kind === 'blocked')).toMatchObject({ index: wrong, right });
-    expect(slash.state).toMatchObject({ hits: 0, wounds: 0, blocks: 1 });
-  });
-
-  test('the turns alternate: strike, deflect, strike; the deflect turn holds the character\'s sword raised', () => {
-    const { duel, slash, events, onEvent } = setup();
-    slash.start({ words: WORDS, onEvent });
-    slash.pick(slash.state.options.findIndex((option) => option.right));
-    run(slash, duel, WORD_SLASH.afterHit + 0.1);
-    expect(slash.state.turn).toBe('deflect');
-    expect(events.at(-1)).toMatchObject({ kind: 'deal', turn: 'deflect', window: WORD_SLASH.deflectWindow });
-    expect(duel.state.raised).toBe(true);
-    expect(slash.pick(slash.state.options.findIndex((option) => option.right))).toBe('parry');
-    expect(duel.state.raised).toBe(false);
-    expect(duel.state.exchange).toMatchObject({ deflected: true, struck: false });
-    expect(duel.state.exchange.t).toBeCloseTo(DUEL_RAISED_FROM);
-    run(slash, duel, WORD_SLASH.afterParry + 0.1);
-    expect(slash.state).toMatchObject({ turn: 'strike', hits: 1, parries: 1, wounds: 0 });
-  });
-
-  test('on a deflect turn a wrong tap, or none in time, lets the character\'s blow through; the right answer is told', () => {
-    const { duel, slash, events, wounds, onEvent } = setup();
-    slash.start({ words: WORDS, onEvent });
-    slash.pick(slash.state.options.findIndex((option) => !option.right));
-    run(slash, duel, WORD_SLASH.afterBlock + 0.1);
     const right = slash.state.options.findIndex((option) => option.right);
     const wrong = slash.state.options.findIndex((option) => !option.right);
     expect(slash.pick(wrong)).toBe('wound');
     expect(duel.state.exchange).toMatchObject({ deflected: false, struck: false });
     run(slash, duel, 0.6);
     expect(wounds).toHaveLength(1);
-    expect(events.find((event) => event.kind === 'wound')).toMatchObject({ index: wrong, right, first: true, late: false, answer: slash.state.options[right].text });
-    // Strike, then the deflect turn again: this time no tap at all.
-    run(slash, duel, WORD_SLASH.afterWound);
-    slash.pick(slash.state.options.findIndex((option) => option.right));
-    run(slash, duel, WORD_SLASH.afterHit + 0.1);
-    expect(slash.state.turn).toBe('deflect');
-    run(slash, duel, WORD_SLASH.deflectWindow + 0.6);
-    expect(events.filter((event) => event.kind === 'wound').at(-1)).toMatchObject({ index: null, late: true });
-    expect(wounds).toHaveLength(2);
+    const told = events.find((event) => event.kind === 'wound');
+    expect(told).toMatchObject({ index: wrong, right, first: true, answer: slash.state.options[right].text });
   });
 
   test('once the reply has come the next tap is the last; the score is given and the placard taken down', () => {
@@ -122,9 +81,9 @@ describe('Word Slash', () => {
     slash.start({ words: WORDS, onEvent });
     slash.setReady(true);
     slash.pick(slash.state.options.findIndex((option) => !option.right));
-    run(slash, duel, WORD_SLASH.afterBlock + WORD_SLASH.ending + 0.2);
+    run(slash, duel, WORD_SLASH.afterWound + WORD_SLASH.ending + 0.2);
     expect(slash.playing).toBe(false);
-    expect(events.at(-1)).toMatchObject({ kind: 'done', hits: 0, wounds: 0, blocks: 1, picks: 1 });
+    expect(events.at(-1)).toMatchObject({ kind: 'done', hits: 0, wounds: 1, picks: 1 });
     expect(figure.getObjectByName('sign-target')).toBeUndefined();
   });
 

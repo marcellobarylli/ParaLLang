@@ -6,15 +6,12 @@
 // 2026-12-05 (the owner): Word Slash is the default, and after the last tap the panel stays away while the answer's
 // exchange is played (the character's attack, the block, the strike back), and comes back after it.
 //
-// 2026-12-06 (the owner): no text over the view, and turn by turn: a wrong strike is met, the character attacks with
-// its sword held raised and a wrong deflect lets it through, a right strike strikes and a right deflect parries.
-//
 //   npm run build -w client
 //   node client/scripts/word-slash-check.mjs [outDir]
 import { RoadProvider } from '../../server/test/road-helpers.js';
 import { openGame } from './lib/play.mjs';
 
-const WAIT = 14000; // the reply's delay, milliseconds
+const WAIT = 32000; // the reply's delay, milliseconds (2026-12-06: longer, for the race's late blow and clash)
 const game = await openGame({
   out: process.argv[2] ?? 'docs/shots/word-slash',
   provider: (content) => new RoadProvider(content),
@@ -48,62 +45,73 @@ await game.run(async ({ page, check, shot, tap, say, sent }) => {
   await page.waitForTimeout(500);
   await shot('01-word-and-answers');
 
-  check(!(await page.locator('.word-slash-status').count()), 'no line of instructions over the view');
-  check(s.turn === 'strike' && await page.locator('.word-slash.strike').count() === 1, 'the player strikes first');
-
-  // 2026-12-06 (the owner): turn by turn. A wrong strike: the character's blade meets the swing.
-  const right = (now) => now.options.findIndex((option) => option.right);
+  // A wrong tap: the character's blow gets through.
   const wrong = s.options.findIndex((option) => !option.right);
   await tap(buttons.nth(wrong));
-  await page.waitForFunction(() => window.__parallangRoad.duel.exchange?.blocked === true, null, { timeout: 3000 });
-  await page.waitForTimeout(400);
-  await shot('02-wrong-strike-is-met');
-  check(await buttons.nth(right(s)).evaluate((el) => el.classList.contains('right')), 'a wrong strike shows the right answer green');
-  check(!(await page.locator('.word-slash-label').count()), 'and no label of the translation');
-  check((await state()).wounds === 0, 'a wrong strike costs nobody a heart');
-
-  // The character's turn: its sword held raised, the answers a red guard with the time draining.
-  await page.waitForFunction(() => window.__parallangRoad.wordSlash.state.phase === 'play' && window.__parallangRoad.wordSlash.state.turn === 'deflect', null, { timeout: 5000 });
-  s = await state();
-  check(await page.locator('.word-slash.deflect .word-slash-time').count() === 1, 'then the character attacks: the guard and the bar of the time left');
-  await page.waitForTimeout(700);
-  check(await page.evaluate(() => window.__parallangRoad.duel.raised), 'its sword is held raised');
-  await shot('03-deflect-turn');
-  await tap(buttons.nth(s.options.findIndex((option) => !option.right)));
   await page.waitForFunction(() => window.__parallangRoad.duel.exchange?.deflected === false, null, { timeout: 3000 });
-  await page.waitForTimeout(200);
-  await shot('04-wrong-deflect-blow-gets-through');
-  check((await state()).wounds === 1, 'a wrong deflect lets the blow through');
+  await page.waitForTimeout(420);
+  await shot('02-wrong-blow-gets-through');
+  // 2026-12-06 (the owner): no text over the view: no instructions, no label of the translation.
+  check(!(await page.locator('.word-slash-status, .word-slash-label').count()), 'a wrong tap shows no text: no instructions, no label');
+  check(await buttons.nth(s.options.findIndex((option) => option.right)).evaluate((el) => el.classList.contains('right')), 'the right answer is shown green');
+  await page.waitForFunction(() => window.__parallangRoad.wordSlash.state.phase === 'play', null, { timeout: 5000 });
 
-  // A right strike: the player's sword strikes.
-  await page.waitForFunction(() => window.__parallangRoad.wordSlash.state.phase === 'play' && window.__parallangRoad.wordSlash.state.turn === 'strike', null, { timeout: 5000 });
+  // A right tap: the player's sword strikes.
   s = await state();
-  await tap(buttons.nth(right(s)));
-  await page.waitForFunction(() => window.__parallangRoad.duel.exchange?.struck === true && !window.__parallangRoad.duel.exchange.blocked, null, { timeout: 3000 });
+  check(s.prompt.text !== undefined, `new words: "${s.prompt.text}"`);
+  await page.waitForTimeout(300);
+  await shot('03-next-word');
+  await tap(buttons.nth(s.options.findIndex((option) => option.right)));
+  await page.waitForFunction(() => window.__parallangRoad.duel.exchange?.struck === true, null, { timeout: 3000 });
   await page.waitForTimeout(380);
-  await shot('05-right-sword-strikes');
+  await shot('04-right-sword-strikes');
   check((await state()).hits === 1, 'the right tap is a hit: the sword strikes');
 
-  // A right deflect: a parry.
-  await page.waitForFunction(() => window.__parallangRoad.wordSlash.state.phase === 'play' && window.__parallangRoad.wordSlash.state.turn === 'deflect', null, { timeout: 5000 });
+  // 2026-12-06 (the owner): the race. Words left untapped: the character's blow lands by itself at the window's end.
+  await page.waitForFunction(() => window.__parallangRoad.wordSlash.state.phase === 'play', null, { timeout: 10000 });
+  const windows = (await state()).windows;
+  check(windows?.slash === 1.5 && windows?.hit === 2.5, `the windows of a short word at the default level: strike within ${windows?.slash} s, clash within ${windows?.hit} s`);
+  check(await page.locator('.word-slash-edge:not(.over)').count() === 1, 'the border swells while the character winds up');
+  const edgeAt = async (seconds) => {
+    await page.waitForFunction((t) => window.__parallangRoad.wordSlash.state.elapsed > t, seconds, { timeout: 4000 });
+    const [time, shadow] = await page.locator('.word-slash-edge').evaluate((el) => [window.__parallangRoad.wordSlash.state.elapsed, getComputedStyle(el).boxShadow]);
+    console.log(`     at ${time.toFixed(2)} s into the race: ${shadow}`);
+    return shadow;
+  };
+  const soft = await edgeAt(1.2); // the game's clock, which the border follows
+  await shot('04a-border-strike-window');
+  const strong = await edgeAt(2.3);
+  await shot('04b-border-clash-window');
+  const spread = (shadow) => Number((/(\d+(?:\.\d+)?)px\s*(?:inset)?\s*$/.exec(shadow.replace(/rgba?\([^)]*\)/, '').trim()) ?? [])[1] ?? NaN);
+  console.log(`     border at 1.2 s: ${soft}; at 2.3 s: ${strong}`);
+  check(spread(strong) > 2 * spread(soft), `it has swelled by the clash's window (${spread(soft)} px to ${spread(strong)} px)`);
+  check(await page.locator('.word-slash-clock').count() === 0, 'no clock on the screen');
+  const late = await page.waitForFunction(() => (window.__wordSlashEvents ?? []).some((event) => event.kind === 'wound' && event.late), null, { timeout: 6000 }).then(() => true, () => false);
+  check(late, 'too slow: the character\'s blow lands by itself');
+  check(await page.locator('.word-slash-option.right').count() === 1, 'and the right answer is shown green');
+  // A right tap after the strike's window, before the blow: the blades clash.
+  await page.waitForFunction(() => window.__parallangRoad.wordSlash.state.phase === 'play', null, { timeout: 10000 });
+  await page.waitForFunction(() => window.__parallangRoad.wordSlash.state.elapsed > 1.7, null, { timeout: 4000 });
   s = await state();
-  await page.waitForTimeout(500);
-  await tap(buttons.nth(right(s)));
-  await page.waitForFunction(() => window.__parallangRoad.duel.exchange?.deflected === true && !window.__parallangRoad.duel.exchange.struck, null, { timeout: 3000 });
-  await page.waitForTimeout(150);
-  await shot('06-right-deflect-parries');
-  check((await state()).parries === 1, 'the right deflect parries the blow');
+  if (s.phase === 'play') await tap(buttons.nth(s.options.findIndex((option) => option.right)));
+  check((await state()).clashes === 1, 'a right tap between 1.5 s and 2.5 s: the blades clash');
 
-  // The reply comes: the next tap is the last (a deflect turn left alone meanwhile comes down by itself).
-  await page.waitForFunction(() => window.__parallangRoad.wordSlash.state.ready === true && window.__parallangRoad.wordSlash.state.phase === 'play', null, { timeout: WAIT + 10000 });
+  // The reply comes: the next tap is the last. Taps keep it from the character's blow meanwhile.
+  // 2026-12-06: or the reply lands between two rounds (then the game ends without a last tap).
+  for (let n = 0; n < 40; n += 1) {
+    await page.waitForFunction(() => window.__parallangRoad.wordSlash.state.phase === 'play' || window.__parallangRoad.wordSlash.state.ready, null, { timeout: 10000 });
+    s = await state();
+    if (s.ready) break;
+    await tap(buttons.nth(s.options.findIndex((option) => option.right)));
+  }
   check(await page.getByRole('button', { name: 'Read the reply' }).count() === 1, 'once the reply is in, "Read the reply" is offered');
   s = await state();
-  await tap(buttons.nth(s.options.findIndex((option) => option.right)));
+  if (s.phase === 'play') await tap(buttons.nth(s.options.findIndex((option) => option.right)));
   await page.waitForFunction(() => !document.querySelector('.word-slash'), null, { timeout: 10000 });
   const fightSeen = await page.waitForFunction(() => document.querySelector('section.sheet')?.classList.contains('fighting') && window.__parallangRoad.duel.exchange, null, { timeout: 4000 }).then(() => true, () => false);
   check(fightSeen, 'after the last tap the panel is away and the answer\'s exchange is played');
   await page.waitForTimeout(300);
-  await shot('07-the-exchange-before-the-text');
+  await shot('05-the-exchange-before-the-text');
   const fightStart = Date.now();
   await page.waitForFunction(() => !document.querySelector('section.sheet')?.classList.contains('fighting'), null, { timeout: 6000 });
   const fought = Date.now() - fightStart;
@@ -117,5 +125,5 @@ await game.run(async ({ page, check, shot, tap, say, sent }) => {
   check(/You: 2 of 3/.test(after) && /: 2 of 3 hearts$/.test(after), 'the player and the character each lost one heart');
   const banner = await page.locator('.duel-line').textContent();
   check(banner.includes('Your sword struck') && banner.includes('blow got through'), 'the banner tells the strike and the wound');
-  await shot('08-after');
+  await shot('06-after');
 });

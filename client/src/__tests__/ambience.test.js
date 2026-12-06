@@ -295,6 +295,33 @@ describe('rain and thunder', () => {
     for (const kind of ['whoosh', 'hit', 'critical', 'wound', 'fall']) expect(ambience.clash(kind)).toBe(true);
   });
 
+  // 2026-12-06 (the owner): Word Slash's race, heard: a wind that rises to the character's blow, with a step up where
+  // a strike turns into a clash; a tap stops it at once.
+  test('the wind-up rises to the blow with a step at the strike\'s window, and stops on a tap', () => {
+    const scope = withNoise();
+    const ambience = createAmbience({ scope, random: () => 0.5 });
+    expect(ambience.windup({ slash: 1.5, hit: 2.5 })).toBe(false); // not started
+    ambience.start();
+    const context = scope.contexts[0];
+    context.currentTime = 3;
+    expect(ambience.windup({ slash: 1.5, hit: 2.5 })).toBe(true);
+    const wind = context.made.filter((n) => n.kind === 'source').at(-1);
+    expect([wind.loop, wind.started]).toEqual([true, 3]);
+    const [filter] = wind.to;
+    const gain = filter.to[0];
+    const { gain: low, stepGain, peak } = AMBIENCE.wind;
+    const at = (events, time) => events.find((event) => Math.abs(event[2] - time) < 1e-9)?.[1];
+    expect(at(gain.gain.events, 4.5)).toBe(low);
+    expect(at(gain.gain.events, 4.56)).toBe(stepGain);
+    expect(at(gain.gain.events, 5.5)).toBe(peak);
+    expect(stepGain).toBeGreaterThan(low * 1.5); // the step is heard
+    expect(gain.to).toContain(effectsBus(context));
+    context.currentTime = 4;
+    expect(ambience.windup(null)).toBe(false);
+    expect(wind.stopped).toBeCloseTo(4 + AMBIENCE.wind.fade + 0.02);
+    expect(gain.gain.events.at(-1)).toEqual(['ramp', 0, 4 + AMBIENCE.wind.fade]);
+  });
+
   test('the rain stays in the background: a downpour is far below the music', () => {
     expect(AMBIENCE.rain.gain).toBeLessThan(AMBIENCE.levels.full / 2);
     expect(AMBIENCE.thunder.gain).toBeLessThanOrEqual(AMBIENCE.levels.full);
