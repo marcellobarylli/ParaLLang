@@ -1,8 +1,8 @@
 import { create } from 'zustand';
 import { createLearningApi } from '../api/encounter.js';
 import { loadSettings, saveSettings as persistSettings, settingsProblem, SAME_ORIGIN_API } from '../api/settings.js';
-import { LEVELS, clampImmersion, clampVolume, immersionOf, loadDisplay, saveDisplay, styleHeader, volumesOf, waitModeOf } from '../display.js';
-import { LANGUAGE_KEY, LANGUAGE_SAID_KEY, LEVEL_KEY, NEW_GAME_KEY, SHARE_KEY, SLOT_COUNT, chooseSlot, clearSlot, currentSlot, learnerOf, setSlotLanguage, slotSummaries, slottedStorage } from '../slots.js';
+import { CLASSES, DEFAULT_CLASS, LEVELS, clampImmersion, clampVolume, immersionOf, loadDisplay, saveDisplay, styleHeader, volumesOf, waitModeOf } from '../display.js';
+import { CLASS_KEY, LANGUAGE_KEY, LANGUAGE_SAID_KEY, LEVEL_KEY, NEW_GAME_KEY, SHARE_KEY, SLOT_COUNT, chooseSlot, clearSlot, currentSlot, learnerOf, setSlotLanguage, slotSummaries, slottedStorage } from '../slots.js';
 import { unexploredSites } from '../dungeonModel.js';
 import { spellbookWords } from '../wordPop.js';
 export const POP_SEEN_KEY = 'parallang.popSeen'; // round 232: Word Pop's stack, per save slot
@@ -91,6 +91,10 @@ export function createGameStore({ api: givenApi, storage: baseStorage = browserS
   // starts at the level's share, Settings moves it, and a reload keeps what Settings set. The display all slots share
   // keeps its own share, so another slot's game is not moved.
   const readShare = () => { try { const value = JSON.parse(readSlot(SHARE_KEY)); return value && typeof value === 'object' ? value : null; } catch { return null; } };
+  // 2026-12-06 (the owner): the player's class is the slot's game's own too (CLASS_KEY, state.heroClass). The Knight
+  // until another is chosen: a new game's title offers the choice with the Knight picked, and a game begun before
+  // classes is a Knight's.
+  const classNow = () => CLASSES.find((entry) => entry.id === readSlot(CLASS_KEY))?.id ?? DEFAULT_CLASS;
   const displayOf = () => {
     const display = loadDisplay(storage);
     const level = LEVELS.find((entry) => entry.id === readSlot(LEVEL_KEY));
@@ -454,7 +458,7 @@ export function createGameStore({ api: givenApi, storage: baseStorage = browserS
         }
         const id = readSlot(LEARNER_KEY);
         if (id && rawApi.deleteLearner) { try { await rawApi.deleteLearner(id); } catch { /* an empty save left on the server */ } }
-        const said = [LEVEL_KEY, SHARE_KEY].map((key) => [key, readSlot(key)]); // round 218: the level said stays
+        const said = [LEVEL_KEY, SHARE_KEY, CLASS_KEY].map((key) => [key, readSlot(key)]); // round 218: the level said stays (and the class)
         clearSlot(baseStorage, slot, { current: true });
         setSlotLanguage(baseStorage, slot, code);
         for (const [key, value] of said) if (value) { try { storage?.setItem?.(key, value); } catch { /* private mode */ } }
@@ -790,6 +794,19 @@ export function createGameStore({ api: givenApi, storage: baseStorage = browserS
         try { storage?.setItem?.(LEVEL_KEY, level.id); } catch { /* private mode: kept for this page only */ }
         set({ display: persist({ ...get().display, level: level.id, immersion: level.share, immersionAuto: false }) });
       },
+      // 2026-12-06 (the owner): the player's class, said on a new game's title or changed from the menu's Class. Its
+      // game is the one played in a duel while a reply is awaited (the Knight's Word Slash, the Ninja's Word Pop 3D).
+      setHeroClass: (id) => {
+        const chosen = CLASSES.find((entry) => entry.id === id);
+        if (!chosen) return;
+        try { storage?.setItem?.(CLASS_KEY, chosen.id); } catch { /* private mode: kept for this page only */ }
+        // Settings no longer switches the games off; a "Nothing" kept from before ends with a class chosen.
+        set({ heroClass: chosen.id, ...(get().display?.breathing === false ? { display: persist({ ...get().display, breathing: true }) } : {}) });
+      },
+      heroClass: classNow(),
+      classesOpen: false,
+      openClasses: () => set({ classesOpen: true }),
+      closeClasses: () => set({ classesOpen: false }),
       // Round 177: whether the share follows the learner's level (the stage's share) instead of the slider.
       setImmersionAuto: (on) => set({ display: persist({ ...get().display, immersionAuto: on !== false }) }),
       // Round 129: beginner mode, sent with each answer.
@@ -892,7 +909,7 @@ export function createGameStore({ api: givenApi, storage: baseStorage = browserS
       linkDevice: async () => {
         const { learnerId } = get();
         if (!learnerId || !rawApi.createLink) return { error: 'There is no game in this slot yet.' };
-        const slotSettings = Object.fromEntries([['level', LEVEL_KEY], ['share', SHARE_KEY], ['placeId', PLACE_KEY]]
+        const slotSettings = Object.fromEntries([['level', LEVEL_KEY], ['share', SHARE_KEY], ['placeId', PLACE_KEY], ['heroClass', CLASS_KEY]]
           .map(([name, key]) => [name, readSlot(key)]).filter(([, value]) => value));
         try { return await rawApi.createLink(learnerId, slotSettings); }
         catch (error) { return { error: error.message }; }
@@ -921,7 +938,7 @@ export function createGameStore({ api: givenApi, storage: baseStorage = browserS
         if (unused && rawApi.deleteLearner) { try { await rawApi.deleteLearner(unused); } catch { /* an empty save left on the server */ } }
         clearSlot(baseStorage, target, { current: true });
         const into = slottedStorage(baseStorage, target);
-        const kept = { [LEARNER_KEY]: run.learnerId, [LANGUAGE_KEY]: run.language, [LANGUAGE_SAID_KEY]: '1', [LEVEL_KEY]: run.slot?.level, [SHARE_KEY]: run.slot?.share, [PLACE_KEY]: run.slot?.placeId, [BACKUP_KEY]: run.copy ? JSON.stringify(run.copy) : null };
+        const kept = { [LEARNER_KEY]: run.learnerId, [LANGUAGE_KEY]: run.language, [LANGUAGE_SAID_KEY]: '1', [LEVEL_KEY]: run.slot?.level, [CLASS_KEY]: run.slot?.heroClass, [SHARE_KEY]: run.slot?.share, [PLACE_KEY]: run.slot?.placeId, [BACKUP_KEY]: run.copy ? JSON.stringify(run.copy) : null };
         for (const [key, value] of Object.entries(kept)) if (value) { try { into?.setItem?.(key, value); } catch { /* private mode, or no room for the copy */ } }
         chooseSlot(baseStorage, target);
         reload();

@@ -11,7 +11,8 @@
 // its children (`riggedOf`), its +x the way the figure faces, and the sword hangs from the hand inside it. The views
 // set the figure's group's own place, turn and scale every frame; the rig only adds to them.
 import { AdditiveBlending, BufferGeometry, DoubleSide, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial, Vector3 } from 'three';
-import { createSword } from '@parallang/aesthetic';
+import { createShuriken, createSword } from '@parallang/aesthetic';
+import { NINJA_LOOK, dodgeAt, dodgeOffset, flightAt, lungeIntoAir, ninjaHandPose } from './ninja.js';
 
 // Seconds of an exchange: the character's lunge lands at `foeHit`; the player's swing (when they asked a question)
 // starts at `swing` and lands at `playerHit`; a beaten character falls at `fall`; it is all over by `end`.
@@ -233,6 +234,8 @@ function overlayMaterial(plain) {
  *   setActive(on)                            the player's sword shown and the character on guard
  *   play({ deflected, struck, won })         one exchange; `down: true` instead shows the character beaten at once
  *   setWindup(k)                             2026-12-06: the character on guard winds up its swing, 0 to 1 (Word Slash's race)
+ *   setWeapon(kind)                          2026-12-06: the player's class's weapon, 'sword' (the Knight) or 'shuriken'
+ *                                            (the Ninja: it dodges the lunge and throws the shuriken; ninja.js)
  *   update(dt)                               once a frame, after the camera is placed and before the scene is drawn
  */
 export function createDuel({ scene, camera, materials, frame, onWound = () => {}, onSound = () => {} }) {
@@ -252,6 +255,31 @@ export function createDuel({ scene, camera, materials, frame, onWound = () => {}
   glow.mesh.frustumCulled = false;
   glow.group.position.y = -0.006;
   mine.group.add(glow.group);
+  // 2026-12-06 (the owner): the Ninja's shuriken, held in first person (drawn over the scene, as the sword is), its gold
+  // glow for a primed critical, and the one thrown, in the world.
+  let weapon = 'sword';
+  const star = createShuriken(materials, { material: overlayMaterial(materials.plain) });
+  star.mesh.renderOrder = 1000;
+  star.mesh.frustumCulled = false;
+  const starGrip = new Group();
+  starGrip.name = 'duel-shuriken';
+  starGrip.visible = false;
+  starGrip.add(star.group);
+  holder.add(starGrip);
+  const starGlow = createShuriken(materials, { scale: 1.18, material: new MeshBasicMaterial({ color: 0xffc94a, transparent: true, opacity: 0, blending: AdditiveBlending, depthTest: false, depthWrite: false, side: DoubleSide }) });
+  starGlow.mesh.renderOrder = 999;
+  starGlow.mesh.frustumCulled = false;
+  starGlow.group.position.z = -0.004;
+  star.group.add(starGlow.group);
+  const thrown = createShuriken(materials, { scale: NINJA_LOOK.flying });
+  thrown.group.name = 'duel-shuriken-thrown';
+  thrown.group.visible = false;
+  scene.add(thrown.group);
+  const throwFrom = new Vector3();
+  const throwTo = new Vector3();
+  let throwing = false; // the shuriken left the hand this exchange
+  let stuck = false; // and is in the character
+  let dodged = 0;
   let primed = false;
   let lowered = false; // the player's sword out of the way (the 3D Word Pop's boards are thrown)
   let near = 0; // 2026-12-06: how far the camera has stepped in for a fight, 0 to 1
@@ -278,7 +306,17 @@ export function createDuel({ scene, camera, materials, frame, onWound = () => {}
   const point = new Vector3();
   const ray = new Vector3();
 
+  // The thrown shuriken back out of the world (or out of the character it stuck in).
+  function unstick() {
+    thrown.group.parent?.remove(thrown.group);
+    scene.add(thrown.group);
+    thrown.group.visible = false;
+    throwing = false;
+    stuck = false;
+  }
+
   function dropFoe() {
+    unstick();
     if (!foe) return;
     foe.rig.anim.position.set(0, 0, 0);
     foe.rig.anim.rotation.set(0, 0, 0);
@@ -310,6 +348,52 @@ export function createDuel({ scene, camera, materials, frame, onWound = () => {}
     grip.rotation.set(-0.55 + pose.pitch, 0.25, pose.roll, 'YXZ');
   }
 
+  // 2026-12-06: the Ninja's held shuriken, at the lower right of the free frame, tipped back so its face is seen.
+  function placeStar(pose) {
+    const { height, viewHeight } = frame();
+    const k = smooth(near);
+    const [across, down] = [lerp(NINJA_LOOK.grip[0], NINJA_LOOK.near[0], k), lerp(NINJA_LOOK.grip[1], NINJA_LOOK.near[1], k)];
+    inFrame(across + pose.x, down - pose.y + (1 - smooth(shown)) * 0.6, DUEL_LOOK.depth, point);
+    starGrip.position.copy(point);
+    const frameHigh = 2 * DUEL_LOOK.depth * Math.tan((camera.fov * Math.PI) / 360) * Math.max(DUEL_LOOK.least, height / viewHeight);
+    starGrip.scale.setScalar((lerp(NINJA_LOOK.span, NINJA_LOOK.nearSpan, k) * frameHigh) / (2 * star.radius));
+    starGrip.rotation.set(-pose.tilt, -0.3, pose.turn, 'YXZ');
+    star.group.visible = pose.held > 0.01;
+    star.group.scale.setScalar(Math.max(0.001, pose.held));
+  }
+
+  // 2026-12-06: the thrown shuriken: from where it left the hand to the character's chest, spinning, a little arc over
+  // the way; once there it sticks in the character (it moves with it, and falls with it) until the exchange is over.
+  function flyStar(t, dt) {
+    const flight = flightAt(t, exchange?.outcome ?? {});
+    if (!flight || !foe) { if (!stuck && thrown.group.visible) unstick(); return; }
+    if (!throwing) {
+      throwing = true;
+      holder.updateMatrixWorld(true);
+      starGrip.getWorldPosition(throwFrom);
+    }
+    if (flight.landed) {
+      if (!stuck) {
+        stuck = true;
+        foe.group.updateMatrixWorld(true);
+        throwTo.set(0, foe.height * 0.62, 0).applyMatrix4(foe.group.matrixWorld);
+        foe.rig.anim.attach(thrown.group); // keeps its place in the world, and moves with the character from now on
+      }
+      return;
+    }
+    foe.group.updateMatrixWorld(true);
+    throwTo.set(0, foe.height * 0.62, 0).applyMatrix4(foe.group.matrixWorld);
+    thrown.group.visible = true;
+    thrown.group.position.lerpVectors(throwFrom, throwTo, flight.k);
+    thrown.group.position.y += flight.rise;
+    // Face the eye, tipped back so the star reads as a star in flight, and spinning.
+    thrown.group.quaternion.copy(camera.quaternion);
+    thrown.group.rotateX(-0.45);
+    thrown.group.rotateZ((t ?? 0) * NINJA_LOOK.spin);
+    thrown.group.scale.setScalar(Math.max(0.2, foe.group.scale.x));
+    void dt;
+  }
+
   function burst(effect, size) { effect.t = 0; effect.size = size; effect.mesh.visible = true; }
   function tickBurst(effect, dt, life) {
     if (!effect.mesh.visible) return;
@@ -329,6 +413,10 @@ export function createDuel({ scene, camera, materials, frame, onWound = () => {}
   }
 
   function fire(kind) {
+    if (kind === 'parry' && weapon === 'shuriken') { // the Ninja dodges: the blade swishes past, nothing meets it
+      try { onSound('whoosh', 0); } catch { /* a sound is never worth a broken frame */ }
+      return;
+    }
     sound(kind);
     if (kind === 'parry') {
       // Where the blades meet: on the way from the eye to the character's sword hand, an arm's length out.
@@ -378,6 +466,7 @@ export function createDuel({ scene, camera, materials, frame, onWound = () => {}
     play({ deflected = true, struck = false, won = false, critical = false, down: beaten = false, from = 0 } = {}) {
       if (beaten) { exchange = null; down = 0; return; } // it sinks to its knees (won by a thrown word, or found beaten)
       down = null;
+      unstick();
       const outcome = { deflected, struck, won, critical };
       const start = Math.max(0, Number(from) || 0);
       exchange = { outcome, t: start, fired: new Set(duelTimeline(outcome).filter((event) => event.at < start).map((event) => event.at + event.kind)) };
@@ -385,6 +474,13 @@ export function createDuel({ scene, camera, materials, frame, onWound = () => {}
     // 2026-12-05: the gold of a primed critical on the player's blade.
     setPrimed(on) { primed = Boolean(on); },
     setWindup(k) { windup = clamp01(Number(k) || 0); },
+    setWeapon(kind) {
+      const next = kind === 'shuriken' ? 'shuriken' : 'sword';
+      if (next === weapon) return;
+      weapon = next;
+      if (weapon === 'sword') unstick();
+    },
+    get weapon() { return weapon; },
     setLowered(on) { lowered = Boolean(on); },
     /** 2026-12-06: how far the camera has stepped in for a fight (0 to 1): the sword is held nearer the eye. */
     setNear(value) { near = Math.min(1, Math.max(0, Number(value) || 0)); },
@@ -415,13 +511,30 @@ export function createDuel({ scene, camera, materials, frame, onWound = () => {}
           if (event.at <= exchange.t && !exchange.fired.has(event.at + event.kind)) { exchange.fired.add(event.at + event.kind); fire(event.kind); }
         }
         if (exchange.outcome.won && exchange.t >= DUEL_TIMES.fall) down = exchange.t - DUEL_TIMES.fall;
-        if (exchange.t >= DUEL_TIMES.end) exchange = null;
+        if (exchange.t >= DUEL_TIMES.end) { exchange = null; if (down === null) unstick(); }
       } else if (down !== null) down += dt;
       const t = exchange ? exchange.t : null;
       const outcome = exchange?.outcome ?? {};
+      // 2026-12-06 (the owner): the Ninja dodges the lunge: the eye steps right and ducks as the blade comes down, this
+      // frame only (the view places the camera again every frame).
+      const ninja = weapon === 'shuriken';
+      dodged = ninja && active ? dodgeAt(t, outcome) : 0;
+      if (dodged > 0) {
+        const step = dodgeOffset(dodged);
+        ray.set(1, 0, 0).applyQuaternion(camera.quaternion);
+        camera.position.addScaledVector(ray, step.right);
+        camera.position.y += step.up;
+        camera.rotateZ(step.roll);
+        camera.updateMatrixWorld(true);
+        holder.position.copy(camera.position);
+        holder.quaternion.copy(camera.quaternion);
+        holder.updateMatrixWorld(true);
+      }
       // The character.
       if (foe) {
-        const pose = down !== null && !exchange ? fallenPose(down) : foePose(t, outcome, guard);
+        // The Ninja's dodge: nothing meets the lunge, so it is not knocked back; it cuts on into the air.
+        const pose = down !== null && !exchange ? fallenPose(down) : foePose(t, ninja && outcome.deflected ? { ...outcome, deflected: false } : outcome, guard);
+        if (ninja && outcome.deflected && t !== null) { const on = lungeIntoAir(t); pose.x += on.x; pose.lean += on.lean; pose.sword += on.sword; }
         if (t === null && down === null && windup > 0) { pose.x += WIND.x * windup; pose.lean += WIND.lean * windup; pose.sword += WIND.sword * windup; }
         flinchT += dt;
         if (flinchT < 0.5 && down === null) { const jolt = flinchPose(flinchT); pose.x += jolt.x; pose.lean += jolt.lean; pose.twist += jolt.twist; }
@@ -444,7 +557,17 @@ export function createDuel({ scene, camera, materials, frame, onWound = () => {}
       primedShown = clamp01(primedShown + (primed ? dt : -dt) / 0.35);
       glow.mesh.material.opacity = primedShown * (0.32 + 0.14 * Math.sin(guard * 5));
       glow.group.visible = primedShown > 0;
-      if (holder.visible) {
+      starGlow.mesh.material.opacity = glow.mesh.material.opacity;
+      starGlow.group.visible = glow.group.visible;
+      grip.visible = !ninja;
+      starGrip.visible = ninja;
+      if (ninja) flyStar(t, dt);
+      if (holder.visible && ninja) {
+        holder.position.copy(camera.position);
+        holder.quaternion.copy(camera.quaternion);
+        placeStar(ninjaHandPose(t, outcome, guard));
+        trail.visible = false;
+      } else if (holder.visible) {
         holder.position.copy(camera.position);
         holder.quaternion.copy(camera.quaternion);
         const pose = playerPose(t, outcome, guard);
@@ -482,13 +605,16 @@ export function createDuel({ scene, camera, materials, frame, onWound = () => {}
       }
     },
     get state() {
-      return { active, shown, windup, exchange: exchange ? { ...exchange.outcome, t: exchange.t } : null, down, opponent: Boolean(foe), swordInHand: Boolean(foe?.sword.group.parent), primed, flinching: flinchT < 0.5, flinches };
+      return { weapon, dodge: dodged, thrown: thrown.group.visible ? (stuck ? 'stuck' : 'flying') : null, starHeld: starGrip.visible && star.group.visible, active, shown, windup, exchange: exchange ? { ...exchange.outcome, t: exchange.t } : null, down, opponent: Boolean(foe), swordInHand: Boolean(foe?.sword.group.parent), primed, flinching: flinchT < 0.5, flinches };
     },
     dispose() {
       dropFoe();
       scene.remove(holder);
       scene.remove(sparks.mesh);
-      for (const mesh of [mine.mesh, glow.mesh, trail, gash, clang.mesh, sparks.mesh]) { mesh.geometry.dispose(); mesh.material.dispose?.(); }
+      unstick();
+      scene.remove(thrown.group);
+      thrown.mesh.geometry.dispose();
+      for (const mesh of [mine.mesh, glow.mesh, star.mesh, starGlow.mesh, trail, gash, clang.mesh, sparks.mesh]) { mesh.geometry.dispose(); mesh.material.dispose?.(); }
     },
   };
 }

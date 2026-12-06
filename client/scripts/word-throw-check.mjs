@@ -15,9 +15,11 @@ const game = await openGame({
   out: process.argv[2] ?? 'docs/shots/word-throw',
   provider: (content) => new RoadProvider(content),
   serviceOptions: { seedSource: () => 4242 },
-  display: { breathing: true, waitPick: 'throw' }, // 2026-12-05: Word Pop 3D is a choice of "While you wait"
+  display: { breathing: true },
   delays: { '/api/encounter/dialogue': WAIT },
 });
+// 2026-12-06 (the owner): Word Pop 3D is the Ninja's game, and only the Ninja's.
+await game.page.addInitScript(() => { if (!localStorage.getItem('parallang.class')) localStorage.setItem('parallang.class', 'ninja'); });
 
 await game.run(async ({ page, check, shot, tap, say, sent }) => {
   await game.toRoad();

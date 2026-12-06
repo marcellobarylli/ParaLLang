@@ -11,8 +11,9 @@
 //
 // The board lies in the xy plane, its face towards +z, its middle at the origin. Without a document (node, the tests)
 // the face is left unpainted. Returns { group, face, width, height, setText(text), triangles, dispose() }.
-import { CanvasTexture, Group, LinearFilter, LinearMipmapLinearFilter, Mesh, MeshBasicMaterial, PlaneGeometry, SRGBColorSpace } from 'three';
+import { CanvasTexture, CircleGeometry, Group, LinearFilter, LinearMipmapLinearFilter, Mesh, MeshBasicMaterial, PlaneGeometry, SRGBColorSpace } from 'three';
 import { FIGURE_KIT } from './endless.js';
+import { shurikenInto } from './shuriken.js';
 
 const { bucket, tri: oneSide, geometryFrom } = FIGURE_KIT;
 const tri = (out, a, b, c, colour) => { oneSide(out, a, b, c, colour); oneSide(out, a, c, b, colour); };
@@ -25,6 +26,9 @@ export const SIGN = Object.freeze({
   looks: Object.freeze({
     puck: Object.freeze({ wood: [0.55, 0.38, 0.22], seam: [0.36, 0.24, 0.14], paint: '#e9dcb8', ink: '#3b2414', rim: '#b79c6b', thick: 0.09 }),
     target: Object.freeze({ wood: [0.4, 0.27, 0.16], seam: [0.25, 0.16, 0.1], paint: '#2a2618', ink: '#f6dc8c', rim: '#c9a24a', thick: 0.06, cord: [0.62, 0.52, 0.34] }),
+    // 2026-12-06 (the owner): the Ninja's answers are shurikens: a steel star, the word painted on a round paper seal
+    // over its hub. `width` is the star's span across its tips; the seal is `seal` of it across.
+    star: Object.freeze({ paint: '#efe6cf', ink: '#2a1a12', rim: '#9b2a22', thick: 0.05, seal: 0.7, round: true }),
   }),
 });
 
@@ -70,12 +74,18 @@ function paint(canvas, text, look) {
   const edge = Math.max(3, Math.round(width / 60));
   context.strokeStyle = look.rim;
   context.lineWidth = edge;
-  context.strokeRect(edge, edge, width - 2 * edge, height - 2 * edge);
+  if (look.round) { // a round seal: its rim a circle, its words kept inside it
+    context.lineWidth = edge * 2.5;
+    context.beginPath();
+    context.arc(width / 2, height / 2, width / 2 - edge * 2, 0, Math.PI * 2);
+    context.stroke();
+  } else context.strokeRect(edge, edge, width - 2 * edge, height - 2 * edge);
   const lines = signLines(text);
-  let size = Math.floor(height * (lines.length > 1 ? 0.4 : 0.66));
+  let size = Math.floor(height * (look.round ? (lines.length > 1 ? 0.24 : 0.3) : lines.length > 1 ? 0.4 : 0.66));
+  const room = look.round ? width * (lines.length > 1 ? 0.74 : 0.82) : width - 6 * edge;
   const fits = () => {
     context.font = SIGN.font.replace('{size}', String(size));
-    return lines.every((line) => context.measureText(line).width <= width - 6 * edge);
+    return lines.every((line) => context.measureText(line).width <= room);
   };
   while (size > 9 && !fits()) size -= 2;
   context.fillStyle = look.ink;
@@ -86,11 +96,13 @@ function paint(canvas, text, look) {
 }
 
 /**
- * A sign `width` metres wide (its height a share of that) saying `text`. `kind` is 'puck' (a thrown board) or
- * 'target' (the placard, hung on a cord: `hang` adds it). `document` paints the face (the page's, by default).
+ * A sign `width` metres wide (its height a share of that) saying `text`. `kind` is 'puck' (a thrown board),
+ * 'target' (the placard, hung on a cord: `hang` adds it) or 'star' (2026-12-06: a shuriken with the word on a round
+ * seal, as high as it is wide). `document` paints the face (the page's, by default).
  */
 export function createSign(materials, { text = '', width = 0.3, height = null, kind = 'puck', hang = kind === 'target', document = globalThis.document } = {}) {
   const look = SIGN.looks[kind] ?? SIGN.looks.puck;
+  if (look.round) return createStar(materials, { text, width, look, document });
   const high = height ?? width * (kind === 'target' ? 0.5 : 0.44);
   const thick = width * look.thick;
   const out = bucket();
@@ -162,6 +174,58 @@ export function createSign(materials, { text = '', width = 0.3, height = null, k
 }
 
 let liveFaces = 0; // painted signs made and not yet disposed: with none, renderSignFaces draws nothing
+
+// 2026-12-06 (the owner): the shuriken of a word ('star'): a steel star across `width` at its tips (its points on the
+// diagonals, so the seal has room across), and over its hub a round paper seal with the word, on the faces' layer.
+function createStar(materials, { text, width, look, document }) {
+  const out = shurikenInto(bucket(), { radius: width / Math.SQRT2 * 0.98, inner: 0.52, hub: 0.5, hole: 0.1, thick: look.thick * 2 });
+  const group = new Group();
+  group.name = 'sign-star';
+  const board = new Mesh(geometryFrom(out), materials.plain);
+  board.name = 'sign-board';
+  group.add(board);
+  const seal = (width * look.seal) / 2;
+  const canvas = document?.createElement?.('canvas') ?? null;
+  let texture = null;
+  if (canvas) {
+    canvas.width = SIGN.pixelsWide;
+    canvas.height = SIGN.pixelsWide;
+    texture = new CanvasTexture(canvas);
+    texture.magFilter = LinearFilter;
+    texture.minFilter = LinearMipmapLinearFilter;
+    texture.generateMipmaps = true;
+    texture.anisotropy = 4;
+    texture.colorSpace = SRGBColorSpace;
+  }
+  const faceMaterial = texture ? new MeshBasicMaterial({ name: 'sign-face', map: texture, fog: false, toneMapped: false }) : materials.plain;
+  const face = new Mesh(new CircleGeometry(seal, 40), faceMaterial);
+  face.name = 'sign-face';
+  face.position.z = width * look.thick + 0.002;
+  face.layers.set(SIGN.layer);
+  if (texture) liveFaces += 1;
+  group.add(face);
+  let shown = null;
+  let disposed = false;
+  const setText = (next) => {
+    const words = String(next ?? '');
+    if (words === shown) return;
+    shown = words;
+    if (canvas && texture) { paint(canvas, words, look); texture.needsUpdate = true; }
+  };
+  setText(text);
+  return {
+    group, board, face, width, height: width, kind: 'star',
+    triangles: out.positions.length / 9 + 40,
+    get text() { return shown; },
+    setText,
+    dispose() {
+      if (disposed) return;
+      disposed = true;
+      if (texture) liveFaces -= 1;
+      board.geometry.dispose(); face.geometry.dispose(); if (texture) { texture.dispose(); faceMaterial.dispose(); }
+    },
+  };
+}
 
 /**
  * Draws the signs' faces (SIGN.layer) over the frame already on the screen, at the screen's resolution: after the

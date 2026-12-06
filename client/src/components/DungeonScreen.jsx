@@ -17,7 +17,8 @@ import { BUILD_ID } from '../build.js';
 import { linePart, minimalistOn, narrativeParts, narratorOn, useReadPassage } from '../narratorVoice.js';
 import { browserAmbience } from '../ambience.js';
 import { TITLE_MUSIC, browserTitleMusic } from '../titleMusic.js';
-import { LEVELS, volumesOf, waitModeOf } from '../display.js';
+import { LEVELS, classEntry, volumesOf } from '../display.js';
+import ClassSheet, { ClassChoice } from './ClassSheet.jsx';
 import Spellbook from './Spellbook.jsx';
 import ReviewPanel from './ReviewPanel.jsx';
 import SettingsSheet from './SettingsSheet.jsx';
@@ -163,6 +164,7 @@ function TitleScreen({ state, gate = 'open' }) {
       {askLanguage ? <TitleLanguageChoice state={state} /> : (
         <>
           {state.freshGame && <TitleLevel state={state} disabled={journeyStarting} />}
+          {state.freshGame && !needsLevel && <ClassChoice picked={classEntry(state.heroClass).id} onPick={state.setHeroClass} disabled={journeyStarting} />}
           <button type="button" className="primary-button big-button title-start" onClick={state.startJourney} disabled={journeyStarting || needsLevel}>{label}</button>
           <TitleLanguage state={state} disabled={journeyStarting} />
         </>
@@ -190,6 +192,8 @@ function GameMenu({ state, onClose, onMap, mapLabel: mapName, leave, onLeave }) 
         <ul className="menu-list">
           {onMap && <li><button type="button" onClick={go(onMap)}>{mapName}</button></li>}
           {onRoad && state.curriculum && <li><button type="button" onClick={go(() => state.openRoadPanel('curriculum'))}>Curriculum <small>{positionLine(state.curriculum)}</small></button></li>}
+          {/* 2026-12-06 (the owner): the class is its own row, not a setting. */}
+          {state.openClasses && <li><button type="button" onClick={go(state.openClasses)}>Class <small>{classEntry(state.heroClass).label}</small></button></li>}
           <li><button type="button" onClick={go(state.openSpellbook)}>Spellbook {state.spellbook.dueCount > 0 && <span className="due-badge">{state.spellbook.dueCount} due</span>}</button></li>
           {!onRoad && !atTitle && <li><button type="button" onClick={go(state.openParty)}>Party <span className="due-badge" aria-label={`${state.party.length} in your party`}>{state.party.length}</span></button></li>}
           <li><button type="button" onClick={go(state.openGuidebook)}>Guidebook {unread > 0 && <span className="due-badge">{unread} new</span>}</button></li>
@@ -539,24 +543,28 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
   const [breath, setBreath] = useState(null); // null | 'telling' | 'breathing' | 'invaders' | 'pop-telling' | 'pop' | 'throw' | 'slash'
   useEffect(() => { setBreath(null); }, [encounter?.id]);
   // Round 218: switched off in Settings while it runs, it ends at once and the reply is shown.
+  // 2026-12-06 (the owner): the games are the class's; nothing in Settings switches them off or picks another. The
+  // store's `breathing` switch is kept for the tests of the flow; choosing a class turns it on (gameStore.js).
   const breathingWanted = state.display?.breathing !== false;
   useEffect(() => { if (!breathingWanted) setBreath(null); }, [breathingWanted]);
   // Round 228: Word Pop's words are asked for as each line arrives, so the game opens at once when the answer goes.
   useEffect(() => {
-    if (lineKey && state.display?.breathing !== false && (encounter?.road?.kind === 'void' || ['pop', 'slash', 'throw'].includes(waitModeOf(state.display?.waitMode)))) state.prefetchWaitWords?.();
+    if (lineKey && breathingWanted) state.prefetchWaitWords?.(); // every wait is a game of words now (2026-12-06)
   }, [lineKey]);
   const breathEntry = state.guideNote?.ahead?.find((entry) => entry.event === 'breath_wait') ?? null;
   const popEntry = state.guideNote?.ahead?.find((entry) => entry.event === 'pop_wait') ?? null;
   const toldRef = useRef(null); // the entry while it is being told (the store stops offering it once it is entered)
   const startBreath = () => {
-    if (state.display?.breathing === false) return;
+    if (!breathingWanted) return;
     // 2026-12-05 (the owner): a follower of the void is no duel; its wait is always Word Pop (Word Hockey).
-    const mode = encounter?.road?.kind === 'void' ? 'pop' : waitModeOf(state.display?.waitMode);
-    if (mode === 'throw') { setBreath(encounter?.duel && throwRef?.current ? 'throw' : 'pop'); return; }
-    if (mode === 'slash') { setBreath(encounter?.duel && slashRef?.current ? 'slash' : 'pop'); return; }
-    if (mode === 'pop' && popEntry) { toldRef.current = popEntry; setBreath('pop-telling'); state.enterGuide?.('pop_wait'); return; }
-    if (mode === 'invaders' || mode === 'pop') { setBreath(mode); return; }
-    meditate();
+    // 2026-12-06 (the owner): the mini games are the class's, and there is no other choice: in a duel the Knight plays
+    // Word Slash and the Ninja Word Pop 3D; without a duel (or where it cannot be played) Word Pop.
+    const mode = encounter?.road?.kind === 'void' ? 'pop' : classEntry(state.heroClass).game;
+    if (mode === 'throw' && encounter?.duel && throwRef?.current) { setBreath('throw'); return; }
+    if (mode === 'slash' && encounter?.duel && slashRef?.current) { setBreath('slash'); return; }
+    // Word Pop: its first game is told first, by its guidebook entry ("Word Hockey").
+    if (popEntry) { toldRef.current = popEntry; setBreath('pop-telling'); state.enterGuide?.('pop_wait'); return; }
+    setBreath('pop');
   };
   const meditate = () => {
     toldRef.current = breathEntry;
@@ -695,7 +703,7 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
       </header>
       <div className="sheet-scroll" ref={scrollRef}>
         {encounter?.demo && !pop && <p className="demo-note">Demo: {encounter.demo.left} of {encounter.demo.limit} spoken conversations left after this one.</p>}
-        {pop ? <PopNote pop={pop} name={name} resolved={resolved} failed={Boolean(state.error) && !isLoading} onRetry={() => state.finishPop({ popped: pop.goal })} /> : <DialoguePanel encounter={encounter} language={language} minimalist={minimalistOn(state.display)} isLoading={isLoading} onHelp={state.revealHelp} onSpeak={speaker.supported ? speakLine : null} onSayWord={voicesOn && speaker.supported ? sayWord : null} beginner={gate || state.display?.beginner !== false} light={!gate && state.display?.light === true}
+        {pop ? <PopNote pop={pop} name={name} resolved={resolved} failed={Boolean(state.error) && !isLoading} onRetry={() => state.finishPop({ popped: pop.goal })} /> : <DialoguePanel encounter={encounter} language={language} weapon={classEntry(state.heroClass).weapon} minimalist={minimalistOn(state.display)} isLoading={isLoading} onHelp={state.revealHelp} onSpeak={speaker.supported ? speakLine : null} onSayWord={voicesOn && speaker.supported ? sayWord : null} beginner={gate || state.display?.beginner !== false} light={!gate && state.display?.light === true}
           wordReveal={state.display?.wordReveal !== false} afterAnswer={assessment && (
             <section className="assessment-banner" aria-live="polite">
               {/* Round 153: a light turn is not an assessment: what was understood, and what of the objectives it covered. */}
@@ -703,7 +711,7 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
               {assessment.correction && <CorrectionCard key={encounter?.version} correction={assessment.correction} language={language} speaker={speaker} listener={listener} onUse={resolved || gate || assessment.light ? null : state.setDraft} />}
               {assessment.objectiveResults.filter((result) => !assessment.light || result.passed).map((result) => <p key={result.objectiveId}>{result.corrected ? '✎' : result.passed ? '✓' : '→'} {result.feedback}</p>)}
               {/* 2026-12-05 (the owner): the duel's exchange: parried or not, and the player's question. */}
-              {assessment.duel && <DuelLine duel={assessment.duel} name={name} language={language} />}
+              {assessment.duel && <DuelLine duel={assessment.duel} name={name} language={language} weapon={classEntry(state.heroClass).weapon} />}
               {/* Round 242: the gate passed: a bonus for the hearts kept, more for all of them. */}
               {assessment.heartBonus && <p className="heart-bonus">{assessment.heartBonus.full ? `All hearts kept: +${assessment.heartBonus.xp} XP bonus` : assessment.heartBonus.hearts > 0 ? `${assessment.heartBonus.hearts} of ${assessment.heartBonus.of} hearts kept: +${assessment.heartBonus.xp} XP bonus` : 'Passed with no hearts left: no bonus this time'}</p>}
               {state.xpGained > 0 && <p className="xp-line">+{state.xpGained} XP{state.levelUp ? ` · Level ${state.levelUp}` : ''}</p>}
@@ -777,13 +785,16 @@ const POP_NOTES = {
 // 2026-12-05 (the owner): what one exchange of the duel did.
 // 2026-12-05 (the owner): what an exchange did, by the duel's second rules: blocked (in English, or in the language,
 // which primes a critical), or the blow got through; the question's strike, critical or not; a thrown word's hit.
-function DuelLine({ duel, name, language }) {
+// 2026-12-06 (the owner): the Ninja dodges the blow and throws a shuriken where the Knight blocks and strikes.
+function DuelLine({ duel, name, language, weapon = 'sword' }) {
   const tongue = language?.name ?? 'the language';
+  const ninja = weapon === 'shuriken';
+  const [block, Blocked] = ninja ? ['dodge', 'Dodged'] : ['block', 'Blocked'];
   return (
     <div className="duel-line">
-      {!duel.hit && <p className={duel.deflected ? 'duel-parried' : 'duel-wounded'}>{!duel.deflected ? `⚔ ${name}'s blow got through${duel.heartLost ? ': one heart lost' : ''}. Answer what ${name} says to block it.`
-        : duel.inLanguage === false ? `⚔ Blocked, in English. Answer in ${tongue} to prime a critical.` : `⚔ Blocked in ${tongue}: a critical is primed.`}</p>}
-      {duel.struck && <p className={duel.critical ? 'duel-struck duel-critical' : 'duel-struck'}>{duel.critical ? `✦ Critical! Your question in ${tongue} struck twice` : '⚔ Your question struck'}{duel.question ? `: “${duel.question}”` : '.'}</p>}
+      {!duel.hit && <p className={duel.deflected ? 'duel-parried' : 'duel-wounded'}>{!duel.deflected ? `⚔ ${name}'s blow got through${duel.heartLost ? ': one heart lost' : ''}. Answer what ${name} says to ${block} it.`
+        : duel.inLanguage === false ? `⚔ ${Blocked}, in English. Answer in ${tongue} to prime a critical.` : `⚔ ${Blocked} in ${tongue}: a critical is primed.`}</p>}
+      {duel.struck && <p className={duel.critical ? 'duel-struck duel-critical' : 'duel-struck'}>{duel.critical ? `✦ Critical! Your question in ${tongue} struck twice` : ninja ? '✴ Your question flew as a shuriken and struck' : '⚔ Your question struck'}{duel.question ? `: “${duel.question}”` : '.'}</p>}
       {duel.struck && !duel.critical && duel.primed && duel.askedInLanguage === false && <p className="duel-hint">Ask in {tongue} to land the primed critical.</p>}
       {duel.wound && <p className="duel-hint">✦ A wrong word in Word Slash: {name}'s blow got through, and you lost a heart.</p>}
       {duel.hit && <p className="duel-struck">{duel.hitBy === 'slash' ? `⚔ Your sword struck ${name} in Word Slash: one more heart.` : `✦ Your thrown word hit ${name}: one more heart.`}</p>}
@@ -986,11 +997,12 @@ export default function DungeonScreen({ useStore, speech = browserSpeech(), ambi
   // swords stay drawn, though the duel is already won.
   const fightNow = state.fightBeat !== null && state.fightBeat !== undefined && state.fightBeat === state.beat?.id;
   const fightHeld = !fightNow && fightPendingOf(state) !== null;
+  const weapon = classEntry(state.heroClass).weapon; // 2026-12-06 (the owner): the class's weapon
   const duelView = useMemo(() => (duelEncounter ? {
-    on: true, active: duelEncounter.state === 'ongoing' || fightNow, down: duelEncounter.state === 'resolved' && duelEncounter.duel.hearts.foe.left === 0 && !fightHeld,
+    on: true, weapon, active: duelEncounter.state === 'ongoing' || fightNow, down: duelEncounter.state === 'resolved' && duelEncounter.duel.hearts.foe.left === 0 && !fightHeld,
     primed: duelEncounter.state === 'ongoing' && duelEncounter.duel.primed === true,
     ...(lastDuel && !fightHeld ? { beatId: state.beat?.id ?? null, deflected: lastDuel.deflected, struck: lastDuel.struck, won: lastDuel.won, critical: lastDuel.critical === true } : {}),
-  } : null), [duelEncounter?.id, duelEncounter?.state, duelEncounter?.duel?.hearts.foe.left, duelEncounter?.duel?.primed, lastDuel, state.beat?.id, fightNow, fightHeld]);
+  } : null), [duelEncounter?.id, duelEncounter?.state, duelEncounter?.duel?.hearts.foe.left, duelEncounter?.duel?.primed, lastDuel, state.beat?.id, fightNow, fightHeld, weapon]);
   // 2026-12-05 (the owner): the duel's sounds, on the Effects volume.
   const onDuelSound = (kind, delay) => { if (audioWanted && volume.effects > 0) ambience.clash?.(kind, delay); };
   // 2026-12-06 (the owner): Word Slash's rising wind while the character winds up; null stops it.
@@ -1205,12 +1217,13 @@ export default function DungeonScreen({ useStore, speech = browserSpeech(), ambi
       {/* Round 213 (issue #23): the world event of a pull, over everything: the map and nothing else. */}
       {onRoad && state.roadEventOpen && state.road?.event && <PullEvent road={state.road} walk={state.roadEventWalk} onDone={state.endRoadEvent} />}
 
+      {state.classesOpen && <ClassSheet picked={classEntry(state.heroClass).id} onPick={state.setHeroClass} onClose={state.closeClasses} />}
       {menuOpen && <GameMenu state={state} onClose={() => setMenuOpen(false)} onMap={openMapNow} mapLabel={mapName} leave={leave[0]} onLeave={leave[1]} />}
 
       {state.slotsOpen && <SaveSlots slots={state.saveSlots} languages={state.languages} onSwitch={state.switchSlot} onDelete={state.deleteSlot} onClose={state.closeSlots} onJoin={state.joinRun} />}
       {state.settingsOpen && <SettingsSheet settings={state.settings} onSave={state.saveSettings} onClose={state.closeSettings} panelOpacity={state.display?.panelOpacity} onPanelOpacity={state.setPanelOpacity} tiltLook={state.display?.tiltLook === true} onTiltLook={state.setTiltLook}
         light={state.display?.light === true} onLight={state.setLight}
-        follow={state.display?.follow !== false} onFollow={state.setFollow} wordReveal={state.display?.wordReveal !== false} onWordReveal={state.setWordReveal} minimalist={state.display?.minimalist !== false} onMinimalist={state.setMinimalist} absurdist={state.display?.absurdist === true} onAbsurdist={state.setAbsurdist} waitMode={state.display?.breathing === false ? 'none' : waitModeOf(state.display?.waitMode)} onWaitMode={state.setWaitMode} glitch={state.display?.glitch === true} onGlitch={state.setGlitch} cloaks={state.display?.cloaks === true} onCloaks={state.setCloaks}
+        follow={state.display?.follow !== false} onFollow={state.setFollow} wordReveal={state.display?.wordReveal !== false} onWordReveal={state.setWordReveal} minimalist={state.display?.minimalist !== false} onMinimalist={state.setMinimalist} absurdist={state.display?.absurdist === true} onAbsurdist={state.setAbsurdist} glitch={state.display?.glitch === true} onGlitch={state.setGlitch} cloaks={state.display?.cloaks === true} onCloaks={state.setCloaks}
         dev={state.display?.dev === true} onDev={state.setDev} curriculum={state.curriculum} onJump={state.devJump} jumping={state.devJumping} spacing={state.road?.spacing ?? 1} onSpacing={state.devSpacing}
         streamlined={state.display?.streamlined !== false} onStreamlined={state.setStreamlined}
         immersion={state.display?.immersion} onImmersion={state.setImmersion} immersionAuto={state.display?.immersionAuto !== false} onImmersionAuto={state.setImmersionAuto} languageName={state.language?.name}

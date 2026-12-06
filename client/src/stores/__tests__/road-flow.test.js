@@ -83,36 +83,20 @@ test('a conversation, then on rails: the next site is the pacing\'s, and its con
 
 // Round 216: the breathing is played over the walk; the conversation opens once the camera is there, the conversation
 // is loaded and the breathing has ended.
-test('with the meditation chosen, the walk is breathed: the conversation waits for the camera and for the breathing', async () => {
-  const ctx = await onTheRoad({ storage: memoryStorage({ 'parallang.display': JSON.stringify({ streamlined: false, strict: true, wait: 'meditation' }) }) });
-  const { s } = ctx;
-  s().onRoadArrived();
-  await s().roadTalk();
-  await finish(ctx);
-  await s().roadContinue();
-  expect(s().roadBreathing).toBe(true);
-  expect(s().encounter.road.node).toBe(s().road.at); // loaded
-  s().onRoadArrived();
-  expect(s().roadPhase).toBe('travel'); // there and ready, but still breathing
-  s().roadBreathed();
-  expect(s().roadBreathing).toBe(false);
-  expect(s().roadPhase).toBe('encounter');
-  s().roadBreathed(); // a second end is nothing
-  expect(s().roadPhase).toBe('encounter');
-});
-
-// Round 231 (the owner): with Word Pop (the default) nothing is played over the walk; Space Invaders, chosen, is.
-test('with Word Pop, the default, the walk is not breathed: the conversation opens when the camera is there', async () => {
-  for (const [wait, breathed] of [[null, false], ['pop', false], ['invaders', true]]) {
+// Round 231 (the owner): with Word Pop (the default) nothing is played over the walk; Space Invaders, chosen, was.
+// 2026-12-06 (the owner): the mini games are the class's and nothing else is chosen: no walk is breathed, whatever an
+// older display kept.
+test('no walk is breathed: the conversation opens when the camera is there', async () => {
+  for (const wait of [null, 'pop', 'invaders', 'meditation']) {
     const ctx = await onTheRoad({ storage: memoryStorage({ 'parallang.display': JSON.stringify({ streamlined: false, strict: true, ...(wait ? { wait } : {}) }) }) });
     const { s } = ctx;
     s().onRoadArrived();
     await s().roadTalk();
     await finish(ctx);
     await s().roadContinue();
-    expect([wait, s().roadBreathing]).toEqual([wait, breathed]);
+    expect([wait, s().roadBreathing]).toEqual([wait, false]);
     s().onRoadArrived();
-    expect(s().roadPhase).toBe(breathed ? 'travel' : 'encounter');
+    expect(s().roadPhase).toBe('encounter');
   }
 });
 

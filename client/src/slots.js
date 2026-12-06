@@ -10,6 +10,8 @@ export const SLOT_KEY = 'parallang.slot';
 export const SLOT_COUNT = 3;
 // Round 216: the learner's own account of their level (display.js's LEVELS), each game's own.
 export const LEVEL_KEY = 'parallang.level';
+// 2026-12-06 (the owner): the player's class (display.js's CLASSES), each game's own.
+export const CLASS_KEY = 'parallang.class';
 export const LANGUAGE_KEY = 'parallang.language';
 // Round 218: the slot's share of the language once a level is said (the slider and "Follow my level" move it in this
 // slot only), and the mark of a game made on this slot's title and not yet set out on (a reload still asks the level).
@@ -18,7 +20,7 @@ export const NEW_GAME_KEY = 'parallang.newGame';
 // The mark of a new game whose language the player has chosen (on the title or in Save slots): the title asks the
 // language first and the level after it. LANGUAGE_KEY alone does not say it, since the server's default is stored too.
 export const LANGUAGE_SAID_KEY = 'parallang.languageSaid';
-export const SLOTTED_KEYS = Object.freeze(['parallang.learnerId', 'parallang.save', 'parallang.placeId', 'parallang.title', 'parallang.welcomed', LEVEL_KEY, LANGUAGE_KEY, SHARE_KEY, NEW_GAME_KEY, LANGUAGE_SAID_KEY]);
+export const SLOTTED_KEYS = Object.freeze(['parallang.learnerId', 'parallang.save', 'parallang.placeId', 'parallang.title', 'parallang.welcomed', LEVEL_KEY, CLASS_KEY, LANGUAGE_KEY, SHARE_KEY, NEW_GAME_KEY, LANGUAGE_SAID_KEY]);
 
 const read = (storage, key) => { try { return storage?.getItem?.(key) ?? null; } catch { return null; } };
 

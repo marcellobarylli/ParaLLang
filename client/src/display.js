@@ -103,6 +103,19 @@ export const LEVELS = Object.freeze([
 ]);
 export const levelOf = (id) => (LEVELS.some((entry) => entry.id === id) ? id : null);
 
+// 2026-12-06 (the owner): the player's class, asked on a new game's title after the level and changed from the menu's
+// Class. Each is a weapon in the duel and the game played while a reply is awaited there: the Knight (the game as it
+// was) fights with the sword and plays Word Slash; the Ninja throws shurikens, dodges the character's blow, and plays
+// Word Pop 3D with shuriken answers. A game begun before classes is a Knight's. The mini games are the class's: Settings'
+// "While you wait" is gone, so `waitMode` and `breathing` below are no longer read by the game.
+export const CLASSES = Object.freeze([
+  Object.freeze({ id: 'knight', label: 'Knight', weapon: 'sword', game: 'slash', note: 'Fights with the sword: strikes, and parries the blow. Plays Word Slash in a duel.' }),
+  Object.freeze({ id: 'ninja', label: 'Ninja', weapon: 'shuriken', game: 'throw', note: 'Throws shurikens and dodges the blow. Plays Word Pop 3D, with shurikens for answers.' }),
+]);
+export const DEFAULT_CLASS = 'knight';
+export const classOf = (id) => (CLASSES.some((entry) => entry.id === id) ? id : null);
+export const classEntry = (id) => CLASSES.find((entry) => entry.id === id) ?? CLASSES[0];
+
 export const VOLUME = Object.freeze({ min: 0, max: 1, step: 0.05, default: 1 });
 export const VOLUME_CHANNELS = Object.freeze(['master', 'music', 'effects', 'voice']);
 

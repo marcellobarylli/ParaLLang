@@ -744,3 +744,18 @@ textarea { font: inherit; font-size: 16px; resize: none; line-height: 1.35; over
   96% { opacity: 1; } 100% { opacity: .5; }
 }
 .word-slash-skip { pointer-events: auto; position: absolute; right: 12px; bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); padding: .45rem .8rem; background: rgb(20 18 14 / .7); color: #f6dc8c; }
+
+/* 2026-12-06 (the owner): the player's class, on the title after the level and in the menu's Class (ClassSheet.jsx). */
+.class-options { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; }
+.title-class label, .class-choice label { flex-direction: column; align-items: stretch; text-align: left; gap: .3rem; }
+.title-class label > input, .class-choice label > input { position: absolute; opacity: 0; pointer-events: none; }
+.title-class label span, .class-choice label span { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: .15rem .5rem; }
+.title-class label small, .class-choice label small { grid-column: 1 / -1; }
+.class-mark { width: 26px; height: 26px; fill: currentColor; }
+.class-mark-hole { fill: #0b0b0a; }
+.class-choice { margin: 0; padding: 0; border: 0; display: grid; gap: .6rem; }
+.class-choice legend { padding: 0; margin: 0 0 .5rem; opacity: .85; }
+.class-choice label { display: flex; position: relative; padding: .6rem .7rem; border: 2px solid; border-color: var(--hi) var(--lo) var(--lo) var(--hi); background: var(--box); cursor: pointer; }
+.class-choice label.chosen { border-color: var(--gold-hi) var(--gold-lo) var(--gold-lo) var(--gold-hi); color: var(--gold); }
+.title-class label, .class-choice label { position: relative; }
+.title-class label:has(input:focus-visible), .class-choice label:has(input:focus-visible) { outline: 2px solid var(--gold); outline-offset: 2px; }

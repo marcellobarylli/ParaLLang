@@ -22,12 +22,13 @@ export function normalizeLinkCode(value) {
 /** The code as shown: two halves of three. */
 export const formatLinkCode = (code) => `${code.slice(0, 3)}-${code.slice(3)}`;
 
-// The game's own settings this browser keeps for the slot (level, share of the language, place last entered), sent
+// The game's own settings this browser keeps for the slot (level, share of the language, place last entered, and the
+// player's class since 2026-12-06), sent
 // along so the other device plays the game as it was set. Small strings only.
 function slotSettings(value) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
   const kept = {};
-  for (const key of ['level', 'share', 'placeId']) {
+  for (const key of ['level', 'share', 'placeId', 'heroClass']) {
     if (typeof value[key] === 'string' && value[key].length <= 200) kept[key] = value[key];
   }
   return kept;
