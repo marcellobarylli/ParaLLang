@@ -174,7 +174,7 @@ test('Angkor Wat is bundled for the gates only, and walks on its plan', () => {
   expect(WORLDS[ANGKOR_WAT.level]).toBeTruthy();
   // The route, in the order the gate's conversations take it (the start, then the file's order).
   expect(ANGKOR_WAT.sites.map((site) => site.id)).toEqual(['lion_terrace', 'reflecting_pool', 'terrace_of_honour', 'bakan_stair', 'bakan_summit']);
-  expect(ANGKOR_WAT.sites.at(-1).stand).toEqual([0, 9]);
+  expect([ANGKOR_WAT.sites.at(-1).at, ANGKOR_WAT.sites.at(-1).stand]).toEqual([[0, 9], [0, 5.2]]); // the keeper in the Bakan's west door, the camera in its porch
   const along = (points) => points.slice(1).flatMap((to, i) => {
     const from = points[i];
     const steps = Math.ceil(Math.hypot(to[0] - from[0], to[1] - from[1]) / 0.2);
@@ -186,13 +186,14 @@ test('Angkor Wat is bundled for the gates only, and walks on its plan', () => {
     if (Math.abs(x) < 29 && z < 27.5 && z > -27) {
       // The west stairs and passages: the first two tiers' (passages 2.04 wide), the Bakan's stair (4 wide between its
       // balustrades) and its west door (1.5 wide); the second tier's court (between its gallery, 13.5, and the Bakan,
-      // 9.6), off the Bakan stair's balustrades and the second gallery's pavilion; nothing further in.
+      // 9.6), off the Bakan stair's balustrades and the second gallery's pavilion; the Bakan's west porch behind its
+      // door, as far as the central tower's base (3.3); nothing further in.
       const ax = Math.abs(x);
       if (z >= 13.5) return ax < 0.95 ? null : 'in the temple, off the west stairs';
       if (z >= 12.9) return ax < 0.95 || (ax > 3.1 && ax < 15.3) ? null : 'in the second gallery\'s pavilion';
       if (z >= 12.5) return ax < 15.3 ? null : 'in the second gallery';
       if (z >= 9.6) return ax < 1.9 || (ax > 2.9 && ax < 15.3) ? null : 'on the Bakan stair\'s balustrade';
-      if (z >= 6.6) return ax < 0.65 ? null : 'in the Bakan\'s door, off its passage';
+      if (z >= 3.6) return ax < 0.65 ? null : 'in the Bakan\'s door, off its passage';
       return 'in the temple';
     }
     if (Math.abs(Math.abs(x) - 24) < 4.5 && Math.abs(z - 45) < 3.5) return 'in a library';

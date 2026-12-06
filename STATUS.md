@@ -54,7 +54,11 @@ The entry point for agents: the current state, how the project is logged, and th
 
 Checks: `client/scripts/place-veil-check.mjs` (the built client) and `client/scripts/clear-sight-check.mjs` (every site of
 every dungeon and 24 of the road, pictures with the clear view off and on), in Chrome; **not on a phone**.
-Open: at Angkor Wat's last site, The Top of the Bakan, the character stands under the roof and is not seen, leapt back or not.
+
+**The Top of the Bakan.** At Angkor Wat's last site the keeper stood on the steep stairs under the camera and was not seen
+(the place was chosen when a keeper was a beam of light). The keeper now stands in the Bakan's west door, and the camera
+in the porch behind it looks out past them over the site. The Bakan's four porches were solid and are now passages
+(`buildTemple` in `aesthetic/src/scene/temple.js`).
 
 ## Addendum 2026-12-06: a follower of the void is a duel nobody is hurt in, lore only, one answer long (the owner, no round)
 

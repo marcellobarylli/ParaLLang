@@ -15,8 +15,9 @@
 #   3. The Terrace of Honour  on the inner causeway, the keeper at the foot of the first stairs: the tiers rising
 #   4. The Foot of the Bakan  up through the first and second galleries, in the corner of the second tier's court:
 #                           the Bakan's north-west tower and the central one overhead
-#   5. The Top of the Bakan  up the steep stairs to the Bakan's west door, turned round in its doorway: the whole site
-#                           below, down the axis to the moat and the avenue (the keeper waits over the stairs)
+#   5. The Top of the Bakan  up the steep stairs, through the Bakan's west door into its porch, turned round: the keeper
+#                           in the doorway and the whole site below, down the axis to the moat and the avenue
+#                           (2026-12-06: the keeper waited over the stairs, under the camera, and was not seen)
 #
 # `stand` (round 251) is where the camera stands at a site, when that is not on its path short of it; `look_up` raises
 # the point it looks at (metres above the character). Each walk climbs the stairs at the axis and goes through the
@@ -32,7 +33,7 @@ sites:
   - { id: reflecting_pool, encounter: cracked_fountain_letharger, name: The Reflecting Pool, at: [-23.8, 37.7], stand: [-26.2, 41.3], look_up: 1 }
   - { id: terrace_of_honour, encounter: imp_coffee_greeting, name: The Terrace of Honour, at: [0.9, 28.6], stand: [0, 36.6], look_up: 3 }
   - { id: bakan_stair, encounter: old_bookshop_bookworm, name: The Foot of the Bakan, at: [-11, 11.4], stand: [-14.3, 12.9], look_up: 3.5 }
-  - { id: bakan_summit, encounter: butchers_stall_charcutier, name: The Top of the Bakan, at: [0.5, 12], stand: [0, 9], look_up: 5.5 }
+  - { id: bakan_summit, encounter: butchers_stall_charcutier, name: The Top of the Bakan, at: [0, 9], stand: [0, 5.2], look_up: 0.3 }
 paths:
   - { between: [lion_terrace, reflecting_pool], via: [[-1, 80.5], [0, 76], [0, 54], [0, 46.4], [-4.5, 44.6], [-10, 41], [-18, 41]] }
   - { between: [reflecting_pool, terrace_of_honour], via: [[-18, 41], [-10, 41], [-4.5, 39.6], [-1.2, 38.6]] }

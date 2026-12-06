@@ -178,8 +178,12 @@ export function buildTemple(b) {
   const top = 12.9;
   for (const { F, c } of sides(9, 9)) stairs(b, F, 0, 6.4, c, 4, 6.5, 3.5, 12);
   galleryRing(b, 9, 9, top, { depth: 2, height: 2.4, corners: false, pavilionWidth: 4.4 });
+  // 2026-12-06: the porches between the doors and the central tower are walked into, as wide and as high as the doors
+  // (they were solid): the last conversation of the level's gate is held from inside the west one, looking out.
+  const [door, opening] = [4.4 * PASSAGE.widthShare, 2.4 * PASSAGE.heightShare];
   for (const { F } of sides(9, 9)) {
-    box(b, 'relief', F, 0, top, 4.8, 2.8, 2.4, 4.4);
+    for (const s of [-1, 1]) box(b, 'relief', F, s * (door + 2.8) / 4, top, 4.8, (2.8 - door) / 2, 2.4, 4.4);
+    box(b, 'relief', F, 0, top + opening, 4.8, door, 2.4 - opening, 4.4);
     b.add('roof', gable(4.6, 3.4, 1.4), { ...STONE, moss: 0.3, matrix: chain(F, M(0, top + 2.4, 4.8, Math.PI / 2)) });
   }
 
