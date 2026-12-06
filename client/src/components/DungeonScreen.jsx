@@ -576,10 +576,10 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
   const toldRef = useRef(null); // the card while it is shown (the store stops offering it once it is told)
   const startBreath = () => {
     if (!breathingWanted) return;
-    // 2026-12-05 (the owner): a follower of the void is no duel; its wait is always Word Pop (Word Hockey).
     // 2026-12-06 (the owner): the mini games are the class's, and there is no other choice: in a duel the Knight plays
-    // Word Slash and the Ninja Word Pop 3D; without a duel (or where it cannot be played) Word Pop.
-    const mode = encounter?.road?.kind === 'void' ? 'pop' : classEntry(state.heroClass).game;
+    // Word Slash and the Ninja Word Pop 3D; without a duel (or where it cannot be played) Word Pop. A follower of the
+    // void is a duel too, whose hearts never change.
+    const mode = classEntry(state.heroClass).game;
     if (mode === 'throw' && encounter?.duel && throwRef?.current) { setBreath('throw'); return; }
     if (mode === 'slash' && encounter?.duel && slashRef?.current) { setBreath('slash'); return; }
     // Word Pop: its first game is told first, by its card ("Word Hockey").
@@ -1078,8 +1078,9 @@ export default function DungeonScreen({ useStore, speech = browserSpeech(), ambi
     on: true, weapon, active: duelEncounter.state === 'ongoing' || fightNow,
     down: duelEncounter.state === 'resolved' && duelEncounter.duel.hearts.foe.left === 0 && !fightHeld,
     primed: duelEncounter.state === 'ongoing' && duelEncounter.duel.primed === true, pending: fightHeld,
+    void: duelEncounter.duel.void === true, // 2026-12-06 (the owner): a follower of the void: a black cloud, and no harm
     ...(lastDuel && fightNow ? { beatId: state.beat?.id ?? null, deflected: lastDuel.deflected !== false, struck: lastDuel.struck === true || lastDuel.won === true, won: lastDuel.won === true, critical: lastDuel.critical === true } : {}),
-  } : null), [duelEncounter?.id, duelEncounter?.state, duelEncounter?.duel?.hearts.foe.left, duelEncounter?.duel?.primed, weapon, lastDuel, state.beat?.id, fightNow, fightHeld]);
+  } : null), [duelEncounter?.id, duelEncounter?.state, duelEncounter?.duel?.hearts.foe.left, duelEncounter?.duel?.primed, duelEncounter?.duel?.void, weapon, lastDuel, state.beat?.id, fightNow, fightHeld]);
   // 2026-12-05 (the owner): the duel's sounds, on the Effects volume.
   const onDuelSound = (kind, delay) => { if (audioWanted && volume.effects > 0) ambience.clash?.(kind, delay); };
   // 2026-12-06 (the owner): Word Slash's rising wind while the character winds up; null stops it.

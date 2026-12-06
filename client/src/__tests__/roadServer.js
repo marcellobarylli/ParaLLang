@@ -54,6 +54,7 @@ export function createRoadServer({ seed = 4242, titleSeeds = false, duel = false
     restoreSave: (copy) => service.restoreSave(copy),
   };
   // One answer that meets every objective of the conversation under way.
-  const fullAnswer = (learnerId) => service.definition(service.encounters.get(learnerId)).encounter.objectives.map((objective) => objective.accepted_examples[0]).join(' ');
+  // 2026-12-06: a follower of the void asks for nothing: any answer will do.
+  const fullAnswer = (learnerId) => service.definition(service.encounters.get(learnerId)).encounter.objectives.map((objective) => objective.accepted_examples[0]).join(' ') || 'Ciao, sono qui.';
   return { api, service, provider, content, fullAnswer };
 }

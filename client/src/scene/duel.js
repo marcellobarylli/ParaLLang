@@ -10,7 +10,7 @@
 // The figures are single meshes, so a figure's animations move all of it: a rig is put between the figure's group and
 // its children (`riggedOf`), its +x the way the figure faces, and the sword hangs from the hand inside it. The views
 // set the figure's group's own place, turn and scale every frame; the rig only adds to them.
-import { AdditiveBlending, BufferGeometry, DoubleSide, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial, Vector3 } from 'three';
+import { AdditiveBlending, BufferGeometry, DoubleSide, Float32BufferAttribute, Group, IcosahedronGeometry, Mesh, MeshBasicMaterial, Vector3 } from 'three';
 import { createShuriken, createSword } from '@parallang/aesthetic';
 import { NINJA_LOOK, dodgeAt, dodgeOffset, flightAt, lungeIntoAir, ninjaHandPose } from './ninja.js';
 
@@ -93,6 +93,51 @@ export function foePose(t, { deflected = true, struck = false, won = false, crit
   }
   if (struck && won) Object.assign(pose, fallenPose(t - DUEL_TIMES.fall - gap));
   return pose;
+}
+
+// 2026-12-06 (the owner): a follower of the void holds no sword but a black cloud, from the hand up as far as a
+// sword's blade reaches: `puffs` are [x, y, z, radius] in metres for a figure 1.85 m tall, `churn` how far (a share of
+// a puff's radius) and how fast (radians a second) each one swells and drifts. A blade that meets it makes the bass
+// sound (`voidClash`) in place of the clang.
+export const VOID_CLOUD = Object.freeze({
+  puffs: Object.freeze([[0, 0.12, 0, 0.11], [0.03, 0.32, 0.02, 0.16], [-0.03, 0.52, -0.02, 0.19], [0.05, 0.56, 0.07, 0.13], [-0.05, 0.68, -0.06, 0.13], [0.02, 0.8, 0.03, 0.17], [0, 1.02, 0, 0.13], [0.03, 1.17, -0.01, 0.08]].map((puff) => Object.freeze(puff))),
+  churn: Object.freeze({ swell: 0.18, drift: 0.025, speed: 2.3 }),
+  colour: 0x020203,
+  opacity: 0.94,
+});
+
+/** 2026-12-06 (the owner): the black cloud a follower of the void holds, for a figure `height` m tall. */
+export function createVoidCloud(height = 1.85) {
+  const scale = height / 1.85;
+  const group = new Group();
+  const geometry = new IcosahedronGeometry(1, 1);
+  const material = new MeshBasicMaterial({ color: VOID_CLOUD.colour, transparent: true, opacity: VOID_CLOUD.opacity, depthWrite: false });
+  const puffs = VOID_CLOUD.puffs.map(([x, y, z, radius], index) => {
+    const mesh = new Mesh(geometry, material);
+    mesh.name = 'void-cloud-puff';
+    mesh.position.set(x * scale, y * scale, z * scale);
+    mesh.scale.setScalar(radius * scale);
+    mesh.userData.puff = { x: x * scale, y: y * scale, z: z * scale, radius: radius * scale, phase: index * 1.7 };
+    group.add(mesh);
+    return mesh;
+  });
+  let clock = 0;
+  return {
+    group, puffs, cloud: true,
+    mesh: { geometry }, // what dropFoe disposes, as a sword's
+    material,
+    /** Swells and drifts each puff; once a frame. */
+    update(dt) {
+      clock += dt;
+      const { swell, drift, speed } = VOID_CLOUD.churn;
+      for (const puff of puffs) {
+        const { x, y, z, radius, phase } = puff.userData.puff;
+        const t = clock * speed + phase;
+        puff.scale.setScalar(radius * (1 + swell * Math.sin(t)));
+        puff.position.set(x + drift * Math.sin(t * 0.7), y + drift * Math.cos(t * 0.9), z + drift * Math.sin(t * 1.1 + 1));
+      }
+    },
+  };
 }
 
 // 2026-12-05 (the owner): the sounds of an exchange, by its events: [kind, delay in seconds]. The lunge's whoosh is
@@ -277,6 +322,7 @@ export function createDuel({ scene, camera, materials, frame, onWound = () => {}
   holder.name = 'duel-first-person';
   holder.visible = false;
   scene.add(holder);
+  let home = scene; // 2026-12-06: the scene the duel is in (setScene: the Hollow's, for a follower of the void below)
   const mine = createSword(materials, { material: overlayMaterial(materials.plain) });
   mine.mesh.renderOrder = 1000;
   mine.mesh.frustumCulled = false;
@@ -344,7 +390,7 @@ export function createDuel({ scene, camera, materials, frame, onWound = () => {}
   function unstick() {
     for (const each of throws) {
       each.thrown.group.parent?.remove(each.thrown.group);
-      scene.add(each.thrown.group);
+      home.add(each.thrown.group);
       each.thrown.group.visible = false;
       each.throwing = false;
       each.stuck = false;
@@ -358,6 +404,7 @@ export function createDuel({ scene, camera, materials, frame, onWound = () => {}
     foe.rig.anim.rotation.set(0, 0, 0);
     foe.rig.anim.remove(foe.sword.group);
     foe.sword.mesh.geometry.dispose();
+    foe.sword.material?.dispose?.(); // a cloud's own material (a sword's is the world's)
     foe = null;
   }
 
@@ -451,7 +498,9 @@ export function createDuel({ scene, camera, materials, frame, onWound = () => {}
     const [name, delay] = DUEL_SOUNDS[kind] ?? [];
     if (!name) return;
     const critical = kind === 'strike' && exchange?.outcome?.critical === true;
-    try { onSound(critical ? 'critical' : name, delay); } catch { /* a sound is never worth a broken frame */ }
+    // 2026-12-06 (the owner): a blade meeting a follower of the void's cloud booms low.
+    const heard = critical ? 'critical' : name === 'clang' && foe?.cloud ? 'voidClash' : name;
+    try { onSound(heard, delay); } catch { /* a sound is never worth a broken frame */ }
   }
 
   function fire(kind) {
@@ -486,18 +535,25 @@ export function createDuel({ scene, camera, materials, frame, onWound = () => {}
 
   return {
     holder,
-    setOpponent(group, { facing = 'x', height = 1.85 } = {}) {
-      if ((foe?.group ?? null) === (group ?? null)) return;
+    /** 2026-12-06 (the owner): the duel moved into another scene (the Hollow's, under the ground), or back. */
+    setScene(next) {
+      if (!next || next === home) return;
+      for (const object of [holder, sparks.mesh, ...throws.filter((each) => !each.stuck).map((each) => each.thrown.group)]) { object.parent?.remove(object); next.add(object); }
+      home = next;
+    },
+    // 2026-12-06 (the owner): `cloud`, a follower of the void's black cloud in place of the sword.
+    setOpponent(group, { facing = 'x', height = 1.85, cloud = false } = {}) {
+      if ((foe?.group ?? null) === (group ?? null) && (!group || foe.cloud === cloud)) return;
       dropFoe();
       down = null;
       if (!group) return;
       const rig = riggedOf(group, facing);
-      const sword = createSword(materials, { scale: DUEL_LOOK.foeSword });
+      const sword = cloud ? createVoidCloud(height) : createSword(materials, { scale: DUEL_LOOK.foeSword });
       // In the right hand (the figure's right is +z in the rig), the hand where a mannequin's hangs, scaled to its height.
       sword.group.position.set(0.13 * (height / 1.85), 0.41 * height, 0.26 * (height / 1.85));
       sword.group.name = 'duel-sword';
       rig.anim.add(sword.group);
-      foe = { group, rig, sword, height };
+      foe = { group, rig, sword, height, cloud };
     },
     setActive(on) {
       active = Boolean(on);
@@ -588,6 +644,7 @@ export function createDuel({ scene, camera, materials, frame, onWound = () => {}
         anim.rotation.set(0, pose.twist, pose.lean);
         const sword = foe.sword.group;
         sword.visible = active || down !== null;
+        foe.sword.update?.(dt); // a cloud churns
         if (pose.dropped) {
           // Dropped: it falls from the hand to lie on the ground at the figure's feet.
           sword.position.set(lerp(0.13, 0.4, pose.dropped), lerp(0.41 * foe.height, 0.03, pose.dropped), lerp(0.26, 0.45, pose.dropped));
@@ -654,12 +711,12 @@ export function createDuel({ scene, camera, materials, frame, onWound = () => {}
       }
     },
     get state() {
-      return { weapon, dodge: dodged, thrown: throws[0].thrown.group.visible ? (throws[0].stuck ? 'stuck' : 'flying') : null, thrownAll: throws.map((each) => (each.thrown.group.visible ? (each.stuck ? 'stuck' : 'flying') : null)), starHeld: starGrip.visible && star.group.visible, active, shown, windup, exchange: exchange ? { ...exchange.outcome, t: exchange.t, second: (exchange.outcome.gap ?? 0) > 0 && exchange.t >= DUEL_TIMES.playerHit + exchange.outcome.gap } : null, strikes: exchange ? [...exchange.fired].filter((key) => key.endsWith('strike')).length : 0, down, opponent: Boolean(foe), swordInHand: Boolean(foe?.sword.group.parent), primed, flinching: flinchT < 0.5, flinches };
+      return { weapon, dodge: dodged, thrown: throws[0].thrown.group.visible ? (throws[0].stuck ? 'stuck' : 'flying') : null, thrownAll: throws.map((each) => (each.thrown.group.visible ? (each.stuck ? 'stuck' : 'flying') : null)), starHeld: starGrip.visible && star.group.visible, active, shown, windup, exchange: exchange ? { ...exchange.outcome, t: exchange.t, second: (exchange.outcome.gap ?? 0) > 0 && exchange.t >= DUEL_TIMES.playerHit + exchange.outcome.gap } : null, strikes: exchange ? [...exchange.fired].filter((key) => key.endsWith('strike')).length : 0, down, opponent: Boolean(foe), cloud: Boolean(foe?.cloud), swordInHand: Boolean(foe?.sword.group.parent), primed, flinching: flinchT < 0.5, flinches };
     },
     dispose() {
       dropFoe();
-      scene.remove(holder);
-      scene.remove(sparks.mesh);
+      home.remove(holder);
+      home.remove(sparks.mesh);
       unstick();
       for (const { thrown } of throws) { thrown.group.parent?.remove(thrown.group); thrown.mesh.geometry.dispose(); }
       for (const mesh of [mine.mesh, glow.mesh, star.mesh, starGlow.mesh, trail, gash, clang.mesh, sparks.mesh]) { mesh.geometry.dispose(); mesh.material.dispose?.(); }

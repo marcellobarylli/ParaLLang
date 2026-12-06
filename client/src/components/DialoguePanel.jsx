@@ -21,7 +21,9 @@ function ObjectiveContent({ encounter, language, beginner, light, weapon = 'swor
       {/* Round 131: every objective still open, since one answer of a paragraph may meet several. */}
       {!encounter.currentObjective && encounter.state !== 'ongoing' && <strong>Conversation complete</strong>}
       {/* Round 154: a light exchange goes on to its third turn even when everything asked for has been said. */}
-      {!encounter.currentObjective && encounter.state === 'ongoing' && <><strong>Keep talking</strong><p>You have said everything {name} needed. The conversation goes on a little: answer, or ask {name} something.</p></>}
+      {/* 2026-12-06 (the owner): a follower of the void asks nothing; its meeting ends after one answer. */}
+      {!encounter.currentObjective && encounter.state === 'ongoing' && encounter.duel?.void && <><strong>A meeting</strong><p>{name} asks nothing of you. Say what you like, or ask {name} something: your answer ends the meeting.</p></>}
+      {!encounter.currentObjective && encounter.state === 'ongoing' && !encounter.duel?.void && <><strong>Keep talking</strong><p>You have said everything {name} needed. The conversation goes on a little: answer, or ask {name} something.</p></>}
       {encounter.currentObjective && !(open.length > 1) && <><strong>Current objective</strong><p>{encounter.currentObjective.prompt}</p></>}
       {encounter.currentObjective && open.length > 1 && (
         <>
@@ -32,7 +34,7 @@ function ObjectiveContent({ encounter, language, beginner, light, weapon = 'swor
       {/* The owner (2026-12-01): the one small line under the objectives. English is the game's own language. */}
       {encounter.state === 'ongoing' && <small className="objective-advice">Try to answer as much as possible in {language?.name ?? 'the language you are learning'}. You can say the rest in English.</small>}
       {/* 2026-12-05 (the owner): the duel: both sides' hearts, and how a blow is parried and struck. */}
-      {encounter.duel && <DuelHearts name={name} language={language} ongoing={encounter.state === 'ongoing'} weapon={weapon} />}
+      {encounter.duel && <DuelHearts name={name} language={language} ongoing={encounter.state === 'ongoing'} weapon={weapon} voidFoe={encounter.duel.void === true} />}
       {!encounter.duel && beginner && !light && encounter.hearts && (
         <small className="hearts" aria-label={`${encounter.hearts.limit - encounter.hearts.used} of ${encounter.hearts.limit} hearts left`}>
           {'♥'.repeat(Math.max(0, encounter.hearts.limit - encounter.hearts.used))}{'♡'.repeat(Math.min(encounter.hearts.limit, encounter.hearts.used))}
@@ -46,9 +48,17 @@ function ObjectiveContent({ encounter, language, beginner, light, weapon = 'swor
 // the three objectives shown, then any statement. 2026-12-06 (the owner): the hearts
 // themselves are pinned to the top of the panel (PinnedHearts); the Ninja dodges and throws where the Knight blocks and
 // strikes.
-export function DuelHearts({ name, language, ongoing = true, weapon = 'sword' }) {
+export function DuelHearts({ name, language, ongoing = true, weapon = 'sword', voidFoe = false }) {
   if (!ongoing) return null;
   const ninja = weapon === 'shuriken';
+  // 2026-12-06 (the owner): a follower of the void holds a black cloud and takes no harm; one answer ends the meeting.
+  if (voidFoe) {
+    return (
+      <div className="duel-hearts">
+        <small className="duel-rules">{ninja ? '✴' : '⚔'} {name} holds a black cloud and takes no harm: its hearts are black and stay whole, and so do yours.</small>
+      </div>
+    );
+  }
   return (
     <div className="duel-hearts">
       <small className="duel-rules">{ninja ? '✴' : '⚔'} Do everything asked above to {ninja ? 'dodge' : 'block'}, in {language?.name ?? 'the language'} or in English; each one not done costs a heart. Once all of it is done, anything you say {ninja ? 'dodges' : 'blocks'}. What you say in {language?.name ?? 'the language'} primes a critical. Ask {name} a question to {ninja ? 'throw a shuriken' : 'strike'}; in {language?.name ?? 'the language'}, with a critical primed, it strikes twice. The game while you wait: half a heart a side.</small>
@@ -107,7 +117,7 @@ export function PinnedHearts({ duel, name, encounterId, ongoing = true, hold = f
     <div className="duel-bar" role="group" aria-label="Hearts">
       <span className={`duel-side${losing('player') ? ' losing' : ''}`} aria-label={`You: ${heartCount(current.player)} of ${duel.hearts.player.of} hearts`}><span>You</span> <span className="hearts">{row('player', duel.hearts.player.of)}</span></span>
       {ongoing && duel.primed && <span className="duel-primed" aria-label="A critical is primed">✦ Critical primed</span>}
-      <span className={`duel-side foe${losing('foe') ? ' losing' : ''}`} aria-label={`${name}: ${heartCount(current.foe)} of ${duel.hearts.foe.of} hearts`}><span>{name}</span> <span className="hearts">{row('foe', duel.hearts.foe.of)}</span></span>
+      <span className={`duel-side foe${duel.void ? ' void' : ''}${losing('foe') ? ' losing' : ''}`} aria-label={`${name}: ${heartCount(current.foe)} of ${duel.hearts.foe.of} ${duel.void ? 'black hearts, which never change' : 'hearts'}`}><span>{name}</span> <span className="hearts">{row('foe', duel.hearts.foe.of)}</span></span>
     </div>
   );
 }

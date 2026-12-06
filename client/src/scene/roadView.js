@@ -155,7 +155,7 @@ export function createRoadView(canvas, { seed, spacing = 1, pulled = [], ruins: 
   const wordThrow = createWordThrow({ scene: world.scene, camera, materials: world.materials, duel, canvasRect: () => canvas.getBoundingClientRect() });
   // 2026-12-05 (the owner): Word Slash: a tap on the right word strikes the character, a wrong one lets its blow through.
   const wordSlash = createWordSlash({ materials: world.materials, duel });
-  const duelWanted = { on: false, active: false, beatId: null, down: false, weapon: null, pending: false };
+  const duelWanted = { on: false, active: false, beatId: null, down: false, weapon: null, pending: false, void: false }; // `void`: 2026-12-06, a follower of the void's cloud
   // 2026-12-06 (the owner): the menu's Minigames. A 3D game practised is played at the character at the player's site;
   // where nobody stands there, at a figure made for it (`sparring`, a mannequin dressed at random), dropped after.
   const practice = { on: false, weapon: null };
@@ -472,6 +472,30 @@ export function createRoadView(canvas, { seed, spacing = 1, pulled = [], ruins: 
   }
 
   // Round 255: under the ground: the shaft and the Hollow, drawn instead of the road (which is paused meanwhile).
+  // 2026-12-06 (the owner): the duel under the ground, in `below` (the Hollow's scene), or null to bring it back up.
+  let dueledBelow = false;
+  function duelBelow(below, dt) {
+    if (!below) {
+      if (!dueledBelow) return;
+      dueledBelow = false;
+      duel.setOpponent(null);
+      duel.setActive(false);
+      wordThrow.stop?.();
+      wordSlash.stop?.();
+      duel.setScene(world.scene);
+      wordThrow.setScene(world.scene);
+      return;
+    }
+    if (!dueledBelow) { duel.setScene(below); wordThrow.setScene(below); dueledBelow = true; }
+    duel.setOpponent(hollow.figure.group, { facing: 'x', height: hollow.figure.height, cloud: duelWanted.void });
+    duel.setActive(duelWanted.active);
+    duel.setLowered(wordThrow.playing);
+    if (heldPlay && !wordThrow.playing) { duel.play(heldPlay); heldPlay = null; }
+    duel.update(dt);
+    wordThrow.update(dt);
+    wordSlash.update(dt);
+  }
+
   function belowStep(dt) {
     cine.t += dt;
     const { t } = cine;
@@ -546,6 +570,9 @@ export function createRoadView(canvas, { seed, spacing = 1, pulled = [], ruins: 
         return;
       }
     }
+    // 2026-12-06 (the owner): the follower of the void in the Hollow is fought as on the road: the class's game and the
+    // exchange, against its black cloud, while the conversation down here is on.
+    duelBelow(cine.stage === 'hold' && hollow?.figure && duelWanted.on && !cine.peek ? scene : null, dt);
     const velocity = dt > 0 ? (camera.position.y - before) / dt : 0;
     if (spores.object.parent !== scene) { spores.object.parent?.remove(spores.object); scene.add(spores.object); }
     spores.update(dt, camera, velocity);
@@ -713,6 +740,9 @@ export function createRoadView(canvas, { seed, spacing = 1, pulled = [], ruins: 
       if (fin.stage === 'fade' && t >= FINALE.fade) { Object.assign(fin, { stage: 'gone', t: 0 }); onFinaleEnded(); }
     }
     voidRoad?.update(dt);
+    // 2026-12-06 (the owner): the follower of the void in the Hollow is fought as on the road: the class's game and the
+    // exchange, against its black cloud, while the conversation down here is on.
+    duelBelow(cine.stage === 'hold' && hollow?.figure && duelWanted.on && !cine.peek ? scene : null, dt);
     const velocity = dt > 0 ? (camera.position.y - before) / dt : 0;
     if (spores.object.parent !== scene) { spores.object.parent?.remove(spores.object); scene.add(spores.object); }
     spores.update(dt, camera, velocity);
@@ -866,7 +896,7 @@ export function createRoadView(canvas, { seed, spacing = 1, pulled = [], ruins: 
       const standing = figures.get(at);
       const figure = standing?.kind === 'figure' && standing.group.visible ? standing : practising ? sparFigure() : null;
       if (figure !== sparring) dropSparring();
-      duel.setOpponent(figure?.group ?? null, { facing: 'x', height: figure?.height ?? 1.85 });
+      duel.setOpponent(figure?.group ?? null, { facing: 'x', height: figure?.height ?? 1.85, cloud: duelWanted.on && duelWanted.void && !practising });
     } else { duel.setOpponent(null); dropSparring(); }
     if (sparring) {
       sparring.group.rotation.y = Math.atan2(pose.position[0] - sparring.x, pose.position[2] - sparring.z) - Math.PI / 2;
@@ -1055,11 +1085,11 @@ export function createRoadView(canvas, { seed, spacing = 1, pulled = [], ruins: 
      * on (the swords drawn); a new `beatId` plays one exchange ({ deflected, struck, won }); `down` shows the character
      * beaten (a duel won before the view was made).
      */
-    setDuel({ on = false, active = false, beatId = null, deflected = true, struck = false, won = false, critical = false, primed = false, down = false, weapon = null, pending = false } = {}) {
+    setDuel({ on = false, active = false, beatId = null, deflected = true, struck = false, won = false, critical = false, primed = false, down = false, weapon = null, pending = false, void: voidFoe = false } = {}) {
       if (weapon) duelWanted.weapon = weapon;
       if (weapon && !practice.on) duel.setWeapon(weapon); // 2026-12-06 (the owner): the class's weapon, the sword or the shuriken
       const fresh = beatId !== null && beatId !== duelWanted.beatId;
-      Object.assign(duelWanted, { on: Boolean(on), active: Boolean(active), beatId, down: Boolean(down), pending: Boolean(pending) }); // pending (2026-12-06): an exchange to come, the camera kept in
+      Object.assign(duelWanted, { on: Boolean(on), active: Boolean(active), beatId, down: Boolean(down), pending: Boolean(pending), void: Boolean(voidFoe) }); // pending (2026-12-06): an exchange to come, the camera kept in
       if (on && fresh) {
         const outcome = { deflected, struck, won, critical };
         if (director.back > 0 || wordThrow.playing) heldPlay = outcome; // the dodge after the landing

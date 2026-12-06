@@ -270,7 +270,7 @@ export function createHollow({ graph, at, facing: asked, uniforms, spread = 1, s
   grow([along((cameraAt + followerAt) / 2, -0.8, top - 0.2), along(-0.25 * radius, -0.7 * radius, top - 1.8), along(-0.15 * radius, -1.08 * radius, top - 5)], rootRadius * 0.85, rootRadius * 0.45);
   grow([along(-0.86 * radius, 0.9, top - 0.6), along(-0.95 * radius, 2.5, top - 9), along(-0.97 * radius, 1.5, top - 24), along(-0.92 * radius, 2.2, top - 40)], rootRadius * 0.6, rootRadius * 0.2);
   scene.add(inner.build(materials, 'hollow-root-inside'));
-  const { group: follower, focus } = createFollower(materials);
+  const { group: follower, focus, height: followerHeight } = createFollower(materials);
   follower.position.copy(along(followerAt, 0, ledge));
   follower.rotation.y = Math.atan2(fz, -fx); // its front (+x) towards the camera
   scene.add(follower);
@@ -300,6 +300,8 @@ export function createHollow({ graph, at, facing: asked, uniforms, spread = 1, s
   return {
     scene,
     shot,
+    // 2026-12-06 (the owner): the follower itself, for the duel fought down here (its front, +x, towards the camera).
+    figure: Object.freeze({ group: follower, height: followerHeight }),
     veil,
     stats: Object.freeze({ trees: sites.length, roots, sites: sites.map((site) => site.id), facing: [fx, fz] }),
     dispose() {

@@ -1,0 +1,3 @@
+THE DUEL: this conversation is fought as a duel with words, and nobody can win it. The player holds a sword; {{enemy.name}} holds no sword but a black cloud, and nothing the player does can hurt {{enemy.name}}. Every line of {{enemy.name}}'s is a thrust of the cloud; the player's answer meets it, and a question the player asks reaches {{enemy.name}} without harm.
+In this exchange: {{exchange}}
+Let the duel show in a word or two of the narration (the cloud, the blade passing through it, {{enemy.name}}'s calm), never as a lecture, and keep every other rule. {{ending}}

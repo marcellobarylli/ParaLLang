@@ -313,6 +313,8 @@ textarea { font: inherit; font-size: 16px; resize: none; line-height: 1.35; over
 .duel-side { display: inline-flex; gap: .4rem; align-items: baseline; font-size: .85rem; }
 .duel-side .hearts { --heart: #e0584f; color: var(--heart); font-size: 1.05rem; letter-spacing: .12em; }
 .duel-side.foe .hearts { --heart: #c9a24a; }
+/* 2026-12-06 (the owner): a follower of the void's hearts are black (outlined, on the dark bar) and never change. */
+.duel-side.foe.void .hearts { --heart: #000; text-shadow: 0 0 1px #d8d8d8, 0 0 3px rgb(255 255 255 / .55); }
 /* 2026-12-06 (the owner): half a heart: its left half filled, its right half faint. */
 .duel-side .heart.half { background: linear-gradient(90deg, var(--heart) 50%, rgb(255 255 255 / .42) 50%); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .duel-rules { flex-basis: 100%; opacity: .8; }

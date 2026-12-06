@@ -80,6 +80,13 @@ export const AMBIENCE = Object.freeze({
       { thud: true, from: 110, to: 38, gain: 0.6, lasts: 0.35 },
       { hiss: true, band: 900, sweep: 400, gain: 0.3, rise: 0.006, lasts: 0.2, q: 0.9 },
     ],
+    // 2026-12-06 (the owner): a blade meeting a follower of the void's black cloud: a bassy boom, a low ring and a
+    // dull rush of air, with no bright clang.
+    voidClash: [
+      { thud: true, from: 95, to: 30, gain: 0.7, lasts: 0.55 },
+      { ring: [1, 1.5, 2.02], pitch: 82, gain: 0.22, lasts: 1.3, at: 0.01 },
+      { hiss: true, band: 260, sweep: 120, gain: 0.22, rise: 0.02, lasts: 0.3, q: 0.7 },
+    ],
     fall: [
       { thud: true, from: 85, to: 32, gain: 0.55, lasts: 0.4 },
       { ring: [1, 2.76, 5.4], pitch: 760, gain: 0.08, lasts: 0.5, at: 0.18 },
@@ -105,7 +112,7 @@ const volumeOf = (value) => (typeof value === 'number' && Number.isFinite(value)
  *   setRain(amount)      0 (dry) to 1 (a downpour): the sound of rain under the music (round 146)
  *   thunder()            one rumble
  *   windup({ slash, hit }) 2026-12-06: Word Slash's rising wind, from now to `hit` s (a step up at `slash`); null stops it
- *   clash(kind, delay)   one of the duel's sounds (AMBIENCE.sword: whoosh, clang, hit, critical, wound, fall), `delay` s on
+ *   clash(kind, delay)   one of the duel's sounds (AMBIENCE.sword: whoosh, clang, voidClash, hit, critical, wound, fall), `delay` s on
  *   setVolumes({ master, music, effects }, { ease })   0 to 1 each (round 172). The chain is
  *                        chords → level → music → out ← effects ← rain, thunder; out (the master volume) → speakers.
  */

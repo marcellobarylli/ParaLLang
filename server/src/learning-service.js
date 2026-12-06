@@ -68,8 +68,10 @@ export const GATE_BONUS = Object.freeze({ heart: 10, full: 20 }); // experience 
 export const gateBonusOf = (heartsLeft) => GATE_BONUS.heart * heartsLeft + (heartsLeft === GATE_HEARTS ? GATE_BONUS.full : 0);
 export const GATE_KINDS = Object.freeze(['gate', 'checkpoint']);
 export const isGateSession = (session) => GATE_KINDS.includes(session?.road?.activity?.kind);
-// 2026-12-05 (the owner): a follower of the void (a road conversation of kind 'void') is no duel. It is the plain
-// conversation of before, whatever the client asks for, and its encounter carries no duel.
+// 2026-12-05 (the owner): a follower of the void (a road conversation of kind 'void').
+// 2026-12-06 (the owner): it is fought as a duel all the same (the class's wait game, the block and the attack played
+// out), with a black cloud for a sword, and it takes no harm: its hearts are always all there (voidDuelOf), and so are
+// the player's. Its conversation is lore only (no objectives) and ends after the player's one answer (voidTurn).
 export const isVoidSession = (session) => session?.road?.activity?.kind === 'void';
 // The objectives of a gate's answer that cost a heart: tried and neither passed nor understood (a pass the grader gave
 // whose words could not be verified, such as a typo). None when the correction only mends accents (`trivial`, by
@@ -86,6 +88,10 @@ const GATE_SLIP_NOTE = 'This is a gate: an objective not passed was a real mista
 // most. Each side has DUEL_HEARTS. The duel is won when the character has none left. The checking is tolerant: an
 // objective is met by its meaning, slips and all. Strict checking judges all of it; light checking parries every answer.
 export const DUEL_HEARTS = 3;
+/** 2026-12-06 (the owner): a follower of the void's duel: both sides' hearts whole, and they stay so. */
+export function voidDuelOf() {
+  return { hearts: { player: { left: DUEL_HEARTS, of: DUEL_HEARTS }, foe: { left: DUEL_HEARTS, of: DUEL_HEARTS } }, primed: false, void: true };
+}
 export function duelOf(session) {
   const player = Math.max(0, DUEL_HEARTS - (session?.heartsUsed ?? 0));
   const foe = Math.max(0, DUEL_HEARTS - (session?.foeHits ?? 0));
@@ -121,9 +127,12 @@ export function duelExchange({ answered, inLanguage, struck, critical, unmet = [
   return guard + blow;
 }
 const DUEL_EXCHANGE = Object.freeze({
+  // 2026-12-06 (the owner): a follower of the void holds a black cloud, not a sword, and nothing hurts it.
+  void: 'the player\'s blade passed through your cloud: you take no harm, whatever they do, and you show no hurt. If they asked you a question of their own, answer it first, calmly, and set `player.asked_question` true.',
   light: 'the player parried your thrust (nothing is marked in this conversation). If they asked you a question of their own, it struck you: answer it first, as one who has just been hit, and set `player.asked_question` true.',
 });
 const DUEL_ENDING = Object.freeze({
+  void: 'This reply is the last of this meeting: say the one thing you came to say, and ask nothing more.', // 2026-12-06
   on: 'End on one question for the player, about them: your next thrust.',
   beaten: 'That was your last heart: you are beaten. Yield with good grace, in character, say goodbye warmly, and ask nothing more.',
   light_last: 'You have one heart left: if the player asked you a question in this answer, you are beaten: yield with good grace, say goodbye warmly and ask nothing more. Otherwise end on one question for the player, about them: your next thrust.',
@@ -888,7 +897,7 @@ export class LearningService {
       openObjectives: encounter.state === 'ongoing' ? this.activeObjectives(encounter).map(({ id, prompt }) => ({ id, prompt })) : [],
       // Round 129: the hearts of beginner mode. A new conversation (and Start over) has them all.
       hearts: { used: encounter.heartsUsed ?? 0, limit: isGateSession(encounter) ? GATE_HEARTS : BEGINNER_HEARTS },
-      duel: isVoidSession(encounter) ? null : duelOf(encounter), // 2026-12-05: the duel's hearts, the player's and the character's; none for a follower of the void
+      duel: isVoidSession(encounter) ? voidDuelOf() : duelOf(encounter), // 2026-12-05: the duel's hearts, the player's and the character's; 2026-12-06: a follower's never change
       // Round 154: where a light conversation stands in its exchange of turns (the player's turns so far).
       exchange: { turn: encounter.committedPlayerTurns, ...this.lightExchange(), limit: Number.isFinite(this.exchangeLimit) && !isGateSession(encounter) ? this.exchangeLimit : null }, // round 174: the replies to completion
       transcript,
@@ -1618,7 +1627,9 @@ export class LearningService {
       // Round 242: a gate of the curriculum is always strict, whatever the client asks for.
       const gate = isGateSession(current);
       // 2026-12-05 (the owner): the duel. Strict checking (and every gate) judges the parry and the attack.
-      const duelAsked = request.duel === true && !isVoidSession(current);
+      // 2026-12-06 (the owner): a follower of the void's one turn, whatever the client asks for.
+      if (isVoidSession(current)) return this.lightTurn({ learnerId, request, fingerprint, envelope, current, definition, objectives: [], message, duel: true, voidFoe: true });
+      const duelAsked = request.duel === true;
       // 2026-12-06 (the owner): a player out of hearts is beaten: the conversation is started again.
       if (duelAsked && duelOf(current).hearts.player.left === 0) throw conflictError('You have no hearts left. Start the conversation again.', 'DUEL_LOST');
       if (duelAsked && !(request.light === true && !gate)) return this.duelTurn({ learnerId, request, fingerprint, envelope, current, definition, message, gate });
@@ -1823,7 +1834,7 @@ export class LearningService {
       const current = this.encounters.get(learnerId);
       this.validateVersion(current, request.encounterId, request.version);
       if (current.pop) throw conflictError('This encounter is played as Word Pop.', 'POP_ENCOUNTER');
-      if (isVoidSession(current)) throw conflictError('A follower of the void is no duel.', 'NO_DUEL');
+      if (isVoidSession(current)) throw conflictError('A follower of the void takes no harm.', 'NO_DUEL'); // 2026-12-06: nor deals any
       if (current.state !== 'ongoing') throw validationError('This encounter is already complete. Restart to play again.');
       if (!(current.committedPlayerTurns > 0)) throw validationError('A hit counts only after an answer.');
       if (current.duelHitTurn === current.committedPlayerTurns) throw conflictError('This answer has had its hit.', 'DUEL_HIT_SPENT');
@@ -1868,7 +1879,7 @@ export class LearningService {
       const current = this.encounters.get(learnerId);
       this.validateVersion(current, request.encounterId, request.version);
       if (current.pop) throw conflictError('This encounter is played as Word Pop.', 'POP_ENCOUNTER');
-      if (isVoidSession(current)) throw conflictError('A follower of the void is no duel.', 'NO_DUEL');
+      if (isVoidSession(current)) throw conflictError('A follower of the void takes no harm.', 'NO_DUEL'); // 2026-12-06: nor deals any
       if (current.state !== 'ongoing') throw validationError('This encounter is already complete. Restart to play again.');
       if (!(current.committedPlayerTurns > 0)) throw validationError('A wound counts only after an answer.');
       if (current.duelWoundTurn === current.committedPlayerTurns) throw conflictError('This answer has had its wound.', 'DUEL_WOUND_SPENT');
@@ -2101,7 +2112,8 @@ export class LearningService {
   // any order. Round 154: the conversation is an exchange of LIGHT_EXCHANGE turns, and the model is told where in it
   // this turn stands. The Spellbook still learns from the turn: a target of a closed objective that stands in the player's
   // own text (found by the vocabulary matcher, not by a judge) is recorded as said.
-  async lightTurn({ learnerId, request, fingerprint, envelope, current, definition, objectives, message, duel = false }) {
+  // 2026-12-06 (the owner): `voidFoe`, a follower of the void's turn: lore only, a duel nobody is hurt in, and the last.
+  async lightTurn({ learnerId, request, fingerprint, envelope, current, definition, objectives, message, duel = false, voidFoe = false }) {
     const nextTurns = current.committedPlayerTurns + 1;
     const { min, max } = this.lightExchange(); // round 174: within the exchange limit
     // 2026-12-05: a duel in light mode: every answer parries, a question strikes, and it ends when the character falls.
@@ -2123,17 +2135,18 @@ export class LearningService {
       ...this.shareOf(nextTurns, definition, current),
       ambientEntries: definition.ambientEntries,
       ...this.sceneExtras(definition, current.known, current.weather),
-      light: { turn: nextTurns, min, max, ending: duel ? LIGHT_ENDING.go_on : LIGHT_ENDING[nextTurns >= max ? 'now' : nextTurns >= min ? 'if_done' : 'go_on'] },
-      ...(duel ? { duel: { exchange: DUEL_EXCHANGE.light, foe: foeLeft, player: duelOf(current).hearts.player.left, ending: foeLeft <= 1 ? DUEL_ENDING.light_last : DUEL_ENDING.on } } : {}),
+      light: { turn: nextTurns, min, max, ending: voidFoe ? LIGHT_ENDING.now : duel ? LIGHT_ENDING.go_on : LIGHT_ENDING[nextTurns >= max ? 'now' : nextTurns >= min ? 'if_done' : 'go_on'] },
+      ...(voidFoe ? { duel: { void: true, exchange: DUEL_EXCHANGE.void, ending: DUEL_ENDING.void } }
+        : duel ? { duel: { exchange: DUEL_EXCHANGE.light, foe: foeLeft, player: duelOf(current).hearts.player.left, ending: foeLeft <= 1 ? DUEL_ENDING.light_last : DUEL_ENDING.on } } : {}),
     }), duel ? lightDuelTurnSchema : lightTurnSchema, 'light_turn', definition.character.name);
     const { player } = generated;
-    const struck = duel && player.asked_question === true && foeLeft > 0;
+    const struck = duel && player.asked_question === true && (voidFoe || foeLeft > 0);
     const met = new Set(player.objectives_met);
     const closing = objectives.filter((objective) => met.has(objective.id));
     const closingIds = new Set(closing.map((objective) => objective.id));
     const remaining = objectives.filter((objective) => !closingIds.has(objective.id));
     // Round 154: the exchange's end: nothing open from the third turn on, or the fifth turn whatever is open.
-    const resolved = duel ? struck && foeLeft <= 1 : nextTurns >= max || (remaining.length === 0 && nextTurns >= min);
+    const resolved = voidFoe || (duel ? struck && foeLeft <= 1 : nextTurns >= max || (remaining.length === 0 && nextTurns >= min));
     const tidy = (text) => String(text).trim().replace(/\s+/g, ' ').slice(0, CORRECTION_MAX_LENGTH);
     const said = new Set(matchCanonicalVocabulary(message, definition.scope ?? this.content.vocabulary.entries).map((match) => match.id));
     const anyReveal = objectives.some((objective) => (current.reveals[objective.id] ?? []).length > 0);
@@ -2146,11 +2159,12 @@ export class LearningService {
       objectiveResults: objectives.map((objective) => ({ objectiveId: objective.id, passed: closingIds.has(objective.id), feedback: objective.prompt, vocabularyEvidence: [] })),
       // What the player meant, in correct target language, when their own answer was not that already.
       ...(player.clean ? {} : { correction: { text: tidy(player.target), translation: tidy(player.meant), heartLost: false, light: true } }),
-      ...(duel ? { duel: { deflected: true, heartLost: false, inLanguage: false, primed: false, struck, critical: false, asked: player.asked_question === true, question: null, won: resolved, ...duelOf({ ...current, foeHits: Math.min(DUEL_HEARTS, (current.foeHits ?? 0) + (struck ? 1 : 0)) }) } } : {}),
+      ...(voidFoe ? { duel: { deflected: true, heartLost: false, inLanguage: false, primed: false, struck, critical: false, asked: player.asked_question === true, question: null, won: false, ...voidDuelOf() } }
+        : duel ? { duel: { deflected: true, heartLost: false, inLanguage: false, primed: false, struck, critical: false, asked: player.asked_question === true, question: null, won: resolved, ...duelOf({ ...current, foeHits: Math.min(DUEL_HEARTS, (current.foeHits ?? 0) + (struck ? 1 : 0)) }) } } : {}),
     };
     return this.commitTurn({
       learnerId, request, fingerprint, envelope, current, definition, message, generated, closing, remaining, resolved,
-      evidence, responseAssessment, correctedIds: player.clean ? new Set() : closingIds, sessionPatch: { loose: true, ...(struck ? { foeHits: Math.min(DUEL_HEARTS, (current.foeHits ?? 0) + 1) } : {}) },
+      evidence, responseAssessment, correctedIds: player.clean ? new Set() : closingIds, sessionPatch: { loose: true, ...(struck && !voidFoe ? { foeHits: Math.min(DUEL_HEARTS, (current.foeHits ?? 0) + 1) } : {}) },
     });
   }
 

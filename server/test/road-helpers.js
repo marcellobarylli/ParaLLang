@@ -13,7 +13,9 @@ export class RoadProvider extends PassingProvider {
   narrate(messages) {
     const reply = super.narrate(messages);
     const turn = JSON.parse(messages.at(-1).content.split('TURN DATA: ').at(-1).trim());
-    return turn.task === 'light_turn' ? { ...reply, player: { meant: 'Just chatting.', target: 'Due chiacchiere.', clean: true, objectives_met: [] } } : reply;
+    // 2026-12-06: a duel's light turn (a follower of the void's) also says whether the player asked a question.
+    const duel = typeof turn.duel === 'string';
+    return turn.task === 'light_turn' ? { ...reply, player: { meant: 'Just chatting.', target: 'Due chiacchiere.', clean: true, objectives_met: [], ...(duel ? { asked_question: /\?/.test(turn.player_answer ?? '') } : {}) } } : reply;
   }
 
   grade(messages) {
@@ -79,7 +81,8 @@ export const startHere = (runtime, learnerId, extra = {}) => api(runtime, '/api/
 // One answer that meets every objective of the conversation the learner is in: each objective's first example.
 export function fullAnswer(runtime, learnerId) {
   const session = runtime.service.encounters.get(learnerId);
-  return runtime.service.definition(session).encounter.objectives.map((objective) => objective.accepted_examples[0]).join(' ');
+  // 2026-12-06: a follower of the void asks for nothing: any answer will do.
+  return runtime.service.definition(session).encounter.objectives.map((objective) => objective.accepted_examples[0]).join(' ') || 'Ciao, sono qui.';
 }
 
 export async function answer(runtime, learnerId, encounter, message, extra = {}) {

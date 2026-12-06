@@ -34,6 +34,34 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-12-06: a follower of the void is a duel nobody is hurt in, lore only, one answer long (the owner, no round)
+
+- **The class's game.** A follower of the void is fought as any duel: the Knight plays Word Slash and the Ninja the 3D
+  Word Pop while the reply is awaited, and the exchange (the block or the dodge, the strike) is played after it. Word
+  Hockey is gone from these meetings (`startBreath` in `client/src/components/DungeonScreen.jsx`).
+- **A black cloud for a sword.** The follower holds a churning black cloud where a sword would be (`createVoidCloud`
+  and `VOID_CLOUD` in `client/src/scene/duel.js`). A blade that meets it booms low (`AMBIENCE.sword.voidClash` in
+  `client/src/ambience.js`: a thud from 95 to 30 Hz, a ring at 82 Hz and a low rush of air) in place of the clang.
+- **No harm.** The follower's hearts are black and always whole (`.duel-side.foe.void`), and so are the player's. The
+  server gives a follower's encounter a duel that never changes (`voidDuelOf`), the client sends neither the wait
+  game's hit nor its wound, and the server refuses both ("takes no harm"). A strike is played; the follower never falls.
+- **Lore only, one answer.** A follower asks nothing of the curriculum: no objectives are picked (`followerAfter` and
+  the descent's and the finale's second conversations in `server/src/road/service.js`), the definition has none
+  (`buildRoadDefinition`), and nothing is recorded when it ends. The player's one answer ends the meeting
+  (`lightTurn` with `voidFoe` in `server/src/learning-service.js`). The narrator is told this is the last reply and
+  that the duel is fought against a cloud (`prompts/encounter/duel_void.txt`; `prompts/system/void.txt` no longer
+  speaks of an exercise). The panel says the follower asks nothing and that the answer ends the meeting.
+- **Above ground and in the Hollow.** The descent's follower is met twice, on the road and below, and both meetings are
+  fought so. The Hollow's scene hands its follower to the view (`figure` in `aesthetic/src/scene/hollow.js`), and the
+  duel and the 3D Word Pop move into the Hollow's scene while the conversation there is on (`duelBelow` in
+  `client/src/scene/roadView.js`, `setScene` in `duel.js` and `wordThrow.js`). The finale's road below has no duel
+  view: there the wait game falls back to Word Pop.
+
+Tests pass (server 780, client 598, aesthetic 155, mobile 320). A new check, `client/scripts/void-duel-check.mjs`, meets the descent's follower with the
+Knight on the road and in the Hollow: Word Slash at the follower and its cloud, the strike played, the meeting over
+after one answer, both sides' hearts at 3 of 3, no hit or wound sent. It reports no problems, as do `duel-check` and `word-throw-check`. Not seen on a phone, and
+the bass clash not heard. **Merged to `main` and deployed** on the owner's word.
+
 ## Addendum 2026-12-06: the duel's last blow, the legacy dungeons' old figures, Micromort's walk and finding (the owner, no round)
 
 - **The last blow is played.** A duel won by the wait game's last hit (`duelHit`) carried `won` without `struck`, so

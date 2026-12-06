@@ -2,9 +2,10 @@
 # right", "What grows in the void"). After every pull has been watched, one of them comes up out of the ground where
 # the player stands, through a black hole like the ones the people of the road go down into, and talks.
 #
-# Their conversation is an ordinary one (a review's objectives, the same grading, hints and waiting game), and it is
-# about the lore: what each of them lets fall is here, one meeting per pull, in order. A pull beyond the last meeting
-# is met by the last. Everything here is English and is for the model (prompts/system/void.txt), never shown to the
+# Their conversation is about the lore: what each of them lets fall is here, one meeting per pull, in order. A pull
+# beyond the last meeting is met by the last. 2026-12-06 (the owner): it asks nothing of the curriculum (no
+# objectives), ends after the player's one answer, and is fought as a duel with the class's game, the follower holding
+# a black cloud and taking no harm. Everything here is English and is for the model (prompts/system/void.txt), never shown to the
 # player as it stands; `name`, `role` and `title` are shown.
 #
 # The owner's order (2026-11-30): the first meeting gives little away and stays mysterious, but it mentions the

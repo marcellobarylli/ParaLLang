@@ -243,8 +243,9 @@ export function buildRoadDefinition({ curriculum, language, seed, node, step, ac
     : isFinale(activity) && meeting?.finale ? followerLines?.[end ? 'end' : 'follow'] ?? null : null;
   const first = character.name.split(' ')[0];
   const teaches = activity.kind === 'lesson' || activity.kind === 'repair' || activity.kind === 'unit';
-  const source = objectivesOf(curriculum, activity);
-  if (!source.length) throw new Error(`The activity ${JSON.stringify(activity)} has no objectives in this curriculum.`);
+  // 2026-12-06 (the owner): a follower of the void asks nothing of the curriculum: its conversation is lore only.
+  const source = activity.kind === 'void' ? [] : objectivesOf(curriculum, activity);
+  if (!source.length && activity.kind !== 'void') throw new Error(`The activity ${JSON.stringify(activity)} has no objectives in this curriculum.`);
   const byId = curriculum.vocabulary.byId;
   const objectives = source.map((objective, index) => {
     const forms = objective.target_vocabulary_ids.map((id) => `"${byId.get(id).target}"`).join(', ');

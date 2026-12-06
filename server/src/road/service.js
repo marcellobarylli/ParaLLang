@@ -33,9 +33,9 @@
 //             shown is pulled only by those; the next one is the road's `event` until it is seen
 //
 // Round 243: once a pull is seen, a follower of the void comes up out of the ground where the learner stands
-// (seeRoadEvent): `current` becomes a conversation of kind 'void' at `at`, { kind, pull, picks }, a review's objectives
-// asked for by an authored figure who speaks of what is under the world (content/world/void.yaml). It is put there
-// every time and is never one of the pacing's choices.
+// (seeRoadEvent): `current` becomes a conversation of kind 'void' at `at`, { kind, pull }, with an authored figure who
+// speaks of what is under the world (content/world/void.yaml). It is put there every time and is never one of the
+// pacing's choices. 2026-12-06 (the owner): it asks nothing of the curriculum (a save's old `picks` are ignored).
 //
 // Round 245: the follower of the boids, a birdwatcher (content/world/boids.yaml). At each hop, by a chance of 0.1, he
 // takes an ordinary site of the frontier (not the rails' and not a gate's): its offer becomes { kind: 'boids', meeting:
@@ -424,7 +424,7 @@ export const roadMethods = {
     if (!Array.isArray(road.walk)) road.walk = [...road.trail];
     if (road.walk.at(-1) !== at) road.walk = [...road.walk, at];
     if (!Number.isSafeInteger(road.hops)) road.hops = road.walk.length - 1;
-    if (road.current && (road.current.node !== at || (road.current.activity.kind !== 'egg' && !objectivesOf(curriculum, road.current.activity).length))) road.current = null; // round 249: an egg's objectives are its encounter's
+    if (road.current && (road.current.node !== at || (!['egg', 'void'].includes(road.current.activity.kind) && !objectivesOf(curriculum, road.current.activity).length))) road.current = null; // round 249: an egg's objectives are its encounter's; 2026-12-06: a follower has none
     // Round 255: a follower waiting from before this round, after the stitching from A2 to B1, is the descent's.
     const waiting = road.current?.activity;
     if (waiting?.kind === 'void' && !waiting.part && waiting.descent !== true && descentPull(pulledOf(road)[(waiting.pull ?? 0) - 1])) road.current = { ...road.current, activity: { ...waiting, descent: true } };
@@ -756,7 +756,8 @@ export const roadMethods = {
     const step = stored.step + 1;
     // Round 249: an easter egg is off the curriculum: the conversation counts on the road and marks nothing.
     const egg = activity.kind === 'egg';
-    const recorded = egg ? was : record(was, activity, score, step);
+    // 2026-12-06 (the owner): so is a follower of the void, whose conversation is lore only.
+    const recorded = egg || activity.kind === 'void' ? was : record(was, activity, score, step);
     const progress = streamlined ? streamlineProgress(curriculum, recorded, step) : recorded;
     const after = position(curriculum, progress);
     // Round 213 (issue #23): the conversation that takes the learner on pulls the land down at the sites of the walk:
@@ -810,11 +811,7 @@ export const roadMethods = {
     const led = isDescent(activity) ? { key: 'descent', below: 'hollow', ended: 'rise' } : isFinale(activity) ? { key: 'finale', below: 'road', ended: 'end' } : null;
     if (led) {
       result[led.key] = activity.part === led.below ? led.ended : 'follow';
-      if (activity.part !== led.below) {
-        const reviewed = composeReview(curriculum, progress, step, this.isDueObjective(envelope));
-        const picks = reviewed.length ? reviewed : followerPicks(curriculum, progress);
-        if (picks.length) envelope.road.current = { node: session.road.node, step, activity: { kind: 'void', pull: activity.pull, part: led.below, picks, handoff: handoffOf(session, definition.character.name) } };
-      }
+      if (activity.part !== led.below) envelope.road.current = { node: session.road.node, step, activity: { kind: 'void', pull: activity.pull, part: led.below, handoff: handoffOf(session, definition.character.name) } };
     }
     return result;
   },
@@ -906,21 +903,19 @@ export const roadMethods = {
   },
 
   // Round 243: what a watched pull puts at the learner's site: a follower of the void, who comes up out of the ground
-  // there. The conversation is a review's (objectives of lessons already finished). The learner is out of any old
-  // place they stood in: the follower meets them on the road. Round 255 (the owner: a follower after every stitching,
-  // with a probability of 1): it always comes. A conversation waiting at the site (never started: a pull is watched
-  // before the way on) gives way to it, and a road whose review finds nothing takes followerPicks. Only a pack
-  // without content/world/void.yaml has nobody. After the stitching from A2 to B1 it is the descent's (`descent`).
+  // there. The learner is out of any old place they stood in: the follower meets them on the road. Round 255 (the
+  // owner: a follower after every stitching, with a probability of 1): it always comes. A conversation waiting at the
+  // site (never started: a pull is watched before the way on) gives way to it. Only a pack without
+  // content/world/void.yaml has nobody. After the stitching from A2 to B1 it is the descent's (`descent`).
+  // 2026-12-06 (the owner): the conversation is lore only, with no objectives of the curriculum (it was a review's),
+  // and it ends after one turn.
   followerAfter(envelope, stored, number) {
     if (!this.content.followers) return {};
     const curriculum = this.curriculum();
     const road = this.roadOf({ ...envelope, road: stored });
-    const reviewed = composeReview(curriculum, road.progress, road.step, this.isDueObjective(envelope));
-    const picks = reviewed.length ? reviewed : followerPicks(curriculum, road.progress);
-    if (!picks.length) return {};
     const descent = descentPull(pulledOf(stored)[number - 1]);
     const finale = finalePull(pulledOf(stored)[number - 1]); // round 256
-    return { current: { node: road.at, step: road.step, activity: { kind: 'void', pull: number, picks, ...(descent ? { descent: true } : {}), ...(finale ? { finale: true } : {}) } }, dungeon: null, dungeonSite: null, narration: null };
+    return { current: { node: road.at, step: road.step, activity: { kind: 'void', pull: number, ...(descent ? { descent: true } : {}), ...(finale ? { finale: true } : {}) } }, dungeon: null, dungeonSite: null, narration: null };
   },
 
   // Round 213: the developer's jump (Settings, "Developer"): the learner is put down at a unit of the curriculum,

@@ -658,7 +658,9 @@ export function createWordThrow({ scene, camera, materials, duel, canvasRect }) 
         boards: boards.map((board) => ({ text: board.text, right: board.right, state: board.state, crossed: board.crossed === true, scale: board.sign.group.scale.x, ...project(board.pos), world: board.pos.toArray() })),
       };
     },
-    dispose() { api.stop(); scene.remove(root); },
+    /** 2026-12-06 (the owner): the game moved into another scene (the Hollow's), or back. */
+    setScene(next) { if (next && root.parent !== next) { root.parent?.remove(root); next.add(root); } },
+    dispose() { api.stop(); root.parent?.remove(root); },
   };
   return api;
 }

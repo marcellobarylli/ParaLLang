@@ -1015,7 +1015,7 @@ export function createGameStore({ api: givenApi, storage: baseStorage = browserS
       // The turn's verdict stays on the screen, its duel marked with the hit; a hit on the last heart wins.
       duelHit: async (via = 'throw') => { // 'throw' (the 3D Word Pop) or 'slash' (Word Slash)
         const { learnerId, encounter, isLoading } = get();
-        if (!learnerId || !encounter?.duel || encounter.state !== 'ongoing' || isLoading || !(encounter.duel.hearts.foe.left > 0)) return;
+        if (!learnerId || !encounter?.duel || encounter.duel.void || encounter.state !== 'ongoing' || isLoading || !(encounter.duel.hearts.foe.left > 0)) return; // 2026-12-06: a follower of the void takes no harm
         const epoch = requestEpoch;
         const version = encounter.version;
         try {
@@ -1044,7 +1044,7 @@ export function createGameStore({ api: givenApi, storage: baseStorage = browserS
       // once an answer, sent once the game is over (before any hit, which may end the conversation).
       duelWound: async () => {
         const { learnerId, encounter, isLoading } = get();
-        if (!learnerId || !encounter?.duel || encounter.state !== 'ongoing' || isLoading) return;
+        if (!learnerId || !encounter?.duel || encounter.duel.void || encounter.state !== 'ongoing' || isLoading) return; // 2026-12-06: nor deals any
         const epoch = requestEpoch;
         const version = encounter.version;
         try {

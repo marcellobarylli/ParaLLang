@@ -1,7 +1,8 @@
 // Round 243: the followers of the void. After every pull has been watched, one of them comes up out of the ground
-// where the learner stands: a conversation of kind 'void' is put at their site (service.js `followerAfter`), a
-// review's objectives asked for by an authored figure who speaks of what is under the world (content/world/void.yaml,
-// prompts/system/void.txt). It plays as any road conversation does and pulls nothing.
+// where the learner stands: a conversation of kind 'void' is put at their site (service.js `followerAfter`), with an
+// authored figure who speaks of what is under the world (content/world/void.yaml, prompts/system/void.txt). It pulls
+// nothing. 2026-12-06 (the owner): it is lore only (no objectives, nothing recorded), ends after the player's one
+// answer, and is a duel nobody is hurt in.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadGameContent } from '../src/content-loader.js';
@@ -50,7 +51,7 @@ test('the pack has the followers: one meeting a pull, the first naming the mushr
   assert.equal(PACING.hints.void, 1);
 });
 
-test('a watched pull puts a follower of the void where the learner stands, every time; their conversation is a review about the lore and pulls nothing', async (t) => {
+test('a watched pull puts a follower of the void where the learner stands, every time; their conversation is lore only and pulls nothing', async (t) => {
   const { runtime, content, provider, learnerId } = await roadRuntime(t, { streamlined: true });
   const units = content.curriculum.units;
   await talkHere(runtime, learnerId);
@@ -67,7 +68,7 @@ test('a watched pull puts a follower of the void where the learner stands, every
   assert.equal(view.road.current.kind, 'void');
   const stored = (await runtime.service.loadEnvelope(learnerId)).road.current;
   assert.deepEqual([stored.node, stored.activity.kind, stored.activity.pull], [here, 'void', 1]);
-  assert.ok(stored.activity.picks.length >= 1 && stored.activity.picks.length <= PACING.reviewObjectives);
+  assert.equal(stored.activity.picks, undefined, 'nothing of the curriculum is picked');
   // The conversation: the narrator is told who this is, what it lets fall and what it keeps back.
   const prompts = [];
   const narrate = provider.narrate.bind(provider);
@@ -83,14 +84,18 @@ test('a watched pull puts a follower of the void where the learner stands, every
   assert.match(system, /have already told this foreigner: Nothing\. This is the first of them/);
   assert.doesNotMatch(system, /THE WORLD Hub LIVES IN/, 'not the people of the road\'s block');
   assert.doesNotMatch(system, /\{\{/, 'every placeholder is filled');
-  // Its objectives are a review's: words met before, asked for without being said first, one hint each.
+  // 2026-12-06 (the owner): lore only: no objectives, and the prompt asks for no exercise.
   const definition = runtime.service.definition(runtime.service.encounters.get(learnerId));
-  assert.ok(definition.encounter.objectives.every((objective) => objective.hint_limit === 1 && !objective.recall_intent));
+  assert.deepEqual(definition.encounter.objectives, []);
+  assert.deepEqual(started.data.encounter.openObjectives, []);
+  assert.match(system, /This meeting asks nothing of the lessons/);
   assert.equal(definition.encounter.id, 'road_void_1');
   provider.narrate = narrate;
-  // Finished: it counts as a conversation, pulls nothing, and nobody waits here any more.
+  // Finished after one answer: it counts as a conversation, records nothing, pulls nothing, and nobody waits here any more.
   const before = (await runtime.service.loadEnvelope(learnerId)).road;
   const turn = await talkHere(runtime, learnerId);
+  assert.equal(turn.encounter.committedPlayerTurns ?? 1, 1);
+  assert.deepEqual((await runtime.service.loadEnvelope(learnerId)).road.progress, before.progress, 'the curriculum\'s marks are untouched');
   assert.equal(turn.roadResult.kind, 'void');
   assert.equal(turn.roadResult.worldEvent, undefined);
   view = (await road(runtime, learnerId)).data;
@@ -113,20 +118,31 @@ test('a watched pull puts a follower of the void where the learner stands, every
   assert.notEqual(view.road.current?.kind, 'void');
 });
 
-// 2026-12-05 (the owner): a follower of the void is no duel. Its encounter carries none, an answer sent with
-// `duel: true` is the plain conversation's turn, and a hit or a wound is refused.
-test('a follower of the void is a plain conversation, not a duel', async (t) => {
-  const { runtime, content, learnerId } = await roadRuntime(t, { streamlined: true });
+// 2026-12-06 (the owner): a follower of the void is fought as a duel (the class's wait game, the block and the
+// attack played out) and takes no harm: its hearts and the player's stay whole. The one answer ends it, a question
+// strikes (and does nothing), and the wait game's hit and wound are refused (the client sends neither).
+test('a follower of the void is a duel nobody is hurt in, over after one answer', async (t) => {
+  const { runtime, content, provider, learnerId } = await roadRuntime(t, { streamlined: true });
   await talkHere(runtime, learnerId);
   await pullAfter(runtime, learnerId, content.curriculum.units, 5, 1);
   const started = await startHere(runtime, learnerId);
   assert.equal(started.data.encounter.road.kind, 'void');
-  assert.equal(started.data.encounter.duel, null);
-  const turn = await answer(runtime, learnerId, started.data.encounter, 'Ciao, mi chiamo Ada.', { duel: true });
-  assert.equal(turn.assessment?.duel, undefined, 'no exchange of the duel');
-  assert.equal(turn.encounter.duel, null);
-  await assert.rejects(runtime.service.duelHit(learnerId, { encounterId: turn.encounter.id, version: turn.encounter.version, attemptId: 'hit-1' }), /no duel/);
-  await assert.rejects(runtime.service.duelWound(learnerId, { encounterId: turn.encounter.id, version: turn.encounter.version, attemptId: 'wound-1' }), /no duel/);
+  const whole = { hearts: { player: { left: 3, of: 3 }, foe: { left: 3, of: 3 } }, primed: false, void: true };
+  assert.deepEqual(started.data.encounter.duel, whole);
+  const prompts = [];
+  const narrate = provider.narrate.bind(provider);
+  provider.narrate = (messages) => { prompts.push(messages.at(-1).content); return narrate(messages); };
+  const turn = await answer(runtime, learnerId, started.data.encounter, 'Chi sei? Da dove vieni?', { duel: true });
+  provider.narrate = narrate;
+  assert.equal(turn.encounter.state, 'resolved', 'one answer ends it');
+  assert.deepEqual(turn.encounter.duel, whole, 'its hearts are all there, and so are the player\'s');
+  assert.equal(turn.assessment.duel.struck, true, 'the question strikes');
+  assert.equal(turn.assessment.duel.won, false, 'and wins nothing');
+  assert.equal(turn.assessment.duel.void, true);
+  assert.match(prompts.at(-1), /black cloud/);
+  assert.match(prompts.at(-1), /this reply is the last of the conversation/i);
+  await assert.rejects(runtime.service.duelHit(learnerId, { encounterId: turn.encounter.id, version: turn.encounter.version, attemptId: 'hit-1' }), /no harm/);
+  await assert.rejects(runtime.service.duelWound(learnerId, { encounterId: turn.encounter.id, version: turn.encounter.version, attemptId: 'wound-1' }), /no harm/);
 });
 
 test('the full pacing has its follower too, and a pull beyond the last meeting is met by the last', async (t) => {

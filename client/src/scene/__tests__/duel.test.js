@@ -4,7 +4,7 @@
 import { describe, expect, test } from 'vitest';
 import { Group, Mesh, MeshBasicMaterial, PerspectiveCamera, Scene, BoxGeometry } from 'three';
 import { createMannequin } from '@parallang/aesthetic';
-import { DUEL_CRITICAL_GAP, DUEL_SOUNDS, DUEL_TIMES, createDuel, duelLength, duelTimeline, fallenPose, foePose, playerPose } from '../duel.js';
+import { DUEL_CRITICAL_GAP, DUEL_SOUNDS, DUEL_TIMES, VOID_CLOUD, createDuel, duelLength, duelTimeline, fallenPose, foePose, playerPose } from '../duel.js';
 
 const kinds = (outcome) => duelTimeline(outcome).map((event) => event.kind);
 
@@ -199,5 +199,46 @@ describe('the exchange watched and heard', () => {
     for (let k = 0; k < 120; k += 1) duel.update(1 / 40);
     expect(sounds.map(([kind]) => kind)).toEqual(['whoosh', 'hit']);
     duel.dispose();
+  });
+});
+
+// 2026-12-06 (the owner): a follower of the void holds a black cloud, and a blade that meets it booms low.
+describe('a follower of the void', () => {
+  test('holds a black cloud in place of the sword, which churns and booms when a blade meets it', () => {
+    const scene = new Scene();
+    const camera = new PerspectiveCamera(60, 0.5, 0.3, 900);
+    camera.updateProjectionMatrix();
+    const figure = new Group();
+    figure.add(new Mesh(new BoxGeometry(0.4, 1.9, 0.4)));
+    scene.add(figure);
+    const sounds = [];
+    const duel = createDuel({ scene, camera, materials: { plain: new MeshBasicMaterial() }, frame: () => ({ width: 400, height: 800, centreX: 200, centreY: 400, viewWidth: 400, viewHeight: 800 }), onSound: (kind, delay) => sounds.push([kind, delay]) });
+    duel.setOpponent(figure, { height: 1.95, cloud: true });
+    expect(duel.state.cloud).toBe(true);
+    const held = figure.getObjectByName('duel-sword');
+    const puffs = held.children.filter((child) => child.name === 'void-cloud-puff');
+    expect(puffs).toHaveLength(VOID_CLOUD.puffs.length);
+    expect(puffs[0].material.color.getHex()).toBe(VOID_CLOUD.colour);
+    const before = puffs.map((puff) => puff.scale.x);
+    duel.setActive(true);
+    duel.play({ deflected: true, struck: true });
+    for (let k = 0; k < 120; k += 1) duel.update(1 / 40);
+    expect(puffs.map((puff) => puff.scale.x)).not.toEqual(before);
+    expect(sounds.map(([kind]) => kind)).toEqual(['whoosh', 'voidClash', 'whoosh', 'hit']);
+    // The same figure with a sword again: the cloud goes.
+    duel.setOpponent(figure, { height: 1.95 });
+    expect(duel.state.cloud).toBe(false);
+    expect(figure.getObjectByName('duel-sword').children.some((child) => child.name === 'void-cloud-puff')).toBe(false);
+  });
+
+  test('moves with the duel into another scene (the Hollow) and back', () => {
+    const scene = new Scene();
+    const below = new Scene();
+    const camera = new PerspectiveCamera(60, 0.5, 0.3, 900);
+    const duel = createDuel({ scene, camera, materials: { plain: new MeshBasicMaterial() }, frame: () => ({ width: 400, height: 800, centreX: 200, centreY: 400, viewWidth: 400, viewHeight: 800 }) });
+    duel.setScene(below);
+    expect(duel.holder.parent).toBe(below);
+    duel.setScene(scene);
+    expect(duel.holder.parent).toBe(scene);
   });
 });

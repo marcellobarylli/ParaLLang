@@ -198,7 +198,8 @@ export function buildNarrationMessages({
   }
   if (continuation) turnData.earlier_conversation = continuation.lines;
   if (playerInput !== null && earlierNarration.length) turnData.earlier_narration = earlierNarration;
-  if (duel && playerInput !== null) turnData.duel = fillTemplate(loadTemplate('encounter/duel.txt'), { enemy: { name: character.name }, language: { name: language.name }, ...duel }).trim();
+  // 2026-12-06 (the owner): a follower of the void's duel (`duel.void`): a black cloud for a sword, and no harm done.
+  if (duel && playerInput !== null) turnData.duel = fillTemplate(loadTemplate(duel.void ? 'encounter/duel_void.txt' : 'encounter/duel.txt'), { enemy: { name: character.name }, language: { name: language.name }, ...duel }).trim();
   // Round 197: the world shows after the conversation is complete, in the replies of "keep chatting"
   // (encounter/world_postscript.txt); the conversation itself is about the player. Replaces round 189's world moment.
   if (postscript && playerInput !== null) turnData.world_postscript = fillTemplate(loadTemplate('encounter/world_postscript.txt'), { enemy: { name: character.name } }).trim();
