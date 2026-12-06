@@ -4,7 +4,7 @@
 import { describe, expect, test } from 'vitest';
 import { BoxGeometry, Group, Mesh, MeshBasicMaterial, PerspectiveCamera, Scene, Vector3 } from 'three';
 import { createDuel } from '../duel.js';
-import { WORD_THROW, aimPoint, createWordThrow, crossing, flightStep, launchVelocity, newThrow, reachOf, throwSpeed } from '../wordThrow.js';
+import { WORD_THROW, aimPoint, createWordThrow, crossing, flightStep, insideAny, launchVelocity, newThrow, reachOf, throwSpeed } from '../wordThrow.js';
 
 const WORDS = [
   { id: 'ciao', target: 'ciao', meaning: 'hello' },
@@ -46,11 +46,19 @@ describe('a throw', () => {
     expect(fly(-20).pos.x).toBeLessThan(-0.3);
   });
 
-  test('the crossing of a plane is found between two steps, from its front only', () => {
-    const centre = new Vector3(0, 0, -4);
-    const normal = new Vector3(0, 0, 1);
-    expect(crossing(new Vector3(0, 0, -3.5), new Vector3(0, 0, -4.5), centre, normal)).toBeCloseTo(0.5);
-    expect(crossing(new Vector3(0, 0, -4.5), new Vector3(0, 0, -3.5), centre, normal)).toBeNull();
+  test('the crossing of a plane is found between two steps, from its front only (signed distances)', () => {
+    expect(crossing(0.5, -0.5)).toBeCloseTo(0.5);
+    expect(crossing(0.3, -0.1)).toBeCloseTo(0.75);
+    expect(crossing(-0.5, 0.5)).toBeNull();
+    expect(crossing(-0.1, -0.5)).toBeNull();
+  });
+
+  test('a point is inside a flat triangle whichever way round it is wound', () => {
+    expect(insideAny([[0, 0, 1, 0, 0, 1]], 0.2, 0.2)).toBe(true);
+    expect(insideAny([[0, 0, 0, 1, 1, 0]], 0.2, 0.2)).toBe(true);
+    expect(insideAny([[0, 0, 1, 0, 0, 1]], 0.6, 0.6)).toBe(false);
+    expect(insideAny([[5, 5, 6, 5, 5, 6], [0, 0, 1, 0, 0, 1]], 0.1, 0.1)).toBe(true);
+    expect(insideAny([], 0, 0)).toBe(false);
   });
 
   test('a game needs three words', () => {
@@ -70,7 +78,7 @@ describe('a game in a scene', () => {
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
     const figure = new Group();
-    figure.add(new Mesh(new BoxGeometry(0.4, 1.8, 0.4)));
+    figure.add(new Mesh(new BoxGeometry(0.4, 1.85, 0.4).translate(0, 0.925, 0))); // a figure standing on the ground
     figure.position.set(0, 0, -4);
     scene.add(figure);
     const materials = { plain: new MeshBasicMaterial() };
@@ -125,6 +133,26 @@ describe('a game in a scene', () => {
     expect(events.find((event) => event.kind === 'hit' || event.kind === 'miss')).toMatchObject({ kind: 'miss' });
   });
 
+  // 2026-12-06 (the owner), later: the target as it is seen: a throw hits when more than half of the shuriken is seen on
+  // the figure at the moment it reaches it, and only then. Throws swept across the figure's edge.
+  test('a hit is more than half of the shuriken seen on the figure', () => {
+    const seen = [];
+    for (let offset = 0; offset <= 90; offset += 6) {
+      const { game, events, run } = setup();
+      game.start({ words: WORDS, onEvent: (event) => events.push(event), random: () => 0.3 });
+      game.throwAt(game.state.boards.findIndex((board) => board.right), { offset });
+      run(1.5);
+      const landing = game.state.landing;
+      const kind = events.find((event) => event.kind === 'hit' || event.kind === 'miss')?.kind;
+      expect(landing, `offset ${offset}`).toBeTruthy();
+      expect(kind, `offset ${offset}: ${Math.round(landing.share * 100)}% on the figure`).toBe(landing.share > 0.5 ? 'hit' : 'miss');
+      seen.push(landing.share);
+    }
+    expect(seen[0]).toBeGreaterThan(0.95); // the middle: all of it on the figure
+    expect(seen.at(-1)).toBe(0); // well beside it: none
+    expect(seen.some((share) => share > 0.5 && share < 0.9)).toBe(true); // over the edge, more on than off: a hit
+    expect(seen.some((share) => share > 0.1 && share <= 0.5)).toBe(true); // more off than on: a miss
+  });
 
   test('the right board thrown at the placard hits: the character flinches and new words come', () => {
     const { game, events, duel, run } = setup();
@@ -156,6 +184,22 @@ describe('a game in a scene', () => {
     run(1);
     expect(game.state.boards[wrong].state).toBe('rest');
     expect(game.state.hits).toBe(0);
+  });
+
+  // 2026-12-06 (the owner's playtest): a throw beside the character went on behind it, its seal drawn over the body.
+  test('a throw that passes beside the character fades out at once, and comes back whole', () => {
+    const { game, events, run } = setup();
+    game.start({ words: WORDS, onEvent: (event) => events.push(event), random: () => 0.3 });
+    const wrong = game.state.boards.findIndex((board) => !board.right);
+    game.throwAt(wrong, { offset: 300 });
+    for (let k = 0; k < 200 && !game.state.boards[wrong].crossed; k += 1) run(0.01);
+    expect(game.state.boards[wrong].crossed).toBe(true);
+    run(WORD_THROW.behind + 0.02);
+    expect(game.state.boards[wrong].scale).toBeLessThan(0.01);
+    run(2.5);
+    expect(events.filter((event) => event.kind === 'miss').at(-1)).toMatchObject({ how: 'wide' });
+    expect(game.state.boards[wrong]).toMatchObject({ state: 'rest', crossed: false });
+    expect(game.state.boards[wrong].scale).toBeGreaterThan(0.99);
   });
 
   test('once the reply has come, the next throw is the last, hit or miss', () => {

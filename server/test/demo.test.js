@@ -69,6 +69,8 @@ test('a demo game has its conversations with the model, then Word Pop encounters
     const unitWords = new Set(unit.lessons.flatMap((lesson) => lesson.objectives.flatMap((objective) => objective.target_vocabulary_ids)));
     assert.ok(unitWords.has(pop.words[0].id));
     assert.ok(pop.words.every((word) => word.id.startsWith('c_') && word.target && word.meaning));
+    // 2026-12-06 (the owner): each with its dictionary entry, for the screen of new words before the game.
+    assert.ok(pop.words.every((word) => word.pos && word.example?.target && word.example?.english));
     assert.ok(played.finished.roadResult, 'the road takes the finish as a finished conversation');
     assert.equal(played.view.road.step, stepBefore + 1);
     assert.ok(played.finished.xpGained > 0);

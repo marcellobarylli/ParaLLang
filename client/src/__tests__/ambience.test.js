@@ -295,6 +295,31 @@ describe('rain and thunder', () => {
     for (const kind of ['whoosh', 'hit', 'critical', 'wound', 'fall']) expect(ambience.clash(kind)).toBe(true);
   });
 
+  // 2026-12-06 (the owner): the clang of blades meeting, in ten pitches picked at random.
+  test('a clang is one of ten pitches, picked at random; the other sounds keep theirs', () => {
+    expect(AMBIENCE.clangPitches).toHaveLength(10);
+    expect(new Set(AMBIENCE.clangPitches).size).toBe(10);
+    const pitches = [];
+    for (let i = 0; i < 10; i++) {
+      const scope = withNoise();
+      const ambience = createAmbience({ scope, random: () => (i + 0.5) / 10 });
+      ambience.start();
+      const context = scope.contexts[0];
+      const before = context.made.length;
+      ambience.clash('clang');
+      const made = context.made.slice(before);
+      const ring = made.find((n) => n.kind === 'oscillator');
+      pitches.push(ring.frequency.events[0][1]);
+      const band = made.find((n) => n.kind === 'source').to[0];
+      expect(band.frequency.events[0][1]).toBeCloseTo(AMBIENCE.sword.clang[1].band * AMBIENCE.clangPitches[i]);
+      const hitBefore = context.made.length;
+      ambience.clash('critical');
+      const critical = context.made.slice(hitBefore).find((n) => n.kind === 'oscillator' && n.frequency.events[0][1] === AMBIENCE.sword.critical[2].pitch);
+      expect(critical).toBeTruthy();
+    }
+    expect(pitches).toEqual(AMBIENCE.clangPitches.map((scale) => AMBIENCE.sword.clang[0].pitch * scale));
+  });
+
   // 2026-12-06 (the owner): Word Slash's race, heard: a wind that rises to the character's blow, with a step up where
   // a strike turns into a clash; a tap stops it at once.
   test('the wind-up rises to the blow with a step at the strike\'s window, and stops on a tap', () => {

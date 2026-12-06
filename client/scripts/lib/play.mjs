@@ -13,7 +13,7 @@ import { createRuntime } from '../../../server/test/helpers.js';
 const { chromium } = createRequire(import.meta.url)('playwright');
 
 export const ROOT = resolve(import.meta.dirname, '..', '..', '..');
-const DIST = join(ROOT, 'client', 'dist');
+const DIST = process.env.PARALLANG_DIST ?? join(ROOT, 'client', 'dist'); // another build, for checks run beside others
 const ORIGIN = 'https://parallang.test';
 const BASE_PATH = '/ParaLLang/';
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.glb': 'model/gltf-binary', '.webmanifest': 'application/manifest+json' };
@@ -22,11 +22,12 @@ export const DESKTOP = { viewport: { width: 1440, height: 900 }, deviceScaleFact
 
 // Round 228: `delays` holds an API path's answer back for that many milliseconds, as a model's would be; `arrived`
 // counts the answers each such path has had.
-export async function openGame({ provider, out, language = 'it', display = {}, device = PHONE, serviceOptions = {}, before = null, welcomed = true, delays = {}, launch = null }) {
+export async function openGame({ provider, out, language = 'it', display = {}, device = PHONE, serviceOptions = {}, appOptions = {}, settings = null, before = null, welcomed = true, delays = {}, launch = null }) {
   const problems = [];
   const check = (ok, text) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${text}`); if (!ok) problems.push(text); };
   const content = loadGameContent({ language });
-  const runtime = await createRuntime({ language, content, provider: provider(content), serviceOptions });
+  // 2026-12-06: `appOptions` for the server (the public demo's), `settings` in place of the page's server settings.
+  const runtime = await createRuntime({ language, content, provider: provider(content), serviceOptions, appOptions });
   // `before(runtime, content)` may play on the server first; a learner id it returns is the browser's learner.
   const learnerId = before ? await before(runtime, content) : null;
   const outDir = resolve(ROOT, out);
@@ -59,7 +60,7 @@ export async function openGame({ provider, out, language = 'it', display = {}, d
     if (welcomed && !localStorage.getItem('parallang.welcomed')) localStorage.setItem('parallang.welcomed', '1');
     if (!localStorage.getItem('parallang.display')) localStorage.setItem('parallang.display', shown);
     if (learner && !localStorage.getItem('parallang.learnerId')) localStorage.setItem('parallang.learnerId', learner);
-  }, [JSON.stringify({ serverUrl: ORIGIN, token: runtime.token }), JSON.stringify({ music: false, voices: false, breathing: false, ...display }), learnerId, welcomed]);
+  }, [JSON.stringify(settings ?? { serverUrl: ORIGIN, token: runtime.token }), JSON.stringify({ music: false, voices: false, breathing: false, ...display }), learnerId, welcomed]);
   const tap = (locator, options) => (device.hasTouch ? locator.tap(options) : locator.click(options));
   const game = {
     page, runtime, content, sent, arrived, check, problems, tap,

@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { createLearningApi } from '../api/encounter.js';
 import { loadSettings, saveSettings as persistSettings, settingsProblem, SAME_ORIGIN_API } from '../api/settings.js';
-import { CLASSES, DEFAULT_CLASS, LEVELS, clampImmersion, clampVolume, immersionOf, loadDisplay, saveDisplay, styleHeader, volumesOf, waitModeOf } from '../display.js';
+import { CLASSES, DEFAULT_CLASS, LEVELS, clampImmersion, clampVolume, VOLUME_DEFAULTS, immersionOf, loadDisplay, saveDisplay, styleHeader, volumesOf, waitModeOf } from '../display.js';
 import { CLASS_KEY, LANGUAGE_KEY, LANGUAGE_SAID_KEY, LEVEL_KEY, NEW_GAME_KEY, SHARE_KEY, SLOT_COUNT, chooseSlot, clearSlot, currentSlot, learnerOf, setSlotLanguage, slotSummaries, slottedStorage } from '../slots.js';
 import { unexploredSites } from '../dungeonModel.js';
 import { spellbookWords } from '../wordPop.js';
@@ -780,7 +780,7 @@ export function createGameStore({ api: givenApi, storage: baseStorage = browserS
       // Round 127: whether the ambient music plays.
       setMusic: (on) => set({ display: persist({ ...get().display, music: on !== false }) }),
       // Round 172: one of the Audio volumes ('master', 'music', 'effects' or 'voice'), 0 to 1.
-      setVolume: (channel, value) => set({ display: persist({ ...get().display, volume: { ...volumesOf(get().display?.volume), [channel]: clampVolume(value) } }) }),
+      setVolume: (channel, value) => set({ display: persist({ ...get().display, volume: { ...volumesOf(get().display?.volume), [channel]: clampVolume(value, VOLUME_DEFAULTS[channel]) } }) }),
       // Round 148: how much of a character's lines is in the language being learned; sent with each start and answer.
       setImmersion: (value) => set({ display: persist({ ...get().display, immersion: clampImmersion(value), immersionAuto: false }) }),
       // Round 216: the level said on the title; it sets the share of the language and takes the slider's place.

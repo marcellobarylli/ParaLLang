@@ -234,3 +234,20 @@ test('a Word Slash wound after an answer costs the player half a heart and the p
   assert.deepEqual(hearts(again.encounter), hearts(once.encounter)); // the same attempt is answered as before
   assert.equal(again.replayed, true);
 });
+
+// 2026-12-06 (the owner): in a gate (the legacy dungeons' tests) the duel ends when the character has no hearts left,
+// whatever objectives are still open; the open ones count as missed in the gate's score.
+test('a gate\'s duel is won when the character has no hearts left, with objectives still open', async (t) => {
+  const { runtime, learnerId, encounter, objectives, say } = await inDuel(t);
+  const session = runtime.service.encounters.get(learnerId);
+  session.road.activity = { ...session.road.activity, kind: 'gate' };
+  let current = encounter;
+  for (let k = 0; k < 2; k += 1) current = (await say(current, 'And you', { asked: true, answered: true })).encounter;
+  assert.deepEqual([hearts(current), current.state], [[3, 1], 'ongoing']);
+  assert.equal(current.openObjectives.length, objectives.length, 'no objective is met');
+  const last = await say(current, 'And what do you do', { asked: true, answered: true });
+  assert.deepEqual([hearts(last.encounter), last.encounter.state, last.assessment.duel.won], [[3, 0], 'resolved', true]);
+  assert.ok(last.roadResult, 'the road counts the won gate');
+  assert.equal(last.assessment.heartBonus.hearts, 3, 'the hearts kept earn the gate\'s bonus');
+  assert.equal(last.roadResult.score, 0, 'the open objectives count as missed');
+});

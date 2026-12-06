@@ -5,7 +5,7 @@
 // right one (the player's sword strikes), and once the reply is in, the last tap; then one heart each is counted.
 // 2026-12-05 (the owner): Word Slash is the default, and after the last tap the panel stays away while the answer's
 // exchange is played (the character's attack, the block, the strike back), and comes back after it. 2026-12-06: with
-// "Turn Results" flashed first; the blow lands at 2 s.
+// "Turn Results" flashed first; the blow lands at 2 s. Later: no frame of the panel between the game and "Turn Results".
 //
 //   npm run build -w client
 //   node client/scripts/word-slash-check.mjs [outDir]
@@ -106,6 +106,19 @@ await game.run(async ({ page, check, shot, tap, say, sent }) => {
 
   // The reply comes: the next tap is the last. Taps keep it from the character's blow meanwhile.
   // (A reply that comes during an exchange ends the game once the exchange is over: there is then no last tap.)
+  // 2026-12-06 (the owner): from the game's end to "Turn Results" the panel stays away: no frame shows the conversation.
+  await page.evaluate(() => {
+    const seen = { frames: 0, shown: 0 };
+    window.__gap = seen;
+    const tick = () => {
+      if (document.querySelector('.turn-results')) return;
+      const sheet = document.querySelector('section.sheet');
+      if (!document.querySelector('.word-slash') && sheet && !sheet.matches('.fighting, .throwing')) seen.shown += 1;
+      seen.frames += 1;
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
   const inPlay = () => page.waitForFunction(() => !window.__parallangRoad.wordSlash.playing || window.__parallangRoad.wordSlash.state.phase === 'play', null, { timeout: 10000 });
   for (let n = 0; n < 40; n += 1) {
     await inPlay();
@@ -122,6 +135,8 @@ await game.run(async ({ page, check, shot, tap, say, sent }) => {
   // answer answered the line, and asked nothing), the panel away; then what the turn cost (the game's wound and hit, with
   // the answer's own, one heart a side at most) blinks in the pinned hearts, then shows.
   await page.locator('.turn-results').waitFor({ timeout: 8000 });
+  const gap = await page.evaluate(() => window.__gap);
+  check(gap.shown === 0, `from the game's end to "Turn Results" the panel never shows (${gap.shown} of ${gap.frames} frames)`);
   check(await page.evaluate(() => document.querySelector('section.sheet')?.matches('.fighting')), `after the last tap "Turn Results" flashes, the panel away (${await page.locator('.turn-results').textContent()})`);
   await shot('05a-turn-results');
   await page.waitForFunction(() => window.__parallangRoad.duel.exchange, null, { timeout: 5000, polling: 16 });

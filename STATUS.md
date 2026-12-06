@@ -34,6 +34,49 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-12-06: the Ninja's hit as seen, criticals in one motion, the demo's class games, a gate won at 0 hearts (the owner, no round)
+
+- **No flash before Turn Results.** The conversation panel stays hidden from the game's end until Turn Results
+  (`fighting` in `DungeonScreen.jsx` no longer waits for the reply to settle). `word-slash-check.mjs` watches every
+  frame: 0 of 570 with the panel shown. With the old line put back it counted 7 of 352, so the watch catches the fault.
+- **The shuriken's hit is what is seen.** In the default look a throw hits when more than half of the shuriken, as
+  drawn, lies on the character's figure (`seenOn` in `client/src/scene/wordThrow.js`). A 14 × 14 grid of points on the
+  shuriken's square is tested against the figure's triangles, put on the screen once. The aim is at the chest
+  (`WORD_THROW.screen.at` 0.72). Three playtest agents threw about 1,900 shurikens:
+  - The test agreed with the exact geometry in 1175 of 1199 landings and with the drawn pixels in 200 of 203, and in
+    72 of 73 after the changes below. Every disagreement was within 0.06 of the half. The PS1 look's low resolution
+    moves what is seen by up to 0.24 on an edge, which no test of the geometry can follow.
+  - Throws at the dirt beside the feet counted as hits, through the ring of ground under the figure. The ring is now
+    its own mesh (`figure-ground`, aesthetic `wardrobe.js` and `endless.js`), which neither counts nor sways in a duel.
+  - A throw that passed beside the character flew on behind it, and its seal (drawn over everything) drifted onto the
+    body. It now fades out in 0.06 s once it is past (`WORD_THROW.behind`) and comes back whole.
+  - About 1 throw in 250 went through the character with no landing: the character's plane turned between frames.
+    The crossing is now measured against the side the shuriken was on the frame before.
+  - The test on the landing frame took a median 21 ms at a quarter of the CPU's speed. It now takes 7 ms (1.7 ms at
+    full speed).
+- **Voice at 70.** The voice volume's default is 0.7 (`VOLUME_DEFAULTS` in `client/src/display.js`). A save that held
+  the old default of 1 is moved to 0.7 once (`voiceAt70`).
+- **Criticals in one motion.** The Knight's sword sweeps across the character and back, a blow each way, 0.42 s apart.
+  The Ninja throws two shurikens 0.25 s apart (`DUEL_CRITICAL_GAP` in `client/src/scene/duel.js`).
+- **The held weapon over the weather.** The sword and the shurikens in hand are drawn in the transparent pass, after
+  water and rain, so a tree or a pond no longer covers them. A probe of the draw order finds the sword last of 109.
+- **Ten clangs.** Blades meeting in the middle clang at one of ten pitches, 0.8 to 1.2 times the old one, picked at
+  random (`AMBIENCE.clangPitches` in `client/src/ambience.js`).
+- **The demo plays the class's game.** Once the demo's spoken conversations are used up, an encounter is Word Slash
+  for the Knight and the 3D Word Pop for the Ninja, played at the character until five right answers
+  (`client/src/components/DemoRound.jsx`). A screen of the lesson's new words comes first, from the curriculum's own
+  entries: part of speech, meanings, an example and a note (`popWords` in `server/src/learning-service.js`; no model
+  is asked). The encounter's words go into the Spellbook when it is finished, so the pool grows as the road goes on.
+  The class is chosen on the title, as in the full game. Word Hockey stays where the 3D game cannot be played, and
+  for the model's own fallback. `demo-check.mjs` plays both classes through.
+- **A gate won at 0 hearts.** In a gate (the legacy dungeons' tests) the duel ends when the character has no hearts
+  left, whatever objectives are still open (`duelTurn` and `duelHit` in `server/src/learning-service.js`). The open
+  objectives count as missed in the gate's score, so a gate passes only at its usual 0.8.
+
+Tests pass (server 780, client 595, aesthetic 155, mobile 320). `word-throw-check`, `ninja-check`,
+`word-slash-check`, `duel-check`, `minigames-check` and the new `demo-check` report no problems. Checks can run on
+another build with `PARALLANG_DIST`. Not seen on a phone. **Merged to `main` and deployed** on the owner's word.
+
 ## Addendum 2026-12-06: the title reads "The Journey 2" (the owner, no round)
 
 The title screen's heading reads "The Journey 2", and its play button "Journathan Returns (again)"

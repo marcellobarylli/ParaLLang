@@ -567,15 +567,20 @@ export function createStandIn(materials, { hue = 0.1 } = {}) {
   cone(data, 0, 0, 0, 0.46, 1.5, 6, cloak, hue * 6);
   ball(data, 0, 1.52, 0, 0.19, 0.42, [0.93, 0.8, 0.66], 0.6);
   cone(data, 0, 1.68, 0, 0.3, 0.34, 6, cloak.map((v) => v * 0.6), 0.3);
-  // A ring of ground under it, so the figure reads as standing somewhere.
+  // A ring of ground under it, so the figure reads as standing somewhere. 2026-12-06: its own mesh ('figure-ground'),
+  // which a duel does not move with the figure (wardrobe.js createMannequin).
+  const ground = bucket();
   for (let k = 0; k < 6; k += 1) {
     const [a0, a1] = [(k / 6) * Math.PI * 2, ((k + 1) / 6) * Math.PI * 2];
-    tri(data, [0, 0.04, 0], [Math.cos(a1) * 0.8, 0.04, Math.sin(a1) * 0.8], [Math.cos(a0) * 0.8, 0.04, Math.sin(a0) * 0.8], [0.5, 0.42, 0.3]);
+    tri(ground, [0, 0.04, 0], [Math.cos(a1) * 0.8, 0.04, Math.sin(a1) * 0.8], [Math.cos(a0) * 0.8, 0.04, Math.sin(a0) * 0.8], [0.5, 0.42, 0.3]);
   }
   const group = new Group();
   group.name = 'stand-in';
   group.add(new Mesh(geometryFrom(data), materials.plain));
-  return { group, focus: 1.55, height: 2.02, triangles: data.positions.length / 9 };
+  const ring = new Mesh(geometryFrom(ground), materials.plain);
+  ring.name = 'figure-ground';
+  group.add(ring);
+  return { group, focus: 1.55, height: 2.02, triangles: (data.positions.length + ground.positions.length) / 9 };
 }
 
 /**

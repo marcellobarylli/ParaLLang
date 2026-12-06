@@ -59,7 +59,7 @@ export function lungeIntoAir(t) {
  * frame's height, `turn` (its spin about its own axis), `tilt` (tipped back, radians), and `held` (0 to 1: 0 once
  * thrown, until a fresh one is drawn). `guard` is the time on guard. Pure.
  */
-export function ninjaHandPose(t, { deflected = true, struck = false } = {}, guard = 0) {
+export function ninjaHandPose(t, { deflected = true, struck = false, gap = 0 } = {}, guard = 0) {
   const pose = { x: 0.004 * Math.sin(guard * 1.7), y: 0.006 * Math.sin(guard * 2.3), turn: 0.25 * Math.sin(guard * 0.9), tilt: 0.55, held: 1 };
   if (t === null) return pose;
   // Stepping aside, the hand comes in a little and up; caught by the blow, it drops.
@@ -74,15 +74,19 @@ export function ninjaHandPose(t, { deflected = true, struck = false } = {}, guar
     const NINJA_TIMES = ninjaTimes();
     // Drawn back past the ear, then flung: the hand follows through towards the character, empty.
     const back = pulse(t, DUEL_TIMES.swing - 0.1, DUEL_TIMES.swing + 0.04, NINJA_TIMES.release + 0.02);
-    const fling = pulse(t, NINJA_TIMES.release - 0.04, NINJA_TIMES.release + 0.06, NINJA_TIMES.release + 0.4);
+    // 2026-12-06 (the owner): a critical flings a second one `gap` seconds after the first, from the same hand.
+    const fling = Math.max(pulse(t, NINJA_TIMES.release - 0.04, NINJA_TIMES.release + 0.06, NINJA_TIMES.release + (gap ? gap : 0.4)),
+      gap ? pulse(t, NINJA_TIMES.release + gap - 0.08, NINJA_TIMES.release + gap + 0.04, NINJA_TIMES.release + gap + 0.4) : 0);
     pose.x += 0.08 * back - 0.22 * fling;
     pose.y += 0.16 * back + 0.06 * fling;
     pose.tilt += -0.5 * back + 0.3 * fling;
     pose.turn += 4 * smooth((t - (DUEL_TIMES.swing - 0.1)) / 0.3);
-    if (t >= NINJA_TIMES.release && t < NINJA_TIMES.redraw) pose.held = 0;
-    else if (t >= NINJA_TIMES.redraw) {
+    const last = NINJA_TIMES.release + gap; // the last one leaves the hand
+    if (gap && t >= NINJA_TIMES.release && t < NINJA_TIMES.release + 0.06) pose.held = 0; // the next one, taken up at once
+    else if (t >= last && t < NINJA_TIMES.redraw + gap) pose.held = 0;
+    else if (t >= NINJA_TIMES.redraw + gap) {
       // The fresh one comes up from below.
-      const up = smooth((t - NINJA_TIMES.redraw) / (NINJA_TIMES.drawn - NINJA_TIMES.redraw));
+      const up = smooth((t - NINJA_TIMES.redraw - gap) / (NINJA_TIMES.drawn - NINJA_TIMES.redraw));
       pose.held = up;
       pose.y -= 0.35 * (1 - up);
     }
@@ -94,9 +98,12 @@ export function ninjaHandPose(t, { deflected = true, struck = false } = {}, guar
  * Where the thrown shuriken is at `t`, 0 (left the hand) to 1 (in the character), with a little rise and fall over the
  * way; null when it is not in the air. Pure.
  */
-export function flightAt(t, { struck = false } = {}) {
+export function flightAt(t, { struck = false, gap = 0 } = {}, n = 0) {
   const NINJA_TIMES = ninjaTimes();
-  if (t === null || !struck || t < NINJA_TIMES.release) return null;
-  const k = clamp01((t - NINJA_TIMES.release) / (DUEL_TIMES.playerHit - NINJA_TIMES.release));
-  return { k, rise: 0.12 * Math.sin(Math.PI * k), landed: t >= DUEL_TIMES.playerHit };
+  // 2026-12-06 (the owner): a critical's second shuriken (n 1) flies the same way `gap` seconds behind the first.
+  if (n > 0 && !(gap > 0)) return null;
+  const late = n > 0 ? gap : 0;
+  if (t === null || !struck || t < NINJA_TIMES.release + late) return null;
+  const k = clamp01((t - NINJA_TIMES.release - late) / (DUEL_TIMES.playerHit - NINJA_TIMES.release));
+  return { k, rise: 0.12 * Math.sin(Math.PI * k), landed: t >= DUEL_TIMES.playerHit + late };
 }

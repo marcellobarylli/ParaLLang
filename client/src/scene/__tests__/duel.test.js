@@ -3,7 +3,8 @@
 // and swords put on a figure.
 import { describe, expect, test } from 'vitest';
 import { Group, Mesh, MeshBasicMaterial, PerspectiveCamera, Scene, BoxGeometry } from 'three';
-import { DUEL_SOUNDS, DUEL_TIMES, createDuel, duelLength, duelTimeline, fallenPose, foePose, playerPose } from '../duel.js';
+import { createMannequin } from '@parallang/aesthetic';
+import { DUEL_CRITICAL_GAP, DUEL_SOUNDS, DUEL_TIMES, createDuel, duelLength, duelTimeline, fallenPose, foePose, playerPose } from '../duel.js';
 
 const kinds = (outcome) => duelTimeline(outcome).map((event) => event.kind);
 
@@ -120,7 +121,55 @@ describe('the exchange watched and heard', () => {
     expect(duelLength({ struck: true })).toBeGreaterThan(DUEL_TIMES.playerHit + 0.3);
     expect(duelLength({ struck: true, won: true })).toBeGreaterThan(DUEL_TIMES.fall + 0.6);
     expect(duelLength({ struck: true, won: true })).toBeLessThanOrEqual(DUEL_TIMES.end);
-    expect(duelLength({ struck: true, critical: true })).toBeGreaterThan(duelLength({ struck: true }) + 0.5); // two blows
+    // 2026-12-06 (the owner): a critical's two blows in one exchange: the sword's sweep back, or two shurikens 0.25 s apart.
+    expect(duelLength({ struck: true, critical: true })).toBeCloseTo(duelLength({ struck: true }) + DUEL_CRITICAL_GAP.sword);
+    expect(duelLength({ struck: true, critical: true }, 'shuriken')).toBeCloseTo(duelLength({ struck: true }) + 0.25);
+  });
+
+  // 2026-12-06 (the owner): a critical is one flowing motion: down across to the left through the character (the first
+  // blow), then straight back across to the right (the second, 0.42 s later), and back to guard; never back to guard
+  // between the two.
+  test('a critical\'s sword cuts across and sweeps back the other way in one motion', () => {
+    const outcome = { deflected: true, struck: true, critical: true, gap: DUEL_CRITICAL_GAP.sword };
+    const first = playerPose(DUEL_TIMES.playerHit + 0.04, outcome);
+    const between = playerPose(DUEL_TIMES.playerHit + 0.04 + DUEL_CRITICAL_GAP.sword / 2, outcome);
+    const second = playerPose(DUEL_TIMES.playerHit + DUEL_CRITICAL_GAP.sword + 0.04, outcome);
+    const guard = playerPose(null, outcome);
+    expect(first.x).toBeLessThan(guard.x - 0.3); // the cut: to the left
+    expect(second.x).toBeGreaterThan(guard.x + 0.15); // the sweep back: to the right
+    expect(Math.sign(first.roll - guard.roll)).toBe(-Math.sign(second.roll - guard.roll)); // the blade leans the other way
+    expect(between.push).toBeGreaterThan(0.2); // still out at the character between the blows, not back on guard
+    expect(playerPose(DUEL_TIMES.playerHit + DUEL_CRITICAL_GAP.sword + 0.6, outcome).push).toBeLessThan(0.01); // back on guard
+    expect(duelTimeline(outcome).filter((event) => event.kind === 'strike').map((event) => event.at)).toEqual([DUEL_TIMES.playerHit, DUEL_TIMES.playerHit + DUEL_CRITICAL_GAP.sword]);
+  });
+
+  // 2026-12-06 (the owner): the first-person weapons are drawn after everything, the transparent pass's water and rain
+  // too (three.js draws the transparent after the opaque, whatever the renderOrder).
+  // 2026-12-06 (the owner): the ring of ground under a figure stays on the ground; moved with the figure in a duel it was
+  // a platform stuck to its feet.
+  test('a duelling figure moves without its ring of ground', () => {
+    const scene = new Scene();
+    const camera = new PerspectiveCamera(60, 0.5, 0.3, 900);
+    const made = createMannequin({ plain: new MeshBasicMaterial() }, { seed: 3 });
+    scene.add(made.group);
+    const duel = createDuel({ scene, camera, materials: { plain: new MeshBasicMaterial() }, frame: () => ({ width: 400, height: 800, centreX: 200, centreY: 400, viewWidth: 400, viewHeight: 800 }) });
+    duel.setOpponent(made.group, { height: made.height });
+    const ring = made.group.getObjectByName('figure-ground');
+    expect(ring.parent).toBe(made.group); // not in the rig
+    expect(duel.foe.body.getObjectByName('figure-ground')).toBeUndefined();
+    expect(duel.foe.body.children.length).toBeGreaterThan(0); // the body is
+    duel.dispose();
+  });
+
+  test('the held sword and shuriken are drawn last: in the transparent pass, after the water and the rain', () => {
+    const scene = new Scene();
+    const camera = new PerspectiveCamera(60, 0.5, 0.3, 900);
+    const duel = createDuel({ scene, camera, materials: { plain: new MeshBasicMaterial() }, frame: () => ({ width: 400, height: 800, centreX: 200, centreY: 400, viewWidth: 400, viewHeight: 800 }) });
+    const held = [];
+    duel.holder.traverse((object) => { if (object.isMesh && object.renderOrder === 1000) held.push(object); });
+    expect(held.length).toBeGreaterThanOrEqual(2); // the sword and the shuriken
+    for (const mesh of held) expect([mesh.material.transparent, mesh.material.depthTest, mesh.material.depthWrite, mesh.material.opacity]).toEqual([true, false, false, 1]);
+    duel.dispose();
   });
 
   test('each event of an exchange is heard once: the lunge\'s whoosh, the clang of the block, the strike, the fall', () => {

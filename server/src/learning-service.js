@@ -126,7 +126,6 @@ const DUEL_EXCHANGE = Object.freeze({
 const DUEL_ENDING = Object.freeze({
   on: 'End on one question for the player, about them: your next thrust.',
   beaten: 'That was your last heart: you are beaten. Yield with good grace, in character, say goodbye warmly, and ask nothing more.',
-  gate_beaten: 'You have no hearts left, but this is a gate: it holds until the player has done everything it asks. Stay on your feet somehow and end on one question that leads to what is still open.',
   light_last: 'You have one heart left: if the player asked you a question in this answer, you are beaten: yield with good grace, say goodbye warmly and ask nothing more. Otherwise end on one question for the player, about them: your next thrust.',
 });
 // Round 159: the save's `told` keeps a character's revelation under this prefix and the encounter's id.
@@ -1237,7 +1236,14 @@ export class LearningService {
     const add = (id) => {
       const entry = this.lookup.get(id);
       if (!entry || words.has(id) || words.size >= POP_WORDS || !entry.accepted_translations?.length) return;
-      words.set(id, { id, target: entry.target, meaning: entry.accepted_translations[0], meanings: [...entry.accepted_translations] });
+      // 2026-12-06 (the owner): with the word list's own entry (its part of speech, example and note), for the demo's
+      // screen of new words before its game. No model is asked: the curriculum's words were written with these.
+      words.set(id, {
+        id, target: entry.target, meaning: entry.accepted_translations[0], meanings: [...entry.accepted_translations],
+        ...(entry.part_of_speech ? { pos: entry.part_of_speech } : {}),
+        ...(entry.example ? { example: { target: entry.example.target, english: entry.example.english } } : {}),
+        ...(entry.note ? { note: entry.note } : {}),
+      });
     };
     // Critique 1.4: an authored encounter (an egg, the market) has its own words in its vocabulary files.
     for (const objective of definition.encounter.objectives) for (const id of objective.target_vocabulary_ids ?? []) add(id);
@@ -1825,8 +1831,7 @@ export class LearningService {
       const definition = this.definition(current);
       const before = duelOf(current).hearts;
       const foeLeft = Math.max(0, before.foe.left - DUEL_GAME_HEART); // 2026-12-06 (the owner): half a heart
-      const remaining = definition.encounter.objectives.filter((objective) => !(current.passedObjectiveIds ?? []).includes(objective.id));
-      const resolved = foeLeft === 0 && (!isGateSession(current) || remaining.length === 0);
+      const resolved = foeLeft === 0; // 2026-12-06 (the owner): in a gate too
       const timestamp = nowIso(this.clock);
       const stagedEnvelope = clone(envelope);
       const stagedEncounter = { ...clone(current), foeHits: DUEL_HEARTS - foeLeft, duelHitTurn: current.committedPlayerTurns, version: current.version + 1, state: resolved ? 'resolved' : 'ongoing' };
@@ -2018,7 +2023,9 @@ export class LearningService {
     const foeLeft = Math.max(0, before.hearts.foe.left - (critical ? DUEL_CRITICAL : struck ? 1 : 0));
     const primedAfter = primedNow && !critical;
     const playerLeft = before.hearts.player.left - heartsLost;
-    const resolved = foeLeft === 0 && (!gate || remaining.length === 0);
+    // 2026-12-06 (the owner): the duel ends when the character has no hearts left, in a gate too (the legacy
+    // dungeons), whatever objectives are still open.
+    const resolved = foeLeft === 0;
     const heartBonus = gate && resolved ? { hearts: playerLeft, of: DUEL_HEARTS, xp: gateBonusOf(Math.floor(playerLeft)), full: playerLeft === DUEL_HEARTS } : null;
     const correctionText = typeof assessment.correction === 'string' ? assessment.correction.trim().replace(/\s+/g, ' ').slice(0, CORRECTION_MAX_LENGTH) : '';
     const corrected = correctionText !== '' && !sameLetters(correctionText, message);
@@ -2067,7 +2074,7 @@ export class LearningService {
         decision,
         ambientEntries: definition.ambientEntries,
         ...this.sceneExtras(definition, current.known, current.weather),
-        duel: { exchange, foe: foeLeft, player: playerLeft, ending: resolved ? DUEL_ENDING.beaten : foeLeft === 0 ? DUEL_ENDING.gate_beaten : DUEL_ENDING.on },
+        duel: { exchange, foe: foeLeft, player: playerLeft, ending: resolved ? DUEL_ENDING.beaten : DUEL_ENDING.on },
       }), definition, this.ratioFor(nextTurns, definition, current.ratioBonus ?? 0, current.immersion ?? null));
       const evidence = assessment.objective_results.flatMap((result) => result.vocabulary_evidence.map((item) => ({
         objectiveId: result.objective_id, vocabularyId: item.vocabulary_id, quality: item.effective_quality, passed: result.passed,
