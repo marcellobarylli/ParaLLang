@@ -64,8 +64,11 @@ test('everything the Dockerfile copies is in the Docker build context', () => {
     expect(existsSync(resolve(root, source)), source).toBe(true);
     expect(ignored(source), `${source} is excluded by .dockerignore`).toBe(false);
   }
-  expect(ignored('aesthetic/src/index.js')).toBe(true);
-  expect(ignored('client/src/App.jsx')).toBe(true);
+  // The game guide (2026-12-06) reads the client's and the 3D scenes' source in the image; their other files stay out.
+  expect(ignored('aesthetic/src/index.js')).toBe(false);
+  expect(ignored('aesthetic/index.html')).toBe(true);
+  expect(ignored('client/src/App.jsx')).toBe(false);
+  expect(ignored('client/public')).toBe(true);
   expect(ignored('server/node_modules/express/index.js')).toBe(true);
 });
 
