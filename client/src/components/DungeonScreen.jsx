@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import DungeonView, { preloadLevel } from './DungeonView.jsx';
 import RoadView from './RoadView.jsx';
 import { CurriculumChip, CurriculumPanel, FinaleCaption, HubCard, WelcomeCard, RoadCaption, RoadMap, RoadResolved, positionLine, useWeather } from './Road.jsx';
@@ -28,6 +29,7 @@ import SaveSlots from './SaveSlots.jsx';
 import GameGuide from './GameGuide.jsx';
 import PartyPanel, { inParty } from './PartyPanel.jsx';
 import { dockInsets } from '../scene/insets.js';
+import { duelLength } from '../scene/duel.js';
 import { ROAD_NAME } from '../atlas.js';
 import Narration, { hasNarration } from './Narration.jsx';
 import { introAhead } from '../intros.js';
@@ -585,10 +587,31 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
   // show the whole turn's count at once.
   const [settling, setSettling] = useState(false);
   const settle = async (work) => { setSettling(true); try { await work(); } finally { setSettling(false); } };
-  const breathingNow = breath === 'breathing' || breath === 'invaders' || breath === 'pop' || breath === 'throw' || breath === 'slash';
+  // 2026-12-06 (the owner), later: the answer's exchange is back, after the wait game. Once the reply is in, the game is
+  // over and its hits and wounds are with the server, "Turn Results" flashes (TURN_RESULTS_MS, TurnResults), then the
+  // exchange is played in the 3D view while the panel stays away (`fighting`, for duelLength's seconds): the block or
+  // the dodge (an answer), or the blow that gets through; the strike or the throw after a question, a critical as one;
+  // the fall. Then the panel comes back and the hearts the turn cost blink (PinnedHearts).
+  const fightBeat = fightPendingOf(state);
+  const fightReady = !breath && !isLoading && !settling && fightBeat !== null;
+  const [fightPhase, setFightPhase] = useState(null); // null | 'results' | 'fight'
+  const fightSeconds = duelLength(assessment?.duel ?? {});
+  useEffect(() => {
+    if (!fightReady) return undefined;
+    setFightPhase('results');
+    let fightTimer = null;
+    const resultsTimer = setTimeout(() => {
+      setFightPhase('fight');
+      state.startFight?.(fightBeat);
+      fightTimer = setTimeout(() => state.endFight?.(fightBeat), fightSeconds * 1000);
+    }, TURN_RESULTS_MS);
+    return () => { clearTimeout(resultsTimer); clearTimeout(fightTimer); setFightPhase(null); state.endFight?.(fightBeat); };
+  }, [fightReady, fightBeat]);
+  const fighting = fightReady; // from the game's end to the exchange's
+  const breathingNow = breath === 'breathing' || breath === 'invaders' || breath === 'pop' || breath === 'throw' || breath === 'slash' || fighting;
   useEffect(() => { state.setBreathingNow?.(breathingNow); return () => state.setBreathingNow?.(false); }, [breathingNow]);
   const shownKeyRef = useRef(lineKey);
-  if (!breath) shownKeyRef.current = lineKey;
+  if (!breath && !fighting) shownKeyRef.current = lineKey;
   const shownKey = shownKeyRef.current;
   // Round 235 (the owner): a reply in an open conversation is read aloud only once the player has scrolled the text
   // to its bottom. After an answer the panel brings the correction to its top (below), and a voice starting then
@@ -614,6 +637,8 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
   const resolved = encounter?.state === 'resolved';
   // Round 257: an encounter played as Word Pop (the demo's spoken conversations used up, or the model unavailable).
   const pop = encounter?.pop ?? null;
+  // 2026-12-06 (the owner): a duel with no hearts left on the player's side is lost; it is started again (BeatenNote).
+  const beaten = Boolean(encounter?.duel) && !pop && encounter.state === 'ongoing' && encounter.duel.hearts.player.left === 0;
   // Round 242: a gate of the curriculum is always strict, with its own hearts (none left, it goes on all the same).
   const gate = encounter?.gate === true;
   const chatting = resolved && state.chatKey !== null && state.chatKey === chatKeyOf(encounter); // round 174
@@ -687,7 +712,7 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
     pin.current = { top: element.scrollTop, until: 0 }; // as far as the text allows
   }, [shownKey, encounter?.id, follow]);
   return (
-    <section className={`sheet${breath === 'breathing' ? ' breathing' : ''}${breath === 'pop' || (pop && !resolved) ? ' popping' : ''}${breath === 'throw' || breath === 'slash' ? ' throwing' : ''}`} aria-label={party ? `${name}, your party` : road ? road.title : site?.name ?? 'Conversation'} style={height === null ? undefined : { '--sheet-h': `${height}px` }}>
+    <section className={`sheet${breath === 'breathing' ? ' breathing' : ''}${breath === 'pop' || (pop && !resolved) ? ' popping' : ''}${breath === 'throw' || breath === 'slash' ? ' throwing' : ''}${fighting ? ' fighting' : ''}`} aria-label={party ? `${name}, your party` : road ? road.title : site?.name ?? 'Conversation'} style={height === null ? undefined : { '--sheet-h': `${height}px` }}>
       {/* Round 132: the panel drags from the top bar's edge down to this strip alone. */}
       <SheetHandle height={height} onHeight={onHeight} />
       <header className="sheet-header">
@@ -701,7 +726,7 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
         )}
       </header>
       {/* 2026-12-06 (the owner): both sides' hearts, pinned to the top of the panel; a turn's losses blink, then show. */}
-      {encounter?.duel && !pop && <PinnedHearts duel={encounter.duel} name={name} encounterId={encounter.id} ongoing={encounter.state === 'ongoing'} hold={Boolean(breath) || isLoading || settling} />}
+      {encounter?.duel && !pop && <PinnedHearts duel={encounter.duel} name={name} encounterId={encounter.id} ongoing={encounter.state === 'ongoing'} hold={Boolean(breath) || isLoading || settling || fighting || fightBeat !== null} />}
       <div className="sheet-scroll" ref={scrollRef}>
         {encounter?.demo && !pop && <p className="demo-note">Demo: {encounter.demo.left} of {encounter.demo.limit} spoken conversations left after this one.</p>}
         {pop ? <PopNote pop={pop} name={name} resolved={resolved} failed={Boolean(state.error) && !isLoading} onRetry={() => state.finishPop({ popped: pop.goal })} /> : <DialoguePanel encounter={encounter} language={language} weapon={classEntry(state.heroClass).weapon} minimalist={minimalistOn(state.display)} isLoading={isLoading} onHelp={state.revealHelp} onSpeak={speaker.supported ? speakLine : null} onSayWord={voicesOn && speaker.supported ? sayWord : null} beginner={gate || state.display?.beginner !== false} light={!gate && state.display?.light === true}
@@ -747,7 +772,9 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
           : <button type="button" className="secondary-button chat-on" onClick={state.keepChatting} disabled={isLoading}>Keep chatting with {name} and you might learn a secret</button>)}
       </div>
       {/* Round 174: a complete conversation can go on as a chat that changes nothing. */}
-      {(!resolved || chatting) && !pop && (
+      {/* 2026-12-06 (the owner): a player out of hearts is beaten and starts the conversation again. */}
+      {beaten && !fighting && fightBeat === null && <BeatenNote name={name} weapon={classEntry(state.heroClass).weapon} disabled={isLoading || encounterLoading} onRestart={party ? state.restartParty : road ? state.restartRoadConversation : state.restartSite} />}
+      {(!resolved || chatting) && !pop && !beaten && (
         <InputBar value={state.draft} onChange={state.setDraft} onSend={(text) => { speaker.stop(); if (String(text ?? '').trim()) startBreath(); state.sendMessage(text); }} name={name} loading={isLoading} disabled={isLoading || encounterLoading || !encounter}
           listener={listener} language={language} onListen={() => speaker.stop()} />
       )}
@@ -761,6 +788,48 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
       {breath === 'slash' && <WordSlash game={slashRef?.current} ready={!isLoading} name={name} onWind={onWind} languageName={state.language?.name ?? 'the language'} load={state.loadWaitWords} seen={state.popSeen} onPop={state.markPopped}
         onDone={(score) => { setBreath(null); settle(async () => { if (score?.wounds > 0) await state.duelWound?.(); if (score?.hits > 0) await state.duelHit?.('slash'); }); }} onFail={() => setBreath('pop')} />}
       {breath === 'pop' && <WordPop ready={!isLoading} name={name} load={state.loadWaitWords} seen={state.popSeen} onPop={state.markPopped} onDone={() => setBreath(null)} onEmpty={meditate} />}
+      {fightPhase === 'results' && fighting && createPortal(<TurnResults duel={assessment?.duel} name={name} weapon={classEntry(state.heroClass).weapon} />, document.body)}
+    </section>
+  );
+}
+
+/**
+ * 2026-12-05 (the owner): the beat whose exchange of the duel is still to be seen (its id), or null: a verdict of a duel
+ * (not Word Pop) that the page has not yet played in full (`foughtBeat`). 2026-12-06: back, played after the wait game.
+ */
+export function fightPendingOf(state) {
+  const id = state.beat?.id ?? null;
+  if (id === null || id === state.foughtBeat) return null;
+  if (!state.encounter?.duel || state.encounter.pop || !state.assessment?.duel) return null;
+  return id;
+}
+
+// 2026-12-06 (the owner): how long "Turn Results" is shown before the exchange is played, in ms.
+export const TURN_RESULTS_MS = 1200;
+
+/** 2026-12-06 (the owner): "Turn Results", flashed over the view after the wait game: what the answer did, in a line or two. */
+export function TurnResults({ duel, name, weapon = 'sword' }) {
+  const ninja = weapon === 'shuriken';
+  const lines = [];
+  if (duel) {
+    lines.push(duel.deflected ? (ninja ? 'You dodged the blow' : 'You blocked the blow') : `${name}'s blow got through`);
+    if (duel.struck) lines.push(duel.critical ? (ninja ? 'Critical throw!' : 'Critical strike!') : ninja ? 'Your shuriken struck' : 'Your strike landed');
+    if (duel.won) lines.push(`${name} is beaten`);
+  }
+  return (
+    <div className="turn-results" role="status" aria-live="polite">
+      <strong>Turn Results</strong>
+      {lines.map((line) => <span key={line}>{line}</span>)}
+    </div>
+  );
+}
+
+/** 2026-12-06 (the owner): no hearts left: the conversation is started again. */
+function BeatenNote({ name, weapon = 'sword', disabled = false, onRestart }) {
+  return (
+    <section className="beaten-note" role="status">
+      <p>{weapon === 'shuriken' ? `${name} caught you. You have no hearts left.` : `${name}'s blade got through. You have no hearts left.`}</p>
+      <button type="button" className="primary-button big-button" onClick={onRestart} disabled={disabled}>Start the conversation again</button>
     </section>
   );
 }
@@ -961,14 +1030,20 @@ export default function DungeonScreen({ useStore, speech = browserSpeech(), ambi
   // that gets through flashes the screen red once (`wounds` counts them).
   const [wounds, setWounds] = useState(0);
   const duelEncounter = state.encounter && !state.encounter.pop && state.encounter.duel ? state.encounter : null;
-  // 2026-12-06 (the owner): only the wait games are played in the view; the answer's exchange (the lunge, the parry or
-  // the blow, the strike, the fall) is not. The swords are drawn while the conversation goes on, and a primed critical
-  // shows on the player's blade.
+  // 2026-12-06 (the owner), later: the answer's exchange is played again, after the wait game and "Turn Results" (the
+  // sheet's fight, fightPendingOf): the lunge, the block or the dodge or the blow that gets through, the strike or the
+  // throw, the fall. While it waits the character neither strikes nor falls; while it is fought the weapons stay
+  // drawn, though the duel is already won. A primed critical shows on the player's blade.
   const weapon = classEntry(state.heroClass).weapon; // 2026-12-06 (the owner): the class's weapon
+  const lastDuel = state.assessment?.duel ?? null;
+  const fightNow = state.fightBeat !== null && state.fightBeat !== undefined && state.fightBeat === state.beat?.id;
+  const fightHeld = !fightNow && fightPendingOf(state) !== null;
   const duelView = useMemo(() => (duelEncounter ? {
-    on: true, weapon, active: duelEncounter.state === 'ongoing', down: false,
-    primed: duelEncounter.state === 'ongoing' && duelEncounter.duel.primed === true,
-  } : null), [duelEncounter?.id, duelEncounter?.state, duelEncounter?.duel?.primed, weapon]);
+    on: true, weapon, active: duelEncounter.state === 'ongoing' || fightNow,
+    down: duelEncounter.state === 'resolved' && duelEncounter.duel.hearts.foe.left === 0 && !fightHeld,
+    primed: duelEncounter.state === 'ongoing' && duelEncounter.duel.primed === true, pending: fightHeld,
+    ...(lastDuel && fightNow ? { beatId: state.beat?.id ?? null, deflected: lastDuel.deflected !== false, struck: lastDuel.struck === true, won: lastDuel.won === true, critical: lastDuel.critical === true } : {}),
+  } : null), [duelEncounter?.id, duelEncounter?.state, duelEncounter?.duel?.hearts.foe.left, duelEncounter?.duel?.primed, weapon, lastDuel, state.beat?.id, fightNow, fightHeld]);
   // 2026-12-05 (the owner): the duel's sounds, on the Effects volume.
   const onDuelSound = (kind, delay) => { if (audioWanted && volume.effects > 0) ambience.clash?.(kind, delay); };
   // 2026-12-06 (the owner): Word Slash's rising wind while the character winds up; null stops it.

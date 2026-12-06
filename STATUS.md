@@ -34,6 +34,40 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-12-06: Turn Results and the exchange after the game; one heart a side a turn; beaten, start again (the owner, no round)
+
+The owner: the animations back for the turn's results, a turn that costs each side one heart at most, the deflect
+within 2 s, and a conversation started again when the player's hearts run out.
+
+- **Turn Results, then the exchange.** Once the reply is in, the wait game is over and its wound and hit are with the
+  server, "Turn Results" flashes over the view for 1.2 s (`TURN_RESULTS_MS`, `TurnResults` in `DungeonScreen.jsx`)
+  with what the answer did: blocked or dodged, or the blow got through; the strike, the shuriken or the critical; the
+  character beaten. Then the answer's exchange is played in the 3D view with the panel away (`.sheet.fighting`, for
+  `duelLength`'s seconds): the Knight's block or the Ninja's dodge, the blow that gets through (with the red flash),
+  the strike or the thrown shuriken, the critical, the fall. Then the panel is back and the hearts the turn cost
+  blink (`PinnedHearts` holds while the fight is pending). The store's `fightBeat`, `foughtBeat`, `startFight` and
+  `endFight` and `fightPendingOf` are back. The view keeps the camera stepped in from the game's end to the exchange
+  (`setDuel`'s `pending`). No banner is shown in the text.
+- **One heart a side a turn.** A turn (the answer and the wait game played while its reply was awaited) costs each
+  side one heart at most (`server/src/learning-service.js`). An answer that lets the blow through spends the turn's
+  wound (`duelWoundTurn`); a question that strikes spends its hit (`duelHitTurn`), so Word Slash's wound or hit, or the
+  3D Word Pop's hit, counts only on a side the answer did not already cost. A critical costs one heart as any strike
+  (`DUEL_CRITICAL` is 1); it is still seen and named as a critical. The rules under the objectives say so.
+- **The deflect within 2 s.** Word Slash's blow lands at 2 s (`SLASH_WINDOWS.hit`, was 2.5 s); a strike is still
+  within 1 s. The border's step up is at half way (`index.css`).
+- **Beaten, start again.** A player with no hearts left is beaten: the reply box gives way to a note and "Start the
+  conversation again" (`BeatenNote`), which calls the same restart as Start over. The server refuses a duel's answer
+  and a hit from a player with no hearts (`DUEL_LOST`).
+
+Tests pass (server 778, client 580, aesthetic 155, mobile 320). `duel-check.mjs` is rewritten for it: each turn flashes
+Turn Results with the panel away, plays the exchange (the blow through with the red flash, the block and strike, the
+critical) and then blinks the turn's hearts; the critical takes one heart; two answers that answer nothing take the
+last hearts, the note offers the restart, and the conversation starts again with three each. `word-slash-check.mjs`
+sees Turn Results, the block, and the game's wound and hit blink 1 and 1, with the blow at 2 s. `ninja-check.mjs`
+sees the dodge and the thrown shuriken after the game, and one heart of the character's blink (the thrown word's hit
+capped). `word-throw-check.mjs` and `minigames-check.mjs` pass. **Not seen on a phone.** **Merged to `main` and
+deployed** on the owner's word.
+
 ## Addendum 2026-12-06: the Ninja leaps back for its game (the owner, no round)
 
 The owner: the zoom fix was right, but the 3D Word Pop (the Ninja's game) was a better challenge from the old

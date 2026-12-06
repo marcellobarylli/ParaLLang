@@ -1,8 +1,9 @@
 // 2026-12-05 (the owner): the encounter as a sword duel. The character's line is its attack. An answer that does not
 // answer it lets the thrust through (a heart); one in English blocks it; one in the language blocks it and primes a
-// critical. A question the player asks is the player's attack: one heart, or two when it is in the language and a
+// critical. A question the player asks is the player's attack: one heart, a critical when it is in the language and a
 // critical is primed; one question an answer at most. Three hearts each; the duel is won when the character has none
-// left. The judge is tolerant: an objective met with slips closes (as corrected) and costs nothing. The web client
+// left. 2026-12-06 (the owner): a turn costs each side one heart at most (a critical too), and a player out of hearts
+// starts the conversation again. The judge is tolerant: an objective met with slips closes (as corrected) and costs nothing. The web client
 // asks for the duel with each answer (`duel: true`).
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
@@ -91,7 +92,7 @@ test('the parry needs every point of the line addressed: one missed costs a hear
   assert.deepEqual([hearts(empty.encounter), empty.assessment.duel.deflected], [[2, 3], true]);
 });
 
-test('a question in the language strikes twice when a critical is primed, once otherwise, and spends the prime', async (t) => {
+test('a question in the language is a critical when one is primed, and spends the prime; a turn costs one heart at most', async (t) => {
   const { provider, encounter, say } = await inDuel(t);
   const plain = await say(encounter, 'Sì. E tu', { answered: true, askedItalian: true }); // answered in English terms, asked in Italian: no prime
   assert.deepEqual([hearts(plain.encounter), plain.assessment.duel.critical], [[3, 2], false]);
@@ -100,27 +101,36 @@ test('a question in the language strikes twice when a critical is primed, once o
   const english = await say(primed.encounter, 'Where do you live', { answered: true, asked: true }); // a question in English: one heart, the prime kept
   assert.deepEqual([hearts(english.encounter), english.assessment.duel.critical, english.encounter.duel.primed], [[3, 1], false, true]);
   const critical = await say(english.encounter, 'Sto bene, e tu come stai', { italian: true, askedItalian: true });
-  assert.deepEqual([hearts(critical.encounter), critical.assessment.duel.critical, critical.encounter.state], [[3, 0], true, 'resolved']);
-  assert.match(turnData(provider).duel, /critical blow that cost you two hearts/);
+  assert.deepEqual([hearts(critical.encounter), critical.assessment.duel.critical, critical.encounter.state, critical.encounter.duel.primed], [[3, 0], true, 'resolved', false]);
+  assert.match(turnData(provider).duel, /critical blow that cost you a heart/);
 });
 
 test('an answer and a question both in the language, from no prime, are a critical at once', async (t) => {
   const { encounter, say } = await inDuel(t);
   const turn = await say(encounter, 'Sto bene, e tu come stai', { italian: true, askedItalian: true });
-  assert.deepEqual([hearts(turn.encounter), turn.assessment.duel.critical, turn.encounter.duel.primed], [[3, 1], true, false]);
+  assert.deepEqual([hearts(turn.encounter), turn.assessment.duel.critical, turn.encounter.duel.primed], [[3, 2], true, false]);
 });
 
-test('three questions win, one an answer at most, past the third reply; a player out of hearts fights on', async (t) => {
+test('three questions win, one an answer at most, past the third reply', async (t) => {
   const { encounter, say } = await inDuel(t, { serviceOptions: { exchangeLimit: 3 } });
   let current = encounter;
-  for (let k = 0; k < 4; k += 1) current = (await say(current, 'banana', {})).encounter; // four answers that answer nothing
-  assert.deepEqual(hearts(current), [0, 3]);
-  assert.equal(current.state, 'ongoing', 'neither the third reply nor no hearts ends a duel');
-  for (let k = 0; k < 2; k += 1) current = (await say(current, 'Where do you live', { asked: true })).encounter;
-  assert.deepEqual([hearts(current), current.state], [[0, 1], 'ongoing']);
+  for (let k = 0; k < 2; k += 1) current = (await say(current, 'banana', {})).encounter; // two answers that answer nothing
+  assert.deepEqual(hearts(current), [1, 3]);
+  for (let k = 0; k < 2; k += 1) current = (await say(current, 'Where do you live', { asked: true, answered: true })).encounter;
+  assert.deepEqual([hearts(current), current.state], [[1, 1], 'ongoing'], 'the third reply does not end a duel');
   const last = await say(current, 'And what do you do', { asked: true, answered: true });
-  assert.deepEqual([hearts(last.encounter), last.encounter.state, last.assessment.duel.won], [[0, 0], 'resolved', true]);
+  assert.deepEqual([hearts(last.encounter), last.encounter.state, last.assessment.duel.won], [[1, 0], 'resolved', true]);
   assert.ok(last.roadResult, 'the road counts the won duel');
+});
+
+// 2026-12-06 (the owner): hearts run out, the conversation is started again.
+test('a player out of hearts is beaten: no answer and no hit counts until the conversation is started again', async (t) => {
+  const { runtime, learnerId, encounter, say } = await inDuel(t);
+  let current = encounter;
+  for (let k = 0; k < 3; k += 1) current = (await say(current, 'banana', {})).encounter;
+  assert.deepEqual([hearts(current), current.state], [[0, 3], 'ongoing']);
+  await assert.rejects(say(current, 'Where do you live', { asked: true }), /no hearts left/);
+  await assert.rejects(runtime.service.duelHit(learnerId, { encounterId: current.id, version: current.version, attemptId: randomUUID() }), /no hearts left/);
 });
 
 test('the narrator is told the character is beaten on its last heart', async (t) => {
@@ -160,16 +170,18 @@ test('without the duel the turn is as before', async (t) => {
 });
 
 // 2026-12-05 (the owner): a hit in the 3D Word Pop costs the character one more heart, once an answer.
-test('a Word Pop hit after an answer costs one more heart, once an answer, and wins on the last heart', async (t) => {
+test('a Word Pop hit after an answer costs one more heart, once an answer and not after a strike, and wins on the last heart', async (t) => {
   const { runtime, learnerId, encounter, say } = await inDuel(t);
   const hit = (current) => runtime.service.duelHit(learnerId, { encounterId: current.id, version: current.version, attemptId: randomUUID() });
   await assert.rejects(hit(encounter), /only after an answer/);
   const first = await say(encounter, 'Where do you live', { answered: true, asked: true });
   assert.deepEqual(hearts(first.encounter), [3, 2]);
-  const struck = await hit(first.encounter);
+  await assert.rejects(hit(first.encounter), /had its hit/, 'the question struck: the turn has cost the character its heart');
+  const quiet = await say(first.encounter, 'Rome', { answered: true });
+  const struck = await hit(quiet.encounter);
   assert.deepEqual([hearts(struck.encounter), struck.assessment.duel.hit, struck.encounter.state], [[3, 1], true, 'ongoing']);
   await assert.rejects(hit(struck.encounter), /had its hit/);
-  await assert.rejects(hit(first.encounter), /changed in another tab/);
+  await assert.rejects(hit(quiet.encounter), /changed in another tab/);
   const second = await say(struck.encounter, 'banana', {});
   const won = await hit(second.encounter);
   assert.deepEqual([hearts(won.encounter), won.assessment.duel.won, won.encounter.state], [[2, 0], true, 'resolved']);
@@ -178,22 +190,26 @@ test('a Word Pop hit after an answer costs one more heart, once an answer, and w
 });
 
 // 2026-12-05 (the owner): a wrong tap in Word Slash lets the character's blow through: one heart, once an answer.
-test('a Word Slash wound after an answer costs the player a heart and the primed critical, once an answer', async (t) => {
+test('a Word Slash wound after an answer costs the player a heart and the primed critical, once an answer and not after a blow', async (t) => {
   const { runtime, learnerId, encounter, say } = await inDuel(t);
   const wound = (current) => runtime.service.duelWound(learnerId, { encounterId: current.id, version: current.version, attemptId: randomUUID() });
   const hit = (current) => runtime.service.duelHit(learnerId, { encounterId: current.id, version: current.version, attemptId: randomUUID() });
   await assert.rejects(wound(encounter), /only after an answer/);
-  const first = await say(encounter, 'Where do you live', { answered: true, asked: true });
-  assert.deepEqual(hearts(first.encounter), [3, 2]);
+  const first = await say(encounter, 'Abito a Roma', { italian: true });
+  assert.deepEqual([hearts(first.encounter), first.encounter.duel.primed], [[3, 3], true]);
   const hurt = await wound(first.encounter);
-  assert.deepEqual([hearts(hurt.encounter), hurt.assessment.duel.wound, hurt.assessment.duel.heartLost, hurt.encounter.state], [[2, 2], true, true, 'ongoing']);
+  assert.deepEqual([hearts(hurt.encounter), hurt.assessment.duel.wound, hurt.assessment.duel.heartLost, hurt.encounter.state], [[2, 3], true, true, 'ongoing']);
   assert.equal(hurt.encounter.duel.primed, false);
   await assert.rejects(wound(hurt.encounter), /had its wound/);
   // The same answer's hit still counts after its wound (WordSlash.jsx sends the wound first).
   const struck = await hit(hurt.encounter);
-  assert.deepEqual(hearts(struck.encounter), [2, 1]);
+  assert.deepEqual(hearts(struck.encounter), [2, 2]);
+  // An answer that let the blow through has cost the player its heart this turn: the game's wound costs nothing more.
+  const missed = await say(struck.encounter, 'banana', {});
+  assert.deepEqual(hearts(missed.encounter), [1, 2]);
+  await assert.rejects(wound(missed.encounter), /had its wound/);
   const replayId = randomUUID();
-  const second = await say(struck.encounter, 'banana', {});
+  const second = await say(missed.encounter, 'Rome', { answered: true });
   const once = await runtime.service.duelWound(learnerId, { encounterId: second.encounter.id, version: second.encounter.version, attemptId: replayId });
   const again = await runtime.service.duelWound(learnerId, { encounterId: second.encounter.id, version: second.encounter.version, attemptId: replayId });
   assert.deepEqual(hearts(again.encounter), hearts(once.encounter)); // the same attempt is answered as before

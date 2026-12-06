@@ -71,7 +71,7 @@ export function foePose(t, { deflected = true, struck = false, won = false, crit
   }
   // The player's strike: knocked back, leaning away, turned aside.
   if (struck) {
-    // 2026-12-05: a critical (two hearts) knocks the character further and longer.
+    // 2026-12-05: a critical knocks the character further and longer (2026-12-06: it costs one heart, as any strike).
     const hurt = pulse(t, DUEL_TIMES.playerHit, DUEL_TIMES.playerHit + 0.09, DUEL_TIMES.playerHit + (won ? 0.3 : critical ? 0.95 : 0.75)) * (critical ? 1.6 : 1);
     pose.x -= 0.28 * hurt;
     pose.lean += 0.42 * hurt;

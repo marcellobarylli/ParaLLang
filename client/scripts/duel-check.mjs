@@ -3,8 +3,10 @@
 // sword and the player one in first person. No answer lets the character's blow through (a heart lost); an answer in
 // English blocks it, and a question in English strikes once; the answer in Italian primes a critical, and a question in
 // Italian lands it (two hearts), which beats the character.
-// 2026-12-06 (the owner): the answer's exchange is not played in the view, and there is no banner and no red flash. Both
-// sides' hearts are pinned to the top of the panel; what a turn cost blinks there three times, then shows as lost.
+// 2026-12-06 (the owner): both sides' hearts are pinned to the top of the panel; what a turn cost blinks there three
+// times, then shows as lost. Later the same day: the answer's exchange is played again after the reply: "Turn Results"
+// flashes, the exchange is fought in the view with the panel away, then the hearts blink. A turn costs each side one
+// heart at most, a critical too. A player with no hearts left starts the conversation again.
 //
 //   npm run build -w client
 //   node client/scripts/duel-check.mjs [outDir]
@@ -34,38 +36,55 @@ await game.run(async ({ page, check, shot, tap, say, runtime }) => {
   const replies = () => page.locator('.dialogue-panel article.npc-message').count();
   const foe = () => page.evaluate(() => document.querySelector('.duel-bar .duel-side.foe')?.getAttribute('aria-label'));
   const blinking = (side) => page.locator(`.duel-bar .duel-side${side === 'foe' ? '.foe' : ':not(.foe)'} .heart.blinking`).count();
-  // One answer: sent, the reply in, nothing played in the view; the hearts it cost blink, then show as lost.
-  const turn = async (text, { player = 0, foe: theirs = 0, picture = null } = {}) => {
+  // One answer: sent, the reply in; "Turn Results", the exchange in the view with the panel away, then the hearts it
+  // cost blink and show as lost.
+  const turn = async (text, { player = 0, foe: theirs = 0, deflected = true, struck = false, critical = false, picture = null } = {}) => {
     const before = await replies();
     await say(text);
-    await page.waitForFunction((n) => document.querySelectorAll('.dialogue-panel article.npc-message').length > n, before, { timeout: 60000 });
+    await page.locator('.turn-results').waitFor({ timeout: 60000 });
+    const results = await page.locator('.turn-results').textContent();
+    check(await page.evaluate(() => document.querySelector('section.sheet')?.matches('.fighting')), `"Turn Results" flashes, the panel away (${results})`);
+    if (picture) await shot(`${picture}-results`);
+    await page.waitForFunction(() => window.__parallangRoad.duel.exchange, null, { timeout: 5000, polling: 16 });
+    const exchange = await page.evaluate(() => window.__parallangRoad.duel.exchange);
+    check(exchange.deflected === deflected && exchange.struck === struck && (exchange.critical === true) === critical, `then the exchange is played: ${JSON.stringify(exchange)}`);
+    await page.waitForTimeout(450);
+    if (!deflected) check(await page.locator('.duel-wound').count() > 0, 'the blow that gets through flashes red');
+    if (picture) await shot(`${picture}-exchange`);
+    await page.waitForFunction((n) => document.querySelectorAll('.dialogue-panel article.npc-message').length > n && !document.querySelector('section.sheet')?.matches('.fighting'), before, { timeout: 8000 });
     if (player || theirs) await page.waitForFunction(() => document.querySelectorAll('.duel-bar .heart.blinking').length > 0, null, { timeout: 3000 });
-    const seen = { player: await blinking('player'), foe: await blinking('foe'), exchange: await page.evaluate(() => window.__parallangRoad.duel.exchange), flash: await page.locator('.duel-wound').count(), banner: await page.locator('.duel-line').count() };
+    const seen = { player: await blinking('player'), foe: await blinking('foe'), banner: await page.locator('.duel-line').count() };
     if (picture) await shot(picture);
-    check(seen.player === player && seen.foe === theirs, `"${text}": ${player} of your hearts and ${theirs} of theirs blink (${seen.player}, ${seen.foe})`);
-    check(seen.exchange === null && seen.flash === 0 && seen.banner === 0, 'no exchange played in the view, no red flash, no banner');
+    check(seen.player === player && seen.foe === theirs, `"${text}": after the exchange ${player} of your hearts and ${theirs} of theirs blink (${seen.player}, ${seen.foe})`);
+    check(seen.banner === 0, 'no banner');
     await page.waitForTimeout(1700);
     check(await page.locator('.duel-bar .heart.blinking').count() === 0, 'the blinking is over after three blinks');
   };
 
   // No answer: the blow gets through.
-  await turn('...', { player: 1, picture: '02-heart-blinks' });
+  await turn('...', { player: 1, deflected: false, picture: '02-heart-blinks' });
   check((await hearts()).some((label) => label === 'You: 2 of 3 hearts'), `then shown as lost (${(await hearts()).join(', ')})`);
 
   // An answer in English blocks; a question in English strikes once.
-  await turn('I am fine, how are you', { foe: 1 });
+  await turn('I am fine, how are you', { foe: 1, struck: true });
   check((await hearts()).some((label) => label === 'You: 2 of 3 hearts'), `no heart lost to the English answer (${(await hearts()).join(', ')})`);
   check(/2 of 3/.test(await foe() ?? ''), `the character loses one heart (${await foe()})`);
 
-  // An answer in Italian that leaves a point of the line unanswered (the scripted judge marks "altrove" so): a heart.
-  await turn('Sto bene altrove', { player: 1 });
-  check((await hearts()).some((label) => label === 'You: 1 of 3 hearts'), `a point left unanswered costs a heart (${(await hearts()).join(', ')})`);
-
-  // The full answer in Italian and a question in Italian: primed, and the critical lands at once (two hearts).
+  // The full answer in Italian and a question in Italian: primed, and the critical lands at once: one heart, as a turn
+  // costs each side one at most.
   const learnerId = await page.evaluate(() => localStorage.getItem('parallang.learnerId'));
   const session = runtime.service.encounters.get(learnerId);
   const full = runtime.service.definition(session).encounter.objectives.map((objective) => objective.accepted_examples[0]).join(' ');
-  await turn(`${full} E tu come stai`, { foe: 2, picture: '03-critical-two-hearts-blink' });
-  check(/0 of 3/.test(await foe() ?? ''), `the critical takes the last two hearts (${await foe()})`);
-  await shot('04-won-panel');
+  await turn(`${full} E tu come stai`, { foe: 1, struck: true, critical: true, picture: '03-critical' });
+  check(/1 of 3/.test(await foe() ?? ''), `the critical takes one heart (${await foe()})`);
+
+  // Two answers that answer nothing: the last heart goes, and the conversation is started again.
+  await turn('...', { player: 1, deflected: false });
+  await turn('...', { player: 1, deflected: false });
+  await page.locator('.beaten-note').waitFor({ timeout: 5000 });
+  check(await page.locator('.input-bar textarea, textarea[aria-label="Your response"]').count() === 0, 'out of hearts: no reply box');
+  await shot('04-beaten');
+  await tap(page.getByRole('button', { name: 'Start the conversation again' }));
+  await page.waitForFunction(() => [...document.querySelectorAll('.duel-bar .duel-side')].some((side) => side.getAttribute('aria-label') === 'You: 3 of 3 hearts'), null, { timeout: 60000 });
+  check(true, 'the conversation starts again with three hearts each');
 });

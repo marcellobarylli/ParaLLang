@@ -4,7 +4,8 @@
 // three answers are buttons at the bottom. The check taps a wrong one (the character's blow gets through), then the
 // right one (the player's sword strikes), and once the reply is in, the last tap; then one heart each is counted.
 // 2026-12-05 (the owner): Word Slash is the default, and after the last tap the panel stays away while the answer's
-// exchange is played (the character's attack, the block, the strike back), and comes back after it.
+// exchange is played (the character's attack, the block, the strike back), and comes back after it. 2026-12-06: with
+// "Turn Results" flashed first; the blow lands at 2 s.
 //
 //   npm run build -w client
 //   node client/scripts/word-slash-check.mjs [outDir]
@@ -45,7 +46,7 @@ await game.run(async ({ page, check, shot, tap, say, sent }) => {
   await page.waitForTimeout(500);
   await shot('01-word-and-answers');
 
-  // 2026-12-06: a screenshot here takes longer than the race's 2.5 s: the taps wait for fresh words.
+  // 2026-12-06: a screenshot here takes longer than the race's 2 s: the taps wait for fresh words.
   const fresh = async () => {
     await page.waitForFunction(() => { const st = window.__parallangRoad.wordSlash.state; return st.phase === 'play' && st.elapsed < 0.6; }, null, { timeout: 10000 });
     return state();
@@ -77,7 +78,7 @@ await game.run(async ({ page, check, shot, tap, say, sent }) => {
   // 2026-12-06 (the owner): the race. Words left untapped: the character's blow lands by itself at the window's end.
   await page.waitForFunction(() => window.__parallangRoad.wordSlash.state.phase === 'play', null, { timeout: 10000 });
   const windows = (await state()).windows;
-  check(windows?.slash === 1 && windows?.hit === 2.5, `the windows of a short word at the default level: strike within ${windows?.slash} s, clash within ${windows?.hit} s`);
+  check(windows?.slash === 1 && windows?.hit === 2, `the windows of a short word at the default level: strike within ${windows?.slash} s, clash within ${windows?.hit} s`);
   check(await page.locator('.word-slash-edge:not(.over)').count() === 1, 'the border swells while the character winds up');
   const edgeAt = async (seconds) => {
     await page.waitForFunction((t) => window.__parallangRoad.wordSlash.state.elapsed > t, seconds, { timeout: 4000 });
@@ -87,10 +88,10 @@ await game.run(async ({ page, check, shot, tap, say, sent }) => {
   };
   const soft = await edgeAt(0.8); // the game's clock, which the border follows (2026-12-06: the strike's window is 1 s)
   await shot('04a-border-strike-window');
-  const strong = await edgeAt(2.3);
+  const strong = await edgeAt(1.85);
   await shot('04b-border-clash-window');
   const spread = (shadow) => Number((/(\d+(?:\.\d+)?)px\s*(?:inset)?\s*$/.exec(shadow.replace(/rgba?\([^)]*\)/, '').trim()) ?? [])[1] ?? NaN);
-  console.log(`     border at 0.8 s: ${soft}; at 2.3 s: ${strong}`);
+  console.log(`     border at 0.8 s: ${soft}; at 1.85 s: ${strong}`);
   check(spread(strong) > 2 * spread(soft), `it has swelled by the clash's window (${spread(soft)} px to ${spread(strong)} px)`);
   check(await page.locator('.word-slash-clock').count() === 0, 'no clock on the screen');
   const late = await page.waitForFunction(() => (window.__wordSlashEvents ?? []).some((event) => event.kind === 'wound' && event.late), null, { timeout: 6000 }).then(() => true, () => false);
@@ -101,7 +102,7 @@ await game.run(async ({ page, check, shot, tap, say, sent }) => {
   await page.waitForFunction(() => window.__parallangRoad.wordSlash.state.elapsed > 1.4, null, { timeout: 4000 });
   s = await state();
   if (s.phase === 'play') await tap(buttons.nth(s.options.findIndex((option) => option.right)));
-  check((await state()).clashes === 1, 'a right tap between 1 s and 2.5 s: the blades clash');
+  check((await state()).clashes === 1, 'a right tap between 1 s and 2 s: the blades clash');
 
   // The reply comes: the next tap is the last. Taps keep it from the character's blow meanwhile.
   // (A reply that comes during an exchange ends the game once the exchange is over: there is then no last tap.)
@@ -117,10 +118,19 @@ await game.run(async ({ page, check, shot, tap, say, sent }) => {
     if (s.phase === 'play') await tap(buttons.nth(s.options.findIndex((option) => option.right)));
   } else console.log('     the reply came during an exchange: the game ended with it');
   await page.waitForFunction(() => !document.querySelector('.word-slash'), null, { timeout: 10000 });
-  // 2026-12-06 (the owner): no exchange after the game: the panel is back at once, and what the turn cost (the game's
-  // wound and hit, with the answer's own) blinks in the pinned hearts, then shows.
-  check(await page.evaluate(() => !document.querySelector('section.sheet')?.matches('.fighting')), 'after the last tap the panel is back at once: no exchange played');
+  // 2026-12-06 (the owner): after the game "Turn Results" flashes and the answer's exchange is played (the block: the
+  // answer answered the line, and asked nothing), the panel away; then what the turn cost (the game's wound and hit, with
+  // the answer's own, one heart a side at most) blinks in the pinned hearts, then shows.
+  await page.locator('.turn-results').waitFor({ timeout: 8000 });
+  check(await page.evaluate(() => document.querySelector('section.sheet')?.matches('.fighting')), `after the last tap "Turn Results" flashes, the panel away (${await page.locator('.turn-results').textContent()})`);
+  await shot('05a-turn-results');
+  await page.waitForFunction(() => window.__parallangRoad.duel.exchange, null, { timeout: 5000, polling: 16 });
+  const exchange = await page.evaluate(() => window.__parallangRoad.duel.exchange);
+  check(exchange.deflected === true && exchange.struck === false, `then the answer's exchange: the block (${JSON.stringify(exchange)})`);
+  await page.waitForTimeout(400);
+  await shot('05b-exchange-block');
   await page.waitForFunction(() => document.querySelectorAll('.duel-bar .heart.blinking').length > 0, null, { timeout: 8000 });
+  check(await page.evaluate(() => !document.querySelector('section.sheet')?.matches('.fighting')), 'the panel is back after the exchange');
   const blinks = await page.evaluate(() => ({ player: document.querySelectorAll('.duel-bar .duel-side:not(.foe) .heart.blinking').length, foe: document.querySelectorAll('.duel-bar .duel-side.foe .heart.blinking').length }));
   await shot('05-hearts-blink');
   check(blinks.player === 1 && blinks.foe === 1, `the turn's losses blink together: one of yours, one of theirs (${blinks.player}, ${blinks.foe})`);

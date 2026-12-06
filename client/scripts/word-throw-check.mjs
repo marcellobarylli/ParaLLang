@@ -173,7 +173,9 @@ await game.run(async ({ page, check, shot, tap, say, sent }) => {
   await page.waitForFunction(() => !window.__parallangRoad.wordThrow.state.playing, null, { timeout: 20000 });
   check(true, 'the last throw, a miss, ends the game');
   await page.waitForFunction(() => !document.querySelector('.word-throw'), null, { timeout: 5000 });
-  await page.waitForTimeout(2300); // 2026-12-06: the hearts lost blink three times before they show
+  // 2026-12-06: "Turn Results", the answer's exchange, then the hearts lost blink three times before they show.
+  await page.waitForFunction(() => !document.querySelector('section.sheet')?.matches('.fighting'), null, { timeout: 10000 });
+  await page.waitForTimeout(2300);
   const hitSent = sent.filter((entry) => entry.path === '/api/encounter/duel-hit').length;
   check(hitSent === 1, `the hit is sent once (${hitSent})`);
   const heartsAfter = await foeHearts();

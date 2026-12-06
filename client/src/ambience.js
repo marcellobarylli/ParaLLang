@@ -362,7 +362,7 @@ export function createAmbience({ scope = typeof window !== 'undefined' ? window 
       if (!windows || !context.createBufferSource || !context.createBiquadFilter) return false;
       try {
         const now = context.currentTime;
-        const [slash, hit] = [Math.max(0.1, Number(windows.slash) || 1), Math.max(0.2, Number(windows.hit) || 2.5)];
+        const [slash, hit] = [Math.max(0.1, Number(windows.slash) || 1), Math.max(0.2, Number(windows.hit) || 2)];
         live.noise ??= live.rain?.buffer ?? noise(context);
         const source = context.createBufferSource();
         source.buffer = live.noise;

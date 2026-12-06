@@ -50,7 +50,7 @@ export function DuelHearts({ name, language, ongoing = true, weapon = 'sword' })
   const ninja = weapon === 'shuriken';
   return (
     <div className="duel-hearts">
-      <small className="duel-rules">{ninja ? '✴' : '⚔'} Answer {name} to {ninja ? 'dodge' : 'block'}; in {language?.name ?? 'the language'}, it primes a critical. Ask {name} a question to {ninja ? 'throw a shuriken' : 'strike'}; in {language?.name ?? 'the language'}, with a critical primed, it strikes twice.</small>
+      <small className="duel-rules">{ninja ? '✴' : '⚔'} Answer {name} to {ninja ? 'dodge' : 'block'}; in {language?.name ?? 'the language'}, it primes a critical. Ask {name} a question to {ninja ? 'throw a shuriken' : 'strike'}; in {language?.name ?? 'the language'}, with a critical primed, it lands a critical. A turn costs each side one heart at most.</small>
     </div>
   );
 }

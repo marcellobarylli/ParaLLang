@@ -398,6 +398,8 @@ export function createGameStore({ api: givenApi, storage: baseStorage = browserS
       closedObjectives: 0,
       chatKey: null, // round 174: chatKeyOf the complete conversation the player keeps chatting in
       beat: null,
+      fightBeat: null, // 2026-12-06 (the owner): the beat whose exchange of the duel is being watched now
+      foughtBeat: null, // and the last one watched to its end
       draft: '',
       pendingInput: null,
       isLoading: false,
@@ -817,6 +819,9 @@ export function createGameStore({ api: givenApi, storage: baseStorage = browserS
       setCloaks: (on) => set({ display: persist({ ...get().display, cloaks: on === true }) }), // 2026-12-05
       setDev: (on) => set({ display: persist({ ...get().display, dev: on === true }) }), // round 213: developer mode
       // Round 214: the breathing while a reply is on its way.
+      // 2026-12-06 (the owner): the panel stays away while an answer's exchange of the duel is played (EncounterSheet).
+      startFight: (id) => { if (get().fightBeat !== id) set({ fightBeat: id }); },
+      endFight: (id) => { if (get().fightBeat === id || get().foughtBeat !== id) set({ fightBeat: get().fightBeat === id ? null : get().fightBeat, foughtBeat: id }); },
       setBreathingNow: (on) => { if (get().breathingNow !== (on === true)) set({ breathingNow: on === true }); }, // while it is drawn: nothing is written over it
       setBreathing: (on) => {
         set({ display: persist({ ...get().display, breathing: on !== false }) });
@@ -1023,7 +1028,7 @@ export function createGameStore({ api: givenApi, storage: baseStorage = browserS
           set({
             encounter: result.encounter, spellbook: withSpellbook(result.spellbook), assessment,
             xpGained: (get().xpGained ?? 0) + (Number.isInteger(result.xpGained) ? result.xpGained : 0), levelUp: levelUp || get().levelUp,
-          }); // no new beat: the exchange is not played again; a beaten character sinks where it stands
+          }); // no new beat: the answer's exchange, played after the game, ends with the character beaten
           if (!resolved) return;
           if (result.encounter.road) { await get().roadFinished(result, learnerId); return; }
           backup(learnerId);

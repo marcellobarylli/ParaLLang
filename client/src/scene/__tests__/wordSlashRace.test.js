@@ -36,8 +36,8 @@ const rightOf = (slash) => slash.state.options.findIndex((option) => option.righ
 
 describe('Word Slash, the race', () => {
   test('the windows are the owner\'s, the same for everyone; the wind-up eases in to the blow', () => {
-    expect(SLASH_WINDOWS).toEqual({ slash: 1, hit: 2.5 });
-    expect(slashWindows()).toEqual({ slash: 1, hit: 2.5 });
+    expect(SLASH_WINDOWS).toEqual({ slash: 1, hit: 2 });
+    expect(slashWindows()).toEqual({ slash: 1, hit: 2 });
     expect(windupAt(0, 2.5)).toBe(0);
     expect(windupAt(2.5, 2.5)).toBe(1);
     expect(windupAt(1.25, 2.5)).toBeCloseTo(0.5, 6);

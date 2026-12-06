@@ -424,7 +424,8 @@ test('a Word Pop encounter is finished like a conversation, and the road goes on
 });
 
 // 2026-12-05 (the owner): the duel, as the page plays it: every answer is an exchange. An answer that answers nothing
-// costs a heart; one in English blocks; one in Italian primes a critical, and a question in Italian then strikes twice.
+// costs a heart; one in English blocks; one in Italian primes a critical, and a question in Italian then is a critical
+// (2026-12-06: one heart, as a turn costs each side one at most).
 // A word thrown home in the 3D Word Pop costs the character one more heart.
 test('a duel on the road: a heart lost, a block in English, a thrown word, a critical, and the road goes on', async () => {
   const server = createRoadServer({ duel: true });
@@ -446,7 +447,11 @@ test('a duel on the road: a heart lost, a block in English, a thrown word, a cri
   await s().duelHit(); // one an answer
   expect(s().encounter.duel.hearts.foe.left).toBe(2);
   await s().sendMessage(`${server.fullAnswer(s().learnerId)} E tu, come stai?`);
-  expect(s().assessment.duel).toMatchObject({ deflected: true, inLanguage: true, struck: true, critical: true, won: true });
+  // 2026-12-06 (the owner): a turn costs a side one heart at most, a critical too.
+  expect(s().assessment.duel).toMatchObject({ deflected: true, inLanguage: true, struck: true, critical: true, won: false });
+  expect(s().encounter.duel.hearts.foe.left).toBe(1);
+  await s().sendMessage(`${server.fullAnswer(s().learnerId)} E tu, come stai?`);
+  expect(s().assessment.duel).toMatchObject({ deflected: true, struck: true, won: true });
   expect(s().encounter.state).toBe('resolved');
   expect(s().encounter.duel.hearts).toEqual({ player: { left: 2, of: 3 }, foe: { left: 0, of: 3 } });
   await vi.waitFor(() => expect(s().road.current).toBe(null));

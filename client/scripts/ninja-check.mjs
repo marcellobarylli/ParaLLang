@@ -1,8 +1,8 @@
 // 2026-12-06 (the owner): the Ninja. The built client in headless Chromium at phone size, against the server with a
 // scripted judge (RoadProvider) whose replies are held back, as a model's are. A game whose class is the Ninja: the
 // player holds a shuriken, not a sword; an answer in a duel opens Word Pop 3D (the Ninja's game) with shurikens for
-// answers. 2026-12-06 (the owner): no exchange follows the reply (no dodge, no thrown shuriken: the answer's exchange is
-// not played); the heart the thrown word took blinks in the hearts pinned to the top of the panel. The menu's Class
+// answers. 2026-12-06 (the owner), later: after the game "Turn Results" flashes and the exchange follows (the dodge, the
+// thrown shuriken); one heart of the character's blinks in the hearts pinned to the top of the panel (one a side a turn). The menu's Class
 // names the Ninja, and Settings offers no mini game.
 // 2026-12-06 (the owner): the Ninja needs distance: for the game the camera leaps back (leap.js) to 9 m in an arc,
 // with the placard grown to keep its size on the screen, and leaps forward again once the game is over.
@@ -81,14 +81,29 @@ await game.run(async ({ page, check, shot, tap, say }) => {
   await page.waitForFunction(() => window.__parallangRoad.director.back === 0, null, { timeout: 3000 });
   check(true, 'once the game is over the camera leaps forward again');
 
-  // 2026-12-06 (the owner): no exchange after the game: no dodge, no thrown shuriken. What the turn cost the character
-  // blinks, summed: the question's strike ("how are you") and the thrown word's hit, two hearts.
+  // 2026-12-06 (the owner), later: after the game "Turn Results" flashes and the answer's exchange is played: the dodge,
+  // and the shuriken thrown for the question. A turn costs the character one heart at most: the question's strike
+  // ("how are you") takes it, and the thrown word's hit counts for nothing more.
+  await page.locator('.turn-results').waitFor({ timeout: 8000 });
+  const results = await page.locator('.turn-results').textContent();
+  check(/dodged/.test(results) && /shuriken struck/.test(results), `"Turn Results" flashes (${results})`);
+  await shot('03b-turn-results');
+  await page.waitForFunction(() => window.__parallangRoad.duel.exchange, null, { timeout: 5000, polling: 16 });
+  let dodged = 0;
+  let thrown = false;
+  for (let n = 0; n < 40; n += 1) {
+    d = await duel();
+    dodged = Math.max(dodged, d.dodge ?? 0);
+    thrown = thrown || Boolean(d.thrown);
+    if (!d.exchange) break;
+    if (n === 8) await shot('03c-dodge');
+    await page.waitForTimeout(60);
+  }
+  check(dodged > 0.1 && thrown, `then the exchange: the dodge (${dodged.toFixed(2)}) and the thrown shuriken (${thrown})`);
   const blinked = await page.waitForFunction(() => document.querySelectorAll('.duel-bar .duel-side.foe .heart.blinking').length > 0, null, { timeout: 8000, polling: 16 }).then(() => page.locator('.duel-bar .duel-side.foe .heart.blinking').count(), () => 0);
   console.log('     bar:', await page.evaluate(() => [...document.querySelectorAll('.duel-bar .duel-side')].map((side) => `${side.getAttribute('aria-label')} [${side.querySelectorAll('.heart.blinking').length} blinking]`).join(' | ')), 'hits sent:', game.sent.filter((entry) => entry.path === '/api/encounter/duel-hit').length);
   await shot('04-heart-blinks');
-  check(blinked === 2, `the question's strike and the thrown word's hit blink together in the pinned bar (${blinked} hearts)`);
-  d = await duel();
-  check(d.exchange === null && !(d.dodge > 0.1) && !d.thrown, `no exchange played after the reply (exchange ${JSON.stringify(d.exchange)}, dodge ${d.dodge}, thrown ${d.thrown})`);
+  check(blinked === 1, `one heart of theirs blinks: the strike's, the thrown word's hit capped (${blinked} hearts)`);
 
   // The menu's Class, and no mini game in Settings.
   await page.waitForTimeout(2500);

@@ -155,7 +155,7 @@ export function createRoadView(canvas, { seed, spacing = 1, pulled = [], ruins: 
   const wordThrow = createWordThrow({ scene: world.scene, camera, materials: world.materials, duel, canvasRect: () => canvas.getBoundingClientRect() });
   // 2026-12-05 (the owner): Word Slash: a tap on the right word strikes the character, a wrong one lets its blow through.
   const wordSlash = createWordSlash({ materials: world.materials, duel });
-  const duelWanted = { on: false, active: false, beatId: null, down: false, weapon: null };
+  const duelWanted = { on: false, active: false, beatId: null, down: false, weapon: null, pending: false };
   // 2026-12-06 (the owner): the menu's Minigames. A 3D game practised is played at the character at the player's site;
   // where nobody stands there, at a figure made for it (`sparring`, a mannequin dressed at random), dropped after.
   const practice = { on: false, weapon: null };
@@ -751,7 +751,7 @@ export function createRoadView(canvas, { seed, spacing = 1, pulled = [], ruins: 
     director.frame({ share: freeRect(insets, size.width, size.height).height / size.height, tilt: Boolean(lookSource) && !lookSource.idle }); // round 259: a mouse's look sways until dragged
     // 2026-12-06 (the owner): in a fight (Word Slash, the 3D Word Pop, an exchange played) the camera steps in.
     // 2026-12-06 (the owner): the 3D Word Pop (the Ninja's game) leaps back instead (leap.js); an exchange waits until it has landed.
-    director.fight((duelWanted.on || practice.on) && !cine && !fin && (wordSlash.playing || wordThrow.playing || Boolean(duel.state.exchange)), { back: wordThrow.playing });
+    director.fight((duelWanted.on || practice.on) && !cine && !fin && (wordSlash.playing || wordThrow.playing || Boolean(duel.state.exchange) || (duelWanted.on && duelWanted.pending)), { back: wordThrow.playing });
     if (heldPlay && director.back === 0 && !wordThrow.playing) { duel.play(heldPlay); heldPlay = null; }
     const pose = director.update(dt);
     // Round 255: on the surface the descent's and the rise's camera has the shot.
@@ -1055,11 +1055,11 @@ export function createRoadView(canvas, { seed, spacing = 1, pulled = [], ruins: 
      * on (the swords drawn); a new `beatId` plays one exchange ({ deflected, struck, won }); `down` shows the character
      * beaten (a duel won before the view was made).
      */
-    setDuel({ on = false, active = false, beatId = null, deflected = true, struck = false, won = false, critical = false, primed = false, down = false, weapon = null } = {}) {
+    setDuel({ on = false, active = false, beatId = null, deflected = true, struck = false, won = false, critical = false, primed = false, down = false, weapon = null, pending = false } = {}) {
       if (weapon) duelWanted.weapon = weapon;
       if (weapon && !practice.on) duel.setWeapon(weapon); // 2026-12-06 (the owner): the class's weapon, the sword or the shuriken
       const fresh = beatId !== null && beatId !== duelWanted.beatId;
-      Object.assign(duelWanted, { on: Boolean(on), active: Boolean(active), beatId, down: Boolean(down) });
+      Object.assign(duelWanted, { on: Boolean(on), active: Boolean(active), beatId, down: Boolean(down), pending: Boolean(pending) }); // pending (2026-12-06): an exchange to come, the camera kept in
       if (on && fresh) {
         const outcome = { deflected, struck, won, critical };
         if (director.back > 0 || wordThrow.playing) heldPlay = outcome; // the dodge after the landing

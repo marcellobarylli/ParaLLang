@@ -98,7 +98,11 @@ export function duelOf(session) {
 // thrust through (a heart). An answer in English blocks it. An answer in the language blocks it and primes a critical,
 // which is kept until it is spent or a thrust gets through. A question in English strikes (a heart); a question in the
 // language strikes as a critical when one is primed (two hearts), else as a question in English does.
-export const DUEL_CRITICAL = 2;
+// 2026-12-06 (the owner): a turn (the answer and the wait game played while its reply was awaited) costs each side one
+// heart at most. A critical is still a critical (its blow is seen as one), but it costs one heart as any strike; the
+// wait game's wound or hit counts only on a side the answer did not already cost a heart (`duelWoundTurn`,
+// `duelHitTurn`). A player with no hearts left is beaten and starts the conversation again (DUEL_LOST).
+export const DUEL_CRITICAL = 1;
 /** What the narrator is told of an exchange: the block, and the strike. */
 // 2026-12-05 (the owner): `missed` lists the points of the line the answer left unanswered; the narrator may name them,
 // never say what the answer is.
@@ -108,7 +112,7 @@ export function duelExchange({ answered, inLanguage, struck, critical, missed = 
       ? `your thrust got through: the player answered, but left something you said unanswered (${missed.map((point) => `"${point}"`).join('; ')}), and lost a heart. Notice and name what they left out, in character, without saying what the answer is.`
       : 'your thrust got through: the player did not answer what you said, and lost a heart.'
     : inLanguage ? 'the player blocked your thrust with an answer in the language.' : 'the player blocked your thrust, answering in English.';
-  const blow = critical ? ' Then their question, in the language, struck you hard: a critical blow that cost you two hearts. Answer their question first, as one who has just been hit hard.'
+  const blow = critical ? ' Then their question, in the language, struck you hard: a critical blow that cost you a heart. Answer their question first, as one who has just been hit hard.'
     : struck ? ' Then their question struck you: answer it first, as one who has just been hit.'
       : !answered ? ' Ask them again in other words, kindly.' : ' They asked you nothing, so nothing struck you.';
   return guard + blow;
@@ -1606,6 +1610,8 @@ export class LearningService {
       const gate = isGateSession(current);
       // 2026-12-05 (the owner): the duel. Strict checking (and every gate) judges the parry and the attack.
       const duelAsked = request.duel === true && !isVoidSession(current);
+      // 2026-12-06 (the owner): a player out of hearts is beaten: the conversation is started again.
+      if (duelAsked && duelOf(current).hearts.player.left === 0) throw conflictError('You have no hearts left. Start the conversation again.', 'DUEL_LOST');
       if (duelAsked && !(request.light === true && !gate)) return this.duelTurn({ learnerId, request, fingerprint, envelope, current, definition, objectives, message, gate });
       if ((request.light === true && !gate) || objectives.length === 0) return this.lightTurn({ learnerId, request, fingerprint, envelope, current, definition, objectives, message, duel: duelAsked });
       // Round 129: beginner mode, asked for by the client with each answer. The grader also says what the player
@@ -1812,6 +1818,7 @@ export class LearningService {
       if (current.state !== 'ongoing') throw validationError('This encounter is already complete. Restart to play again.');
       if (!(current.committedPlayerTurns > 0)) throw validationError('A hit counts only after an answer.');
       if (current.duelHitTurn === current.committedPlayerTurns) throw conflictError('This answer has had its hit.', 'DUEL_HIT_SPENT');
+      if (duelOf(current).hearts.player.left === 0) throw conflictError('You have no hearts left. Start the conversation again.', 'DUEL_LOST');
       const definition = this.definition(current);
       const before = duelOf(current).hearts;
       const foeLeft = Math.max(0, before.foe.left - 1);
@@ -2063,7 +2070,8 @@ export class LearningService {
       return await this.commitTurn({
         learnerId, request, fingerprint, envelope, current, definition, message, generated, closing, remaining, resolved,
         evidence, responseAssessment, correctedIds: forgivenIds, heartLost, bonusXp: heartBonus?.xp ?? 0,
-        sessionPatch: { loose: true, foeHits: DUEL_HEARTS - foeLeft, duelPrimed: primedAfter },
+        // 2026-12-06 (the owner): one heart a side a turn: what the answer cost spends the wait game's wound or hit.
+        sessionPatch: { loose: true, foeHits: DUEL_HEARTS - foeLeft, duelPrimed: primedAfter, ...(heartLost ? { duelWoundTurn: nextTurns } : {}), ...(struck ? { duelHitTurn: nextTurns } : {}) },
       });
     } finally {
       if (this.turnProgress.get(learnerId)?.run === run) this.turnProgress.delete(learnerId);
@@ -2125,7 +2133,7 @@ export class LearningService {
     };
     return this.commitTurn({
       learnerId, request, fingerprint, envelope, current, definition, message, generated, closing, remaining, resolved,
-      evidence, responseAssessment, correctedIds: player.clean ? new Set() : closingIds, sessionPatch: { loose: true, ...(struck ? { foeHits: (current.foeHits ?? 0) + 1 } : {}) },
+      evidence, responseAssessment, correctedIds: player.clean ? new Set() : closingIds, sessionPatch: { loose: true, ...(struck ? { foeHits: (current.foeHits ?? 0) + 1, duelHitTurn: nextTurns } : {}) },
     });
   }
 

@@ -224,7 +224,7 @@ export function createLevelView(canvas, { dungeon, onArrive = () => {}, onThunde
   const wordThrow = createWordThrow({ scene: world.scene, camera, materials: world.materials, duel, canvasRect: () => canvas.getBoundingClientRect() });
   // 2026-12-05 (the owner): Word Slash: a tap on the right word strikes the character, a wrong one lets its blow through.
   const wordSlash = createWordSlash({ materials: world.materials, duel });
-  const duelWanted = { on: false, active: false, beatId: null, down: false, weapon: null };
+  const duelWanted = { on: false, active: false, beatId: null, down: false, weapon: null, pending: false };
   // 2026-12-06 (the owner): the menu's Minigames (roadView.js setPractice): a 3D game practised at the site's character,
   // or at a figure made for it where nobody stands (`sparring`), dropped after.
   const practice = { on: false, weapon: null };
@@ -309,7 +309,7 @@ export function createLevelView(canvas, { dungeon, onArrive = () => {}, onThunde
     director.look(lookSource?.look);
     // 2026-12-06 (the owner): in a fight (Word Slash, the 3D Word Pop, an exchange played) the camera steps in.
     // 2026-12-06 (the owner): the 3D Word Pop (the Ninja's game) leaps back instead (leap.js); an exchange waits until it has landed.
-    director.fight((duelWanted.on || practice.on) && (wordSlash.playing || wordThrow.playing || Boolean(duel.state.exchange)), { back: wordThrow.playing });
+    director.fight((duelWanted.on || practice.on) && (wordSlash.playing || wordThrow.playing || Boolean(duel.state.exchange) || (duelWanted.on && duelWanted.pending)), { back: wordThrow.playing });
     if (heldPlay && director.back === 0 && !wordThrow.playing) { duel.play(heldPlay); heldPlay = null; }
     const pose = director.update(dt);
     camera.position.set(...pose.position);
@@ -541,11 +541,11 @@ export function createLevelView(canvas, { dungeon, onArrive = () => {}, onThunde
     get weather() { return weather; },
     get effects() { return effects ? { ...effects.state } : null; },
     /** 2026-12-05 (the owner): the duel, as the road's view takes it (roadView.js setDuel). */
-    setDuel({ on = false, active = false, beatId = null, deflected = true, struck = false, won = false, critical = false, primed = false, down = false, weapon = null } = {}) {
+    setDuel({ on = false, active = false, beatId = null, deflected = true, struck = false, won = false, critical = false, primed = false, down = false, weapon = null, pending = false } = {}) {
       if (weapon) duelWanted.weapon = weapon;
       if (weapon && !practice.on) duel.setWeapon(weapon); // 2026-12-06 (the owner): the class's weapon, the sword or the shuriken
       const fresh = beatId !== null && beatId !== duelWanted.beatId;
-      Object.assign(duelWanted, { on: Boolean(on), active: Boolean(active), beatId, down: Boolean(down) });
+      Object.assign(duelWanted, { on: Boolean(on), active: Boolean(active), beatId, down: Boolean(down), pending: Boolean(pending) }); // pending (2026-12-06): an exchange to come, the camera kept in
       if (on && fresh) {
         const outcome = { deflected, struck, won, critical };
         if (director.back > 0 || wordThrow.playing) heldPlay = outcome; // the dodge after the landing
