@@ -38,7 +38,7 @@ const game = await openGame({
 await game.run(async ({ page, check, shot, tap, runtime }) => {
   const breathing = page.locator('.breath');
   const intro = page.getByRole('button', { name: 'Begin' });
-  // Waits out a breathing (the guidebook's card first, the first time): it must start, and it must end.
+  // Waits out a breathing (its card first, the first time): it must start, and it must end.
   const breatheThrough = async (what) => {
     await Promise.race([breathing.waitFor({ timeout: 30000 }), intro.waitFor({ timeout: 30000 })]);
     if (await intro.isVisible().catch(() => false)) await tap(intro);

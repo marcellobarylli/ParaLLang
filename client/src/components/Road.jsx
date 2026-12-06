@@ -6,7 +6,6 @@ import { MUSHROOM_PIXELS, mushroomPaths } from '../mushroomMark.js';
 import { ROAD_NAME } from '../atlas.js';
 import Narration, { hasNarration } from './Narration.jsx';
 import { minimalistOn, narratorOn, useReadPassage } from '../narratorVoice.js';
-import { GuideNote } from './Guidebook.jsx';
 import OdysseyChart from './OdysseyChart.jsx';
 
 // Round 144: what the dock and the overlays show on The Journey 2. The server's view of the road (`state.road`)
@@ -185,7 +184,6 @@ export function HubCard({ state }) {
       {!road.here.dungeon && <WeatherLine seed={road.seed} />}
       {/* Round 156: what the narrator said of the arrival here (2026-12-05: not in minimalist mode). */}
       {!minimalistOn(state.display) && <Narration narration={road.narration} />}
-      <GuideNote note={state.guideNote} onOpen={state.openGuidebook} />
       {waiting ? (
         <>
           <p className="who"><strong>{waiting.character.name}</strong>, {waiting.character.role}</p>

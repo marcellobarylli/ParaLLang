@@ -50,8 +50,6 @@ export function createRoadServer({ seed = 4242, titleSeeds = false, duel = false
     jumpRoad: (learnerId, body) => service.jumpRoad(learnerId, body), // round 213
     setRoadSpacing: (learnerId, spacing) => service.setRoadSpacing(learnerId, { spacing }), // round 255
     getRoadWalk: (learnerId) => service.getRoadWalk(learnerId), // round 161
-    getGuidebook: (learnerId) => service.getGuidebook(learnerId), // round 157
-    readGuidebook: (learnerId) => service.readGuidebook(learnerId),
     exportSave: (learnerId) => service.exportSave(learnerId),
     restoreSave: (copy) => service.restoreSave(copy),
   };

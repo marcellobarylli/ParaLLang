@@ -12,11 +12,11 @@ import { characterExcuse } from './llm/excuse.js';
 import { ProviderError, isDown, isSpent } from './llm/provider-error.js';
 import { DEMO, PlayerLedger } from './players.js';
 import { currentRequest } from './request-context.js';
-import { isMinimalist, requestStyle } from './style.js';
+import { requestStyle } from './style.js';
 import { applyMove, currentLocationId, gateFor, sealedMessage, visitedSet, worldSnapshot } from './world.js';
 import { cleared as clearedSite, freshRun, gateFor as gateOfSite, isComplete, moveProblem, moved, readRun, siteOf, siteStates } from './dungeon.js';
 import { roadMethods } from './road/service.js';
-import { CLIENT_EVENTS, entriesFor, passageView, selectPassage, toSegments, truthIds } from './narration.js';
+import { passageView, selectPassage, toSegments } from './narration.js';
 import { weatherAt } from './road/weather.js';
 
 // Round 051 (critique 1.3): told to the narrator when a pass is held (see submitDialogue).
@@ -366,96 +366,17 @@ export class LearningService {
   // marked as told in the envelope given, which the caller saves (or does not: a passage of a view that writes
   // nothing is chosen again the same way). `pick` chooses among passages that fit equally.
   tell(envelope, event, pick = 0) {
-    this.enterGuide(envelope, event);
     const passage = selectPassage(this.content.passages ?? [], event, { told: envelope.told ?? {}, pick });
     if (passage && !Object.hasOwn(envelope.told ?? {}, passage.id)) envelope.told = { ...(envelope.told ?? {}), [passage.id]: nowIso(this.clock) };
-    // Round 158 (issue #4): a passage with an untranslatable text in it; the guidebook has an entry for the first.
-    if (passage && truthIds(passage.text).length) this.enterGuide(envelope, { event: 'truth_shown' });
     return passage;
   }
   // Round 158: what turns a written text into segments: the pack's untranslatable texts and the language's tag.
   get narrationPack() { return { truths: this.content.truths ?? new Map(), lang: this.content.language.tag }; }
-  // Round 157 (issue #5): the guidebook. What happened may enter entries (content/narration/guidebook.yaml): each is
-  // entered once, unread, in the envelope given, which the caller saves. Returns whether any was entered.
-  enterGuide(envelope, event) {
-    // The owner (2026-12-05): minimalist mode enters no entry that is only narration (the road's first step).
-    const entering = entriesFor(this.content.guide ?? [], event, envelope.guidebook ?? {}).filter((entry) => !(entry.narration && isMinimalist()));
-    if (!entering.length) return false;
-    const at = nowIso(this.clock);
-    envelope.guidebook = { ...(envelope.guidebook ?? {}), ...Object.fromEntries(entering.map((entry) => [entry.id, { at, read: false }])) };
-    return true;
-  }
-  guideEntry(entry, record) { return { id: entry.id, title: entry.title, segments: toSegments(entry.text, this.narrationPack), at: record.at, unread: !record.read }; }
-  // Round 158 (issue #4): the passages told to this learner that hold an untranslatable text, oldest first, so that
-  // a text met early can be read again when more of the language is known.
-  guideFragments(envelope) {
-    // Round 159: and what a character uttered after an encounter (kept under REVELATION_PREFIX + the encounter's id).
-    const sourceOf = (id) => {
-      if (!id.startsWith(REVELATION_PREFIX)) return this.content.passagesById?.get(id) ?? null;
-      const text = this.content.encounters.get(id.slice(REVELATION_PREFIX.length))?.encounter.revelation?.text;
-      return text ? { id, text } : null;
-    };
-    return Object.entries(envelope.told ?? {})
-      .map(([id, at]) => ({ passage: sourceOf(id), at }))
-      .filter(({ passage }) => passage && truthIds(passage.text).length)
-      .sort((a, b) => a.at.localeCompare(b.at) || a.passage.id.localeCompare(b.passage.id))
-      .map(({ passage, at }) => ({ ...passageView(passage, this.narrationPack), at }));
-  }
   // Round 159 (issue #7): what a character utters once its encounter is completed, as the client is sent it; null
-  // for an encounter without one. It is kept in the save's `told` under this id, for the guidebook.
+  // for an encounter without one. It is kept in the save's `told` under this id.
   revelationOf(definition) {
     const text = definition.encounter.revelation?.text;
     return text ? { id: `${REVELATION_PREFIX}${definition.encounter.id}`, segments: toSegments(text, this.narrationPack) } : null;
-  }
-  guidebookView(envelope) {
-    return { guidebook: { entries: this.guideEntries(envelope), total: (this.content.guide ?? []).length, fragments: this.guideFragments(envelope) } };
-  }
-  // The learner's entries, in the order they were entered (the file's order within one moment).
-  guideEntries(envelope) {
-    const have = envelope.guidebook ?? {};
-    return (this.content.guide ?? []).filter((entry) => Object.hasOwn(have, entry.id))
-      .map((entry, index) => ({ entry: this.guideEntry(entry, have[entry.id]), index }))
-      .sort((a, b) => a.entry.at.localeCompare(b.entry.at) || a.index - b.index).map(({ entry }) => entry);
-  }
-  // What every view of a place carries: how many entries the learner has, and those not yet read, to be told there.
-  // Round 214: and, as `ahead`, the entries that the page itself will tell and enter (CLIENT_EVENTS), until it has.
-  guidebookNote(envelope) {
-    const entries = this.guideEntries(envelope);
-    const have = envelope.guidebook ?? {};
-    const ahead = (this.content.guide ?? []).filter((entry) => CLIENT_EVENTS.includes(entry.when.event) && !Object.hasOwn(have, entry.id))
-      .map((entry) => ({ id: entry.id, title: entry.title, segments: toSegments(entry.text, this.narrationPack), event: entry.when.event }));
-    return { count: entries.length, unread: entries.filter((entry) => entry.unread), ...(ahead.length ? { ahead } : {}) };
-  }
-  // Round 214: the page has told the player an entry of its own (the breathing, before the first one): it is entered,
-  // as read. Entering it again changes nothing.
-  async enterGuidebook(learnerId, request) {
-    assertLearnerId(learnerId);
-    const event = request?.event;
-    if (!CLIENT_EVENTS.includes(event)) throw new AppError('The guidebook has no entry for that.', { status: 400, code: 'UNKNOWN_GUIDE_EVENT' });
-    return this.serialized(learnerId, async () => {
-      const envelope = await this.loadEnvelope(learnerId);
-      const staged = clone(envelope);
-      if (this.enterGuide(staged, { event })) {
-        for (const entry of entriesFor(this.content.guide ?? [], { event }, envelope.guidebook ?? {})) staged.guidebook[entry.id].read = true;
-        await this.storage.save(staged);
-      }
-      return { guidebook: this.guidebookNote(staged) };
-    });
-  }
-  async getGuidebook(learnerId) {
-    return this.guidebookView(await this.loadEnvelope(learnerId));
-  }
-  // The guidebook was opened: every entry is read.
-  async readGuidebook(learnerId) {
-    assertLearnerId(learnerId);
-    return this.serialized(learnerId, async () => {
-      const envelope = await this.loadEnvelope(learnerId);
-      if (!Object.values(envelope.guidebook ?? {}).some((entry) => !entry.read)) return this.getGuidebook(learnerId);
-      const staged = clone(envelope);
-      for (const entry of Object.values(staged.guidebook)) entry.read = true;
-      await this.storage.save(staged);
-      return this.guidebookView(staged);
-    });
   }
 
   // A passage by its id, as the client is sent it; null for none or one the content no longer has.
@@ -1115,7 +1036,6 @@ export class LearningService {
       progress: { run: run.run, at: run.at, complete: isComplete(dungeon, run), clearedSiteIds: run.cleared, visitedSiteIds: run.visited, sites },
       // Round 156: the narrator's passage for the site the player stands at (the same one every time; nothing is saved).
       narration: passageView(selectPassage(this.content.passages ?? [], { event: 'site_arrive', dungeon: dungeon.id, site: run.at }), this.narrationPack),
-      guidebook: this.guidebookNote(envelope), // round 157
       progression: this.progression(envelope),
     };
   }
@@ -1171,7 +1091,7 @@ export class LearningService {
       if (siteId === run.at) return this.dungeonView(envelope, dungeon);
       const staged = clone(envelope);
       this.saveRun(staged, dungeon, moved(dungeon, run, siteId));
-      this.tell(staged, { event: 'site_arrive', dungeon: dungeon.id, site: siteId }); // rounds 157 and 158: the guidebook's entries, and the site's passage as told
+      this.tell(staged, { event: 'site_arrive', dungeon: dungeon.id, site: siteId }); // round 158: the site's passage as told
       await this.storage.save(staged);
       // The conversation belongs to the site the player has left (a resolved one is over; an ongoing one was left).
       if (own) this.encounters.delete(learnerId);
@@ -1302,7 +1222,7 @@ export class LearningService {
       ...(road ? { road } : {}),
     };
     this.encounters.set(learnerId, encounter);
-    return { encounter: this.serializeEncounter(encounter), spellbook: this.spellbookSnapshot(envelope), guidebook: this.guidebookNote(envelope) };
+    return { encounter: this.serializeEncounter(encounter), spellbook: this.spellbookSnapshot(envelope) };
   }
 
   popWords(definition) {
@@ -1344,8 +1264,7 @@ export class LearningService {
     const stagedEnvelope = clone(envelope);
     if (demo) stagedEnvelope.demo = { keys: demo.keys }; // round 257: the demo's conversations, kept with the game too
     this.discover(stagedEnvelope, npcMessage.dialogue.words.map((word) => word.vocabularyId), nowIso(this.clock), 'encounter_exposure');
-    // Round 157: the first conversation at a dungeon's site may enter a guidebook entry (a map only read enters none).
-    // Round 158: and the site's passage counts as told (one with an untranslatable text is kept for the guidebook).
+    // Round 158: the first conversation at a dungeon's site counts the site's passage as told (a map only read does not).
     if (dungeonId) this.tell(stagedEnvelope, { event: 'site_arrive', dungeon: dungeonId, site: siteId });
     // Round 111 (review R1.12): computed once. Round 112 (critique 1.5): only the oldest pending read strains a
     // session, so with two reads pending each costs its own finished conversation (no stacking, none free).
@@ -1366,7 +1285,7 @@ export class LearningService {
     };
     await this.storage.save(stagedEnvelope);
     this.encounters.set(learnerId, encounter);
-    return { encounter: this.serializeEncounter(encounter), spellbook: this.spellbookSnapshot(stagedEnvelope), guidebook: this.guidebookNote(stagedEnvelope) };
+    return { encounter: this.serializeEncounter(encounter), spellbook: this.spellbookSnapshot(stagedEnvelope) };
   }
 
   // Round 076 (critique 1.6): the greeting's prompt, the same for a start and a prefetch. It depends on content only,
@@ -1857,13 +1776,13 @@ export class LearningService {
         passedObjectiveIds: [...(current.passedObjectiveIds ?? []), ...closing.map((objective) => objective.id)],
       };
       this.discover(stagedEnvelope, current.pop.words.map((word) => word.id), timestamp, 'pop');
-      const { revelation, roadResult } = this.resolveInto(stagedEnvelope, stagedEncounter, definition, timestamp);
+      const { roadResult } = this.resolveInto(stagedEnvelope, stagedEncounter, definition, timestamp);
       const xpGained = XP.objective * closing.length + XP.resolve;
       stagedEnvelope.progression = { xp: (stagedEnvelope.progression?.xp ?? 0) + xpGained };
       const response = {
         encounter: this.serializeEncounter(stagedEncounter), assessment: null,
         spellbook: this.spellbookSnapshot(stagedEnvelope, stagedEncounter), xpGained, progression: this.progression(stagedEnvelope),
-        ...(roadResult ? { roadResult } : {}), ...(revelation ? { guidebook: this.guidebookNote(stagedEnvelope) } : {}), replayed: false,
+        ...(roadResult ? { roadResult } : {}), replayed: false,
       };
       stagedEnvelope.spellbook.processedAssessments[request.attemptId] = { kind: 'dialogue', payloadHash: fingerprint, committedAt: timestamp, response: forReceipt(response) };
       await this.storage.save(stagedEnvelope, { keepReceiptId: request.attemptId });
@@ -1901,7 +1820,7 @@ export class LearningService {
       const timestamp = nowIso(this.clock);
       const stagedEnvelope = clone(envelope);
       const stagedEncounter = { ...clone(current), foeHits: DUEL_HEARTS - foeLeft, duelHitTurn: current.committedPlayerTurns, version: current.version + 1, state: resolved ? 'resolved' : 'ongoing' };
-      const { revelation, roadResult } = resolved ? this.resolveInto(stagedEnvelope, stagedEncounter, definition, timestamp) : {};
+      const { roadResult } = resolved ? this.resolveInto(stagedEnvelope, stagedEncounter, definition, timestamp) : {};
       const playerLeft = before.player.left;
       const heartBonus = resolved && isGateSession(current) ? { hearts: playerLeft, of: DUEL_HEARTS, xp: gateBonusOf(playerLeft), full: playerLeft === DUEL_HEARTS } : null;
       const xpGained = resolved ? XP.resolve + (heartBonus?.xp ?? 0) : 0;
@@ -1910,7 +1829,7 @@ export class LearningService {
       const response = {
         encounter: this.serializeEncounter(stagedEncounter), assessment: { duel, ...(heartBonus ? { heartBonus } : {}) },
         spellbook: this.spellbookSnapshot(stagedEnvelope, stagedEncounter), xpGained, progression: this.progression(stagedEnvelope),
-        ...(roadResult ? { roadResult } : {}), ...(revelation ? { guidebook: this.guidebookNote(stagedEnvelope) } : {}), replayed: false,
+        ...(roadResult ? { roadResult } : {}), replayed: false,
       };
       stagedEnvelope.spellbook.processedAssessments[request.attemptId] = { kind: 'dialogue', payloadHash: fingerprint, committedAt: timestamp, response: forReceipt(response) };
       await this.storage.save(stagedEnvelope, { keepReceiptId: request.attemptId });
@@ -1995,7 +1914,7 @@ export class LearningService {
     if (correctedIds.size) stagedEncounter.correctedObjectiveIds = [...new Set([...(current.correctedObjectiveIds ?? []), ...correctedIds])];
     // Round 242: the objectives of a gate that cost a heart before they were met: they count as corrected in its score.
     if (slippedIds.size) stagedEncounter.slippedObjectiveIds = [...new Set([...(current.slippedObjectiveIds ?? []), ...slippedIds])];
-    const { revelation, roadResult } = this.resolveInto(stagedEnvelope, stagedEncounter, definition, timestamp, resolved, resolved && current.state !== 'resolved');
+    const { roadResult } = this.resolveInto(stagedEnvelope, stagedEncounter, definition, timestamp, resolved, resolved && current.state !== 'resolved');
     // Round 121: experience for the objectives this turn closed and for a resolve, in the same save as the turn
     // and its receipt, so a replayed attempt earns nothing again.
     // Round 242: and the bonus for a gate's hearts kept.
@@ -2008,7 +1927,6 @@ export class LearningService {
       xpGained,
       progression: this.progression(stagedEnvelope),
       ...(roadResult ? { roadResult } : {}),
-      ...(revelation ? { guidebook: this.guidebookNote(stagedEnvelope) } : {}), // round 159: its entry may be new
       replayed: false,
     };
     stagedEnvelope.spellbook.processedAssessments[request.attemptId] = {
@@ -2021,7 +1939,7 @@ export class LearningService {
 
   // What a finished conversation changes in the save, in the same save as its last turn (or its Word Pop finish,
   // round 257): a party member's count or the market's completion, the revelation, the road and the curriculum, a
-  // dungeon's site, the strain. Returns the revelation and the road's result.
+  // dungeon's site, the strain. Returns the road's result.
   resolveInto(envelope, session, definition, timestamp, resolved = true, newly = resolved) {
     // Round 028: progress is recorded before the response is built, so the resolving turn's spellbook already
     // holds the encounter's containment file.
@@ -2032,13 +1950,9 @@ export class LearningService {
     } else if (resolved && !session.road && !envelope.world.completedEncounterIds.includes(definition.encounter.id)) {
       envelope.world.completedEncounterIds.push(definition.encounter.id);
     }
-    // Round 159 (issue #7): what the character utters on completion is told now: kept for the guidebook, and, when it
-    // holds an untranslatable text, the guidebook's entry on those is entered with it.
+    // Round 159 (issue #7): what the character utters on completion is told now (kept in the save's `told`).
     const revelation = resolved ? this.revelationOf(definition) : null;
-    if (revelation) {
-      if (!Object.hasOwn(envelope.told ?? {}, revelation.id)) envelope.told = { ...(envelope.told ?? {}), [revelation.id]: timestamp };
-      if (revelation.segments.some((segment) => segment.kind === 'truth')) this.enterGuide(envelope, { event: 'truth_shown' });
-    }
+    if (revelation && !Object.hasOwn(envelope.told ?? {}, revelation.id)) envelope.told = { ...(envelope.told ?? {}), [revelation.id]: timestamp };
     // Round 144: a road conversation counts towards the curriculum, in the same save as its resolution.
     const roadResult = resolved && session.road ? this.finishRoad(envelope, session) : null;
     // Round 114: a dungeon's conversation clears its site in the run (round 119: the site the session was opened at).
@@ -2051,7 +1965,7 @@ export class LearningService {
       for (const record of envelope.annexes ?? []) if (record.strainSpentOn === null && by.has(record.id)) record.strainSpentOn = definition.encounter.id;
     }
     if (newly) this.players.finished(currentRequest()?.player, { pop: Boolean(session.pop), step: envelope.road?.step ?? null }); // round 257
-    return { revelation, roadResult };
+    return { roadResult };
   }
 
   // 2026-12-05 (the owner): the duel's turn under strict checking (and in every gate). One call to the judge

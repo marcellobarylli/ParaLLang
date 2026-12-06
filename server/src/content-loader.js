@@ -259,18 +259,6 @@ const styleGuideSchema = z.object({
   minimalist: z.object({ narrator: z.string().min(1), language: z.string().min(1) }).strict().optional(),
 }).strict();
 
-// Round 157 (issue #5): the guidebook's entries (content/narration/guidebook.yaml, optional; narration.js).
-const guidebookSchema = z.object({
-  entries: z.array(z.object({
-    id: z.string().regex(/^[a-z][a-z0-9_]*$/),
-    title: z.string().min(1),
-    when: z.object({ event: z.string().min(1) }).catchall(z.union([z.string(), z.number(), z.boolean()])),
-    text: z.string().min(1),
-    // The owner (2026-12-05): an entry that is only narration, which minimalist mode does not enter (style.js).
-    narration: z.boolean().optional(),
-  }).strict()),
-}).strict();
-
 // Round 156 (issue #6): the narrator's written passages (content/narration/passages.yaml, optional; narration.js).
 const passagesSchema = z.object({
   passages: z.array(z.object({
@@ -399,9 +387,6 @@ export function loadGameContent({ contentDir = defaultContentDir, language: code
   const allPassages = existsSync(resolve(contentDir, 'narration/passages.yaml'))
     ? passagesSchema.parse(parseYaml(contentDir, 'narration/passages.yaml')).passages.map((passage) => Object.freeze(passage)) : [];
   unique(allPassages.map((passage) => passage.id), 'Narration passages');
-  const guide = Object.freeze(existsSync(resolve(contentDir, 'narration/guidebook.yaml'))
-    ? guidebookSchema.parse(parseYaml(contentDir, 'narration/guidebook.yaml')).entries.map((entry) => Object.freeze(entry)) : []);
-  unique(guide.map((entry) => entry.id), 'Guidebook entries');
   // A pack with untranslatable texts must have every one a passage names. A pack with none at all (no file) plays
   // without the passages that hold one.
   const hasTruths = existsSync(resolve(contentDir, `${pack}/lore/truths.yaml`));
@@ -491,7 +476,7 @@ export function loadGameContent({ contentDir = defaultContentDir, language: code
   const fragments = loadFragments(contentDir, pack, encounters);
   const inscriptions = loadInscriptions(contentDir, pack, world);
   return Object.freeze({
-    language, styleGuide, knowledge, followers, boidwatcher, guide, truths, passages, passagesById: new Map(passages.map((passage) => [passage.id, passage])), onboarding, vocabulary, vocabularyById, world, dungeons, encounters, fragments,
+    language, styleGuide, knowledge, followers, boidwatcher, truths, passages, passagesById: new Map(passages.map((passage) => [passage.id, passage])), onboarding, vocabulary, vocabularyById, world, dungeons, encounters, fragments,
     inscriptions, inscriptionsByLocation: new Map(inscriptions.map((inscription) => [inscription.location, inscription])),
     // Round 144: the curriculum of The Journey 2 (content/curriculum/ and the pack's curriculum/), with its own
     // vocabulary, kept apart from the pack's above. Null in a pack that has none. Read on first use: its vocabulary

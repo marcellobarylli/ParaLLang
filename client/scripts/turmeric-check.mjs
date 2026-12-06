@@ -42,16 +42,6 @@ await game.run(async ({ page, check, shot, tap, content }) => {
   await span.scrollIntoViewIfNeeded();
   await span.tap();
   check(await page.locator('.road-card').textContent() === before, 'a tap on it shows nothing more');
-  const note = page.getByRole('complementary', { name: 'Entered in your guidebook' });
-  check((await note.textContent()).includes('Turmeric coloured text cannot be translated.'), 'the guidebook\'s entry "Turmeric text" is told with it');
   await span.scrollIntoViewIfNeeded();
   await shot('01-turmeric-on-the-road');
-
-  await tap(page.getByRole('button', { name: /^Guidebook/ }));
-  const found = page.getByRole('region', { name: 'Turmeric text you have found' });
-  await found.waitFor({ timeout: 20000 });
-  check((await found.locator('.narration-truth').first().textContent()) === text, 'the guidebook keeps the passage with its text');
-  check(await page.getByRole('heading', { name: /Turmeric text/ }).first().isVisible(), 'and has the entry that explains the colour');
-  await found.scrollIntoViewIfNeeded();
-  await shot('02-guidebook');
 });

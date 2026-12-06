@@ -2,8 +2,7 @@
 //
 //   minimalist   on by default: no narration, only the characters' dialogue. The narrator's paragraph and footnote
 //                are not shown (the model writes only a bare stage direction, and the dialogue carries the scene), the
-//                characters' lines are read in the hosted voice, and guidebook entries marked `narration` are not
-//                entered.
+//                characters' lines are read in the hosted voice.
 //   absurdist    off by default: the Pratchett manner (rounds 007 and 128), in which the characters' lines often make
 //                no literal sense. Off, they talk as real people do, and their trade, place and day still show.
 //
@@ -27,5 +26,4 @@ export function parseStyle(value) {
 
 /** The style of the request being served, or null (played as before). */
 export const requestStyle = () => currentRequest()?.style ?? null;
-export const isMinimalist = (style = requestStyle()) => style?.minimalist === true;
 export const isAbsurdist = (style = requestStyle()) => style?.absurdist !== false;

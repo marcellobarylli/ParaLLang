@@ -77,7 +77,7 @@ export function readTime(encounter) {
   return Math.min(16000, Math.max(6000, 2500 + 55 * characters));
 }
 
-export function createRoadSlice({ set, get, api, quiet, withSpellbook, takeProgression, guard, backup, takeGuide = () => {}, storage = null }) {
+export function createRoadSlice({ set, get, api, quiet, withSpellbook, takeProgression, guard, backup, storage = null }) {
   const usable = (view) => typeof view?.road?.at === 'string' && Array.isArray(view.road.frontier) && Boolean(view.curriculum);
   const title = titleOf(storage);
   const takeRoad = (view) => {
@@ -85,7 +85,6 @@ export function createRoadSlice({ set, get, api, quiet, withSpellbook, takeProgr
     set({ road: view.road, curriculum: view.curriculum, titleSeed: view.road.seed, titleAt: view.road.at, titlePulled: pulled });
     try { storage?.setItem?.(TITLE_KEY, JSON.stringify({ seed: view.road.seed, at: view.road.at, ...(pulled.length ? { pulled } : {}) })); } catch { /* private mode */ }
     takeProgression(view.progression);
-    takeGuide(view.guidebook); // round 157
   };
 
   // The newest read of the road wins, and one from before a move or another learner is dropped.
@@ -596,9 +595,8 @@ export function createRoadSlice({ set, get, api, quiet, withSpellbook, takeProgr
       try {
         const data = await api.getRoadWalk(learnerId);
         if (epoch !== guard.epoch() || get().learnerId !== learnerId) return;
-        // Round 163: with the narrator's remark on a long journey, when it has one, and what it did to the guidebook.
+        // Round 163: with the narrator's remark on a long journey, when it has one.
         if (Array.isArray(data?.walk?.nodes)) set({ journey: data.walk, journeyRemark: data.narration ?? null });
-        takeGuide(data?.guidebook);
       } catch (error) {
         if (epoch === guard.epoch()) set({ journeyShown: false, roadError: error.code === 'RUN_LOST' ? null : `The journey could not be read: ${error.message}` });
       } finally { if (epoch === guard.epoch()) set({ journeyLoading: false }); }
