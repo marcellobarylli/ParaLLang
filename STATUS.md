@@ -55,6 +55,42 @@ left out; 2 of theirs for the critical), with no exchange, flash or banner. `wor
 wound and hit blink together (1 and 1) and now passes in full (its old step on the fight is gone).
 `word-throw-check.mjs` passes. **Not seen on a phone.** **Merged to `main` and deployed** on the owner's word.
 
+## Addendum 2026-12-06: classes, the Knight and the Ninja (the owner, no round)
+
+A new game's title asks the class after the language and the level, with the Knight picked. The menu has its own row,
+Class, which opens a sheet where the class can be changed at any time (`ClassSheet.jsx`). The class is each game's own
+(`parallang.class`, a slotted key) and goes with a device link (`server/src/link-codes.js`). A game begun before
+classes is a Knight's. The classes are `CLASSES` in `client/src/display.js`.
+
+- **The mini games are the class's.** Settings' "While you wait" is gone. In a duel the Knight plays Word Slash and
+  the Ninja plays Word Pop 3D; where there is no duel, Word Pop is played, its first game told by the Word Hockey card.
+  The meditation and Space Invaders are no longer offered, and no walk is breathed. Choosing a class switches the
+  games back on for a display that kept "Nothing".
+- **The Knight** is the game as it was: the sword, the parry and the strike.
+- **The Ninja** holds a shuriken in first person (`aesthetic/src/scene/shuriken.js`). It dodges the character's
+  lunge: the eye steps 0.55 m right and ducks as the blade comes down, with a whoosh and no clang, and the character's
+  cut follows through into the air. A question throws the shuriken: it spins to the character's chest, sticks there
+  until the exchange ends, and a fresh one comes up into the hand (`client/src/scene/ninja.js`, `duel.setWeapon`). The
+  conversation's lines say "dodge" and "throw a shuriken" for the Ninja.
+- **Word Pop 3D's answers are shurikens** for the Ninja: a steel star with the word on a round paper seal, in Courier
+  New as every sign (`createSign` kind `'star'`).
+
+Tests pass (client 577, server 784, aesthetic 155, merged with the game guide), with `ninja.test.js`, `hero-class.test.jsx` and
+`shuriken.test.js`. `client/scripts/ninja-check.mjs` (new) passes: the shuriken in hand, the shuriken answers, the
+dodge, the shuriken stuck in the character, the menu's Class, and no mini game in Settings. `word-throw-check.mjs` now
+plays as a Ninja and passes; `duel-check.mjs` passes. `word-slash-check.mjs` fails only its timing check, as before.
+`word-pop-check.mjs` is superseded: its runs played Word Pop in duels, which no longer happens. **Not seen on a phone.**
+**Merged to `main` and deployed** on the owner's word.
+
+
+## Addendum 2026-12-06: Word Slash's strike within 1 s (the owner, no round)
+
+The owner found Word Slash a bit too easy. A right tap now strikes within 1 s (it was 1.5 s); from 1 s to 2.5 s the
+blades clash, and at 2.5 s the character's blow lands, as before (`SLASH_WINDOWS` in `client/src/scene/wordSlash.js`).
+The border's step up is at two fifths of its swell (`word-slash-edge` and `word-slash-throb` in `index.css`), and the
+wind's step at 1 s by default (`ambience.windup`). Client tests pass (567). `word-slash-check.mjs`, set to the new
+window, passes but for "the text comes back once the exchange has been played" (755 ms), the headless timing step that
+fails on this machine before and after. **Not seen on a phone.** **Merged to `main` and deployed** on the owner's word.
 ## Addendum 2026-12-06: the game guide, a chat that reads the game's code (the owner, no round)
 
 The menu has a "Game guide" row. It opens a chat where a player asks about the game ("is there a setting for…", "can

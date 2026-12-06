@@ -20,8 +20,9 @@ export const WORD_SLASH = Object.freeze({
 });
 
 // 2026-12-06 (the owner): the race's windows in seconds, the same for everyone: a right tap before `slash` strikes,
-// before `hit` clashes, and at `hit` the character's blow lands.
-export const SLASH_WINDOWS = Object.freeze({ slash: 1.5, hit: 2.5 });
+// before `hit` clashes, and at `hit` the character's blow lands. Later the same day (the owner: a bit too easy): a
+// strike within 1 s (it was 1.5 s); the blow still lands at 2.5 s.
+export const SLASH_WINDOWS = Object.freeze({ slash: 1, hit: 2.5 });
 
 /** The windows of one deal: { slash, hit } in seconds. */
 export const slashWindows = () => ({ ...SLASH_WINDOWS });

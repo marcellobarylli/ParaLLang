@@ -9,6 +9,9 @@
 // a wild one flies past. A missed board comes back to the hand. Once the reply has come, the next throw is the last:
 // hit or miss, the game ends with it. A hit costs the character one more heart (once an answer: the page sends it).
 //
+// 2026-12-06 (the owner): for the Ninja (the duel's weapon the shuriken) the boards are shurikens, each word on a round
+// seal over its hub (aesthetic sign.js, kind 'star'); they are thrown the same way.
+//
 // How a flick becomes a throw: the board flies where the flick points at the height of the placard on the screen,
 // and the flick's speed is the throw's: a slow flick falls short, a fast one flies flat. The spin pulls it sideways.
 import { Group, Quaternion, Vector3 } from 'three';
@@ -207,7 +210,7 @@ export function createWordThrow({ scene, camera, materials, duel, canvasRect }) 
     for (const board of boards) { root.remove(board.sign.group); board.sign.dispose(); }
     const width = boardWidth();
     boards = game.options.map((option, index) => {
-      const sign = createSign(materials, { text: option.text, width, kind: 'puck' });
+      const sign = createSign(materials, { text: option.text, width, kind: duel.weapon === 'shuriken' ? 'star' : 'puck' }); // 2026-12-06: the Ninja's answers are shurikens
       root.add(sign.group);
       return { ...option, index, sign, state: 'rest', pos: restOf(index, new Vector3()), vel: new Vector3(), from: new Vector3(), spin: 0, angle: 0, curve: 0, t: 0, enter: 0 };
     });

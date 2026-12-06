@@ -1023,7 +1023,8 @@ export function createRoadView(canvas, { seed, spacing = 1, pulled = [], ruins: 
      * on (the swords drawn); a new `beatId` plays one exchange ({ deflected, struck, won }); `down` shows the character
      * beaten (a duel won before the view was made).
      */
-    setDuel({ on = false, active = false, beatId = null, deflected = true, struck = false, won = false, critical = false, primed = false, down = false } = {}) {
+    setDuel({ on = false, active = false, beatId = null, deflected = true, struck = false, won = false, critical = false, primed = false, down = false, weapon = null } = {}) {
+      if (weapon) duel.setWeapon(weapon); // 2026-12-06 (the owner): the class's weapon, the sword or the shuriken
       const fresh = beatId !== null && beatId !== duelWanted.beatId;
       Object.assign(duelWanted, { on: Boolean(on), active: Boolean(active), beatId, down: Boolean(down) });
       if (on && fresh) duel.play({ deflected, struck, won, critical });

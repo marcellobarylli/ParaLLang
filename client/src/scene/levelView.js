@@ -503,7 +503,8 @@ export function createLevelView(canvas, { dungeon, onArrive = () => {}, onThunde
     get weather() { return weather; },
     get effects() { return effects ? { ...effects.state } : null; },
     /** 2026-12-05 (the owner): the duel, as the road's view takes it (roadView.js setDuel). */
-    setDuel({ on = false, active = false, beatId = null, deflected = true, struck = false, won = false, critical = false, primed = false, down = false } = {}) {
+    setDuel({ on = false, active = false, beatId = null, deflected = true, struck = false, won = false, critical = false, primed = false, down = false, weapon = null } = {}) {
+      if (weapon) duel.setWeapon(weapon); // 2026-12-06 (the owner): the class's weapon, the sword or the shuriken
       const fresh = beatId !== null && beatId !== duelWanted.beatId;
       Object.assign(duelWanted, { on: Boolean(on), active: Boolean(active), beatId, down: Boolean(down) });
       if (on && fresh) duel.play({ deflected, struck, won, critical });

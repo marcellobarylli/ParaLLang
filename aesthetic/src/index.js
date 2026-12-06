@@ -17,6 +17,8 @@ export { EFFECTS, ENDLESS, buildChunk, chunkHeightAt, createCairn, createEndless
 export { HATS, LOWER_GARMENTS, SKIN_TONES, UPPER_GARMENTS, createMannequin, outfitFor, wardrobeSeed } from './scene/wardrobe.js';
 // 2026-12-05 (the owner): the sword of the duels, held in first person and by the character.
 export { SWORD, createSword } from './scene/sword.js';
+// 2026-12-06 (the owner): the Ninja's shuriken, held in first person and thrown.
+export { SHURIKEN, createShuriken, shurikenInto } from './scene/shuriken.js';
 // 2026-12-05 (the owner): the painted signs of the 3D Word Pop.
 export { SIGN, createSign, renderSignFaces, signLines } from './scene/sign.js';
 // The owner (2026-12-05): the things a road character stands beside (server/src/road/props.js picks one per site).

@@ -81,7 +81,7 @@ export default function WordSlash({ game, ready, name = 'them', languageName = '
     game?.stop();
     if (!finished.current) { finished.current = true; doneRef.current?.(result); }
   };
-  // The border swells over the time to the character's blow (index.css: its step up at three fifths, where 1.5 s of
+  // The border swells over the time to the character's blow (index.css: its step up at two fifths, where 1 s of
   // 2.5 s turns a strike into a clash); once the tap is made, or the blow has landed, it fades where it was.
   const windows = round?.windows;
   const racing = round && round.picked === null && !round.late;

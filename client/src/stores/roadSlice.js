@@ -40,7 +40,7 @@
 // and what a finished conversation does to the curriculum. `road` and `curriculum` are its view, as sent. The road is
 // always on rails (round 249): Continue takes the server's `road.rails`, the pacing's own choice; the map takes any other.
 
-import { immersionOf, waitModeOf } from '../display.js';
+import { immersionOf } from '../display.js';
 import { NEW_GAME_KEY } from '../slots.js';
 import { hollowSpread, treesUnderSites } from '../devSettings.js';
 
@@ -120,7 +120,9 @@ export function createRoadSlice({ set, get, api, quiet, withSpellbook, takeProgr
 
   // Round 231 (the owner): something is played over the walk only when Settings' "While you wait" chose it: the
   // meditation, or Space Invaders. With Word Pop (the default) the walk is the walk.
-  const walkBreathed = (display) => display?.breathing !== false && ['meditation', 'invaders'].includes(waitModeOf(display?.waitMode));
+  // 2026-12-06 (the owner): the mini games are the class's; the meditation and the invaders are no longer chosen, so a walk
+  // is never breathed.
+  const walkBreathed = () => false;
 
   let aheadRequest = null; // round 233: the site request of the last start ahead
   // The conversation is on the screen once the camera is there and the conversation of this site is loaded.

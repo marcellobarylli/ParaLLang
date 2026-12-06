@@ -1,3 +1,7 @@
+// 2026-12-06 (the owner): superseded. The mini games are the class's (a duel plays the Knight's Word Slash or the
+// Ninja's Word Pop 3D) and "While you wait" is gone, so Word Pop is no longer played in the duels of Ta Prohm and the
+// road that these runs use: they stop at the first wait. Word Pop is played where there is no duel (a follower of the
+// void, a Word Pop encounter); its unit tests are word-pop.test.jsx and wordPop.test.js.
 // Round 228: Word Pop, the default waiting game, in a real browser. Round 238: its first game is told by a card. Headless Chromium at phone size against the real
 // server code with a scripted grader (no model is called). Two runs:
 //   1. Ta Prohm's first conversation, the reply held back: Word Pop is played (not the meditation); a wrong answer
