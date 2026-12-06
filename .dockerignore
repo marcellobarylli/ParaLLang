@@ -1,4 +1,5 @@
-# Round 114: the image needs the server, content and prompts only.
+# Round 114: the image needs the server, content and prompts. The game guide (2026-12-06) also reads the client's and
+# the 3D scenes' source, the design notes and the docs' Markdown (server/src/guide/source.js).
 **/node_modules
 .git
 .github
@@ -7,12 +8,15 @@
 # Round 115: aesthetic is an npm workspace, so npm ci needs its manifest (and nothing else of it).
 aesthetic/*
 !aesthetic/package.json
-client/src
+!aesthetic/src
+client/src/**/__tests__
 client/public
 client/dist
-docs
+docs/**
+!docs/**/*.md
+docs/playtest*/**
+docs/rounds/*/trail/**
 mobile
-parallang_obsidian
 server/data
 server/test
 server/scripts

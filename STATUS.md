@@ -42,6 +42,26 @@ The border's step up is at two fifths of its swell (`word-slash-edge` and `word-
 wind's step at 1 s by default (`ambience.windup`). Client tests pass (567). `word-slash-check.mjs`, set to the new
 window, passes but for "the text comes back once the exchange has been played" (755 ms), the headless timing step that
 fails on this machine before and after. **Not seen on a phone.** **Merged to `main` and deployed** on the owner's word.
+## Addendum 2026-12-06: the game guide, a chat that reads the game's code (the owner, no round)
+
+The menu has a "Game guide" row. It opens a chat where a player asks about the game ("is there a setting for…", "can
+I…") and Claude answers from the game's code as deployed. It runs on `CLAUDE_API_KEY`, the key friends' encounters use
+(round 183), on Claude Opus 5.5 (`GUIDE_CLAUDE_MODEL` changes it), with the API's refusal fallback on.
+
+- **Read only.** Its four tools list, find, search and read files (`server/src/guide/source.js`); none writes, runs or
+  fetches. They reach a fixed list of the repository's parts: the client's and the 3D scenes' source, the server,
+  content, prompts, the docs' Markdown, the design notes and STATUS.md. Dotfiles, tests, binaries and files over 400 kB
+  are left out. The Docker image now carries these files (`Dockerfile`, `.dockerignore`), so each deploy of `main`
+  gives the guide that commit's code; `/api/health` says the guide's model and commit (`RENDER_GIT_COMMIT`).
+- **The loop.** `server/src/guide/agent.js`: up to 10 rounds of tool calls, then one answer without tools. The page
+  sends the conversation (`POST /api/guide`); the server keeps none of it.
+- **Who.** The owner and friends. The public demo is refused (403), and without `CLAUDE_API_KEY` the route says so
+  (503). At most 3 questions run at once (429 past that).
+
+Tests pass (server 784 with `guide.test.js`, client 568 with `game-guide.test.jsx`). `client/scripts/game-guide-check.mjs`
+(new) opened the panel at phone size with a faked answer: 0 problems. A real image build was checked for its files
+(the client's source in, tests and `.env` out). **Tested with a fake Claude only; the first real call is the owner's
+first question. Not seen on a phone.**
 
 ## Addendum 2026-12-06: moving the text changes nothing in the view (the owner, no round)
 

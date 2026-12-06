@@ -740,3 +740,18 @@ textarea { font: inherit; font-size: 16px; resize: none; line-height: 1.35; over
   97% { opacity: 1; } 100% { opacity: .5; }
 }
 .word-slash-skip { pointer-events: auto; position: absolute; right: 12px; bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); padding: .45rem .8rem; background: rgb(20 18 14 / .7); color: #f6dc8c; }
+/* The game guide (2026-12-06): a conversation with the guide, in the settings sheet's frame. */
+.game-guide { height: min(640px, calc(100% - env(safe-area-inset-top, 0px))); grid-template-rows: auto 1fr auto auto auto; background: #262827; }
+.game-guide .panel-heading { display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
+.game-guide .panel-heading h2 { margin: 0; }
+.guide-log { overflow-y: auto; overscroll-behavior: contain; display: grid; align-content: start; gap: .55rem; min-height: 0; padding-right: .2rem; }
+.guide-turn { margin: 0; padding: .55rem .7rem; white-space: pre-wrap; line-height: 1.4; border: 2px solid; }
+.guide-turn.guide { background: #1b1c1b; border-color: var(--lo) var(--hi) var(--hi) var(--lo); justify-self: start; max-width: 92%; }
+.guide-turn.user { background: #33302a; border-color: var(--hi) var(--lo) var(--lo) var(--hi); color: var(--gold); justify-self: end; max-width: 85%; }
+.guide-turn.thinking { color: var(--dim); }
+.guide-examples { display: flex; flex-wrap: wrap; gap: .4rem; }
+.guide-examples button { font-size: .85rem; padding: .35rem .6rem; text-align: left; }
+.guide-ask { display: flex; gap: .5rem; align-items: stretch; }
+.guide-ask textarea { flex: 1; min-width: 0; resize: none; font: inherit; }
+.guide-error { margin: 0; color: #e0584f; }
+.guide-clear { justify-self: start; font-size: .85rem; }

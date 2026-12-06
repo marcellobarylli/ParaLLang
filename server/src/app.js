@@ -7,6 +7,7 @@ import { currentRequest, requestContext } from './request-context.js';
 import { clientAddress } from './players.js';
 import { LinkCodes } from './link-codes.js';
 import { STYLE_HEADER, parseStyle } from './style.js';
+import { GuideError } from './guide/agent.js';
 
 const digest = (value) => createHash('sha256').update(String(value)).digest();
 
@@ -41,7 +42,7 @@ export const GEMINI_KEY_HEADER = 'X-Gemini-Key';
 // every client before round 181 did. A language the server does not play is refused, not swapped for another.
 export const LANGUAGE_HEADER = 'X-ParaLLang-Language';
 
-export function createApp({ service, services: given = null, defaultLanguage = null, logger = console, token = null, friendCode = null, saves = null, narratorVoice = null, demo = false, players = null, cloudflare = false, links = new LinkCodes() }) {
+export function createApp({ service, services: given = null, defaultLanguage = null, logger = console, token = null, friendCode = null, saves = null, narratorVoice = null, demo = false, players = null, cloudflare = false, links = new LinkCodes(), guide = null, guideLimit = 3 }) {
   // A service without content (a test's stub) plays under its own key and lists no language.
   const services = new Map(given ? Object.entries(given) : [[service.content?.language?.code ?? 'default', service]]);
   const fallback = defaultLanguage && services.has(defaultLanguage) ? defaultLanguage : services.keys().next().value;
@@ -52,7 +53,7 @@ export function createApp({ service, services: given = null, defaultLanguage = n
   // Round 145: with `saves` (where the saves are kept, and whether the last copy to GitHub went through) the health
   // check says so, so the owner can see from outside that the store is the one they set up.
   // Round 181: the languages are public, as the health check is, so a page can offer them before it has a token.
-  app.get('/api/health', (req, res) => res.json({ status: 'ok', languages, defaultLanguage: fallback, ...(saves ? { saves: saves() } : {}), ...(narratorVoice?.status ? { narrator: narratorVoice.status() } : {}) })); // round 202: whether the narrator has a hosted voice, and how its last call went
+  app.get('/api/health', (req, res) => res.json({ status: 'ok', languages, defaultLanguage: fallback, ...(saves ? { saves: saves() } : {}), ...(narratorVoice?.status ? { narrator: narratorVoice.status() } : {}), ...(guide ? { guide: { model: guide.model, commit: guide.commit } } : {}) })); // round 202: whether the narrator has a hosted voice, and how its last call went
   if (token) app.use(requireToken(token, friendCode, demo));
   else app.use((req, res, next) => requestContext.run({ access: 'owner' }, next));
   // The owner (2026-12-05): the player's Minimalist and Absurdist switches (style.js), for the prompts of this request.
@@ -105,6 +106,27 @@ export function createApp({ service, services: given = null, defaultLanguage = n
       const clip = await narratorVoice.speak(req.body?.text, { apiKey: currentRequest()?.geminiKey ?? null, voice: req.body?.voice ?? null, style: req.body?.style ?? null, gender: req.body?.gender ?? null, character: typeof req.body?.character === 'string' ? req.body.character.slice(0, 200) : null }); // 2026-12-05: `style: 'dialogue'`, a character's line
       res.set({ 'Content-Type': clip.type, 'Cache-Control': 'private, max-age=86400' }).send(clip.audio);
     } catch (error) { next(error); }
+  });
+  // The game guide (the owner, 2026-12-06): a question about the game, answered by Claude from the game's code
+  // (guide/agent.js), on CLAUDE_API_KEY. The page sends the conversation so far; the server keeps none of it. The
+  // owner and friends may ask; the public demo may not (it is paid for). At most `guideLimit` questions at once.
+  let guideRuns = 0;
+  app.post('/api/guide', express.json({ limit: '64kb' }), async (req, res, next) => {
+    let counted = false;
+    try {
+      if (currentRequest()?.access === 'demo') throw new AppError('The game guide is for players with a code.', { status: 403, code: 'GUIDE_NOT_IN_DEMO' });
+      if (!guide) throw new AppError('The game guide needs a Claude API key on the server (CLAUDE_API_KEY).', { status: 503, code: 'GUIDE_UNAVAILABLE' });
+      if (guideRuns >= guideLimit) throw new AppError('The guide is answering other questions. Ask again in a minute.', { status: 429, code: 'GUIDE_BUSY', retryable: true });
+      guideRuns += 1;
+      counted = true;
+      const stop = new AbortController();
+      res.on('close', () => { if (!res.writableEnded) stop.abort(); });
+      res.json(await guide.ask(req.body?.history, { signal: stop.signal }));
+    } catch (error) {
+      next(error instanceof GuideError ? new AppError(error.message, { status: error.status, code: error.code, retryable: error.status >= 500 }) : error);
+    } finally {
+      if (counted) guideRuns -= 1;
+    }
   });
   const routers = new Map([...services].map(([code, each]) => [code, gameRoutes(each, languages)]));
   app.use((req, res, next) => {

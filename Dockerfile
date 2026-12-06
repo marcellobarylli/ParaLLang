@@ -23,6 +23,12 @@ COPY server/server.js server/server.js
 COPY server/src server/src
 COPY content content
 COPY prompts prompts
+# The game guide (2026-12-06) reads these with the server's own files: the code as deployed (server/src/guide).
+COPY client/src client/src
+COPY aesthetic/src aesthetic/src
+COPY docs docs
+COPY parallang_obsidian parallang_obsidian
+COPY README.md STATUS.md parallang.md prototype.md render.yaml ./
 
 # Saves live under /data/saves; mount a persistent disk at /data to keep them across deploys.
 RUN mkdir -p /data/saves && chown -R node:node /data
