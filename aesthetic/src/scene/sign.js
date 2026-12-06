@@ -24,7 +24,9 @@ export const SIGN = Object.freeze({
   layer: 7, // the faces' layer: kept out of the world's 240-line pass, drawn over it at full resolution
   looks: Object.freeze({
     puck: Object.freeze({ wood: [0.55, 0.38, 0.22], seam: [0.36, 0.24, 0.14], paint: '#e9dcb8', ink: '#3b2414', rim: '#b79c6b', thick: 0.09 }),
-    target: Object.freeze({ wood: [0.4, 0.27, 0.16], seam: [0.25, 0.16, 0.1], paint: '#2a2618', ink: '#f6dc8c', rim: '#c9a24a', thick: 0.06, cord: [0.62, 0.52, 0.34] }),
+    // 2026-12-06 (the owner): the placard's word in Courier New, as Word Slash's answers; on two lines past `per`
+    // letters, which on the half-size placard (0.41 m) paints a phrase larger.
+    target: Object.freeze({ wood: [0.4, 0.27, 0.16], seam: [0.25, 0.16, 0.1], paint: '#2a2618', ink: '#f6dc8c', rim: '#c9a24a', thick: 0.06, cord: [0.62, 0.52, 0.34], font: '700 {size}px "Courier New", Courier, monospace', per: 7 }),
   }),
 });
 
@@ -41,10 +43,10 @@ function box(out, [x0, y0, z0], [x1, y1, z1], colour) {
   for (const [a, b, c, d, by] of faces) { tri(out, a, b, c, shade(colour, by)); tri(out, a, c, d, shade(colour, by)); }
 }
 
-/** The lines `text` is painted in on a face `per` letters wide at most: one line, or two split at a space. */
-export function signLines(text) {
+/** The lines `text` is painted in on a face: one line up to `per` letters, else two split at a space. */
+export function signLines(text, per = 12) {
   const words = String(text ?? '').trim().split(/\s+/).filter(Boolean);
-  if (words.length < 2 || [...words.join(' ')].length <= 12) return [words.join(' ')];
+  if (words.length < 2 || [...words.join(' ')].length <= per) return [words.join(' ')];
   let best = null;
   for (let k = 1; k < words.length; k += 1) {
     const lines = [words.slice(0, k).join(' '), words.slice(k).join(' ')];
@@ -71,10 +73,10 @@ function paint(canvas, text, look) {
   context.strokeStyle = look.rim;
   context.lineWidth = edge;
   context.strokeRect(edge, edge, width - 2 * edge, height - 2 * edge);
-  const lines = signLines(text);
+  const lines = signLines(text, look.per);
   let size = Math.floor(height * (lines.length > 1 ? 0.4 : 0.66));
   const fits = () => {
-    context.font = SIGN.font.replace('{size}', String(size));
+    context.font = (look.font ?? SIGN.font).replace('{size}', String(size));
     return lines.every((line) => context.measureText(line).width <= width - 6 * edge);
   };
   while (size > 9 && !fits()) size -= 2;

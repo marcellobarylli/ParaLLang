@@ -34,7 +34,7 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
-## Addendum 2026-12-06: Word Slash turn by turn, with no text over the view (the owner, no round)
+## Addendum 2026-12-06: Word Slash turn by turn, no text over the view, a half-size placard (the owner, no round)
 
 The owner asked to drop the line of instructions over Word Slash and the label of the translation after a strike, and
 to make the game turn based: a strike, then a deflect, then a strike.
@@ -51,10 +51,15 @@ to make the game turn based: a strike, then a deflect, then a strike.
   with a clang. A wrong one, or none in time, lets the blow through (the duel's wound).
 - **The stakes are unchanged.** The first hit of an answer costs the character a heart, the first wound costs the
   player one (`POST /api/encounter/duel-hit`, `duel-wound`). A parried word is learnt as a struck one is.
+- **The placard and the type.** The placard is half as wide again, 0.41 m (`WORD_THROW.placard`, for Word Slash and
+  Word Pop 3D alike), because the camera now stands at 3.4 m. Its word is in Courier New and splits onto two lines past
+  7 letters (`SIGN.looks.target`: `font`, `per`; `signLines(text, per)` in `aesthetic/src/scene/sign.js`). Word Slash's
+  answers are in Courier New too. Headless Chromium here has no Courier New and drew a fallback monospace.
 
-Client tests pass (561). `client/scripts/word-slash-check.mjs`, rewritten for the turns, played a wrong strike (met,
+Tests pass (client 561, aesthetic 152). `client/scripts/word-slash-check.mjs`, rewritten for the turns, played a wrong strike (met,
 no heart), a wrong deflect (the blow through), a right strike and a right deflect (a parry), with no instructions or
-labels on the page; each side lost one heart. It fails one timing step, the same as before
+labels on the page; each side lost one heart. `word-throw-check.mjs` passes with the half-size placard. The Word Slash
+check's one timing step failed on the first run, the same as before, and passed on the last two
 ([addendum below](#addendum-2026-12-06-the-zoom-does-not-follow-the-panel-the-camera-steps-in-for-a-fight-the-owner-no-round)).
 **Not seen on a phone.** On `claude/focused-volta-rveit0`; **not merged to `main` or deployed** (waits for the owner's word).
 
