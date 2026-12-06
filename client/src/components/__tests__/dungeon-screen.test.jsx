@@ -212,8 +212,9 @@ test('a whole run on the screen: title, world map, temple map, seven conversatio
   expect(screen.getByRole('region', { name: 'The world map' })).toBeTruthy();
   expect(screen.getByRole('img', { name: 'A map of 5 places' })).toBeTruthy();
   expect(siteRows().map((row) => row.split(/(?<=[a-z)])(?=[A-Z])/)[0])).toEqual(['Ta Prohm', 'The Kiln', 'Angkor Wat', 'Micromort Mountain', 'Journathan Returns']);
-  // Round 152: a name with a colon is two lines on the map; the road's name is one.
-  expect([...document.querySelectorAll('.world-place.road text')].map((line) => line.textContent)).toEqual(['Journathan Returns']); // one line: the name has no colon to break at (mapLabel)
+  // Round 152: a name with a colon is two lines on the map; the road's name has none, so it is one line.
+  expect(document.querySelectorAll('.world-place.road tspan')).toHaveLength(0);
+  expect(document.querySelector('.world-place.road text').textContent).toBe('Journathan Returns');
   expect(screen.queryByRole('button', { name: 'Enter The Kiln' })).toBeNull();
   expect(screen.getByText('The causeway is under review. Nobody will say by whom.')).toBeTruthy();
   expect(screen.getByText('0 of 7 cleared')).toBeTruthy();
