@@ -34,6 +34,30 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-12-06: Word Slash turn by turn, with no text over the view (the owner, no round)
+
+The owner asked to drop the line of instructions over Word Slash and the label of the translation after a strike, and
+to make the game turn based: a strike, then a deflect, then a strike.
+
+- **No text.** `WordSlash.jsx` shows no instructions ("Tap the Italian for the word on …'s sign …") and no label after a
+  tap ("Hit! good morning = buongiorno"). The buttons' colours say what was right: green for the right answer, red for
+  a wrong tap. "Read the reply" still comes once the reply is in.
+- **Turns** (`client/src/scene/wordSlash.js`). The player strikes first; then the character attacks; and so on.
+  On a strike turn the answers are at the bottom, as before. The right one strikes (a hit). A wrong one is met by the
+  character's blade (`blocked` in `duel.js`: the swing stops half way with a clang); nobody loses a heart.
+  On a deflect turn the character raises its sword and holds it, trembling (`duel.raise`, the lunge's wind-up at its
+  height, `DUEL_RAISED_FROM`). The answers rise into a red guard, the middle one lower, over a bar of the time left
+  (`WORD_SLASH.deflectWindow`, 4.5 s). The right one in time is a parry: the blade comes down on the player's sword
+  with a clang. A wrong one, or none in time, lets the blow through (the duel's wound).
+- **The stakes are unchanged.** The first hit of an answer costs the character a heart, the first wound costs the
+  player one (`POST /api/encounter/duel-hit`, `duel-wound`). A parried word is learnt as a struck one is.
+
+Client tests pass (561). `client/scripts/word-slash-check.mjs`, rewritten for the turns, played a wrong strike (met,
+no heart), a wrong deflect (the blow through), a right strike and a right deflect (a parry), with no instructions or
+labels on the page; each side lost one heart. It fails one timing step, the same as before
+([addendum below](#addendum-2026-12-06-the-zoom-does-not-follow-the-panel-the-camera-steps-in-for-a-fight-the-owner-no-round)).
+**Not seen on a phone.** **Merged to `main` and deployed** on the owner's word.
+
 ## Addendum 2026-12-06: the zoom does not follow the panel; the camera steps in for a fight (the owner, no round)
 
 The owner's phone zoomed out whenever the conversation panel was pulled up, and the view was right with the panel

@@ -2,11 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 // 2026-12-05 (the owner): Word Slash's page (the game itself is scene/wordSlash.js, in the view). The word hangs on
-// the placard on the character's chest; the three answers are buttons at the bottom, in plain large type. A right tap
-// strikes the character with the player's sword, a wrong one lets its blow through. `game` is the view's; `load` gives
-// the words (the Spellbook's); `ready` says the reply has come, and the next tap is the last. `onDone(score)` is
+// the placard on the character's chest; the three answers are buttons in plain large type. `game` is the view's; `load`
+// gives the words (the Spellbook's); `ready` says the reply has come, and the next tap is the last. `onDone(score)` is
 // called once it is over, with { hits, wounds }; `onFail()` when it cannot be played here.
-const LABEL_MS = 1400;
+// 2026-12-06 (the owner): no line of instructions over the view and no label of the translation after a tap: the
+// buttons' colours say what was right. Turn by turn: on a strike turn the answers are at the bottom; on a deflect turn
+// they are a red guard round the placard, with a bar of the time left before the character's raised blade comes down.
 
 /** The answers' type size in rem: as large as lets the longest word of the three fit a button unbroken. */
 export function typeFor(options) {
@@ -22,8 +23,7 @@ export default function WordSlash({ game, ready, name = 'them', languageName = '
   const popRef = useRef(onPop);
   popRef.current = onPop;
   const [started, setStarted] = useState(false);
-  const [round, setRound] = useState(null); // { sense, options, picked, right }
-  const [labels, setLabels] = useState([]);
+  const [round, setRound] = useState(null); // { turn, sense, options, window, picked, right, key }
   const [score, setScore] = useState({ hits: 0, wounds: 0 });
   const finished = useRef(false);
 
@@ -35,20 +35,13 @@ export default function WordSlash({ game, ready, name = 'them', languageName = '
       for (const id of result.popIds ?? []) popRef.current?.(id);
       doneRef.current?.(result);
     };
-    const show = (text, kind) => {
-      const key = `${Date.now()}:${Math.random()}`;
-      setLabels((list) => [...list.slice(-1), { key, text, kind }]);
-      setTimeout(() => { if (alive) setLabels((list) => list.filter((label) => label.key !== key)); }, LABEL_MS);
-    };
     const listen = (event) => {
       if (!alive) return;
       if (typeof window !== 'undefined') (window.__wordSlashEvents ??= []).push(event); // for the browser check
-      if (event.kind === 'deal') setRound({ sense: event.sense, options: event.options, picked: null, right: null });
-      if (event.kind === 'hit' || event.kind === 'wound') {
+      if (event.kind === 'deal') setRound({ turn: event.turn, sense: event.sense, options: event.options, window: event.window, picked: null, right: null, key: `${Date.now()}` });
+      if (['hit', 'blocked', 'parry', 'wound'].includes(event.kind)) {
         setRound((now) => (now ? { ...now, picked: event.index, right: event.right } : now));
         setScore((now) => ({ hits: now.hits + (event.kind === 'hit' ? 1 : 0), wounds: now.wounds + (event.kind === 'wound' ? 1 : 0) }));
-        if (event.kind === 'hit') show(`Hit! ${event.text} = ${event.answer}${event.first ? `   −1 ♥ for ${name}` : ''}`, 'hit');
-        else show(`Wrong: ${event.text} = ${event.answer}${event.first ? '   −1 ♥ for you' : ''}`, 'miss');
       }
       if (event.kind === 'done') finish(event);
     };
@@ -68,21 +61,18 @@ export default function WordSlash({ game, ready, name = 'them', languageName = '
     game?.stop();
     if (!finished.current) { finished.current = true; doneRef.current?.(result); }
   };
-  const into = round?.sense === 'target' ? 'English' : languageName;
-  const status = !started ? 'Opening the Spellbook…'
-    : ready ? `${name} has answered. One last tap.` : `Tap the ${into} for the word on ${name}'s sign. Right, and your sword strikes; wrong, and ${name}'s gets through.`;
+  const deflect = round?.turn === 'deflect';
   const layer = (
-    <div className="word-slash" role="group" aria-label="Word Slash">
-      <p className="word-slash-status" role="status">{status}{score.hits > 0 ? ` ⚔${score.hits}` : ''}</p>
-      <div className="word-slash-labels" aria-live="polite">
-        {labels.map((label) => <p key={label.key} className={`word-slash-label ${label.kind}`}>{label.text}</p>)}
-      </div>
+    <div className={`word-slash${deflect ? ' deflect' : ' strike'}`} role="group" aria-label={deflect ? `Word Slash: deflect ${name}'s blow` : 'Word Slash: strike'}>
+      {round && deflect && round.right === null && round.window && (
+        <div className="word-slash-time" aria-hidden="true"><span key={round.key} style={{ animationDuration: `${round.window}s` }} /></div>
+      )}
       {round && (
         <div className="word-slash-options">
           {round.options.map((text, index) => {
-            const mark = round.picked === null ? '' : index === round.right ? ' right' : index === round.picked ? ' wrong' : ' out';
+            const mark = round.picked === null && round.right === null ? '' : index === round.right ? ' right' : index === round.picked ? ' wrong' : ' out';
             return (
-              <button key={`${index}:${text}`} type="button" className={`word-slash-option${mark}`} style={{ fontSize: `${typeFor(round.options)}rem` }} disabled={round.picked !== null} onClick={() => game?.pick(index)}>{text}</button>
+              <button key={`${round.key}:${index}:${text}`} type="button" className={`word-slash-option${mark}`} style={{ fontSize: `${typeFor(round.options)}rem` }} disabled={round.picked !== null || round.right !== null} onClick={() => game?.pick(index)}>{text}</button>
             );
           })}
         </div>

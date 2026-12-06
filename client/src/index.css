@@ -712,7 +712,6 @@ textarea { font: inherit; font-size: 16px; resize: none; line-height: 1.35; over
 
 /* 2026-12-05 (the owner): Word Slash (WordSlash.jsx): the answers in plain large type, legible before stylish. */
 .word-slash { position: fixed; inset: 0; z-index: 40; pointer-events: none; user-select: none; -webkit-user-select: none; }
-.word-slash-status { position: absolute; left: 50%; top: calc(max(.5rem, env(safe-area-inset-top)) + 3.8rem); transform: translateX(-50%); width: min(92vw, 30rem); margin: 0; padding: .45rem .75rem; text-align: center; font-size: .85rem; color: #f4efe0; background: rgb(20 18 14 / .62); }
 .word-slash-options { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + 4.2rem); display: flex; justify-content: center; gap: .5rem; padding: 0 .6rem; }
 .word-slash-option { pointer-events: auto; flex: 1 1 0; max-width: 11rem; min-height: 3.6rem; padding: .5rem .4rem; border: 3px solid #b79c6b; background: #efe4c6; color: #2b1a0e; font: 800 1.2rem/1.15 "Helvetica Neue", Arial, system-ui, sans-serif; overflow-wrap: break-word; hyphens: none; box-shadow: 0 4px 0 #6d4c2c, 0 6px 14px rgb(0 0 0 / .35); touch-action: manipulation; }
 .word-slash-option:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 2px 0 #6d4c2c, 0 3px 8px rgb(0 0 0 / .35); }
@@ -720,7 +719,14 @@ textarea { font: inherit; font-size: 16px; resize: none; line-height: 1.35; over
 .word-slash-option.right { background: #cdeec0; border-color: #3f8f3a; color: #14380f; }
 .word-slash-option.wrong { background: #f3c4bd; border-color: #b23a2c; color: #4a0f08; }
 .word-slash-option.out { opacity: .45; }
-.word-slash-labels { position: absolute; left: 0; right: 0; top: 30%; display: grid; justify-items: center; gap: .3rem; pointer-events: none; }
-.word-slash-label { margin: 0; padding: .3rem .7rem; font: 800 1.15rem "Helvetica Neue", Arial, system-ui, sans-serif; color: #fff4cf; background: rgb(20 18 14 / .55); animation: word-throw-label 1.4s ease-out forwards; }
-.word-slash-label.miss { color: #ffd6cf; }
+/* 2026-12-06 (the owner): the deflect turn. The answers rise into a guard, red, the middle one lower, over a bar of the
+   time left before the character's raised blade comes down. */
+.word-slash.deflect .word-slash-options { bottom: calc(env(safe-area-inset-bottom, 0px) + 9.5rem); align-items: flex-start; animation: word-slash-guard .25s ease-out; }
+.word-slash.deflect .word-slash-option:nth-child(2) { margin-top: 2.4rem; }
+.word-slash.deflect .word-slash-option:not(.right):not(.wrong):not(.out) { background: #f7d9cf; border-color: #a3301f; color: #3d0b04; box-shadow: 0 4px 0 #6e1d12, 0 0 16px rgb(255 70 40 / .45); animation: word-slash-alarm .9s ease-in-out infinite alternate; }
+.word-slash-time { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom, 0px) + 7.4rem); width: min(80vw, 22rem); height: .55rem; background: rgb(20 18 14 / .55); border: 2px solid #a3301f; overflow: hidden; }
+.word-slash-time > span { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #ff4a2e, #ffb02e); transform-origin: left center; animation: word-slash-time linear forwards; }
+@keyframes word-slash-time { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+@keyframes word-slash-guard { from { transform: translateY(2.5rem); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes word-slash-alarm { from { box-shadow: 0 4px 0 #6e1d12, 0 0 10px rgb(255 70 40 / .3); } to { box-shadow: 0 4px 0 #6e1d12, 0 0 22px rgb(255 70 40 / .75); } }
 .word-slash-skip { pointer-events: auto; position: absolute; right: 12px; bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); padding: .45rem .8rem; background: rgb(20 18 14 / .7); color: #f6dc8c; }

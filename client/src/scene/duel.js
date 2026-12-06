@@ -18,6 +18,9 @@ import { createSword } from '@parallang/aesthetic';
 export const DUEL_TIMES = Object.freeze({ foeHit: 0.42, swing: 1.05, playerHit: 1.3, fall: 1.55, end: 2.4 });
 // 2026-12-05 (the owner): Word Slash strikes without the character's lunge first: its exchange starts here.
 export const DUEL_SLASH_FROM = 0.95;
+// 2026-12-06 (the owner): Word Slash's deflect turn holds the character's sword raised (`raise`), the lunge's wind-up
+// at its height; the answer plays the lunge on from there.
+export const DUEL_RAISED_FROM = 0.26;
 export const DUEL_LOOK = Object.freeze({ depth: 0.62, grip: [0.74, 0.97], span: 0.5, shake: 0.06, sparks: 0.45, foeSword: 1.2, lunge: 0.85,
   // 2026-12-06 (the owner): in a fight (the camera stepped in, setNear) the sword is held nearer the eye: larger, its
   // grip further into the lower right corner.
@@ -34,10 +37,11 @@ const pulse = (t, a, b, c) => (t <= a || t >= c ? 0 : t < b ? smooth((t - a) / (
  * (the player's sword meets it) or 'wound' (it gets through), 'swing' and 'strike' (the player's question), 'fall'
  * (the character beaten). Pure, for the tests.
  */
-export function duelTimeline({ deflected = true, struck = false, won = false } = {}) {
+export function duelTimeline({ deflected = true, struck = false, won = false, blocked = false } = {}) {
   const events = [{ at: 0, kind: 'lunge' }, { at: DUEL_TIMES.foeHit, kind: deflected ? 'parry' : 'wound' }];
-  if (struck) events.push({ at: DUEL_TIMES.swing, kind: 'swing' }, { at: DUEL_TIMES.playerHit, kind: 'strike' });
-  if (struck && won) events.push({ at: DUEL_TIMES.fall, kind: 'fall' });
+  // 2026-12-06: `blocked` (Word Slash's strike turn, a wrong tap): the player's swing meets the character's blade.
+  if (struck) events.push({ at: DUEL_TIMES.swing, kind: 'swing' }, { at: DUEL_TIMES.playerHit, kind: blocked ? 'block' : 'strike' });
+  if (struck && won && !blocked) events.push({ at: DUEL_TIMES.fall, kind: 'fall' });
   return events;
 }
 
@@ -47,7 +51,7 @@ export function duelTimeline({ deflected = true, struck = false, won = false } =
  * x: positive raises the tip to the character's right, the player's left; negative swings it across and down).
  * `guard` is the time on guard, for the breathing sway. Pure.
  */
-export function foePose(t, { deflected = true, struck = false, won = false, critical = false } = {}, guard = 0) {
+export function foePose(t, { deflected = true, struck = false, won = false, critical = false, blocked = false } = {}, guard = 0) {
   const sway = 0.03 * Math.sin(guard * 2.1);
   const pose = { x: 0, y: 0, lean: sway, twist: 0.05 * Math.sin(guard * 1.3), sword: -0.45 + 0.04 * Math.sin(guard * 1.7) };
   if (t === null) return pose;
@@ -63,6 +67,14 @@ export function foePose(t, { deflected = true, struck = false, won = false, crit
     const knocked = pulse(t, DUEL_TIMES.foeHit, DUEL_TIMES.foeHit + 0.1, 0.8);
     pose.x -= 0.12 * knocked;
     pose.sword += 0.9 * knocked;
+  }
+  // 2026-12-06: the player's strike parried: the character's blade comes up across to meet it, and it gives a little.
+  if (struck && blocked) {
+    const meet = pulse(t, DUEL_TIMES.swing + 0.05, DUEL_TIMES.playerHit, DUEL_TIMES.playerHit + 0.5);
+    pose.sword += 1.1 * meet;
+    pose.x -= 0.06 * pulse(t, DUEL_TIMES.playerHit, DUEL_TIMES.playerHit + 0.08, DUEL_TIMES.playerHit + 0.4);
+    pose.twist -= 0.15 * meet;
+    return pose;
   }
   // The player's strike: knocked back, leaning away, turned aside.
   if (struck) {
@@ -80,7 +92,7 @@ export function foePose(t, { deflected = true, struck = false, won = false, crit
 // 2026-12-05 (the owner): the sounds of an exchange, by its events: [kind, delay in seconds]. The lunge's whoosh is
 // heard as the blade comes down (it lands at foeHit); the fall's thud as the knees touch the ground.
 export const DUEL_SOUNDS = Object.freeze({
-  lunge: ['whoosh', 0.2], parry: ['clang', 0], wound: ['wound', 0], swing: ['whoosh', 0.1], strike: ['hit', 0], fall: ['fall', 0.45],
+  lunge: ['whoosh', 0.2], parry: ['clang', 0], wound: ['wound', 0], swing: ['whoosh', 0.1], strike: ['hit', 0], fall: ['fall', 0.45], block: ['clang', 0],
 });
 
 /**
@@ -111,7 +123,7 @@ export function fallenPose(t) {
  * the frame's height, `roll` (the blade's lean, radians, positive to the left), `pitch` (positive tips it away) and
  * `push` (metres away from the eye). Pure.
  */
-export function playerPose(t, { deflected = true, struck = false } = {}, guard = 0) {
+export function playerPose(t, { deflected = true, struck = false, blocked = false } = {}, guard = 0) {
   const pose = { x: 0.004 * Math.sin(guard * 1.7), y: 0.006 * Math.sin(guard * 2.3), roll: 0.38, pitch: 0.15, push: 0 };
   if (t === null) return pose;
   // The parry: up and across, the blade flat in front of the face, as the lunge lands; or a moment late, and low.
@@ -129,7 +141,8 @@ export function playerPose(t, { deflected = true, struck = false } = {}, guard =
   if (struck) {
     // The swing: drawn back up to the right, then down across to the lower left through the character, and back.
     const back = pulse(t, DUEL_TIMES.swing, DUEL_TIMES.swing + 0.16, DUEL_TIMES.playerHit);
-    const cut = pulse(t, DUEL_TIMES.swing + 0.14, DUEL_TIMES.playerHit + 0.04, DUEL_TIMES.playerHit + 0.55);
+    // 2026-12-06: a parried swing stops half way, on the character's blade, and springs back.
+    const cut = pulse(t, DUEL_TIMES.swing + 0.14, DUEL_TIMES.playerHit + 0.04, DUEL_TIMES.playerHit + (blocked ? 0.3 : 0.55)) * (blocked ? 0.5 : 1);
     pose.x += 0.06 * back - 0.42 * cut;
     pose.y += 0.12 * back - 0.06 * cut;
     pose.roll += -0.75 * back + 1.5 * cut;
@@ -250,6 +263,8 @@ export function createDuel({ scene, camera, materials, frame, onWound = () => {}
   let primed = false;
   let lowered = false; // the player's sword out of the way (the 3D Word Pop's boards are thrown)
   let near = 0; // 2026-12-06: how far the camera has stepped in for a fight, 0 to 1
+  let raised = false; // 2026-12-06: the character's sword held raised (Word Slash's deflect turn)
+  let raisedShown = 0;
   let primedShown = 0;
   let flinchT = Infinity;
   let flinches = 0;
@@ -324,7 +339,7 @@ export function createDuel({ scene, camera, materials, frame, onWound = () => {}
 
   function fire(kind) {
     sound(kind);
-    if (kind === 'parry') {
+    if (kind === 'parry' || kind === 'block') {
       // Where the blades meet: on the way from the eye to the character's sword hand, an arm's length out.
       if (foe) {
         foe.group.updateMatrixWorld(true);
@@ -369,16 +384,20 @@ export function createDuel({ scene, camera, materials, frame, onWound = () => {}
     },
     // `from` (seconds) starts the exchange part way in, its earlier events passed over: Word Slash's strike begins after
     // the character's lunge (DUEL_SLASH_FROM).
-    play({ deflected = true, struck = false, won = false, critical = false, down: beaten = false, from = 0 } = {}) {
+    play({ deflected = true, struck = false, won = false, critical = false, blocked = false, down: beaten = false, from = 0 } = {}) {
       if (beaten) { exchange = null; down = 0; return; } // it sinks to its knees (won by a thrown word, or found beaten)
       down = null;
-      const outcome = { deflected, struck, won, critical };
+      const outcome = { deflected, struck, won, critical, blocked: Boolean(blocked) };
       const start = Math.max(0, Number(from) || 0);
+      raised = false; // an attack held raised goes on from its height (DUEL_RAISED_FROM)
+      if (start > 0) raisedShown = 0;
       exchange = { outcome, t: start, fired: new Set(duelTimeline(outcome).filter((event) => event.at < start).map((event) => event.at + event.kind)) };
     },
     // 2026-12-05: the gold of a primed critical on the player's blade.
     setPrimed(on) { primed = Boolean(on); },
     setLowered(on) { lowered = Boolean(on); },
+    /** 2026-12-06: the character's sword held raised, trembling, until play() brings it down (Word Slash's deflect turn). */
+    raise(on) { raised = Boolean(on); },
     /** 2026-12-06: how far the camera has stepped in for a fight (0 to 1): the sword is held nearer the eye. */
     setNear(value) { near = Math.min(1, Math.max(0, Number(value) || 0)); },
     // 2026-12-05: the character jolted by a word thrown at it (the 3D Word Pop), with sparks where it struck.
@@ -415,6 +434,15 @@ export function createDuel({ scene, camera, materials, frame, onWound = () => {}
       // The character.
       if (foe) {
         const pose = down !== null && !exchange ? fallenPose(down) : foePose(t, outcome, guard);
+        // 2026-12-06: held raised, the lunge's wind-up at its height, trembling.
+        raisedShown = clamp01(raisedShown + (raised && !exchange && down === null ? dt : -dt) / 0.3);
+        if (raisedShown > 0 && !exchange) {
+          const up = foePose(DUEL_RAISED_FROM, {}, guard);
+          const k = smooth(raisedShown);
+          for (const key of ['x', 'lean', 'sword']) pose[key] = lerp(pose[key], up[key], k);
+          pose.sword += 0.05 * k * Math.sin(guard * 31);
+          pose.x += 0.012 * k * Math.sin(guard * 23);
+        }
         flinchT += dt;
         if (flinchT < 0.5 && down === null) { const jolt = flinchPose(flinchT); pose.x += jolt.x; pose.lean += jolt.lean; pose.twist += jolt.twist; }
         const { anim } = foe.rig;
@@ -474,7 +502,7 @@ export function createDuel({ scene, camera, materials, frame, onWound = () => {}
       }
     },
     get state() {
-      return { active, shown, exchange: exchange ? { ...exchange.outcome, t: exchange.t } : null, down, opponent: Boolean(foe), swordInHand: Boolean(foe?.sword.group.parent), primed, flinching: flinchT < 0.5, flinches };
+      return { active, shown, raised, exchange: exchange ? { ...exchange.outcome, t: exchange.t } : null, down, opponent: Boolean(foe), swordInHand: Boolean(foe?.sword.group.parent), primed, flinching: flinchT < 0.5, flinches };
     },
     dispose() {
       dropFoe();
