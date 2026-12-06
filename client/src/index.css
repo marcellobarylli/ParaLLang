@@ -708,7 +708,6 @@ textarea { font: inherit; font-size: 16px; resize: none; line-height: 1.35; over
 /* 2026-12-05 (the owner): the panel stays away while the answer's exchange of the duel is played, and comes back after. */
 .word-throw { position: fixed; inset: 0; z-index: 40; pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none; }
 .word-throw-status { position: absolute; left: 50%; top: calc(max(.5rem, env(safe-area-inset-top)) + 3.8rem); transform: translateX(-50%); width: min(92vw, 30rem); margin: 0; padding: .45rem .75rem; text-align: center; font-size: .85rem; color: #f4efe0; background: rgb(20 18 14 / .62); pointer-events: none; }
-.word-throw-skip { position: absolute; right: 12px; bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); padding: .45rem .8rem; background: rgb(20 18 14 / .7); color: #f6dc8c; }
 .word-throw-labels { position: absolute; left: 0; right: 0; top: 38%; display: grid; justify-items: center; gap: .3rem; pointer-events: none; }
 .word-throw-label { margin: 0; padding: .2rem .6rem; font: 700 1.05rem "Courier New", Courier, monospace; color: #f6dc8c; text-shadow: 0 2px 0 #1a1c1b, 0 0 10px rgb(228 184 71 / .6); animation: word-throw-label 1.3s ease-out forwards; }
 .word-throw-label.curve { color: #e6a3c4; text-shadow: 0 2px 0 #1a1c1b, 0 0 12px rgb(230 163 196 / .7); }
@@ -752,7 +751,6 @@ textarea { font: inherit; font-size: 16px; resize: none; line-height: 1.35; over
   91% { opacity: .9; } 94% { opacity: .3; }
   97% { opacity: 1; } 100% { opacity: .5; }
 }
-.word-slash-skip { pointer-events: auto; position: absolute; right: 12px; bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); padding: .45rem .8rem; background: rgb(20 18 14 / .7); color: #f6dc8c; }
 
 /* 2026-12-06 (the owner): the player's class, on the title after the level and in the menu's Class (ClassSheet.jsx). */
 .class-options { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; }

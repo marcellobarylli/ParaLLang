@@ -34,6 +34,27 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-12-06: the duel's last blow, the legacy dungeons' old figures, Micromort's walk and finding (the owner, no round)
+
+- **The last blow is played.** A duel won by the wait game's last hit (`duelHit`) carried `won` without `struck`, so
+  its exchange had a block's length (1.05 s) and no strike: the character fell at once. A won exchange is now always a
+  strike (`exchangeOf` and the duel view in `client/src/components/DungeonScreen.jsx`): the strike plays, the fall
+  starts at 1.55 s, the death stance holds, and the figure sinks when the player walks on, as before.
+- **No old figures in the legacy dungeons.** A legacy dungeon entered from the road no longer builds the level's own
+  figures at any site but the home one (`legacy` in `DungeonScreen.jsx`). A site the keeper leaves stays empty: neither
+  the old figure nor the beacon comes back (`setKeeper` and `emptied` in `client/src/scene/levelView.js`).
+- **Clash pitches an octave up.** The ten pitches of the clash run from 1.6 to 2.4 (`AMBIENCE.clangPitches`).
+- **No "Read the reply" button** in Word Slash or the 3D Word Pop: each ends on its own.
+- **Micromort Mountain.** The walk up the trail from Eduardo's ledge to the festival goes three times as fast (the
+  level's `pace` in `levelView.js`, used by the director's `walk`). The mountain is found only once the player has
+  finished a conversation with Bambieshart (`find.after` in `server/src/road/eggs.js`); then it takes a site of
+  mountain ground as before.
+
+Tests pass (server 780, client 596, aesthetic 155, mobile 320). `legacy-keeper-check` (now winning the gate as a duel, and checking that no other site holds a
+figure and that the gate's site is empty once the keeper has left) and `word-slash-check` report no problems. A
+scratch run of the Ninja winning by the 3D Word Pop's last hit shows the strike, then the fall. Not seen on a phone.
+**Merged to `main` and deployed** on the owner's word.
+
 ## Addendum 2026-12-06: the duel's block is the three objectives, then any statement (the owner, no round)
 
 Strict checking on the road cost hearts for requirements the player could not see: each point of the character's line

@@ -127,7 +127,7 @@ await game.run(async ({ page, check, shot, tap, say, sent }) => {
     await tap(buttons.nth(s.options.findIndex((option) => option.right)));
   }
   if (s.playing) {
-    check(await page.getByRole('button', { name: 'Read the reply' }).count() === 1, 'once the reply is in, "Read the reply" is offered');
+    check(await page.getByRole('button', { name: 'Read the reply' }).count() === 0, 'once the reply is in, no "Read the reply": the game goes on to its end (2026-12-06)');
     if (s.phase === 'play') await tap(buttons.nth(s.options.findIndex((option) => option.right)));
   } else console.log('     the reply came during an exchange: the game ended with it');
   await page.waitForFunction(() => !document.querySelector('.word-slash'), null, { timeout: 10000 });

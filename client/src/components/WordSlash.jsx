@@ -110,7 +110,6 @@ export default function WordSlash({ game, ready, name = 'them', languageName = '
           })}
         </div>
       )}
-      {ready && started && <button type="button" className="text-button word-slash-skip" onClick={stopNow}>Read the reply</button>}
     </div>
   );
   return typeof document !== 'undefined' && document.body ? createPortal(layer, document.body) : layer;

@@ -282,7 +282,7 @@ describe('rain and thunder', () => {
     const made = context.made.slice(before);
     const rings = made.filter((n) => n.kind === 'oscillator');
     expect(rings.map((n) => n.started)).toEqual(AMBIENCE.sword.clang[0].ring.map(() => 5.2));
-    expect(rings[0].frequency.events[0]).toEqual(['set', AMBIENCE.sword.clang[0].pitch, 5.2]);
+    expect(rings[0].frequency.events[0]).toEqual(['set', AMBIENCE.sword.clang[0].pitch * AMBIENCE.clangPitches[5], 5.2]); // random 0.5: the sixth pitch
     const hiss = made.find((n) => n.kind === 'source');
     expect([hiss.started, hiss.to[0].type]).toEqual([5.2, 'bandpass']);
     // Every part ends in the effects bus, silent at its start and at its end.
@@ -298,6 +298,7 @@ describe('rain and thunder', () => {
   // 2026-12-06 (the owner): the clang of blades meeting, in ten pitches picked at random.
   test('a clang is one of ten pitches, picked at random; the other sounds keep theirs', () => {
     expect(AMBIENCE.clangPitches).toHaveLength(10);
+    expect([Math.min(...AMBIENCE.clangPitches), Math.max(...AMBIENCE.clangPitches)]).toEqual([1.6, 2.4]); // an octave above 0.8 to 1.2
     expect(new Set(AMBIENCE.clangPitches).size).toBe(10);
     const pitches = [];
     for (let i = 0; i < 10; i++) {

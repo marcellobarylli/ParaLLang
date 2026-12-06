@@ -37,7 +37,8 @@ import { parseNodeId } from './graph.js';
  */
 export const SPECIALS = Object.freeze({
   micromort: Object.freeze({
-    find: Object.freeze({ ground: 'mountain' }),
+    // 2026-12-06 (the owner): the mountain is found only once the player has talked with Bambieshart once (`after`).
+    find: Object.freeze({ ground: 'mountain', after: 'bambieshart' }),
     salt: 2440,
     parts: Object.freeze([
       Object.freeze({
@@ -134,6 +135,9 @@ export const chanceRoll = (seed, walks, salt) => hash(walks * 13 + 7, walks * 29
  *   known     whether a part's encounter is in the pack (a part that is not is never placed)
  *   step      round 259: the conversations finished on this road (a first part with `find.from` waits for that many)
  */
+/** Whether a special character's state says the player has finished at least one of its conversations. */
+const metOnce = (state) => Boolean(state && (state.done || state.met !== undefined));
+
 export function settleEggs(eggs, { seed, at, frontier, rails, node, known = () => true, step = 0 }) {
   const ids = frontier.map((entry) => entry.id);
   const reachable = (state) => placedOn(state, seed) && (state.node === at || ids.includes(state.node));
@@ -152,6 +156,7 @@ export function settleEggs(eggs, { seed, at, frontier, rails, node, known = () =
     let number;
     if (!state) {
       if (spec.find.from !== undefined && step < spec.find.from) continue;
+      if (spec.find.after && !metOnce(next[spec.find.after])) continue;
       if (spec.find.chance !== undefined && chanceRoll(seed, eggs.walks, spec.salt) >= spec.find.chance) continue;
       number = 1;
     } else if (state.node) number = state.part; // placed, out of reach: placed again

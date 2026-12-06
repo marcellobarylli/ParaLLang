@@ -97,7 +97,6 @@ export default function WordThrow({ game, ready, name = 'them', load, seen = {},
   const layer = (
     <div ref={layerRef} className="word-throw" role="group" aria-label="3D Word Pop">
       <p className="word-throw-status" role="status">{status}{hits > 0 && !goal ? ` ★${hits}` : ''}</p>
-      {ready && started && <button type="button" className="text-button word-throw-skip" onPointerDown={(event) => event.stopPropagation()} onClick={stopNow}>Read the reply</button>}
       <div className="word-throw-labels" aria-live="polite">
         {labels.map((label) => <p key={label.key} className={`word-throw-label ${label.kind}`}>{label.text}</p>)}
       </div>

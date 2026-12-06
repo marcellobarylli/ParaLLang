@@ -55,6 +55,14 @@ test('Micromort Mountain takes a site of mountain ground ahead, never the rails\
   assert.deepEqual([...eggSites(placed, 99)], [], 'a placement belongs to its landscape');
 });
 
+test('Micromort Mountain is found only after one conversation with Bambieshart (2026-12-06)', () => {
+  const ground = [...lowland.slice(0, 3), mountains[0], mountains[1]];
+  assert.equal(settle({ ...quiet(), bambieshart: null }, ground).micromort, null, 'Bambieshart not met: no mountain');
+  assert.equal(settle({ ...quiet(), bambieshart: { part: 1, seed: 4242, node: lowland[0] } }, ground).micromort, null, 'placed but not talked to: no mountain');
+  const found = settle({ ...quiet(), bambieshart: { part: 1, met: 3 } }, ground).micromort;
+  assert.ok(found?.part === 1 && mountains.includes(found.node), `talked to once: the mountain, on mountain ground (${JSON.stringify(found)})`);
+});
+
 test('Bambieshart and Celery Man come with a chance in five after a walk, each by its own roll, and are back ten walks after, not before', () => {
   for (const id of ['bambieshart', 'celery_man']) {
     const { salt } = SPECIALS[id];

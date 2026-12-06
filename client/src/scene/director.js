@@ -253,7 +253,7 @@ export function arrivalPoints(dungeon, index) {
   return pathPoints(dungeon, dungeon.sites.findIndex((candidate) => candidate.id === other), index);
 }
 
-export function createDirector({ dungeon, heightAt = () => 0, fov = 60, aspect = 1, levelBox = TA_PROHM_BOX, climb = false } = {}) {
+export function createDirector({ dungeon, heightAt = () => 0, fov = 60, aspect = 1, levelBox = TA_PROHM_BOX, climb = false, pace = 1 } = {}) {
   const measure = (points) => measurePath(points, climb ? heightAt : null); // round 251
   // The view the poses are framed for: the part of the screen the interface leaves free. `aspect` is that area's
   // width over height; `scale` is its height as a fraction of the screen's (the host shifts the projection to it).
@@ -442,8 +442,8 @@ export function createDirector({ dungeon, heightAt = () => 0, fov = 60, aspect =
         if (!far && here.distance < ON_PATH && here.s < s1 - 0.5) s0 = here.s;
         lead = far ? DURATIONS.approach : s0 > 0 ? DURATIONS.descend : clamp(gap / LEAD_SPEED, DURATIONS.descend, DURATIONS.approach);
       }
-      // The ramps cost one ramp's time in all, so the steady stretch runs at WALK_SPEED.
-      return begin('walk', { site: to, path, s0, s1, lead, far, end, turn, travel: Math.max(2, (s1 - s0) / WALK_SPEED + DURATIONS.ramp) });
+      // The ramps cost one ramp's time in all, so the steady stretch runs at WALK_SPEED (times the level's `pace`).
+      return begin('walk', { site: to, path, s0, s1, lead, far, end, turn, travel: Math.max(2, (s1 - s0) / (WALK_SPEED * pace) + DURATIONS.ramp) });
     },
     /**
      * Round 191: into the dungeon from the road, on foot. The camera stands on the way in (the entrance for the

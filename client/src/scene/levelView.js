@@ -32,7 +32,8 @@ const LEVELS = {
   kiln: { heightAt: taProhmHeightAt, box: { minX: -TA_PROHM.outer, maxX: TA_PROHM.outer, minZ: -TA_PROHM.outer, maxZ: TA_PROHM.outer } },
   angkor: { heightAt: angkorHeightAt, box: { minX: -70, maxX: 70, minZ: -70, maxZ: 70 }, climb: true, skins: true }, // round 251: its walks climb stairs
   // Round 133: the mountain climbs from the valley at +z to the summit plateau at -z; the orbit looks at its middle.
-  micromort: { heightAt: micromortHeightAt, box: { minX: -100, maxX: 100, minZ: -200, maxZ: 100, centreY: 50 } },
+  // 2026-12-06 (the owner): the walk up the trail from Eduardo's ledge to the festival goes three times as fast (`pace`).
+  micromort: { heightAt: micromortHeightAt, box: { minX: -100, maxX: 100, minZ: -200, maxZ: 100, centreY: 50 }, pace: 3 },
 };
 // Round 218: the walking surfaces of Angkor Wat (aesthetic/src/scene/temple.js, buildCauseways), so the camera walks
 // on the causeways and the terrace of honour, not through them. Elsewhere the temple grounds are flat at 0. Each
@@ -169,7 +170,7 @@ export function createLevelView(canvas, { dungeon, onArrive = () => {}, onThunde
   const world = createWorld(dungeon.level, { seed: 7, skin: level.skins ? skinOf(biome) : null });
   const camera = new PerspectiveCamera(FOV, 1, 0.3, 900);
   const pipeline = createPS1Pipeline(renderer, { uniforms: world.uniforms });
-  const director = createDirector({ dungeon, heightAt: level.heightAt, fov: FOV, levelBox: level.box, climb: level.climb === true });
+  const director = createDirector({ dungeon, heightAt: level.heightAt, fov: FOV, levelBox: level.box, climb: level.climb === true, pace: level.pace ?? 1 });
   director.attract();
   const preset = PRESETS[world.preset];
   const fog = { near: preset.fogNear, far: preset.fogFar };
@@ -211,6 +212,7 @@ export function createLevelView(canvas, { dungeon, onArrive = () => {}, onThunde
   // The level's own figures, kept while a keeper (setKeeper) stands in one's place.
   const authored = figures.slice();
   let keeper = null; // { index, key }
+  const emptied = new Set(); // the sites a keeper has left (setKeeper)
   const patches = dungeon.sites.map((site) => fogPatch(site.at, level.heightAt));
   const markers = new Group();
   markers.name = 'dungeon-markers';
@@ -367,7 +369,7 @@ export function createLevelView(canvas, { dungeon, onArrive = () => {}, onThunde
     });
     beacons.forEach((b, index) => {
       if (!b) return;
-      if (keeper?.index === index) { b.group.visible = false; return; } // the keeper stands there
+      if (keeper?.index === index || emptied.has(index)) { b.group.visible = false; return; } // the keeper stands there, or stood
       const on = (mode === 'approach' || mode === 'walk') && director.site === index;
       b.opacity = ease(b.opacity, on ? 1 : 0, dt, 0.5);
       b.group.visible = b.opacity > 0.02;
@@ -497,7 +499,11 @@ export function createLevelView(canvas, { dungeon, onArrive = () => {}, onThunde
         const left = figures[keeper.index];
         markers.remove(left.group);
         left.group.traverse((object) => object.geometry?.dispose?.());
-        figures[keeper.index] = authored[keeper.index];
+        // 2026-12-06 (the owner): the site the keeper leaves stays empty: neither the level's own figure nor the
+        // beacon comes back in its place.
+        if (authored[keeper.index]) { markers.remove(authored[keeper.index].group); authored[keeper.index] = null; }
+        figures[keeper.index] = null;
+        emptied.add(keeper.index);
         keeper = null;
       }
       if (!name) return;

@@ -59,8 +59,8 @@ export const AMBIENCE = Object.freeze({
   // (`step`) and on to `peak` (band `top`) as the clash's window runs out.
   wind: Object.freeze({ band: 320, sweep: 900, gain: 0.07, step: 1500, stepGain: 0.14, top: 2800, peak: 0.26, q: 2.2, fade: 0.08 }),
   // 2026-12-06 (the owner): the clang of blades meeting comes in ten pitches, one picked at random each time: the
-  // ring's `pitch` and the hiss's `band` and `sweep` are scaled by it.
-  clangPitches: Object.freeze([0.8, 0.84, 0.88, 0.92, 0.96, 1, 1.04, 1.09, 1.14, 1.2]),
+  // ring's `pitch` and the hiss's `band` and `sweep` are scaled by it. Later the same day: the whole range an octave up.
+  clangPitches: Object.freeze([0.8, 0.84, 0.88, 0.92, 0.96, 1, 1.04, 1.09, 1.14, 1.2].map((scale) => scale * 2)),
   sword: Object.freeze({
     whoosh: [{ hiss: true, band: 700, sweep: 2600, gain: 0.32, rise: 0.09, lasts: 0.26, q: 1.4 }],
     clang: [

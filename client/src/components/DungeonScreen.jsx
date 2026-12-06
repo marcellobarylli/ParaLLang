@@ -607,7 +607,7 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
   const fightBeat = fightPendingOf(state);
   const fightReady = !breath && !isLoading && !settling && fightBeat !== null;
   const [fightPhase, setFightPhase] = useState(null); // null | 'results' | 'fight'
-  const fightSeconds = duelLength(assessment?.duel ?? {}, classEntry(state.heroClass).weapon);
+  const fightSeconds = duelLength(exchangeOf(assessment?.duel), classEntry(state.heroClass).weapon);
   useEffect(() => {
     if (!fightReady) return undefined;
     setFightPhase('results');
@@ -833,6 +833,13 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
       {fightPhase === 'results' && fighting && createPortal(<TurnResults duel={assessment?.duel} lost={turnLost} name={name} weapon={classEntry(state.heroClass).weapon} />, document.body)}
     </section>
   );
+}
+
+// 2026-12-06 (the owner): the exchange a turn's duel result plays. A duel won by the wait game's last hit (duelHit) is
+// still won by a blow: the strike, then the fall, then the death stance.
+function exchangeOf(duel) {
+  if (!duel) return {};
+  return duel.won ? { ...duel, struck: true } : duel;
 }
 
 /**
@@ -1088,7 +1095,7 @@ export default function DungeonScreen({ useStore, speech = browserSpeech(), ambi
     on: true, weapon, active: duelEncounter.state === 'ongoing' || fightNow,
     down: duelEncounter.state === 'resolved' && duelEncounter.duel.hearts.foe.left === 0 && !fightHeld,
     primed: duelEncounter.state === 'ongoing' && duelEncounter.duel.primed === true, pending: fightHeld,
-    ...(lastDuel && fightNow ? { beatId: state.beat?.id ?? null, deflected: lastDuel.deflected !== false, struck: lastDuel.struck === true, won: lastDuel.won === true, critical: lastDuel.critical === true } : {}),
+    ...(lastDuel && fightNow ? { beatId: state.beat?.id ?? null, deflected: lastDuel.deflected !== false, struck: lastDuel.struck === true || lastDuel.won === true, won: lastDuel.won === true, critical: lastDuel.critical === true } : {}),
   } : null), [duelEncounter?.id, duelEncounter?.state, duelEncounter?.duel?.hearts.foe.left, duelEncounter?.duel?.primed, weapon, lastDuel, state.beat?.id, fightNow, fightHeld]);
   // 2026-12-05 (the owner): the duel's sounds, on the Effects volume.
   const onDuelSound = (kind, delay) => { if (audioWanted && volume.effects > 0) ambience.clash?.(kind, delay); };
@@ -1109,7 +1116,9 @@ export default function DungeonScreen({ useStore, speech = browserSpeech(), ambi
     const spot = JSON.parse(legacySpotKey);
     const spotted = spot ? withSpot(bundle, bundle.sites[home].id, spot) : bundle;
     return {
-      dungeon: { ...spotted, sites: spotted.sites.map((entry, index) => (index === home ? { ...entry, figure: legacyFigure } : entry)) },
+      // 2026-12-06 (the owner): the level's own figures are the old assets: no site shows one. The road's character
+      // stands at the home site (the keeper, or a special character's figure); the other sites keep their beacons.
+      dungeon: { ...spotted, sites: spotted.sites.map((entry, index) => ({ ...entry, figure: index === home ? legacyFigure : null })) },
       home,
       startIndex,
       // Round 253: where a special character stands, it is the only figure in the level: the other sites are hidden

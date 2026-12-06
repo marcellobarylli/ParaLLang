@@ -49,6 +49,9 @@ await game.run(async ({ page, check, shot, tap, say, runtime }) => {
   await page.waitForTimeout(2500);
   const visible = await atGate();
   check(visible?.visible === true, `the mannequin is shown (scale ${visible?.scale?.toFixed(2)})`);
+  // 2026-12-06 (the owner): the level's own figures are old assets: none stands at any other site.
+  const others = await page.evaluate(() => window.__parallangLevel.figures.filter((figure) => figure && figure.site !== 'face_gate').map((figure) => figure.name));
+  check(others.length === 0, `no other site holds a figure of the level's own (${others.join(', ') || 'none'})`);
   const triangles = await page.evaluate(() => window.__parallangLevel.sceneTriangles);
   check(Number.isFinite(triangles.total), `the scene holds ${triangles.total} triangles (level ${triangles.level}, markers ${triangles.markers})`);
   await shot('01-keeper-dressed');
@@ -74,10 +77,22 @@ await game.run(async ({ page, check, shot, tap, say, runtime }) => {
   // Pass the gate: the keeper stays at the site until the player walks on.
   const learnerId = await page.evaluate(() => localStorage.getItem('parallang.learnerId'));
   const session = runtime.service.encounters.get(learnerId);
-  await say(runtime.service.definition(session).encounter.objectives.map((objective) => objective.accepted_examples[0]).join(' '));
-  await page.getByRole('button', { name: 'Continue' }).waitFor({ timeout: 60000 });
+  // 2026-12-06: the gate is a duel (the keeper falls at no hearts): every objective met, with a question in Italian.
+  const full = runtime.service.definition(session).encounter.objectives.map((objective) => objective.accepted_examples[0]).join(' ');
+  const cont = page.getByRole('button', { name: 'Continue' });
+  for (let turn = 0; turn < 4 && !(await cont.isVisible()); turn += 1) {
+    await say(`${full} E tu, come stai?`);
+    await cont.or(page.getByRole('button', { name: 'Send' })).first().waitFor({ timeout: 60000 });
+    await page.waitForTimeout(6000);
+  }
+  await cont.waitFor({ timeout: 60000 });
   await page.waitForTimeout(1000);
   const after = await atGate();
   check(after?.keeper === dressed?.keeper, `after the gate is passed the keeper still stands there (${after?.keeper})`);
   await shot('02-gate-passed');
+
+  // The keeper leaves when the player walks on: the site stays empty, with no old figure in its place.
+  await page.evaluate(() => window.__parallangLevel.setKeeper(null));
+  await page.waitForTimeout(600);
+  check(await atGate() === null, `once the keeper has left, the Face Gate holds no figure (${JSON.stringify(await atGate())})`);
 });
