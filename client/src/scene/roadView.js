@@ -159,6 +159,7 @@ export function createRoadView(canvas, { seed, spacing = 1, pulled = [], ruins: 
   // 2026-12-06 (the owner): the menu's Minigames. A 3D game practised is played at the character at the player's site;
   // where nobody stands there, at a figure made for it (`sparring`, a mannequin dressed at random), dropped after.
   const practice = { on: false, weapon: null };
+  let heldPlay = null; // 2026-12-06: an exchange asked for while the Ninja is leapt back, played once it has landed
   let sparring = null; // { group, x, z, ground, height }
   const dropSparring = () => {
     if (!sparring) return;
@@ -749,7 +750,9 @@ export function createRoadView(canvas, { seed, spacing = 1, pulled = [], ruins: 
     // Round 247: the default view holds the figure, its ground and the sky in what no panel covers.
     director.frame({ share: freeRect(insets, size.width, size.height).height / size.height, tilt: Boolean(lookSource) && !lookSource.idle }); // round 259: a mouse's look sways until dragged
     // 2026-12-06 (the owner): in a fight (Word Slash, the 3D Word Pop, an exchange played) the camera steps in.
-    director.fight((duelWanted.on || practice.on) && !cine && !fin && (wordSlash.playing || wordThrow.playing || Boolean(duel.state.exchange)));
+    // 2026-12-06 (the owner): the 3D Word Pop (the Ninja's game) leaps back instead (leap.js); an exchange waits until it has landed.
+    director.fight((duelWanted.on || practice.on) && !cine && !fin && (wordSlash.playing || wordThrow.playing || Boolean(duel.state.exchange)), { back: wordThrow.playing });
+    if (heldPlay && director.back === 0 && !wordThrow.playing) { duel.play(heldPlay); heldPlay = null; }
     const pose = director.update(dt);
     // Round 255: on the surface the descent's and the rise's camera has the shot.
     const scripted = cine ? surfacePose(dt, pose) : fin ? finaleSurface(dt) : null; // round 256: the finale's too
@@ -1057,7 +1060,12 @@ export function createRoadView(canvas, { seed, spacing = 1, pulled = [], ruins: 
       if (weapon && !practice.on) duel.setWeapon(weapon); // 2026-12-06 (the owner): the class's weapon, the sword or the shuriken
       const fresh = beatId !== null && beatId !== duelWanted.beatId;
       Object.assign(duelWanted, { on: Boolean(on), active: Boolean(active), beatId, down: Boolean(down) });
-      if (on && fresh) duel.play({ deflected, struck, won, critical });
+      if (on && fresh) {
+        const outcome = { deflected, struck, won, critical };
+        if (director.back > 0 || wordThrow.playing) heldPlay = outcome; // the dodge after the landing
+        else duel.play(outcome);
+      }
+      if (!on) heldPlay = null;
       duel.setPrimed(on && primed);
     },
     get duel() { return duel.state; },

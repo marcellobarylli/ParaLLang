@@ -15,6 +15,7 @@
 // a resolve the camera keeps looking at the site: the player picks the way on (round 116's turn to it is gone).
 
 import { FREE_LOOK, turnSight } from './tilt.js';
+import { NINJA_LEAP, leapLift, leapShare, leapStep } from './leap.js';
 
 export const EYE = 1.6; // eye height above the ground, metres
 export const WALK_SPEED = 2.8; // metres per second along a path, between the ramps
@@ -334,7 +335,7 @@ export function createDirector({ dungeon, heightAt = () => 0, fov = 60, aspect =
   // Round 125: the phone's tilt. `looked` eases to `look`. It is the player's hand, not the conversation's, so a new
   // state keeps it; it shapes a hold from zero, `held` seconds in, so a hold still joins its transition.
   const tilt = { look: { yaw: 0, pitch: 0 }, looked: { yaw: 0, pitch: 0 } };
-  const fight = { on: false, close: 0 }; // 2026-12-06: a fight's step in; a new state keeps it, as the tilt
+  const fight = { on: false, close: 0, backWanted: false, back: 0 }; // 2026-12-06: a fight's step in (or the Ninja's leap back, leap.js); a new state keeps it, as the tilt
   const shaped = (hold, index, held) => {
     let along = clamp(ENGAGE_MAX * react.engaged + beatNow(), -0.08, ENGAGE_MAX + 0.06);
     if (fight.close > 0) {
@@ -343,8 +344,18 @@ export function createDirector({ dungeon, heightAt = () => 0, fov = 60, aspect =
       const stepIn = clamp(1 - FIGHT_STAND.distance / Math.max(1e-6, away), 0, 1);
       along = lerp(along, Math.max(along, stepIn), fight.close * fight.close * (3 - 2 * fight.close)); // smoothstep
     }
+    let lift = 0;
+    if (fight.back > 0) { // 2026-12-06 (the owner): the Ninja leaps back, away from the site, in an arc
+      const site = sitePoint(index);
+      const away = Math.hypot(hold.position[0] - site[0], hold.position[1] - site[1], hold.position[2] - site[2]);
+      const leapTo = 1 - NINJA_LEAP.distance / Math.max(1e-6, away); // negative: beyond the hold, away from the site
+      along = lerp(along, Math.min(along, leapTo), leapShare(fight.back));
+      lift = leapLift(fight.back);
+    }
     const weight = held > 0 ? 1 - Math.exp(-held / LOOK_IN) : 0;
-    return turned({ position: lerp3(hold.position, sitePoint(index), along), target: hold.target }, tilt.looked.yaw * weight, tilt.looked.pitch * weight);
+    const position = lerp3(hold.position, sitePoint(index), along);
+    position[1] += lift;
+    return turned({ position, target: hold.target }, tilt.looked.yaw * weight, tilt.looked.pitch * weight);
   };
   const standoff = (path) => Math.max(0, path.total - STANDOFF);
   const approachPose = (index) => {
@@ -452,6 +463,7 @@ export function createDirector({ dungeon, heightAt = () => 0, fov = 60, aspect =
       react.engaged += (react.level - react.engaged) * (1 - Math.exp(-step / ENGAGE_TAU));
       react.beatAge += step;
       fight.close = fight.on ? Math.min(1, fight.close + step / FIGHT_STAND.in) : Math.max(0, fight.close - step / FIGHT_STAND.out);
+      fight.back = leapStep(fight.back, fight.backWanted, step);
       const ease = 1 - Math.exp(-step / LOOK_TAU);
       tilt.looked.yaw += (tilt.look.yaw - tilt.looked.yaw) * ease;
       tilt.looked.pitch += (tilt.look.pitch - tilt.looked.pitch) * ease;
@@ -466,8 +478,11 @@ export function createDirector({ dungeon, heightAt = () => 0, fov = 60, aspect =
     beat(kind) { if (BEAT[kind]) Object.assign(react, { beat: BEAT[kind], beatAge: 0 }); return api; },
     get reaction() { return { level: react.level, engaged: react.engaged }; },
     /** 2026-12-06 (the owner): whether a fight is on (Word Slash, the 3D Word Pop, an exchange): a hold steps in. */
-    fight(on) { fight.on = Boolean(on); return api; },
+    // 2026-12-06 (the owner): with `back` (the 3D Word Pop, the Ninja's game) the hold leaps back instead (leap.js).
+    fight(on, { back = false } = {}) { fight.on = Boolean(on && !back); fight.backWanted = Boolean(on && back); return api; },
     get close() { return fight.close; },
+    /** 2026-12-06: how far the Ninja's leap back has gone, 0 (standing) to 1 (landed back). */
+    get back() { return fight.back; },
     /** Round 125: the turn of the line of sight a tilt asks for, in radians: `yaw` to the left, `pitch` up. It shapes a hold at a site. */
     look({ yaw = 0, pitch = 0 } = {}) {
       tilt.look = { yaw: clamp(Number(yaw) || 0, -LOOK_MAX.yaw, LOOK_MAX.yaw), pitch: clamp(Number(pitch) || 0, -LOOK_MAX.pitch, LOOK_MAX.pitch) };

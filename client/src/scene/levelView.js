@@ -228,6 +228,7 @@ export function createLevelView(canvas, { dungeon, onArrive = () => {}, onThunde
   // 2026-12-06 (the owner): the menu's Minigames (roadView.js setPractice): a 3D game practised at the site's character,
   // or at a figure made for it where nobody stands (`sparring`), dropped after.
   const practice = { on: false, weapon: null };
+  let heldPlay = null; // 2026-12-06: an exchange asked for while the Ninja is leapt back, played once it has landed
   let sparring = null; // { group, site, x, z, ground, height }
   const dropSparring = () => {
     if (!sparring) return;
@@ -307,7 +308,9 @@ export function createLevelView(canvas, { dungeon, onArrive = () => {}, onThunde
     applyView(dt);
     director.look(lookSource?.look);
     // 2026-12-06 (the owner): in a fight (Word Slash, the 3D Word Pop, an exchange played) the camera steps in.
-    director.fight((duelWanted.on || practice.on) && (wordSlash.playing || wordThrow.playing || Boolean(duel.state.exchange)));
+    // 2026-12-06 (the owner): the 3D Word Pop (the Ninja's game) leaps back instead (leap.js); an exchange waits until it has landed.
+    director.fight((duelWanted.on || practice.on) && (wordSlash.playing || wordThrow.playing || Boolean(duel.state.exchange)), { back: wordThrow.playing });
+    if (heldPlay && director.back === 0 && !wordThrow.playing) { duel.play(heldPlay); heldPlay = null; }
     const pose = director.update(dt);
     camera.position.set(...pose.position);
     camera.lookAt(...pose.target);
@@ -543,7 +546,12 @@ export function createLevelView(canvas, { dungeon, onArrive = () => {}, onThunde
       if (weapon && !practice.on) duel.setWeapon(weapon); // 2026-12-06 (the owner): the class's weapon, the sword or the shuriken
       const fresh = beatId !== null && beatId !== duelWanted.beatId;
       Object.assign(duelWanted, { on: Boolean(on), active: Boolean(active), beatId, down: Boolean(down) });
-      if (on && fresh) duel.play({ deflected, struck, won, critical });
+      if (on && fresh) {
+        const outcome = { deflected, struck, won, critical };
+        if (director.back > 0 || wordThrow.playing) heldPlay = outcome; // the dodge after the landing
+        else duel.play(outcome);
+      }
+      if (!on) heldPlay = null;
       duel.setPrimed(on && primed);
     },
     get duel() { return duel.state; },

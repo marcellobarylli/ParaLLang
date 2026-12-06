@@ -1,6 +1,7 @@
 // @vitest-environment node
 // Round 144: the road's camera. It arrives from the sky, glides along a way and holds at a site without ever going
 // under the ground or the water, joins its states without a jump, and steps in as a conversation goes on.
+import { NINJA_LEAP } from '../leap.js';
 import { expect, test } from 'vitest';
 import { ROAD_CAMERA, createRoadDirector } from '../roadDirector.js';
 import { createTerrain } from '../../../../server/src/road/terrain.js';
@@ -242,6 +243,27 @@ test('a fight steps the hold in, and its end steps it back', () => {
   for (let n = 0; n < 120; n += 1) director.update(1 / 60);
   expect(director.close).toBe(0);
   expect(away()).toBeGreaterThan(ROAD_CAMERA.frame.near * 0.85);
+});
+
+// 2026-12-06 (the owner): the Ninja's game leaps back to NINJA_LEAP.distance in an arc, and forward again after it.
+test('the Ninja leaps back for the 3D Word Pop, in an arc, and forward again after it', () => {
+  const director = make();
+  director.frame({ share: 1, tilt: true });
+  director.stand(start);
+  const away = () => { const { position } = director.pose; return Math.hypot(position[0] - start.x, position[2] - start.z); };
+  const standing = away();
+  const heights = [];
+  director.fight(true, { back: true });
+  for (let n = 0; n < 60; n += 1) { director.update(1 / 60); heights.push(director.pose.position[1]); }
+  expect(director.back).toBe(1);
+  expect(director.close).toBe(0); // no step in
+  expect(away()).toBeCloseTo(NINJA_LEAP.distance, 0);
+  const landed = director.pose.position[1];
+  expect(Math.max(...heights) - landed).toBeGreaterThan(NINJA_LEAP.height * 0.6); // the arc
+  director.fight(false);
+  for (let n = 0; n < 60; n += 1) director.update(1 / 60);
+  expect(director.back).toBe(0);
+  expect(away()).toBeCloseTo(standing, 0);
 });
 
 test('without the tilt the look sways a very little; with it, not at all', () => {

@@ -3,6 +3,7 @@
 // never looks at itself, and the overview holds the whole map at phone and desktop shapes.
 // Round 119: the dungeon is a map. Every path is walked in both directions, from every way the camera can have come,
 // and the camera is never inside a wall of the level's plan.
+import { NINJA_LEAP } from '../leap.js';
 import { describe, expect, test } from 'vitest';
 import { taProhmHeightAt } from '@parallang/aesthetic';
 import { DUNGEON } from '../../dungeon.js';
@@ -422,6 +423,26 @@ describe('the camera follows the conversation', () => {
       run(d, 2);
       expect(d.close).toBe(0);
       expect(toSite(d.pose, index)).toBeGreaterThan(start - 0.6);
+    }
+  });
+
+  // 2026-12-06 (the owner): the Ninja's game leaps back instead, in an arc, and forward again after it.
+  test('the Ninja leaps back to NINJA_LEAP.distance of the site in an arc, and forward again', () => {
+    for (let index = 0; index <= lastSite; index++) {
+      const d = holdAt(index);
+      const start = toSite(d.pose, index);
+      const before = d.pose.position[1];
+      let top = -Infinity;
+      d.fight(true, { back: true });
+      run(d, 1, (pose) => { top = Math.max(top, pose.position[1]); });
+      expect(d.back).toBe(1);
+      expect(d.close).toBe(0);
+      expect(toSite(d.pose, index)).toBeGreaterThan(Math.max(start, NINJA_LEAP.distance) - 0.6);
+      expect(top - before).toBeGreaterThan(NINJA_LEAP.height * 0.5);
+      d.fight(false);
+      run(d, 1);
+      expect(d.back).toBe(0);
+      expect(toSite(d.pose, index)).toBeCloseTo(start, 0);
     }
   });
 

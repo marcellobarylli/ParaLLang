@@ -40,7 +40,10 @@ export const WORD_THROW = Object.freeze({
   // stands (the owner, later on 2026-12-05: legible first).
   // 2026-12-06 (the owner): 0.82 m in place of 1.08 m, because the camera now steps in to about 3.4 m for the game
   // (roadDirector's ROAD_CAMERA.duel), where 1.08 m hid the character; then, the owner, half that again: 0.41 m.
-  placard: Object.freeze({ width: 0.41, at: 0.6, out: 0.24 }),
+  // 2026-12-06 (the owner): the width is for the eye `near` metres away (the fight's step in). Further off (the Ninja leaps
+  // back to 9 m, leap.js) it grows with the distance, so it stays the size on the screen it is at `near` (1.08 m at 9 m,
+  // its width before the step in), and its word stays legible.
+  placard: Object.freeze({ width: 0.41, at: 0.6, out: 0.24, near: 3.4 }),
   body: 0.26, // half the width of the character, at 1.85 m, for a board that hits it beside the placard
   // 2026-12-06: the distance from the eye to the placard the throw's numbers were made for (the camera at 6.5 m). A
   // throw at another distance (the camera steps in to about 3.4 m for the game) scales its speed, gravity, curve and
@@ -251,6 +254,7 @@ export function createWordThrow({ scene, camera, materials, duel, canvasRect }) 
     }
     board.vel.copy(launchVelocity(board.pos, target, throwSpeed(flickSpeed) * board.k, undefined, WORD_THROW.gravity * board.k));
     board.state = 'flying';
+    board.crossed = false;
     board.t = 0;
     board.curve = 0;
     game.throws += 1;
@@ -308,7 +312,8 @@ export function createWordThrow({ scene, camera, materials, duel, canvasRect }) 
         const u = Math.abs(off.dot(across));
         const h = off.dot(upward);
         const slack = board.sign.width * 0.35;
-        const onPlacard = u <= placard.sign.width / 2 + slack && Math.abs(h) <= placard.sign.height / 2 + slack;
+        const grown = placard.size ?? 1;
+        const onPlacard = u <= (placard.sign.width * grown) / 2 + slack && Math.abs(h) <= (placard.sign.height * grown) / 2 + slack;
         const feet = centre.y - WORD_THROW.placard.at * placard.foe.height;
         const onBody = u <= WORD_THROW.body * scale + slack && at.y >= feet && at.y <= feet + placard.foe.height * 1.02;
         if (onPlacard && board.right) { hit(board, at); return; }
@@ -318,11 +323,12 @@ export function createWordThrow({ scene, camera, materials, duel, canvasRect }) 
           miss(board, 'knocked');
           return;
         }
+        board.crossed = true; // past the placard's plane, beside it: a landing after this is wide, not short (2026-12-06)
       }
       const ground = placard ? centre.y - WORD_THROW.placard.at * placard.foe.height : board.pos.y - 10;
       const eye = new Vector3().setFromMatrixPosition(camera.matrixWorld);
       const past = new Vector3().subVectors(board.pos, eye).dot(flat.forward) > new Vector3().subVectors(centre, eye).dot(flat.forward) + 4 * (board.k ?? 1);
-      if (board.pos.y < ground) { board.pos.y = ground; miss(board, 'short'); return; }
+      if (board.pos.y < ground) { board.pos.y = ground; miss(board, board.crossed ? 'wide' : 'short'); return; }
       if (past || board.t > 3) { miss(board, 'wide'); return; }
       return;
     }
@@ -453,7 +459,10 @@ export function createWordThrow({ scene, camera, materials, duel, canvasRect }) 
       if (placard) {
         placard.pulse += step;
         const k = placard.pulse < 0.35 ? Math.sin((placard.pulse / 0.35) * Math.PI) : 0;
-        placard.sign.group.scale.setScalar(1 + 0.25 * k * (ending === null ? 1 : 0));
+        const centre = new Vector3();
+        placardFrame(centre, new Vector3());
+        placard.size = Math.max(1, centre.distanceTo(new Vector3().setFromMatrixPosition(camera.matrixWorld)) / WORD_THROW.placard.near);
+        placard.sign.group.scale.setScalar(placard.size * (1 + 0.25 * k * (ending === null ? 1 : 0)));
       }
       // Several small steps, so a fast board cannot pass through the placard between two frames.
       const steps = Math.max(1, Math.ceil(step / 0.008));
@@ -468,7 +477,7 @@ export function createWordThrow({ scene, camera, materials, duel, canvasRect }) 
       }
       if (ending !== null) {
         ending += step;
-        if (placard) placard.sign.group.scale.setScalar(Math.max(0.001, 1 - smooth(ending / WORD_THROW.ending)));
+        if (placard) placard.sign.group.scale.setScalar(Math.max(0.001, (placard.size ?? 1) * (1 - smooth(ending / WORD_THROW.ending))));
         if (ending >= WORD_THROW.ending) {
           const score = { hits: game.hits, throws: game.throws, curves: game.curves, popIds: [...game.popIds] };
           api.stop();
@@ -483,7 +492,7 @@ export function createWordThrow({ scene, camera, materials, duel, canvasRect }) 
       if (placard) placardFrame(centre, new Vector3());
       return {
         playing: true, phase: game.phase, ready: game.ready, hits: game.hits, throws: game.throws, curves: game.curves, prompt: game.prompt.text,
-        placard: placard ? { ...project(centre), text: placard.sign.text } : null,
+        placard: placard ? { ...project(centre), text: placard.sign.text, size: placard.size ?? 1 } : null,
         boards: boards.map((board) => ({ text: board.text, right: board.right, state: board.state, ...project(board.pos), world: board.pos.toArray() })),
       };
     },

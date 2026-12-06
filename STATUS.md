@@ -34,6 +34,24 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-12-06: the Ninja leaps back for its game (the owner, no round)
+
+The owner: the zoom fix was right, but the 3D Word Pop (the Ninja's game) was a better challenge from the old
+distance. So while it is played the camera does not step in (`ROAD_CAMERA.duel`, `FIGHT_STAND`). It leaps back
+to 9 m from the figure, in an arc 0.9 m high over 0.6 s, and leaps forward the same way when the game is over
+(`client/src/scene/leap.js` `NINJA_LEAP`). Both directors take `fight(on, { back })` and report `back`
+(`roadDirector.js`, `director.js`); the views pass `back: wordThrow.playing`, also in the menu's Minigames. An
+exchange asked for while the camera is back or in the air waits until it has landed (`heldPlay` in `roadView.js`
+and `levelView.js`), so a dodge comes after the landing. No exchange is played after the reply at present, so this
+is a safeguard. The placard grows with the eye's distance past 3.4 m (`WORD_THROW.placard.near`), so it keeps its
+size on the screen: 1.08 m at 9 m, its width before the step in. A board that passes the placard's plane beside it
+and lands is now "Wide!", not "Short!" (`board.crossed`): at 9 m a wild flick lands on the ground past the character.
+
+Tests pass (client 579: a leap test in each director's tests). `ninja-check.mjs` now sees the arc (0.84 m over the
+straight line at its top), the stand at 9 m with the placard grown 2.6×, and the leap forward after the game.
+`word-throw-check.mjs` and `minigames-check.mjs` pass. Seen in Ta Prohm once by hand (Portia's gate, placard 2.9×, no
+wall in the way). **Not seen on a phone.** **Merged to `main` and deployed** on the owner's word.
+
 ## Addendum 2026-12-06: the menu's Minigames (the owner, no round)
 
 The owner: every mini game in a Minigames tab of the menu, to play endlessly; a 3D game uses the current encounter

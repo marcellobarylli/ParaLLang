@@ -74,6 +74,7 @@ export function titleDistance(aspect, fov = 60) {
 }
 
 import { FREE_LOOK, turnSight } from './tilt.js';
+import { NINJA_LEAP, leapLift, leapShare, leapStep } from './leap.js';
 
 const lerp = (a, b, u) => a + (b - a) * u;
 const lerp3 = (a, b, u) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u), lerp(a[2], b[2], u)];
@@ -152,6 +153,8 @@ export function createRoadDirector({ heightAt, waterY = 0, spacing = 1 }) {
   let tilting = false; // and whether the phone's tilt turns the look (then nothing else sways it)
   let close = 0; // 2026-12-06: how far the camera has stepped in for a fight, 0 to 1
   let closeTarget = 0;
+  let back = 0; // 2026-12-06 (the owner): how far the Ninja's leap back has gone, 0 to 1 (leap.js)
+  let backWanted = false;
   // Round 247: where the camera stands at a site for what the view must hold: how far back, how high over the
   // figure's feet, and the height over them it looks at.
   const framing = () => {
@@ -172,11 +175,13 @@ export function createRoadDirector({ heightAt, waterY = 0, spacing = 1 }) {
     const push = (beat.t < 1 ? Math.sin(Math.PI * beat.t) * (BEAT[beat.kind] ?? 0) : 0);
     const frame = framing();
     const near = stepped(); // 2026-12-06: stepped in for a fight
-    const distance = lerp(frame.distance * (1 - engage - push), ROAD_CAMERA.duel.distance * (1 - push), near);
+    const leapt = leapShare(back); // 2026-12-06: the Ninja's leap back, to NINJA_LEAP.distance
+    const stand = lerp(frame.distance * (1 - engage - push), ROAD_CAMERA.duel.distance * (1 - push), near);
+    const distance = lerp(stand, Math.max(stand, NINJA_LEAP.distance), leapt);
     const [x, z] = [site.x + dir[0] * distance, site.z + dir[1] * distance];
     // Over the figure's feet by the frame's height, and at eye height over its own ground or higher, whatever the slope.
-    const eye = lerp(frame.eye, ROAD_CAMERA.eye + ROAD_CAMERA.frame.rise * distance, near);
-    const y = Math.max(ground(x, z) + ROAD_CAMERA.eye, heightAt(site.x, site.z) + eye) + 0.12 * Math.sin(time * 0.31);
+    const eye = lerp(lerp(frame.eye, ROAD_CAMERA.eye + ROAD_CAMERA.frame.rise * distance, near), ROAD_CAMERA.eye + ROAD_CAMERA.frame.rise * distance, leapt);
+    const y = Math.max(ground(x, z) + ROAD_CAMERA.eye, heightAt(site.x, site.z) + eye) + 0.12 * Math.sin(time * 0.31) + leapLift(back);
     return { position: [x, y, z], target: siteTarget() };
   }
   function wanderPose(time) {
@@ -317,8 +322,12 @@ export function createRoadDirector({ heightAt, waterY = 0, spacing = 1 }) {
      */
     frame({ share = free, tilt = tilting } = {}) { free = clamp(Number(share) || 1, 0.3, 1); tilting = Boolean(tilt); },
     /** 2026-12-06 (the owner): whether a fight is on (Word Slash, the 3D Word Pop, an exchange): the hold steps in. */
-    fight(on) { closeTarget = on ? 1 : 0; },
+    // 2026-12-06 (the owner): with `back` (the 3D Word Pop, the Ninja's game) the camera does not step in: it leaps back
+    // to NINJA_LEAP.distance (leap.js), and leaps forward again once the fight is over.
+    fight(on, { back: leaping = false } = {}) { closeTarget = on && !leaping ? 1 : 0; backWanted = Boolean(on && leaping); },
     get close() { return close; },
+    /** 2026-12-06: how far the Ninja's leap back has gone, 0 (standing) to 1 (landed back). */
+    get back() { return back; },
     get framing() { return framing(); },
     /** Round 194: the turn of the line of sight a tilt asks for, in radians: `yaw` to the left, `pitch` up. It shapes a hold. */
     look({ yaw = 0, pitch = 0 } = {}) {
@@ -336,6 +345,7 @@ export function createRoadDirector({ heightAt, waterY = 0, spacing = 1 }) {
       engage += (engageTarget - engage) * (1 - Math.exp(-dt / 0.7));
       const { in: stepIn, out: stepOut } = ROAD_CAMERA.duel;
       close = closeTarget > close ? Math.min(closeTarget, close + dt / stepIn) : Math.max(closeTarget, close - dt / stepOut);
+      back = leapStep(back, backWanted, dt);
       if (beat.t < 1) beat.t = Math.min(1, beat.t + dt / 0.9);
       if (mode === 'title') {
         pose = titlePose(t);
