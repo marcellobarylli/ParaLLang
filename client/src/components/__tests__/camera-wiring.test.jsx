@@ -461,6 +461,52 @@ test('in minimalist mode a line is read by the hosted voice and its narrative is
   expect(speech.spoken.at(-1)).toEqual({ text: 'Allora?', tag: 'it-IT', voice: PORTIA, told: true, style: 'dialogue', gender: 'female', character: 'Portia' });
 });
 
+// 2026-12-06 (the owner: "it jitters and doesn't scroll"): a scroll the browser reports is the player's, however late
+// it comes (on an iPhone the page hears of a flick's momentum late when it is busy), and a render does not undo it.
+// The text is put back only when a change of size moves it while it is at rest.
+test('the conversation keeps a late scroll, and puts the text back only after a change of size at rest', async () => {
+  const speech = fakeSpeech();
+  const { store } = await openConversation(speech);
+  const panel = document.querySelector('.sheet-scroll');
+  let top = 0;
+  let height = 1000;
+  const writes = [];
+  Object.defineProperty(panel, 'scrollTop', { configurable: true, get: () => top, set: (value) => { writes.push(value); top = Math.max(0, Math.min(value, height - 400)); } });
+  Object.defineProperty(panel, 'scrollHeight', { configurable: true, get: () => height });
+  Object.defineProperty(panel, 'clientHeight', { configurable: true, value: 400 });
+  const now = vi.spyOn(Date, 'now');
+  let clock = Date.now() + 60000;
+  now.mockImplementation(() => clock);
+  const browserScrolls = (value) => act(() => { top = value; fireEvent.scroll(panel); }); // no write of the page's own
+  const rerender = () => act(() => store.setState({ encounter: { ...store.getState().encounter } }));
+  try {
+    rerender(); // the size is recorded
+    // A flick: the finger lifts, and the momentum's scroll events reach the page two seconds later.
+    act(() => { fireEvent.touchStart(panel, { touches: [{ clientX: 0, clientY: 300 }] }); fireEvent.touchEnd(panel, { touches: [] }); });
+    clock += 2000;
+    browserScrolls(250);
+    expect(writes).toEqual([]);
+    clock += 5000;
+    rerender(); // a render with nothing changed in size (the weather's tick)
+    expect(top).toBe(250);
+    expect(writes).toEqual([]);
+    // A bounce past the end is kept as the end, so a render after it writes nothing.
+    browserScrolls(640);
+    clock += 5000;
+    rerender();
+    expect(writes).toEqual([]);
+    // At rest, the text grows and the browser moves it: it is put back where the player left it.
+    top = 600;
+    clock += 5000;
+    height = 1200;
+    top = 700;
+    rerender();
+    expect(top).toBe(600);
+  } finally {
+    now.mockRestore();
+  }
+});
+
 // Round 235 (the owner): a reply is read aloud only once the player has scrolled the text to its bottom; with nothing
 // below the view, at once. jsdom has no layout, so the panel's heights and scroll are set.
 test('a reply waits to be read aloud until the panel is scrolled to its bottom', async () => {

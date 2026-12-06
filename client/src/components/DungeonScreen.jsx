@@ -517,6 +517,13 @@ function PartyOffer({ state, encounter }) {
 export const BOTTOM_ROOM = 12;
 export const atBottom = (element) => element.scrollHeight - element.scrollTop - element.clientHeight <= BOTTOM_ROOM;
 
+// 2026-12-06: the conversation's scroll pin (EncounterSheet). The text is at rest when no finger is on it (or the last
+// touch is long past, should its end be lost) and nothing has scrolled it for PIN_QUIET ms.
+export const PIN_QUIET = 700;
+export const pinResting = (p, now = Date.now()) => (p.touches === 0 || now - p.user > 10000) && now - Math.max(p.user, p.scroll) > PIN_QUIET;
+const pinSize = (element) => `${element.scrollHeight}:${element.clientHeight}`;
+const pinTop = (element, top) => Math.max(0, Math.min(Math.round(top), Math.max(0, element.scrollHeight - element.clientHeight)));
+
 // The dialogue sheet: a site's conversation, or (round 120, `party`) a conversation with a party member.
 // Round 126: the character's lines are read aloud in the voice of its sheet (`speech.speaker`): each new line when
 // it arrives, unless voices are off in Settings, and any line again from its 🔊. The voice stops when the player
@@ -663,23 +670,28 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
   const fresh = encounter?.committedPlayerTurns === 0 && !assessment && !isLoading;
   const freshRef = useRef(fresh);
   freshRef.current = fresh;
-  // Round 140: the text's position is the player's alone. It is remembered while the player scrolls (a touch, the wheel,
-  // a key, the scrollbar, and the momentum after a flick); a scroll at any other time (a reply arriving, the browser
-  // keeping a focused box in view, a change of height) is put back to it.
-  const pin = useRef({ top: 0, until: 0 });
+  // Round 140: the text's position is the player's alone. Something other than the player (a reply arriving, a change
+  // of height, the browser keeping a focused box in view) must not move it.
+  // 2026-12-06 (the owner: "it jitters and doesn't scroll"): every scroll the browser reports is kept, late or not. On
+  // an iPhone the scroll runs outside the page, and the page hears of it late when it is busy (the 3D view, a render);
+  // the old pin wrote the text back after a timer and fought the finger and the momentum. The text is put back only
+  // when it is at rest (no finger on it, nothing scrolled for PIN_QUIET ms) and its size changed or a box took focus.
+  const pin = useRef({ top: 0, touches: 0, user: 0, scroll: 0, focus: 0, size: '' });
   useEffect(() => {
     const element = scrollRef.current;
     if (!element) return undefined;
-    const user = (extra = 1500) => () => { pin.current.until = Date.now() + extra; };
-    // 2026-12-05 (the owner): a cancelled touch (iOS takes one over for a gesture of its own) ends like a lifted one.
-    const events = [['touchstart', user(60000)], ['touchmove', user(60000)], ['touchend', user(1800)], ['touchcancel', user(1800)], ['wheel', user()], ['keydown', user()], ['pointerdown', user(60000)], ['pointerup', user(1800)], ['pointercancel', user(1800)]];
+    const p = pin.current;
+    const touch = (event) => { p.touches = event.touches?.length ?? 0; p.user = Date.now(); };
+    const user = () => { p.user = Date.now(); };
+    const focus = () => { p.focus = Date.now(); };
+    const events = [['touchstart', touch], ['touchmove', touch], ['touchend', touch], ['touchcancel', touch], ['wheel', user], ['keydown', user], ['pointerdown', user], ['pointerup', user], ['pointercancel', user], ['focusin', focus]];
     for (const [name, handler] of events) element.addEventListener(name, handler, { passive: true });
     const onScroll = () => {
-      // 2026-12-05 (the owner): a flick's momentum on a phone can run longer than the time given after the finger
-      // lifts, and a scroll put back then fights it (the text jitters, and stops). While the player's scroll goes on,
-      // it keeps the time running.
-      if (Date.now() < pin.current.until) { pin.current.top = element.scrollTop; pin.current.until = Math.max(pin.current.until, Date.now() + 400); }
-      else if (element.scrollTop !== pin.current.top) element.scrollTop = pin.current.top;
+      const rest = pinResting(p);
+      p.scroll = Date.now();
+      const caused = pinSize(element) !== p.size || Date.now() - p.focus < 500;
+      if (rest && caused && Math.abs(element.scrollTop - p.top) > 1) { element.scrollTop = p.top; p.size = pinSize(element); }
+      else p.top = pinTop(element, element.scrollTop); // a drag, its momentum, the bounce at an end
     };
     element.addEventListener('scroll', onScroll, { passive: true });
     return () => {
@@ -689,14 +701,20 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
   }, []);
   useLayoutEffect(() => {
     const element = scrollRef.current;
-    if (element && element.scrollTop !== pin.current.top && Date.now() >= pin.current.until) element.scrollTop = pin.current.top;
-  }); // after every render: whatever the change did to the position, the player's stands
+    if (!element) return;
+    const p = pin.current;
+    const size = pinSize(element);
+    const changed = size !== p.size;
+    p.size = size;
+    if (changed && pinResting(p) && Math.abs(element.scrollTop - p.top) > 1) element.scrollTop = p.top;
+    else p.top = pinTop(element, element.scrollTop);
+  }); // after every render: a change of size at rest does not move the text; otherwise its position is the player's
   useEffect(() => {
     const element = scrollRef.current;
     if (!element) return;
-    pin.current.top = freshRef.current ? 0 : element.scrollHeight;
-    element.scrollTop = pin.current.top;
-    pin.current.top = element.scrollTop; // as far as the text allows
+    element.scrollTop = freshRef.current ? 0 : element.scrollHeight;
+    pin.current.top = pinTop(element, element.scrollTop); // as far as the text allows
+    pin.current.size = pinSize(element);
   }, [encounter?.id]);
   // Round 190: with "Follow the reply" on in Settings (the default), a new line of the character in an open conversation is brought to
   // the top of the panel when it arrives (not on opening, and not when its translation is revealed).
@@ -709,7 +727,7 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
     if (!follow || !element || !shownKey || seen.id !== encounter?.id || seen.line === shownKey) return;
     // 2026-12-05 (the owner): the player's own scroll wins. A reply that arrives under a finger, or just after one,
     // does not move the text (it jumped to the reply and the finger's scroll was lost). The text stays where it is.
-    if (Date.now() < pin.current.until) return;
+    if (!pinResting(pin.current)) return;
     const reply = [...element.querySelectorAll('.npc-message')].at(-1);
     if (!reply) return;
     // Round 221 (the owner): the correction of the player's answer is the first thing to read after the breathing, so
@@ -720,7 +738,8 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
     const correction = element.querySelector('.after-answer');
     const top = correction && place(correction) < place(reply) ? place(correction) - BAR_ROOM : place(reply);
     element.scrollTop = Math.max(0, top);
-    pin.current = { top: element.scrollTop, until: 0 }; // as far as the text allows
+    pin.current.top = pinTop(element, element.scrollTop); // as far as the text allows
+    pin.current.size = pinSize(element);
   }, [shownKey, encounter?.id, follow]);
   return (
     <section className={`sheet${breath === 'breathing' ? ' breathing' : ''}${breath === 'pop' || (pop && !resolved) ? ' popping' : ''}${breath === 'throw' || breath === 'slash' ? ' throwing' : ''}${fighting ? ' fighting' : ''}`} aria-label={party ? `${name}, your party` : road ? road.title : site?.name ?? 'Conversation'} style={height === null ? undefined : { '--sheet-h': `${height}px` }}>
