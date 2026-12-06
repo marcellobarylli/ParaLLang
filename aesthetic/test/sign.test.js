@@ -29,6 +29,8 @@ test('a long text is painted on two lines split at the most even space', () => {
   assert.deepEqual(signLines('ciao'), ['ciao']);
   assert.deepEqual(signLines('come ti chiami'), ['come ti', 'chiami']);
   assert.deepEqual(signLines('what are you called'), ['what are', 'you called']);
+  assert.deepEqual(signLines('good morning', 7), ['good', 'morning']); // 2026-12-06: the placard splits sooner
+  assert.deepEqual(signLines('good morning'), ['good morning']);
 });
 
 // The owner (later on 2026-12-05): the words legible first. The face is kept out of the world's 240-line pass.

@@ -5,7 +5,7 @@ import { CurriculumChip, CurriculumPanel, FinaleCaption, HubCard, WelcomeCard, R
 import DialoguePanel, { BAR_ROOM, narratedLine } from './DialoguePanel.jsx';
 import InputBar from './InputBar.jsx';
 import CorrectionCard from './CorrectionCard.jsx';
-import SheetHandle from './SheetHandle.jsx';
+import SheetHandle, { sheetLimits } from './SheetHandle.jsx';
 import BreathGame, { BreathIntro } from './BreathGame.jsx';
 import WaitGame from './WaitGame.jsx';
 import WordPop from './WordPop.jsx';
@@ -58,7 +58,12 @@ function useInsets(hudRef, dockRef) {
       // Round 117: the screen is the shell's rectangle. In the installed page on iOS the window reports less height.
       const shell = dockRef.current?.closest?.('.app-shell')?.getBoundingClientRect?.();
       const [width, height] = shell?.height > 0 ? [shell.width, shell.height] : [window.innerWidth, window.innerHeight];
-      const next = dockInsets(dockRef.current?.getBoundingClientRect?.(), width, height, top);
+      // 2026-12-06 (the owner): a conversation panel the player drags is framed as if dragged down, whatever its height:
+      // moving the text changes nothing in the view (the panel's strip and what is under the dock's foot).
+      const rect = dockRef.current?.getBoundingClientRect?.();
+      const handle = dockRef.current?.querySelector?.('.sheet .sheet-handle');
+      const rest = handle && rect ? Math.max(0, (shell?.top ?? 0) + height - rect.bottom) + sheetLimits(handle).min : null;
+      const next = dockInsets(rect, width, height, top, rest);
       setInsets((previous) => (sameInsets(previous, next) ? previous : next));
     };
     measure();

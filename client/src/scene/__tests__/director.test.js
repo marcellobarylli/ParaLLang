@@ -623,6 +623,10 @@ describe('the free area', () => {
     expect(dockInsets({ left: 1000, right: 1440, top: 0, width: 440, height: 900 }, 1440, 900, 56)).toEqual({ top: 56, right: 440, bottom: 0, left: 0 });
     expect(dockInsets({ left: 440, right: 1000, top: 640, width: 560, height: 228 }, 1440, 900, 56)).toEqual({ top: 56, right: 0, bottom: 260, left: 0 });
     expect(dockInsets(undefined, 390, 844, 56)).toEqual({ top: 56, right: 0, bottom: 0, left: 0 });
+    // 2026-12-06 (the owner): a dragged panel is framed as if dragged down, whatever its height; a side panel is not.
+    expect(dockInsets({ left: 0, right: 390, top: 320, width: 390, height: 524 }, 390, 844, 56, 44)).toEqual({ top: 56, right: 0, bottom: 44, left: 0 });
+    expect(dockInsets({ left: 0, right: 390, top: 60, width: 390, height: 784 }, 390, 844, 56, 44)).toEqual({ top: 56, right: 0, bottom: 44, left: 0 });
+    expect(dockInsets({ left: 1000, right: 1440, top: 0, width: 440, height: 900 }, 1440, 900, 56, 44)).toEqual({ top: 56, right: 440, bottom: 0, left: 0 });
     expect(dockInsets({ left: 0, right: 0, top: 0, width: 0, height: 0 }, 390, 844)).toEqual({ top: 0, right: 0, bottom: 0, left: 0 });
   });
 

@@ -39,8 +39,8 @@ export const WORD_THROW = Object.freeze({
   // At 1.85 m tall: width; height up the figure; out in front. Wide, so its word can be read from where the player
   // stands (the owner, later on 2026-12-05: legible first).
   // 2026-12-06 (the owner): 0.82 m in place of 1.08 m, because the camera now steps in to about 3.4 m for the game
-  // (roadDirector's ROAD_CAMERA.duel), where 1.08 m hid the character; it reads larger than 1.08 m did at 6.5 m.
-  placard: Object.freeze({ width: 0.82, at: 0.6, out: 0.24 }),
+  // (roadDirector's ROAD_CAMERA.duel), where 1.08 m hid the character; then, the owner, half that again: 0.41 m.
+  placard: Object.freeze({ width: 0.41, at: 0.6, out: 0.24 }),
   body: 0.26, // half the width of the character, at 1.85 m, for a board that hits it beside the placard
   // 2026-12-06: the distance from the eye to the placard the throw's numbers were made for (the camera at 6.5 m). A
   // throw at another distance (the camera steps in to about 3.4 m for the game) scales its speed, gravity, curve and
@@ -129,13 +129,18 @@ export function dealThrow(game, random = Math.random) {
   return game;
 }
 
+/** The word shown goes to the bottom of the stack: the others come before it again. */
+export function toBottom(game) {
+  const done = game.stack.find((word) => word.id === game.prompt.id);
+  if (done) game.stack = [...game.stack.filter((word) => word !== done), done];
+}
+
 /** A hit: the word goes to the bottom of the stack (round 232), and is counted. */
 export function scoreHit(game, curved) {
   game.hits += 1;
   game.popped += 1;
   if (curved) game.curves += 1;
-  const done = game.stack.find((word) => word.id === game.prompt.id);
-  if (done) game.stack = [...game.stack.filter((word) => word !== done), done];
+  toBottom(game);
   game.popIds.push(game.prompt.id);
 }
 

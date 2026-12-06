@@ -45,13 +45,20 @@ await game.run(async ({ page, check, shot, tap, say, sent }) => {
   await page.waitForTimeout(500);
   await shot('01-word-and-answers');
 
+  // 2026-12-06: a screenshot here takes longer than the race's 2.5 s: the taps wait for fresh words.
+  const fresh = async () => {
+    await page.waitForFunction(() => { const st = window.__parallangRoad.wordSlash.state; return st.phase === 'play' && st.elapsed < 0.6; }, null, { timeout: 10000 });
+    return state();
+  };
+  s = await fresh();
   // A wrong tap: the character's blow gets through.
   const wrong = s.options.findIndex((option) => !option.right);
   await tap(buttons.nth(wrong));
   await page.waitForFunction(() => window.__parallangRoad.duel.exchange?.deflected === false, null, { timeout: 3000 });
   await page.waitForTimeout(420);
   await shot('02-wrong-blow-gets-through');
-  check(/Wrong: .* = .*−1 ♥ for you/.test(await page.locator('.word-slash-labels').textContent()), 'a wrong tap says the right answer and costs a heart');
+  // 2026-12-06 (the owner): no text over the view: no instructions, no label of the translation.
+  check(!(await page.locator('.word-slash-status, .word-slash-label').count()), 'a wrong tap shows no text: no instructions, no label');
   check(await buttons.nth(s.options.findIndex((option) => option.right)).evaluate((el) => el.classList.contains('right')), 'the right answer is shown green');
   await page.waitForFunction(() => window.__parallangRoad.wordSlash.state.phase === 'play', null, { timeout: 5000 });
 
@@ -60,6 +67,7 @@ await game.run(async ({ page, check, shot, tap, say, sent }) => {
   check(s.prompt.text !== undefined, `new words: "${s.prompt.text}"`);
   await page.waitForTimeout(300);
   await shot('03-next-word');
+  s = await fresh();
   await tap(buttons.nth(s.options.findIndex((option) => option.right)));
   await page.waitForFunction(() => window.__parallangRoad.duel.exchange?.struck === true, null, { timeout: 3000 });
   await page.waitForTimeout(380);
@@ -87,7 +95,7 @@ await game.run(async ({ page, check, shot, tap, say, sent }) => {
   check(await page.locator('.word-slash-clock').count() === 0, 'no clock on the screen');
   const late = await page.waitForFunction(() => (window.__wordSlashEvents ?? []).some((event) => event.kind === 'wound' && event.late), null, { timeout: 6000 }).then(() => true, () => false);
   check(late, 'too slow: the character\'s blow lands by itself');
-  check(await page.getByText(/^Too slow: /).count() === 1, 'and the page says "Too slow"');
+  check(await page.locator('.word-slash-option.right').count() === 1, 'and the right answer is shown green');
   // A right tap after the strike's window, before the blow: the blades clash.
   await page.waitForFunction(() => window.__parallangRoad.wordSlash.state.phase === 'play', null, { timeout: 10000 });
   await page.waitForFunction(() => window.__parallangRoad.wordSlash.state.elapsed > 1.7, null, { timeout: 4000 });
@@ -96,15 +104,18 @@ await game.run(async ({ page, check, shot, tap, say, sent }) => {
   check((await state()).clashes === 1, 'a right tap between 1.5 s and 2.5 s: the blades clash');
 
   // The reply comes: the next tap is the last. Taps keep it from the character's blow meanwhile.
+  // (A reply that comes during an exchange ends the game once the exchange is over: there is then no last tap.)
+  const inPlay = () => page.waitForFunction(() => !window.__parallangRoad.wordSlash.playing || window.__parallangRoad.wordSlash.state.phase === 'play', null, { timeout: 10000 });
   for (let n = 0; n < 40; n += 1) {
-    await page.waitForFunction(() => window.__parallangRoad.wordSlash.state.phase === 'play', null, { timeout: 10000 });
+    await inPlay();
     s = await state();
-    if (s.ready) break;
+    if (!s.playing || s.ready) break;
     await tap(buttons.nth(s.options.findIndex((option) => option.right)));
   }
-  check(/One last tap/.test(await page.locator('.word-slash-status').textContent()), 'the page says one last tap');
-  s = await state();
-  await tap(buttons.nth(s.options.findIndex((option) => option.right)));
+  if (s.playing) {
+    check(await page.getByRole('button', { name: 'Read the reply' }).count() === 1, 'once the reply is in, "Read the reply" is offered');
+    if (s.phase === 'play') await tap(buttons.nth(s.options.findIndex((option) => option.right)));
+  } else console.log('     the reply came during an exchange: the game ended with it');
   await page.waitForFunction(() => !document.querySelector('.word-slash'), null, { timeout: 10000 });
   const fightSeen = await page.waitForFunction(() => document.querySelector('section.sheet')?.classList.contains('fighting') && window.__parallangRoad.duel.exchange, null, { timeout: 4000 }).then(() => true, () => false);
   check(fightSeen, 'after the last tap the panel is away and the answer\'s exchange is played');
