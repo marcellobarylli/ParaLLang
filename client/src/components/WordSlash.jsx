@@ -20,7 +20,11 @@ export function typeFor(options) {
 
 // 2026-12-06 (the owner): the answers are shields in the conversation panel's grey; `classic` (developer mode) keeps the
 // old cream boxes and the placard on the chest.
-export default function WordSlash({ game, ready, name = 'them', languageName = 'the language', onWind = null, load, seen = {}, onPop = null, onDone, onFail, classic = false }) {
+// 2026-12-06 (the owner): `goal` (the demo's encounters): the game ends by itself that many hits in, a moment after the
+// last, so the strike is seen.
+export const GOAL_PAUSE_MS = 900;
+
+export default function WordSlash({ game, ready, name = 'them', languageName = 'the language', onWind = null, load, seen = {}, onPop = null, onDone, onFail, classic = false, goal = null }) {
   const doneRef = useRef(onDone);
   doneRef.current = onDone;
   const failRef = useRef(onFail);
@@ -83,6 +87,11 @@ export default function WordSlash({ game, ready, name = 'them', languageName = '
     game?.stop();
     if (!finished.current) { finished.current = true; doneRef.current?.(result); }
   };
+  useEffect(() => {
+    if (!goal || score.hits < goal) return undefined;
+    const timer = setTimeout(stopNow, GOAL_PAUSE_MS);
+    return () => clearTimeout(timer);
+  }, [goal, score.hits]);
   // The border swells over the time to the character's blow (index.css: its step up at half way, where 1 s of
   // 2 s turns a strike into a clash); once the tap is made, or the blow has landed, it fades where it was.
   const windows = round?.windows;

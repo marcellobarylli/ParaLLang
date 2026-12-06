@@ -795,3 +795,16 @@ textarea { font: inherit; font-size: 16px; resize: none; line-height: 1.35; over
 .practice-field { position: absolute; left: 0; right: 0; bottom: 0; top: calc(max(.5rem, env(safe-area-inset-top)) + 2.8rem); }
 .practice-note { position: absolute; left: 50%; top: 40%; transform: translateX(-50%); width: min(88vw, 24rem); margin: 0; padding: .7rem .9rem; text-align: center; background: rgb(20 18 14 / .8); pointer-events: auto; }
 .app-shell.practising .dock, .app-shell.practising > header, .app-shell.practising .error-banner { visibility: hidden; }
+
+/* 2026-12-06 (the owner): the demo's screen of new words before its class game, in the panels' grey. */
+.new-words-layer { position: fixed; inset: 0; z-index: 31; display: flex; align-items: center; justify-content: center; padding: max(.8rem, env(safe-area-inset-top)) .8rem max(.8rem, env(safe-area-inset-bottom)); background: rgb(0 0 0 / .35); }
+.new-words { box-sizing: border-box; width: min(30rem, 100%); max-height: 100%; overflow-y: auto; display: grid; gap: .6rem; background: var(--panel), rgb(30 32 31 / .94); border: 2px solid; border-color: var(--hi) var(--lo) var(--lo) var(--hi); box-shadow: 0 0 0 1px #000; padding: .8rem .9rem 1rem; color: var(--ink); }
+.new-words h2 { margin: 0; }
+.new-words-lead { margin: 0; font-size: .9rem; }
+.new-words-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .45rem; }
+.new-words-list li { padding: .5rem .65rem; background: var(--box); border: 2px solid; border-color: var(--hi) var(--lo) var(--lo) var(--hi); }
+.new-words-list p { margin: 0; }
+.new-word strong { font-size: 1.15rem; }
+.new-word small { opacity: .7; }
+.new-word-example { margin-top: .2rem !important; font-size: .85rem; }
+.new-word-note { margin-top: .2rem !important; font-size: .8rem; opacity: .8; }

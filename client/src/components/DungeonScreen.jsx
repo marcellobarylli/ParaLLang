@@ -11,6 +11,7 @@ import BreathGame, { BreathIntro } from './BreathGame.jsx';
 import WaitGame from './WaitGame.jsx';
 import WordPop from './WordPop.jsx';
 import WordThrow from './WordThrow.jsx';
+import DemoRound from './DemoRound.jsx';
 import WordSlash from './WordSlash.jsx';
 import { browserSpeech } from '../speech.js';
 import { updateIfNewer } from '../viewport.js';
@@ -523,7 +524,7 @@ export const atBottom = (element) => element.scrollHeight - element.scrollTop - 
 // sends, starts the microphone or leaves.
 // Round 144: with `road` ({ title, subtitle }) it is a conversation of Journathan Returns: the same sheet, with the
 // road's way on under a finished conversation (RoadResolved).
-function EncounterSheet({ state, site, sites, party = false, road = null, speech, height = null, onHeight = () => {}, throwRef = null, slashRef = null, onWind = null }) {
+function EncounterSheet({ state, site, sites, party = false, road = null, speech, height = null, onHeight = () => {}, throwRef = null, slashRef = null, practiceRef = null, onWind = null }) {
   const { encounter, assessment, language, isLoading, encounterLoading } = state;
   const scrollRef = useRef(null);
   const { speaker, listener } = speech;
@@ -650,6 +651,13 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
   const resolved = encounter?.state === 'resolved';
   // Round 257: an encounter played as Word Pop (the demo's spoken conversations used up, or the model unavailable).
   const pop = encounter?.pop ?? null;
+  // 2026-12-06 (the owner): in the demo the encounter is the class's game (DemoRound), after a screen of its new words;
+  // Word Hockey where the 3D game cannot be played (`popFallback`). Only the demo's: the model's fallback stays Word Hockey.
+  const [popFallback, setPopFallback] = useState(null); // the encounter whose class game could not be played
+  const classGame = classEntry(state.heroClass).game;
+  const demoClass = Boolean(pop) && pop.reason === 'demo' && popFallback !== encounter.id
+    && Boolean(practiceRef?.current) && ((classGame === 'slash' && slashRef?.current) || (classGame === 'throw' && throwRef?.current));
+  const demoGame = demoClass && encounter.state === 'ongoing';
   // 2026-12-06 (the owner): a duel with no hearts left on the player's side is lost; it is started again (BeatenNote).
   const beaten = Boolean(encounter?.duel) && !pop && encounter.state === 'ongoing' && encounter.duel.hearts.player.left === 0;
   // Round 242: a gate of the curriculum is always strict, with its own hearts (none left, it goes on all the same).
@@ -725,7 +733,7 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
     pin.current = { top: element.scrollTop, until: 0 }; // as far as the text allows
   }, [shownKey, encounter?.id, follow]);
   return (
-    <section className={`sheet${breath === 'breathing' ? ' breathing' : ''}${breath === 'pop' || (pop && !resolved) ? ' popping' : ''}${breath === 'throw' || breath === 'slash' ? ' throwing' : ''}${fighting ? ' fighting' : ''}`} aria-label={party ? `${name}, your party` : road ? road.title : site?.name ?? 'Conversation'} style={height === null ? undefined : { '--sheet-h': `${height}px` }}>
+    <section className={`sheet${breath === 'breathing' ? ' breathing' : ''}${breath === 'pop' || (pop && !resolved && !demoGame) ? ' popping' : ''}${breath === 'throw' || breath === 'slash' || demoGame ? ' throwing' : ''}${fighting ? ' fighting' : ''}`} aria-label={party ? `${name}, your party` : road ? road.title : site?.name ?? 'Conversation'} style={height === null ? undefined : { '--sheet-h': `${height}px` }}>
       {/* Round 132: the panel drags from the top bar's edge down to this strip alone. */}
       <SheetHandle height={height} onHeight={onHeight} />
       <header className="sheet-header">
@@ -742,7 +750,7 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
       {encounter?.duel && !pop && <PinnedHearts duel={encounter.duel} name={name} encounterId={encounter.id} ongoing={encounter.state === 'ongoing'} hold={Boolean(breath) || isLoading || settling || fighting || fightBeat !== null} />}
       <div className="sheet-scroll" ref={scrollRef}>
         {encounter?.demo && !pop && <p className="demo-note">Demo: {encounter.demo.left} of {encounter.demo.limit} spoken conversations left after this one.</p>}
-        {pop ? <PopNote pop={pop} name={name} resolved={resolved} failed={Boolean(state.error) && !isLoading} onRetry={() => state.finishPop({ popped: pop.goal })} /> : <DialoguePanel encounter={encounter} language={language} weapon={classEntry(state.heroClass).weapon} minimalist={minimalistOn(state.display)} isLoading={isLoading} onHelp={state.revealHelp} onSpeak={speaker.supported ? speakLine : null} onSayWord={voicesOn && speaker.supported ? sayWord : null} beginner={gate || state.display?.beginner !== false} light={!gate && state.display?.light === true}
+        {pop ? <PopNote pop={demoClass ? { ...pop, reason: 'demoGame' } : pop} name={name} resolved={resolved} failed={Boolean(state.error) && !isLoading} onRetry={() => state.finishPop({ popped: pop.goal })} /> : <DialoguePanel encounter={encounter} language={language} weapon={classEntry(state.heroClass).weapon} minimalist={minimalistOn(state.display)} isLoading={isLoading} onHelp={state.revealHelp} onSpeak={speaker.supported ? speakLine : null} onSayWord={voicesOn && speaker.supported ? sayWord : null} beginner={gate || state.display?.beginner !== false} light={!gate && state.display?.light === true}
           wordReveal={state.display?.wordReveal !== false} afterAnswer={assessment && (
             <section className="assessment-banner" aria-live="polite">
               {/* Round 153: a light turn is not an assessment: what was understood, and what of the objectives it covered. */}
@@ -795,7 +803,9 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
       {breath === 'pop-telling' && toldRef.current && <BreathIntro entry={toldRef.current} onBegin={() => setBreath('pop')} />}
       {breath === 'breathing' && <BreathGame ready={!isLoading} onDone={() => setBreath(null)} />}
       {breath === 'invaders' && <WaitGame ready={!isLoading} name={name} onDone={() => setBreath(null)} />}
-      {pop && !resolved && <WordPop key={encounter.id} goal={pop.goal} note={(POP_NOTES[pop.reason] ?? POP_NOTES.offline)(name)} ready={false} name={name} load={() => pop.words} seen={state.popSeen} onPop={state.markPopped} onDone={(score) => state.finishPop(score)} onEmpty={() => state.finishPop({ popped: pop.goal })} />}
+      {demoGame && <DemoRound key={encounter.id} pop={pop} game={classGame} weapon={classEntry(state.heroClass).weapon} name={name} cards={state.spellbook?.cards ?? []} view={practiceRef.current} slash={slashRef.current} thrown={throwRef.current}
+        loadMore={state.loadWaitWords} seen={state.popSeen} onPop={state.markPopped} onWind={onWind} classic={state.display?.classicGames === true} onFinish={(score) => state.finishPop(score)} onFallback={() => setPopFallback(encounter.id)} />}
+      {pop && !resolved && !demoGame && <WordPop key={encounter.id} goal={pop.goal} note={(POP_NOTES[pop.reason] ?? POP_NOTES.offline)(name)} ready={false} name={name} load={() => pop.words} seen={state.popSeen} onPop={state.markPopped} onDone={(score) => state.finishPop(score)} onEmpty={() => state.finishPop({ popped: pop.goal })} />}
       {breath === 'throw' && <WordThrow game={throwRef?.current} classic={state.display?.classicGames === true} ready={!isLoading} name={name} load={state.loadWaitWords} seen={state.popSeen} onPop={state.markPopped}
         onDone={(score) => { setBreath(null); settle(async () => { if (score?.wounds > 0) await state.duelWound?.(); if (score?.hits > 0) await state.duelHit?.(); }); }} onFail={() => setBreath('pop')} />}
       {breath === 'slash' && <WordSlash game={slashRef?.current} classic={state.display?.classicGames === true} ready={!isLoading} name={name} onWind={onWind} languageName={state.language?.name ?? 'the language'} load={state.loadWaitWords} seen={state.popSeen} onPop={state.markPopped}
@@ -853,12 +863,13 @@ function BeatenNote({ name, weapon = 'sword', disabled = false, onRestart }) {
 // Round 257: why this encounter is Word Pop, above the game; once it is played, the road's way on follows below.
 const POP_NOTES = {
   demo: (name) => `The demo's spoken conversations are used up. ${name} plays Word Hockey with you instead: pop five words of this lesson to move on.`,
+  demoGame: (name) => `The demo's spoken conversations are used up. Learn this lesson's words, then take them to ${name}: five right answers move you on.`,
   offline: (name) => `The characters have lost their voices for a while. Pop five words of this lesson with ${name} to move on.`,
 };
 function PopNote({ pop, name, resolved, failed = false, onRetry }) {
   return (
     <section className="pop-note" role="status">
-      <p className="narrative">{resolved ? `${pop.goal} words popped. ${name} nods you on.` : (POP_NOTES[pop.reason] ?? POP_NOTES.offline)(name)}</p>
+      <p className="narrative">{resolved ? (pop.reason === 'demoGame' ? `${pop.goal} right answers. ${name} nods you on.` : `${pop.goal} words popped. ${name} nods you on.`) : (POP_NOTES[pop.reason] ?? POP_NOTES.offline)(name)}</p>
       {failed && !resolved && <button type="button" className="primary-button" onClick={onRetry}>Send the score again</button>}
     </section>
   );
@@ -1238,13 +1249,13 @@ export default function DungeonScreen({ useStore, speech = browserSpeech(), ambi
         {apparitionNow && !followerComing && <section className="caption" role="status"><span>{state.roadError ?? 'Someone is about to speak…'}</span></section>}
         {onRoad && state.roadPhase === 'travel' && <RoadCaption state={state} />}
         {onRoad && state.roadPhase === 'travel' && state.roadBreathing && <RoadBreath state={state} />}
-        {roadTalking && <EncounterSheet state={state} site={null} sites={{}} speech={speech} height={sheetHeight} onHeight={setSheetHeight} throwRef={throwRef} slashRef={slashRef} onWind={onWind}
+        {roadTalking && <EncounterSheet state={state} site={null} sites={{}} speech={speech} height={sheetHeight} onHeight={setSheetHeight} throwRef={throwRef} slashRef={slashRef} practiceRef={practiceRef} onWind={onWind}
           road={{ led, title: roadEncounter?.road.title ?? 'A conversation', subtitle: roadEncounter?.road.place ?? '' }} />}
         {atTitle && <TitleScreen state={state} gate={titleGate} />}
         {!onRoad && phase === 'world' && <WorldCard state={state} cleared={cleared} />}
         {!onRoad && phase === 'overview' && <OverviewCard state={state} sites={sites} />}
         {!onRoad && (phase === 'approach' || phase === 'walk') && <TravelCaption state={state} site={site} />}
-        {!onRoad && inEncounter && <EncounterSheet state={state} site={site} sites={sites} speech={speech} height={sheetHeight} onHeight={setSheetHeight} throwRef={throwRef} slashRef={slashRef} onWind={onWind} />}
+        {!onRoad && inEncounter && <EncounterSheet state={state} site={site} sites={sites} speech={speech} height={sheetHeight} onHeight={setSheetHeight} throwRef={throwRef} slashRef={slashRef} practiceRef={practiceRef} onWind={onWind} />}
         {!onRoad && phase === 'site' && site && <SiteCard state={state} sites={sites} site={site} />}
         {!onRoad && inParty_ && <EncounterSheet state={state} site={site} sites={sites} party speech={speech} height={sheetHeight} onHeight={setSheetHeight} />}
         {!onRoad && phase === 'victory' && <VictoryCard state={state} />}

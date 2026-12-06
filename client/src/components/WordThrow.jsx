@@ -10,7 +10,11 @@ const LABEL_MS = 1300;
 
 // 2026-12-06 (the owner): `classic` (developer mode) keeps the placard on the chest as the word and the target; else the
 // word is in a grey box over the head and the character itself is the target.
-export default function WordThrow({ game, ready, name = 'them', load, seen = {}, onPop = null, onDone, onFail, practice = false, classic = false }) {
+// 2026-12-06 (the owner): `goal` (the demo's encounters): the game ends by itself that many hits in, a moment after the
+// last, so the hit is seen.
+const GOAL_PAUSE_MS = 900;
+
+export default function WordThrow({ game, ready, name = 'them', load, seen = {}, onPop = null, onDone, onFail, practice = false, classic = false, goal = null }) {
   const layerRef = useRef(null);
   const doneRef = useRef(onDone);
   doneRef.current = onDone;
@@ -78,15 +82,21 @@ export default function WordThrow({ game, ready, name = 'them', load, seen = {},
     game?.stop();
     if (!finished.current) { finished.current = true; doneRef.current?.(score); }
   };
+  useEffect(() => {
+    if (!goal || hits < goal) return undefined;
+    const timer = setTimeout(stopNow, GOAL_PAUSE_MS);
+    return () => clearTimeout(timer);
+  }, [goal, hits]);
   // 2026-12-06 (the owner): in the default look the target is the character itself; in the old look, the placard.
   const aimAt = classic ? `the sign on ${name}'s chest` : name;
   const status = !started ? 'Opening the Spellbook…'
+    : goal ? `Flick the right word at ${aimAt}: ${Math.min(hits, goal)} of ${goal} hits.`
     : practice ? `Flick the right word at ${aimAt}. Circle your thumb first to curve it.` // 2026-12-06: the menu's Minigames
     : ready ? `${name} has answered. One last throw.` : `Waiting for ${name}. Flick the right word at ${aimAt}. Circle your thumb first to curve it.`;
   // Over the whole page, outside the faded sheet (which takes no pointer and is see-through while the game runs).
   const layer = (
     <div ref={layerRef} className="word-throw" role="group" aria-label="3D Word Pop">
-      <p className="word-throw-status" role="status">{status}{hits > 0 ? ` ★${hits}` : ''}</p>
+      <p className="word-throw-status" role="status">{status}{hits > 0 && !goal ? ` ★${hits}` : ''}</p>
       {ready && started && <button type="button" className="text-button word-throw-skip" onPointerDown={(event) => event.stopPropagation()} onClick={stopNow}>Read the reply</button>}
       <div className="word-throw-labels" aria-live="polite">
         {labels.map((label) => <p key={label.key} className={`word-throw-label ${label.kind}`}>{label.text}</p>)}

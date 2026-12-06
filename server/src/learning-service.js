@@ -1237,7 +1237,14 @@ export class LearningService {
     const add = (id) => {
       const entry = this.lookup.get(id);
       if (!entry || words.has(id) || words.size >= POP_WORDS || !entry.accepted_translations?.length) return;
-      words.set(id, { id, target: entry.target, meaning: entry.accepted_translations[0], meanings: [...entry.accepted_translations] });
+      // 2026-12-06 (the owner): with the word list's own entry (its part of speech, example and note), for the demo's
+      // screen of new words before its game. No model is asked: the curriculum's words were written with these.
+      words.set(id, {
+        id, target: entry.target, meaning: entry.accepted_translations[0], meanings: [...entry.accepted_translations],
+        ...(entry.part_of_speech ? { pos: entry.part_of_speech } : {}),
+        ...(entry.example ? { example: { target: entry.example.target, english: entry.example.english } } : {}),
+        ...(entry.note ? { note: entry.note } : {}),
+      });
     };
     // Critique 1.4: an authored encounter (an egg, the market) has its own words in its vocabulary files.
     for (const objective of definition.encounter.objectives) for (const id of objective.target_vocabulary_ids ?? []) add(id);
