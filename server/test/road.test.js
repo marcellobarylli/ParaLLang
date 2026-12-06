@@ -304,7 +304,7 @@ test('a move obeys the frontier, the map offers a choice of kinds, and a convers
   assert.equal(started.data.encounter.road.kind, 'lesson');
   assert.equal(started.data.encounter.location, 'the_long_way');
   assert.ok(started.data.encounter.character.description && started.data.encounter.character.role);
-  assert.match(runtime.provider.calls[0].messages.at(-1).content, /in Journathan Returns \(again\)\./);
+  assert.match(runtime.provider.calls[0].messages.at(-1).content, /in Journathan Returns\./);
   assert.match(runtime.provider.calls[0].messages.at(-1).content, /teaching_note/);
   // A reload resumes the same conversation.
   assert.equal((await startHere(runtime, learnerId)).data.encounter.id, started.data.encounter.id);
