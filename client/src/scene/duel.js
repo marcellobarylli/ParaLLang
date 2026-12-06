@@ -186,8 +186,9 @@ function riggedOf(group, facing) {
   anim.name = 'duel-rig';
   const back = new Group();
   back.rotation.y = -turnBy;
-  // A road character's prop (aesthetic props.js, named 'prop:…') stays where it stands: only the figure duels.
-  for (const child of [...group.children]) if (!child.name?.startsWith('prop:')) back.add(child);
+  // A road character's prop (aesthetic props.js, named 'prop:…') stays where it stands: only the figure duels. So does
+  // the ring of ground under it (2026-12-06: moved with the figure it was a platform at its feet).
+  for (const child of [...group.children]) if (!child.name?.startsWith('prop:') && child.name !== 'figure-ground') back.add(child);
   anim.add(back);
   turn.add(anim);
   group.add(turn);
@@ -246,10 +247,14 @@ function createTrail(colour = 0xeaf2ff, from = 0.42, to = 1.08) {
 
 // The sword's material for the first-person view: the plain material's look, drawn over the scene (never hidden in a
 // wall or the ground in front of the eye). It shares the plain material's uniforms, so its light and fog follow the sky.
+// 2026-12-06 (the owner): in the transparent pass too (fully opaque all the same). three.js draws every transparent
+// object after every opaque one, whatever its renderOrder, and the first-person weapon writes no depth: in the opaque
+// pass the water (renderOrder 5) and the rain (30) behind it were drawn over it, and the blade seemed to pass behind
+// a tree. In the transparent pass its renderOrder (1000) puts it after them.
 function overlayMaterial(plain) {
   const material = plain.clone();
   if (plain.uniforms) material.uniforms = plain.uniforms;
-  Object.assign(material, { depthTest: false, depthWrite: false });
+  Object.assign(material, { depthTest: false, depthWrite: false, transparent: true });
   return material;
 }
 

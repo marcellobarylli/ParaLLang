@@ -292,7 +292,7 @@ export function createWordThrow({ scene, camera, materials, duel, canvasRect }) 
     from.updateWorldMatrix(true, true);
     from.traverseVisible((object) => {
       if (!object.isMesh) return;
-      for (let o = object; o && o !== from; o = o.parent) if (o.name === 'duel-sword' || o.name === 'word-throw-anchor' || o.name?.startsWith('sign-') || o.name?.startsWith('prop:')) return;
+      for (let o = object; o && o !== from; o = o.parent) if (o.name === 'duel-sword' || o.name === 'word-throw-anchor' || o.name === 'figure-ground' || o.name?.startsWith('sign-') || o.name?.startsWith('prop:')) return;
       meshes.push(object);
     });
     return meshes;

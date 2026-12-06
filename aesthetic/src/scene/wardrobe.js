@@ -413,15 +413,21 @@ export function createMannequin(materials, { seed = 1, outfit = outfitFor(seed) 
   lower.draw(data);
   upper.draw(data);
   hat.draw(data);
-  // A ring of ground under it, as under the stand-in, so the figure reads as standing somewhere.
+  // A ring of ground under it, as under the stand-in, so the figure reads as standing somewhere. 2026-12-06 (the owner):
+  // its own mesh ('figure-ground'), so a figure that duels (client duel.js) moves without it: moved with the body it
+  // was a platform stuck to the feet.
+  const ground = bucket();
   for (let k = 0; k < 6; k += 1) {
     const [a0, a1] = [(k / 6) * Math.PI * 2, ((k + 1) / 6) * Math.PI * 2];
-    tri(data, [0, 0.004, 0], [Math.cos(a1) * 0.5, 0.004, Math.sin(a1) * 0.5], [Math.cos(a0) * 0.5, 0.004, Math.sin(a0) * 0.5], [0.5, 0.42, 0.3]);
+    tri(ground, [0, 0.004, 0], [Math.cos(a1) * 0.5, 0.004, Math.sin(a1) * 0.5], [Math.cos(a0) * 0.5, 0.004, Math.sin(a0) * 0.5], [0.5, 0.42, 0.3]);
   }
   let top = 0;
   for (let k = 1; k < data.positions.length; k += 3) top = Math.max(top, data.positions[k]);
   const group = new Group();
   group.name = 'mannequin';
   group.add(new Mesh(geometryFrom(data), materials.plain));
-  return { group, focus: 1.62, height: top, triangles: data.positions.length / 9, outfit: { ...outfit } };
+  const ring = new Mesh(geometryFrom(ground), materials.plain);
+  ring.name = 'figure-ground';
+  group.add(ring);
+  return { group, focus: 1.62, height: top, triangles: (data.positions.length + ground.positions.length) / 9, outfit: { ...outfit } };
 }

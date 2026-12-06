@@ -3,6 +3,7 @@
 // and swords put on a figure.
 import { describe, expect, test } from 'vitest';
 import { Group, Mesh, MeshBasicMaterial, PerspectiveCamera, Scene, BoxGeometry } from 'three';
+import { createMannequin } from '@parallang/aesthetic';
 import { DUEL_CRITICAL_GAP, DUEL_SOUNDS, DUEL_TIMES, createDuel, duelLength, duelTimeline, fallenPose, foePose, playerPose } from '../duel.js';
 
 const kinds = (outcome) => duelTimeline(outcome).map((event) => event.kind);
@@ -140,6 +141,35 @@ describe('the exchange watched and heard', () => {
     expect(between.push).toBeGreaterThan(0.2); // still out at the character between the blows, not back on guard
     expect(playerPose(DUEL_TIMES.playerHit + DUEL_CRITICAL_GAP.sword + 0.6, outcome).push).toBeLessThan(0.01); // back on guard
     expect(duelTimeline(outcome).filter((event) => event.kind === 'strike').map((event) => event.at)).toEqual([DUEL_TIMES.playerHit, DUEL_TIMES.playerHit + DUEL_CRITICAL_GAP.sword]);
+  });
+
+  // 2026-12-06 (the owner): the first-person weapons are drawn after everything, the transparent pass's water and rain
+  // too (three.js draws the transparent after the opaque, whatever the renderOrder).
+  // 2026-12-06 (the owner): the ring of ground under a figure stays on the ground; moved with the figure in a duel it was
+  // a platform stuck to its feet.
+  test('a duelling figure moves without its ring of ground', () => {
+    const scene = new Scene();
+    const camera = new PerspectiveCamera(60, 0.5, 0.3, 900);
+    const made = createMannequin({ plain: new MeshBasicMaterial() }, { seed: 3 });
+    scene.add(made.group);
+    const duel = createDuel({ scene, camera, materials: { plain: new MeshBasicMaterial() }, frame: () => ({ width: 400, height: 800, centreX: 200, centreY: 400, viewWidth: 400, viewHeight: 800 }) });
+    duel.setOpponent(made.group, { height: made.height });
+    const ring = made.group.getObjectByName('figure-ground');
+    expect(ring.parent).toBe(made.group); // not in the rig
+    expect(duel.foe.body.getObjectByName('figure-ground')).toBeUndefined();
+    expect(duel.foe.body.children.length).toBeGreaterThan(0); // the body is
+    duel.dispose();
+  });
+
+  test('the held sword and shuriken are drawn last: in the transparent pass, after the water and the rain', () => {
+    const scene = new Scene();
+    const camera = new PerspectiveCamera(60, 0.5, 0.3, 900);
+    const duel = createDuel({ scene, camera, materials: { plain: new MeshBasicMaterial() }, frame: () => ({ width: 400, height: 800, centreX: 200, centreY: 400, viewWidth: 400, viewHeight: 800 }) });
+    const held = [];
+    duel.holder.traverse((object) => { if (object.isMesh && object.renderOrder === 1000) held.push(object); });
+    expect(held.length).toBeGreaterThanOrEqual(2); // the sword and the shuriken
+    for (const mesh of held) expect([mesh.material.transparent, mesh.material.depthTest, mesh.material.depthWrite, mesh.material.opacity]).toEqual([true, false, false, 1]);
+    duel.dispose();
   });
 
   test('each event of an exchange is heard once: the lunge\'s whoosh, the clang of the block, the strike, the fall', () => {
