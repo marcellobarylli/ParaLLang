@@ -70,7 +70,7 @@ describe('a game in a scene', () => {
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
     const figure = new Group();
-    figure.add(new Mesh(new BoxGeometry(0.4, 1.8, 0.4)));
+    figure.add(new Mesh(new BoxGeometry(0.4, 1.85, 0.4).translate(0, 0.925, 0))); // a figure standing on the ground
     figure.position.set(0, 0, -4);
     scene.add(figure);
     const materials = { plain: new MeshBasicMaterial() };
@@ -125,6 +125,26 @@ describe('a game in a scene', () => {
     expect(events.find((event) => event.kind === 'hit' || event.kind === 'miss')).toMatchObject({ kind: 'miss' });
   });
 
+  // 2026-12-06 (the owner), later: the target as it is seen: a throw hits when more than half of the shuriken is seen on
+  // the figure at the moment it reaches it, and only then. Throws swept across the figure's edge.
+  test('a hit is more than half of the shuriken seen on the figure', () => {
+    const seen = [];
+    for (let offset = 0; offset <= 90; offset += 6) {
+      const { game, events, run } = setup();
+      game.start({ words: WORDS, onEvent: (event) => events.push(event), random: () => 0.3 });
+      game.throwAt(game.state.boards.findIndex((board) => board.right), { offset });
+      run(1.5);
+      const landing = game.state.landing;
+      const kind = events.find((event) => event.kind === 'hit' || event.kind === 'miss')?.kind;
+      expect(landing, `offset ${offset}`).toBeTruthy();
+      expect(kind, `offset ${offset}: ${Math.round(landing.share * 100)}% on the figure`).toBe(landing.share > 0.5 ? 'hit' : 'miss');
+      seen.push(landing.share);
+    }
+    expect(seen[0]).toBeGreaterThan(0.95); // the middle: all of it on the figure
+    expect(seen.at(-1)).toBe(0); // well beside it: none
+    expect(seen.some((share) => share > 0.5 && share < 0.9)).toBe(true); // over the edge, more on than off: a hit
+    expect(seen.some((share) => share > 0.1 && share <= 0.5)).toBe(true); // more off than on: a miss
+  });
 
   test('the right board thrown at the placard hits: the character flinches and new words come', () => {
     const { game, events, duel, run } = setup();

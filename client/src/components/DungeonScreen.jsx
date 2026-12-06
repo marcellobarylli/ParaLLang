@@ -611,7 +611,9 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
     }, TURN_RESULTS_MS);
     return () => { clearTimeout(resultsTimer); clearTimeout(fightTimer); setFightPhase(null); state.endFight?.(fightBeat); };
   }, [fightReady, fightBeat]);
-  const fighting = fightReady; // from the game's end to the exchange's
+  // 2026-12-06 (the owner): the panel stays away from the game's end: while the game's hits and wounds are with the
+  // server (`settling`) too, so it does not show for a moment before "Turn Results".
+  const fighting = !breath && fightBeat !== null; // from the game's end to the exchange's
   // 2026-12-06 (the owner): both sides' hearts when the answer was sent, for what the turn cost (TurnResults).
   const sentHeartsRef = useRef(null);
   const turnLost = (() => {

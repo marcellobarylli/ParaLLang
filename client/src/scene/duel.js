@@ -504,7 +504,7 @@ export function createDuel({ scene, camera, materials, frame, onWound = () => {}
       burst(sparks, foe.height * DUEL_LOOK.sparks * 0.8 * Math.max(0.2, foe.group.scale.x));
     },
     // The character's rig (its +x towards the player) and height, for what hangs on it (the 3D Word Pop's placard).
-    get foe() { return foe ? { group: foe.group, anim: foe.rig.anim, height: foe.height } : null; },
+    get foe() { return foe ? { group: foe.group, anim: foe.rig.anim, body: foe.rig.back, height: foe.height } : null; }, // `body`: the figure alone (2026-12-06)
     update(dt) {
       guard += dt;
       shown = clamp01(shown + (active && !lowered ? dt : -dt) / 0.45);
