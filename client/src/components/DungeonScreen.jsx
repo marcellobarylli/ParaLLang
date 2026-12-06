@@ -23,6 +23,7 @@ import ReviewPanel from './ReviewPanel.jsx';
 import SettingsSheet from './SettingsSheet.jsx';
 import PullEvent from './PullEvent.jsx';
 import SaveSlots from './SaveSlots.jsx';
+import GameGuide from './GameGuide.jsx';
 import PartyPanel, { inParty } from './PartyPanel.jsx';
 import { dockInsets } from '../scene/insets.js';
 import { ROAD_NAME } from '../atlas.js';
@@ -181,7 +182,7 @@ function TitleScreen({ state, gate = 'open' }) {
 
 // Round 175: the game menu, the same everywhere: the map and every record the player keeps, Settings, and the ways
 // out (of a conversation, to the other places, to the title). Each row closes the menu and opens what it names.
-function GameMenu({ state, onClose, onMap, mapLabel: mapName, leave, onLeave }) {
+function GameMenu({ state, onClose, onMap, mapLabel: mapName, leave, onLeave, onGuide = null }) {
   const onRoad = state.mode === 'road';
   const atTitle = !onRoad && state.phase === 'attract';
   const unread = state.guideNote?.unread?.length ?? 0;
@@ -198,6 +199,7 @@ function GameMenu({ state, onClose, onMap, mapLabel: mapName, leave, onLeave }) 
           {!onRoad && !atTitle && <li><button type="button" onClick={go(state.openParty)}>Party <span className="due-badge" aria-label={`${state.party.length} in your party`}>{state.party.length}</span></button></li>}
           <li><button type="button" onClick={go(state.openGuidebook)}>Guidebook {unread > 0 && <span className="due-badge">{unread} new</span>}</button></li>
           <li><button type="button" onClick={go(state.openSettings)}>Settings</button></li>
+          {onGuide && <li><button type="button" onClick={go(onGuide)}>Game guide <small>Ask about the game</small></button></li>}
           {state.openSlots && <li><button type="button" onClick={go(state.openSlots)}>Save slots <small>Slot {state.slot}</small></button></li>}
           {leave && <li><button type="button" onClick={go(onLeave)} disabled={state.isLoading || state.encounterLoading}>{leave}</button></li>}
           {(onRoad || atTitle) && <li><button type="button" onClick={go(onRoad ? state.leaveRoad : state.enter)} disabled={onRoad && state.isLoading}>Other places <small>Ta Prohm, The Kiln</small></button></li>}
@@ -817,6 +819,7 @@ export default function DungeonScreen({ useStore, speech = browserSpeech(), ambi
   // Round 132: the conversation panel's height as the player dragged it, kept from one conversation to the next.
   const [sheetHeight, setSheetHeight] = useState(null);
   const [menuOpen, setMenuOpen] = useState(false); // round 175
+  const [guideOpen, setGuideOpen] = useState(false); // the game guide (2026-12-06)
   const musicWanted = state.display?.music !== false;
   // Round 172: the Audio volumes. The ambience runs while either the music or the effects (the rain, the thunder)
   // can be heard; switching the music off silences its bus and leaves the effects.
@@ -1168,7 +1171,8 @@ export default function DungeonScreen({ useStore, speech = browserSpeech(), ambi
       {/* Round 213 (issue #23): the world event of a pull, over everything: the map and nothing else. */}
       {onRoad && state.roadEventOpen && state.road?.event && <PullEvent road={state.road} walk={state.roadEventWalk} onDone={state.endRoadEvent} />}
 
-      {menuOpen && <GameMenu state={state} onClose={() => setMenuOpen(false)} onMap={openMapNow} mapLabel={mapName} leave={leave[0]} onLeave={leave[1]} />}
+      {menuOpen && <GameMenu state={state} onClose={() => setMenuOpen(false)} onMap={openMapNow} mapLabel={mapName} leave={leave[0]} onLeave={leave[1]} onGuide={() => setGuideOpen(true)} />}
+      {guideOpen && <GameGuide onClose={() => setGuideOpen(false)} />}
 
       {state.slotsOpen && <SaveSlots slots={state.saveSlots} languages={state.languages} onSwitch={state.switchSlot} onDelete={state.deleteSlot} onClose={state.closeSlots} onJoin={state.joinRun} />}
       {state.settingsOpen && <SettingsSheet settings={state.settings} onSave={state.saveSettings} onClose={state.closeSettings} panelOpacity={state.display?.panelOpacity} onPanelOpacity={state.setPanelOpacity} tiltLook={state.display?.tiltLook === true} onTiltLook={state.setTiltLook}

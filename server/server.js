@@ -8,6 +8,8 @@ import { GitHubSaves, MirroredLearningStorage, githubSavesConfig } from './src/g
 import { saveSummary } from './src/road/service.js';
 import { LearningService } from './src/learning-service.js';
 import { createApp } from './src/app.js';
+import { GameGuide } from './src/guide/agent.js';
+import { GuideSource } from './src/guide/source.js';
 import { createNarratorVoice } from './src/narrator-voice.js';
 import { PlayerLedger, demoLimits } from './src/players.js';
 
@@ -76,7 +78,12 @@ const savesStatus = () => (github ? { ...service.storage.status } : { kind: 'dis
 // Round 202: the narrator reads in a hosted voice (Gemini text-to-speech) when the server has GEMINI_API_KEY or a
 // friend sends their own; NARRATOR_TTS_MODEL and NARRATOR_VOICE change the model and the voice.
 const narratorVoice = createNarratorVoice({ apiKey: (process.env.GEMINI_API_KEY || '').trim() || null, model: (process.env.NARRATOR_TTS_MODEL || '').trim() || undefined, voice: (process.env.NARRATOR_VOICE || '').trim() || undefined });
-const app = createApp({ services, narratorVoice, defaultLanguage, token: (process.env.PARALLANG_TOKEN || '').trim() || null, friendCode, saves: savesStatus,
+// The game guide (the owner, 2026-12-06): Claude answers players' questions from the game's code, on CLAUDE_API_KEY,
+// with read-only tools over the repository's copy in this image (src/guide). GUIDE_CLAUDE_MODEL picks the model.
+const claudeKey = (process.env.CLAUDE_API_KEY || '').trim() || null;
+const guide = claudeKey ? new GameGuide({ apiKey: claudeKey, model: (process.env.GUIDE_CLAUDE_MODEL || '').trim() || null,
+  source: new GuideSource({ root: resolve(import.meta.dirname, '..') }), commit: (process.env.RENDER_GIT_COMMIT || '').trim() || null }) : null;
+const app = createApp({ services, narratorVoice, guide, defaultLanguage, token: (process.env.PARALLANG_TOKEN || '').trim() || null, friendCode, saves: savesStatus,
   demo, players, cloudflare: Boolean(process.env.RENDER) || (process.env.PARALLANG_TRUST_PROXY || '').trim().toLowerCase() === 'cloudflare' }); // round 257
 
 if (process.env.NODE_ENV !== 'test') {
@@ -86,6 +93,7 @@ if (process.env.NODE_ENV !== 'test') {
     if (demo) console.log(`Public demo on (PARALLANG_DEMO): ${players.limits.conversations} conversations with the model a game and an address a day, ${players.limits.dailyCap} a day in all; then Word Pop`);
     if (!statsKey) console.log('Players are counted with a key made for this run (no PARALLANG_STATS_SALT): counts do not join across restarts');
     console.log(`LLM provider: ${selectedProvider}`);
+    console.log(guide ? `Game guide: Claude (${guide.model}) on CLAUDE_API_KEY, reading the code${guide.commit ? ` at ${guide.commit.slice(0, 7)}` : ''}` : 'Game guide: off (no CLAUDE_API_KEY)');
     if (friendCode && process.env.CLAUDE_API_KEY) console.log(`Friends (PARALLANG_FRIEND_CODE): Claude (${process.env.FRIENDS_CLAUDE_MODEL || 'claude-sonnet-5-5'}) on CLAUDE_API_KEY${process.env.GEMINI_API_KEY ? ', Gemini when Claude fails' : ''}; Gemini when they add their own key`);
     else if (friendCode) console.log(`Friends (PARALLANG_FRIEND_CODE): Gemini, ${process.env.GEMINI_API_KEY ? 'on the server\'s GEMINI_API_KEY or their own key' : 'on their own key only (no GEMINI_API_KEY)'}`);
     for (const each of Object.values(services)) {
