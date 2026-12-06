@@ -14,7 +14,7 @@ const JOURNEY = 'Journathan Returns';
 
 await game.run(async ({ page, check, shot, tap }) => {
   await game.open();
-  await page.getByRole('heading', { name: 'Inkspore' }).waitFor({ timeout: 20000 });
+  await page.getByRole('heading', { name: 'Journathan Returns' }).waitFor({ timeout: 20000 });
   await page.waitForFunction(() => window.__parallangRoad?.stats?.mode === 'title', null, { timeout: 120000 });
   await tap(page.getByLabel(/comfortable with basic/)); // round 216: a new game says its level first
   await tap(page.getByRole('button', { name: JOURNEY }));

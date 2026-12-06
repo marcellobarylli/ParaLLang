@@ -6,7 +6,7 @@ export default function Header({ hideNav = false, place, dueCount, partyCount = 
   return (
     <View style={styles.header}>
       <View style={styles.titles}>
-        <Title style={styles.title}>Inkspore</Title>
+        <Title style={styles.title}>Journathan Returns</Title>
         <Text style={styles.subtitle}>The Crumbling Market{place ? ` — ${place}` : ''}</Text>
       </View>
       {!hideNav && <View style={styles.nav} aria-label="Learning navigation">

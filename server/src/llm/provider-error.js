@@ -3,7 +3,7 @@ import { AppError } from '../errors.js';
 const definitions = {
   'missing-cli': {
     code: 'CLI_MISSING', status: 503, retryable: false,
-    message: 'The selected provider CLI was not found. Install its official CLI or set the matching CLI path, then restart Inkspore.',
+    message: 'The selected provider CLI was not found. Install its official CLI or set the matching CLI path, then restart Journathan Returns.',
   },
   'unsupported-configuration': {
     code: 'CLI_UNSUPPORTED', status: 503, retryable: false,
@@ -31,7 +31,7 @@ const definitions = {
   },
   'output-limit': {
     code: 'CLI_OUTPUT_LIMIT', status: 503, retryable: true,
-    message: 'The selected CLI produced more output than Inkspore can safely accept. Your progress was not changed.',
+    message: 'The selected CLI produced more output than Journathan Returns can safely accept. Your progress was not changed.',
   },
   'invalid-response': {
     code: 'CLI_INVALID_RESPONSE', status: 503, retryable: true,

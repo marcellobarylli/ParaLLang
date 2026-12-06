@@ -164,7 +164,7 @@ test('the title offers the journey alone; the map and the menu are at hand in a 
   expect(screen.queryByRole('button', { name: 'Map' })).toBeNull(); // nothing to map yet
   await vi.waitFor(() => expect(s().road).not.toBe(null), { timeout: 20_000 }); // the world is loaded behind the title
   // This server lists no languages, so a new game is not asked one (title-language.test.jsx has the question).
-  const title = screen.getByRole('region', { name: 'Inkspore' });
+  const title = screen.getByRole('region', { name: 'Journathan Returns' });
   expect(within(title).getAllByRole('button').map((button) => button.textContent)).toEqual(['Journathan Returns']);
   expect(screen.queryByRole('button', { name: /^Enter / })).toBeNull();
   expect(s().mode).toBe('dungeon');
@@ -217,5 +217,5 @@ test('the title offers the journey alone; the map and the menu are at hand in a 
   await user.click(screen.getByRole('button', { name: /^Menu/ }));
   await user.click(within(screen.getByRole('navigation', { name: 'Game menu' })).getByRole('button', { name: 'Back to the title' }));
   expect([s().phase, s().mode]).toEqual(['attract', 'dungeon']);
-  expect(screen.getByRole('region', { name: 'Inkspore' })).toBeTruthy();
+  expect(screen.getByRole('region', { name: 'Journathan Returns' })).toBeTruthy();
 });

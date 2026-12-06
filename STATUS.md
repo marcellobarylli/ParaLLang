@@ -68,6 +68,24 @@ sees the dodge and the thrown shuriken after the game, and one heart of the char
 capped). `word-throw-check.mjs` and `minigames-check.mjs` pass. **Not seen on a phone.** **Merged to `main` and
 deployed** on the owner's word.
 
+## Addendum 2026-12-06: the game is called Journathan Returns (the owner, no round)
+
+The owner asked for every occurrence of the title to be set to Journathan Returns. The road's rename (from The Journey
+2: Journathan Returns (again), commit 3e5d1d4 on `claude/sharp-wright-2k3cnk`) had not reached `main`; it is merged
+here. Its change to `content/narration/guidebook.yaml` is dropped, because `main` removed the guidebook. The owner
+then saw the title still read INKSPORE, so the game's name is Journathan Returns too: the title screen's heading
+(two lines on a phone), the top bar, the page's and the home screen's names (`index.html`, `manifest.webmanifest`),
+the welcome gate, the save file's error, the mobile app's header and name, its server messages, the server's CLI
+messages, the game guide's prompt and the LICENSE. On the road the top bar no longer repeats the place's name under
+the game's; in a dungeon it still shows the dungeon's. The world map's road label is one line now (no colon to break
+at). Not changed: the trailer (`client/scripts/trailer/`, `client/public/trailer/`), whose last card and files still
+say Inkspore until it is made again, and the history in the round records.
+
+Tests pass: client 579, server 777 (a scene line's test still asked for "(again)"), aesthetic 155. The mobile
+tests were not run (no mobile dependencies in this container). `minigames-check.mjs` passes. `title-check.mjs` sees the
+new heading and button and then stops where it stopped before: it does not answer the learner's level question, so the
+button stays disabled. **Not seen on a phone.** **Merged to `main` and deployed** on the owner's word.
+
 ## Addendum 2026-12-06: the Ninja leaps back for its game (the owner, no round)
 
 The owner: the zoom fix was right, but the 3D Word Pop (the Ninja's game) was a better challenge from the old

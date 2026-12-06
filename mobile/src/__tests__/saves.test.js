@@ -269,7 +269,7 @@ describe('removing a save', () => {
     await store.getState().initialize();
     storage.values.set('parallang.learnerId', C); // as if a switch's second write had failed
     const before = storage.values.get(SLOTS_KEY);
-    api.deleteLearner.mockImplementationOnce(async () => { throw new Error("Can't reach the Inkspore server"); });
+    api.deleteLearner.mockImplementationOnce(async () => { throw new Error("Can't reach the Journathan Returns server"); });
     expect(await store.getState().removeSave(C)).toBe(false);
     expect(store.getState().saves).toHaveLength(3);
     expect(storage.values.get(SLOTS_KEY)).toBe(before);
