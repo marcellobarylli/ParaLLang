@@ -56,7 +56,7 @@ Client tests pass (561). `client/scripts/word-slash-check.mjs`, rewritten for th
 no heart), a wrong deflect (the blow through), a right strike and a right deflect (a parry), with no instructions or
 labels on the page; each side lost one heart. It fails one timing step, the same as before
 ([addendum below](#addendum-2026-12-06-the-zoom-does-not-follow-the-panel-the-camera-steps-in-for-a-fight-the-owner-no-round)).
-**Not seen on a phone.** **Merged to `main` and deployed** on the owner's word.
+**Not seen on a phone.** On `claude/focused-volta-rveit0`; **not merged to `main` or deployed** (waits for the owner's word).
 
 ## Addendum 2026-12-06: the zoom does not follow the panel; the camera steps in for a fight (the owner, no round)
 
