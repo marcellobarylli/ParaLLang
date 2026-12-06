@@ -314,7 +314,16 @@ textarea { font: inherit; font-size: 16px; resize: none; line-height: 1.35; over
 .duel-side .hearts { color: #e0584f; font-size: 1.05rem; letter-spacing: .12em; }
 .duel-side.foe .hearts { color: #c9a24a; }
 .duel-rules { flex-basis: 100%; opacity: .8; }
-.duel-line p { margin: .15rem 0; }
+/* 2026-12-06 (the owner): both sides' hearts, pinned to the top of the conversation's panel (outside its scroll). The
+   hearts a turn cost blink three times, then show as lost. */
+.duel-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .2rem 1rem; padding: .35rem .9rem; background: rgb(28 30 29 / max(var(--panel-alpha), .92)); border-bottom: 1px solid rgb(255 255 255 / .12); flex: 0 0 auto; }
+.duel-bar .duel-side { font-size: .9rem; }
+.duel-bar .duel-side .hearts { font-size: 1.2rem; }
+.duel-bar .heart { display: inline-block; }
+.duel-bar .heart.lost { opacity: .55; }
+.duel-bar .heart.blinking { animation: heart-blink .45s steps(1, end) 3; }
+.duel-bar .duel-side.losing > span:first-child { color: #ffd6cf; }
+@keyframes heart-blink { 0% { opacity: 1; transform: scale(1.25); } 50% { opacity: .08; transform: scale(1); } }
 .duel-parried, .duel-struck, .duel-won { color: #d8c27a; font-weight: 600; }
 .duel-wounded { color: #e0584f; font-weight: 600; }
 .duel-hint { opacity: .75; font-size: .85rem; }
@@ -686,7 +695,6 @@ textarea { font: inherit; font-size: 16px; resize: none; line-height: 1.35; over
    see-through layer over everything takes the thumb. */
 .sheet.throwing { opacity: .05; pointer-events: none; transition: opacity .35s ease; }
 /* 2026-12-05 (the owner): the panel stays away while the answer's exchange of the duel is played, and comes back after. */
-.sheet.fighting { opacity: 0; pointer-events: none; transition: opacity .3s ease; }
 .word-throw { position: fixed; inset: 0; z-index: 40; pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none; }
 .word-throw-status { position: absolute; left: 50%; top: calc(max(.5rem, env(safe-area-inset-top)) + 3.8rem); transform: translateX(-50%); width: min(92vw, 30rem); margin: 0; padding: .45rem .75rem; text-align: center; font-size: .85rem; color: #f4efe0; background: rgb(20 18 14 / .62); pointer-events: none; }
 .word-throw-skip { position: absolute; right: 12px; bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); padding: .45rem .8rem; background: rgb(20 18 14 / .7); color: #f6dc8c; }

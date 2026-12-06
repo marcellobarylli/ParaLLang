@@ -1,8 +1,9 @@
 // 2026-12-06 (the owner): the Ninja. The built client in headless Chromium at phone size, against the server with a
 // scripted judge (RoadProvider) whose replies are held back, as a model's are. A game whose class is the Ninja: the
 // player holds a shuriken, not a sword; an answer in a duel opens Word Pop 3D (the Ninja's game) with shurikens for
-// answers; the exchange that follows dodges the character's lunge (the eye steps aside, no clang) and throws a shuriken
-// that sticks in the character. The menu's Class names the Ninja, and Settings offers no mini game.
+// answers. 2026-12-06 (the owner): no exchange follows the reply (no dodge, no thrown shuriken: the answer's exchange is
+// not played); the heart the thrown word took blinks in the hearts pinned to the top of the panel. The menu's Class
+// names the Ninja, and Settings offers no mini game.
 //
 //   npm run build -w client
 //   node client/scripts/ninja-check.mjs [outDir]
@@ -51,18 +52,14 @@ await game.run(async ({ page, check, shot, tap, say }) => {
   if (await page.evaluate(() => window.__parallangRoad.wordThrow.state.playing)) await page.evaluate((index) => window.__parallangRoad.wordThrow.throwAt(index), again);
   await page.waitForFunction(() => !window.__parallangRoad.wordThrow.state.playing, null, { timeout: 15000 });
 
-  // The exchange: the dodge, then the throw.
-  await page.waitForFunction(() => window.__parallangRoad.duel.dodge > 0.6, null, { timeout: 15000, polling: 16 });
+  // 2026-12-06 (the owner): no exchange after the game: no dodge, no thrown shuriken. What the turn cost the character
+  // blinks, summed: the question's strike ("how are you") and the thrown word's hit, two hearts.
+  const blinked = await page.waitForFunction(() => document.querySelectorAll('.duel-bar .duel-side.foe .heart.blinking').length > 0, null, { timeout: 8000, polling: 16 }).then(() => page.locator('.duel-bar .duel-side.foe .heart.blinking').count(), () => 0);
+  console.log('     bar:', await page.evaluate(() => [...document.querySelectorAll('.duel-bar .duel-side')].map((side) => `${side.getAttribute('aria-label')} [${side.querySelectorAll('.heart.blinking').length} blinking]`).join(' | ')), 'hits sent:', game.sent.filter((entry) => entry.path === '/api/encounter/duel-hit').length);
+  await shot('04-heart-blinks');
+  check(blinked === 2, `the question's strike and the thrown word's hit blink together in the pinned bar (${blinked} hearts)`);
   d = await duel();
-  check(d.dodge > 0.6, `the eye dodges the lunge (${d.dodge.toFixed(2)})`);
-  await shot('04-dodge');
-  const struck = await page.waitForFunction(() => window.__parallangRoad.duel.thrown === 'flying', null, { timeout: 4000, polling: 16 }).then(() => true, () => false);
-  if (struck) {
-    await shot('05-shuriken-flying');
-    await page.waitForFunction(() => window.__parallangRoad.duel.thrown === 'stuck', null, { timeout: 4000, polling: 16 });
-    check(true, 'the thrown shuriken sticks in the character');
-    await shot('06-shuriken-stuck');
-  } else check(true, 'no question in the answer, so no throw this exchange (as the Knight would not strike)');
+  check(d.exchange === null && !(d.dodge > 0.1) && !d.thrown, `no exchange played after the reply (exchange ${JSON.stringify(d.exchange)}, dodge ${d.dodge}, thrown ${d.thrown})`);
 
   // The menu's Class, and no mini game in Settings.
   await page.waitForTimeout(2500);

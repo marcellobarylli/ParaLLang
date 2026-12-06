@@ -28,7 +28,7 @@ await game.run(async ({ page, check, shot, tap, say, sent }) => {
   await page.evaluate(() => window.__parallangRoad.pinWeather({ phase: 0.45, rain: 0, cloud: 0.1, wind: 0.2 }));
   await page.waitForTimeout(600);
   const state = () => page.evaluate(() => window.__parallangRoad.wordSlash.state);
-  const hearts = () => page.evaluate(() => [...document.querySelectorAll('.objective-card .duel-side')].map((side) => side.getAttribute('aria-label')).join(' | '));
+  const hearts = () => page.evaluate(() => [...document.querySelectorAll('.duel-bar .duel-side')].map((side) => side.getAttribute('aria-label')).join(' | '));
   const before = await hearts();
 
   const sentAt = Date.now();
@@ -117,14 +117,14 @@ await game.run(async ({ page, check, shot, tap, say, sent }) => {
     if (s.phase === 'play') await tap(buttons.nth(s.options.findIndex((option) => option.right)));
   } else console.log('     the reply came during an exchange: the game ended with it');
   await page.waitForFunction(() => !document.querySelector('.word-slash'), null, { timeout: 10000 });
-  const fightSeen = await page.waitForFunction(() => document.querySelector('section.sheet')?.classList.contains('fighting') && window.__parallangRoad.duel.exchange, null, { timeout: 4000 }).then(() => true, () => false);
-  check(fightSeen, 'after the last tap the panel is away and the answer\'s exchange is played');
-  await page.waitForTimeout(300);
-  await shot('05-the-exchange-before-the-text');
-  const fightStart = Date.now();
-  await page.waitForFunction(() => !document.querySelector('section.sheet')?.classList.contains('fighting'), null, { timeout: 6000 });
-  const fought = Date.now() - fightStart;
-  check(fought > 500, `the text comes back once the exchange has been played (${fought + 300} ms)`);
+  // 2026-12-06 (the owner): no exchange after the game: the panel is back at once, and what the turn cost (the game's
+  // wound and hit, with the answer's own) blinks in the pinned hearts, then shows.
+  check(await page.evaluate(() => !document.querySelector('section.sheet')?.matches('.fighting')), 'after the last tap the panel is back at once: no exchange played');
+  await page.waitForFunction(() => document.querySelectorAll('.duel-bar .heart.blinking').length > 0, null, { timeout: 8000 });
+  const blinks = await page.evaluate(() => ({ player: document.querySelectorAll('.duel-bar .duel-side:not(.foe) .heart.blinking').length, foe: document.querySelectorAll('.duel-bar .duel-side.foe .heart.blinking').length }));
+  await shot('05-hearts-blink');
+  check(blinks.player === 1 && blinks.foe === 1, `the turn's losses blink together: one of yours, one of theirs (${blinks.player}, ${blinks.foe})`);
+  await page.waitForTimeout(1500);
   await page.waitForTimeout(600);
   const wounds = sent.filter((entry) => entry.path === '/api/encounter/duel-wound').length;
   const hits = sent.filter((entry) => entry.path === '/api/encounter/duel-hit').length;
@@ -132,7 +132,6 @@ await game.run(async ({ page, check, shot, tap, say, sent }) => {
   const after = await hearts();
   console.log(`     hearts: ${before} -> ${after}`);
   check(/You: 2 of 3/.test(after) && /: 2 of 3 hearts$/.test(after), 'the player and the character each lost one heart');
-  const banner = await page.locator('.duel-line').textContent();
-  check(banner.includes('Your sword struck') && banner.includes('blow got through'), 'the banner tells the strike and the wound');
+  check(await page.locator('.duel-line').count() === 0, 'no banner of the exchange');
   await shot('06-after');
 });
