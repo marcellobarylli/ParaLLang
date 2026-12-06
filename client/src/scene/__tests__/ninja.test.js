@@ -97,6 +97,22 @@ describe('the duel with the shuriken', () => {
     duel.dispose();
   });
 
+  // 2026-12-06 (the owner): a critical throws two shurikens in rapid succession: they land a quarter of a second apart.
+  test('a critical throws two shurikens that land 0.25 s apart, and both stick', () => {
+    const { duel, camera } = setup();
+    duel.setWeapon('shuriken');
+    duel.play({ deflected: true, struck: true, critical: true });
+    runTo(duel, camera, DUEL_TIMES.playerHit + 0.1);
+    expect(duel.state.thrownAll).toEqual(['stuck', 'flying']); // the second already on its way
+    expect(duel.state.strikes).toBe(1);
+    runTo(duel, camera, 0.2);
+    expect(duel.state.thrownAll).toEqual(['stuck', 'stuck']);
+    expect(duel.state.strikes).toBe(2);
+    expect(duel.state.exchange.second).toBe(true);
+    expect(flightAt(DUEL_TIMES.playerHit + 0.1, { struck: true }, 1)).toBeNull(); // no second one without a critical
+    duel.dispose();
+  });
+
   test('a blow that gets through wounds the Ninja as it does the Knight', () => {
     const { duel, camera, sounds } = setup();
     duel.setWeapon('shuriken');

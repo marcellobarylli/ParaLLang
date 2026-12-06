@@ -119,26 +119,34 @@ export const classEntry = (id) => CLASSES.find((entry) => entry.id === id) ?? CL
 
 export const VOLUME = Object.freeze({ min: 0, max: 1, step: 0.05, default: 1 });
 export const VOLUME_CHANNELS = Object.freeze(['master', 'music', 'effects', 'voice']);
+// 2026-12-06 (the owner): the voice's volume is 70 unless moved. A saved voice at 100 from before (`voiceAt70` not yet
+// saved: the slider was never moved from the old default) is set to 70 once.
+export const VOLUME_DEFAULTS = Object.freeze({ master: 1, music: 1, effects: 1, voice: 0.7 });
 
-/** A volume on the slider's scale: clamped, rounded to the step; full for anything that is not a number. */
-export function clampVolume(value) {
+/** A volume on the slider's scale: clamped, rounded to the step; `fallback` (full) for anything that is not a number. */
+export function clampVolume(value, fallback = VOLUME.default) {
   const number = typeof value === 'string' && value.trim() !== '' ? Number(value) : value;
-  if (typeof number !== 'number' || !Number.isFinite(number)) return VOLUME.default;
+  if (typeof number !== 'number' || !Number.isFinite(number)) return fallback;
   const stepped = Math.round(number / VOLUME.step) * VOLUME.step;
   return Math.round(Math.min(VOLUME.max, Math.max(VOLUME.min, stepped)) * 100) / 100;
 }
 /** All four volumes, each clamped. */
-export const volumesOf = (volume) => Object.fromEntries(VOLUME_CHANNELS.map((channel) => [channel, clampVolume(volume?.[channel])]));
+export const volumesOf = (volume) => Object.fromEntries(VOLUME_CHANNELS.map((channel) => [channel, clampVolume(volume?.[channel], VOLUME_DEFAULTS[channel])]));
+const storedVolumes = (stored) => {
+  const volume = volumesOf(stored?.volume);
+  if (stored?.voiceAt70 !== true && volume.voice === 1) volume.voice = VOLUME_DEFAULTS.voice;
+  return volume;
+};
 
 export function loadDisplay(storage = browserStorage()) {
   let stored = null;
   try { stored = JSON.parse(storage?.getItem?.(DISPLAY_KEY) ?? 'null'); } catch { stored = null; }
-  return { panelOpacity: clampPanelOpacity(stored?.panelOpacity), tiltLook: stored?.tiltLook === true, voices: stored?.voices !== false, narrator: stored?.narrator !== false, narratorVoice: narratorVoiceOf(stored?.narratorVoice), music: stored?.music !== false, beginner: stored?.beginner !== false, immersion: clampImmersion(stored?.immersion), immersionAuto: stored?.immersionAuto !== false, level: levelOf(stored?.level), light: stored?.checking === 'light', checking: stored?.checking === 'light' ? 'light' : 'strict', streamlined: stored?.streamlined !== false, follow: stored?.follow !== false, wordReveal: stored?.wordReveal !== false, minimalist: stored?.minimalist !== false, absurdist: stored?.absurdist === true, breathing: stored?.breathing !== false, waitMode: storedWaitMode(stored), glitch: stored?.glitch === true, cloaks: stored?.cloaks === true, classicGames: stored?.classicGames === true, dev: stored?.dev === true, volume: volumesOf(stored?.volume) };
+  return { panelOpacity: clampPanelOpacity(stored?.panelOpacity), tiltLook: stored?.tiltLook === true, voices: stored?.voices !== false, narrator: stored?.narrator !== false, narratorVoice: narratorVoiceOf(stored?.narratorVoice), music: stored?.music !== false, beginner: stored?.beginner !== false, immersion: clampImmersion(stored?.immersion), immersionAuto: stored?.immersionAuto !== false, level: levelOf(stored?.level), light: stored?.checking === 'light', checking: stored?.checking === 'light' ? 'light' : 'strict', streamlined: stored?.streamlined !== false, follow: stored?.follow !== false, wordReveal: stored?.wordReveal !== false, minimalist: stored?.minimalist !== false, absurdist: stored?.absurdist === true, breathing: stored?.breathing !== false, waitMode: storedWaitMode(stored), glitch: stored?.glitch === true, cloaks: stored?.cloaks === true, classicGames: stored?.classicGames === true, dev: stored?.dev === true, volume: storedVolumes(stored) };
 }
 
 export function saveDisplay(display, storage = browserStorage()) {
   const value = { panelOpacity: clampPanelOpacity(display?.panelOpacity), tiltLook: display?.tiltLook === true, voices: display?.voices !== false, narrator: display?.narrator !== false, narratorVoice: narratorVoiceOf(display?.narratorVoice), music: display?.music !== false, beginner: display?.beginner !== false, immersion: clampImmersion(display?.immersion), immersionAuto: display?.immersionAuto !== false, level: levelOf(display?.level), light: display?.light === true, checking: display?.light === true ? 'light' : 'strict', streamlined: display?.streamlined !== false, follow: display?.follow !== false, wordReveal: display?.wordReveal !== false, minimalist: display?.minimalist !== false, absurdist: display?.absurdist === true, breathing: display?.breathing !== false, waitMode: waitModeOf(display?.waitMode), glitch: display?.glitch === true, cloaks: display?.cloaks === true, classicGames: display?.classicGames === true, dev: display?.dev === true, volume: volumesOf(display?.volume) };
-  try { storage?.setItem?.(DISPLAY_KEY, JSON.stringify({ ...value, waitPick: value.waitMode })); } catch { /* private mode: kept for this page only */ }
+  try { storage?.setItem?.(DISPLAY_KEY, JSON.stringify({ ...value, waitPick: value.waitMode, voiceAt70: true })); } catch { /* private mode: kept for this page only */ }
   return value;
 }
 

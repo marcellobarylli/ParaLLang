@@ -19,9 +19,12 @@ import { NINJA_LOOK, dodgeAt, dodgeOffset, flightAt, lungeIntoAir, ninjaHandPose
 export const DUEL_TIMES = Object.freeze({ foeHit: 0.42, swing: 1.05, playerHit: 1.3, fall: 1.55, end: 2.4 });
 // 2026-12-05 (the owner): Word Slash strikes without the character's lunge first: its exchange starts here.
 export const DUEL_SLASH_FROM = 0.95;
-// 2026-12-06 (the owner): a critical strikes twice, and both blows are seen: the second starts at DUEL_SLASH_FROM (a
-// strike with no lunge before it), this long into the first exchange (seconds), just after its first blow has landed.
-export const DUEL_CRITICAL_AGAIN = DUEL_TIMES.playerHit + 0.45;
+// 2026-12-06 (the owner): a critical strikes twice in one flowing exchange: seconds from the first blow to the second.
+// The sword cuts across and sweeps straight back the other way (`sword`); the Ninja throws two shurikens in rapid
+// succession (`shuriken`). The exchange's fall and end come that much later.
+export const DUEL_CRITICAL_GAP = Object.freeze({ sword: 0.42, shuriken: 0.25 });
+/** The seconds between a critical's two blows with `weapon`, or 0 for an exchange that is no critical strike. */
+export const criticalGap = ({ struck = false, critical = false } = {}, weapon = 'sword') => (struck && critical ? DUEL_CRITICAL_GAP[weapon === 'shuriken' ? 'shuriken' : 'sword'] : 0);
 // 2026-12-06 (the owner): the lunge's wind-up is fullest here (seconds); Word Slash's race winds up to it (setWindup).
 export const DUEL_WIND = 0.26;
 // How the wind-up moves the character, all the way wound: drawn back, leaning back, the sword raised to its right.
@@ -42,10 +45,11 @@ const pulse = (t, a, b, c) => (t <= a || t >= c ? 0 : t < b ? smooth((t - a) / (
  * (the player's sword meets it) or 'wound' (it gets through), 'swing' and 'strike' (the player's question), 'fall'
  * (the character beaten). Pure, for the tests.
  */
-export function duelTimeline({ deflected = true, struck = false, won = false } = {}) {
+export function duelTimeline({ deflected = true, struck = false, won = false, gap = 0 } = {}) {
   const events = [{ at: 0, kind: 'lunge' }, { at: DUEL_TIMES.foeHit, kind: deflected ? 'parry' : 'wound' }];
   if (struck) events.push({ at: DUEL_TIMES.swing, kind: 'swing' }, { at: DUEL_TIMES.playerHit, kind: 'strike' });
-  if (struck && won) events.push({ at: DUEL_TIMES.fall, kind: 'fall' });
+  if (struck && gap > 0) events.push({ at: DUEL_TIMES.playerHit + 0.02, kind: 'swing' }, { at: DUEL_TIMES.playerHit + gap, kind: 'strike' }); // 2026-12-06: a critical's second blow, its whoosh as it starts
+  if (struck && won) events.push({ at: DUEL_TIMES.fall + gap, kind: 'fall' });
   return events;
 }
 
@@ -55,7 +59,7 @@ export function duelTimeline({ deflected = true, struck = false, won = false } =
  * x: positive raises the tip to the character's right, the player's left; negative swings it across and down).
  * `guard` is the time on guard, for the breathing sway. Pure.
  */
-export function foePose(t, { deflected = true, struck = false, won = false, critical = false } = {}, guard = 0) {
+export function foePose(t, { deflected = true, struck = false, won = false, critical = false, gap = 0 } = {}, guard = 0) {
   const sway = 0.03 * Math.sin(guard * 2.1);
   const pose = { x: 0, y: 0, lean: sway, twist: 0.05 * Math.sin(guard * 1.3), sword: -0.45 + 0.04 * Math.sin(guard * 1.7) };
   if (t === null) return pose;
@@ -74,14 +78,20 @@ export function foePose(t, { deflected = true, struck = false, won = false, crit
   }
   // The player's strike: knocked back, leaning away, turned aside.
   if (struck) {
-    // 2026-12-05: a critical knocks the character further and longer; it strikes twice (two exchanges, `play`).
-    const hurt = pulse(t, DUEL_TIMES.playerHit, DUEL_TIMES.playerHit + 0.09, DUEL_TIMES.playerHit + (won ? 0.3 : critical ? 0.95 : 0.75)) * (critical ? 1.6 : 1);
+    // 2026-12-05: a critical knocks the character further and longer. 2026-12-06: its second blow (`gap` seconds later)
+    // knocks it again, turned the other way.
+    const hurt = pulse(t, DUEL_TIMES.playerHit, DUEL_TIMES.playerHit + 0.09, DUEL_TIMES.playerHit + (won && !gap ? 0.3 : critical ? 0.95 : 0.75)) * (critical ? 1.6 : 1);
+    const again = gap > 0 ? pulse(t, DUEL_TIMES.playerHit + gap, DUEL_TIMES.playerHit + gap + 0.09, DUEL_TIMES.playerHit + gap + (won ? 0.3 : 0.75)) * 1.6 : 0;
+    pose.x -= 0.28 * again;
+    pose.lean += 0.42 * again;
+    pose.twist -= 0.5 * again;
+    pose.sword += 0.6 * again;
     pose.x -= 0.28 * hurt;
     pose.lean += 0.42 * hurt;
     pose.twist += 0.5 * hurt;
     pose.sword += 0.6 * hurt;
   }
-  if (struck && won) Object.assign(pose, fallenPose(t - DUEL_TIMES.fall));
+  if (struck && won) Object.assign(pose, fallenPose(t - DUEL_TIMES.fall - gap));
   return pose;
 }
 
@@ -96,8 +106,8 @@ export const DUEL_SOUNDS = Object.freeze({
  * the parry (or the wound); the player's strike after them when there was one; the character on its knees when it
  * was beaten. Pure.
  */
-export function duelLength({ struck = false, won = false, critical = false } = {}) {
-  const again = struck && critical ? DUEL_CRITICAL_AGAIN - DUEL_SLASH_FROM : 0; // the critical's second blow
+export function duelLength({ struck = false, won = false, critical = false } = {}, weapon = 'sword') {
+  const again = criticalGap({ struck, critical }, weapon); // the critical's second blow
   if (struck && won) return again + DUEL_TIMES.fall + 0.85;
   if (struck) return again + DUEL_TIMES.playerHit + 0.6;
   return 1.05;
@@ -120,7 +130,7 @@ export function fallenPose(t) {
  * the frame's height, `roll` (the blade's lean, radians, positive to the left), `pitch` (positive tips it away) and
  * `push` (metres away from the eye). Pure.
  */
-export function playerPose(t, { deflected = true, struck = false } = {}, guard = 0) {
+export function playerPose(t, { deflected = true, struck = false, gap = 0 } = {}, guard = 0) {
   const pose = { x: 0.004 * Math.sin(guard * 1.7), y: 0.006 * Math.sin(guard * 2.3), roll: 0.38, pitch: 0.15, push: 0 };
   if (t === null) return pose;
   // The parry: up and across, the blade flat in front of the face, as the lunge lands; or a moment late, and low.
@@ -135,7 +145,22 @@ export function playerPose(t, { deflected = true, struck = false } = {}, guard =
     pose.y -= 0.18 * late;
     pose.roll -= 0.35 * late;
   }
-  if (struck) {
+  if (struck && gap > 0) {
+    // 2026-12-06 (the owner): a critical in one flowing motion: drawn back, down across to the lower left through the
+    // character (the first blow), then straight back across to the right through it again (the second, `gap` seconds
+    // later), and back to guard.
+    const back = pulse(t, DUEL_TIMES.swing, DUEL_TIMES.swing + 0.16, DUEL_TIMES.playerHit);
+    const into = smooth((t - (DUEL_TIMES.swing + 0.14)) / (DUEL_TIMES.playerHit + 0.04 - (DUEL_TIMES.swing + 0.14)));
+    const across = smooth((t - (DUEL_TIMES.playerHit + 0.04)) / gap);
+    const away = 1 - smooth((t - (DUEL_TIMES.playerHit + gap + 0.04)) / 0.5);
+    const k = into * away;
+    const cut = { x: lerp(-0.42, 0.22, across), y: lerp(-0.06, -0.03, across), roll: lerp(1.5, -0.75, across), pitch: lerp(1.05, 0.95, across), push: 0.22 };
+    pose.x += 0.06 * back + cut.x * k;
+    pose.y += 0.12 * back + cut.y * k;
+    pose.roll += -0.75 * back + cut.roll * k;
+    pose.pitch += -0.25 * back + cut.pitch * k;
+    pose.push += cut.push * k;
+  } else if (struck) {
     // The swing: drawn back up to the right, then down across to the lower left through the character, and back.
     const back = pulse(t, DUEL_TIMES.swing, DUEL_TIMES.swing + 0.16, DUEL_TIMES.playerHit);
     const cut = pulse(t, DUEL_TIMES.swing + 0.14, DUEL_TIMES.playerHit + 0.04, DUEL_TIMES.playerHit + 0.55);
@@ -275,14 +300,14 @@ export function createDuel({ scene, camera, materials, frame, onWound = () => {}
   starGlow.mesh.frustumCulled = false;
   starGlow.group.position.z = -0.004;
   star.group.add(starGlow.group);
-  const thrown = createShuriken(materials, { scale: NINJA_LOOK.flying });
-  thrown.group.name = 'duel-shuriken-thrown';
-  thrown.group.visible = false;
-  scene.add(thrown.group);
-  const throwFrom = new Vector3();
-  const throwTo = new Vector3();
-  let throwing = false; // the shuriken left the hand this exchange
-  let stuck = false; // and is in the character
+  // The thrown ones: one a throw; a critical throws two in rapid succession (2026-12-06), the second a little beside.
+  const throws = [0, 1].map((n) => {
+    const made = createShuriken(materials, { scale: NINJA_LOOK.flying });
+    made.group.name = n === 0 ? 'duel-shuriken-thrown' : 'duel-shuriken-thrown-2';
+    made.group.visible = false;
+    scene.add(made.group);
+    return { n, thrown: made, from: new Vector3(), to: new Vector3(), throwing: false, stuck: false };
+  });
   let dodged = 0;
   let primed = false;
   let lowered = false; // the player's sword out of the way (the 3D Word Pop's boards are thrown)
@@ -310,13 +335,15 @@ export function createDuel({ scene, camera, materials, frame, onWound = () => {}
   const point = new Vector3();
   const ray = new Vector3();
 
-  // The thrown shuriken back out of the world (or out of the character it stuck in).
+  // The thrown shurikens back out of the world (or out of the character they stuck in).
   function unstick() {
-    thrown.group.parent?.remove(thrown.group);
-    scene.add(thrown.group);
-    thrown.group.visible = false;
-    throwing = false;
-    stuck = false;
+    for (const each of throws) {
+      each.thrown.group.parent?.remove(each.thrown.group);
+      scene.add(each.thrown.group);
+      each.thrown.group.visible = false;
+      each.throwing = false;
+      each.stuck = false;
+    }
   }
 
   function dropFoe() {
@@ -369,33 +396,39 @@ export function createDuel({ scene, camera, materials, frame, onWound = () => {}
   // 2026-12-06: the thrown shuriken: from where it left the hand to the character's chest, spinning, a little arc over
   // the way; once there it sticks in the character (it moves with it, and falls with it) until the exchange is over.
   function flyStar(t, dt) {
-    const flight = flightAt(t, exchange?.outcome ?? {});
-    if (!flight || !foe) { if (!stuck && thrown.group.visible) unstick(); return; }
-    if (!throwing) {
-      throwing = true;
+    for (const each of throws) flyOne(each, t);
+    void dt;
+  }
+  function flyOne(each, t) {
+    const { thrown } = each;
+    const flight = flightAt(t, exchange?.outcome ?? {}, each.n);
+    if (!flight || !foe) { if (!each.stuck && thrown.group.visible) { thrown.group.visible = false; each.throwing = false; } return; }
+    if (!each.throwing) {
+      each.throwing = true;
       holder.updateMatrixWorld(true);
-      starGrip.getWorldPosition(throwFrom);
+      starGrip.getWorldPosition(each.from);
     }
+    // The second lands a little higher and to the side of the first, so both are seen in the character.
+    const aim = () => each.to.set(0, foe.height * (0.62 + 0.07 * each.n), 0.07 * each.n * (foe.height / 1.85)).applyMatrix4(foe.group.matrixWorld);
     if (flight.landed) {
-      if (!stuck) {
-        stuck = true;
+      if (!each.stuck) {
+        each.stuck = true;
         foe.group.updateMatrixWorld(true);
-        throwTo.set(0, foe.height * 0.62, 0).applyMatrix4(foe.group.matrixWorld);
+        aim();
         foe.rig.anim.attach(thrown.group); // keeps its place in the world, and moves with the character from now on
       }
       return;
     }
     foe.group.updateMatrixWorld(true);
-    throwTo.set(0, foe.height * 0.62, 0).applyMatrix4(foe.group.matrixWorld);
+    aim();
     thrown.group.visible = true;
-    thrown.group.position.lerpVectors(throwFrom, throwTo, flight.k);
+    thrown.group.position.lerpVectors(each.from, each.to, flight.k);
     thrown.group.position.y += flight.rise;
     // Face the eye, tipped back so the star reads as a star in flight, and spinning.
     thrown.group.quaternion.copy(camera.quaternion);
     thrown.group.rotateX(-0.45);
     thrown.group.rotateZ((t ?? 0) * NINJA_LOOK.spin);
     thrown.group.scale.setScalar(Math.max(0.2, foe.group.scale.x));
-    void dt;
   }
 
   function burst(effect, size) { effect.t = 0; effect.size = size; effect.mesh.visible = true; }
@@ -472,11 +505,10 @@ export function createDuel({ scene, camera, materials, frame, onWound = () => {}
       down = null;
       unstick();
       const start = Math.max(0, Number(from) || 0);
-      // 2026-12-06 (the owner): a critical is two blows: the exchange with the first (the character not yet beaten),
-      // then a strike with no lunge (from DUEL_SLASH_FROM) that may beat it.
-      const twice = struck && critical;
-      const outcome = { deflected, struck, won: twice ? false : won, critical };
-      exchange = { outcome, t: start, fired: new Set(duelTimeline(outcome).filter((event) => event.at < start).map((event) => event.at + event.kind)), again: twice ? { deflected: true, struck, won, critical } : null };
+      // 2026-12-06 (the owner): a critical is two blows in one exchange, `gap` seconds apart (criticalGap): the sword's
+      // cut and its sweep back, or two shurikens.
+      const outcome = { deflected, struck, won, critical, gap: criticalGap({ struck, critical }, weapon) };
+      exchange = { outcome, t: start, fired: new Set(duelTimeline(outcome).filter((event) => event.at < start).map((event) => event.at + event.kind)) };
     },
     // 2026-12-05: the gold of a primed critical on the player's blade.
     setPrimed(on) { primed = Boolean(on); },
@@ -517,13 +549,9 @@ export function createDuel({ scene, camera, materials, frame, onWound = () => {}
         for (const event of duelTimeline(exchange.outcome)) {
           if (event.at <= exchange.t && !exchange.fired.has(event.at + event.kind)) { exchange.fired.add(event.at + event.kind); fire(event.kind); }
         }
-        if (exchange.again && exchange.t >= DUEL_CRITICAL_AGAIN) { // the critical's second blow
-          const outcome = exchange.again;
-          unstick();
-          exchange = { outcome, t: DUEL_SLASH_FROM, fired: new Set(duelTimeline(outcome).filter((event) => event.at < DUEL_SLASH_FROM).map((event) => event.at + event.kind)), again: null, second: true };
-        }
-        if (exchange.outcome.won && exchange.t >= DUEL_TIMES.fall) down = exchange.t - DUEL_TIMES.fall;
-        if (exchange.t >= DUEL_TIMES.end) { exchange = null; if (down === null) unstick(); }
+        const gap = exchange.outcome.gap ?? 0;
+        if (exchange.outcome.won && exchange.t >= DUEL_TIMES.fall + gap) down = exchange.t - DUEL_TIMES.fall - gap;
+        if (exchange.t >= DUEL_TIMES.end + gap) { exchange = null; if (down === null) unstick(); }
       } else if (down !== null) down += dt;
       const t = exchange ? exchange.t : null;
       const outcome = exchange?.outcome ?? {};
@@ -584,13 +612,17 @@ export function createDuel({ scene, camera, materials, frame, onWound = () => {}
         holder.quaternion.copy(camera.quaternion);
         const pose = playerPose(t, outcome, guard);
         placeMine(pose);
+        const gap = outcome.gap ?? 0;
         const cut = t === null || !outcome.struck ? 0 : pulse(t, DUEL_TIMES.swing + 0.16, DUEL_TIMES.playerHit, DUEL_TIMES.playerHit + 0.3);
-        trail.visible = cut > 0.01;
+        // 2026-12-06: a critical's sweep back leaves its trail the other way (mirrored).
+        const sweep = t === null || !gap ? 0 : pulse(t, DUEL_TIMES.playerHit + 0.04, DUEL_TIMES.playerHit + gap, DUEL_TIMES.playerHit + gap + 0.3);
+        trail.visible = Math.max(cut, sweep) > 0.01;
         if (trail.visible) {
           trail.position.copy(grip.position);
           trail.scale.setScalar(grip.scale.x * mine.reach * 0.95);
+          if (sweep > cut) trail.scale.x *= -1;
           trail.rotation.set(0, 0, 0);
-          trail.material.opacity = 0.75 * cut;
+          trail.material.opacity = 0.75 * Math.max(cut, sweep);
         }
       }
       // The red gash of a blow that got through: across the screen from the upper right, fading.
@@ -617,15 +649,14 @@ export function createDuel({ scene, camera, materials, frame, onWound = () => {}
       }
     },
     get state() {
-      return { weapon, dodge: dodged, thrown: thrown.group.visible ? (stuck ? 'stuck' : 'flying') : null, starHeld: starGrip.visible && star.group.visible, active, shown, windup, exchange: exchange ? { ...exchange.outcome, t: exchange.t, second: exchange.second === true } : null, down, opponent: Boolean(foe), swordInHand: Boolean(foe?.sword.group.parent), primed, flinching: flinchT < 0.5, flinches };
+      return { weapon, dodge: dodged, thrown: throws[0].thrown.group.visible ? (throws[0].stuck ? 'stuck' : 'flying') : null, thrownAll: throws.map((each) => (each.thrown.group.visible ? (each.stuck ? 'stuck' : 'flying') : null)), starHeld: starGrip.visible && star.group.visible, active, shown, windup, exchange: exchange ? { ...exchange.outcome, t: exchange.t, second: (exchange.outcome.gap ?? 0) > 0 && exchange.t >= DUEL_TIMES.playerHit + exchange.outcome.gap } : null, strikes: exchange ? [...exchange.fired].filter((key) => key.endsWith('strike')).length : 0, down, opponent: Boolean(foe), swordInHand: Boolean(foe?.sword.group.parent), primed, flinching: flinchT < 0.5, flinches };
     },
     dispose() {
       dropFoe();
       scene.remove(holder);
       scene.remove(sparks.mesh);
       unstick();
-      scene.remove(thrown.group);
-      thrown.mesh.geometry.dispose();
+      for (const { thrown } of throws) { thrown.group.parent?.remove(thrown.group); thrown.mesh.geometry.dispose(); }
       for (const mesh of [mine.mesh, glow.mesh, star.mesh, starGlow.mesh, trail, gash, clang.mesh, sparks.mesh]) { mesh.geometry.dispose(); mesh.material.dispose?.(); }
     },
   };

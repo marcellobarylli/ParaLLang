@@ -66,8 +66,8 @@ test('moving the slider on the dungeon screen sets the panels at once, hides the
   const requests = fetchMock.mock.calls.length;
   fireEvent.change(screen.getByLabelText('Text panel opacity'), { target: { value: '30' } });
   expect(shell.style.getPropertyValue('--panel-alpha')).toBe('0.3');
-  expect(useGameStore.getState().display).toEqual({ panelOpacity: 0.3, tiltLook: false, voices: true, narrator: true, narratorVoice: 'Algenib', music: true, beginner: true, immersion: 1, immersionAuto: true, level: null, light: false, checking: 'strict', streamlined: true, follow: true, wordReveal: true, minimalist: true, absurdist: false, breathing: true, waitMode: 'slash', glitch: false, cloaks: false, classicGames: false, dev: false, volume: { master: 1, music: 1, effects: 1, voice: 1 } });
-  expect(JSON.parse(localStorage.getItem('parallang.display'))).toEqual({ panelOpacity: 0.3, tiltLook: false, voices: true, narrator: true, narratorVoice: 'Algenib', music: true, beginner: true, immersion: 1, immersionAuto: true, level: null, light: false, checking: 'strict', streamlined: true, follow: true, wordReveal: true, minimalist: true, absurdist: false, breathing: true, waitMode: 'slash', waitPick: 'slash', glitch: false, cloaks: false, classicGames: false, dev: false, volume: { master: 1, music: 1, effects: 1, voice: 1 } });
+  expect(useGameStore.getState().display).toEqual({ panelOpacity: 0.3, tiltLook: false, voices: true, narrator: true, narratorVoice: 'Algenib', music: true, beginner: true, immersion: 1, immersionAuto: true, level: null, light: false, checking: 'strict', streamlined: true, follow: true, wordReveal: true, minimalist: true, absurdist: false, breathing: true, waitMode: 'slash', glitch: false, cloaks: false, classicGames: false, dev: false, volume: { master: 1, music: 1, effects: 1, voice: 0.7 } });
+  expect(JSON.parse(localStorage.getItem('parallang.display'))).toEqual({ panelOpacity: 0.3, tiltLook: false, voices: true, narrator: true, narratorVoice: 'Algenib', music: true, beginner: true, immersion: 1, immersionAuto: true, level: null, light: false, checking: 'strict', streamlined: true, follow: true, wordReveal: true, minimalist: true, absurdist: false, breathing: true, waitMode: 'slash', waitPick: 'slash', glitch: false, cloaks: false, classicGames: false, dev: false, volume: { master: 1, music: 1, effects: 1, voice: 0.7 }, voiceAt70: true });
   expect(screen.getByRole('dialog', { name: 'Settings' })).toBeTruthy();
   expect(fetchMock.mock.calls.length).toBe(requests);
   await user.click(screen.getByRole('button', { name: 'Close' }));
@@ -140,8 +140,8 @@ test('the box on the dungeon screen switches the preference and stores it', asyn
   render(<App />);
   await openMenu(user, 'Settings');
   await user.click(screen.getByLabelText('Tilt to look'));
-  expect(useGameStore.getState().display).toEqual({ panelOpacity: 0.7, tiltLook: true, voices: true, narrator: true, narratorVoice: 'Algenib', music: true, beginner: true, immersion: 1, immersionAuto: true, level: null, light: false, checking: 'strict', streamlined: true, follow: true, wordReveal: true, minimalist: true, absurdist: false, breathing: true, waitMode: 'slash', glitch: false, cloaks: false, classicGames: false, dev: false, volume: { master: 1, music: 1, effects: 1, voice: 1 } });
-  expect(JSON.parse(localStorage.getItem('parallang.display'))).toEqual({ panelOpacity: 0.7, tiltLook: true, voices: true, narrator: true, narratorVoice: 'Algenib', music: true, beginner: true, immersion: 1, immersionAuto: true, level: null, light: false, checking: 'strict', streamlined: true, follow: true, wordReveal: true, minimalist: true, absurdist: false, breathing: true, waitMode: 'slash', waitPick: 'slash', glitch: false, cloaks: false, classicGames: false, dev: false, volume: { master: 1, music: 1, effects: 1, voice: 1 } });
+  expect(useGameStore.getState().display).toEqual({ panelOpacity: 0.7, tiltLook: true, voices: true, narrator: true, narratorVoice: 'Algenib', music: true, beginner: true, immersion: 1, immersionAuto: true, level: null, light: false, checking: 'strict', streamlined: true, follow: true, wordReveal: true, minimalist: true, absurdist: false, breathing: true, waitMode: 'slash', glitch: false, cloaks: false, classicGames: false, dev: false, volume: { master: 1, music: 1, effects: 1, voice: 0.7 } });
+  expect(JSON.parse(localStorage.getItem('parallang.display'))).toEqual({ panelOpacity: 0.7, tiltLook: true, voices: true, narrator: true, narratorVoice: 'Algenib', music: true, beginner: true, immersion: 1, immersionAuto: true, level: null, light: false, checking: 'strict', streamlined: true, follow: true, wordReveal: true, minimalist: true, absurdist: false, breathing: true, waitMode: 'slash', waitPick: 'slash', glitch: false, cloaks: false, classicGames: false, dev: false, volume: { master: 1, music: 1, effects: 1, voice: 0.7 }, voiceAt70: true });
   expect(screen.getByLabelText('Tilt to look').checked).toBe(true);
   await user.click(screen.getByLabelText('Tilt to look'));
   expect(useGameStore.getState().display.tiltLook).toBe(false);
@@ -177,7 +177,7 @@ test('the voices box on the dungeon screen switches the preference and stores it
   await openMenu(user, 'Settings');
   expect(speech.speaker.prime).toHaveBeenCalledOnce(); // the first tap on the page
   await user.click(screen.getByLabelText('Character voices'));
-  expect(useGameStore.getState().display).toEqual({ panelOpacity: 0.7, tiltLook: false, voices: false, narrator: true, narratorVoice: 'Algenib', music: true, beginner: true, immersion: 1, immersionAuto: true, level: null, light: false, checking: 'strict', streamlined: true, follow: true, wordReveal: true, minimalist: true, absurdist: false, breathing: true, waitMode: 'slash', glitch: false, cloaks: false, classicGames: false, dev: false, volume: { master: 1, music: 1, effects: 1, voice: 1 } });
+  expect(useGameStore.getState().display).toEqual({ panelOpacity: 0.7, tiltLook: false, voices: false, narrator: true, narratorVoice: 'Algenib', music: true, beginner: true, immersion: 1, immersionAuto: true, level: null, light: false, checking: 'strict', streamlined: true, follow: true, wordReveal: true, minimalist: true, absurdist: false, breathing: true, waitMode: 'slash', glitch: false, cloaks: false, classicGames: false, dev: false, volume: { master: 1, music: 1, effects: 1, voice: 0.7 } });
   expect(JSON.parse(localStorage.getItem('parallang.display')).voices).toBe(false);
   await user.click(screen.getByLabelText('Character voices'));
   expect(useGameStore.getState().display.voices).toBe(true);
@@ -223,7 +223,7 @@ test('the music starts at the first tap and not before, follows speech, and the 
     expect(useGameStore.getState().display.music).toBe(true);
     // The Audio sliders: each is stored; Master and Effects at 0 with the music off leave nothing to hear.
     fireEvent.change(screen.getByLabelText('Effects volume'), { target: { value: '25' } });
-    expect(useGameStore.getState().display.volume).toEqual({ master: 1, music: 1, effects: 0.25, voice: 1 });
+    expect(useGameStore.getState().display.volume).toEqual({ master: 1, music: 1, effects: 0.25, voice: 0.7 });
     expect(ambience.setVolumes).toHaveBeenLastCalledWith({ master: 1, music: 1, effects: 0.25 }, expect.anything());
     fireEvent.change(screen.getByLabelText('Voice volume'), { target: { value: '50' } });
     fireEvent.change(screen.getByLabelText('Master volume'), { target: { value: '80' } });
@@ -241,7 +241,7 @@ test('the music starts at the first tap and not before, follows speech, and the 
 test('the sheet is in categories, and Audio holds the Master, Music, Effects and Voice sliders', () => {
   const onVolume = vi.fn();
   const { container } = render(<SettingsSheet settings={{ serverUrl: '', token: '' }} onSave={vi.fn()} onClose={vi.fn()} music onMusic={vi.fn()} voices onVoices={vi.fn()}
-    volume={{ master: 1, music: 0.5, effects: 0.3, voice: 1 }} onVolume={onVolume} panelOpacity={0.7} onPanelOpacity={vi.fn()} onBeginner={vi.fn()} />);
+    volume={{ master: 1, music: 0.5, effects: 0.3, voice: 0.7 }} onVolume={onVolume} panelOpacity={0.7} onPanelOpacity={vi.fn()} onBeginner={vi.fn()} />);
   expect([...container.querySelectorAll('.settings-group summary')].map((n) => n.textContent)).toEqual(['Audio', 'Language and learning', 'Display and controls', 'Connection', 'This build']);
   const audio = container.querySelector('.settings-group');
   expect(audio.open).toBe(true);

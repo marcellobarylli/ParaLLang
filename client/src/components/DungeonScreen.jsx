@@ -599,7 +599,7 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
   const fightBeat = fightPendingOf(state);
   const fightReady = !breath && !isLoading && !settling && fightBeat !== null;
   const [fightPhase, setFightPhase] = useState(null); // null | 'results' | 'fight'
-  const fightSeconds = duelLength(assessment?.duel ?? {});
+  const fightSeconds = duelLength(assessment?.duel ?? {}, classEntry(state.heroClass).weapon);
   useEffect(() => {
     if (!fightReady) return undefined;
     setFightPhase('results');
