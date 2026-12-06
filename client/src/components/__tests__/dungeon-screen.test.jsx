@@ -193,7 +193,7 @@ const ways = () => within(screen.getByRole('list', { name: 'Ways on' })).getAllB
 async function answer(user, name, text = 'Ecco.') {
   await user.type(screen.getByLabelText('Your response'), text);
   await user.click(screen.getByRole('button', { name: 'Send' }));
-  await screen.findByText(`Your answer to ${name} passed.`);
+  await screen.findByText(/Well said/);
 }
 
 test('a whole run on the screen: title, world map, temple map, seven conversations by a walk the player picks, victory, reviews, a new run', async () => {
@@ -258,7 +258,7 @@ test('a whole run on the screen: title, world map, temple map, seven conversatio
   expect((await screen.findByRole('alert')).textContent).toMatch(/Grading is temporarily unavailable/);
   expect(input.value).toBe('Ciao, Portia!');
   await user.click(screen.getByRole('button', { name: 'Send' }));
-  await screen.findByText('Your answer to Portia passed.');
+  await screen.findByText(/Well said/);
   expect(screen.getByText(/Portia sighs with relief/)).toBeTruthy();
   expect(screen.queryByLabelText('Your response')).toBeNull();
   expect(screen.getByLabelText('1 of 7 sites cleared')).toBeTruthy();

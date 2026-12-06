@@ -661,7 +661,7 @@ test('light mode: the answer is sent as light and not as a beginner\'s; the repl
     assessment: { light: true, overallFeedback: 'Good morning!', correction: { text: 'Buongiorno!', translation: 'Good morning!', heartLost: false, light: true },
       objectiveResults: [{ objectiveId: 'objective-0', passed: true, feedback: 'Greet Portia.' }, { objectiveId: 'objective-1', passed: false, feedback: 'Say your name.' }] },
   }));
-  expect(screen.getByText('Understood')).toBeTruthy();
+  expect(screen.queryByText('Understood')).toBeNull();
   expect(screen.queryByText('Assessment')).toBeNull();
   const card = screen.getByRole('region', { name: 'What you meant' });
   expect(card.textContent).toContain('In Italian');

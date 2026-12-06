@@ -766,7 +766,8 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
           wordReveal={state.display?.wordReveal !== false} afterAnswer={assessment && (
             <section className="assessment-banner" aria-live="polite">
               {/* Round 153: a light turn is not an assessment: what was understood, and what of the objectives it covered. */}
-              <strong>{assessment.light ? 'Understood' : 'Assessment'}</strong><p>{assessment.overallFeedback}</p>
+              {/* The summary repeats the correction card and the objective lines below it; it stands alone only when they are absent. */}
+              {!assessment.correction && !assessment.objectiveResults.some((result) => !assessment.light || result.passed) && <><strong>{assessment.light ? 'Understood' : 'Assessment'}</strong><p>{assessment.overallFeedback}</p></>}
               {assessment.correction && <CorrectionCard key={encounter?.version} correction={assessment.correction} language={language} speaker={speaker} listener={listener} onUse={resolved || gate || assessment.light ? null : state.setDraft} />}
               {assessment.objectiveResults.filter((result) => !assessment.light || result.passed).map((result) => <p key={result.objectiveId}>{result.corrected ? '✎' : result.passed ? '✓' : '→'} {result.feedback}</p>)}
               {/* Round 242: the gate passed: a bonus for the hearts kept, more for all of them. */}
