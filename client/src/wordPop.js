@@ -159,6 +159,9 @@ export function restingPlaces(widths, width, height) {
   return [{ x: width * 0.27, y }, { x: width * 0.73, y }, { x: width * 0.5, y: y - 50 }];
 }
 
+const meaningsOf = (card) => [card.meaning, ...(card.meanings ?? [])].filter(Boolean).map(fold);
+const sharesMeaning = (a, b) => { const mine = new Set(meaningsOf(a)); return meaningsOf(b).some((meaning) => mine.has(meaning)); };
+
 /** The two wrong answers for `word` shown as `sense`, or null when the deck has not two that differ from it. */
 function decoysFor(deck, word, sense, random) { // other cards of the same Spellbook
   const shown = (each) => (sense === 'target' ? each.meaning : each.target);
@@ -173,6 +176,7 @@ function decoysFor(deck, word, sense, random) { // other cards of the same Spell
   for (const each of [...ordered.filter((other) => !near(other)), ...ordered.filter(near)]) {
     if (decoys.length === 2) break;
     if (each === word || own.has(fold(shown(each))) || fold(each.target) === fold(word.target)) continue;
+    if (sharesMeaning(each, word)) continue; // ciao and salve both mean hello: never beside each other in one turn
     if (decoys.some((other) => fold(shown(other)) === fold(shown(each)))) continue;
     decoys.push(each);
   }
