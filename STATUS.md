@@ -34,6 +34,14 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-12-06: "Turn Results" is the heading alone (the owner, no round)
+
+The flash after the wait game shows "Turn Results" and nothing under it: the lines on the blow, the strike and the
+hearts lost are gone (`TurnResults` in `client/src/components/DungeonScreen.jsx`). The pinned hearts still blink what
+the turn cost.
+
+Tests pass (client 596). `ninja-check.mjs` reports no problems. **Merged to `main` and deployed** on the owner's word.
+
 ## Addendum 2026-12-06: the duel's block is the three objectives, then any statement (the owner, no round)
 
 Strict checking on the road cost hearts for requirements the player could not see: each point of the character's line

@@ -86,7 +86,7 @@ await game.run(async ({ page, check, shot, tap, say }) => {
   // hit half of one.
   await page.locator('.turn-results').waitFor({ timeout: 8000 });
   const results = await page.locator('.turn-results').textContent();
-  check(/dodged/.test(results) && /shuriken struck/.test(results), `"Turn Results" flashes (${results})`);
+  check(results.trim() === 'Turn Results', `"Turn Results" flashes, the heading alone (${results})`);
   await shot('03b-turn-results');
   await page.waitForFunction(() => window.__parallangRoad.duel.exchange, null, { timeout: 5000, polling: 16 });
   let dodged = 0;
