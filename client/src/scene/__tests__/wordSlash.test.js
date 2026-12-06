@@ -33,14 +33,19 @@ function setup() {
 const run = (slash, duel, seconds) => { for (let t = 0; t < seconds; t += 1 / 40) { duel.update(1 / 40); slash.update(1 / 40); } };
 
 describe('Word Slash', () => {
-  test('the word hangs on the placard on the character\'s chest; the answers are three, one of them right', () => {
+  test('the word is in the grey box over the character\'s head (the placard in the old look); the answers are three, one of them right', () => {
     const { figure, slash, events, onEvent } = setup();
     expect(slash.start({ words: WORDS, onEvent })).toBe(true);
     const { state } = slash;
     expect(state.options).toHaveLength(3);
     expect(state.options.filter((option) => option.right)).toHaveLength(1);
     expect(state.placard.text).toBe(state.prompt.text);
-    expect(state.placard.width).toBeCloseTo(WORD_THROW.placard.width);
+    expect(state.placard.kind).toBe('screen');
+    expect(figure.getObjectByName('sign-screen')).toBeTruthy();
+    expect(figure.getObjectByName('sign-target')).toBeUndefined();
+    slash.stop();
+    expect(slash.start({ words: WORDS, onEvent, classic: true })).toBe(true);
+    expect(slash.state.placard.width).toBeCloseTo(WORD_THROW.placard.width);
     expect(figure.getObjectByName('sign-target')).toBeTruthy();
     expect(events[0]).toMatchObject({ kind: 'deal', text: state.prompt.text, options: state.options.map((option) => option.text) });
     expect(['target', 'meaning']).toContain(events[0].sense);

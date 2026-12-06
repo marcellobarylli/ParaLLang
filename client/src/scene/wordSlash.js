@@ -10,7 +10,7 @@
 // meets the character's blade half way (a clash: the swords meet, nobody is hurt); after `hit` seconds the character's
 // blow lands by itself (a wound, as a wrong tap's). The windows are SLASH_WINDOWS.
 import { DUEL_SLASH_FROM, DUEL_WIND } from './duel.js';
-import { dealThrow, hangPlacardOn, newThrow, scoreHit, toBottom } from './wordThrow.js';
+import { dealThrow, hangPlacardOn, hangScreenOn, newThrow, scoreHit, toBottom } from './wordThrow.js';
 
 export const WORD_SLASH = Object.freeze({
   afterHit: 1.2, // seconds from a right tap to the next words: the swing lands at about 0.35 s
@@ -81,7 +81,7 @@ export function createWordSlash({ materials, duel }) {
   }
 
   const api = {
-    start({ words, seen = {}, onEvent: listener = () => {}, random: draw = Math.random } = {}) {
+    start({ words, seen = {}, onEvent: listener = () => {}, random: draw = Math.random, classic = false } = {}) {
       api.stop();
       random = draw;
       const foe = duel.foe;
@@ -89,7 +89,8 @@ export function createWordSlash({ materials, duel }) {
       if (!made) return false;
       game = Object.assign(made, { wounds: 0, clashes: 0, picks: 0, picked: null, elapsed: 0, windows: null });
       onEvent = listener;
-      placard = hangPlacardOn(foe, materials, game.prompt.text);
+      // 2026-12-06 (the owner): the word in the grey box over the head; with `classic` (developer mode), on the placard.
+      placard = (classic ? hangPlacardOn : hangScreenOn)(foe, materials, game.prompt.text);
       deal();
       return true;
     },
@@ -170,7 +171,7 @@ export function createWordSlash({ materials, duel }) {
       return {
         playing: true, phase: ending !== null ? 'ending' : game.phase, ready: Boolean(game.ready), prompt: { ...game.prompt },
         options: game.options.map((option) => ({ text: option.text, right: option.right })), picked: game.picked,
-        hits: game.hits, wounds: game.wounds, clashes: game.clashes, picks: game.picks, elapsed: game.elapsed, windows: game.windows ? { ...game.windows } : null, placard: placard ? { text: placard.text, width: placard.width } : null,
+        hits: game.hits, wounds: game.wounds, clashes: game.clashes, picks: game.picks, elapsed: game.elapsed, windows: game.windows ? { ...game.windows } : null, placard: placard ? { text: placard.text, width: placard.width, kind: placard.kind } : null,
       };
     },
     dispose() { api.stop(); },

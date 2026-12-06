@@ -12,7 +12,7 @@ import WordSlash from './WordSlash.jsx';
 // (roadView.js and levelView.js setPractice). Stop ends it.
 export const MINIGAMES = [
   { id: 'slash', label: 'Word Slash', note: "The Knight's game: tap the right word before the blow lands.", three: true, weapon: 'sword' },
-  { id: 'throw', label: 'Word Pop 3D', note: "The Ninja's game: flick the right word at the sign on the chest.", three: true, weapon: 'shuriken' },
+  { id: 'throw', label: 'Word Pop 3D', note: "The Ninja's game: flick the right word at the character, its word over its head.", three: true, weapon: 'shuriken' },
   { id: 'pop', label: 'Word Hockey', note: 'Flick the right translation at the word.' },
   { id: 'invaders', label: 'Invaders', note: 'Drag left and right. One life, and again.' },
   { id: 'breathing', label: 'Breathing', note: 'Hold to breathe in, let go to breathe out.' },
@@ -47,7 +47,7 @@ const FOE_WAIT_MS = 4000; // how long a 3D game waits for its opponent to stand 
 /**
  * One game, played until Stop. `view` is the 3D view (setPractice, duel), `slash` and `thrown` the view's games.
  */
-export function Practice({ id, name, view, slash, thrown, load, seen, onPop, onWind = null, onStop }) {
+export function Practice({ id, name, view, slash, thrown, load, seen, onPop, onWind = null, onStop, classic = false }) {
   const game = minigame(id);
   const [round, setRound] = useState(0); // a game that ends (Word Hockey's words run out) starts again
   const [foe, setFoe] = useState(!game?.three);
@@ -81,10 +81,10 @@ export function Practice({ id, name, view, slash, thrown, load, seen, onPop, onW
       </div>
       {failed && <p className="practice-note" role="status">{failed}</p>}
       {!failed && game.three && foe && id === 'slash' && slash && (
-        <WordSlash key={round} game={slash} ready={false} name={name} onWind={onWind} {...words} onDone={again} onFail={fail(few)} />
+        <WordSlash key={round} game={slash} ready={false} name={name} onWind={onWind} classic={classic} {...words} onDone={again} onFail={fail(few)} />
       )}
       {!failed && game.three && foe && id === 'throw' && thrown && (
-        <WordThrow key={round} game={thrown} ready={false} name={name} practice {...words} onDone={again} onFail={fail(few)} />
+        <WordThrow key={round} game={thrown} ready={false} name={name} practice classic={classic} {...words} onDone={again} onFail={fail(few)} />
       )}
       {!failed && !game.three && (
         <div className="practice-field">

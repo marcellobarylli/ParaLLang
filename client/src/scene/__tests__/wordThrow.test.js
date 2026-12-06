@@ -84,17 +84,47 @@ describe('a game in a scene', () => {
     return { scene, camera, figure, duel, game, events, run };
   };
 
-  test('the placard hangs on the character, and three boards rest at the bottom of the screen', () => {
+  test('the word is in a grey box over the head, and three boards rest at the bottom of the screen', () => {
     const { game, events, figure } = setup();
     expect(game.start({ words: WORDS, onEvent: (event) => events.push(event), random: () => 0.3 })).toBe(true);
     const { state } = game;
     expect(state.placard.text).toBe(state.prompt);
-    expect(state.placard.y).toBeLessThan(450); // on the character, above the boards
-    expect(figure.getObjectByName('sign-target')).toBeTruthy();
+    expect(state.placard.y).toBeLessThan(450); // the chest, aimed at: above the boards
+    expect(state.look).toBe('screen');
+    expect(state.word.kind).toBe('screen');
+    expect(state.word.y).toBeLessThan(state.placard.y - 50); // the box is over the head
+    expect(figure.getObjectByName('sign-screen')).toBeTruthy();
+    expect(figure.getObjectByName('sign-target')).toBeUndefined();
     expect(state.boards).toHaveLength(3);
     for (const board of state.boards) expect(board.y).toBeGreaterThan(650);
     expect(events[0]).toMatchObject({ kind: 'deal' });
   });
+  test('the old look (developer mode): the placard on the chest', () => {
+    const { game, figure } = setup();
+    expect(game.start({ words: WORDS, random: () => 0.3, classic: true })).toBe(true);
+    expect(game.state.look).toBe('classic');
+    expect(figure.getObjectByName('sign-target')).toBeTruthy();
+    expect(figure.getObjectByName('sign-screen')).toBeUndefined();
+  });
+
+  // 2026-12-06 (the owner): the character itself is the target: the right word at its legs hits; in the old placard
+  // look it knocks off the body; over its head it misses.
+  test('the target is the character itself: the legs hit, over the head misses; with the placard the legs knock off', () => {
+    for (const [classic, legs] of [[false, 'hit'], [true, 'miss']]) {
+      const { game, events, run } = setup();
+      game.start({ words: WORDS, onEvent: (event) => events.push(event), random: () => 0.3, classic });
+      const right = game.state.boards.findIndex((board) => board.right);
+      game.throwAt(right, { rise: 110 });
+      run(0.9);
+      expect(events.find((event) => event.kind === 'hit' || event.kind === 'miss')?.kind, `classic ${classic}`).toBe(legs);
+    }
+    const { game, events, run } = setup();
+    game.start({ words: WORDS, onEvent: (event) => events.push(event), random: () => 0.3 });
+    game.throwAt(game.state.boards.findIndex((board) => board.right), { rise: -190 });
+    run(1.5);
+    expect(events.find((event) => event.kind === 'hit' || event.kind === 'miss')).toMatchObject({ kind: 'miss' });
+  });
+
 
   test('the right board thrown at the placard hits: the character flinches and new words come', () => {
     const { game, events, duel, run } = setup();
@@ -137,6 +167,6 @@ describe('a game in a scene', () => {
     run(1.5);
     expect(events.at(-1)).toMatchObject({ kind: 'done', hits: 0, throws: 1 });
     expect(game.state.playing).toBe(false);
-    expect(figure.getObjectByName('sign-target')).toBeUndefined();
+    expect(figure.getObjectByName('sign-screen')).toBeUndefined();
   });
 });

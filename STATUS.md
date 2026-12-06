@@ -34,6 +34,28 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-12-06: the minigames' new look: shields, the word in a grey box over the head (the owner, no round)
+
+The owner: the Knight's answers drawn as shields, the word in a grey box over the character for both classes, and the
+character itself as the shuriken's target. The old look stays as a developer switch; the new one is the default.
+
+- **The word over the head.** The word hangs in a grey screen over the character's head, in both Word Slash and the 3D
+  Word Pop: dark grey glass, a light rim with corner ticks and the word in Courier New, as the text panel draws its
+  screen (`aesthetic/src/scene/sign.js`, the look `screen`, `createScreen`; `client/src/scene/wordThrow.js`
+  `hangScreenOn`, `WORD_THROW.screen`). The box is 0.62 wide and rides 0.1 over the head, turned to the camera.
+- **The Knight's shields.** Word Slash's three answers are shields: a shield's outline with a light rim, a grey face
+  and the word in Courier New, green or red as before (`.word-slash.shields` in `client/src/index.css`).
+- **The character is the target.** The Ninja's shuriken hits when it reaches the character's figure: within 0.2 of
+  its middle across (scaled with the character) and from 6% up its height to the top of its head. The old target was
+  the wider placard on the chest. The shuriken is unchanged.
+- **The old look.** Settings, Developer: "Old minigame look" brings back the placard on the chest, the plain answer
+  buttons and the placard as the target (`display.classicGames`, `setClassicGames`). It is offered in developer mode
+  only.
+
+Tests pass (server 779, client 583, aesthetic 155, mobile 320). `word-slash-check.mjs`, `word-throw-check.mjs`,
+`ninja-check.mjs` and `minigames-check.mjs` report no problems. **Not seen on a phone.** **Merged to `main` and
+deployed** on the owner's word.
+
 ## Addendum 2026-12-06: hearts in halves; the critical's two blows; the Ninja struck for a miss (the owner, no round)
 
 The owner changed the cap of the addendum below the same day. Its "one heart a side a turn" is replaced by these rules

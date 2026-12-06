@@ -48,6 +48,12 @@ export const WORD_THROW = Object.freeze({
   // its width before the step in), and its word stays legible.
   placard: Object.freeze({ width: 0.41, at: 0.6, out: 0.24, near: 3.4 }),
   body: 0.26, // half the width of the character, at 1.85 m, for a board that hits it beside the placard
+  // 2026-12-06 (the owner): the default look. The word is in a grey box over the character's head (`screen`: its width
+  // and its gap above the head, at 1.85 m, for the eye `placard.near` away, growing with the distance as the placard
+  // does), and the target is the character itself: `half` its half width, from `from` of its height up to its top,
+  // narrower than the placard and taller. Its half width grows with the square root of the box's growth, so a figure
+  // 9 m off is still a fair target. The old look (the placard on the chest) is a switch of developer mode.
+  screen: Object.freeze({ width: 0.62, above: 0.1, half: 0.2, from: 0.06 }),
   // 2026-12-06: the distance from the eye to the placard the throw's numbers were made for (the camera at 6.5 m). A
   // throw at another distance (the camera steps in to about 3.4 m for the game) scales its speed, gravity, curve and
   // the margin of a wide miss by that distance over this, so a flick does on the screen what it did at 6.5 m.
@@ -115,6 +121,32 @@ export function hangPlacardOn(foe, materials, text) {
   return sign;
 }
 
+/** 2026-12-06 (the owner): the grey box with `text` over the head of `foe`, its face towards the player. */
+export function hangScreenOn(foe, materials, text) {
+  const scale = foe.height / 1.85;
+  const sign = createSign(materials, { text, width: WORD_THROW.screen.width * scale, kind: 'screen' });
+  sign.group.position.set(0, foe.height + WORD_THROW.screen.above * scale, 0);
+  sign.group.rotation.y = Math.PI / 2;
+  foe.anim.add(sign.group);
+  return sign;
+}
+
+/**
+ * 2026-12-06 (the owner): where the word to answer is shown: the grey box over the head (the default), or with
+ * `classic` the placard on the chest. Returns { sign, anchor }: `anchor` is the placard's place on the chest (the
+ * placard itself, or an empty group there), whose plane the throws are aimed at and cross.
+ */
+export function showWordOn(foe, materials, text, { classic = false } = {}) {
+  if (classic) { const sign = hangPlacardOn(foe, materials, text); return { sign, anchor: sign.group }; }
+  const scale = foe.height / 1.85;
+  const anchor = new Group();
+  anchor.name = 'word-throw-anchor';
+  anchor.position.set(WORD_THROW.placard.out * scale, WORD_THROW.placard.at * foe.height, 0);
+  anchor.rotation.y = Math.PI / 2;
+  foe.anim.add(anchor);
+  return { sign: hangScreenOn(foe, materials, text), anchor };
+}
+
 /** A new game of `words` (the Spellbook's), or null when there are not three to make one of. */
 export function newThrow({ words, seen = {}, random = Math.random } = {}) {
   const deck = usableWords(words);
@@ -169,7 +201,8 @@ export function createWordThrow({ scene, camera, materials, duel, canvasRect }) 
   let game = null;
   let onEvent = () => {};
   let boards = [];
-  let placard = null; // { sign, foe }
+  let placard = null; // { sign, anchor, foe, pulse, size }
+  let classic = false; // 2026-12-06: the old look (the placard on the chest, the placard the target)
   let ending = null;
   let grip = null; // { index, pointer, samples, path, dx, dy }
   let random = Math.random;
@@ -204,11 +237,12 @@ export function createWordThrow({ scene, camera, materials, duel, canvasRect }) 
 
   function hangPlacard() {
     const foe = duel.foe;
-    return foe ? { sign: hangPlacardOn(foe, materials, game.prompt.text), foe, pulse: Infinity } : null;
+    return foe ? { ...showWordOn(foe, materials, game.prompt.text, { classic }), foe, pulse: Infinity } : null;
   }
   function dropPlacard() {
     if (!placard) return;
     placard.sign.group.parent?.remove(placard.sign.group);
+    if (placard.anchor !== placard.sign.group) placard.anchor.parent?.remove(placard.anchor);
     placard.sign.dispose();
     placard = null;
   }
@@ -231,11 +265,11 @@ export function createWordThrow({ scene, camera, materials, duel, canvasRect }) 
     flat.right.crossVectors(flat.forward, flat.up).normalize();
   }
 
-  // The placard's middle and the way it faces, in the world.
+  // The placard's middle (or its place on the chest) and the way it faces, in the world.
   function placardFrame(centre, normal) {
-    placard.sign.group.updateWorldMatrix(true, false);
-    centre.setFromMatrixPosition(placard.sign.group.matrixWorld);
-    normal.set(0, 0, 1).applyQuaternion(placard.sign.group.getWorldQuaternion(q)).normalize();
+    placard.anchor.updateWorldMatrix(true, false);
+    centre.setFromMatrixPosition(placard.anchor.matrixWorld);
+    normal.set(0, 0, 1).applyQuaternion(placard.anchor.getWorldQuaternion(q)).normalize();
   }
 
   function launch(board, flickSpeed, aim) {
@@ -311,16 +345,18 @@ export function createWordThrow({ scene, camera, materials, duel, canvasRect }) 
       const scale = placard.foe.height / 1.85;
       if (share !== null) {
         const at = before.clone().lerp(board.pos, share);
-        const across = new Vector3(1, 0, 0).applyQuaternion(placard.sign.group.getWorldQuaternion(q));
+        const across = new Vector3(1, 0, 0).applyQuaternion(placard.anchor.getWorldQuaternion(q));
         const upward = new Vector3(0, 1, 0).applyQuaternion(q);
         const off = new Vector3().subVectors(at, centre);
         const u = Math.abs(off.dot(across));
         const h = off.dot(upward);
         const slack = board.sign.width * 0.35;
         const grown = placard.size ?? 1;
-        const onPlacard = u <= (placard.sign.width * grown) / 2 + slack && Math.abs(h) <= (placard.sign.height * grown) / 2 + slack;
         const feet = centre.y - WORD_THROW.placard.at * placard.foe.height;
-        const onBody = u <= WORD_THROW.body * scale + slack && at.y >= feet && at.y <= feet + placard.foe.height * 1.02;
+        // 2026-12-06 (the owner): in the default look the character itself is the target.
+        const onFigure = u <= WORD_THROW.screen.half * scale * Math.sqrt(grown) + slack && at.y >= feet + WORD_THROW.screen.from * placard.foe.height && at.y <= feet + placard.foe.height + slack;
+        const onPlacard = classic ? u <= (placard.sign.width * grown) / 2 + slack && Math.abs(h) <= (placard.sign.height * grown) / 2 + slack : onFigure;
+        const onBody = classic ? u <= WORD_THROW.body * scale + slack && at.y >= feet && at.y <= feet + placard.foe.height * 1.02 : onFigure;
         if (onPlacard && board.right) { hit(board, at); return; }
         if (onPlacard || onBody) {
           board.pos.copy(at).addScaledVector(normal, 0.05);
@@ -371,9 +407,10 @@ export function createWordThrow({ scene, camera, materials, duel, canvasRect }) 
 
   const api = {
     root,
-    start({ words, seen = {}, onEvent: listener = () => {}, random: draw = Math.random } = {}) {
+    start({ words, seen = {}, onEvent: listener = () => {}, random: draw = Math.random, classic: old = false } = {}) {
       api.stop();
       random = draw;
+      classic = old === true;
       game = newThrow({ words, seen, random });
       if (!game || !duel.foe) { game = null; return false; }
       onEvent = listener;
@@ -437,7 +474,7 @@ export function createWordThrow({ scene, camera, materials, duel, canvasRect }) 
       launch(board, speed, aim);
       return true;
     },
-    throwAt(index, { spin = 0, flick = WORD_THROW.fullFlick * 1.3, offset = 0 } = {}) {
+    throwAt(index, { spin = 0, flick = WORD_THROW.fullFlick * 1.3, offset = 0, rise = 0 } = {}) {
       const board = boards[index];
       if (!game || game.phase !== 'play' || !board || board.state !== 'rest' || !placard) return false;
       frameAxes();
@@ -445,7 +482,7 @@ export function createWordThrow({ scene, camera, materials, duel, canvasRect }) 
       placardFrame(centre, new Vector3());
       const at = project(centre);
       board.spin = spin;
-      launch(board, flick, { x: at.x + offset, y: at.y });
+      launch(board, flick, { x: at.x + offset, y: at.y + rise }); // `rise`: pixels down the screen (2026-12-06)
       return true;
     },
     stop() {
@@ -498,6 +535,9 @@ export function createWordThrow({ scene, camera, materials, duel, canvasRect }) 
       return {
         playing: true, phase: game.phase, ready: game.ready, hits: game.hits, wounds: game.wounds, throws: game.throws, curves: game.curves, prompt: game.prompt.text,
         placard: placard ? { ...project(centre), text: placard.sign.text, size: placard.size ?? 1 } : null,
+        // 2026-12-06: where the word is shown on the screen (the grey box's bottom middle, or the placard), and the look
+        look: classic ? 'classic' : 'screen',
+        word: placard ? { ...project(placard.sign.group.getWorldPosition(new Vector3())), kind: placard.sign.kind } : null,
         boards: boards.map((board) => ({ text: board.text, right: board.right, state: board.state, ...project(board.pos), world: board.pos.toArray() })),
       };
     },

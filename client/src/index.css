@@ -724,6 +724,14 @@ textarea { font: inherit; font-size: 16px; resize: none; line-height: 1.35; over
 .word-slash-option.right { background: #cdeec0; border-color: #3f8f3a; color: #14380f; }
 .word-slash-option.wrong { background: #f3c4bd; border-color: #b23a2c; color: #4a0f08; }
 .word-slash-option.out { opacity: .45; }
+/* 2026-12-06 (the owner): the default look: the answers are shields in the conversation panel's grey (the old cream
+   boxes are .classic, a developer switch). A shield is cut from the button (clip-path): its light rim is the button,
+   its grey face the span inside it, cut the same way a little smaller. */
+.word-slash.shields .word-slash-option { --rim: rgb(232 226 210 / .55); --face: rgb(28 30 29 / .94); --ink: #f4efe0; position: relative; min-height: 5.2rem; padding: 0; border: 0; background: var(--rim); color: var(--ink); box-shadow: none; clip-path: polygon(0 0, 100% 0, 100% 48%, 88% 74%, 50% 100%, 12% 74%, 0 48%); filter: drop-shadow(0 4px 8px rgb(0 0 0 / .45)); }
+.word-slash.shields .word-slash-option > span { position: absolute; inset: 3px; display: flex; align-items: center; justify-content: center; padding: .2rem .45rem 1.25rem; background: linear-gradient(180deg, rgb(255 255 255 / .06), rgb(255 255 255 / 0) 40%), var(--face); clip-path: polygon(0 0, 100% 0, 100% 48%, 88% 74%, 50% 100%, 12% 74%, 0 48%); text-align: center; }
+.word-slash.shields .word-slash-option:active:not(:disabled) { transform: translateY(2px); box-shadow: none; }
+.word-slash.shields .word-slash-option.right { --rim: #6fc062; --face: rgb(24 58 28 / .95); --ink: #d8f5cf; }
+.word-slash.shields .word-slash-option.wrong { --rim: #e0584f; --face: rgb(70 20 16 / .95); --ink: #ffd6cf; }
 /* 2026-12-06 (the owner): Word Slash's race, seen coming: the screen's border swells while the character winds up. It
    grows slowly, gold, while a right tap strikes (to 50%: 1 s of 2 s), steps up there, and swells on, amber to red,
    to the character's blow; the throb inside it beats from the step on. Once a tap is made it fades where it was. */

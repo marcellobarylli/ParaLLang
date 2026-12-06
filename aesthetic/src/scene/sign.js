@@ -31,6 +31,10 @@ export const SIGN = Object.freeze({
     // 2026-12-06 (the owner): the Ninja's answers are shurikens: a steel star, the word painted on a round paper seal
     // over its hub, in Courier New as every sign. `width` is the star's span across its tips; the seal is `seal` of it across.
     star: Object.freeze({ paint: '#efe6cf', ink: '#2a1a12', rim: '#9b2a22', thick: 0.05, seal: 0.7, round: true, font: '700 {size}px "Courier New", Courier, monospace', per: 9 }),
+    // 2026-12-06 (the owner): the word to answer in a grey digital box over the character's head, as the conversation's
+    // panel is drawn: dark grey, a fine light border, light Courier New. No planks: only the face, its origin at the
+    // middle of its bottom edge, so it grows upwards from above the head.
+    screen: Object.freeze({ paint: 'rgba(28, 30, 29, 0.92)', ink: '#f4efe0', rim: 'rgba(255, 255, 255, 0.34)', clean: true, screen: true, font: '700 {size}px "Courier New", Courier, monospace', per: 10 }),
   }),
 });
 
@@ -64,8 +68,10 @@ function paint(canvas, text, look) {
   const context = canvas.getContext('2d');
   if (!context) return;
   const { width, height } = canvas;
+  context.clearRect(0, 0, width, height);
   context.fillStyle = look.paint;
   context.fillRect(0, 0, width, height);
+  if (look.clean) return paintScreen(context, width, height, text, look);
   // Worn paint: a few streaks of the board showing through, the same for the same word.
   let seed = [...String(text)].reduce((sum, letter) => (sum * 31 + letter.codePointAt(0)) % 9973, 7);
   const random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
@@ -97,6 +103,33 @@ function paint(canvas, text, look) {
   lines.forEach((line, k) => context.fillText(line, width / 2, height / 2 + (k - (lines.length - 1) / 2) * step + 1));
 }
 
+// 2026-12-06 (the owner): the grey box's face: no worn paint; a fine border with a bright tick at each corner, and the
+// word in the middle, as large as fits.
+function paintScreen(context, width, height, text, look) {
+  const edge = Math.max(2, Math.round(width / 120));
+  context.strokeStyle = look.rim;
+  context.lineWidth = edge;
+  context.strokeRect(edge * 2, edge * 2, width - edge * 4, height - edge * 4);
+  context.fillStyle = look.ink;
+  const tick = Math.round(height * 0.14);
+  for (const [x, y, dx, dy] of [[edge * 2, edge * 2, 1, 1], [width - edge * 2, edge * 2, -1, 1], [edge * 2, height - edge * 2, 1, -1], [width - edge * 2, height - edge * 2, -1, -1]]) {
+    context.fillRect(Math.min(x, x + dx * tick), Math.min(y, y + dy * edge * 1.5), tick, edge * 1.5);
+    context.fillRect(Math.min(x, x + dx * edge * 1.5), Math.min(y, y + dy * tick), edge * 1.5, tick);
+  }
+  const lines = signLines(text, look.per);
+  let size = Math.floor(height * (lines.length > 1 ? 0.36 : 0.56));
+  const room = width - 12 * edge;
+  const fits = () => {
+    context.font = look.font.replace('{size}', String(size));
+    return lines.every((line) => context.measureText(line).width <= room);
+  };
+  while (size > 9 && !fits()) size -= 2;
+  context.textAlign = 'center';
+  context.textBaseline = 'middle';
+  const step = size * 1.08;
+  lines.forEach((line, k) => context.fillText(line, width / 2, height / 2 + (k - (lines.length - 1) / 2) * step + 1));
+}
+
 /**
  * A sign `width` metres wide (its height a share of that) saying `text`. `kind` is 'puck' (a thrown board),
  * 'target' (the placard, hung on a cord: `hang` adds it) or 'star' (2026-12-06: a shuriken with the word on a round
@@ -105,6 +138,7 @@ function paint(canvas, text, look) {
 export function createSign(materials, { text = '', width = 0.3, height = null, kind = 'puck', hang = kind === 'target', document = globalThis.document } = {}) {
   const look = SIGN.looks[kind] ?? SIGN.looks.puck;
   if (look.round) return createStar(materials, { text, width, look, document });
+  if (look.screen) return createScreen(materials, { text, width, height, look, document });
   const high = height ?? width * (kind === 'target' ? 0.5 : 0.44);
   const thick = width * look.thick;
   const out = bucket();
@@ -176,6 +210,54 @@ export function createSign(materials, { text = '', width = 0.3, height = null, k
 }
 
 let liveFaces = 0; // painted signs made and not yet disposed: with none, renderSignFaces draws nothing
+
+// 2026-12-06 (the owner): the grey box ('screen'): a face alone, `width` across and 0.42 of that high (or `height`), its
+// origin at the middle of its bottom edge.
+function createScreen(materials, { text, width, height, look, document }) {
+  const high = height ?? width * 0.42;
+  const group = new Group();
+  group.name = 'sign-screen';
+  const canvas = document?.createElement?.('canvas') ?? null;
+  let texture = null;
+  if (canvas) {
+    canvas.width = SIGN.pixelsWide;
+    canvas.height = Math.max(16, Math.round(SIGN.pixelsWide * (high / width)));
+    texture = new CanvasTexture(canvas);
+    texture.magFilter = LinearFilter;
+    texture.minFilter = LinearMipmapLinearFilter;
+    texture.generateMipmaps = true;
+    texture.anisotropy = 4;
+    texture.colorSpace = SRGBColorSpace;
+  }
+  const faceMaterial = texture ? new MeshBasicMaterial({ name: 'sign-face', map: texture, transparent: true, fog: false, toneMapped: false }) : materials.plain;
+  const face = new Mesh(new PlaneGeometry(width, high), faceMaterial);
+  face.name = 'sign-face';
+  face.position.y = high / 2;
+  face.layers.set(SIGN.layer);
+  if (texture) liveFaces += 1;
+  group.add(face);
+  let shown = null;
+  let disposed = false;
+  const setText = (next) => {
+    const words = String(next ?? '');
+    if (words === shown) return;
+    shown = words;
+    if (canvas && texture) { paint(canvas, words, look); texture.needsUpdate = true; }
+  };
+  setText(text);
+  return {
+    group, board: null, face, width, height: high, kind: 'screen',
+    triangles: 2,
+    get text() { return shown; },
+    setText,
+    dispose() {
+      if (disposed) return;
+      disposed = true;
+      if (texture) liveFaces -= 1;
+      face.geometry.dispose(); if (texture) { texture.dispose(); faceMaterial.dispose(); }
+    },
+  };
+}
 
 // 2026-12-06 (the owner): the shuriken of a word ('star'): a steel star across `width` at its tips (its points on the
 // diagonals, so the seal has room across), and over its hub a round paper seal with the word, on the faces' layer.

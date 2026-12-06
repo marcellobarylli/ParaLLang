@@ -8,7 +8,9 @@ import { createPortal } from 'react-dom';
 // called once it is over; `onFail()` when it cannot be played here (too few words, nobody to throw at).
 const LABEL_MS = 1300;
 
-export default function WordThrow({ game, ready, name = 'them', load, seen = {}, onPop = null, onDone, onFail, practice = false }) {
+// 2026-12-06 (the owner): `classic` (developer mode) keeps the placard on the chest as the word and the target; else the
+// word is in a grey box over the head and the character itself is the target.
+export default function WordThrow({ game, ready, name = 'them', load, seen = {}, onPop = null, onDone, onFail, practice = false, classic = false }) {
   const layerRef = useRef(null);
   const doneRef = useRef(onDone);
   doneRef.current = onDone;
@@ -49,7 +51,7 @@ export default function WordThrow({ game, ready, name = 'them', load, seen = {},
     };
     Promise.resolve().then(() => load?.()).then((words) => words, () => []).then((words) => {
       if (!alive) return;
-      if (!game?.start({ words, seen, onEvent: listen })) { failRef.current?.(); return; }
+      if (!game?.start({ words, seen, onEvent: listen, classic })) { failRef.current?.(); return; }
       setStarted(true);
     });
     return () => { alive = false; if (game?.state.playing) game.stop(); };
@@ -76,9 +78,11 @@ export default function WordThrow({ game, ready, name = 'them', load, seen = {},
     game?.stop();
     if (!finished.current) { finished.current = true; doneRef.current?.(score); }
   };
+  // 2026-12-06 (the owner): in the default look the target is the character itself; in the old look, the placard.
+  const aimAt = classic ? `the sign on ${name}'s chest` : name;
   const status = !started ? 'Opening the Spellbook…'
-    : practice ? `Flick the right word at the sign on ${name}'s chest. Circle your thumb first to curve it.` // 2026-12-06: the menu's Minigames
-    : ready ? `${name} has answered. One last throw.` : `Waiting for ${name}. Flick the right word at the sign on ${name}'s chest. Circle your thumb first to curve it.`;
+    : practice ? `Flick the right word at ${aimAt}. Circle your thumb first to curve it.` // 2026-12-06: the menu's Minigames
+    : ready ? `${name} has answered. One last throw.` : `Waiting for ${name}. Flick the right word at ${aimAt}. Circle your thumb first to curve it.`;
   // Over the whole page, outside the faded sheet (which takes no pointer and is see-through while the game runs).
   const layer = (
     <div ref={layerRef} className="word-throw" role="group" aria-label="3D Word Pop">

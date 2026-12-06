@@ -109,7 +109,7 @@ function LinkDevice({ onLink }) {
   );
 }
 
-export default function SettingsSheet({ settings, onSave, onClose, dev = false, onDev = null, curriculum = null, onJump = null, jumping = false, spacing = 1, onSpacing = null, panelOpacity = PANEL_OPACITY.default, onPanelOpacity, tiltLook = false, onTiltLook, beginner = true, onBeginner, light = false, onLight, follow = true, onFollow = null, wordReveal = true, onWordReveal = null, minimalist = true, onMinimalist = null, absurdist = false, onAbsurdist = null, waitMode = WAIT_MODES[0].id, onWaitMode = null, glitch = false, onGlitch = null, cloaks = false, onCloaks = null, streamlined = true, onStreamlined, immersion = IMMERSION.default, onImmersion, immersionAuto = false, onImmersionAuto = null, languageName = null, music = true, onMusic, musicSupported = true, voices = true, onVoices, narrator = true, onNarrator = null, narratorVoice = NARRATOR_VOICES[0].id, onNarratorVoice = null, speechSupport = { speak: true, listen: true }, volume = null, onVolume = null, site = SITE, savedAt = null, onExportCopy = null, onImportCopy = null, saveStore = null, onLinkDevice = null }) {
+export default function SettingsSheet({ settings, onSave, onClose, dev = false, onDev = null, curriculum = null, onJump = null, jumping = false, spacing = 1, onSpacing = null, panelOpacity = PANEL_OPACITY.default, onPanelOpacity, tiltLook = false, onTiltLook, beginner = true, onBeginner, light = false, onLight, follow = true, onFollow = null, wordReveal = true, onWordReveal = null, minimalist = true, onMinimalist = null, absurdist = false, onAbsurdist = null, waitMode = WAIT_MODES[0].id, onWaitMode = null, glitch = false, onGlitch = null, cloaks = false, onCloaks = null, classicGames = false, onClassicGames = null, streamlined = true, onStreamlined, immersion = IMMERSION.default, onImmersion, immersionAuto = false, onImmersionAuto = null, languageName = null, music = true, onMusic, musicSupported = true, voices = true, onVoices, narrator = true, onNarrator = null, narratorVoice = NARRATOR_VOICES[0].id, onNarratorVoice = null, speechSupport = { speak: true, listen: true }, volume = null, onVolume = null, site = SITE, savedAt = null, onExportCopy = null, onImportCopy = null, saveStore = null, onLinkDevice = null }) {
   const immersionPercent = Math.round(clampImmersion(immersion) * 100);
   const [serverUrl, setServerUrl] = useState(settings.serverUrl);
   const [token, setToken] = useState(settings.token);
@@ -386,6 +386,18 @@ export default function SettingsSheet({ settings, onSave, onClose, dev = false, 
                 {jumpNote && <small role="status">{jumpNote}</small>}
               </>
             ) : <small>Open the road once (Set out), and the curriculum's units are listed here.</small>)}
+            {/* 2026-12-06 (the owner): the minigames' old look, kept as a switch of developer mode. */}
+            {dev && onClassicGames && (
+              <>
+                <label className="setting-check" htmlFor="settings-classic-games">
+                  <input id="settings-classic-games" type="checkbox" checked={classicGames} onChange={(event) => onClassicGames(event.target.checked)} />
+                  <span>Old minigame look</span>
+                </label>
+                <small>{classicGames
+                  ? 'The word to answer hangs on a placard on the character\'s chest, and the placard is the target of a thrown word. Word Slash\'s answers are cream boxes.'
+                  : 'The word to answer is in a grey box over the character\'s head, and the character itself is the target of a thrown word. Word Slash\'s answers are shields.'}</small>
+              </>
+            )}
             {dev && onSpacing && (
               <>
                 <label htmlFor="settings-spacing">Spacing of the road's sites</label>

@@ -817,6 +817,8 @@ export function createGameStore({ api: givenApi, storage: baseStorage = browserS
       setAbsurdist: (on) => set({ display: persist({ ...get().display, absurdist: on === true }) }),
       setGlitch: (on) => set({ display: persist({ ...get().display, glitch: on === true }) }), // round 205
       setCloaks: (on) => set({ display: persist({ ...get().display, cloaks: on === true }) }), // 2026-12-05
+      // 2026-12-06 (the owner): the minigames' old look (the placard on the chest, cream answer boxes), a developer switch.
+      setClassicGames: (on) => set({ display: persist({ ...get().display, classicGames: on === true }) }),
       setDev: (on) => set({ display: persist({ ...get().display, dev: on === true }) }), // round 213: developer mode
       // Round 214: the breathing while a reply is on its way.
       // 2026-12-06 (the owner): the panel stays away while an answer's exchange of the duel is played (EncounterSheet).

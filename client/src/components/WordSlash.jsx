@@ -18,7 +18,9 @@ export function typeFor(options) {
   return longest > 11 ? 0.86 : longest > 8 ? 1 : 1.2;
 }
 
-export default function WordSlash({ game, ready, name = 'them', languageName = 'the language', onWind = null, load, seen = {}, onPop = null, onDone, onFail }) {
+// 2026-12-06 (the owner): the answers are shields in the conversation panel's grey; `classic` (developer mode) keeps the
+// old cream boxes and the placard on the chest.
+export default function WordSlash({ game, ready, name = 'them', languageName = 'the language', onWind = null, load, seen = {}, onPop = null, onDone, onFail, classic = false }) {
   const doneRef = useRef(onDone);
   doneRef.current = onDone;
   const failRef = useRef(onFail);
@@ -55,7 +57,7 @@ export default function WordSlash({ game, ready, name = 'them', languageName = '
     };
     Promise.resolve().then(() => load?.()).then((words) => words, () => []).then((words) => {
       if (!alive) return;
-      if (!game?.start({ words, seen, onEvent: listen })) { failRef.current?.(); return; }
+      if (!game?.start({ words, seen, onEvent: listen, classic })) { failRef.current?.(); return; }
       setStarted(true);
     });
     return () => { alive = false; windRef.current?.(null); if (game?.playing) game.stop(); };
@@ -87,14 +89,14 @@ export default function WordSlash({ game, ready, name = 'them', languageName = '
   const racing = round && round.picked === null && !round.late;
   const edge = windows ? { animationDuration: `${windows.hit}s`, animationPlayState: 'paused', animationDelay: '0s' } : null;
   const layer = (
-    <div className="word-slash" role="group" aria-label="Word Slash">
+    <div className={`word-slash${classic ? ' classic' : ' shields'}`} role="group" aria-label="Word Slash">
       {edge && <div key={round.deal} ref={edgeRef} className={`word-slash-edge${racing ? '' : ' over'}`} style={edge} aria-hidden="true"><div className="word-slash-throb" style={edge} /></div>}
       {round && (
         <div className="word-slash-options">
           {round.options.map((text, index) => {
             const mark = round.picked === null && round.right === null ? '' : index === round.right ? ' right' : index === round.picked ? ' wrong' : ' out';
             return (
-              <button key={`${index}:${text}`} type="button" className={`word-slash-option${mark}`} style={{ fontSize: `${typeFor(round.options)}rem` }} disabled={round.picked !== null || round.right !== null} onClick={() => game?.pick(index)}>{text}</button>
+              <button key={`${index}:${text}`} type="button" className={`word-slash-option${mark}`} style={{ fontSize: `${typeFor(round.options)}rem` }} disabled={round.picked !== null || round.right !== null} onClick={() => game?.pick(index)}><span>{text}</span></button>
             );
           })}
         </div>
