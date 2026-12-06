@@ -806,7 +806,7 @@ test('a duel\'s reply: Turn Results, then the fight, then the hearts it cost bli
   act(() => store.setState({ isLoading: false, assessment: { objectiveResults: [], overallFeedback: 'Not quite.', duel: { deflected: false, struck: true, critical: true } }, beat: { id: 41, kind: 'fail' } }));
   expect(sheet().className).toContain('fighting');
   await waitFor(() => expect(document.querySelector('.turn-results')).toBeTruthy());
-  expect(document.querySelector('.turn-results').textContent).toMatch(/Turn Results.*blow got through.*Critical strike! Two blows/);
+  expect(document.querySelector('.turn-results').textContent).toBe('Turn Results'); // the heading alone
   await waitFor(() => expect(store.getState().fightBeat).toBe(41), { timeout: 3000 });
   expect(document.querySelector('.turn-results')).toBeNull();
   expect(bar().querySelectorAll('.heart.blinking')).toHaveLength(0); // the hearts wait for the fight

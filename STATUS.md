@@ -54,6 +54,13 @@ Tests pass (server 780, client 596, aesthetic 155, mobile 320). `legacy-keeper-c
 figure and that the gate's site is empty once the keeper has left) and `word-slash-check` report no problems. A
 scratch run of the Ninja winning by the 3D Word Pop's last hit shows the strike, then the fall. Not seen on a phone.
 **Merged to `main` and deployed** on the owner's word.
+## Addendum 2026-12-06: "Turn Results" is the heading alone (the owner, no round)
+
+The flash after the wait game shows "Turn Results" and nothing under it: the lines on the blow, the strike and the
+hearts lost are gone (`TurnResults` in `client/src/components/DungeonScreen.jsx`). The pinned hearts still blink what
+the turn cost.
+
+Tests pass (client 596). `ninja-check.mjs` reports no problems. **Merged to `main` and deployed** on the owner's word.
 
 ## Addendum 2026-12-06: the duel's block is the three objectives, then any statement (the owner, no round)
 
