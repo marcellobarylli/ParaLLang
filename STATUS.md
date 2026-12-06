@@ -55,11 +55,25 @@ The judge's prompt (`prompts/language/grading_duel.txt`) and schema (`duelGradin
 objectives are still not done and leads the player towards them without giving the answer. The rules line under the
 objectives says the same (`DuelHearts` in `client/src/components/DialoguePanel.jsx`). Light checking is unchanged.
 
-Tests pass (server 779, client 595, aesthetic 155, mobile 320). `duel-check`, `duel-gate-check`, `word-throw-check`,
+Tests pass (server 779, client 596 with the scroll fix merged, aesthetic 155, mobile 320). `duel-check`, `duel-gate-check`, `word-throw-check`,
 `word-slash-check` and `ninja-check` report no problems. `duel-gate-check` had looked for a banner removed earlier
 the same day; it now reads the keeper's hearts. `gate-check`, `gate-strict-check`, `wait-game-check`,
 `exchange-check` and `beginner-check` stop on a timeout, the same before this change. Not seen on a phone. **Merged to
 `main` and deployed** on the owner's word.
+
+## Addendum 2026-12-06: the conversation scrolls under the finger again (the owner, no round)
+
+The owner: "sometimes when I'm trying to scroll it jitters and doesn't scroll." The conversation's scroll pin
+(`EncounterSheet` in `client/src/components/DungeonScreen.jsx`, `pinResting`) counted a scroll as the player's only
+within a timer after a touch, and wrote the text back otherwise. On an iPhone the page hears of a flick's momentum late
+when it is busy (the 3D view, a render; the road's weather renders the screen every 4 s), so the pin fought the finger.
+
+- **A scroll the browser reports is kept**, however late it arrives. A bounce past an end is kept as the end.
+- **The text is put back** only at rest (no finger on it, nothing scrolled for 0.7 s, `PIN_QUIET`) when its size changed
+  or a box took focus. "Follow the reply" waits for rest too.
+
+Tests pass (client 596, with a new test in `camera-wiring.test.jsx` that fails on the old pin). **Not seen on a phone.**
+**Merged to `main` and deployed** on the owner's word.
 
 ## Addendum 2026-12-06: the Ninja's hit as seen, criticals in one motion, the demo's class games, a gate won at 0 hearts (the owner, no round)
 
