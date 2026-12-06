@@ -49,7 +49,6 @@ await game.run(async ({ page, check, shot, tap }) => {
     check(await remark.count() === 1 && (await remark.textContent()).startsWith('You unroll the whole of it.'), 'the narrator remarks on a journey this long');
     check(await remark.getByRole('img', { name: /The Odyssey, as tradition maps it/ }).count() === 1, 'and shows the chart of the Odyssey beside the remark');
     check(await remark.locator('.odyssey-stops li').count() === 14, 'with its fourteen stops listed');
-    check(/new/.test(await page.getByRole('button', { name: /^Guidebook/ }).getAttribute('aria-label').catch(() => 'hidden new')), 'the guidebook has heard of it');
     await remark.scrollIntoViewIfNeeded();
     await page.waitForTimeout(300);
     await shot('03-the-narrator-and-the-odyssey');

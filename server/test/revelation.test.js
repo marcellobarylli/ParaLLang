@@ -50,7 +50,7 @@ const answerAll = async ({ runtime, content, learnerId, encounter }, encounterId
   return turn;
 };
 
-test('Bambieshart: nothing is uttered while the conversation runs; on completion the narrator tells it, and the guidebook keeps it', async (t) => {
+test('Bambieshart: nothing is uttered while the conversation runs; on completion the narrator tells it, and the save keeps it', async (t) => {
   const game = await play(t, 'high_gate_bambieshart', { location: 'the_high_gate' });
   assert.equal(game.encounter.revelation, null);
   const turn = await answerAll(game, 'high_gate_bambieshart');
@@ -60,17 +60,12 @@ test('Bambieshart: nothing is uttered while the conversation runs; on completion
   assert.equal(revelation.segments.length, 2);
   assert.match(revelation.segments[0].text, /^Bambieshart looks past you.*he utters the following: $/);
   assert.deepEqual(revelation.segments[1], { text: it.truths.get('inflection').text, kind: 'truth', lang: 'it-IT' });
-  // The guidebook's entry on turmeric text is entered with it, and the reply says so.
-  assert.deepEqual(turn.guidebook.unread.map((entry) => entry.id), ['turmeric_text']);
-  // It is kept, and read again from the guidebook and from the conversation as the server still holds it.
+  // It is kept as told, and read again from the conversation as the server still holds it.
   const save = await game.runtime.storage.load(game.learnerId);
   assert.ok(Object.hasOwn(save.told, `${REVELATION_PREFIX}high_gate_bambieshart`));
-  const book = (await api(game.runtime, '/api/guidebook', { learnerId: game.learnerId })).data.guidebook;
-  assert.deepEqual(book.fragments.map((fragment) => fragment.id), [revelation.id]);
-  assert.deepEqual(book.fragments[0].segments, revelation.segments);
   const current = (await api(game.runtime, '/api/encounter/current', { learnerId: game.learnerId })).data.encounter;
   assert.deepEqual(current.revelation, revelation);
-  assert.doesNotMatch(JSON.stringify([turn, book]), /sinking ship|bail/i);
+  assert.doesNotMatch(JSON.stringify(turn), /sinking ship|bail/i);
 });
 
 test('an encounter without one has none, before and after', async (t) => {
@@ -78,7 +73,6 @@ test('an encounter without one has none, before and after', async (t) => {
   const turn = await answerAll(game, 'imp_coffee_greeting');
   assert.equal(turn.encounter.state, 'resolved');
   assert.equal(turn.encounter.revelation, null);
-  assert.equal(turn.guidebook, undefined);
   assert.equal((await game.runtime.storage.load(game.learnerId)).told, undefined);
 });
 

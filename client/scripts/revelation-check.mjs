@@ -35,11 +35,4 @@ await game.run(async ({ page, check, shot, tap, say, content }) => {
   check(order, 'before the conversation\'s last word');
   await game.reveal(region);
   await shot('01-bambieshart-utters');
-  check(/2 new/.test(await page.getByRole('button', { name: /^Guidebook/ }).getAttribute('aria-label')), 'the guidebook has two new entries: being let past, and turmeric text');
-  await tap(page.getByRole('button', { name: /^Guidebook/ }));
-  const found = page.getByRole('region', { name: 'Turmeric text you have found' });
-  await found.waitFor({ timeout: 20000 });
-  check((await found.textContent()).includes(text), 'and keeps what he uttered');
-  await found.scrollIntoViewIfNeeded();
-  await shot('02-kept');
 });

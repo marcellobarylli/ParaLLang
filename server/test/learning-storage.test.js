@@ -158,3 +158,16 @@ test('persisted full-flow simulation recovers the exact review schedule', async 
   const recovered = await recreated.getSpellbook(session.learnerId);
   assert.equal(recovered.cards.find((card) => card.vocabularyId === 'sin_leche').nextReviewAt, expected);
 });
+
+// 2026-12-06 (the owner): the guidebook is gone; a save that still records its entries loads without them.
+test('an older save\'s guidebook record is dropped when it is read', async (t) => {
+  const runtime = await createRuntime();
+  t.after(runtime.close);
+  const { learnerId } = await runtime.service.createOrRecoverLearner();
+  const filePath = runtime.storage.filePath(learnerId);
+  const save = JSON.parse(await readFile(filePath, 'utf8'));
+  await writeFile(filePath, JSON.stringify({ ...save, guidebook: { the_road: { at: '2026-11-01T00:00:00.000Z', read: false } } }), 'utf8');
+  const loaded = await runtime.storage.load(learnerId);
+  assert.equal(loaded.learnerId, learnerId);
+  assert.equal(Object.hasOwn(loaded, 'guidebook'), false);
+});

@@ -20,7 +20,7 @@ export const NEW_GAME_KEY = 'parallang.newGame';
 // The mark of a new game whose language the player has chosen (on the title or in Save slots): the title asks the
 // language first and the level after it. LANGUAGE_KEY alone does not say it, since the server's default is stored too.
 export const LANGUAGE_SAID_KEY = 'parallang.languageSaid';
-export const SLOTTED_KEYS = Object.freeze(['parallang.learnerId', 'parallang.save', 'parallang.placeId', 'parallang.title', 'parallang.welcomed', LEVEL_KEY, CLASS_KEY, LANGUAGE_KEY, SHARE_KEY, NEW_GAME_KEY, LANGUAGE_SAID_KEY]);
+export const SLOTTED_KEYS = Object.freeze(['parallang.learnerId', 'parallang.save', 'parallang.placeId', 'parallang.title', 'parallang.welcomed', 'parallang.introsTold', LEVEL_KEY, CLASS_KEY, LANGUAGE_KEY, SHARE_KEY, NEW_GAME_KEY, LANGUAGE_SAID_KEY]);
 
 const read = (storage, key) => { try { return storage?.getItem?.(key) ?? null; } catch { return null; } };
 

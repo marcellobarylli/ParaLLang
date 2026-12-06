@@ -87,12 +87,12 @@ test('the panel is held for the breath in and let go at the turn; the space bar 
   expect(game.dataset.held).toBe('no');
 });
 
-test('the few words before the first breathing: the guidebook entry, and a button that begins', () => {
+test('the few words before the first breathing: its card, and a button that begins', () => {
   const onBegin = vi.fn();
   render(<BreathIntro entry={{ id: 'the_breath', title: 'A breath while you wait', segments: [{ text: 'Nobody here answers at once.' }] }} onBegin={onBegin} />);
   const card = screen.getByRole('dialog', { name: 'A breath while you wait' });
   expect(card.textContent).toContain('Nobody here answers at once.');
-  expect(card.textContent).toContain('Entered in your guidebook.');
+  expect(card.textContent).not.toContain('guidebook');
   act(() => screen.getByRole('button', { name: 'Begin' }).click());
   expect(onBegin).toHaveBeenCalledOnce();
 });

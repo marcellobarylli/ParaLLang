@@ -107,11 +107,6 @@ export function createLearningApi({ getSettings = () => loadSettings(), getGemin
     duelHit: (learnerId, payload) => request('/api/encounter/duel-hit', { learnerId, method: 'POST', body: payload }),
     duelWound: (learnerId, payload) => request('/api/encounter/duel-wound', { learnerId, method: 'POST', body: payload }),
     revealHelp: (learnerId, payload) => request('/api/encounter/help', { learnerId, method: 'POST', body: payload }),
-    // Round 157: the guidebook's entries, and their being read when it is opened.
-    getGuidebook: (learnerId) => request('/api/guidebook', { learnerId }),
-    readGuidebook: (learnerId) => request('/api/guidebook/read', { learnerId, method: 'POST', body: {} }),
-    // Round 214: an entry the page tells the player itself (the breathing) is entered when it is told.
-    enterGuide: (learnerId, event) => request('/api/guidebook/enter', { learnerId, method: 'POST', body: { event } }),
     getSpellbook: (learnerId) => request('/api/spellbook', { learnerId }),
     getWaitWords: (learnerId) => request('/api/spellbook/pairs', { learnerId }), // round 228: Word Pop's words
     createReview: (learnerId, vocabularyId) => request('/api/spellbook/review', { learnerId, method: 'POST', body: vocabularyId ? { vocabularyId } : {} }),

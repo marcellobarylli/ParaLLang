@@ -22,7 +22,7 @@ const breathing = process.argv[3] === 'on';
     await say('Good morning! Me chiamo Luigione.');
     await page.getByRole('region', { name: 'What you meant' }).waitFor({ timeout: 90000 });
     if (breathing) {
-      // The guidebook's entry on the breathing is told first; then at least three breaths (about 32 s).
+      // The breathing's card is shown first; then at least three breaths (about 32 s).
       await game.tap(page.getByRole('button', { name: 'Begin' }), { timeout: 30000 });
       await page.waitForSelector('.sheet.breathing', { timeout: 10000 });
     }

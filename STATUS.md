@@ -117,6 +117,25 @@ The border's step up is at two fifths of its swell (`word-slash-edge` and `word-
 wind's step at 1 s by default (`ambience.windup`). Client tests pass (567). `word-slash-check.mjs`, set to the new
 window, passes but for "the text comes back once the exchange has been played" (755 ms), the headless timing step that
 fails on this machine before and after. **Not seen on a phone.** **Merged to `main` and deployed** on the owner's word.
+## Addendum 2026-12-06: the guidebook removed (the owner, no round)
+
+The owner: with the game guide in, the old guidebook goes, with all its code. Gone: the menu's "Guidebook" row and
+its panel (`Guidebook.jsx`), the "Entered in your guidebook" notes on cards and the menu badge's count of new entries,
+`content/narration/guidebook.yaml`, the routes `GET /api/guidebook`, `POST /api/guidebook/read` and
+`POST /api/guidebook/enter`, the service's entering and reading of entries, every view's `guidebook` field, the
+store's `guideNote`, `guidebook`, `openGuidebook` and `enterGuide`, `isMinimalist`, and `guidebook-check.mjs`. A save
+that still records entries loads without them (`learning-storage.js`). Passages and revelations are still saved as
+told (`told`).
+
+- **Kept, by the owner's choice.** The two cards that explain a waiting game the first time, "A breath while you
+  wait" and "Word Hockey", keep their text in `client/src/intros.js`. Each is shown once per save slot, remembered in
+  the browser (`parallang.introsTold`, a slotted key) instead of the save. A player who saw them before sees each once
+  more.
+
+Tests pass (server 777, client 573 with `intros.test.js`, aesthetic). The browser checks that read the guidebook lost
+those steps. `word-pop-check.mjs` stops before its "Word Hockey" card: the Knight now plays Word Slash in that duel
+(the classes, this morning), so Word Pop does not start there. **Not seen on a phone.**
+
 ## Addendum 2026-12-06: the game guide, a chat that reads the game's code (the owner, no round)
 
 The menu has a "Game guide" row. It opens a chat where a player asks about the game ("is there a setting for…", "can

@@ -253,7 +253,7 @@ test('the journey: turned on, the whole walk is read from the server; walked on 
 });
 
 // Round 163 (issue #13): the narrator's remark on a journey of a hundred walks.
-test('the journey shown: no remark for a short one; the server\'s remark is kept beside a long one and the guidebook hears of it', async () => {
+test('the journey shown: no remark for a short one; the server\'s remark is kept beside a long one', async () => {
   const game = await onTheRoad();
   const { s, server } = game;
   await s().toggleJourney();
@@ -271,7 +271,6 @@ test('the journey shown: no remark for a short one; the server\'s remark is kept
   await s().toggleJourney();
   expect(s().journey.hops).toBe(100);
   expect(s().journeyRemark.id).toBe('journey_random_walk');
-  expect(s().guideNote.unread.map((entry) => entry.id)).toContain('the_long_way_round');
 });
 
 

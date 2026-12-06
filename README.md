@@ -302,7 +302,7 @@ it calls Claude through the owner's subscription (the `claude-cli` adapter).
   `node client/scripts/narrator-voice-check.mjs` checks it in headless Chromium with a fake speech engine.
   "Minimalist" and "Absurdist" (the owner, 2026-12-05; Settings, Conversations) are sent with every request as
   `X-ParaLLang-Style` (`server/src/style.js`). Minimalist, on by default, shows and reads no narration (the italic
-  line, the travel passages, the road's arrival text) and does not enter the guidebook's "The road"; the model writes
+  line, the travel passages, the road's arrival text); the model writes
   only a bare stage direction and the dialogue carries the scene; each character's line is read by the hosted voice
   that read the narration, with an actor's notes (`DIALOGUE_STYLE` in `server/src/narrator-voice.js`), the device's
   voice reading it where there is none. Absurdist, off by default, is the Pratchett manner as before; off, the prompt
@@ -347,26 +347,23 @@ it calls Claude through the owner's subscription (the `claude-cli` adapter).
   camera down into the site (`TitleScreen` in `DungeonScreen.jsx`, `title` and `descend` in `roadDirector.js`, the
   far land in `client/src/scene/farLand.js`, the clouds seen from above in aesthetic's `EFFECTS.high`). The road is
   read behind the title. The top bar is the same everywhere: the map and a menu (the map, the curriculum, the
-  Spellbook, the party, the guidebook, Settings, leaving a conversation, the other places, back to the title); the
+  Spellbook, the party, Settings, the game guide, leaving a conversation, the other places, back to the title); the
   road's map opens over a conversation, and walking off from it leaves the conversation unfinished. Ta Prohm and The
   Kiln are under the menu's "Other places". `node client/scripts/title-check.mjs [outDir] [phone|desktop]` plays it.
   From round 176 the camera goes from one site to another along the shortest walk over the ways (`graph.route`),
   on a line smoothed in plan and in height (`client/src/scene/roadPath.js`); `node client/scripts/travel-check.mjs`
   measures it in headless Chromium.
-  From round 157 there is a guidebook: `content/narration/guidebook.yaml` holds its entries (a title, a text and
-  the event that enters each), a save keeps the entries a learner has under `guidebook`, `GET /api/guidebook` lists
-  them and `POST /api/guidebook/read` marks them read. A new entry is told on the card of the place where it was
-  entered, and the top bar's "?" opens the guidebook (from round 175 its menu's Guidebook row does).
-  `node client/scripts/guidebook-check.mjs` plays it.
+  The guidebook of round 157 was removed on 2026-12-06 (the owner); the menu's "Game guide" answers questions about
+  the game from its code (`server/src/guide/`). The cards that explain the breathing and Word Pop the first time are
+  kept in `client/src/intros.js`, shown once per save slot.
   From round 158 deep truths about the world exist only in the language being learned:
   `content/languages/<code>/lore/truths.yaml` holds the pack's untranslatable texts (no field for a translation),
   a passage sets one with `{truth:<id>}`, and the server sends it as a segment of the kind `truth`, which the client
-  shows in turmeric with nothing to tap. The guidebook explains the colour once ("Turmeric text") and keeps the
-  passages found. What each text says is in `parallang_obsidian/Understood Later.md`, which the game does not read.
+  shows in turmeric with nothing to tap. What each text says is in `parallang_obsidian/Understood Later.md`, which the game does not read.
   `node client/scripts/turmeric-check.mjs` plays it.
   From round 159 an encounter may have a `revelation` (`{ text }`, in the form of a written passage): what its
   character utters once the encounter is completed. The narrator tells it in the finished conversation, before the
-  last word, and the guidebook keeps it. Marginalia, Bambieshart and Errata have one each.
+  last word, and the save keeps it as told. Marginalia, Bambieshart and Errata have one each.
   `node client/scripts/revelation-check.mjs` plays Bambieshart's.
   From round 160 the endless landscape has biomes (`BIOMES` in `server/src/road/terrain.js`: jungle, woodland,
   steppe; the road always starts in the jungle), and what was called a point's biome (shore, meadow, forest, …) is
@@ -430,7 +427,7 @@ it calls Claude through the owner's subscription (the `claude-cli` adapter).
   when the road is open (always: round 195 removed the "Tree models" setting), and the five chunks of ground nearest the camera take
   their trees from it (`aesthetic/src/scene/models.js`). `node client/scripts/models-check.mjs` plays it.
   From round 163, when the journey shown is a hundred walks or more, the narrator remarks on it (the passage
-  `journey_random_walk`, which also enters the guidebook's "The long way round") and the map shows a chart of the
+  `journey_random_walk`) and the map shows a chart of the
   voyage of Odysseus beside the remark, drawn from `content/world/odyssey.yaml`
   (`client/src/components/OdysseyChart.jsx`). `node client/scripts/journey-check.mjs <outDir> 120` plays it.
   From round 165 the chart has a real map under it and is drawn as an old sea chart: the coast is Natural Earth's

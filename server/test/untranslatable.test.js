@@ -1,6 +1,6 @@
 // Round 158 (issue #4): deep truths about the world exist only in the language being learned. They are set into the
 // narrator's written passages as spans of their own kind; the server holds no translation of them, sends none and
-// offers no hint; the guidebook explains the colour once and keeps the passages for a later reading.
+// offers no hint. (The guidebook, which explained the colour, was removed on 2026-12-06.)
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { cp, mkdtemp, rm, writeFile } from 'node:fs/promises';
@@ -87,7 +87,7 @@ test('a harder text waits for its stage, and a passage may wait for a number of 
   }
 });
 
-test('on the road: the first forest after two conversations tells the text; the guidebook explains the colour and keeps the passage', async (t) => {
+test('on the road: the first forest after two conversations tells the text and keeps it as told', async (t) => {
   const { runtime, learnerId } = await roadRuntime(t);
   await road(runtime, learnerId);
   let found = null;
@@ -101,19 +101,12 @@ test('on the road: the first forest after two conversations tells the text; the 
   const span = found.road.narration.segments.find((segment) => segment.kind === 'truth');
   assert.ok([...it.truths.values()].some((truth) => truth.text === span.text));
   assert.equal(span.lang, 'it-IT');
-  // The guidebook's entry for the colour was entered with it, unread.
-  assert.ok(found.guidebook.unread.some((entry) => entry.id === 'turmeric_text'));
-  assert.match(found.guidebook.unread.find((entry) => entry.id === 'turmeric_text').segments[0].text, /^Turmeric coloured text cannot be translated\./);
-  // And the guidebook keeps the passage, to be read again later.
-  const book = (await api(runtime, '/api/guidebook', { learnerId })).data.guidebook;
-  assert.deepEqual(book.fragments.map((fragment) => fragment.id), [found.road.narration.id]);
-  assert.deepEqual(book.fragments[0].segments, found.road.narration.segments);
-  assert.ok(Number.isFinite(Date.parse(book.fragments[0].at)));
+  assert.ok(Object.hasOwn((await runtime.storage.load(learnerId)).told, found.road.narration.id));
   // Nothing the learner was sent holds a translation of it.
-  assert.doesNotMatch(JSON.stringify([found, book]), /wake of a stitch|not a road|a thread passes|is a knot/i);
+  assert.doesNotMatch(JSON.stringify(found), /wake of a stitch|not a road|a thread passes|is a knot/i);
 });
 
-test('a dungeon: the library\'s lintel holds a text, and a walk there keeps it for the guidebook', async (t) => {
+test('a dungeon: the library\'s lintel holds a text, and a walk there keeps it as told', async (t) => {
   const runtime = await createRuntime({ language: 'it' });
   t.after(runtime.close);
   const { learnerId } = await runtime.service.createOrRecoverLearner();
@@ -124,9 +117,8 @@ test('a dungeon: the library\'s lintel holds a text, and a walk there keeps it f
   assert.equal(moved.status, 200);
   assert.equal(moved.data.narration.id, 'ta_prohm_library');
   assert.deepEqual(moved.data.narration.segments.at(-1), { text: it.truths.get('roots_and_roads').text, kind: 'truth', lang: 'it-IT' });
-  assert.ok(moved.data.guidebook.unread.some((entry) => entry.id === 'turmeric_text'));
-  const book = (await api(runtime, '/api/guidebook', { learnerId })).data.guidebook;
-  assert.deepEqual(book.fragments.map((fragment) => fragment.id), ['ta_prohm_library']);
+  assert.equal(moved.data.guidebook, undefined);
+  assert.ok(Object.hasOwn((await runtime.storage.load(learnerId)).told, 'ta_prohm_library'));
 });
 
 test('a pack with texts must have every one a passage names; a pack with none plays without those passages', async (t) => {

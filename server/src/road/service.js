@@ -57,7 +57,7 @@ import { BIOMES, hash, createTerrain } from './terrain.js';
 import { GRAPH, graphFor, parseNodeId, spacingOf } from './graph.js';
 import { placeName } from './characters.js';
 import { ROAD_PLACE, buildRoadDefinition, describeActivity, isDescent, isFinale, isLed, legacyDungeonFor, legacyGateFor, objectivesOf } from './encounters.js';
-import { entriesFor, selectPassage } from '../narration.js';
+import { selectPassage } from '../narration.js';
 import { PACING, composeCheckpoint, composeGatePart, composeLevelGatePart, composeReview, composeUnit, emptyProgress, finished, jumpProgress, nextGate, overview, plan, position, record, scoreOf, stageAt, stageLabel, stageRose, streamlineProgress } from './pacing.js';
 import { PULL, pullKey, withPulls } from './pulls.js';
 import { eggDefinition, eggDungeon, eggFinished, eggPart, eggSites, eggSpot, eggsOf, isMountain, settleEggs } from './eggs.js';
@@ -556,7 +556,6 @@ export const roadMethods = {
       },
       curriculum: overview(curriculum, road.progress),
       progression: this.progression(envelope),
-      guidebook: this.guidebookNote(envelope), // round 157
     };
   },
 
@@ -614,8 +613,8 @@ export const roadMethods = {
   // Round 161 (issue #9): the whole journey: every site walked to, in order, as node ids. Asked for apart from the
   // road's view, which is sent after every answer and walk and would carry it each time.
   // Round 163 (issue #13): asking for it is the map's "Show Journey so far". Once the journey is a hundred walks
-  // long the narrator remarks on it (a written passage, told each time it is shown), and the first time that
-  // enters a guidebook entry; only then is anything written.
+  // long the narrator remarks on it (a written passage, told each time it is shown); the first time, it is saved as
+  // told, and only then is anything written.
   async getRoadWalk(learnerId) {
     const envelope = await this.loadEnvelope(learnerId);
     const view = (from) => {
@@ -624,23 +623,21 @@ export const roadMethods = {
       const passage = selectPassage(this.content.passages ?? [], event, { told: from.told ?? {} });
       return { road, passage };
     };
-    const answer = (from, { road, passage }) => ({
+    const answer = ({ road, passage }) => ({
       walk: { seed: road.seed, nodes: road.walk, hops: road.hops, kept: road.walk.length },
       narration: passage ? this.toldView(passage.id) : null,
-      guidebook: this.guidebookNote(from),
     });
     const first = view(envelope);
-    const fresh = first.passage && (!Object.hasOwn(envelope.told ?? {}, first.passage.id) || entriesFor(this.content.guide ?? [], { event: 'journey_remarked' }, envelope.guidebook ?? {}).length > 0);
-    if (!fresh) return answer(envelope, first);
+    const fresh = first.passage && !Object.hasOwn(envelope.told ?? {}, first.passage.id);
+    if (!fresh) return answer(first);
     return this.serialized(learnerId, async () => {
       const staged = clone(await this.loadEnvelope(learnerId));
       const again = view(staged);
       if (again.passage) {
         this.tell(staged, { event: 'journey_shown', hops: again.road.hops });
-        this.enterGuide(staged, { event: 'journey_remarked' });
         await this.storage.save(staged);
       }
-      return answer(staged, again);
+      return answer(again);
     });
   },
 

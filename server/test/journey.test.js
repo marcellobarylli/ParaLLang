@@ -90,15 +90,13 @@ test('the walk needs a learner', async (t) => {
 });
 
 // Round 163 (issue #13): the narrator remarks on a long journey when it is shown whole.
-test('a journey under a hundred walks is shown without a word; from a hundred the narrator remarks on it, and the guidebook gains an entry once', async (t) => {
+test('a journey under a hundred walks is shown without a word; from a hundred the narrator remarks on it, and it is saved as told once', async (t) => {
   const { runtime, learnerId } = await roadRuntime(t);
   let view = (await road(runtime, learnerId)).data.road;
-  await api(runtime, '/api/guidebook/read', { learnerId, method: 'POST', body: {} }); // "The road" is read
   for (let n = 0; n < 99; n += 1) view = (await walkOn(runtime, learnerId)).road;
   assert.equal(view.hops, 99);
   const quiet = (await walkOf(runtime, learnerId)).data;
   assert.equal(quiet.narration, null);
-  assert.ok(!quiet.guidebook.unread.some((entry) => entry.id === 'the_long_way_round'));
   assert.equal(Object.hasOwn((await runtime.storage.load(learnerId)).told ?? {}, 'journey_random_walk'), false);
   view = (await walkOn(runtime, learnerId)).road;
   assert.equal(view.hops, 100);
@@ -107,14 +105,12 @@ test('a journey under a hundred walks is shown without a word; from a hundred th
   assert.equal(remarked.walk.nodes.length, 101);
   assert.equal(remarked.narration.id, 'journey_random_walk');
   assert.match(remarked.narration.segments[0].text, /^You unroll the whole of it\. It does not look like a journey\./);
-  assert.ok(remarked.guidebook.unread.some((entry) => entry.id === 'the_long_way_round'));
   const save = await runtime.storage.load(learnerId);
   assert.ok(Object.hasOwn(save.told, 'journey_random_walk'));
-  assert.equal(save.guidebook.the_long_way_round.read, false);
   // Shown again: the remark again, and nothing more is written.
-  const at = save.guidebook.the_long_way_round.at;
+  const at = save.told.journey_random_walk;
   const again = (await walkOf(runtime, learnerId)).data;
   assert.equal(again.narration.id, 'journey_random_walk');
-  assert.equal((await runtime.storage.load(learnerId)).guidebook.the_long_way_round.at, at);
+  assert.equal((await runtime.storage.load(learnerId)).told.journey_random_walk, at);
 });
 

@@ -58,7 +58,7 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .settings-open .dock { visibility: hidden; }
 .card { width: min(560px, 100%); background: var(--panel); border: 2px solid; border-color: var(--hi) var(--lo) var(--lo) var(--hi); border-bottom: 0; box-shadow: 0 0 0 1px #000; padding: 1rem 1.1rem calc(max(1.1rem, env(safe-area-inset-bottom)) + var(--bottom-gap, 0px)); display: grid; gap: .6rem; }
 /* Round 158: a card is never taller than the screen under the top bar; a long one scrolls inside. (A card with the
-   narrator's passage, a guidebook entry and a long description of a character was taller than a phone.) */
+   narrator's passage and a long description of a character was taller than a phone.) */
 .card { max-height: calc(100vh - 4.4rem); max-height: calc(100dvh - 4.4rem); overflow-y: auto; overscroll-behavior: contain; }
 .card h1, .card h2, .card p { margin: 0; }
 .card h1 { color: var(--gold); letter-spacing: .14em; font-size: 1.8rem; text-shadow: 2px 2px 0 #000; }
@@ -121,7 +121,7 @@ button:disabled { cursor: not-allowed; opacity: .55; }
   .hud-title span { display: none; }
   .pips { grid-area: pips; margin: 0; gap: .25rem; }
   .pips li { width: 9px; height: 9px; }
-  /* Round 157: a fourth button (the guidebook) shares the row, so each gives up a little. */
+  /* Round 157: four buttons share the row, so each gives up a little. */
   .hud nav { grid-area: nav; gap: .2rem; }
   .hud nav .secondary-button { padding: .5rem .32rem; font-size: .8rem; }
   .hud nav .due-badge { margin-left: .2rem; min-width: 1.15rem; }
@@ -220,23 +220,9 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .objective-card small, .protected-note, small { color: var(--dim); }
 .npc-message { margin: 1rem 0 1.5rem; }
 .narrative { color: #b9bbb4; font-style: italic; line-height: 1.55; }
-/* Round 157: the guidebook: its panel, the note of a new entry on a card, and its button's mark. */
-.guidebook { max-width: 46rem; margin: 0 auto; padding: 1rem; }
-.guide-list { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: .8rem; }
-.guide-entry { padding: .7rem .9rem; background: rgb(34 36 35 / .8); border: 2px solid; border-color: var(--hi) var(--lo) var(--lo) var(--hi); }
-.guide-entry h3 { margin: 0 0 .3rem; color: var(--gold); font-size: 1rem; letter-spacing: .05em; text-transform: uppercase; display: flex; align-items: center; gap: .6rem; }
-.guide-entry .narration, .guide-note .narration { margin: 0; }
-.guide-note { margin: .2rem 0 .7rem; padding: .55rem .7rem; border-left: 3px solid var(--gold); background: rgb(0 0 0 / .28); display: grid; gap: .35rem; }
-.guide-note strong { color: var(--gold); letter-spacing: .05em; text-transform: uppercase; font-size: .85rem; }
-.guide-note small { color: #b9bbb4; }
-.hud nav .guide-button { position: relative; min-width: 2rem; padding-left: .35rem; padding-right: .35rem; }
-.guide-badge { position: absolute; top: -.35rem; right: -.35rem; margin: 0; min-width: 1.1rem; height: 1.1rem; font-size: .7rem; }
 /* Round 158 (issue #4): untranslatable text. Turmeric, upright in the italic narration, and not selectable into a
    translator by a slip of the thumb. */
 .narration-truth { color: #e8a317; font-style: normal; font-weight: 600; letter-spacing: .01em; text-shadow: 1px 1px 0 #000, 0 0 6px rgb(232 163 23 / .25); }
-.guide-fragments { margin-top: 1.4rem; }
-.guide-fragments > h3 { margin: 0; color: #e8a317; font-size: 1rem; letter-spacing: .05em; text-transform: uppercase; }
-.guide-fragments > p { margin: .2rem 0 0; color: #b9bbb4; }
 /* Round 159 (issue #7): what a character utters after the conversation: the narrator's line and the text, set off. */
 .revelation { margin: .8rem .9rem; padding: .8rem .9rem; border: 1px solid rgb(232 163 23 / .45); border-left: 3px solid #e8a317; background: rgb(0 0 0 / .32); }
 .revelation .narration { margin: 0; }

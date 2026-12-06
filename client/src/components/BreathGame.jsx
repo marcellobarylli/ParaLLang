@@ -244,8 +244,8 @@ export default function BreathGame({ ready, onDone, frames = null }) {
 }
 
 /**
- * The few words before the first breathing of a game: the guidebook's entry on it (`entry` is the server's
- * { title, segments }), told once. `onBegin` starts the breathing.
+ * The few words before the first breathing (or Word Pop) of a game: its card (`entry` is { id, title, segments },
+ * intros.js), shown once. `onBegin` starts the game.
  */
 export function BreathIntro({ entry, onBegin }) {
   return (
@@ -253,7 +253,6 @@ export function BreathIntro({ entry, onBegin }) {
       <div className="breath-intro-card">
         <strong>{entry.title}</strong>
         <Narration narration={entry} />
-        <small>Entered in your guidebook.</small>
         <button type="button" className="primary-button big-button" onClick={onBegin} autoFocus>Begin</button>
       </div>
     </div>

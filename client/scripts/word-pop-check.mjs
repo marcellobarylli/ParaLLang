@@ -173,11 +173,9 @@ await first.run(async ({ page, check, shot, arrived, tap, runtime }) => {
   check(await select.evaluate((node) => node.value) === 'pop', 'Settings: "While you wait" reads Word Pop');
   check(JSON.stringify(await select.evaluate((node) => [...node.options].map((option) => option.textContent))) === JSON.stringify(['Word Pop', 'Meditation', 'Space Invaders', 'Nothing']), 'the dropdown offers Word Pop, Meditation, Space Invaders and Nothing');
   await shot('08-settings');
-  // Round 238: the card's words are entered in the guidebook, as read, and no longer offered for the next wait.
-  const learnerId = await page.evaluate(() => window.__parallang.store.getState().learnerId);
-  const saved = (await runtime.storage.load(learnerId)).guidebook?.word_hockey;
-  const ahead = await page.evaluate(() => (window.__parallang.store.getState().guideNote?.ahead ?? []).map((entry) => entry.event));
-  check(saved?.read === true && !ahead.includes('pop_wait'), `"Word Hockey" is in the guidebook, read, and not told again (ahead: ${ahead.join(', ') || 'nothing'})`);
+  // Round 238: the card is told once in a save slot (intros.js), and not offered for the next wait.
+  const told = await page.evaluate(() => window.__parallang.store.getState().introsTold);
+  check(told.includes('pop_wait'), `"Word Hockey" is told once and not again (told: ${told.join(', ') || 'nothing'})`);
 });
 }
 

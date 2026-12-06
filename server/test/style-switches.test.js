@@ -77,13 +77,10 @@ test('a style guide without the new parts plays as before whatever the switches 
   assert.equal(voice.minimalist, null);
 });
 
-test('the request\'s header reaches the prompts, and minimalist does not enter "The road" in the guidebook', async (t) => {
+test('the request\'s header reaches the prompts', async (t) => {
   const { runtime, learnerId, provider } = await roadRuntime(t, { streamlined: true });
   const headers = { [STYLE_HEADER]: 'minimalist plain' };
-  const view = (await api(runtime, '/api/road', { learnerId, headers })).data;
-  assert.equal(view.guidebook.count, 0, 'the road\'s first step enters nothing');
-  const save = await runtime.storage.load(learnerId);
-  assert.deepEqual(Object.keys(save.guidebook ?? {}), []);
+  assert.equal((await api(runtime, '/api/road', { learnerId, headers })).status, 200);
   const before = provider.calls.length;
   const started = await api(runtime, '/api/encounter/start', { learnerId, method: 'POST', body: { road: true }, headers });
   assert.equal(started.status, 200);
@@ -92,10 +89,9 @@ test('the request\'s header reaches the prompts, and minimalist does not enter "
   assert.doesNotMatch(system, /Pratchett/);
 });
 
-test('without the header the road\'s first step still enters "The road"', async (t) => {
+test('without the header the prompts are narrated and absurdist', async (t) => {
   const { runtime, learnerId, provider } = await roadRuntime(t, { streamlined: true });
-  const view = (await road(runtime, learnerId)).data;
-  assert.deepEqual(view.guidebook.unread.map(({ id }) => id), ['the_road']);
+  await road(runtime, learnerId);
   const before = provider.calls.length;
   await startHere(runtime, learnerId);
   const system = provider.calls.slice(before).find((call) => call.messages?.[0]?.role === 'system')?.messages[0].content ?? '';

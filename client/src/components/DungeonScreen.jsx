@@ -30,7 +30,7 @@ import PartyPanel, { inParty } from './PartyPanel.jsx';
 import { dockInsets } from '../scene/insets.js';
 import { ROAD_NAME } from '../atlas.js';
 import Narration, { hasNarration } from './Narration.jsx';
-import Guidebook, { GuideNote } from './Guidebook.jsx';
+import { introAhead } from '../intros.js';
 import { chatKeyOf, siteStatesOf } from '../stores/gameStore.js';
 import { voidKey } from '../stores/roadSlice.js';
 import { withSpot } from '../dungeonModel.js';
@@ -188,7 +188,6 @@ function TitleScreen({ state, gate = 'open' }) {
 function GameMenu({ state, onClose, onMap, mapLabel: mapName, leave, onLeave, onGuide = null, onMinigames = null }) {
   const onRoad = state.mode === 'road';
   const atTitle = !onRoad && state.phase === 'attract';
-  const unread = state.guideNote?.unread?.length ?? 0;
   const go = (action) => () => { onClose(); action(); };
   const canTitle = !atTitle && !state.isLoading && (onRoad || ['world', 'overview', 'site', 'victory'].includes(state.phase) || (state.phase === 'encounter' && state.encounter?.state !== 'ongoing'));
   return (
@@ -204,7 +203,6 @@ function GameMenu({ state, onClose, onMap, mapLabel: mapName, leave, onLeave, on
           {onMinigames && <li><button type="button" onClick={go(onMinigames)} disabled={state.isLoading || state.breathingNow}>Minigames <small>Play any of them</small></button></li>}
           <li><button type="button" onClick={go(state.openSpellbook)}>Spellbook {state.spellbook.dueCount > 0 && <span className="due-badge">{state.spellbook.dueCount} due</span>}</button></li>
           {!onRoad && !atTitle && <li><button type="button" onClick={go(state.openParty)}>Party <span className="due-badge" aria-label={`${state.party.length} in your party`}>{state.party.length}</span></button></li>}
-          <li><button type="button" onClick={go(state.openGuidebook)}>Guidebook {unread > 0 && <span className="due-badge">{unread} new</span>}</button></li>
           <li><button type="button" onClick={go(state.openSettings)}>Settings</button></li>
           {onGuide && <li><button type="button" onClick={go(onGuide)}>Game guide <small>Ask about the game</small></button></li>}
           {state.openSlots && <li><button type="button" onClick={go(state.openSlots)}>Save slots <small>Slot {state.slot}</small></button></li>}
@@ -460,7 +458,6 @@ function SiteCard({ state, sites, site }) {
       </header>
       {/* Round 156: what the narrator says of this site (2026-12-05: not in minimalist mode). */}
       {!minimalistOn(state.display) && <Narration narration={state.narration} />}
-      <GuideNote note={state.guideNote} onOpen={state.openGuidebook} />
       {status.cleared && site.saveable && (inParty(state.party, site.encounterId)
         ? <p className="party-note" role="status">{name} is in your party.</p>
         : <button type="button" className="secondary-button" onClick={() => state.recruit(site.encounterId)} disabled={state.recruiting}>Invite {name} to your party</button>)}
@@ -537,14 +534,14 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
   // Round 214 (a setting, on unless switched off; it replaces round 203's game): the wait for a reply is breathed
   // through. From the moment an answer is sent the panel's text fades, the panel turns more see-through and a slow
   // breath is drawn over it (BreathGame.jsx). The reply that arrives under it waits: it is shown, read aloud and
-  // followed only once the breathing has ended, on a breath out. The first time in a game, the guidebook's entry on
-  // it is told first ('telling'), and entered.
+  // followed only once the breathing has ended, on a breath out. The first time in a game, its card (intros.js) is
+  // shown first ('telling').
   // Round 227: Settings' "While you wait" also offers round 203's game ('invaders': WaitGame.jsx, one life); the
-  // same rules hold for it: the reply waits under it and is shown once it has gone. It has no guidebook entry.
+  // same rules hold for it: the reply waits under it and is shown once it has gone. It has no card.
   // Round 228: and Word Pop ('pop': WordPop.jsx), the default, played with the Spellbook's words; with too few of them
   // the meditation is played instead.
-  // Round 238 (the owner): the first Word Pop of a game is told first too, by its guidebook entry ("Word Hockey"),
-  // on the same card as the meditation's ('pop-telling'), and entered.
+  // Round 238 (the owner): the first Word Pop of a game is told first too, by its card ("Word Hockey"), in the same
+  // frame as the meditation's ('pop-telling').
   // 2026-12-05 (the owner): and the 3D Word Pop ('throw': WordThrow.jsx, scene/wordThrow.js), an experiment switched on in
   // Settings, played in a duel at the character itself; where it cannot be (too few words, nobody to throw at), Word Pop.
   // 2026-12-05 (the owner): and Word Slash ('slash': WordSlash.jsx, scene/wordSlash.js), a choice of "While you wait",
@@ -560,9 +557,9 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
   useEffect(() => {
     if (lineKey && breathingWanted) state.prefetchWaitWords?.(); // every wait is a game of words now (2026-12-06)
   }, [lineKey]);
-  const breathEntry = state.guideNote?.ahead?.find((entry) => entry.event === 'breath_wait') ?? null;
-  const popEntry = state.guideNote?.ahead?.find((entry) => entry.event === 'pop_wait') ?? null;
-  const toldRef = useRef(null); // the entry while it is being told (the store stops offering it once it is entered)
+  const breathEntry = introAhead(state, 'breath_wait');
+  const popEntry = introAhead(state, 'pop_wait');
+  const toldRef = useRef(null); // the card while it is shown (the store stops offering it once it is told)
   const startBreath = () => {
     if (!breathingWanted) return;
     // 2026-12-05 (the owner): a follower of the void is no duel; its wait is always Word Pop (Word Hockey).
@@ -571,14 +568,14 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
     const mode = encounter?.road?.kind === 'void' ? 'pop' : classEntry(state.heroClass).game;
     if (mode === 'throw' && encounter?.duel && throwRef?.current) { setBreath('throw'); return; }
     if (mode === 'slash' && encounter?.duel && slashRef?.current) { setBreath('slash'); return; }
-    // Word Pop: its first game is told first, by its guidebook entry ("Word Hockey").
-    if (popEntry) { toldRef.current = popEntry; setBreath('pop-telling'); state.enterGuide?.('pop_wait'); return; }
+    // Word Pop: its first game is told first, by its card ("Word Hockey").
+    if (popEntry) { toldRef.current = popEntry; setBreath('pop-telling'); state.tellIntro?.('pop_wait'); return; }
     setBreath('pop');
   };
   const meditate = () => {
     toldRef.current = breathEntry;
     setBreath(breathEntry ? 'telling' : 'breathing');
-    if (breathEntry) state.enterGuide?.('breath_wait');
+    if (breathEntry) state.tellIntro?.('breath_wait');
   };
   // A request that fails ends the breathing as a reply does; its message waits with it (the screen shows none while
   // `breathingNow` is set).
@@ -802,15 +799,15 @@ function VictoryCard({ state }) {
 // Round 216: the breathing played over the walk to the next site, with the same rules as the wait for a reply (at
 // least three breaths, more while the conversation there is still being written, always ending on a breath out). It
 // starts with the walk; the conversation opens once it has ended (roadSlice.js `roadBreathed`). The first time in a
-// game, the guidebook's entry on it is told first.
+// game, its card is shown first.
 function RoadBreath({ state }) {
   // Round 227: chosen when the walk starts. Round 231: it is played only when "While you wait" is Meditation or Space
   // Invaders (roadSlice.js `walkBreathed`); Word Pop leaves the walk alone.
   const [invaders] = useState(() => state.display?.waitMode === 'invaders');
-  const entry = invaders ? null : state.guideNote?.ahead?.find((item) => item.event === 'breath_wait') ?? null;
+  const entry = invaders ? null : introAhead(state, 'breath_wait');
   const toldRef = useRef(entry);
   const [stage, setStage] = useState(entry ? 'telling' : 'breathing');
-  useEffect(() => { if (entry) state.enterGuide?.('breath_wait'); }, []);
+  useEffect(() => { if (entry) state.tellIntro?.('breath_wait'); }, []);
   useEffect(() => { state.setBreathingNow?.(true); return () => state.setBreathingNow?.(false); }, []);
   const ready = (state.roadArrived && !state.encounterLoading) || Boolean(state.roadError);
   return (
@@ -1098,7 +1095,7 @@ export default function DungeonScreen({ useStore, speech = browserSpeech(), ambi
     : !onRoad && inEncounter && ongoing ? ['Leave the conversation', state.leaveConversation]
     : inParty_ && ongoing ? ['Leave the conversation', state.leaveParty] : [null, null];
   const descending = onRoad && Boolean(state.road) && state.roadArrival === 'arrive' && !state.roadArrived && !state.roadError;
-  const badge = (state.spellbook.dueCount ?? 0) + (state.guideNote?.unread?.length ?? 0);
+  const badge = state.spellbook.dueCount ?? 0;
   const panelBack = roadTalking ? `Back to ${state.encounter?.character?.name ?? 'the conversation'}` : 'Back to the road';
 
   return (
@@ -1173,7 +1170,6 @@ export default function DungeonScreen({ useStore, speech = browserSpeech(), ambi
       {state.view !== 'dialogue' && (
         <div className="overlay">
           {state.view === 'party' && <PartyPanel party={state.party} sites={dungeon.sites} held={held} starting={state.partyStarting} canTalk={canTalk} isLoading={state.isLoading || state.travelling} onTalk={state.talkTo} onReturn={state.returnToDialogue} returnLabel={returnLabel} />}
-          {state.view === 'guidebook' && <Guidebook guidebook={state.guidebook} onReturn={state.returnToDialogue} returnLabel={returnLabel} />}
           {state.view === 'spellbook' && <Spellbook spellbook={spellbook} language={state.language} isLoading={state.isLoading} onReview={state.startReview} onReturn={state.returnToDialogue} returnLabel={returnLabel} />}
           {state.view === 'review' && <ReviewPanel
             key={state.reviewChallenge?.id ?? 'result'}
