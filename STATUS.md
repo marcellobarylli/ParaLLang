@@ -34,6 +34,33 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-12-06: the duel's block is the three objectives, then any statement (the owner, no round)
+
+Strict checking on the road cost hearts for requirements the player could not see: each point of the character's line
+left unanswered (`line_points`) cost a heart. That rule is gone. The duel's turn (`duelTurn` in
+`server/src/learning-service.js`) now judges only the conversation's first three objectives, the ones shown at the
+start (`DUEL_OBJECTIVES`):
+
+- **While any of the three is open.** The answer blocks when all three are met, in Italian or in English. Each one
+  still not met costs a heart, every turn, so an answer that meets none of three costs all three hearts. One met in
+  Italian primes a critical. Met in English (the judge's `attempted`, now "done in any language"), an objective closes
+  as corrected: half in the score, no words for the Spellbook.
+- **Once all three are met.** Any statement of the player's own blocks, and none costs a heart (`stated` in the
+  judge's reply). One in Italian (`stated_in_language`) primes a critical.
+- **The attack is as before.** A question strikes for a heart. A question in Italian with a critical primed strikes
+  twice. A blow that gets through spends the prime.
+
+The judge's prompt (`prompts/language/grading_duel.txt`) and schema (`duelGradingResponseSchema`) lose `line_points`,
+`answered_line` and `answered_in_language` and gain `stated` and `stated_in_language`. The narrator is told which
+objectives are still not done and leads the player towards them without giving the answer. The rules line under the
+objectives says the same (`DuelHearts` in `client/src/components/DialoguePanel.jsx`). Light checking is unchanged.
+
+Tests pass (server 779, client 595, aesthetic 155, mobile 320). `duel-check`, `duel-gate-check`, `word-throw-check`,
+`word-slash-check` and `ninja-check` report no problems. `duel-gate-check` had looked for a banner removed earlier
+the same day; it now reads the keeper's hearts. `gate-check`, `gate-strict-check`, `wait-game-check`,
+`exchange-check` and `beginner-check` stop on a timeout, the same before this change. Not seen on a phone. **Merged to
+`main` and deployed** on the owner's word.
+
 ## Addendum 2026-12-06: the Ninja's hit as seen, criticals in one motion, the demo's class games, a gate won at 0 hearts (the owner, no round)
 
 - **No flash before Turn Results.** The conversation panel stays hidden from the game's end until Turn Results

@@ -35,18 +35,18 @@ export class RoadProvider extends PassingProvider {
       const passed = said && !this.spoil.has(objective.id);
       return { objective_id: objective.id, passed, attempted: said, feedback: passed ? `Passed ${objective.id}.` : `Keep working on ${objective.id}.`, vocabulary_evidence: passed ? evidence : [] };
     });
-    // 2026-12-05: the duel's judge. An objective said is met. An answer with English words in it is in English; one
-    // meeting an objective, or with letters and no English, answers the line in Italian; "yes", "no", "I" or "my"
-    // answer it in English. An interrogative word, or a question mark, asks a question, in the answer's language.
+    // 2026-12-05: the duel's judge. An objective said is met (and done). An answer with English words in it is in
+    // English; letters and no English make a statement in Italian; "yes", "no", "I" or "my" one in English, which also
+    // does every objective in English (2026-12-06). An interrogative word, or a question mark, asks a question, in the
+    // answer's language.
     if (/sword duel fought with words/.test(system)) {
       const english = /\b(the|is|not|you|I|my|yes|no|what|where|how|who|why)\b/i.test(answer);
       const asked = /\?|\b(come|dove|quando|perch[eé]|chi|cosa|quanto|quale|what|where|how|who|why|and you)\b/i.test(answer);
       const inLanguage = results.some((result) => result.attempted) || (!english && /\p{L}{2,}/u.test(answer));
+      const statedInEnglish = /\b(I|my|yes|no)\b/i.test(answer);
       return {
-        objective_results: results.map((result) => ({ ...result, met: result.attempted && !this.spoil.has(result.objective_id) })),
-        // An answer saying "altrove" leaves one point of the line unanswered.
-        line_points: [{ point: 'the first question', addressed: true }, { point: 'the second question', addressed: !/\baltrove\b/i.test(answer) }],
-        answered_line: inLanguage || /\b(I|my|yes|no)\b/i.test(answer), answered_in_language: inLanguage,
+        objective_results: results.map((result) => ({ ...result, met: result.attempted && !this.spoil.has(result.objective_id), attempted: result.attempted || statedInEnglish })),
+        stated: inLanguage || statedInEnglish, stated_in_language: inLanguage,
         asked_question: asked, question_in_language: asked && !english, question: asked ? answer : null,
         overall_feedback: 'Fixture assessment applied.', correction: null, correction_translation: null,
       };

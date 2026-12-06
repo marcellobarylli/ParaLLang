@@ -69,9 +69,10 @@ export const beginnerGradingResponseSchema = z.object({
   correction_translation: z.string().nullable(),
 }).strict();
 
-// 2026-12-05 (the owner): the duel's judge. Each objective is `met` by its meaning (slips allowed) besides the strict
-// `passed`; `answered_line` is the parry (the character's line answered in the target language) and `asked_question`
-// the player's attack, judged by the words, since dictation drops question marks. No objective is open once all are met.
+// 2026-12-05 (the owner): the duel's judge. Each objective is `met` in the language by its meaning (slips allowed)
+// besides the strict `passed`, and `attempted` when it is done in any language, English included. 2026-12-06 (the
+// owner): `stated` is any statement of the player's own (the block once every objective is met), and
+// `asked_question` the player's attack, judged by the words, since dictation drops question marks.
 export const duelGradingResponseSchema = z.object({
   objective_results: z.array(z.object({
     objective_id: z.string().min(1),
@@ -85,14 +86,8 @@ export const duelGradingResponseSchema = z.object({
       quality: z.number().int().min(0).max(5),
     }).strict()),
   }).strict()),
-  answered_line: z.boolean(),
-  // 2026-12-05 (the owner): every point the character's line raised, and whether the answer addressed it. Optional, so
-  // an assessment without it is judged as before (by `answered_line` alone).
-  line_points: z.array(z.object({
-    point: z.string().min(1),
-    addressed: z.boolean(),
-  }).strict()).optional(),
-  answered_in_language: z.boolean(),
+  stated: z.boolean(),
+  stated_in_language: z.boolean(),
   asked_question: z.boolean(),
   question_in_language: z.boolean(),
   question: z.string().nullable(),

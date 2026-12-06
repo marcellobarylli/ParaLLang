@@ -42,7 +42,8 @@ function ObjectiveContent({ encounter, language, beginner, light, weapon = 'swor
   );
 }
 
-// 2026-12-05 (the owner): how a blow is parried and struck, under the objectives. 2026-12-06 (the owner): the hearts
+// 2026-12-05 (the owner): how a blow is parried and struck, under the objectives. 2026-12-06 (the owner): the block is
+// the three objectives shown, then any statement. 2026-12-06 (the owner): the hearts
 // themselves are pinned to the top of the panel (PinnedHearts); the Ninja dodges and throws where the Knight blocks and
 // strikes.
 export function DuelHearts({ name, language, ongoing = true, weapon = 'sword' }) {
@@ -50,7 +51,7 @@ export function DuelHearts({ name, language, ongoing = true, weapon = 'sword' })
   const ninja = weapon === 'shuriken';
   return (
     <div className="duel-hearts">
-      <small className="duel-rules">{ninja ? '✴' : '⚔'} Answer {name} to {ninja ? 'dodge' : 'block'}; in {language?.name ?? 'the language'}, it primes a critical. Ask {name} a question to {ninja ? 'throw a shuriken' : 'strike'}; in {language?.name ?? 'the language'}, with a critical primed, it strikes twice. Each point of {name}'s line left unanswered costs a heart; the game while you wait, half a heart a side.</small>
+      <small className="duel-rules">{ninja ? '✴' : '⚔'} Do everything asked above to {ninja ? 'dodge' : 'block'}, in {language?.name ?? 'the language'} or in English; each one not done costs a heart. Once all of it is done, anything you say {ninja ? 'dodges' : 'blocks'}. What you say in {language?.name ?? 'the language'} primes a critical. Ask {name} a question to {ninja ? 'throw a shuriken' : 'strike'}; in {language?.name ?? 'the language'}, with a critical primed, it strikes twice. The game while you wait: half a heart a side.</small>
     </div>
   );
 }

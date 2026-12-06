@@ -423,16 +423,22 @@ test('a Word Pop encounter is finished like a conversation, and the road goes on
   expect(s().road.rails).toBeTruthy();
 });
 
-// 2026-12-05 (the owner): the duel, as the page plays it: every answer is an exchange. An answer that answers nothing
-// costs a heart; one in English blocks; one in Italian primes a critical, and a question in Italian then is a critical
-// (two hearts). 2026-12-06: the game's hit is half a heart.
-// A word thrown home in the 3D Word Pop costs the character one more heart.
-test('a duel on the road: a heart lost, a block in English, a thrown word, a critical, and the road goes on', async () => {
+// 2026-12-05 (the owner): the duel, as the page plays it: every answer is an exchange. 2026-12-06 (the owner): the
+// three objectives said block (in Italian, priming a critical); once they are, any statement blocks and an answer that
+// says nothing costs a heart; one in English blocks; one in Italian primes a critical, and a question in Italian then
+// is a critical (two hearts). The game's hit is half a heart.
+test('a duel on the road: a block, a heart lost, a block in English, a thrown word, a critical, and the road goes on', async () => {
   const server = createRoadServer({ duel: true });
   const { s } = await onTheRoad({ server });
   s().onRoadArrived();
   await s().roadTalk();
   expect(s().encounter.duel).toEqual({ hearts: { player: { left: 3, of: 3 }, foe: { left: 3, of: 3 } }, primed: false });
+  // The three said in Italian, and a question in Italian: blocked, primed and spent at once on a critical.
+  await s().sendMessage(server.fullAnswer(s().learnerId));
+  expect(s().assessment.duel).toMatchObject({ deflected: true, heartLost: false, inLanguage: true, struck: true, critical: true });
+  expect(s().encounter.duel.hearts.foe.left).toBe(1);
+  expect(s().encounter.duel.primed).toBe(false);
+  expect(s().encounter.openObjectives).toEqual([]);
   await s().sendMessage('...');
   expect(s().assessment.duel).toMatchObject({ deflected: false, heartLost: true, struck: false });
   expect(s().encounter.duel.hearts.player.left).toBe(2);
@@ -441,17 +447,14 @@ test('a duel on the road: a heart lost, a block in English, a thrown word, a cri
   expect(s().encounter.duel.primed).toBe(false);
   const beat = s().beat.id;
   await s().duelHit();
-  expect(s().encounter.duel.hearts.foe.left).toBe(2.5); // 2026-12-06 (the owner): the game's hit is half a heart
+  expect(s().encounter.duel.hearts.foe.left).toBe(0.5); // 2026-12-06 (the owner): the game's hit is half a heart
   expect(s().assessment.duel).toMatchObject({ hit: true, inLanguage: false });
   expect(s().beat.id).toBe(beat, 'a hit plays no exchange');
   await s().duelHit(); // one an answer
-  expect(s().encounter.duel.hearts.foe.left).toBe(2.5);
-  await s().sendMessage(`${server.fullAnswer(s().learnerId)} E tu, come stai?`);
-  // 2026-12-06 (the owner): a critical strikes twice: two hearts.
-  expect(s().assessment.duel).toMatchObject({ deflected: true, inLanguage: true, struck: true, critical: true, won: false });
   expect(s().encounter.duel.hearts.foe.left).toBe(0.5);
-  await s().sendMessage(`${server.fullAnswer(s().learnerId)} E tu, come stai?`);
-  expect(s().assessment.duel).toMatchObject({ deflected: true, struck: true, won: true });
+  // A statement in Italian primes, and its question in Italian is a critical.
+  await s().sendMessage('Sto bene. E tu, come stai?');
+  expect(s().assessment.duel).toMatchObject({ deflected: true, inLanguage: true, struck: true, critical: true, won: true });
   expect(s().encounter.state).toBe('resolved');
   expect(s().encounter.duel.hearts).toEqual({ player: { left: 2, of: 3 }, foe: { left: 0, of: 3 } });
   await vi.waitFor(() => expect(s().road.current).toBe(null));

@@ -1,8 +1,8 @@
 // 2026-12-05 (the owner): the encounter as a sword duel. The built client in headless Chromium at phone size, against
 // the server with a scripted judge (RoadProvider): the first conversation of the road is fought. The character holds a
-// sword and the player one in first person. No answer lets the character's blow through (a heart lost); an answer in
-// English blocks it, and a question in English strikes once; the answer in Italian primes a critical, and a question in
-// Italian lands it (two hearts), which beats the character.
+// sword and the player one in first person. An answer in English that does the three objectives blocks the blow, and a
+// question in English strikes once; with all three done, an answer that says nothing lets the blow through (a heart
+// lost); the full answer in Italian primes a critical, and a question in Italian lands it (two hearts).
 // 2026-12-06 (the owner): both sides' hearts are pinned to the top of the panel; what a turn cost blinks there three
 // times, then shows as lost. Later the same day: the answer's exchange is played again after the reply: "Turn Results"
 // flashes, the exchange is fought in the view with the panel away, then the hearts blink. A turn costs each side one
@@ -62,16 +62,16 @@ await game.run(async ({ page, check, shot, tap, say, runtime }) => {
     check(await page.locator('.duel-bar .heart.blinking').count() === 0, 'the blinking is over after three blinks');
   };
 
-  // No answer: the blow gets through.
+  // 2026-12-06 (the owner): the three objectives done in English block; a question in English strikes once.
+  await turn('I am fine, how are you', { foe: 1, struck: true });
+  check((await hearts()).some((label) => label === 'You: 3 of 3 hearts'), `no heart lost to the English answer (${(await hearts()).join(', ')})`);
+  check(/2 of 3/.test(await foe() ?? ''), `the character loses one heart (${await foe()})`);
+
+  // With all three done, an answer that says nothing: the blow gets through.
   await turn('...', { player: 1, deflected: false, picture: '02-heart-blinks' });
   check((await hearts()).some((label) => label === 'You: 2 of 3 hearts'), `then shown as lost (${(await hearts()).join(', ')})`);
 
-  // An answer in English blocks; a question in English strikes once.
-  await turn('I am fine, how are you', { foe: 1, struck: true });
-  check((await hearts()).some((label) => label === 'You: 2 of 3 hearts'), `no heart lost to the English answer (${(await hearts()).join(', ')})`);
-  check(/2 of 3/.test(await foe() ?? ''), `the character loses one heart (${await foe()})`);
-
-  // Two answers that answer nothing: the last hearts go, and the conversation is started again.
+  // Two more: the last hearts go, and the conversation is started again.
   await turn('...', { player: 1, deflected: false });
   await turn('...', { player: 1, deflected: false });
   await page.locator('.beaten-note').waitFor({ timeout: 5000 });
