@@ -44,7 +44,7 @@ export const AMBIENCE = Object.freeze({
   fadeIn: 4, // the start
   fadeOut: 1.5, // the stop
   levels: Object.freeze({ full: 0.14, duck: 0.045, mute: 0 }),
-  // Round 146: the weather of The Journey 2. Rain is filtered noise under the chords, as loud as it is heavy;
+  // Round 146: the weather of Journathan Returns. Rain is filtered noise under the chords, as loud as it is heavy;
   // thunder is a low rumble that swells and dies away.
   // Round 172: both are sound effects on a bus of their own (the Effects volume), and far quieter: a downpour peaks
   // at 0.035, under a fifth of what it was (1.4 × the music's 0.14), so the rain stays in the background.

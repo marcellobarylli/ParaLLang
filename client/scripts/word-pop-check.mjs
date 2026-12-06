@@ -186,7 +186,7 @@ if (RUN === 'road') {
   await road.run(async ({ page, check, shot, runtime, tap }) => {
     await road.open(); // a new game asks the learner's level first (round 216)
     await page.locator('.title-level input[type=radio]').first().check({ timeout: 60000 });
-    await tap(page.getByRole('button', { name: 'The Journey 2: Journathan Returns (again)' }));
+    await tap(page.getByRole('button', { name: 'Journathan Returns' }));
     await page.getByRole('button', { name: /^Talk to / }).waitFor({ timeout: 60000 });
     await tap(page.getByRole('button', { name: /^Talk to / }));
     await page.getByRole('textbox', { name: 'Your response' }).waitFor({ timeout: 60000 });

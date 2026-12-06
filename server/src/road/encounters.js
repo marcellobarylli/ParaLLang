@@ -1,4 +1,4 @@
-// Round 144: a conversation of The Journey 2 as the encounter engine plays it. An activity of the pacing
+// Round 144: a conversation of Journathan Returns as the encounter engine plays it. An activity of the pacing
 // (pacing.js: a lesson, a review, a repair or a checkpoint) and the character of the site (characters.js) are made
 // into a definition of the same shape as an authored encounter's ({ encounter, character, narrationEntries,
 // ambientEntries }), so starting, grading, hints, hearts, the Spellbook and spaced review all work unchanged.
@@ -13,7 +13,7 @@ import { PROPS, propFor, propSetting } from './props.js';
 
 export { endsLevel };
 
-export const ROAD_PLACE = Object.freeze({ id: 'the_long_way', name: 'The Journey 2: Journathan Returns (again)' });
+export const ROAD_PLACE = Object.freeze({ id: 'the_long_way', name: 'Journathan Returns' });
 // Round 255: where the conversation under the ground is, as the narrator is told it.
 export const HOLLOW_SCENE = Object.freeze({ name: 'a crack in one of the great trees', place: 'the cave under the world' });
 // Round 256: where the game's final conversation is held, after the B2 test: a broken piece of the road in the dark.

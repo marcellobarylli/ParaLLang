@@ -15,7 +15,7 @@ await game.run(async ({ page, check, shot }) => {
   await game.open();
   const level = page.locator('.title-level input[type=radio]').first();
   if (await level.count()) await level.check();
-  await page.getByRole('button', { name: 'The Journey 2: Journathan Returns (again)' }).click({ timeout: 60000 });
+  await page.getByRole('button', { name: 'Journathan Returns' }).click({ timeout: 60000 });
   await page.getByRole('button', { name: /^Talk to / }).waitFor({ timeout: 60000 });
   await page.waitForFunction(() => window.__parallangRoad?.boidStats?.boids > 0, null, { timeout: 30000 });
   const stats = await page.evaluate(() => window.__parallangRoad.boidStats);

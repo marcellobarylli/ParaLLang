@@ -12,8 +12,8 @@ pre-run commit; nothing here is frozen.
 
 ## Goal
 
-The endless road is called **The Journey 2: Journathan Returns (again)** wherever a player or a reader meets its
-name. It was The Long Way Home.
+The endless road is called **Journathan Returns** wherever a player or a reader meets its
+name. It was Journathan Returns.
 
 ## Design
 
@@ -33,8 +33,8 @@ off the right edge and over The Kiln's label. A name with a colon is set as two 
 No save is touched.
 
 **The documents** (`README.md`, `CLAUDE.md`, `docs/curriculum.md`, `docs/handoff.md`) use the new name and say once
-that it was The Long Way Home until round 152, so that the earlier rounds' records can still be found. **Comments in
-the code** say "The Journey 2". The earlier rounds' records and the status addenda keep the old name: they are a
+that it was Journathan Returns until round 152, so that the earlier rounds' records can still be found. **Comments in
+the code** say "Journathan Returns". The earlier rounds' records and the status addenda keep the old name: they are a
 record of their day.
 
 ## Tests

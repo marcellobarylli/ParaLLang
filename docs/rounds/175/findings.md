@@ -23,7 +23,7 @@ logic, at 390 × 844 and 1440 × 900, with pictures.
 | Web client tests | 300 of 300 (295 before; 5 new: the title's landscape and start, a road made elsewhere and an unreadable kept title, walking off a conversation, the camera's title and descent, the screen's title, menu and map in a conversation). 55 earlier tests changed: the old title's Enter and the top bar's buttons are in the menu, and a reload resumes a dungeon from the world map |
 | Server tests | 579 of 579 (1 new: the proposed seed; 3 changed for the reload) |
 | Aesthetic package tests | 95 of 95 |
-| Title on the screen | 154 to 293 ms after the page was asked for; its one button is The Journey 2; no Enter Ta Prohm or The Kiln |
+| Title on the screen | 154 to 293 ms after the page was asked for; its one button is Journathan Returns; no Enter Ta Prohm or The Kiln |
 | From above | 64 far-land tiles and the ground round the site built; 38 to 56 clouds below the camera ([phone](shots/02-title.jpg), [desktop](shots/desktop-02-title.jpg), [later](shots/03-title-later.jpg), [another weather](shots/04-title-storm-night.jpg)) |
 | Turning | 0.101 to 0.105 rad in 6 s (one turn in 360 s) |
 | Loaded behind the title | the road read and kept (`parallang.title`), made on the title's seed |

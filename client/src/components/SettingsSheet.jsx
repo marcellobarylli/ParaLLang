@@ -22,7 +22,7 @@ const TILT_ANSWERS = { denied: 'This browser refused access to the phone\'s moti
 // Round 125: "Tilt to look". Ticking the box is the tap from which the page may ask iOS for the phone's orientation.
 // Round 153: "Checking": strict (an answer is marked) or light (nothing is marked; the character works out what was meant).
 // Round 144: "Your save": when this browser last copied the save, a download of the copy as a file, and a file put back.
-// Round 173: "Streamlined": on The Journey 2, each unit is one conversation; finishing it completes the unit.
+// Round 173: "Streamlined": on Journathan Returns, each unit is one conversation; finishing it completes the unit.
 // Round 172: the sheet is in categories (Audio, Language and learning, Display and controls, Your save, Connection,
 // This build), each a section that opens and closes. Audio holds four volume sliders: Master, Music, Effects (the
 // rain, the thunder and the other sounds of the place) and Voices.

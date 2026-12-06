@@ -26,7 +26,7 @@ documentation pages not.
 | The aesthetic package's tests | 95 of 95 |
 | The iPhone app's tests | 320 of 320 |
 | The page with no code | "Welcome to ParaLLang", the friend code ([picture](shots/1-friend-code.png)) |
-| The code entered | Reload; the world map; The Journey 2; the first site |
+| The code entered | Reload; the world map; Journathan Returns; the first site |
 | Talk to the first character, no key | `MODEL_SETUP_REQUIRED`; "Connect an AI model" with the three steps ([picture](shots/2-connect-model.png)) |
 | A made-up key | First run: Google answered `400` with its error as a list, read by the library as "400 status code (no body)"; the adapter retried in JSON mode, got the same and reported `PROVIDER_FAILURE`. After the fix: `MODEL_KEY_INVALID`, "Google did not accept that key" |
 

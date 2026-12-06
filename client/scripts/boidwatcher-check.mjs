@@ -36,9 +36,9 @@ const game = await openGame({
 await game.run(async ({ page, check, shot, tap }) => {
   await game.open();
   const level = page.locator('.title-level input[type=radio]').first();
-  await page.getByRole('button', { name: 'The Journey 2: Journathan Returns (again)' }).waitFor({ timeout: 60000 });
+  await page.getByRole('button', { name: 'Journathan Returns' }).waitFor({ timeout: 60000 });
   if (await level.count()) await level.check();
-  await tap(page.getByRole('button', { name: 'The Journey 2: Journathan Returns (again)' }), { timeout: 60000 });
+  await tap(page.getByRole('button', { name: 'Journathan Returns' }), { timeout: 60000 });
   await page.getByRole('button', { name: 'Map', exact: true }).waitFor({ timeout: 60000 });
   await page.waitForTimeout(1500);
   check(hops > 0, `the boidwatcher took a site after ${hops} hops`);

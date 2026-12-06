@@ -4,7 +4,7 @@ import { createFreeLook, requestTiltPermission, screenAngle, tiltNeedsAsking } f
 import { useDragLook } from './useDragLook.js';
 import { landKey } from '../land.js';
 
-// Round 144: the endless level behind The Journey 2. The three.js host (src/scene/roadView.js) loads as its own
+// Round 144: the endless level behind Journathan Returns. The three.js host (src/scene/roadView.js) loads as its own
 // chunk, as the dungeon's does. Without WebGL (an old browser, the jsdom tests) a still backdrop stands in and the
 // camera "arrives" at once, so the road stays playable.
 const hasWebGL = () => typeof window !== 'undefined' && Boolean(window.WebGL2RenderingContext || window.WebGLRenderingContext);

@@ -7,7 +7,7 @@ have members of the same colour, but across flocks the colours can vary to be an
 boid flocks can be any euclidean 3D shape (uniform within flock again) so rhomboids, polyhedra etc. there is another
 agent working so you have to coordinate before pushing"
 
-- **Read as:** Reynolds' boids (separation, alignment, cohesion) in the road's 3D level (The Journey 2), slow, over
+- **Read as:** Reynolds' boids (separation, alignment, cohesion) in the road's 3D level (Journathan Returns), slow, over
   the land round the camera, now and then swooping low, steering round what they could hit (the ground, the water,
   the trees, the great mushrooms of round 239). A flock's size is a draw from N(20, 10); one pastel colour and one
   solid shape per flock, drawn afresh for each flock.

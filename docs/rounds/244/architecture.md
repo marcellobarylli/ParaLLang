@@ -2,7 +2,7 @@
 
 **Conversational round.** Opened 2026-11-30 on the owner's request ([`trail/interview.md`](trail/interview.md));
 events in [`trail/journal.md`](trail/journal.md). No Codex critique. Findings: [`findings.md`](findings.md). It adds
-flocks of boids to the road's 3D level (The Journey 2, [round 144](../144/architecture.md)), steering round the
+flocks of boids to the road's 3D level (Journathan Returns, [round 144](../144/architecture.md)), steering round the
 fairy rings' mushrooms of [round 239](../239/architecture.md).
 
 - **Artifact:** `aesthetic/src/scene/boids.js` (new: `BOIDS`, `BOID_SHAPES`, `boidShape`, `pastel`, `flockSize`,
