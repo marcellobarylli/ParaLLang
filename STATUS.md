@@ -34,6 +34,20 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-12-06: the conversation scrolls under the finger again (the owner, no round)
+
+The owner: "sometimes when I'm trying to scroll it jitters and doesn't scroll." The conversation's scroll pin
+(`EncounterSheet` in `client/src/components/DungeonScreen.jsx`, `pinResting`) counted a scroll as the player's only
+within a timer after a touch, and wrote the text back otherwise. On an iPhone the page hears of a flick's momentum late
+when it is busy (the 3D view, a render; the road's weather renders the screen every 4 s), so the pin fought the finger.
+
+- **A scroll the browser reports is kept**, however late it arrives. A bounce past an end is kept as the end.
+- **The text is put back** only at rest (no finger on it, nothing scrolled for 0.7 s, `PIN_QUIET`) when its size changed
+  or a box took focus. "Follow the reply" waits for rest too.
+
+Tests pass (client 596, with a new test in `camera-wiring.test.jsx` that fails on the old pin). **Not seen on a phone.**
+**Merged to `main` and deployed** on the owner's word.
+
 ## Addendum 2026-12-06: the Ninja's hit as seen, criticals in one motion, the demo's class games, a gate won at 0 hearts (the owner, no round)
 
 - **No flash before Turn Results.** The conversation panel stays hidden from the game's end until Turn Results
