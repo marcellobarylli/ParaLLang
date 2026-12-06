@@ -34,6 +34,21 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-12-06: moving the text changes nothing in the view (the owner, no round)
+
+The owner's phone (the build deployed with the fixed zoom) still moved the view up as the conversation panel was pulled
+up: the camera framed the strip the panel left free, and the player's sword stood at that strip's foot. The owner: no
+camera difference when the text is moved; the panel-down view is right. A conversation panel the player drags is now
+framed as if dragged down, whatever its height: `useInsets` in `client/src/components/DungeonScreen.jsx` gives
+`dockInsets` (`client/src/scene/insets.js`) its `rest`, the bottom inset with the panel down (what is under the dock's
+foot and the panel's strip, `sheetLimits(handle).min`), and that is the bottom inset. A side panel on a wide screen,
+the title, the captions and the cards are framed as before.
+
+Client tests pass (561). `client/scripts/panel-zoom-check.mjs` moved the panel's top from 60 to 240 to 814 px and read
+the same framed part of the screen each time (its middle and height within 2 px) and the same 6.5 m; the shots show
+the character and the sword in the same place. **Not seen on a phone.** On `claude/focused-volta-rveit0` with the
+two addenda below; **not merged to `main` or deployed** (waits for the owner's word).
+
 ## Addendum 2026-12-06: Word Slash turn by turn, no text over the view, a half-size placard (the owner, no round)
 
 The owner asked to drop the line of instructions over Word Slash and the label of the translation after a strike, and
