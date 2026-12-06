@@ -202,9 +202,9 @@ Since round 115 the web client (`client/`) is one screen, a dungeon crawl throug
   `puppeteer-core` and a Chrome (see the script's header); round 119's pictures are in
   [`docs/rounds/119/shots/`](docs/rounds/119/shots/).
 
-## The Journey 2: Journathan Returns (again): an endless road and a curriculum
+## Journathan Returns: an endless road and a curriculum
 
-Since round 144 the world map has one more place, **The Journey 2: Journathan Returns (again)** (called The Long Way Home until round 152): an endless landscape with a curriculum
+Since round 144 the world map has one more place, **Journathan Returns**: an endless landscape with a curriculum
 walked along it. It is in the web client only.
 
 - **The landscape** is generated from a seed by fractal noise (`server/src/road/terrain.js`), and only the ground
@@ -343,7 +343,7 @@ it calls Claude through the owner's subscription (the `claude-cli` adapter).
   `node client/scripts/caption-check.mjs` plays it.
   From round 175 the page opens on a title screen that is the road's: the landscape of the player's road (or, for a
   new player, of a seed drawn in the browser and proposed to the server with `GET /api/road?seed=`) seen from above
-  the clouds and turning slowly, with the weather of the moment, and one button, The Journey 2, which zooms the
+  the clouds and turning slowly, with the weather of the moment, and one button, Journathan Returns, which zooms the
   camera down into the site (`TitleScreen` in `DungeonScreen.jsx`, `title` and `descend` in `roadDirector.js`, the
   far land in `client/src/scene/farLand.js`, the clouds seen from above in aesthetic's `EFFECTS.high`). The road is
   read behind the title. The top bar is the same everywhere: the map and a menu (the map, the curriculum, the

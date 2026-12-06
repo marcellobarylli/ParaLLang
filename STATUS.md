@@ -1096,7 +1096,7 @@ tests pass; **not seen in a browser or on a phone**. **Merged to `main` and depl
 
 ## Addendum 2026-11-28: round 219, a softer road; longer sunrises and sunsets
 
-The road (The Journey 2) is graded soft in the PS1 post pass: greens drawn toward sage, a little less saturation and
+The road (Journathan Returns) is graded soft in the PS1 post pass: greens drawn toward sage, a little less saturation and
 contrast, and a warmth that follows the daylight. Its day sky keeps its blue, paler, over a warm cream haze. The sun
 lingers near the horizon (its height is its sine to the power 1.7), so a sunrise or a sunset lasts about 6 minutes of
 the 45-minute day instead of about 3. The dungeons and the app are unchanged. Seen in headless Chromium at phone size,
@@ -1469,7 +1469,7 @@ round is 175 and `main` is merged in. **Deployed** on the owner's word ("deploy 
 ## Addendum 2026-11-23: round 175, a title over the clouds, and one menu
 
 The page opens on the road's landscape seen from above the clouds, turning slowly, with the weather of the moment and
-one button, **The Journey 2: Journathan Returns (again)**, which zooms the camera down into the first site. A sky shows
+one button, **Journathan Returns**, which zooms the camera down into the first site. A sky shows
 at once; the road is read and the ground built behind the title (a new player's road is made on the seed the title
 already shows: `GET /api/road?seed=`). The top bar is the same everywhere: **Map** and **Menu** (map, curriculum,
 Spellbook, party, guidebook, Settings, leave the conversation, other places, back to the title). The road's map opens
@@ -1815,10 +1815,9 @@ words the player wrote, and the road's score still tells a clean answer from a m
 tests are unchanged. **No model was called** (the tests script it), and it is on the branch
 `claude/modest-einstein-obt6yy`, not on `main` ([findings](docs/rounds/153/findings.md)).
 
-## Addendum 2026-11-22: round 152, the road is The Journey 2: Journathan Returns (again) (deployed)
+## Addendum 2026-11-22: round 152, the road is Journathan Returns (deployed)
 
-The owner asked for the next GitHub issue: #10, step 2 of the build order. The endless road, The Long Way Home until
-now, is called **The Journey 2: Journathan Returns (again)** on the world map, its button, the top bar, in what the
+The owner asked for the next GitHub issue: #10, step 2 of the build order. The endless road is called **Journathan Returns** on the world map, its button, the top bar, in what the
 narrator is told of the scene, and in the README, `CLAUDE.md`, `docs/curriculum.md` and `docs/handoff.md`. The
 place's id (`the_long_way`) and the saves are unchanged; the earlier rounds' records keep the old name. The world
 map's label is set as two lines, since one ran off the map on a phone. Checked by tests and in headless Chromium at a
@@ -1894,7 +1893,7 @@ is on; a browser's copy puts its save back.
 The owner asked for "nice sunsets with beautiful orange, purple, red and beautiful sunrises", clouds, and the world
 map "not top down but isometric zoomed out", to show off the fractal landscape.
 
-- **The sky** of The Long Way Home passes through a row of palettes as the sun goes down: the day, a golden hour, a
+- **The sky** of Journathan Returns passes through a row of palettes as the sun goes down: the day, a golden hour, a
   sunset (an orange horizon under red and purple), an afterglow, the night; the morning has its own (violet before
   dawn, a pink and gold sunrise, a pale gold morning). The sun's disc goes down to the horizon and grows as it does.
   Scattered cloud no longer greys the sky.
@@ -1916,7 +1915,7 @@ minutes, rain 30 % of the time and "other cool stuff", and a re-deploy.
 - **The guide** is in Settings under "Your save": a line that says where the server keeps its saves now (read from
   its health check: its disk only, or GitHub) and "Guide: keep the saves on GitHub", which opens the four steps in
   place (a token, two variables on Render, the check, the first commit).
-- **The weather** of The Long Way Home is a pure function of the clock and the road's seed
+- **The weather** of Journathan Returns is a pure function of the clock and the road's seed
   (`server/src/road/weather.js`): a day of 45 minutes with about 25 of daylight, rain 30 % of the time in spells of
   three minutes, clouds before and after, storms. The level blends its sky and light for every moment and has rain,
   snow on high ground, stars and a moon, fireflies, lightning with thunder (none with reduced motion), wind in the
@@ -1947,13 +1946,13 @@ which deploys the client and the server ([findings](docs/rounds/145/findings.md)
 reach neither the live page nor the hosted server (its network does not allow those hosts), so neither was looked
 at: the health check's `saves` field has not been read.
 
-## Addendum 2026-11-22: round 144, The Long Way Home: an endless road, a curriculum, and a save that survives the server (deployed with round 145)
+## Addendum 2026-11-22: round 144, Journathan Returns: an endless road, a curriculum, and a save that survives the server (deployed with round 145)
 
 The owner asked for a backbone: an endless fractal landscape of which only the part around the player exists, a
 graph of points computed from it as the world map, a researched curriculum walked along it with random characters
 described in words, pacing by what is known about learning, travel on rails or by the map, and the whole game state
 saved with the place in the curriculum on show. It is built, in the web client, as a new place on the world map:
-**The Long Way Home**.
+**Journathan Returns**.
 
 - **The landscape and the graph** are pure functions of a seed (`server/src/road/terrain.js`, `graph.js`): fractal
   noise for the ground, a site on the flattest dry ground of each 88 m cell, ways where the ground between two sites
@@ -3317,13 +3316,13 @@ Newest first.
 | 091 | 11-06 | Fixes from a review of rounds 017–028: a conversation under way is not replaced by the map's Talk; a way back and a way out (autonomous) | [091](docs/rounds/091/architecture.md) | [findings](docs/rounds/091/findings.md) | pre-run record to round 091 close |
 | 108 | 11-06 | Fixes from a second review of rounds 105–107: no token proxy in `vite preview`, the client declares `dotenv`, withholding tests for every Spellbook route (autonomous) | [108](docs/rounds/108/architecture.md) | [findings](docs/rounds/108/findings.md) | pre-run record to round 108 close |
 | 109 | 11-06 | Owner-notes audit; two fragments of The Journey, the archway's telling and Journathan still on his way (autonomous) | [109](docs/rounds/109/architecture.md) | [findings](docs/rounds/109/findings.md) | pre-run record to round 109 close |
-| 146 | 11-22 | A guide to the GitHub save in Settings, with where the server keeps its saves now; on The Long Way Home a day of 45 minutes, rain 30 % of the time, a blended sky, rain, snow, stars, fireflies, lightning, wind and the sound of rain; the narrator told the weather; deployed | [146](docs/rounds/146/architecture.md) | [findings](docs/rounds/146/findings.md) | round 146 build, merged to `main` |
-| 147 | 11-22 | Sunsets in orange, red and purple and sunrises in gold and pink on The Long Way Home, the sun's disc down to the horizon; a layer of drifting clouds lit by the sky; the road's map as an isometric picture of the landscape with relief; deployed with round 148 | [147](docs/rounds/147/architecture.md) | [findings](docs/rounds/147/findings.md) | round 147 build, merged to `main` |
+| 146 | 11-22 | A guide to the GitHub save in Settings, with where the server keeps its saves now; on Journathan Returns a day of 45 minutes, rain 30 % of the time, a blended sky, rain, snow, stars, fireflies, lightning, wind and the sound of rain; the narrator told the weather; deployed | [146](docs/rounds/146/architecture.md) | [findings](docs/rounds/146/findings.md) | round 146 build, merged to `main` |
+| 147 | 11-22 | Sunsets in orange, red and purple and sunrises in gold and pink on Journathan Returns, the sun's disc down to the horizon; a layer of drifting clouds lit by the sky; the road's map as an isometric picture of the landscape with relief; deployed with round 148 | [147](docs/rounds/147/architecture.md) | [findings](docs/rounds/147/findings.md) | round 147 build, merged to `main` |
 | 148 | 11-22 | A slider in Settings for how much of the language the characters speak, 100 % by default: the narrator is told to speak the language only, and at 100 % the line's translation shows with it, free; the server's default and the iPhone app unchanged; no model called; deployed | [148](docs/rounds/148/architecture.md) | [findings](docs/rounds/148/findings.md) | round 148 build, merged to `main` |
 | 149 | 11-22 | The translation directly under a character's line, the word buttons after it; the web client only; deployed | [149](docs/rounds/149/architecture.md) | [findings](docs/rounds/149/findings.md) | round 149 build, merged to `main` |
 | 150 | 11-22 | The icons of the web app and the iPhone app are a snapshot of the road's isometric map with a walk on it (issue #22); deployed | [150](docs/rounds/150/architecture.md) | [findings](docs/rounds/150/findings.md) | round 150 build, merged to `main` |
 | 151 | 11-22 | The lore book says what the roads are: the graph is a web of threads stitched to other worlds, and no character knows (issue #12); a text only; on `main` | [151](docs/rounds/151/architecture.md) | [findings](docs/rounds/151/findings.md) | round 151 build, merged to `main` |
-| 152 | 11-22 | The road's name is The Journey 2: Journathan Returns (again) (issue #10): the world map, the top bar, the narrator's scene, the documents; ids and saves unchanged; deployed | [152](docs/rounds/152/architecture.md) | [findings](docs/rounds/152/findings.md) | round 152 build, merged to `main` |
+| 152 | 11-22 | The road's name is Journathan Returns (issue #10): the world map, the top bar, the narrator's scene, the documents; ids and saves unchanged; deployed | [152](docs/rounds/152/architecture.md) | [findings](docs/rounds/152/findings.md) | round 152 build, merged to `main` |
 | 153 | 11-22 | Light mode beside strict mode (issue #1): one call that reads the answer and replies, nothing checked; a Strict / Light choice in Settings; strict mode unchanged | [153](docs/rounds/153/architecture.md) | [findings](docs/rounds/153/findings.md) | on `main` with `5ae0627` (the deploy of rounds 153 to 164) |
 | 154 | 11-22 | A light conversation is an exchange of three to five turns (issue #2): a floor of three, a ceiling of five, the objectives decide between; follow-ups and questions back asked of the model and nudged on the screen | [154](docs/rounds/154/architecture.md) | [findings](docs/rounds/154/findings.md) | on `main` with `5ae0627` (the deploy of rounds 153 to 164) |
 | 155 | 11-22 | The characters belong to the world (issue #3): what everybody knows, a region's lore and one thing noticed, as one block of the narrator's prompt; the road acts as Tuscany; A levels ordinary, B levels more knowing | [155](docs/rounds/155/architecture.md) | [findings](docs/rounds/155/findings.md) | on `main` with `5ae0627` (the deploy of rounds 153 to 164) |
@@ -3335,7 +3334,7 @@ Newest first.
 | 161 | 11-23 | The whole journey, saved and painted on the map (issue #9): `road.walk` as node ids, its own route, and the map's "Show Journey so far" | [161](docs/rounds/161/architecture.md) | [findings](docs/rounds/161/findings.md) | on `main` with `5ae0627` (the deploy of rounds 153 to 164) |
 | 162 | 11-23 | Pulled tree models for the road (issue #11): fifteen CC0 models by flo-bit in one 34 kB file, its source and licence in `ASSETS.md`, stamped into the five nearest chunks, loaded on the road only, with a switch in Settings | [162](docs/rounds/162/architecture.md) | [findings](docs/rounds/162/findings.md) | on `main` with `5ae0627` (the deploy of rounds 153 to 164) |
 | 145 | 11-22 | Saves written to GitHub by the server: one JSON file per learner on a `saves` branch, with the place in the curriculum, read back when the disk has lost it; off until the owner sets a token; rounds 144 and 145 deployed | [145](docs/rounds/145/architecture.md) | [findings](docs/rounds/145/findings.md) | round 145 build, merged to `main` |
-| 144 | 11-22 | The Long Way Home: an endless fractal landscape, a graph of sites over it, a curriculum from A1 to B1 with generated characters and pacing, travel on rails or by the map, and a copy of the save that survives the server (on a branch) | [144](docs/rounds/144/architecture.md) | [findings](docs/rounds/144/findings.md) | round 144 build on `claude/admiring-mendel-zuqioq` |
+| 144 | 11-22 | Journathan Returns: an endless fractal landscape, a graph of sites over it, a curriculum from A1 to B1 with generated characters and pacing, travel on rails or by the map, and a copy of the save that survives the server (on a branch) | [144](docs/rounds/144/architecture.md) | [findings](docs/rounds/144/findings.md) | round 144 build on `claude/admiring-mendel-zuqioq` |
 | 141 | 11-20 | The answer boxes grow with their text, up to twelve lines | [141](docs/rounds/141/architecture.md) | [findings](docs/rounds/141/findings.md) | round 141 build |
 | 140 | 11-20 | The text's position is pinned to the player's scrolling | [140](docs/rounds/140/architecture.md) | [findings](docs/rounds/140/findings.md) | round 140 build |
 | 139 | 11-19 | The walk back at its original speed | [139](docs/rounds/139/architecture.md) | [findings](docs/rounds/139/findings.md) | round 139 build |

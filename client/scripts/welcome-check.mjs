@@ -10,7 +10,7 @@ import { DESKTOP, PHONE, openGame } from './lib/play.mjs';
 const desktop = process.argv[3] === 'desktop';
 const tag = desktop ? 'desktop-' : '';
 const game = await openGame({ out: process.argv[2] ?? 'docs/rounds/180/shots', device: desktop ? DESKTOP : PHONE, provider: (content) => new RoadProvider(content), serviceOptions: { seedSource: () => 4242 }, welcomed: false });
-const JOURNEY = 'The Journey 2: Journathan Returns (again)';
+const JOURNEY = 'Journathan Returns';
 
 await game.run(async ({ page, check, shot, tap }) => {
   await game.open();

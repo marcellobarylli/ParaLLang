@@ -33,9 +33,9 @@ Pictures: [the world map on a phone](shots/01-world-map-phone.jpg),
 Built as designed in [`architecture.md`](architecture.md). The name is the owner's (issue #10). Claude's decisions,
 for the owner to overrule:
 
-- The narrator is told the new name as the place of a conversation ("… at The Unlikely Glade in The Journey 2:
-  Journathan Returns (again)."). Before, it was told "in The Long Way Home".
-- Comments in the code use the short form "The Journey 2".
+- The narrator is told the new name as the place of a conversation ("… at The Unlikely Glade in Journathan Returns:
+  Journathan Returns."). Before, it was told "in Journathan Returns".
+- Comments in the code use the short form "Journathan Returns".
 - The earlier rounds' records keep the old name.
 
 The owner answered "Yes to both" (2026-11-22) to a message that listed the first two of these as choices to

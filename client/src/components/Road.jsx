@@ -9,7 +9,7 @@ import { minimalistOn, narratorOn, useReadPassage } from '../narratorVoice.js';
 import { GuideNote } from './Guidebook.jsx';
 import OdysseyChart from './OdysseyChart.jsx';
 
-// Round 144: what the dock and the overlays show on The Journey 2. The server's view of the road (`state.road`)
+// Round 144: what the dock and the overlays show on Journathan Returns. The server's view of the road (`state.road`)
 // says where the player is, who waits there and what each site ahead offers; the curriculum with the player's marks
 // is `state.curriculum`. Nothing here decides anything: a button asks the store, the store asks the server.
 //

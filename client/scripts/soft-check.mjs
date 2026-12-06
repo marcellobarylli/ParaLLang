@@ -18,7 +18,7 @@ await game.run(async ({ page, check, shot }) => {
   // A new game asks the learner's level first (round 216).
   await game.open();
   await page.locator('.title-level input[type=radio]').last().check({ timeout: 60000 });
-  await game.tap(page.getByRole('button', { name: 'The Journey 2: Journathan Returns (again)' }));
+  await game.tap(page.getByRole('button', { name: 'Journathan Returns' }));
   await page.getByRole('button', { name: /^Talk to / }).waitFor({ timeout: 60000 });
   await page.waitForFunction(() => window.__parallangRoad?.stats?.mode === 'hold', null, { timeout: 60000 });
   await page.evaluate(() => { document.querySelector('.dock').style.visibility = 'hidden'; });

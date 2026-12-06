@@ -81,7 +81,7 @@ const written = (page) => page.evaluate(() => [...document.querySelectorAll('.hu
 
 await game.run(async ({ page, check, shot, tap, say, runtime }) => {
   await game.open();
-  await tap(page.getByRole('button', { name: 'The Journey 2: Journathan Returns (again)' }), { timeout: 60000 });
+  await tap(page.getByRole('button', { name: 'Journathan Returns' }), { timeout: 60000 });
   const learnerId = await page.evaluate(() => localStorage.getItem('parallang.learnerId'));
   // A clear morning, whatever the hour the check is run at: the pictures are of the black against the day.
   const daylight = async () => { await page.waitForFunction(() => window.__parallangRoad?.pinWeather, null, { timeout: 60000 }); await page.evaluate(() => window.__parallangRoad.pinWeather({ phase: 0.3, rain: 0, cloud: 0.15, wind: 0.15 })); };
@@ -225,7 +225,7 @@ await game.run(async ({ page, check, shot, tap, say, runtime }) => {
   check(view.road.current?.character.name === 'Vessel', 'a fourth pull, seen: the fourth follower waits');
   await page.reload();
   await daylight();
-  await tap(page.getByRole('button', { name: 'The Journey 2: Journathan Returns (again)' }), { timeout: 60000 });
+  await tap(page.getByRole('button', { name: 'Journathan Returns' }), { timeout: 60000 });
   await page.waitForFunction(() => window.__parallangRoad?.stats?.rising, null, { timeout: 90000 });
   check(await page.getByRole('button', { name: /^Talk to / }).count() === 0, 'after a reload the follower\'s coming is played again, without the site\'s card');
   const deeper = await landNow();

@@ -1,4 +1,4 @@
-// Round 177: a playtest harness for The Journey 2's conversations against a live model.
+// Round 177: a playtest harness for Journathan Returns's conversations against a live model.
 //
 //   node scripts/playtest.js serve --port 3101 --dir <dir> [--model sonnet] [--language it]
 //       A local server on the claude-cli provider, with one extra route that puts a learner at any unit or lesson.

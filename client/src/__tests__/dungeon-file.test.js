@@ -149,7 +149,7 @@ test('the world file: places joined by paths, one of them this dungeon, and a fo
   }
   expect(ATLAS_FILE.places.filter((place) => place.road).map((place) => place.id)).toEqual(['the_long_way']);
   // Round 152: the road's name is the atlas's, and the server's copy (what the narrator is told) is the same.
-  expect(ROAD_NAME).toBe('The Journey 2: Journathan Returns (again)');
+  expect(ROAD_NAME).toBe('Journathan Returns');
   expect({ id: ROAD_PLACE.id, name: ROAD_PLACE.name }).toEqual({ id: 'the_long_way', name: ROAD_NAME });
   const opened = ATLAS_FILE.places.filter((place) => place.dungeon).map((place) => place.dungeon);
   expect(opened.sort()).toEqual(DUNGEONS.map((dungeon) => dungeon.id).sort());

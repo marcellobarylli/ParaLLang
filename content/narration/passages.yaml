@@ -5,7 +5,7 @@
 #
 #   id     a name, unique
 #   when   the event and the facts it must have. Events and their facts:
-#            road_enter                                the first step on The Journey 2
+#            road_enter                                the first step on Journathan Returns
 #            road_arrive   way: path|ford|pass|ferry|street   an arrival at a site of the road, by that kind of way
 #                                                      (round 246: `street` is from one crossing of a village or a
 #                                                      town to the next),

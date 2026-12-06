@@ -17,7 +17,7 @@ commit; nothing here is frozen.
 ## Decisions
 
 1. **The title screen is the road's.** The page opens on the landscape of the player's road seen from above the
-   clouds, turning once round the site in six minutes, with the name and one button: "The Journey 2: Journathan
+   clouds, turning once round the site in six minutes, with the name and one button: "Journathan Returns: Journathan
    Returns (again)". Ta Prohm and The Kiln are no longer offered there; they are under the menu's "Other places"
    (the old world map), and reachable on the road as before (round 160).
 2. **"Twice as far" is taken as the map's width, twice.** The road's map shows at least about 1 km across. The title's

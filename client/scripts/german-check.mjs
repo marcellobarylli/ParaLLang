@@ -12,11 +12,11 @@ const game = await openGame({ out: process.argv[2] ?? 'docs/rounds/240/shots', l
 await game.run(async ({ page, check, shot, tap, content }) => {
   check(content.language.name === 'German', 'the server plays the German pack');
   await game.open();
-  await page.getByRole('button', { name: 'The Journey 2: Journathan Returns (again)' }).waitFor({ timeout: 60000 });
+  await page.getByRole('button', { name: 'Journathan Returns' }).waitFor({ timeout: 60000 });
   check(await page.getByText('Learning German').count() > 0 || await page.getByText('How much German do you speak?').count() > 0, 'the title names German');
   await shot('01-title');
   await tap(page.getByText("I'm comfortable with basic sentences"));
-  await tap(page.getByRole('button', { name: 'The Journey 2: Journathan Returns (again)' }));
+  await tap(page.getByRole('button', { name: 'Journathan Returns' }));
   await page.getByRole('button', { name: /^Talk to / }).waitFor({ timeout: 60000 });
   await shot('02-hub');
   await tap(page.getByRole('button', { name: /^Talk to / }));

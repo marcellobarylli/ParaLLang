@@ -81,7 +81,7 @@ export async function openGame({ provider, out, language = 'it', display = {}, d
       await game.open();
       // Round 216: a new game's title asks the learner's level first, and the journey's button waits for the answer.
       // Round 246: answered here ("comfortable": every line in the language, as the checks before round 216 had it).
-      const start = page.getByRole('button', { name: 'The Journey 2: Journathan Returns (again)' });
+      const start = page.getByRole('button', { name: 'Journathan Returns' });
       await start.waitFor({ timeout: 60000 });
       await page.waitForSelector('.title-level:not([disabled]) input, .title-start:not([disabled])', { timeout: 60000 });
       if (await start.isDisabled()) await tap(page.locator('.title-level label').last());

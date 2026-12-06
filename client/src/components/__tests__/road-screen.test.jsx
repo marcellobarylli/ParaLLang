@@ -1,4 +1,4 @@
-// Round 144: The Journey 2 on the screen, against the real server logic (src/__tests__/roadServer.js) and with
+// Round 144: Journathan Returns on the screen, against the real server logic (src/__tests__/roadServer.js) and with
 // no WebGL (the backdrop stands in and the camera arrives at once). From the world map: the hub with the character in
 // words, a conversation, the way on by the rails, the map with a site of the player's own choice, the curriculum.
 import { afterAll, afterEach, expect, test, vi } from 'vitest';
@@ -37,7 +37,7 @@ async function mount({ storage = memoryStorage() } = {}) {
   render(<DungeonScreen useStore={useStore} speech={silent} ambience={noMusic} />);
   // Round 175: the title screen's one button sets out on the road.
   if (storage.getItem('parallang.welcomed') !== '1') await user.click(await screen.findByLabelText(/comfortable with basic/, {}, { timeout: 20_000 })); // a new game says its level
-  await user.click(await screen.findByRole('button', { name: 'The Journey 2: Journathan Returns (again)' }, { timeout: 20_000 }));
+  await user.click(await screen.findByRole('button', { name: 'Journathan Returns' }, { timeout: 20_000 }));
   if (storage.getItem('parallang.welcomed') !== '1') await welcome(user);
   // The first road of a process loads the curriculum (about a second, more on a busy machine).
   await screen.findByRole('button', { name: /^Talk to / }, { timeout: 20_000 });
@@ -59,7 +59,7 @@ test('the hub names the place, describes who waits in words, and says where the 
   // Round 232: the title may show the road read before this browser's pacing is applied; the lesson comes with it
   // (on a busy machine a moment later).
   await waitFor(() => expect(screen.getByRole('button', { name: /^Talk to / }).closest('.road-card').textContent).toContain('Saying hello'), { timeout: 5000 });
-  expect(screen.getByText('The Journey 2: Journathan Returns (again)')).toBeTruthy(); // the top bar
+  expect(screen.getByText('Journathan Returns')).toBeTruthy(); // the top bar
   expect(screen.queryByRole('button', { name: /^Party/ })).toBe(null);
   // Round 249 (the owner): the road is always on rails; there is no switch.
   expect(screen.queryByRole('checkbox', { name: /On rails/ })).toBe(null);
@@ -77,7 +77,7 @@ test('the journey opens on a message about learning by conversation; closed, it 
   const user = userEvent.setup();
   render(<DungeonScreen useStore={useStore} speech={silent} ambience={noMusic} />);
   await user.click(await screen.findByLabelText(/comfortable with basic/, {}, { timeout: 20_000 }));
-  await user.click(await screen.findByRole('button', { name: 'The Journey 2: Journathan Returns (again)' }, { timeout: 20_000 }));
+  await user.click(await screen.findByRole('button', { name: 'Journathan Returns' }, { timeout: 20_000 }));
   const dialog = await screen.findByRole('dialog', { name: 'In the beginning was the Word' }, { timeout: 20_000 });
   expect(dialog.textContent).toContain('by living in it');
   expect(dialog.textContent).toContain('talking to the people of this world');
@@ -153,7 +153,7 @@ test('the curriculum panel shows every stage with the unit the player is in and 
   expect(panel.querySelector('.lessons .done').textContent).toContain('100 %');
 });
 
-// Round 175: the title screen offers The Journey 2 alone; the top bar has the map and the menu everywhere, the map
+// Round 175: the title screen offers Journathan Returns alone; the top bar has the map and the menu everywhere, the map
 // opens over a conversation, and a conversation can be left unfinished from the menu or by walking off from the map.
 test('the title offers the journey alone; the map and the menu are at hand in a conversation, which can be left unfinished', async () => {
   const server = createRoadServer();
@@ -165,7 +165,7 @@ test('the title offers the journey alone; the map and the menu are at hand in a 
   await vi.waitFor(() => expect(s().road).not.toBe(null), { timeout: 20_000 }); // the world is loaded behind the title
   // This server lists no languages, so a new game is not asked one (title-language.test.jsx has the question).
   const title = screen.getByRole('region', { name: 'Inkspore' });
-  expect(within(title).getAllByRole('button').map((button) => button.textContent)).toEqual(['The Journey 2: Journathan Returns (again)']);
+  expect(within(title).getAllByRole('button').map((button) => button.textContent)).toEqual(['Journathan Returns']);
   expect(screen.queryByRole('button', { name: /^Enter / })).toBeNull();
   expect(s().mode).toBe('dungeon');
   // The menu on the title: the records, Settings and the other places; no way out of anything.
@@ -175,7 +175,7 @@ test('the title offers the journey alone; the map and the menu are at hand in a 
   await user.click(within(menu).getByRole('button', { name: 'Close' }));
 
   await user.click(await screen.findByLabelText(/comfortable with basic/, {}, { timeout: 20_000 }));
-  await user.click(screen.getByRole('button', { name: 'The Journey 2: Journathan Returns (again)' }));
+  await user.click(screen.getByRole('button', { name: 'Journathan Returns' }));
   await welcome(user);
   await user.click(await screen.findByRole('button', { name: /^Talk to / }, { timeout: 20_000 }));
   const sheet = await screen.findByRole('region', { name: 'Saying hello' });

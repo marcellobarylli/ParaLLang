@@ -16,7 +16,7 @@ the owner's words are in [`trail/interview.md`](trail/interview.md). No pre-run 
 ## Goal
 
 1. The steps to switch the GitHub save on, in the app, beside the save, so they do not depend on a chat.
-2. A day and night of 45 minutes, rain 30 % of the time, and weather worth looking at, on The Long Way Home.
+2. A day and night of 45 minutes, rain 30 % of the time, and weather worth looking at, on Journathan Returns.
 3. A deploy.
 
 ## Design

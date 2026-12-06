@@ -15,7 +15,7 @@
 //   only a choice made from this day on, which `checking: 'light'` records (`strict` is no longer read).
 // volume (round 163): the Audio sliders, { master, music, effects, voice }, each 0 to 1. Effects are the rain, the
 //   thunder and the other sounds of the place; voice is the characters reading aloud. All at 1 unless moved.
-// streamlined (round 173): on The Journey 2, each unit is one conversation and finishing it completes the unit; the
+// streamlined (round 173): on Journathan Returns, each unit is one conversation and finishing it completes the unit; the
 //   server keeps it on the road (POST /api/road/mode). On unless switched off.
 // follow (round 190): whether a character's new reply is brought to the top of the conversation panel. On unless
 //   switched off (off, the panel stays where the player left it, round 140).
