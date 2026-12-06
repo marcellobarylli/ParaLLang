@@ -58,6 +58,9 @@ export const AMBIENCE = Object.freeze({
   // band of noise swept from `band` up to `sweep` and swelling to `gain` by the strike's window's end, then a step up
   // (`step`) and on to `peak` (band `top`) as the clash's window runs out.
   wind: Object.freeze({ band: 320, sweep: 900, gain: 0.07, step: 1500, stepGain: 0.14, top: 2800, peak: 0.26, q: 2.2, fade: 0.08 }),
+  // 2026-12-06 (the owner): the clang of blades meeting comes in ten pitches, one picked at random each time: the
+  // ring's `pitch` and the hiss's `band` and `sweep` are scaled by it.
+  clangPitches: Object.freeze([0.8, 0.84, 0.88, 0.92, 0.96, 1, 1.04, 1.09, 1.14, 1.2]),
   sword: Object.freeze({
     whoosh: [{ hiss: true, band: 700, sweep: 2600, gain: 0.32, rise: 0.09, lasts: 0.26, q: 1.4 }],
     clang: [
@@ -135,6 +138,13 @@ export function createAmbience({ scope = typeof window !== 'undefined' ? window 
     node.gain.linearRampToValueAtTime(0, at + lasts);
     node.connect(gain);
     return node;
+  }
+  /** A part of a clang at `scale` times its pitch. */
+  function clangAt(part, scale) {
+    if (scale === 1) return part;
+    if (part.ring) return { ...part, pitch: part.pitch * scale };
+    if (part.hiss) return { ...part, band: part.band * scale, sweep: part.sweep * scale };
+    return part;
   }
   function swordPart(context, effects, part, at) {
     if (part.hiss) {
@@ -395,7 +405,9 @@ export function createAmbience({ scope = typeof window !== 'undefined' ? window 
       const { context, effects } = live;
       try {
         const start = context.currentTime + Math.max(0, Number(delay) || 0);
-        for (const part of parts) swordPart(context, effects, part, start + (part.at ?? 0));
+        const pitches = AMBIENCE.clangPitches;
+        const scale = kind === 'clang' ? pitches[Math.min(pitches.length - 1, Math.floor(random() * pitches.length))] : 1;
+        for (const part of parts) swordPart(context, effects, clangAt(part, scale), start + (part.at ?? 0));
         return true;
       } catch { return false; }
     },
