@@ -10,15 +10,13 @@
 // meets the character's blade half way (a clash: the swords meet, nobody is hurt); after `hit` seconds the character's
 // blow lands by itself (a wound, as a wrong tap's). The windows are SLASH_WINDOWS.
 import { DUEL_SLASH_FROM, DUEL_WIND } from './duel.js';
-import { WORD_THROW, dealThrow, hangPlacardOn, newThrow, scoreHit, toBottom } from './wordThrow.js';
+import { dealThrow, hangPlacardOn, newThrow, scoreHit, toBottom } from './wordThrow.js';
 
 export const WORD_SLASH = Object.freeze({
   afterHit: 1.2, // seconds from a right tap to the next words: the swing lands at about 0.35 s
   afterWound: 1.4, // and from a wrong one: the blow lands at 0.42 s, and the right answer is shown a while
   afterClash: 1.1, // and from a clash: the blades meet at about 0.2 s
   ending: 0.5,
-  // 2026-12-06 (the owner): the placard on the character's chest, half the 3D Word Pop's (metres, at 1.85 m tall).
-  placard: WORD_THROW.placard.width / 2,
 });
 
 // 2026-12-06 (the owner): the race's windows in seconds, the same for everyone: a right tap before `slash` strikes,
@@ -89,7 +87,7 @@ export function createWordSlash({ materials, duel }) {
       if (!made) return false;
       game = Object.assign(made, { wounds: 0, clashes: 0, picks: 0, picked: null, elapsed: 0, windows: null });
       onEvent = listener;
-      placard = hangPlacardOn(foe, materials, game.prompt.text, { width: WORD_SLASH.placard });
+      placard = hangPlacardOn(foe, materials, game.prompt.text);
       deal();
       return true;
     },

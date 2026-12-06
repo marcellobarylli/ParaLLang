@@ -36,8 +36,8 @@ export const WORD_THROW = Object.freeze({
   // At 1.85 m tall: width; height up the figure; out in front. Wide, so its word can be read from where the player
   // stands (the owner, later on 2026-12-05: legible first).
   // 2026-12-06 (the owner): 0.82 m in place of 1.08 m, because the camera now steps in to about 3.4 m for the game
-  // (roadDirector's ROAD_CAMERA.duel), where 1.08 m hid the character; it reads larger than 1.08 m did at 6.5 m.
-  placard: Object.freeze({ width: 0.82, at: 0.6, out: 0.24 }),
+  // (roadDirector's ROAD_CAMERA.duel), where 1.08 m hid the character; then, the owner, half that again: 0.41 m.
+  placard: Object.freeze({ width: 0.41, at: 0.6, out: 0.24 }),
   body: 0.26, // half the width of the character, at 1.85 m, for a board that hits it beside the placard
   // 2026-12-06: the distance from the eye to the placard the throw's numbers were made for (the camera at 6.5 m). A
   // throw at another distance (the camera steps in to about 3.4 m for the game) scales its speed, gravity, curve and
@@ -96,13 +96,10 @@ export function crossing(a, b, centre, normal) {
   return da / (da - db);
 }
 
-/**
- * The placard with `text` hung on the chest of `foe` (the duel's: { anim, height }); its face towards the player.
- * `width` (metres, at 1.85 m tall) is WORD_THROW's unless given (2026-12-06: Word Slash's is half of it).
- */
-export function hangPlacardOn(foe, materials, text, { width = WORD_THROW.placard.width } = {}) {
+/** The placard with `text` hung on the chest of `foe` (the duel's: { anim, height }); its face towards the player. */
+export function hangPlacardOn(foe, materials, text) {
   const scale = foe.height / 1.85;
-  const sign = createSign(materials, { text, width: width * scale, kind: 'target' });
+  const sign = createSign(materials, { text, width: WORD_THROW.placard.width * scale, kind: 'target' });
   sign.group.position.set(WORD_THROW.placard.out * scale, WORD_THROW.placard.at * foe.height, 0);
   sign.group.rotation.y = Math.PI / 2; // its face (+z) to the rig's +x, towards the player
   foe.anim.add(sign.group);

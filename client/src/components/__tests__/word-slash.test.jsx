@@ -21,21 +21,21 @@ function fakeGame() {
   return game;
 }
 
-test('the answers are buttons; a tap goes to the game, and a wrong one shows the right answer', async () => {
+test('the answers are buttons; a tap goes to the game, and a wrong one shows the right answer green, with no text', async () => {
   const user = userEvent.setup();
   const game = fakeGame();
   const onDone = vi.fn();
   render(<WordSlash game={game} ready={false} name="Bianca" languageName="Italian" load={() => []} onDone={onDone} onFail={() => {}} />);
   expect(await screen.findByRole('button', { name: 'hello' })).toBeTruthy();
-  expect(screen.getByRole('status').textContent).toMatch(/Tap the English for the word on Bianca's sign/);
+  expect(screen.queryByRole('status')).toBeNull(); // 2026-12-06 (the owner): no line of instructions
   await user.click(screen.getByRole('button', { name: 'dog' }));
   expect(game.pick).toHaveBeenCalledWith(2);
   expect(screen.getByRole('button', { name: 'dog' }).className).toMatch(/wrong/);
   expect(screen.getByRole('button', { name: 'hello' }).className).toMatch(/right/);
   expect(screen.getByRole('button', { name: 'house' }).disabled).toBe(true);
-  expect(screen.getByText(/Wrong: ciao = hello\s+−1 ♥ for you/)).toBeTruthy();
+  expect(screen.queryByText(/ciao = hello/)).toBeNull(); // and no label of the translation: the colours tell it
   act(() => game.emit({ kind: 'deal', text: 'cane', sense: 'meaning', options: ['cane', 'casa', 'pane'] }));
-  expect(screen.getByRole('status').textContent).toMatch(/Tap the Italian/);
+  expect(screen.getByRole('button', { name: 'cane' }).disabled).toBe(false);
   act(() => game.emit({ kind: 'done', hits: 0, wounds: 1, popIds: [] }));
   expect(onDone).toHaveBeenCalledWith(expect.objectContaining({ hits: 0, wounds: 1 }));
 });

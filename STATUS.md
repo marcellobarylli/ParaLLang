@@ -34,6 +34,20 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-12-06: moving the text changes nothing in the view (the owner, no round)
+
+The owner's phone (the build deployed with the fixed zoom) still moved the view up as the conversation panel was pulled
+up: the camera framed the strip the panel left free, and the player's sword stood at that strip's foot. The owner: no
+camera difference when the text is moved; the panel-down view is right. A conversation panel the player drags is now
+framed as if dragged down, whatever its height: `useInsets` in `client/src/components/DungeonScreen.jsx` gives
+`dockInsets` (`client/src/scene/insets.js`) its `rest`, the bottom inset with the panel down (what is under the dock's
+foot and the panel's strip, `sheetLimits(handle).min`), and that is the bottom inset. A side panel on a wide screen,
+the title, the captions and the cards are framed as before.
+
+Client tests pass (561). `client/scripts/panel-zoom-check.mjs` moved the panel's top from 60 to 240 to 814 px and read
+the same framed part of the screen each time (its middle and height within 2 px) and the same 6.5 m; the shots show
+the character and the sword in the same place. **Not seen on a phone.** **Merged to `main` and deployed** on the owner's word.
+
 ## Addendum 2026-12-06: Word Slash is a race, seen and heard coming (the owner, no round)
 
 Both sides swing as the words are dealt. A right tap within 1.5 s strikes first (the player's strike, as before). A
@@ -52,14 +66,36 @@ the first hit of a game change the hearts, as before.
 - **The words cycle** whatever happens: a strike, a clash, a wrong tap or a late blow sends the word to the bottom of
   the stack (`toBottom`, `wordThrow.js`), so every other word comes before it again (before, a missed word stayed on
   top and came back two words later).
-- **The sign** on the character's chest is half the size in Word Slash (`WORD_SLASH.placard`; the 3D Word Pop's
-  target keeps its size), and every sign is painted in Courier New (`SIGN.font`, `aesthetic/src/scene/sign.js`).
+- **Courier New on every sign**: the 3D Word Pop's boards too (`SIGN.font`, `aesthetic/src/scene/sign.js`). The
+  placard at half the size came from another session the same day (its addendum: no text over Word Slash, a
+  half-size placard in Courier New); the two were merged with the placard halved once (0.41 m).
 
 Tests pass (client 567, with `wordSlashRace.test.js`, the cycle's test and the wind's test; aesthetic 152). `word-slash-check.mjs` checks the late
 blow, the clash, the border's swell (soft at 1.40 s, full at 2.52 s) and no clock; it still fails at "the text comes
 back once the exchange has been played" (about 600 ms), as before this change. Its taps now wait for fresh words, as
 a headless screenshot takes longer than the race. **Not seen or heard on a phone.** **Merged
 to `main` and deployed.**
+## Addendum 2026-12-06: no text over Word Slash, a half-size placard in Courier New; the turns not kept (the owner, no round)
+
+The owner asked to drop the line of instructions over Word Slash and the label of the translation after a tap, for a
+placard half the size now that the camera stands at 3.4 m, and for Courier New on it and on the answers.
+
+- **No text.** `WordSlash.jsx` shows no instructions and no label after a tap ("Hit! … = …", "Clash!", "Too slow:",
+  "Wrong:"). The buttons' colours say what was right: the right answer green (also when the blow landed for want of a
+  tap), a wrong tap red. "Read the reply" still comes once the reply is in.
+- **The placard.** 0.41 m wide (`WORD_THROW.placard`, for Word Slash and Word Pop 3D alike). Its word is in Courier New
+  and goes onto two lines past 7 letters (`SIGN.looks.target`: `font`, `per`; `signLines(text, per)` in
+  `aesthetic/src/scene/sign.js`). Word Slash's answers are in Courier New too. Headless Chromium here has no Courier New
+  and drew a fallback monospace.
+- **Turns, not kept.** This session also made Word Slash turn based (an untimed strike, then a deflect against a
+  sword held raised, with a red guard and a 4.5 s bar). Another session meanwhile made it a race (the addendum above),
+  and the owner chose the race. The turns are in this branch's history (commit 82d26c4) and were not merged.
+
+Tests pass (client 566, aesthetic 152). `word-slash-check.mjs` passes (0 problems): it now checks that a tap shows no
+text and the right answer goes green, and its wait for the next round also stops when the reply lands between two
+rounds (the race then ends with no last tap). `word-throw-check.mjs` and `panel-zoom-check.mjs` pass. **Not seen on a
+phone.** **Merged to `main` and deployed** on the owner's word.
+
 
 ## Addendum 2026-12-06: the zoom does not follow the panel; the camera steps in for a fight (the owner, no round)
 
