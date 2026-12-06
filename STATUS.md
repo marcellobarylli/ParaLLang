@@ -34,6 +34,26 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-12-06: Word Slash is a race, seen and heard coming (the owner, no round)
+
+Both sides swing as the words are dealt. A right tap within 1.5 s strikes first (the player's strike, as before). A
+right tap from 1.5 s to 2.5 s meets the character's blade half way: the blades clash, nobody is hurt, and the word
+counts as known. At 2.5 s the character's blow lands by itself ("Too slow", a wound, as a wrong tap's). The windows
+are the owner's, the same for every level (`SLASH_WINDOWS`, `client/src/scene/wordSlash.js`). Only the first wound and
+the first hit of a game change the hearts, as before.
+
+- **Seen coming.** The character winds up its sword while the player reads (`duel.setWindup`, `DUEL_WIND`), and its
+  swing goes on from there. The screen's border swells: soft gold through the strike's window, a step up at 1.5 s, then
+  amber to red with a quickening throb to the blow (`.word-slash-edge`, `index.css`). It follows the game's own clock
+  (a paused animation set each frame), so a slow frame cannot put it out of step. There is no clock or bar.
+- **Heard coming.** A wind rises with it: a band of noise swept up and swelling, with a step at 1.5 s
+  (`ambience.windup`, `AMBIENCE.wind`), on the Effects volume. A tap stops it at once.
+
+Tests pass (client 566, with `wordSlashRace.test.js` and the wind's test). `word-slash-check.mjs` checks the late
+blow, the clash, the border's swell (soft at 1.40 s, full at 2.52 s) and no clock; it still fails at "the text comes
+back once the exchange has been played" (733 ms), as before this change. **Not seen or heard on a phone.** **Merged
+to `main` and deployed.**
+
 ## Addendum 2026-12-06: the zoom does not follow the panel; the camera steps in for a fight (the owner, no round)
 
 The owner's phone zoomed out whenever the conversation panel was pulled up, and the view was right with the panel

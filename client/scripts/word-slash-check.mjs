@@ -11,7 +11,7 @@
 import { RoadProvider } from '../../server/test/road-helpers.js';
 import { openGame } from './lib/play.mjs';
 
-const WAIT = 14000; // the reply's delay, milliseconds
+const WAIT = 32000; // the reply's delay, milliseconds (2026-12-06: longer, for the race's late blow and clash)
 const game = await openGame({
   out: process.argv[2] ?? 'docs/shots/word-slash',
   provider: (content) => new RoadProvider(content),
@@ -66,8 +66,42 @@ await game.run(async ({ page, check, shot, tap, say, sent }) => {
   await shot('04-right-sword-strikes');
   check((await state()).hits === 1, 'the right tap is a hit: the sword strikes');
 
-  // The reply comes: the next tap is the last.
-  await page.waitForFunction(() => window.__parallangRoad.wordSlash.state.ready === true && window.__parallangRoad.wordSlash.state.phase === 'play', null, { timeout: WAIT + 10000 });
+  // 2026-12-06 (the owner): the race. Words left untapped: the character's blow lands by itself at the window's end.
+  await page.waitForFunction(() => window.__parallangRoad.wordSlash.state.phase === 'play', null, { timeout: 10000 });
+  const windows = (await state()).windows;
+  check(windows?.slash === 1.5 && windows?.hit === 2.5, `the windows of a short word at the default level: strike within ${windows?.slash} s, clash within ${windows?.hit} s`);
+  check(await page.locator('.word-slash-edge:not(.over)').count() === 1, 'the border swells while the character winds up');
+  const edgeAt = async (seconds) => {
+    await page.waitForFunction((t) => window.__parallangRoad.wordSlash.state.elapsed > t, seconds, { timeout: 4000 });
+    const [time, shadow] = await page.locator('.word-slash-edge').evaluate((el) => [window.__parallangRoad.wordSlash.state.elapsed, getComputedStyle(el).boxShadow]);
+    console.log(`     at ${time.toFixed(2)} s into the race: ${shadow}`);
+    return shadow;
+  };
+  const soft = await edgeAt(1.2); // the game's clock, which the border follows
+  await shot('04a-border-strike-window');
+  const strong = await edgeAt(2.3);
+  await shot('04b-border-clash-window');
+  const spread = (shadow) => Number((/(\d+(?:\.\d+)?)px\s*(?:inset)?\s*$/.exec(shadow.replace(/rgba?\([^)]*\)/, '').trim()) ?? [])[1] ?? NaN);
+  console.log(`     border at 1.2 s: ${soft}; at 2.3 s: ${strong}`);
+  check(spread(strong) > 2 * spread(soft), `it has swelled by the clash's window (${spread(soft)} px to ${spread(strong)} px)`);
+  check(await page.locator('.word-slash-clock').count() === 0, 'no clock on the screen');
+  const late = await page.waitForFunction(() => (window.__wordSlashEvents ?? []).some((event) => event.kind === 'wound' && event.late), null, { timeout: 6000 }).then(() => true, () => false);
+  check(late, 'too slow: the character\'s blow lands by itself');
+  check(await page.getByText(/^Too slow: /).count() === 1, 'and the page says "Too slow"');
+  // A right tap after the strike's window, before the blow: the blades clash.
+  await page.waitForFunction(() => window.__parallangRoad.wordSlash.state.phase === 'play', null, { timeout: 10000 });
+  await page.waitForFunction(() => window.__parallangRoad.wordSlash.state.elapsed > 1.7, null, { timeout: 4000 });
+  s = await state();
+  if (s.phase === 'play') await tap(buttons.nth(s.options.findIndex((option) => option.right)));
+  check((await state()).clashes === 1, 'a right tap between 1.5 s and 2.5 s: the blades clash');
+
+  // The reply comes: the next tap is the last. Taps keep it from the character's blow meanwhile.
+  for (let n = 0; n < 40; n += 1) {
+    await page.waitForFunction(() => window.__parallangRoad.wordSlash.state.phase === 'play', null, { timeout: 10000 });
+    s = await state();
+    if (s.ready) break;
+    await tap(buttons.nth(s.options.findIndex((option) => option.right)));
+  }
   check(/One last tap/.test(await page.locator('.word-slash-status').textContent()), 'the page says one last tap');
   s = await state();
   await tap(buttons.nth(s.options.findIndex((option) => option.right)));

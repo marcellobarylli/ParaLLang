@@ -18,6 +18,10 @@ import { createSword } from '@parallang/aesthetic';
 export const DUEL_TIMES = Object.freeze({ foeHit: 0.42, swing: 1.05, playerHit: 1.3, fall: 1.55, end: 2.4 });
 // 2026-12-05 (the owner): Word Slash strikes without the character's lunge first: its exchange starts here.
 export const DUEL_SLASH_FROM = 0.95;
+// 2026-12-06 (the owner): the lunge's wind-up is fullest here (seconds); Word Slash's race winds up to it (setWindup).
+export const DUEL_WIND = 0.26;
+// How the wind-up moves the character, all the way wound: drawn back, leaning back, the sword raised to its right.
+const WIND = Object.freeze({ x: -0.15, lean: 0.16, sword: 1.25 });
 export const DUEL_LOOK = Object.freeze({ depth: 0.62, grip: [0.74, 0.97], span: 0.5, shake: 0.06, sparks: 0.45, foeSword: 1.2, lunge: 0.85,
   // 2026-12-06 (the owner): in a fight (the camera stepped in, setNear) the sword is held nearer the eye: larger, its
   // grip further into the lower right corner.
@@ -53,11 +57,11 @@ export function foePose(t, { deflected = true, struck = false, won = false, crit
   if (t === null) return pose;
   // The lunge: drawn back and the sword raised high to its right (to 0.26 s), then forward with a cut down and across
   // at the player (to foeHit), and back.
-  const wind = pulse(t, 0, 0.26, DUEL_TIMES.foeHit);
+  const wind = pulse(t, 0, DUEL_WIND, DUEL_TIMES.foeHit);
   const lunge = pulse(t, 0.22, DUEL_TIMES.foeHit, 0.95);
-  pose.x += -0.15 * wind + DUEL_LOOK.lunge * lunge;
-  pose.lean += 0.16 * wind - 0.3 * lunge;
-  pose.sword += 1.25 * wind - 1.6 * lunge;
+  pose.x += WIND.x * wind + DUEL_LOOK.lunge * lunge;
+  pose.lean += WIND.lean * wind - 0.3 * lunge;
+  pose.sword += WIND.sword * wind - 1.6 * lunge;
   // A parried lunge is knocked back a little; one that got through follows on.
   if (deflected) {
     const knocked = pulse(t, DUEL_TIMES.foeHit, DUEL_TIMES.foeHit + 0.1, 0.8);
@@ -228,6 +232,7 @@ function overlayMaterial(plain) {
  *   setOpponent(group, { facing, height })  the figure talked to ('x' or 'z' for the way it faces), or null
  *   setActive(on)                            the player's sword shown and the character on guard
  *   play({ deflected, struck, won })         one exchange; `down: true` instead shows the character beaten at once
+ *   setWindup(k)                             2026-12-06: the character on guard winds up its swing, 0 to 1 (Word Slash's race)
  *   update(dt)                               once a frame, after the camera is placed and before the scene is drawn
  */
 export function createDuel({ scene, camera, materials, frame, onWound = () => {}, onSound = () => {} }) {
@@ -268,6 +273,7 @@ export function createDuel({ scene, camera, materials, frame, onWound = () => {}
   let exchange = null; // { outcome, t, fired: Set }
   let down = null; // seconds since the character fell, or null
   let guard = 0;
+  let windup = 0; // 2026-12-06: Word Slash's race
   const shake = { t: Infinity };
   const point = new Vector3();
   const ray = new Vector3();
@@ -378,6 +384,7 @@ export function createDuel({ scene, camera, materials, frame, onWound = () => {}
     },
     // 2026-12-05: the gold of a primed critical on the player's blade.
     setPrimed(on) { primed = Boolean(on); },
+    setWindup(k) { windup = clamp01(Number(k) || 0); },
     setLowered(on) { lowered = Boolean(on); },
     /** 2026-12-06: how far the camera has stepped in for a fight (0 to 1): the sword is held nearer the eye. */
     setNear(value) { near = Math.min(1, Math.max(0, Number(value) || 0)); },
@@ -415,6 +422,7 @@ export function createDuel({ scene, camera, materials, frame, onWound = () => {}
       // The character.
       if (foe) {
         const pose = down !== null && !exchange ? fallenPose(down) : foePose(t, outcome, guard);
+        if (t === null && down === null && windup > 0) { pose.x += WIND.x * windup; pose.lean += WIND.lean * windup; pose.sword += WIND.sword * windup; }
         flinchT += dt;
         if (flinchT < 0.5 && down === null) { const jolt = flinchPose(flinchT); pose.x += jolt.x; pose.lean += jolt.lean; pose.twist += jolt.twist; }
         const { anim } = foe.rig;
@@ -474,7 +482,7 @@ export function createDuel({ scene, camera, materials, frame, onWound = () => {}
       }
     },
     get state() {
-      return { active, shown, exchange: exchange ? { ...exchange.outcome, t: exchange.t } : null, down, opponent: Boolean(foe), swordInHand: Boolean(foe?.sword.group.parent), primed, flinching: flinchT < 0.5, flinches };
+      return { active, shown, windup, exchange: exchange ? { ...exchange.outcome, t: exchange.t } : null, down, opponent: Boolean(foe), swordInHand: Boolean(foe?.sword.group.parent), primed, flinching: flinchT < 0.5, flinches };
     },
     dispose() {
       dropFoe();
