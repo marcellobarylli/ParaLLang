@@ -6,7 +6,7 @@
 // The landscape and its graph are the server's own functions (server/src/road/terrain.js and graph.js), bundled
 // here: the seed the server sends, and from round 213 the pulls (pulls.js), are all the client needs to stand on the
 // same ground.
-import { createDuel } from './duel.js';
+import { createDuel, fallenPose } from './duel.js';
 import { createWordThrow } from './wordThrow.js';
 import { createWordSlash } from './wordSlash.js';
 import { CircleGeometry, Color, Euler, Group, Matrix4, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Quaternion, Scene, Vector3, WebGLRenderer } from 'three';
@@ -907,6 +907,18 @@ export function createRoadView(canvas, { seed, spacing = 1, pulled = [], ruins: 
     duel.setNear(director.close); // 2026-12-06: and held nearer the eye in a fight
     if (duelWanted.on && duelWanted.down && duel.state.opponent && duel.state.down === null && !duel.state.exchange) duel.play({ down: true });
     duel.update(dt);
+    // 2026-12-06 (the owner): a beaten character keeps its slump (down on its knees, bowed) once the duel lets go of it,
+    // through the whole of its sinking into the ground; the duel's own reset would stand it up.
+    for (const figure of figures.values()) {
+      if (figure.kind !== 'figure') continue;
+      const foe = duel.foe;
+      if (foe?.group === figure.group) { if (duel.state.down !== null) figure.beaten = true; continue; }
+      const anim = figure.beaten ? figure.group.userData.duelRig?.anim : null;
+      if (!anim) continue;
+      const slump = fallenPose(1);
+      anim.position.set(slump.x, slump.y, 0);
+      anim.rotation.set(0, slump.twist, slump.lean);
+    }
     wordThrow.update(dt);
     wordSlash.update(dt);
     boids.update(dt, camera);
