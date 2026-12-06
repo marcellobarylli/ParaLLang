@@ -34,6 +34,15 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-12-06: Word Slash's strike within 1 s (the owner, no round)
+
+The owner found Word Slash a bit too easy. A right tap now strikes within 1 s (it was 1.5 s); from 1 s to 2.5 s the
+blades clash, and at 2.5 s the character's blow lands, as before (`SLASH_WINDOWS` in `client/src/scene/wordSlash.js`).
+The border's step up is at two fifths of its swell (`word-slash-edge` and `word-slash-throb` in `index.css`), and the
+wind's step at 1 s by default (`ambience.windup`). Client tests pass (567). `word-slash-check.mjs`, set to the new
+window, passes but for "the text comes back once the exchange has been played" (755 ms), the headless timing step that
+fails on this machine before and after. **Not seen on a phone.** **Merged to `main` and deployed** on the owner's word.
+
 ## Addendum 2026-12-06: moving the text changes nothing in the view (the owner, no round)
 
 The owner's phone (the build deployed with the fixed zoom) still moved the view up as the conversation panel was pulled
