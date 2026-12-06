@@ -6,7 +6,8 @@
 // 2026-12-06 (the owner): both sides' hearts are pinned to the top of the panel; what a turn cost blinks there three
 // times, then shows as lost. Later the same day: the answer's exchange is played again after the reply: "Turn Results"
 // flashes, the exchange is fought in the view with the panel away, then the hearts blink. A turn costs each side one
-// heart at most, a critical too. A player with no hearts left starts the conversation again.
+// heart at most, a critical too. A player with no hearts left starts the conversation again. Later still: hearts in
+// halves; a critical is two hearts and two blows; the game costs half a heart a side.
 //
 //   npm run build -w client
 //   node client/scripts/duel-check.mjs [outDir]
@@ -70,21 +71,30 @@ await game.run(async ({ page, check, shot, tap, say, runtime }) => {
   check((await hearts()).some((label) => label === 'You: 2 of 3 hearts'), `no heart lost to the English answer (${(await hearts()).join(', ')})`);
   check(/2 of 3/.test(await foe() ?? ''), `the character loses one heart (${await foe()})`);
 
-  // The full answer in Italian and a question in Italian: primed, and the critical lands at once: one heart, as a turn
-  // costs each side one at most.
-  const learnerId = await page.evaluate(() => localStorage.getItem('parallang.learnerId'));
-  const session = runtime.service.encounters.get(learnerId);
-  const full = runtime.service.definition(session).encounter.objectives.map((objective) => objective.accepted_examples[0]).join(' ');
-  await turn(`${full} E tu come stai`, { foe: 1, struck: true, critical: true, picture: '03-critical' });
-  check(/1 of 3/.test(await foe() ?? ''), `the critical takes one heart (${await foe()})`);
-
-  // Two answers that answer nothing: the last heart goes, and the conversation is started again.
+  // Two answers that answer nothing: the last hearts go, and the conversation is started again.
   await turn('...', { player: 1, deflected: false });
   await turn('...', { player: 1, deflected: false });
   await page.locator('.beaten-note').waitFor({ timeout: 5000 });
-  check(await page.locator('.input-bar textarea, textarea[aria-label="Your response"]').count() === 0, 'out of hearts: no reply box');
+  check(await page.locator('section.sheet textarea').count() === 0, 'out of hearts: no reply box');
   await shot('04-beaten');
   await tap(page.getByRole('button', { name: 'Start the conversation again' }));
-  await page.waitForFunction(() => [...document.querySelectorAll('.duel-bar .duel-side')].some((side) => side.getAttribute('aria-label') === 'You: 3 of 3 hearts'), null, { timeout: 60000 });
+  await page.waitForFunction(() => [...document.querySelectorAll('.duel-bar .duel-side')].every((side) => /: 3 of 3 hearts$/.test(side.getAttribute('aria-label'))), null, { timeout: 60000 });
   check(true, 'the conversation starts again with three hearts each');
+  await page.locator('section.sheet textarea').waitFor({ timeout: 60000 });
+  check(await page.locator('.beaten-note').count() === 0, 'and the reply box is back');
+
+  // 2026-12-06 (the owner): the full answer in Italian and a question in Italian: primed, and the critical lands at
+  // once: two hearts, and two blows seen.
+  const learnerId = await page.evaluate(() => localStorage.getItem('parallang.learnerId'));
+  const session = runtime.service.encounters.get(learnerId);
+  const full = runtime.service.definition(session).encounter.objectives.map((objective) => objective.accepted_examples[0]).join(' ');
+  const watch = page.evaluate(() => new Promise((resolve) => {
+    const seen = { second: false, hits: 0 };
+    const tick = () => { const ex = window.__parallangRoad.duel.exchange; if (ex?.second) seen.second = true; if (seen.second && !ex) { resolve(seen); return; } requestAnimationFrame(tick); };
+    tick();
+  }));
+  await turn(`${full} E tu come stai`, { foe: 2, struck: true, critical: true, picture: '03-critical' });
+  const blows = await watch;
+  check(blows.second, 'the critical is two blows: a second strike follows the first');
+  check(/1 of 3/.test(await foe() ?? ''), `the critical takes two hearts (${await foe()})`);
 });

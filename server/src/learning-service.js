@@ -98,21 +98,24 @@ export function duelOf(session) {
 // thrust through (a heart). An answer in English blocks it. An answer in the language blocks it and primes a critical,
 // which is kept until it is spent or a thrust gets through. A question in English strikes (a heart); a question in the
 // language strikes as a critical when one is primed (two hearts), else as a question in English does.
-// 2026-12-06 (the owner): a turn (the answer and the wait game played while its reply was awaited) costs each side one
-// heart at most. A critical is still a critical (its blow is seen as one), but it costs one heart as any strike; the
-// wait game's wound or hit counts only on a side the answer did not already cost a heart (`duelWoundTurn`,
-// `duelHitTurn`). A player with no hearts left is beaten and starts the conversation again (DUEL_LOST).
-export const DUEL_CRITICAL = 1;
+// 2026-12-06 (the owner): the hearts are counted in halves. The wait game played while the reply was awaited costs each
+// side half a heart at most (DUEL_GAME_HEART: Word Slash's wound and hit, the 3D Word Pop's miss and hit), once an
+// answer. The answer costs the player a heart for each point of the character's line left unanswered (one when the
+// line was not answered at all and the judge listed no points), so three unanswered points kill at once. At most a
+// turn deals 2.5 hearts (a critical and the game's hit). A player with no hearts left is beaten and starts the
+// conversation again (DUEL_LOST).
+export const DUEL_CRITICAL = 2;
+export const DUEL_GAME_HEART = 0.5;
 /** What the narrator is told of an exchange: the block, and the strike. */
 // 2026-12-05 (the owner): `missed` lists the points of the line the answer left unanswered; the narrator may name them,
 // never say what the answer is.
 export function duelExchange({ answered, inLanguage, struck, critical, missed = [] }) {
   const guard = !answered
     ? missed.length
-      ? `your thrust got through: the player answered, but left something you said unanswered (${missed.map((point) => `"${point}"`).join('; ')}), and lost a heart. Notice and name what they left out, in character, without saying what the answer is.`
+      ? `your thrust got through: the player answered, but left something you said unanswered (${missed.map((point) => `"${point}"`).join('; ')}), and lost ${missed.length === 1 ? 'a heart' : `${missed.length} hearts`}. Notice and name what they left out, in character, without saying what the answer is.`
       : 'your thrust got through: the player did not answer what you said, and lost a heart.'
     : inLanguage ? 'the player blocked your thrust with an answer in the language.' : 'the player blocked your thrust, answering in English.';
-  const blow = critical ? ' Then their question, in the language, struck you hard: a critical blow that cost you a heart. Answer their question first, as one who has just been hit hard.'
+  const blow = critical ? ' Then their question, in the language, struck you hard: a critical blow that cost you two hearts. Answer their question first, as one who has just been hit hard.'
     : struck ? ' Then their question struck you: answer it first, as one who has just been hit.'
       : !answered ? ' Ask them again in other words, kindly.' : ' They asked you nothing, so nothing struck you.';
   return guard + blow;
@@ -1821,7 +1824,7 @@ export class LearningService {
       if (duelOf(current).hearts.player.left === 0) throw conflictError('You have no hearts left. Start the conversation again.', 'DUEL_LOST');
       const definition = this.definition(current);
       const before = duelOf(current).hearts;
-      const foeLeft = Math.max(0, before.foe.left - 1);
+      const foeLeft = Math.max(0, before.foe.left - DUEL_GAME_HEART); // 2026-12-06 (the owner): half a heart
       const remaining = definition.encounter.objectives.filter((objective) => !(current.passedObjectiveIds ?? []).includes(objective.id));
       const resolved = foeLeft === 0 && (!isGateSession(current) || remaining.length === 0);
       const timestamp = nowIso(this.clock);
@@ -1829,7 +1832,7 @@ export class LearningService {
       const stagedEncounter = { ...clone(current), foeHits: DUEL_HEARTS - foeLeft, duelHitTurn: current.committedPlayerTurns, version: current.version + 1, state: resolved ? 'resolved' : 'ongoing' };
       const { roadResult } = resolved ? this.resolveInto(stagedEnvelope, stagedEncounter, definition, timestamp) : {};
       const playerLeft = before.player.left;
-      const heartBonus = resolved && isGateSession(current) ? { hearts: playerLeft, of: DUEL_HEARTS, xp: gateBonusOf(playerLeft), full: playerLeft === DUEL_HEARTS } : null;
+      const heartBonus = resolved && isGateSession(current) ? { hearts: playerLeft, of: DUEL_HEARTS, xp: gateBonusOf(Math.floor(playerLeft)), full: playerLeft === DUEL_HEARTS } : null;
       const xpGained = resolved ? XP.resolve + (heartBonus?.xp ?? 0) : 0;
       stagedEnvelope.progression = { xp: (stagedEnvelope.progression?.xp ?? 0) + xpGained };
       const duel = { hit: true, won: resolved, ...duelOf(stagedEncounter) };
@@ -1865,7 +1868,7 @@ export class LearningService {
       if (!(current.committedPlayerTurns > 0)) throw validationError('A wound counts only after an answer.');
       if (current.duelWoundTurn === current.committedPlayerTurns) throw conflictError('This answer has had its wound.', 'DUEL_WOUND_SPENT');
       const used = current.heartsUsed ?? 0;
-      const stagedEncounter = { ...clone(current), heartsUsed: Math.min(DUEL_HEARTS, used + 1), duelPrimed: false, duelWoundTurn: current.committedPlayerTurns, version: current.version + 1 };
+      const stagedEncounter = { ...clone(current), heartsUsed: Math.min(DUEL_HEARTS, used + DUEL_GAME_HEART), duelPrimed: false, duelWoundTurn: current.committedPlayerTurns, version: current.version + 1 };
       const stagedEnvelope = clone(envelope);
       const timestamp = nowIso(this.clock);
       const response = {
@@ -2004,7 +2007,9 @@ export class LearningService {
     const inLanguage = closing.length > 0 || assessment.answered_in_language === true;
     const answered = (inLanguage || assessment.answered_line === true) && missedPoints.length === 0;
     const deflected = answered;
-    const heartLost = !answered && before.hearts.player.left > 0;
+    // 2026-12-06 (the owner): a heart for each point of the line left unanswered; one for a line not answered at all.
+    const heartsLost = Math.min(before.hearts.player.left, missedPoints.length > 0 ? missedPoints.length : answered ? 0 : 1);
+    const heartLost = heartsLost > 0;
     const primedNow = answered && (inLanguage || before.primed);
     const asked = assessment.asked_question === true;
     const askedInLanguage = asked && assessment.question_in_language === true;
@@ -2012,9 +2017,9 @@ export class LearningService {
     const critical = struck && askedInLanguage && primedNow;
     const foeLeft = Math.max(0, before.hearts.foe.left - (critical ? DUEL_CRITICAL : struck ? 1 : 0));
     const primedAfter = primedNow && !critical;
-    const playerLeft = before.hearts.player.left - (heartLost ? 1 : 0);
+    const playerLeft = before.hearts.player.left - heartsLost;
     const resolved = foeLeft === 0 && (!gate || remaining.length === 0);
-    const heartBonus = gate && resolved ? { hearts: playerLeft, of: DUEL_HEARTS, xp: gateBonusOf(playerLeft), full: playerLeft === DUEL_HEARTS } : null;
+    const heartBonus = gate && resolved ? { hearts: playerLeft, of: DUEL_HEARTS, xp: gateBonusOf(Math.floor(playerLeft)), full: playerLeft === DUEL_HEARTS } : null;
     const correctionText = typeof assessment.correction === 'string' ? assessment.correction.trim().replace(/\s+/g, ' ').slice(0, CORRECTION_MAX_LENGTH) : '';
     const corrected = correctionText !== '' && !sameLetters(correctionText, message);
     const question = asked && typeof assessment.question === 'string' && assessment.question.trim() ? assessment.question.trim().slice(0, CORRECTION_MAX_LENGTH) : null;
@@ -2028,14 +2033,14 @@ export class LearningService {
     for (const result of assessment.objective_results) {
       for (const evidence of result.vocabulary_evidence) evidence.effective_quality = capAssistedQuality(evidence.quality, anyReveal);
     }
-    const duel = { deflected, heartLost, ...(missedPoints.length ? { missedPoints } : {}), inLanguage, primed: primedAfter, struck, critical, asked, askedInLanguage, question, won: resolved, ...duelOf({ ...current, heartsUsed: DUEL_HEARTS - playerLeft, foeHits: DUEL_HEARTS - foeLeft, duelPrimed: primedAfter }) };
+    const duel = { deflected, heartLost, heartsLost, ...(missedPoints.length ? { missedPoints } : {}), inLanguage, primed: primedAfter, struck, critical, asked, askedInLanguage, question, won: resolved, ...duelOf({ ...current, heartsUsed: DUEL_HEARTS - playerLeft, foeHits: DUEL_HEARTS - foeLeft, duelPrimed: primedAfter }) };
     const responseAssessment = {
       overallFeedback: assessment.overall_feedback,
       objectiveResults: assessment.objective_results.map((result) => ({
         objectiveId: result.objective_id, passed: result.passed || closingIds.has(result.objective_id), ...(forgivenIds.has(result.objective_id) ? { corrected: true } : {}), feedback: result.feedback,
         vocabularyEvidence: result.vocabulary_evidence.map((evidence) => ({ vocabularyId: evidence.vocabulary_id, evidence: evidence.evidence, quality: evidence.quality, effectiveQuality: evidence.effective_quality })),
       })),
-      ...(corrected ? { correction: { text: correctionText, translation: typeof assessment.correction_translation === 'string' ? assessment.correction_translation.trim() : null, heartLost, duel: true, heartsLeft: playerLeft, english: answered && !inLanguage } } : {}),
+      ...(corrected ? { correction: { text: correctionText, translation: typeof assessment.correction_translation === 'string' ? assessment.correction_translation.trim() : null, heartLost, heartsLost, duel: true, heartsLeft: playerLeft, english: answered && !inLanguage } } : {}),
       ...(heartBonus ? { heartBonus } : {}),
       duel,
     };
@@ -2069,9 +2074,8 @@ export class LearningService {
       })));
       return await this.commitTurn({
         learnerId, request, fingerprint, envelope, current, definition, message, generated, closing, remaining, resolved,
-        evidence, responseAssessment, correctedIds: forgivenIds, heartLost, bonusXp: heartBonus?.xp ?? 0,
-        // 2026-12-06 (the owner): one heart a side a turn: what the answer cost spends the wait game's wound or hit.
-        sessionPatch: { loose: true, foeHits: DUEL_HEARTS - foeLeft, duelPrimed: primedAfter, ...(heartLost ? { duelWoundTurn: nextTurns } : {}), ...(struck ? { duelHitTurn: nextTurns } : {}) },
+        evidence, responseAssessment, correctedIds: forgivenIds, heartLost: false, bonusXp: heartBonus?.xp ?? 0,
+        sessionPatch: { loose: true, heartsUsed: DUEL_HEARTS - playerLeft, foeHits: DUEL_HEARTS - foeLeft, duelPrimed: primedAfter },
       });
     } finally {
       if (this.turnProgress.get(learnerId)?.run === run) this.turnProgress.delete(learnerId);
@@ -2116,7 +2120,7 @@ export class LearningService {
     const closingIds = new Set(closing.map((objective) => objective.id));
     const remaining = objectives.filter((objective) => !closingIds.has(objective.id));
     // Round 154: the exchange's end: nothing open from the third turn on, or the fifth turn whatever is open.
-    const resolved = duel ? struck && foeLeft === 1 : nextTurns >= max || (remaining.length === 0 && nextTurns >= min);
+    const resolved = duel ? struck && foeLeft <= 1 : nextTurns >= max || (remaining.length === 0 && nextTurns >= min);
     const tidy = (text) => String(text).trim().replace(/\s+/g, ' ').slice(0, CORRECTION_MAX_LENGTH);
     const said = new Set(matchCanonicalVocabulary(message, definition.scope ?? this.content.vocabulary.entries).map((match) => match.id));
     const anyReveal = objectives.some((objective) => (current.reveals[objective.id] ?? []).length > 0);
@@ -2129,11 +2133,11 @@ export class LearningService {
       objectiveResults: objectives.map((objective) => ({ objectiveId: objective.id, passed: closingIds.has(objective.id), feedback: objective.prompt, vocabularyEvidence: [] })),
       // What the player meant, in correct target language, when their own answer was not that already.
       ...(player.clean ? {} : { correction: { text: tidy(player.target), translation: tidy(player.meant), heartLost: false, light: true } }),
-      ...(duel ? { duel: { deflected: true, heartLost: false, inLanguage: false, primed: false, struck, critical: false, asked: player.asked_question === true, question: null, won: resolved, ...duelOf({ ...current, foeHits: (current.foeHits ?? 0) + (struck ? 1 : 0) }) } } : {}),
+      ...(duel ? { duel: { deflected: true, heartLost: false, inLanguage: false, primed: false, struck, critical: false, asked: player.asked_question === true, question: null, won: resolved, ...duelOf({ ...current, foeHits: Math.min(DUEL_HEARTS, (current.foeHits ?? 0) + (struck ? 1 : 0)) }) } } : {}),
     };
     return this.commitTurn({
       learnerId, request, fingerprint, envelope, current, definition, message, generated, closing, remaining, resolved,
-      evidence, responseAssessment, correctedIds: player.clean ? new Set() : closingIds, sessionPatch: { loose: true, ...(struck ? { foeHits: (current.foeHits ?? 0) + 1, duelHitTurn: nextTurns } : {}) },
+      evidence, responseAssessment, correctedIds: player.clean ? new Set() : closingIds, sessionPatch: { loose: true, ...(struck ? { foeHits: Math.min(DUEL_HEARTS, (current.foeHits ?? 0) + 1) } : {}) },
     });
   }
 

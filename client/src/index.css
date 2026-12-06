@@ -311,8 +311,10 @@ textarea { font: inherit; font-size: 16px; resize: none; line-height: 1.35; over
    a red flash over the screen when the character's blow gets through (once a heart, half a second: no rapid flashing). */
 .duel-hearts { display: flex; flex-wrap: wrap; gap: .2rem 1.2rem; margin-top: .35rem; align-items: baseline; }
 .duel-side { display: inline-flex; gap: .4rem; align-items: baseline; font-size: .85rem; }
-.duel-side .hearts { color: #e0584f; font-size: 1.05rem; letter-spacing: .12em; }
-.duel-side.foe .hearts { color: #c9a24a; }
+.duel-side .hearts { --heart: #e0584f; color: var(--heart); font-size: 1.05rem; letter-spacing: .12em; }
+.duel-side.foe .hearts { --heart: #c9a24a; }
+/* 2026-12-06 (the owner): half a heart: its left half filled, its right half faint. */
+.duel-side .heart.half { background: linear-gradient(90deg, var(--heart) 50%, rgb(255 255 255 / .42) 50%); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .duel-rules { flex-basis: 100%; opacity: .8; }
 /* 2026-12-06 (the owner): both sides' hearts, pinned to the top of the conversation's panel (outside its scroll). The
    hearts a turn cost blink three times, then show as lost. */

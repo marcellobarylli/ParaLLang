@@ -50,10 +50,15 @@ export function DuelHearts({ name, language, ongoing = true, weapon = 'sword' })
   const ninja = weapon === 'shuriken';
   return (
     <div className="duel-hearts">
-      <small className="duel-rules">{ninja ? '✴' : '⚔'} Answer {name} to {ninja ? 'dodge' : 'block'}; in {language?.name ?? 'the language'}, it primes a critical. Ask {name} a question to {ninja ? 'throw a shuriken' : 'strike'}; in {language?.name ?? 'the language'}, with a critical primed, it lands a critical. A turn costs each side one heart at most.</small>
+      <small className="duel-rules">{ninja ? '✴' : '⚔'} Answer {name} to {ninja ? 'dodge' : 'block'}; in {language?.name ?? 'the language'}, it primes a critical. Ask {name} a question to {ninja ? 'throw a shuriken' : 'strike'}; in {language?.name ?? 'the language'}, with a critical primed, it strikes twice. Each point of {name}'s line left unanswered costs a heart; the game while you wait, half a heart a side.</small>
     </div>
   );
 }
+
+// 2026-12-06 (the owner): a count of hearts in halves, as read: 2, 2.5, 0.5.
+export const heartCount = (value) => (Number.isInteger(value) ? String(value) : value.toFixed(1));
+// A count to show: 1, 1½, ½.
+export const heartsShown = (value) => `${Math.floor(value) || (value % 1 ? '' : 0)}${value % 1 ? '½' : ''}`;
 
 // 2026-12-06 (the owner): how long the hearts a turn cost blink (three blinks) before they show as lost, in ms.
 export const HEART_BLINK_MS = 1350;
@@ -84,20 +89,24 @@ export function PinnedHearts({ duel, name, encounterId, ongoing = true, hold = f
     const timer = setTimeout(() => { setShown({ id: encounterId, ...actualRef.current }); setBlink(null); }, HEART_BLINK_MS);
     return () => clearTimeout(timer);
   }, [blink]); // eslint-disable-line react-hooks/exhaustive-deps
+  // 2026-12-06 (the owner): hearts in halves. A heart's fill is 1, 0.5 (its left half) or 0; one that loses some of
+  // its fill this turn blinks as it was.
+  const fillOf = (left, index) => Math.max(0, Math.min(1, left - index));
   const row = (side, of) => {
     const left = current[side];
     const from = blink?.[side] ?? null;
     return Array.from({ length: of }, (_, index) => {
-      const going = from !== null && index >= actual[side] && index < from;
-      return <span key={index} className={going ? 'heart blinking' : index < left ? 'heart' : 'heart lost'}>{going || index < left ? '♥' : '♡'}</span>;
+      const going = from !== null && fillOf(from, index) > fillOf(actual[side], index);
+      const fill = going ? fillOf(from, index) : fillOf(left, index);
+      return <span key={index} className={`heart${going ? ' blinking' : ''}${fill === 0 ? ' lost' : fill < 1 ? ' half' : ''}`}>{fill === 0 ? '♡' : '♥'}</span>;
     });
   };
   const losing = (side) => (blink?.[side] ?? null) !== null;
   return (
     <div className="duel-bar" role="group" aria-label="Hearts">
-      <span className={`duel-side${losing('player') ? ' losing' : ''}`} aria-label={`You: ${current.player} of ${duel.hearts.player.of} hearts`}><span>You</span> <span className="hearts">{row('player', duel.hearts.player.of)}</span></span>
+      <span className={`duel-side${losing('player') ? ' losing' : ''}`} aria-label={`You: ${heartCount(current.player)} of ${duel.hearts.player.of} hearts`}><span>You</span> <span className="hearts">{row('player', duel.hearts.player.of)}</span></span>
       {ongoing && duel.primed && <span className="duel-primed" aria-label="A critical is primed">✦ Critical primed</span>}
-      <span className={`duel-side foe${losing('foe') ? ' losing' : ''}`} aria-label={`${name}: ${current.foe} of ${duel.hearts.foe.of} hearts`}><span>{name}</span> <span className="hearts">{row('foe', duel.hearts.foe.of)}</span></span>
+      <span className={`duel-side foe${losing('foe') ? ' losing' : ''}`} aria-label={`${name}: ${heartCount(current.foe)} of ${duel.hearts.foe.of} hearts`}><span>{name}</span> <span className="hearts">{row('foe', duel.hearts.foe.of)}</span></span>
     </div>
   );
 }

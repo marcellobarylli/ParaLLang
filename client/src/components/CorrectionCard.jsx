@@ -1,3 +1,4 @@
+import { heartsShown } from './DialoguePanel.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { practiceVerdict } from '../practice.js';
 import { pairSentences } from '../sentences.js';
@@ -54,7 +55,7 @@ export default function CorrectionCard({ correction, language, speaker = null, l
     <section className="correction-card" aria-label="What you meant">
       <div className="speaker-row">
         <strong>{correction.light ? `In ${languageName}` : 'What you meant'}</strong>
-        {correction.heartLost && <span className="heart-lost" aria-label="One heart used">−1 ♥</span>}
+        {correction.heartLost && <span className="heart-lost" aria-label={(correction.heartsLost ?? 1) === 1 ? 'One heart used' : `${correction.heartsLost} hearts used`}>−{correction.heartsLost ?? 1} ♥</span>}
       </div>
       <div className="speaker-row">
         <SentenceText className="correction-text" lang={language?.tag} text={correction.text} sentences={pairs?.native} />
@@ -72,7 +73,7 @@ export default function CorrectionCard({ correction, language, speaker = null, l
         </p>
       )}
       {/* 2026-12-05 (the owner): in the duel a slip costs nothing, nor does English; only an answer that answers nothing costs a heart. */}
-      {correction.duel && <p className="correction-note">{correction.heartLost ? `${correction.heartsLeft} ${correction.heartsLeft === 1 ? 'heart' : 'hearts'} left.` : correction.english ? `Blocked in English, so no heart is lost. Said in ${languageName}, it primes a critical.` : 'Only slips: what you meant got across, and no heart is lost.'}</p>}
+      {correction.duel && <p className="correction-note">{correction.heartLost ? `${heartsShown(correction.heartsLeft)} ${correction.heartsLeft === 1 ? 'heart' : 'hearts'} left.` : correction.english ? `Blocked in English, so no heart is lost. Said in ${languageName}, it primes a critical.` : 'Only slips: what you meant got across, and no heart is lost.'}</p>}
       {!correction.heartLost && !correction.light && !correction.gate && !correction.duel && (
         <p className="correction-note">
           No hearts left, so this one has to be said right to move on.

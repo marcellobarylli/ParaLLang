@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import DungeonView, { preloadLevel } from './DungeonView.jsx';
 import RoadView from './RoadView.jsx';
 import { CurriculumChip, CurriculumPanel, FinaleCaption, HubCard, WelcomeCard, RoadCaption, RoadMap, RoadResolved, positionLine, useWeather } from './Road.jsx';
-import DialoguePanel, { BAR_ROOM, PinnedHearts, narratedLine } from './DialoguePanel.jsx';
+import DialoguePanel, { BAR_ROOM, PinnedHearts, heartsShown, narratedLine } from './DialoguePanel.jsx';
 import InputBar from './InputBar.jsx';
 import CorrectionCard from './CorrectionCard.jsx';
 import SheetHandle, { sheetLimits } from './SheetHandle.jsx';
@@ -608,6 +608,13 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
     return () => { clearTimeout(resultsTimer); clearTimeout(fightTimer); setFightPhase(null); state.endFight?.(fightBeat); };
   }, [fightReady, fightBeat]);
   const fighting = fightReady; // from the game's end to the exchange's
+  // 2026-12-06 (the owner): both sides' hearts when the answer was sent, for what the turn cost (TurnResults).
+  const sentHeartsRef = useRef(null);
+  const turnLost = (() => {
+    const sent = sentHeartsRef.current;
+    if (!sent || !encounter?.duel || sent.id !== encounter.id) return null;
+    return { player: Math.max(0, sent.player - encounter.duel.hearts.player.left), foe: Math.max(0, sent.foe - encounter.duel.hearts.foe.left) };
+  })();
   const breathingNow = breath === 'breathing' || breath === 'invaders' || breath === 'pop' || breath === 'throw' || breath === 'slash' || fighting;
   useEffect(() => { state.setBreathingNow?.(breathingNow); return () => state.setBreathingNow?.(false); }, [breathingNow]);
   const shownKeyRef = useRef(lineKey);
@@ -775,7 +782,7 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
       {/* 2026-12-06 (the owner): a player out of hearts is beaten and starts the conversation again. */}
       {beaten && !fighting && fightBeat === null && <BeatenNote name={name} weapon={classEntry(state.heroClass).weapon} disabled={isLoading || encounterLoading} onRestart={party ? state.restartParty : road ? state.restartRoadConversation : state.restartSite} />}
       {(!resolved || chatting) && !pop && !beaten && (
-        <InputBar value={state.draft} onChange={state.setDraft} onSend={(text) => { speaker.stop(); if (String(text ?? '').trim()) startBreath(); state.sendMessage(text); }} name={name} loading={isLoading} disabled={isLoading || encounterLoading || !encounter}
+        <InputBar value={state.draft} onChange={state.setDraft} onSend={(text) => { speaker.stop(); if (encounter?.duel) sentHeartsRef.current = { id: encounter.id, player: encounter.duel.hearts.player.left, foe: encounter.duel.hearts.foe.left }; if (String(text ?? '').trim()) startBreath(); state.sendMessage(text); }} name={name} loading={isLoading} disabled={isLoading || encounterLoading || !encounter}
           listener={listener} language={language} onListen={() => speaker.stop()} />
       )}
       {breath === 'telling' && toldRef.current && <BreathIntro entry={toldRef.current} onBegin={() => setBreath('breathing')} />}
@@ -784,11 +791,11 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
       {breath === 'invaders' && <WaitGame ready={!isLoading} name={name} onDone={() => setBreath(null)} />}
       {pop && !resolved && <WordPop key={encounter.id} goal={pop.goal} note={(POP_NOTES[pop.reason] ?? POP_NOTES.offline)(name)} ready={false} name={name} load={() => pop.words} seen={state.popSeen} onPop={state.markPopped} onDone={(score) => state.finishPop(score)} onEmpty={() => state.finishPop({ popped: pop.goal })} />}
       {breath === 'throw' && <WordThrow game={throwRef?.current} ready={!isLoading} name={name} load={state.loadWaitWords} seen={state.popSeen} onPop={state.markPopped}
-        onDone={(score) => { setBreath(null); if (score?.hits > 0) settle(() => state.duelHit?.()); }} onFail={() => setBreath('pop')} />}
+        onDone={(score) => { setBreath(null); settle(async () => { if (score?.wounds > 0) await state.duelWound?.(); if (score?.hits > 0) await state.duelHit?.(); }); }} onFail={() => setBreath('pop')} />}
       {breath === 'slash' && <WordSlash game={slashRef?.current} ready={!isLoading} name={name} onWind={onWind} languageName={state.language?.name ?? 'the language'} load={state.loadWaitWords} seen={state.popSeen} onPop={state.markPopped}
         onDone={(score) => { setBreath(null); settle(async () => { if (score?.wounds > 0) await state.duelWound?.(); if (score?.hits > 0) await state.duelHit?.('slash'); }); }} onFail={() => setBreath('pop')} />}
       {breath === 'pop' && <WordPop ready={!isLoading} name={name} load={state.loadWaitWords} seen={state.popSeen} onPop={state.markPopped} onDone={() => setBreath(null)} onEmpty={meditate} />}
-      {fightPhase === 'results' && fighting && createPortal(<TurnResults duel={assessment?.duel} name={name} weapon={classEntry(state.heroClass).weapon} />, document.body)}
+      {fightPhase === 'results' && fighting && createPortal(<TurnResults duel={assessment?.duel} lost={turnLost} name={name} weapon={classEntry(state.heroClass).weapon} />, document.body)}
     </section>
   );
 }
@@ -808,14 +815,17 @@ export function fightPendingOf(state) {
 export const TURN_RESULTS_MS = 1200;
 
 /** 2026-12-06 (the owner): "Turn Results", flashed over the view after the wait game: what the answer did, in a line or two. */
-export function TurnResults({ duel, name, weapon = 'sword' }) {
+export function TurnResults({ duel, lost = null, name, weapon = 'sword' }) {
   const ninja = weapon === 'shuriken';
   const lines = [];
   if (duel) {
     lines.push(duel.deflected ? (ninja ? 'You dodged the blow' : 'You blocked the blow') : `${name}'s blow got through`);
-    if (duel.struck) lines.push(duel.critical ? (ninja ? 'Critical throw!' : 'Critical strike!') : ninja ? 'Your shuriken struck' : 'Your strike landed');
+    if (duel.struck) lines.push(duel.critical ? (ninja ? 'Critical throw! Two shurikens' : 'Critical strike! Two blows') : ninja ? 'Your shuriken struck' : 'Your strike landed');
     if (duel.won) lines.push(`${name} is beaten`);
   }
+  // 2026-12-06 (the owner): what the turn cost each side, the game's halves with the answer's hearts.
+  if (lost && lost.player > 0) lines.push(`You −${heartsShown(lost.player)} ♥`);
+  if (lost && lost.foe > 0) lines.push(`${name} −${heartsShown(lost.foe)} ♥`);
   return (
     <div className="turn-results" role="status" aria-live="polite">
       <strong>Turn Results</strong>

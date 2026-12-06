@@ -120,6 +120,7 @@ describe('the exchange watched and heard', () => {
     expect(duelLength({ struck: true })).toBeGreaterThan(DUEL_TIMES.playerHit + 0.3);
     expect(duelLength({ struck: true, won: true })).toBeGreaterThan(DUEL_TIMES.fall + 0.6);
     expect(duelLength({ struck: true, won: true })).toBeLessThanOrEqual(DUEL_TIMES.end);
+    expect(duelLength({ struck: true, critical: true })).toBeGreaterThan(duelLength({ struck: true }) + 0.5); // two blows
   });
 
   test('each event of an exchange is heard once: the lunge\'s whoosh, the clang of the block, the strike, the fall', () => {
@@ -139,7 +140,11 @@ describe('the exchange watched and heard', () => {
     sounds.length = 0;
     duel.play({ deflected: false, struck: true, critical: true });
     for (let k = 0; k < 120; k += 1) duel.update(1 / 40);
-    expect(sounds.map(([kind]) => kind)).toEqual(['whoosh', 'wound', 'whoosh', 'critical']);
+    expect(sounds.map(([kind]) => kind)).toEqual(['whoosh', 'wound', 'whoosh', 'critical', 'whoosh', 'critical']); // 2026-12-06: a critical's two blows
+    sounds.length = 0;
+    duel.play({ deflected: true, struck: true, critical: true, won: true });
+    for (let k = 0; k < 160; k += 1) duel.update(1 / 40);
+    expect(sounds.map(([kind]) => kind)).toEqual(['whoosh', 'clang', 'whoosh', 'critical', 'whoosh', 'critical', 'fall'], 'the fall after the second blow');
     sounds.length = 0;
     duel.play({ deflected: true, struck: true, from: 0.95 }); // Word Slash's strike, without the lunge
     for (let k = 0; k < 120; k += 1) duel.update(1 / 40);

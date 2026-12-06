@@ -82,8 +82,8 @@ await game.run(async ({ page, check, shot, tap, say }) => {
   check(true, 'once the game is over the camera leaps forward again');
 
   // 2026-12-06 (the owner), later: after the game "Turn Results" flashes and the answer's exchange is played: the dodge,
-  // and the shuriken thrown for the question. A turn costs the character one heart at most: the question's strike
-  // ("how are you") takes it, and the thrown word's hit counts for nothing more.
+  // and the shuriken thrown for the question. The question's strike ("how are you") takes a heart and the thrown word's
+  // hit half of one.
   await page.locator('.turn-results').waitFor({ timeout: 8000 });
   const results = await page.locator('.turn-results').textContent();
   check(/dodged/.test(results) && /shuriken struck/.test(results), `"Turn Results" flashes (${results})`);
@@ -103,7 +103,10 @@ await game.run(async ({ page, check, shot, tap, say }) => {
   const blinked = await page.waitForFunction(() => document.querySelectorAll('.duel-bar .duel-side.foe .heart.blinking').length > 0, null, { timeout: 8000, polling: 16 }).then(() => page.locator('.duel-bar .duel-side.foe .heart.blinking').count(), () => 0);
   console.log('     bar:', await page.evaluate(() => [...document.querySelectorAll('.duel-bar .duel-side')].map((side) => `${side.getAttribute('aria-label')} [${side.querySelectorAll('.heart.blinking').length} blinking]`).join(' | ')), 'hits sent:', game.sent.filter((entry) => entry.path === '/api/encounter/duel-hit').length);
   await shot('04-heart-blinks');
-  check(blinked === 1, `one heart of theirs blinks: the strike's, the thrown word's hit capped (${blinked} hearts)`);
+  check(blinked === 2, `a heart and a half of theirs blink: the strike's and the thrown word's half (${blinked} hearts blinking)`);
+  await page.waitForTimeout(1600);
+  const theirs = await page.evaluate(() => document.querySelector('.duel-bar .duel-side.foe')?.getAttribute('aria-label'));
+  check(/1\.5 of 3/.test(theirs ?? ''), `then shown: ${theirs}`);
 
   // The menu's Class, and no mini game in Settings.
   await page.waitForTimeout(2500);

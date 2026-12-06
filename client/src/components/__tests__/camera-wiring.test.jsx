@@ -754,32 +754,34 @@ test('a duel\'s reply: Turn Results, then the fight, then the hearts it cost bli
   expect(bar().parentElement.querySelector('.sheet-scroll').contains(bar())).toBe(false); // pinned, outside the scroll
   // The turn is still being settled (the reply is not in): the hearts wait, whatever comes meanwhile.
   act(() => store.setState({ isLoading: true, encounter: withHearts(2, 3) }));
-  act(() => store.setState({ encounter: withHearts(2, 2) }));
+  act(() => store.setState({ encounter: withHearts(1.5, 0.5) })); // the game's wound and hit on top: halves
   expect(bar().querySelectorAll('.heart.blinking')).toHaveLength(0);
   expect(screen.getByLabelText('You: 3 of 3 hearts')).toBeTruthy();
   act(() => store.setState({ isLoading: false, assessment: { objectiveResults: [], overallFeedback: 'Not quite.', duel: { deflected: false, struck: true, critical: true } }, beat: { id: 41, kind: 'fail' } }));
   expect(sheet().className).toContain('fighting');
   await waitFor(() => expect(document.querySelector('.turn-results')).toBeTruthy());
-  expect(document.querySelector('.turn-results').textContent).toMatch(/Turn Results.*blow got through.*Critical strike!/);
+  expect(document.querySelector('.turn-results').textContent).toMatch(/Turn Results.*blow got through.*Critical strike! Two blows/);
   await waitFor(() => expect(store.getState().fightBeat).toBe(41), { timeout: 3000 });
   expect(document.querySelector('.turn-results')).toBeNull();
   expect(bar().querySelectorAll('.heart.blinking')).toHaveLength(0); // the hearts wait for the fight
   await waitFor(() => expect(store.getState().foughtBeat).toBe(41), { timeout: 4000 });
-  await waitFor(() => expect(bar().querySelectorAll('.heart.blinking')).toHaveLength(2)); // one of yours, one of theirs
+  await waitFor(() => expect(bar().querySelectorAll('.heart.blinking')).toHaveLength(5)); // two of yours, three of theirs
   expect(sheet().className).not.toContain('fighting');
-  expect(bar().querySelectorAll('.duel-side:not(.foe) .heart.blinking')).toHaveLength(1);
-  expect(bar().querySelectorAll('.duel-side.foe .heart.blinking')).toHaveLength(1);
+  expect(bar().querySelectorAll('.duel-side:not(.foe) .heart.blinking')).toHaveLength(2);
+  expect(bar().querySelectorAll('.duel-side.foe .heart.blinking')).toHaveLength(3);
   expect(screen.getByLabelText('You: 3 of 3 hearts')).toBeTruthy(); // not yet shown as lost
-  await waitFor(() => expect(screen.getByLabelText('You: 2 of 3 hearts')).toBeTruthy(), { timeout: 3000 });
-  expect(screen.getByLabelText(/: 2 of 3 hearts$/, { selector: '.duel-side.foe' })).toBeTruthy();
+  await waitFor(() => expect(screen.getByLabelText('You: 1.5 of 3 hearts')).toBeTruthy(), { timeout: 3000 });
+  expect(screen.getByLabelText(/: 0.5 of 3 hearts$/, { selector: '.duel-side.foe' })).toBeTruthy();
   expect(bar().querySelectorAll('.heart.blinking')).toHaveLength(0);
   expect(bar().querySelectorAll('.duel-side:not(.foe) .heart.lost')).toHaveLength(1);
+  expect(bar().querySelectorAll('.duel-side:not(.foe) .heart.half')).toHaveLength(1); // half a heart
+  expect(bar().querySelectorAll('.duel-side.foe .heart.half')).toHaveLength(1);
   expect(document.querySelector('.duel-line')).toBeNull(); // no damage banner
   // A new conversation is shown at once.
   act(() => store.setState({ encounter: { ...withHearts(3, 3), id: 'another' } }));
   expect(screen.getByLabelText('You: 3 of 3 hearts')).toBeTruthy();
   expect(bar().querySelectorAll('.heart.blinking')).toHaveLength(0);
-});
+}, 12000);
 
 // 2026-12-06 (the owner): hearts run out, the conversation is started again.
 test('a player out of hearts is beaten: no reply box, and a button starts the conversation again', async () => {

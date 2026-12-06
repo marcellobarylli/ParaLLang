@@ -11,12 +11,15 @@
 //
 // 2026-12-06 (the owner): for the Ninja (the duel's weapon the shuriken) the boards are shurikens, each word on a round
 // seal over its hub (aesthetic sign.js, kind 'star'); they are thrown the same way.
+// 2026-12-06 (the owner), later: a miss (a wrong word, a short or a wide throw) lets the character's blow through: it
+// lunges and the player is hit (the duel's own wound, a red flash). The page sends one wound an answer (half a heart).
 //
 // How a flick becomes a throw: the board flies where the flick points at the height of the placard on the screen,
 // and the flick's speed is the throw's: a slow flick falls short, a fast one flies flat. The spin pulls it sideways.
 import { Group, Quaternion, Vector3 } from 'three';
 import { createSign } from '@parallang/aesthetic';
 import { deal, spinOf, stackOf, usableWords } from '../wordPop.js';
+import { DUEL_WIND } from './duel.js';
 
 export const WORD_THROW = Object.freeze({
   rest: Object.freeze({ depth: 0.8, across: Object.freeze([0.19, 0.5, 0.81]), down: 0.86, share: 0.27, tilt: -0.3 }),
@@ -116,7 +119,7 @@ export function hangPlacardOn(foe, materials, text) {
 export function newThrow({ words, seen = {}, random = Math.random } = {}) {
   const deck = usableWords(words);
   if (deck.length < 3) return null;
-  const game = { deck, stack: stackOf(deck, seen), last: null, round: 0, popped: 0, phase: 'play', wait: 0, hits: 0, throws: 0, curves: 0, ready: false, done: false, prompt: null, options: [], popIds: [] };
+  const game = { deck, stack: stackOf(deck, seen), last: null, round: 0, popped: 0, phase: 'play', wait: 0, hits: 0, wounds: 0, throws: 0, curves: 0, ready: false, done: false, prompt: null, options: [], popIds: [] };
   return dealThrow(game, random) ? game : null;
 }
 
@@ -263,7 +266,9 @@ export function createWordThrow({ scene, camera, materials, duel, canvasRect }) 
   function miss(board, how) {
     board.state = how === 'knocked' ? 'tumbling' : 'lying';
     board.t = 0;
-    onEvent({ kind: 'miss', how, text: board.text });
+    game.wounds += 1;
+    if (duel.foe) duel.play({ deflected: false, from: DUEL_WIND }); // the character's blow gets through
+    onEvent({ kind: 'miss', how, text: board.text, first: game.wounds === 1 });
     if (game.ready) end();
   }
   function end() {
@@ -479,7 +484,7 @@ export function createWordThrow({ scene, camera, materials, duel, canvasRect }) 
         ending += step;
         if (placard) placard.sign.group.scale.setScalar(Math.max(0.001, (placard.size ?? 1) * (1 - smooth(ending / WORD_THROW.ending))));
         if (ending >= WORD_THROW.ending) {
-          const score = { hits: game.hits, throws: game.throws, curves: game.curves, popIds: [...game.popIds] };
+          const score = { hits: game.hits, wounds: game.wounds, throws: game.throws, curves: game.curves, popIds: [...game.popIds] };
           api.stop();
           onEvent({ kind: 'done', ...score });
         }
@@ -491,7 +496,7 @@ export function createWordThrow({ scene, camera, materials, duel, canvasRect }) 
       const centre = new Vector3();
       if (placard) placardFrame(centre, new Vector3());
       return {
-        playing: true, phase: game.phase, ready: game.ready, hits: game.hits, throws: game.throws, curves: game.curves, prompt: game.prompt.text,
+        playing: true, phase: game.phase, ready: game.ready, hits: game.hits, wounds: game.wounds, throws: game.throws, curves: game.curves, prompt: game.prompt.text,
         placard: placard ? { ...project(centre), text: placard.sign.text, size: placard.size ?? 1 } : null,
         boards: boards.map((board) => ({ text: board.text, right: board.right, state: board.state, ...project(board.pos), world: board.pos.toArray() })),
       };

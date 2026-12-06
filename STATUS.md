@@ -34,6 +34,36 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-12-06: hearts in halves; the critical's two blows; the Ninja struck for a miss (the owner, no round)
+
+The owner changed the cap of the addendum below the same day. Its "one heart a side a turn" is replaced by these rules
+(`server/src/learning-service.js`, the comment at `DUEL_CRITICAL`):
+
+- **Hearts in halves.** The wait game costs each side half a heart at most a turn (`DUEL_GAME_HEART`): Word Slash's
+  wound and hit, the 3D Word Pop's miss and hit, each once an answer. The answer's own costs are not capped: a critical
+  is two hearts again (`DUEL_CRITICAL`), so a turn deals 2.5 hearts at most.
+- **A heart per point left unanswered.** The answer costs the player a heart for each point of the character's line
+  it left unanswered (the judge's `line_points`), or one when it did not answer the line at all and no points were
+  listed (`heartsLost` on the verdict and its correction). Two points missed and the game's wound cost 2.5 hearts;
+  three points missed kill at once, and the conversation is started again (`BeatenNote`, `DUEL_LOST`).
+- **The critical's two blows.** A critical is played as two exchanges: the first blow, then at 1.75 s
+  (`DUEL_CRITICAL_AGAIN`) a second strike with no lunge before it (`from: DUEL_SLASH_FROM`), and the fall after it
+  (`client/src/scene/duel.js` `play`; `duelLength` counts the second). The Knight strikes twice; the Ninja throws two
+  shurikens. Turn Results says "Critical strike! Two blows" and what the turn cost each side ("You −1½ ♥"), from the
+  hearts when the answer was sent (`sentHeartsRef`).
+- **The Ninja struck for a miss.** In Word Pop 3D a wrong word, a short throw or a wide one lets the character's blow
+  through: it lunges, the player is hit and the screen flashes red (`wordThrow.js` `miss`, `game.wounds`). The page
+  sends one wound an answer (half a heart), as Word Slash does. The labels say "Wrong word! Marco strikes you: −½ ♥".
+- **Half hearts drawn.** The pinned bar draws a half heart as its left half filled (`.heart.half`); its labels read
+  "You: 2.5 of 3 hearts". A heart losing half its fill blinks as it was. The rules under the objectives say all this.
+
+Tests pass (server 779, client 580, aesthetic 155, mobile 320). `duel-check.mjs` now beats the player with two answers
+that answer nothing, starts again, and sees the critical's second blow and two hearts. `word-throw-check.mjs` sees the
+character strike back after the wrong word with a red flash, and both sides at 2.5 hearts after the game (a hit, and
+the misses' one wound). `ninja-check.mjs` sees a heart and a half of the character's blink (the question's strike and
+the thrown word's half). `word-slash-check.mjs` sees both sides at 2.5. **Not seen on a phone.** **Merged to `main`
+and deployed** on the owner's word.
+
 ## Addendum 2026-12-06: Turn Results and the exchange after the game; one heart a side a turn; beaten, start again (the owner, no round)
 
 The owner: the animations back for the turn's results, a turn that costs each side one heart at most, the deflect
@@ -48,7 +78,7 @@ within 2 s, and a conversation started again when the player's hearts run out.
   blink (`PinnedHearts` holds while the fight is pending). The store's `fightBeat`, `foughtBeat`, `startFight` and
   `endFight` and `fightPendingOf` are back. The view keeps the camera stepped in from the game's end to the exchange
   (`setDuel`'s `pending`). No banner is shown in the text.
-- **One heart a side a turn.** A turn (the answer and the wait game played while its reply was awaited) costs each
+- **One heart a side a turn** (replaced the same day by the addendum above). A turn (the answer and the wait game played while its reply was awaited) costs each
   side one heart at most (`server/src/learning-service.js`). An answer that lets the blow through spends the turn's
   wound (`duelWoundTurn`); a question that strikes spends its hit (`duelHitTurn`), so Word Slash's wound or hit, or the
   3D Word Pop's hit, counts only on a side the answer did not already cost. A critical costs one heart as any strike

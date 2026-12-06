@@ -19,6 +19,9 @@ import { NINJA_LOOK, dodgeAt, dodgeOffset, flightAt, lungeIntoAir, ninjaHandPose
 export const DUEL_TIMES = Object.freeze({ foeHit: 0.42, swing: 1.05, playerHit: 1.3, fall: 1.55, end: 2.4 });
 // 2026-12-05 (the owner): Word Slash strikes without the character's lunge first: its exchange starts here.
 export const DUEL_SLASH_FROM = 0.95;
+// 2026-12-06 (the owner): a critical strikes twice, and both blows are seen: the second starts at DUEL_SLASH_FROM (a
+// strike with no lunge before it), this long into the first exchange (seconds), just after its first blow has landed.
+export const DUEL_CRITICAL_AGAIN = DUEL_TIMES.playerHit + 0.45;
 // 2026-12-06 (the owner): the lunge's wind-up is fullest here (seconds); Word Slash's race winds up to it (setWindup).
 export const DUEL_WIND = 0.26;
 // How the wind-up moves the character, all the way wound: drawn back, leaning back, the sword raised to its right.
@@ -71,7 +74,7 @@ export function foePose(t, { deflected = true, struck = false, won = false, crit
   }
   // The player's strike: knocked back, leaning away, turned aside.
   if (struck) {
-    // 2026-12-05: a critical knocks the character further and longer (2026-12-06: it costs one heart, as any strike).
+    // 2026-12-05: a critical knocks the character further and longer; it strikes twice (two exchanges, `play`).
     const hurt = pulse(t, DUEL_TIMES.playerHit, DUEL_TIMES.playerHit + 0.09, DUEL_TIMES.playerHit + (won ? 0.3 : critical ? 0.95 : 0.75)) * (critical ? 1.6 : 1);
     pose.x -= 0.28 * hurt;
     pose.lean += 0.42 * hurt;
@@ -93,9 +96,10 @@ export const DUEL_SOUNDS = Object.freeze({
  * the parry (or the wound); the player's strike after them when there was one; the character on its knees when it
  * was beaten. Pure.
  */
-export function duelLength({ struck = false, won = false } = {}) {
-  if (struck && won) return DUEL_TIMES.fall + 0.85;
-  if (struck) return DUEL_TIMES.playerHit + 0.6;
+export function duelLength({ struck = false, won = false, critical = false } = {}) {
+  const again = struck && critical ? DUEL_CRITICAL_AGAIN - DUEL_SLASH_FROM : 0; // the critical's second blow
+  if (struck && won) return again + DUEL_TIMES.fall + 0.85;
+  if (struck) return again + DUEL_TIMES.playerHit + 0.6;
   return 1.05;
 }
 
@@ -467,9 +471,12 @@ export function createDuel({ scene, camera, materials, frame, onWound = () => {}
       if (beaten) { exchange = null; down = 0; return; } // it sinks to its knees (won by a thrown word, or found beaten)
       down = null;
       unstick();
-      const outcome = { deflected, struck, won, critical };
       const start = Math.max(0, Number(from) || 0);
-      exchange = { outcome, t: start, fired: new Set(duelTimeline(outcome).filter((event) => event.at < start).map((event) => event.at + event.kind)) };
+      // 2026-12-06 (the owner): a critical is two blows: the exchange with the first (the character not yet beaten),
+      // then a strike with no lunge (from DUEL_SLASH_FROM) that may beat it.
+      const twice = struck && critical;
+      const outcome = { deflected, struck, won: twice ? false : won, critical };
+      exchange = { outcome, t: start, fired: new Set(duelTimeline(outcome).filter((event) => event.at < start).map((event) => event.at + event.kind)), again: twice ? { deflected: true, struck, won, critical } : null };
     },
     // 2026-12-05: the gold of a primed critical on the player's blade.
     setPrimed(on) { primed = Boolean(on); },
@@ -509,6 +516,11 @@ export function createDuel({ scene, camera, materials, frame, onWound = () => {}
         exchange.t += dt;
         for (const event of duelTimeline(exchange.outcome)) {
           if (event.at <= exchange.t && !exchange.fired.has(event.at + event.kind)) { exchange.fired.add(event.at + event.kind); fire(event.kind); }
+        }
+        if (exchange.again && exchange.t >= DUEL_CRITICAL_AGAIN) { // the critical's second blow
+          const outcome = exchange.again;
+          unstick();
+          exchange = { outcome, t: DUEL_SLASH_FROM, fired: new Set(duelTimeline(outcome).filter((event) => event.at < DUEL_SLASH_FROM).map((event) => event.at + event.kind)), again: null, second: true };
         }
         if (exchange.outcome.won && exchange.t >= DUEL_TIMES.fall) down = exchange.t - DUEL_TIMES.fall;
         if (exchange.t >= DUEL_TIMES.end) { exchange = null; if (down === null) unstick(); }
@@ -605,7 +617,7 @@ export function createDuel({ scene, camera, materials, frame, onWound = () => {}
       }
     },
     get state() {
-      return { weapon, dodge: dodged, thrown: thrown.group.visible ? (stuck ? 'stuck' : 'flying') : null, starHeld: starGrip.visible && star.group.visible, active, shown, windup, exchange: exchange ? { ...exchange.outcome, t: exchange.t } : null, down, opponent: Boolean(foe), swordInHand: Boolean(foe?.sword.group.parent), primed, flinching: flinchT < 0.5, flinches };
+      return { weapon, dodge: dodged, thrown: thrown.group.visible ? (stuck ? 'stuck' : 'flying') : null, starHeld: starGrip.visible && star.group.visible, active, shown, windup, exchange: exchange ? { ...exchange.outcome, t: exchange.t, second: exchange.second === true } : null, down, opponent: Boolean(foe), swordInHand: Boolean(foe?.sword.group.parent), primed, flinching: flinchT < 0.5, flinches };
     },
     dispose() {
       dropFoe();

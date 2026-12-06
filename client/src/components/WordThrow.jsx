@@ -36,10 +36,10 @@ export default function WordThrow({ game, ready, name = 'them', load, seen = {},
       if (event.kind === 'deal') setOptions(game.state.boards?.map((board) => board.text) ?? []);
       if (event.kind === 'hit') {
         setHits((count) => count + 1);
-        const label = [event.curve ? 'CURVEBALL!' : 'HIT!', `${event.text} = ${event.answer}`, event.first ? `−1 ♥ for ${name}` : null].filter(Boolean).join('  ');
+        const label = [event.curve ? 'CURVEBALL!' : 'HIT!', `${event.text} = ${event.answer}`, event.first && !practice ? `−½ ♥ for ${name}` : null].filter(Boolean).join('  ');
         show(label, event.curve ? 'curve' : 'hit');
       }
-      if (event.kind === 'miss') show(event.how === 'short' ? 'Short! It comes back.' : event.how === 'wide' ? 'Wide! It comes back.' : 'Wrong word: it bounces off.', 'miss');
+      if (event.kind === 'miss') show(`${event.how === 'short' ? 'Short!' : event.how === 'wide' ? 'Wide!' : 'Wrong word!'} ${name} strikes you${event.first && !practice ? ': −½ ♥' : '.'}`, 'miss');
       if (event.kind === 'done') finish(event);
     };
     const show = (text, kind) => {
@@ -72,7 +72,7 @@ export default function WordThrow({ game, ready, name = 'them', load, seen = {},
   }, [game]);
 
   const stopNow = () => {
-    const score = game?.state.playing ? { hits: game.state.hits, throws: game.state.throws, curves: game.state.curves } : { hits };
+    const score = game?.state.playing ? { hits: game.state.hits, wounds: game.state.wounds, throws: game.state.throws, curves: game.state.curves } : { hits };
     game?.stop();
     if (!finished.current) { finished.current = true; doneRef.current?.(score); }
   };

@@ -80,7 +80,7 @@ await game.run(async ({ page, check, shot, tap, say, sent }) => {
     await page.waitForFunction((n) => (window.__wordThrowEvents ?? []).slice(n).some((event) => event.kind === 'hit' || event.kind === 'miss'), mark, { timeout: 45000 });
     const event = await page.evaluate((n) => (window.__wordThrowEvents ?? []).slice(n).find((each) => each.kind === 'hit' || each.kind === 'miss'), mark);
     mark = await seen();
-    return event.kind === 'hit' ? `${event.curve ? 'CURVEBALL!' : 'HIT!'} ${event.text} = ${event.answer}${event.first ? ' −1 ♥' : ''}` : event.how === 'short' ? 'Short!' : event.how === 'wide' ? 'Wide!' : 'Wrong word: it bounces off.';
+    return event.kind === 'hit' ? `${event.curve ? 'CURVEBALL!' : 'HIT!'} ${event.text} = ${event.answer}${event.first ? ' −½ ♥' : ''}` : event.how === 'short' ? 'Short!' : event.how === 'wide' ? 'Wide!' : 'Wrong word: it bounces off.';
   };
   const lastEvent = outcome;
   const flying = () => page.waitForFunction(() => window.__parallangRoad.wordThrow.state.boards?.some((board) => board.state === 'flying'), null, { timeout: 5000 });
@@ -101,6 +101,11 @@ await game.run(async ({ page, check, shot, tap, say, sent }) => {
   await shot('02-in-flight');
   const knocked = await lastEvent();
   check(/bounces off/.test(knocked ?? ''), `the wrong word bounces off the placard (${knocked})`);
+  // 2026-12-06 (the owner): a miss lets the character's blow through: it lunges, and the screen flashes red.
+  const struckBack = await page.waitForFunction(() => window.__parallangRoad.duel.exchange?.deflected === false, null, { timeout: 2000, polling: 16 }).then(() => true, () => false);
+  check(struckBack, 'and the character strikes back: its blow gets through');
+  await page.waitForTimeout(250);
+  check(await page.locator('.duel-wound').count() > 0, 'the screen flashes red');
   await shot('03-knocked-off');
   await backAtRest(wrong);
   check(true, 'and comes back to the hand');
@@ -134,7 +139,7 @@ await game.run(async ({ page, check, shot, tap, say, sent }) => {
   await flick(right, toward(s.boards[right], s.placard));
   const hit = await lastEvent();
   await shot('04-hit');
-  check(/HIT!/.test(hit ?? '') && /−1 ♥/.test(hit ?? ''), `the right word hits (${hit})`);
+  check(/HIT!/.test(hit ?? '') && /−½ ♥/.test(hit ?? ''), `the right word hits (${hit})`);
   check((await page.evaluate(() => window.__parallangRoad.duel.flinches)) === 1, 'the character flinches');
   await page.waitForFunction((word) => window.__parallangRoad.wordThrow.state.phase === 'play' && window.__parallangRoad.wordThrow.state.prompt !== word, first, { timeout: 45000 });
   s = await state();
@@ -175,12 +180,18 @@ await game.run(async ({ page, check, shot, tap, say, sent }) => {
   await page.waitForFunction(() => !document.querySelector('.word-throw'), null, { timeout: 5000 });
   // 2026-12-06: "Turn Results", the answer's exchange, then the hearts lost blink three times before they show.
   await page.waitForFunction(() => !document.querySelector('section.sheet')?.matches('.fighting'), null, { timeout: 10000 });
-  await page.waitForTimeout(2300);
+  await page.waitForFunction(() => /2\.5 of 3/.test(document.querySelector('.duel-bar .duel-side.foe')?.getAttribute('aria-label') ?? ''), null, { timeout: 12000 }).catch(() => {});
+  await page.waitForTimeout(300);
   const hitSent = sent.filter((entry) => entry.path === '/api/encounter/duel-hit').length;
   check(hitSent === 1, `the hit is sent once (${hitSent})`);
+  const woundSent = sent.filter((entry) => entry.path === '/api/encounter/duel-wound').length;
+  check(woundSent === 1, `the misses' wound is sent once (${woundSent})`);
   const heartsAfter = await foeHearts();
-  console.log(`     the character's hearts: ${heartsBefore} -> ${heartsAfter}`);
-  check(/2 of 3/.test(heartsAfter ?? ''), 'the character lost one heart to the thrown word (an English answer, no question: nothing else)');
+  const mine = await page.evaluate(() => document.querySelector('.duel-bar .duel-side:not(.foe)')?.getAttribute('aria-label'));
+  console.log(`     the character's hearts: ${heartsBefore} -> ${heartsAfter}; yours: ${mine}`);
+  check(/2\.5 of 3/.test(heartsAfter ?? ''), 'the character lost half a heart to the thrown word (an English answer, no question: nothing else)');
+  check(/You: 2\.5 of 3/.test(mine ?? ''), 'and you half a heart to the misses, however many');
+  check(await page.locator('.duel-bar .duel-side:not(.foe) .heart.half').count() === 1, 'a half heart is drawn');
   check(await page.locator('.duel-line').count() === 0, 'no banner of the exchange (2026-12-06)');
   await shot('09-after');
 });

@@ -141,7 +141,7 @@ await game.run(async ({ page, check, shot, tap, say, sent }) => {
   check(wounds === 1 && hits === 1, `the wound and the hit are sent once each (${wounds}, ${hits})`);
   const after = await hearts();
   console.log(`     hearts: ${before} -> ${after}`);
-  check(/You: 2 of 3/.test(after) && /: 2 of 3 hearts$/.test(after), 'the player and the character each lost one heart');
+  check(/You: 2\.5 of 3/.test(after) && /: 2\.5 of 3 hearts$/.test(after), 'the player and the character each lost half a heart (2026-12-06: the game costs half a heart a side)');
   check(await page.locator('.duel-line').count() === 0, 'no banner of the exchange');
   await shot('06-after');
 });
