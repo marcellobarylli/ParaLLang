@@ -1,8 +1,10 @@
 // 2026-12-05 (the owner): the encounter as a sword duel. The built client in headless Chromium at phone size, against
 // the server with a scripted judge (RoadProvider): the first conversation of the road is fought. The character holds a
-// sword and the player one in first person. No answer lets the character's blow through (a heart lost, a red flash); an
-// answer in English blocks it, and a question in English strikes once; the answer in Italian primes a critical, and a
-// question in Italian lands it (two hearts), which beats the character.
+// sword and the player one in first person. No answer lets the character's blow through (a heart lost); an answer in
+// English blocks it, and a question in English strikes once; the answer in Italian primes a critical, and a question in
+// Italian lands it (two hearts), which beats the character.
+// 2026-12-06 (the owner): the answer's exchange is not played in the view, and there is no banner and no red flash. Both
+// sides' hearts are pinned to the top of the panel; what a turn cost blinks there three times, then shows as lost.
 //
 //   npm run build -w client
 //   node client/scripts/duel-check.mjs [outDir]
@@ -18,8 +20,9 @@ await game.run(async ({ page, check, shot, tap, say, runtime }) => {
   await page.waitForFunction(() => window.__parallangRoad?.duel?.opponent && window.__parallangRoad.duel.shown >= 1, null, { timeout: 30000 });
   check(true, 'the character holds a sword and the player\'s is raised into view');
   await page.evaluate(() => window.__parallangRoad.pinWeather({ phase: 0.45, rain: 0, cloud: 0.1, wind: 0.2 })); // daylight, for the pictures
-  const hearts = () => page.evaluate(() => [...document.querySelectorAll('.objective-card .duel-side')].map((side) => side.getAttribute('aria-label')));
-  check((await hearts()).some((label) => label === 'You: 3 of 3 hearts'), `both sides' hearts in the box (${(await hearts()).join(', ')})`);
+  const hearts = () => page.evaluate(() => [...document.querySelectorAll('.duel-bar .duel-side')].map((side) => side.getAttribute('aria-label')));
+  check((await hearts()).some((label) => label === 'You: 3 of 3 hearts'), `both sides' hearts in the pinned bar (${(await hearts()).join(', ')})`);
+  check(await page.evaluate(() => { const bar = document.querySelector('.duel-bar'); return Boolean(bar) && !bar.closest('.sheet-scroll'); }), 'the bar is outside the scrolling text: always in view');
   await page.waitForTimeout(800);
   await shot('01-en-garde');
   const hideDock = (hidden) => page.evaluate((on) => { document.querySelector('.dock').style.visibility = on ? 'hidden' : ''; }, hidden);
@@ -28,62 +31,41 @@ await game.run(async ({ page, check, shot, tap, say, runtime }) => {
   await shot('01b-en-garde-no-panel');
   await hideDock(false);
 
-  // No answer: the blow gets through.
   const replies = () => page.locator('.dialogue-panel article.npc-message').count();
-  const foe = () => page.evaluate(() => document.querySelector('.objective-card .duel-side.foe')?.getAttribute('aria-label'));
-  let before = await replies();
-  await say('...');
-  await page.waitForFunction((n) => document.querySelectorAll('.dialogue-panel article.npc-message').length > n, before, { timeout: 60000 });
-  await hideDock(true);
-  await page.waitForTimeout(250);
-  await shot('02-lunge');
-  const flash = await page.locator('.duel-wound').count();
-  check(flash === 1, 'the screen flashes red when the blow gets through');
-  await page.waitForTimeout(1500);
-  await hideDock(false);
-  check((await page.locator('.duel-wounded').count()) === 1, 'the banner says the blow got through');
-  check((await hearts()).some((label) => label === 'You: 2 of 3 hearts'), `a heart lost (${(await hearts()).join(', ')})`);
+  const foe = () => page.evaluate(() => document.querySelector('.duel-bar .duel-side.foe')?.getAttribute('aria-label'));
+  const blinking = (side) => page.locator(`.duel-bar .duel-side${side === 'foe' ? '.foe' : ':not(.foe)'} .heart.blinking`).count();
+  // One answer: sent, the reply in, nothing played in the view; the hearts it cost blink, then show as lost.
+  const turn = async (text, { player = 0, foe: theirs = 0, picture = null } = {}) => {
+    const before = await replies();
+    await say(text);
+    await page.waitForFunction((n) => document.querySelectorAll('.dialogue-panel article.npc-message').length > n, before, { timeout: 60000 });
+    if (player || theirs) await page.waitForFunction(() => document.querySelectorAll('.duel-bar .heart.blinking').length > 0, null, { timeout: 3000 });
+    const seen = { player: await blinking('player'), foe: await blinking('foe'), exchange: await page.evaluate(() => window.__parallangRoad.duel.exchange), flash: await page.locator('.duel-wound').count(), banner: await page.locator('.duel-line').count() };
+    if (picture) await shot(picture);
+    check(seen.player === player && seen.foe === theirs, `"${text}": ${player} of your hearts and ${theirs} of theirs blink (${seen.player}, ${seen.foe})`);
+    check(seen.exchange === null && seen.flash === 0 && seen.banner === 0, 'no exchange played in the view, no red flash, no banner');
+    await page.waitForTimeout(1700);
+    check(await page.locator('.duel-bar .heart.blinking').count() === 0, 'the blinking is over after three blinks');
+  };
+
+  // No answer: the blow gets through.
+  await turn('...', { player: 1, picture: '02-heart-blinks' });
+  check((await hearts()).some((label) => label === 'You: 2 of 3 hearts'), `then shown as lost (${(await hearts()).join(', ')})`);
 
   // An answer in English blocks; a question in English strikes once.
-  before = await replies();
-  await say('I am fine, how are you');
-  await page.waitForFunction((n) => document.querySelectorAll('.dialogue-panel article.npc-message').length > n, before, { timeout: 60000 });
-  await page.waitForTimeout(2600);
-  check((await page.locator('.duel-parried').count()) === 1, 'an answer in English blocks');
+  await turn('I am fine, how are you', { foe: 1 });
   check((await hearts()).some((label) => label === 'You: 2 of 3 hearts'), `no heart lost to the English answer (${(await hearts()).join(', ')})`);
-  check((await page.locator('.duel-struck').count()) === 1 && (await page.locator('.duel-critical').count()) === 0, 'the English question strikes once, no critical');
   check(/2 of 3/.test(await foe() ?? ''), `the character loses one heart (${await foe()})`);
 
   // An answer in Italian that leaves a point of the line unanswered (the scripted judge marks "altrove" so): a heart.
-  before = await replies();
-  await say('Sto bene altrove');
-  await page.waitForFunction((n) => document.querySelectorAll('.dialogue-panel article.npc-message').length > n, before, { timeout: 60000 });
-  await page.waitForTimeout(2600);
+  await turn('Sto bene altrove', { player: 1 });
   check((await hearts()).some((label) => label === 'You: 1 of 3 hearts'), `a point left unanswered costs a heart (${(await hearts()).join(', ')})`);
 
-  // The full answer in Italian and a question in Italian: primed, and the critical lands at once.
+  // The full answer in Italian and a question in Italian: primed, and the critical lands at once (two hearts).
   const learnerId = await page.evaluate(() => localStorage.getItem('parallang.learnerId'));
   const session = runtime.service.encounters.get(learnerId);
   const full = runtime.service.definition(session).encounter.objectives.map((objective) => objective.accepted_examples[0]).join(' ');
-  before = await replies();
-  await say(`${full} E tu come stai`);
-  await page.waitForFunction((n) => document.querySelectorAll('.dialogue-panel article.npc-message').length > n, before, { timeout: 60000 });
-  await hideDock(true);
-  await page.waitForTimeout(280);
-  await shot('03-parry');
-  await page.waitForTimeout(820);
-  await shot('04-swing');
-  await page.waitForTimeout(260);
-  await shot('05-critical');
-  await page.waitForTimeout(1200);
-  await hideDock(false);
-  check((await page.locator('.duel-critical').count()) === 1, 'the banner says the critical struck twice');
-  check((await page.locator('.duel-won').count()) === 1, 'the critical takes the last two hearts and wins the duel');
-  const state = await page.evaluate(() => window.__parallangRoad.duel);
-  check(state.down > 0, `the character is beaten, down on its knees (${JSON.stringify(state)})`);
-  await hideDock(true);
-  await page.waitForTimeout(300);
-  await shot('06-beaten');
-  await hideDock(false);
-  await shot('07-won-panel');
+  await turn(`${full} E tu come stai`, { foe: 2, picture: '03-critical-two-hearts-blink' });
+  check(/0 of 3/.test(await foe() ?? ''), `the critical takes the last two hearts (${await foe()})`);
+  await shot('04-won-panel');
 });

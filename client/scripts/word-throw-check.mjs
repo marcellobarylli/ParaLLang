@@ -27,7 +27,7 @@ await game.run(async ({ page, check, shot, tap, say, sent }) => {
   await page.evaluate(() => window.__parallangRoad.pinWeather({ phase: 0.45, rain: 0, cloud: 0.1, wind: 0.2 }));
   await page.waitForTimeout(600);
   const state = () => page.evaluate(() => window.__parallangRoad.wordThrow.state);
-  const foeHearts = () => page.evaluate(() => document.querySelector('.objective-card .duel-side.foe')?.getAttribute('aria-label'));
+  const foeHearts = () => page.evaluate(() => document.querySelector('.duel-bar .duel-side.foe')?.getAttribute('aria-label'));
   const heartsBefore = await foeHearts();
 
   // Sent: the game is there at once.
@@ -171,12 +171,12 @@ await game.run(async ({ page, check, shot, tap, say, sent }) => {
   await page.waitForFunction(() => !window.__parallangRoad.wordThrow.state.playing, null, { timeout: 20000 });
   check(true, 'the last throw, a miss, ends the game');
   await page.waitForFunction(() => !document.querySelector('.word-throw'), null, { timeout: 5000 });
-  await page.waitForTimeout(800);
+  await page.waitForTimeout(2300); // 2026-12-06: the hearts lost blink three times before they show
   const hitSent = sent.filter((entry) => entry.path === '/api/encounter/duel-hit').length;
   check(hitSent === 1, `the hit is sent once (${hitSent})`);
   const heartsAfter = await foeHearts();
   console.log(`     the character's hearts: ${heartsBefore} -> ${heartsAfter}`);
   check(/2 of 3/.test(heartsAfter ?? ''), 'the character lost one heart to the thrown word (an English answer, no question: nothing else)');
-  check((await page.locator('.duel-line').textContent()).includes('Your thrown word hit'), 'the banner says the thrown word hit');
+  check(await page.locator('.duel-line').count() === 0, 'no banner of the exchange (2026-12-06)');
   await shot('09-after');
 });

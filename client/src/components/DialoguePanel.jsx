@@ -32,7 +32,7 @@ function ObjectiveContent({ encounter, language, beginner, light }) {
       {/* The owner (2026-12-01): the one small line under the objectives. English is the game's own language. */}
       {encounter.state === 'ongoing' && <small className="objective-advice">Try to answer as much as possible in {language?.name ?? 'the language you are learning'}. You can say the rest in English.</small>}
       {/* 2026-12-05 (the owner): the duel: both sides' hearts, and how a blow is parried and struck. */}
-      {encounter.duel && <DuelHearts duel={encounter.duel} name={name} language={language} ongoing={encounter.state === 'ongoing'} />}
+      {encounter.duel && <DuelHearts name={name} language={language} ongoing={encounter.state === 'ongoing'} />}
       {!encounter.duel && beginner && !light && encounter.hearts && (
         <small className="hearts" aria-label={`${encounter.hearts.limit - encounter.hearts.used} of ${encounter.hearts.limit} hearts left`}>
           {'♥'.repeat(Math.max(0, encounter.hearts.limit - encounter.hearts.used))}{'♡'.repeat(Math.min(encounter.hearts.limit, encounter.hearts.used))}
@@ -42,17 +42,60 @@ function ObjectiveContent({ encounter, language, beginner, light }) {
   );
 }
 
-const heartRow = ({ left, of }) => `${'♥'.repeat(Math.max(0, left))}${'♡'.repeat(Math.max(0, of - left))}`;
-// 2026-12-05 (the owner): the duel's hearts, the player's and the character's, and its two rules.
-export function DuelHearts({ duel, name, language, ongoing = true }) {
-  const { player, foe } = duel.hearts;
+// 2026-12-05 (the owner): how a blow is parried and struck, under the objectives. 2026-12-06 (the owner): the hearts
+// themselves are pinned to the top of the panel (PinnedHearts).
+export function DuelHearts({ name, language, ongoing = true }) {
+  if (!ongoing) return null;
   return (
     <div className="duel-hearts">
-      <span className="duel-side" aria-label={`You: ${player.left} of ${player.of} hearts`}><span>You</span> <span className="hearts">{heartRow(player)}</span></span>
+      <small className="duel-rules">⚔ Answer {name} to block; in {language?.name ?? 'the language'}, it primes a critical. Ask {name} a question to strike; in {language?.name ?? 'the language'}, with a critical primed, it strikes twice.</small>
+    </div>
+  );
+}
+
+// 2026-12-06 (the owner): how long the hearts a turn cost blink (three blinks) before they show as lost, in ms.
+export const HEART_BLINK_MS = 1350;
+
+/**
+ * 2026-12-06 (the owner): both sides' hearts, pinned to the top of the conversation's panel. What a turn cost is shown
+ * once all of it is known (`hold` is false: the reply is in, the wait game is over and its hits and wounds are with
+ * the server): the hearts lost on each side, from every source summed (the answer's block or blow, the question's
+ * strike or critical, the wait game's wound and hit), blink three times and then show as lost. A new conversation, or
+ * hearts given back, are shown at once.
+ */
+export function PinnedHearts({ duel, name, encounterId, ongoing = true, hold = false }) {
+  const actual = { player: duel.hearts.player.left, foe: duel.hearts.foe.left };
+  const actualRef = useRef(actual);
+  actualRef.current = actual;
+  const [shown, setShown] = useState({ id: encounterId, ...actual });
+  const [blink, setBlink] = useState(null); // { player, foe }: the hearts left before the loss on each side, or null
+  const current = shown.id === encounterId ? shown : { id: encounterId, ...actual };
+  useEffect(() => {
+    if (shown.id !== encounterId) { setShown({ id: encounterId, ...actual }); setBlink(null); return; }
+    if (hold || blink) return;
+    const lost = { player: shown.player - actual.player, foe: shown.foe - actual.foe };
+    if (lost.player > 0 || lost.foe > 0) setBlink({ player: lost.player > 0 ? shown.player : null, foe: lost.foe > 0 ? shown.foe : null });
+    else if (lost.player < 0 || lost.foe < 0) setShown({ id: encounterId, ...actual });
+  }, [encounterId, hold, blink, actual.player, actual.foe, shown]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!blink) return undefined;
+    const timer = setTimeout(() => { setShown({ id: encounterId, ...actualRef.current }); setBlink(null); }, HEART_BLINK_MS);
+    return () => clearTimeout(timer);
+  }, [blink]); // eslint-disable-line react-hooks/exhaustive-deps
+  const row = (side, of) => {
+    const left = current[side];
+    const from = blink?.[side] ?? null;
+    return Array.from({ length: of }, (_, index) => {
+      const going = from !== null && index >= actual[side] && index < from;
+      return <span key={index} className={going ? 'heart blinking' : index < left ? 'heart' : 'heart lost'}>{going || index < left ? '♥' : '♡'}</span>;
+    });
+  };
+  const losing = (side) => (blink?.[side] ?? null) !== null;
+  return (
+    <div className="duel-bar" role="group" aria-label="Hearts">
+      <span className={`duel-side${losing('player') ? ' losing' : ''}`} aria-label={`You: ${current.player} of ${duel.hearts.player.of} hearts`}><span>You</span> <span className="hearts">{row('player', duel.hearts.player.of)}</span></span>
       {ongoing && duel.primed && <span className="duel-primed" aria-label="A critical is primed">✦ Critical primed</span>}
-      <span className="duel-side foe" aria-label={`${name}: ${foe.left} of ${foe.of} hearts`}><span>{name}</span> <span className="hearts">{heartRow(foe)}</span></span>
-      {/* 2026-12-05 (the owner): the second rules. */}
-      {ongoing && <small className="duel-rules">⚔ Answer {name} to block; in {language?.name ?? 'the language'}, it primes a critical. Ask {name} a question to strike; in {language?.name ?? 'the language'}, with a critical primed, it strikes twice.</small>}
+      <span className={`duel-side foe${losing('foe') ? ' losing' : ''}`} aria-label={`${name}: ${current.foe} of ${duel.hearts.foe.of} hearts`}><span>{name}</span> <span className="hearts">{row('foe', duel.hearts.foe.of)}</span></span>
     </div>
   );
 }

@@ -34,6 +34,27 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-12-06: the hearts pinned to the top; no fight after the reply (the owner, no round)
+
+The owner: the damage arriving after the wait game made it look as if the game had cost it. So the answer's exchange
+is no longer played after the reply (the lunge, the parry or the blow, the strike, the fall, the red flash), and the
+banner of the exchange is gone (`DuelLine`, `fightPendingOf`, `.sheet.fighting` and the store's `fightBeat` and
+`foughtBeat` are removed; `duelView` in `DungeonScreen.jsx` keeps only the drawn swords and a primed critical). The
+wait games (Word Slash, the 3D Word Pop) play as before.
+
+- **Pinned hearts.** Both sides' hearts are in a bar at the top of the conversation's panel, under its header and
+  outside the scrolling text (`PinnedHearts`, `DialoguePanel.jsx`; `.duel-bar`). The rules stay under the objectives.
+- **What a turn cost blinks.** The hearts are counted once all of the turn is known: the reply is in, the wait game is
+  over and its wound and hit are with the server (`settling` in `EncounterSheet`). The hearts lost on each side,
+  summed from every source (the answer's block or blow, the question's strike or critical, the game's wound and hit),
+  blink three times (1.35 s, `HEART_BLINK_MS`) and then show as lost. A new conversation shows its hearts at once.
+
+Tests pass (client 566: the fight's two tests replaced by the hearts' test). `duel-check.mjs` is rewritten for it: each
+turn blinks the right hearts (1 of yours for no answer; 1 of theirs for an English question; 1 of yours for a point
+left out; 2 of theirs for the critical), with no exchange, flash or banner. `word-slash-check.mjs` sees the game's
+wound and hit blink together (1 and 1) and now passes in full (its old step on the fight is gone).
+`word-throw-check.mjs` passes. **Not seen on a phone.** **Merged to `main` and deployed** on the owner's word.
+
 ## Addendum 2026-12-06: moving the text changes nothing in the view (the owner, no round)
 
 The owner's phone (the build deployed with the fixed zoom) still moved the view up as the conversation panel was pulled
