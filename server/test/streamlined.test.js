@@ -6,6 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadGameContent } from '../src/content-loader.js';
 import { composeGatePart, composeUnit, emptyProgress, gateDue, plan, record, streamlineProgress } from '../src/road/pacing.js';
+import { streamline } from '../src/road/service.js';
 import { moveTo, road, roadRuntime, setMode, talkHere } from './road-helpers.js';
 
 test('streamlined, the plan offers only the current unit, in one conversation of the first objective of each lesson', () => {
@@ -125,4 +126,38 @@ test('on the road the gate is entered three times, at three sites of Ta Prohm, a
   assert.equal(sites[0], 'face_gate', 'the first at its start');
   assert.ok(view.road.frontier.filter((site) => site.offer.kind !== 'egg').every((site) => site.offer.kind === 'unit' && site.offer.unitId === 'numbers'));
   assert.equal(view.road.gate.hops, 3);
+});
+
+// 2026-12-06 (the owner): while the gate waits, the other sites offer a review, and somebody is there when they are
+// walked to. (The waiting conversation gave way to the gate, and the site said "Nobody is waiting here any more".)
+test('while a gate waits, a review walked to is there, can be had, and leaves the gate waiting', async (t) => {
+  const { runtime, learnerId } = await roadRuntime(t, { streamlined: true });
+  let view = (await road(runtime, learnerId)).data;
+  for (let unit = 0; unit < 3; unit += 1) {
+    await talkHere(runtime, learnerId);
+    view = (await road(runtime, learnerId)).data;
+    if (unit < 2) view = (await moveTo(runtime, learnerId, view.road.rails)).data;
+  }
+  for (let time = 0; time < 2; time += 1) {
+    const site = view.road.frontier.find((entry) => entry.offer.kind === 'review');
+    view = (await moveTo(runtime, learnerId, site.id)).data;
+    assert.deepEqual([view.road.at, view.road.current?.kind, view.road.here.dungeon], [site.id, 'review', null]);
+    assert.equal(view.road.current.character.name, site.offer.character.name, 'the one the map showed');
+    assert.equal((await road(runtime, learnerId)).data.road.current?.kind, 'review', 'and still there when the road is read again');
+    const turn = await talkHere(runtime, learnerId);
+    assert.equal(turn.roadResult.kind, 'review');
+    view = (await road(runtime, learnerId)).data;
+    assert.equal(view.road.frontier.filter((entry) => entry.offer.kind === 'gate').length, 1, 'the gate still waits');
+  }
+});
+
+test('a lesson waiting when streamlined mode finds a gate due becomes a review, not an empty site', () => {
+  const { curriculum } = loadGameContent({ language: 'it' });
+  let progress = emptyProgress();
+  for (const [index, unit] of curriculum.units.slice(0, 3).entries()) progress = record(progress, { kind: 'unit', unitId: unit.id, picks: composeUnit(curriculum, unit.id) }, 1, index + 1);
+  const waiting = { node: '0,0', step: 3, activity: { kind: 'lesson', lessonId: curriculum.units[3].lessons[0].id, unitId: curriculum.units[3].id } };
+  const read = streamline(curriculum, { streamlined: true, progress, step: 3, current: waiting });
+  assert.equal(read.current.activity.kind, 'review');
+  assert.ok(read.current.activity.picks.length > 0);
+  assert.deepEqual(streamline(curriculum, { streamlined: true, progress, step: 3, current: waiting }), read, 'the same each time it is read');
 });

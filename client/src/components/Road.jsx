@@ -216,7 +216,7 @@ export function RoadCaption({ state }) {
   useReadPassage(told ? road?.narration : null, road?.at, { on: told && narratorOn(state.display), tag: state.language?.tag }); // round 196
   if (roadError) return <section className="caption caption-problem" role="alert"><span>{roadError}</span></section>;
   if (roadBreathing) return null;
-  const text = roadArrived && encounterLoading ? `${firstName(road?.current?.character)} is getting ready to talk…` : road?.here?.dungeon ? `Entering ${road.here.dungeon.name}…` : `On the way to ${road?.here?.name ?? 'the next site'}…`;
+  const text = roadArrived && encounterLoading ? `${firstName(road?.current?.character)} is getting ready to talk…` : road?.here?.dungeon ? `Entering ${road.here.dungeon.name}…` : state.roadArrival === 'arrive' ? `Coming down to ${road?.here?.name ?? 'the next site'}…` : `On the way to ${road?.here?.name ?? 'the next site'}…`;
   return <section className="caption" role="status">{hasNarration(narration) ? <Narration narration={narration} after={text} /> : <span>{text}</span>}</section>;
 }
 

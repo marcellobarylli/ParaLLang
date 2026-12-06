@@ -3,6 +3,7 @@ import { prefersReducedMotion } from '../motion.js'; // round 212: always false
 import { createFreeLook, requestTiltPermission, screenAngle, tiltNeedsAsking } from '../scene/tilt.js';
 import { useDragLook } from './useDragLook.js';
 import { landKey } from '../land.js';
+import { afterFrames } from '../afterFrames.js';
 
 // Round 144: the endless level behind Journathan Returns. The three.js host (src/scene/roadView.js) loads as its own
 // chunk, as the dungeon's does. Without WebGL (an old browser, the jsdom tests) a still backdrop stands in and the
@@ -20,8 +21,10 @@ const hasWebGL = () => typeof window !== 'undefined' && Boolean(window.WebGL2Ren
 // Round 256: `finale` plays the finale after the B2 test ('flight', `finaleSkip` for straight to the road; 'fading'
 // after the last words; null again sends the view home); `finaleWalk` is the journey to fly back over; `onFinaleLine`,
 // `onFinaleLanded` and `onFinaleEnded` as it goes (at once without WebGL).
-export default function RoadView({ road, seed: titleSeed = null, titlePulled = null, title = null, shown, arrival, from, talking, insets, onArrive, onThunder = null, closed = 0, resolved = false, beat = null, tilt = false, veiled = false, apparition = null, onRisen = null, below = null, belowSkip = false, onDescended = null, onAscended = null, finale = null, finaleSkip = false, finaleWalk = null, onFinaleLine = null, onFinaleLanded = null, onFinaleEnded = null, cloaks = false, duel = null, onWound = null, onDuelSound = null, throwRef = null, slashRef = null, practiceRef = null }) {
+export default function RoadView({ road, seed: titleSeed = null, titlePulled = null, title = null, shown, arrival, from, talking, insets, onArrive, onThunder = null, closed = 0, resolved = false, beat = null, tilt = false, veiled = false, apparition = null, onRisen = null, below = null, belowSkip = false, onDescended = null, onAscended = null, finale = null, finaleSkip = false, finaleWalk = null, onFinaleLine = null, onFinaleLanded = null, onFinaleEnded = null, cloaks = false, duel = null, onWound = null, onDuelSound = null, throwRef = null, slashRef = null, practiceRef = null, onReady = null }) {
   const canvasRef = useRef(null);
+  const readyRef = useRef(onReady); // 2026-12-06: the view has drawn its first frames (or cannot be drawn)
+  readyRef.current = onReady;
   const woundRef = useRef(onWound); // 2026-12-05: the duel's blow that got through
   woundRef.current = onWound;
   const duelSoundRef = useRef(onDuelSound); // 2026-12-05: the duel's sounds
@@ -64,6 +67,7 @@ export default function RoadView({ road, seed: titleSeed = null, titlePulled = n
 
   // One view per landscape: a new road (another seed) is another level, on a new canvas.
   useEffect(() => {
+    if (!hasWebGL()) readyRef.current?.();
     if (!hasWebGL() || seed === null) return undefined;
     let cancelled = false;
     let view = null;
@@ -79,9 +83,10 @@ export default function RoadView({ road, seed: titleSeed = null, titlePulled = n
       if (typeof window !== 'undefined') window.__parallangRoad = view; // for the screenshot script and the console
       setMade((count) => count + 1);
       setStatus('ready');
+      afterFrames(() => { if (!cancelled) readyRef.current?.(); });
     }).catch((error) => {
       console.warn('The 3D road could not start:', error);
-      if (!cancelled) setStatus('unavailable');
+      if (!cancelled) { setStatus('unavailable'); readyRef.current?.(); }
     });
     return () => {
       cancelled = true;

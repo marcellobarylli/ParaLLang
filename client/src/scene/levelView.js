@@ -15,8 +15,9 @@ import {
   OctahedronGeometry, PerspectiveCamera, RingGeometry, Vector3, WebGLRenderer,
 } from 'three';
 import { BIOMES } from '../../../server/src/road/terrain.js';
-import { ATMOSPHERE, PRESETS, TA_PROHM, atmosphereFor, levelSkin, createFigure, createMannequin, createStandIn, wardrobeSeed, createPS1Pipeline, createWeatherEffects, createWorld, micromortHeightAt, taProhmHeightAt, renderSignFaces } from '@parallang/aesthetic';
+import { ATMOSPHERE, PRESETS, TA_PROHM, atmosphereFor, levelSkin, createFigure, createMannequin, createStandIn, wardrobeSeed, createPS1Pipeline, keptInView, createWeatherEffects, createWorld, micromortHeightAt, taProhmHeightAt, renderSignFaces } from '@parallang/aesthetic';
 import { linesFor } from './lines.js';
+import { clearSight } from './clearSight.js';
 import { createDuel } from './duel.js';
 import { createWordThrow } from './wordThrow.js';
 import { createWordSlash } from './wordSlash.js';
@@ -221,11 +222,12 @@ export function createLevelView(canvas, { dungeon, onArrive = () => {}, onThunde
   world.scene.add(markers);
   // 2026-12-05 (the owner): the duel with the character at the site the camera holds at (duel.js). The level's figures
   // turn their +z to the camera.
-  const duel = createDuel({ scene: world.scene, camera, materials: world.materials, frame: () => ({ ...freeRect(insets, size.width, size.height), viewWidth: size.width, viewHeight: size.height }), onWound: () => onWound(), onSound: (kind, delay) => onDuelSound(kind, delay) });
+  const fightMaterials = keptInView(world.materials); // 2026-12-06: what is fought with is seen when the view is cleared (clearSight.js)
+  const duel = createDuel({ scene: world.scene, camera, materials: fightMaterials, frame: () => ({ ...freeRect(insets, size.width, size.height), viewWidth: size.width, viewHeight: size.height }), onWound: () => onWound(), onSound: (kind, delay) => onDuelSound(kind, delay) });
   // 2026-12-05 (the owner): the 3D Word Pop, played at the character talked to while a reply is on its way.
-  const wordThrow = createWordThrow({ scene: world.scene, camera, materials: world.materials, duel, canvasRect: () => canvas.getBoundingClientRect() });
+  const wordThrow = createWordThrow({ scene: world.scene, camera, materials: fightMaterials, duel, canvasRect: () => canvas.getBoundingClientRect() });
   // 2026-12-05 (the owner): Word Slash: a tap on the right word strikes the character, a wrong one lets its blow through.
-  const wordSlash = createWordSlash({ materials: world.materials, duel });
+  const wordSlash = createWordSlash({ materials: fightMaterials, duel });
   const duelWanted = { on: false, active: false, beatId: null, down: false, weapon: null, pending: false };
   // 2026-12-06 (the owner): the menu's Minigames (roadView.js setPractice): a 3D game practised at the site's character,
   // or at a figure made for it where nobody stands (`sparring`), dropped after.
@@ -405,6 +407,7 @@ export function createLevelView(canvas, { dungeon, onArrive = () => {}, onThunde
     duel.update(dt);
     wordThrow.update(dt);
     wordSlash.update(dt);
+    clearSight(world.uniforms, { back: director.back, foe: duel.foe, camera, heightAt: level.heightAt });
     world.update(dt, camera);
     pipeline.render(world.scene, camera);
     renderSignFaces(renderer, world.scene, camera); // the words on signs, sharp, over the 240-line frame (aesthetic sign.js)

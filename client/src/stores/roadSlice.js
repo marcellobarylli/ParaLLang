@@ -77,7 +77,19 @@ export function readTime(encounter) {
   return Math.min(16000, Math.max(6000, 2500 + 55 * characters));
 }
 
-export function createRoadSlice({ set, get, api, quiet, withSpellbook, takeProgression, guard, backup, storage = null }) {
+// 2026-12-06 (the owner): into a legacy dungeon and out of it the screen fades to black, and up again on the other side:
+// milliseconds down, milliseconds up, and the longest the black waits for the new view.
+export const VEIL = Object.freeze({ down: 700, up: 1100, longest: 12000 });
+
+export function createRoadSlice({ set, get, api, quiet, withSpellbook, takeProgression, guard, backup, storage = null, veil = VEIL }) {
+  // `roadVeil`: 'closing' (going black), 'closed' (black, the place changed behind it), 'opening' (fading in), or null.
+  let veilTimer = null;
+  const setVeil = (roadVeil) => {
+    clearTimeout(veilTimer);
+    set({ roadVeil });
+    if (roadVeil === 'closed') veilTimer = setTimeout(() => get().liftRoadVeil(), veil.longest); // never left black
+    else if (roadVeil === 'opening') veilTimer = setTimeout(() => setVeil(null), veil.up);
+  };
   const usable = (view) => typeof view?.road?.at === 'string' && Array.isArray(view.road.frontier) && Boolean(view.curriculum);
   const title = titleOf(storage);
   const takeRoad = (view) => {
@@ -162,6 +174,9 @@ export function createRoadSlice({ set, get, api, quiet, withSpellbook, takeProgr
     roadFrom: null, // the site the camera comes from, while it travels
     roadArrival: 'arrive', // how the 3D view should get to `road.at`: 'arrive' (from the sky), 'travel', 'stand'
     roadArrived: false,
+    roadVeil: null, // 2026-12-06: the black between the road and a legacy dungeon (setVeil)
+    // Called by the screen once the view of the place the player is now in is drawn.
+    liftRoadVeil: () => { if (get().roadVeil === 'closed') setVeil('opening'); },
     roadBreathing: false, // round 216: the breathing is played over the walk; the conversation opens once it has ended
     // Round 229: the conversation of the site is started while the hub is read (roadPrepare). `roadAhead` while it is
     // being written so; `roadTalkWanted` once Talk is pressed meanwhile; `roadReady` is the site whose conversation
@@ -287,6 +302,7 @@ export function createRoadSlice({ set, get, api, quiet, withSpellbook, takeProgr
       if (s.mode !== 'road' || s.isLoading) return;
       guard.bumpSite();
       roadRequest += 1;
+      setVeil(null);
       set({ ...quiet, mode: 'dungeon', phase: 'world', roadPhase: 'hub', roadPanel: null, roadError: null, roadResult: null, roadTravelling: false, roadLoading: false, cameraArrived: false, roadEventOpen: false, roadEventWalk: null, roadApparition: null, roadBelow: null, roadDescended: false, roadFinale: null, roadFinaleLine: null, roadFinaleLanded: false }); // round 256: no finale off the road
     },
 
@@ -365,9 +381,14 @@ export function createRoadSlice({ set, get, api, quiet, withSpellbook, takeProgr
       const learnerId = s.learnerId;
       const epoch = guard.epoch();
       const from = s.road.at;
+      // 2026-12-06 (the owner): a walk into a legacy dungeon, or out of one, goes through black. The map stays up until then.
+      const inside = s.road.here?.dungeon?.id ?? null;
+      const crosses = (s.road.frontier.find((site) => site.id === nodeId).offer?.dungeon?.id ?? null) !== inside;
+      const dark = crosses ? new Promise((done) => { setTimeout(done, veil.down); }) : null;
+      if (crosses) setVeil('closing');
       const current = () => epoch === guard.epoch() && get().learnerId === learnerId && get().mode === 'road';
       const move = (leave) => api.moveRoad(learnerId, { nodeId, ...(leave ? { leave: true } : {}) });
-      set({ roadTravelling: true, roadError: null, error: null, roadPanel: null, roadReady: null, roadAhead: false, roadTalkWanted: false, encounterLoading: false }); // round 229: a start ahead is dropped
+      set({ roadTravelling: true, roadError: null, error: null, ...(crosses ? {} : { roadPanel: null }), roadReady: null, roadAhead: false, roadTalkWanted: false, encounterLoading: false }); // round 229: a start ahead is dropped
       guard.bumpSite();
       roadRequest += 1;
       try {
@@ -377,16 +398,21 @@ export function createRoadSlice({ set, get, api, quiet, withSpellbook, takeProgr
           if (error.code !== 'CONVERSATION_UNDER_WAY' || !current()) throw error;
           view = await move(true);
         }
-        if (!current()) return;
+        await dark;
+        if (!current()) { if (crosses) setVeil(null); return; }
         if (!usable(view)) throw new Error('The server is being updated. Try again in a few minutes.');
         roadRequest += 1;
         takeRoad(view);
-        set({ ...quiet, roadPhase: 'travel', roadFrom: from, roadArrival: 'travel', roadArrived: false, roadBreathing: walkBreathed(get().display), roadShown: get().roadShown + 1, roadTravelling: false, roadResult: null });
+        // Out of a dungeon the camera starts over the next site and flies down to it.
+        const out = inside !== null && !view.road.here?.dungeon;
+        set({ ...quiet, roadPanel: null, roadPhase: 'travel', roadFrom: from, roadArrival: out ? 'arrive' : 'travel', roadArrived: false, roadBreathing: walkBreathed(get().display), roadShown: get().roadShown + 1, roadTravelling: false, roadResult: null });
+        if (crosses) setVeil('closed');
         backup(learnerId);
         await get().roadTalk();
       } catch (error) {
-        if (!current()) return;
-        set({ roadTravelling: false, roadError: error.code === 'RUN_LOST' ? null : error.message });
+        if (!current()) { if (crosses) setVeil(null); return; }
+        if (crosses) setVeil('opening');
+        set({ roadTravelling: false, roadPanel: null, roadError: error.code === 'RUN_LOST' ? null : error.message });
         await refreshRoad(learnerId);
       }
     },
@@ -414,6 +440,7 @@ export function createRoadSlice({ set, get, api, quiet, withSpellbook, takeProgr
       if (!s.roadEventOpen) return;
       const learnerId = s.learnerId;
       const number = s.road?.event?.number ?? null;
+      const inside = Boolean(s.road?.here?.dungeon);
       const epoch = guard.epoch();
       let problem = null;
       try {
@@ -423,8 +450,13 @@ export function createRoadSlice({ set, get, api, quiet, withSpellbook, takeProgr
         }
       } catch (error) { problem = error.code === 'RUN_LOST' ? null : `The road could not be told what you saw: ${error.message}`; }
       if (epoch !== guard.epoch() || get().learnerId !== learnerId) { set({ roadEventOpen: false, roadEventWalk: null }); return; }
-      set({ ...(get().mode === 'road' ? { ...quiet, roadPhase: 'hub', roadFrom: null, roadArrival: 'stand', roadArrived: false, roadShown: get().roadShown + 1, roadResult: null } : {}), roadEventOpen: false, roadEventWalk: null, roadError: problem });
+      // 2026-12-06 (the owner): a pull after a gate leaves the player outside the dungeon. The event ended in black: it
+      // stays until the road is drawn, and the camera flies down; the follower comes up once it is there (DungeonScreen).
+      const out = inside && get().mode === 'road' && !get().road?.here?.dungeon;
+      if (out) setVeil('closed');
+      set({ ...(get().mode === 'road' ? { ...quiet, roadPhase: 'hub', roadFrom: null, roadArrival: out ? 'arrive' : 'stand', roadArrived: false, roadShown: get().roadShown + 1, roadResult: null } : {}), roadEventOpen: false, roadEventWalk: null, roadError: problem });
       backup(learnerId);
+      if (out) return;
       // Round 243: on the pulled land a follower of the void comes up where the player stands.
       get().roadAppear();
     },

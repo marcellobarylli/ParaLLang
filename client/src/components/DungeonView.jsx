@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { prefersReducedMotion } from '../motion.js'; // round 212: always false
 import { createFreeLook, requestTiltPermission, screenAngle, tiltNeedsAsking } from '../scene/tilt.js';
 import { useDragLook } from './useDragLook.js';
+import { afterFrames } from '../afterFrames.js';
 
 // Round 115: the level behind the dungeon screen. The three.js host (src/scene/levelView.js) loads as its own chunk
 // after the first paint. Without WebGL (an old browser, the jsdom tests) a still backdrop stands in, and the camera
@@ -28,8 +29,10 @@ const hasWebGL = () => typeof window !== 'undefined' && Boolean(window.WebGL2Ren
 // Round 204: `seed` is the road's: the level then has the road's time of day and weather (levelView.js).
 // 2026-12-05: `biome` is the road's country where the dungeon is entered (a key of BIOMES, or 'snow'): the level
 // takes its look (aesthetic's scene/skins.js).
-export default function DungeonView({ dungeon, phase, siteIndex, walkFrom, sites = {}, insets, onArrive, closed = 0, resolved = false, beat = null, tilt = false, seed = null, biome = null, onThunder = null, glitch = false, keeper = null, duel = null, onWound = null, onDuelSound = null, throwRef = null, slashRef = null, practiceRef = null }) {
+export default function DungeonView({ dungeon, phase, siteIndex, walkFrom, sites = {}, insets, onArrive, closed = 0, resolved = false, beat = null, tilt = false, seed = null, biome = null, onThunder = null, glitch = false, keeper = null, duel = null, onWound = null, onDuelSound = null, throwRef = null, slashRef = null, practiceRef = null, onReady = null }) {
   const canvasRef = useRef(null);
+  const readyRef = useRef(onReady); // 2026-12-06: the view has drawn its first frames (or cannot be drawn)
+  readyRef.current = onReady;
   const viewRef = useRef(null);
   const labelRefs = useRef([]);
   const arriveRef = useRef(onArrive);
@@ -43,7 +46,7 @@ export default function DungeonView({ dungeon, phase, siteIndex, walkFrom, sites
   const [status, setStatus] = useState(() => (hasWebGL() ? 'loading' : 'unavailable'));
 
   useEffect(() => {
-    if (!hasWebGL()) return undefined;
+    if (!hasWebGL()) { readyRef.current?.(); return undefined; }
     let cancelled = false;
     let view = null;
     // Round 133: another place is another level. The effects below wait for the new view, and the canvas is a new
@@ -59,6 +62,7 @@ export default function DungeonView({ dungeon, phase, siteIndex, walkFrom, sites
         if (attempt + 1 < START_TRIES.length) { retry = setTimeout(() => start(createLevelView, attempt + 1), START_TRIES[attempt + 1]); return; }
         console.warn('The 3D level could not start:', error);
         setStatus('unavailable');
+        readyRef.current?.();
         return;
       }
       view.setLabels(labelRefs.current);
@@ -68,10 +72,11 @@ export default function DungeonView({ dungeon, phase, siteIndex, walkFrom, sites
       if (practiceRef) practiceRef.current = view; // 2026-12-06: the menu's Minigames (setPractice, canPractise)
       if (typeof window !== 'undefined') window.__parallangLevel = view; // for the screenshot script and the console
       setStatus('ready');
+      afterFrames(() => { if (!cancelled) readyRef.current?.(); });
     };
     preloadLevel().then(({ createLevelView }) => start(createLevelView, 0)).catch((error) => {
       console.warn('The 3D level could not be loaded:', error);
-      if (!cancelled) setStatus('stale');
+      if (!cancelled) { setStatus('stale'); readyRef.current?.(); }
     });
     return () => {
       cancelled = true;

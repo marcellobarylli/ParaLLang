@@ -658,6 +658,12 @@ textarea { font: inherit; font-size: 16px; resize: none; line-height: 1.35; over
 /* Round 213 (issue #23): the world event of a pull: the map on the whole screen and nothing else. The picture is the
    map's own (small, shown large); the lines over it are drawn at the screen's sharpness. */
 .pull-event { position: absolute; inset: 0; z-index: 35; overflow: hidden; background: #000; touch-action: none; -webkit-user-select: none; user-select: none; }
+/* 2026-12-06: the black between the road and a legacy dungeon, over everything. */
+.place-veil { position: fixed; inset: 0; z-index: 50; background: #000; }
+.place-veil.closing { animation: veil-down var(--veil-down) ease-in both; }
+.place-veil.opening { pointer-events: none; animation: veil-up var(--veil-up) ease-out both; }
+@keyframes veil-down { from { opacity: 0; } to { opacity: 1; } }
+@keyframes veil-up { from { opacity: 1; } to { opacity: 0; } }
 .pull-event canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 .pull-picture { image-rendering: pixelated; opacity: 0; }
 /* Centred by its margins: a pressed button has a transform of its own. */

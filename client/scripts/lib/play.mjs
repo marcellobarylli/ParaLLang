@@ -32,8 +32,9 @@ export async function openGame({ provider, out, language = 'it', display = {}, d
   const learnerId = before ? await before(runtime, content) : null;
   const outDir = resolve(ROOT, out);
   await mkdir(outDir, { recursive: true });
+  // 2026-12-06: CHROME=1 runs a check in the installed Chrome on the Mac's GPU, with no browser of Playwright's own.
   // The portfolio trailer: `launch` replaces the launch options (the trailer runs the installed Chrome on the Mac's GPU).
-  const browser = await chromium.launch(launch ?? { args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const browser = await chromium.launch(launch ?? (process.env.CHROME ? { channel: 'chrome', args: ['--use-angle=metal', '--ignore-gpu-blocklist'] } : null) ?? { args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const context = await browser.newContext({ ...device, ignoreHTTPSErrors: true });
   const page = await context.newPage();
   page.on('pageerror', (error) => problems.push(`page error: ${error.message}`));

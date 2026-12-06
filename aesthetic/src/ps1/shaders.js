@@ -8,6 +8,9 @@
 //  - 15-bit colour with the 4x4 ordered dither the GPU applied to shaded polygons
 //  - low internal resolution, upscaled with nearest-neighbour filtering
 
+// The room the clear view leaves the character: this far round it and this far up from its feet, in metres.
+export const CLEAR_ROOM = Object.freeze({ radius: 1.1, height: 3.2 });
+
 export const ps1VertexShader = /* glsl */ `
 uniform vec2 uResolution;
 uniform float uJitter;
@@ -31,6 +34,7 @@ varying vec2 vUvPerspective;
 varying float vFog;
 varying float vPulse;
 varying float vHeight;
+varying vec3 vClear; // the world's x and z, and how far the surface faces up
 
 void main() {
   vec4 world = modelMatrix * vec4(position, 1.0);
@@ -83,6 +87,7 @@ void main() {
   vFog = clamp((dist - uFogNear) / max(uFogFar - uFogNear, 0.001), 0.0, 1.0);
   vPulse = world.x * 0.15 + world.z * 0.15 + world.y * 0.3;
   vHeight = world.y;
+  vClear = vec3(world.x, world.z, n.y);
 }
 `;
 
@@ -104,6 +109,9 @@ uniform vec3 uGlowHot;
 uniform vec2 uGlowDark;
 uniform vec2 uGlowFade;
 uniform float uTime;
+uniform vec4 uClearWay;
+uniform vec4 uClearHeights;
+uniform float uClearAs;
 
 varying vec3 vColor;
 varying vec3 vUvAffine;
@@ -111,8 +119,29 @@ varying vec2 vUvPerspective;
 varying float vFog;
 varying float vPulse;
 varying float vHeight;
+varying vec3 vClear;
+
+// 2026-12-06 (the owner): the clear view (material.js setClearView). What stands between the eye and the character is not drawn.
+// uClearWay: the eye's x and z and the level direction to the character; uClearHeights: how far off the character
+// is (0: off), the eye's height, the ground's under it and at the character's feet. uClearAs: 0 a solid thing, 1 the
+// ground, 2 never cleared.
+bool cleared() {
+  if (uClearHeights.x <= 0.0 || uClearAs > 1.5) return false;
+  float along = dot(vClear.xy - uClearWay.xy, uClearWay.zw);
+  if (along > uClearHeights.x) return false;
+  vec2 fromFeet = vClear.xy - (uClearWay.xy + uClearWay.zw * uClearHeights.x);
+  if (dot(fromFeet, fromFeet) < ${(CLEAR_ROOM.radius ** 2).toFixed(4)} && vHeight < uClearHeights.w + ${CLEAR_ROOM.height.toFixed(2)}) return false;
+  float share = clamp(along / uClearHeights.x, 0.0, 1.0);
+  // The ground stays, but for a rise of it that hides the character: over the line from the eye to its knees, and no
+  // further to the side than the character's own room.
+  if (uClearAs > 0.5) return vHeight > mix(uClearHeights.y, uClearHeights.w + 0.5, share) && abs(dot(fromFeet, vec2(-uClearWay.w, uClearWay.z))) < ${CLEAR_ROOM.radius.toFixed(2)};
+  // Of solid things only a floor stays: what lies on the line of the ground, or faces up just over it.
+  float over = vHeight - mix(uClearHeights.z, uClearHeights.w, share);
+  return over > (vClear.z > 0.6 ? 0.35 : 0.0);
+}
 
 void main() {
+  if (cleared()) discard;
   // Interpolating (uv * w) and w perspective-correctly, then dividing, gives screen-linear UVs.
   // Round 193: close to the camera the mapping is perspective-correct, fading to affine between uAffineNear.x and
   // .y metres. A large triangle right under the camera (a 6 m ground quad seen from eye height) otherwise smears and

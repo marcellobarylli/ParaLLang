@@ -94,7 +94,12 @@ test('the gate that ends A1 pulls the land: the way on leads to the event, and t
   await s().endRoadEvent();
   // Round 243: on the pulled land a follower of the void comes up where the player stands: the level alone, while
   // its conversation is written; the player is out of the old place the gate stood in.
-  expect([s().roadEventOpen, s().roadEventWalk, s().roadPhase, s().roadError, s().roadArrival]).toEqual([false, null, 'apparition', null, 'stand']);
+  // 2026-12-06: out of the old place through black, down from the sky; the follower comes up once the camera is there.
+  expect([s().roadEventOpen, s().roadEventWalk, s().roadPhase, s().roadError, s().roadArrival, s().roadVeil]).toEqual([false, null, 'hub', null, 'arrive', 'closed']);
+  s().liftRoadVeil();
+  s().onRoadArrived();
+  s().roadAppear(); // DungeonScreen's effect, on the arrival
+  expect(s().roadPhase).toBe('apparition');
   expect([s().road.current.kind, s().road.current.character.name, s().road.here.dungeon]).toEqual(['void', 'Hub', null]);
   const key = voidKey(s().road);
   expect([key, s().roadApparition, s().roadRisen]).toEqual([`${gateSite}#${s().road.step}`, key, null]);
@@ -127,6 +132,8 @@ test('round 243: a follower who was not met yet comes up again after a reload, a
   await throughTheGate(ctx);
   await ctx.s().roadContinue();
   await ctx.s().endRoadEvent();
+  ctx.s().onRoadArrived();
+  ctx.s().roadAppear();
   expect(ctx.s().roadPhase).toBe('apparition');
   await vi.waitFor(() => expect(ctx.s().encounterLoading).toBe(false));
   // Another page on the same save: the follower waits at the site; the hub does not prepare its conversation ahead,
@@ -180,4 +187,46 @@ test('an event not watched is still owed after a reload, and one the server coul
   expect([again.s().roadEventOpen, again.s().roadEventWalk]).toEqual([true, null]);
   await again.s().endRoadEvent();
   expect(again.s().road.pulled).toHaveLength(1);
+});
+
+test('into a legacy dungeon and out of it the screen goes black, and out of it the camera comes down from the sky', async () => {
+  const ctx = await onTheRoad();
+  const { s, server } = ctx;
+  expect(await s().devJump({ unitId: server.content.curriculum.units[2].id, gate: true, first: true })).toBe(true);
+  const gate = s().road.frontier.find((site) => site.offer.dungeon);
+  s().openRoadPanel('map');
+  const entering = s().roadTravel(gate.id);
+  expect([s().roadVeil, s().roadPanel, s().road.here.dungeon]).toEqual(['closing', 'map', null]); // the map fades, the road is still there
+  await entering;
+  expect([s().roadVeil, s().roadPanel, s().road.here.dungeon.id, s().roadArrival]).toEqual(['closed', null, gate.offer.dungeon.id, 'travel']);
+  s().liftRoadVeil(); // the dungeon is drawn
+  expect(s().roadVeil).toBe('opening');
+  await vi.waitFor(() => expect(s().roadVeil).toBe(null), { timeout: 3000 });
+  s().onRoadArrived();
+  await finish(ctx);
+  // Further in, to the gate's next part: a walk in the same dungeon, with no black.
+  const next = s().road.frontier.find((site) => site.offer.dungeon);
+  const on = s().roadTravel(next.id);
+  expect(s().roadVeil).toBe(null);
+  await on;
+  expect([s().roadVeil, s().roadArrival]).toEqual([null, 'travel']);
+  s().onRoadArrived();
+  await finish(ctx);
+  // Out, to a site of the road: somebody is there, though the gate still waits.
+  const outside = s().road.frontier.find((site) => site.offer.kind === 'review');
+  await s().roadTravel(outside.id);
+  expect([s().roadVeil, s().road.here.dungeon, s().roadArrival, s().road.current.kind]).toEqual(['closed', null, 'arrive', 'review']);
+  s().onRoadArrived();
+  expect([s().roadPhase, s().roadError]).toEqual(['encounter', null]);
+});
+
+test('a way into a dungeon that the server refuses fades back in, with the reason', async () => {
+  const { s, server } = await onTheRoad();
+  await s().devJump({ unitId: server.content.curriculum.units[2].id, gate: true, first: true });
+  const gate = s().road.frontier.find((site) => site.offer.dungeon);
+  const move = server.api.moveRoad;
+  server.api.moveRoad = async () => { throw new Error('No way through.'); };
+  await s().roadTravel(gate.id);
+  server.api.moveRoad = move;
+  expect([s().roadVeil, s().roadError, s().roadTravelling, s().roadPanel, s().road.here.dungeon]).toEqual(['opening', 'No way through.', false, null, null]);
 });

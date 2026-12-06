@@ -6,11 +6,12 @@
 // The landscape and its graph are the server's own functions (server/src/road/terrain.js and graph.js), bundled
 // here: the seed the server sends, and from round 213 the pulls (pulls.js), are all the client needs to stand on the
 // same ground.
+import { clearSight } from './clearSight.js';
 import { createDuel, fallenPose } from './duel.js';
 import { createWordThrow } from './wordThrow.js';
 import { createWordSlash } from './wordSlash.js';
 import { CircleGeometry, Color, Euler, Group, Matrix4, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Quaternion, Scene, Vector3, WebGLRenderer } from 'three';
-import { ENDLESS, atmosphereFor, chunkHeightAt, createEndlessWorld, createCeleryMan, createFollower, createHole, createLandmark, createMushrooms, createProp, createPS1Pipeline, createStandIn, createTrack, createTaProhmRuin, createWeatherEffects, createFigure, createMannequin, loadModels, wardrobeSeed, renderSignFaces } from '@parallang/aesthetic';
+import { ENDLESS, atmosphereFor, chunkHeightAt, createEndlessWorld, createCeleryMan, createFollower, createHole, createLandmark, createMushrooms, createProp, createPS1Pipeline, keptInView, createStandIn, createTrack, createTaProhmRuin, createWeatherEffects, createFigure, createMannequin, loadModels, wardrobeSeed, renderSignFaces } from '@parallang/aesthetic';
 import { RUINS_SHOWN, RUIN_SITE, ruinSite, withRuins } from './ruinSite.js';
 import { linesFor } from './lines.js';
 import { landOf } from '../land.js';
@@ -150,11 +151,12 @@ export function createRoadView(canvas, { seed, spacing = 1, pulled = [], ruins: 
   const effects = createWeatherEffects(world, { terrain, reducedMotion });
   // Round 244: flocks of boids, slow, round the camera; they keep off the ground, the trees and the mushrooms.
   // 2026-12-05 (the owner): the duel: the player's sword in first person and the character's in its hand (duel.js).
-  const duel = createDuel({ scene: world.scene, camera, materials: world.materials, frame: () => ({ ...freeRect(insets, size.width, size.height), viewWidth: size.width, viewHeight: size.height }), onWound: () => onWound(), onSound: (kind, delay) => onDuelSound(kind, delay) });
+  const fightMaterials = keptInView(world.materials); // 2026-12-06: what is fought with is seen when the view is cleared (clearSight.js)
+  const duel = createDuel({ scene: world.scene, camera, materials: fightMaterials, frame: () => ({ ...freeRect(insets, size.width, size.height), viewWidth: size.width, viewHeight: size.height }), onWound: () => onWound(), onSound: (kind, delay) => onDuelSound(kind, delay) });
   // 2026-12-05 (the owner): the 3D Word Pop, played at the character talked to while a reply is on its way.
-  const wordThrow = createWordThrow({ scene: world.scene, camera, materials: world.materials, duel, canvasRect: () => canvas.getBoundingClientRect() });
+  const wordThrow = createWordThrow({ scene: world.scene, camera, materials: fightMaterials, duel, canvasRect: () => canvas.getBoundingClientRect() });
   // 2026-12-05 (the owner): Word Slash: a tap on the right word strikes the character, a wrong one lets its blow through.
-  const wordSlash = createWordSlash({ materials: world.materials, duel });
+  const wordSlash = createWordSlash({ materials: fightMaterials, duel });
   const duelWanted = { on: false, active: false, beatId: null, down: false, weapon: null, pending: false, void: false }; // `void`: 2026-12-06, a follower of the void's cloud
   // 2026-12-06 (the owner): the menu's Minigames. A 3D game practised is played at the character at the player's site;
   // where nobody stands there, at a figure made for it (`sparring`, a mannequin dressed at random), dropped after.
@@ -241,7 +243,7 @@ export function createRoadView(canvas, { seed, spacing = 1, pulled = [], ruins: 
   // camera, so both are seen. The duel's rig leaves it out (duel.js).
   const figureOf = (who) => {
     const made = bareFigure(who);
-    const prop = who.prop ? createProp(world.materials, who.prop) : null;
+    const prop = who.prop ? createProp(fightMaterials, who.prop) : null;
     if (prop) { made.group.add(prop.group); made.prop = who.prop; made.triangles = (made.triangles ?? 0) + prop.triangles; }
     return made;
   };
@@ -325,7 +327,7 @@ export function createRoadView(canvas, { seed, spacing = 1, pulled = [], ruins: 
     if (kept && kept.site !== road.at) {
       const left = figures.get(kept.site);
       if (left?.kind === 'figure' && kept.site === previousAt && road.cleared.includes(kept.site) && !reducedMotion && !sinking) {
-        sinking = { group: left.group, site: kept.site, ground: left.ground, t: 0, hole: openHole(graph.node(kept.site)) };
+        sinking = { group: left.group, site: kept.site, ground: left.ground, beaten: left.beaten === true, t: 0, hole: openHole(graph.node(kept.site)) };
         // The prop is left standing where it was: only the figure sinks (it stays in `markers` until the markers are dropped).
         for (const child of [...left.group.children]) if (child.name?.startsWith('prop:')) { markers.attach(child); leftProps.push(child); }
       }
@@ -497,6 +499,7 @@ export function createRoadView(canvas, { seed, spacing = 1, pulled = [], ruins: 
   }
 
   function belowStep(dt) {
+    clearSight(world.uniforms, { camera }); // nobody leaps back down here: the camera stands at the crack
     cine.t += dt;
     const { t } = cine;
     const before = camera.position.y;
@@ -908,11 +911,10 @@ export function createRoadView(canvas, { seed, spacing = 1, pulled = [], ruins: 
     if (duelWanted.on && duelWanted.down && duel.state.opponent && duel.state.down === null && !duel.state.exchange) duel.play({ down: true });
     duel.update(dt);
     // 2026-12-06 (the owner): a beaten character keeps its slump (down on its knees, bowed) once the duel lets go of it,
-    // through the whole of its sinking into the ground; the duel's own reset would stand it up.
-    for (const figure of figures.values()) {
-      if (figure.kind !== 'figure') continue;
-      const foe = duel.foe;
-      if (foe?.group === figure.group) { if (duel.state.down !== null) figure.beaten = true; continue; }
+    // through the whole of its sinking into the ground; the duel's own reset would stand it up. The sinking figure is
+    // no longer among `figures` (setRoad made the markers again).
+    for (const figure of [...figures.values(), ...(sinking ? [sinking] : [])]) {
+      if (duel.foe?.group === figure.group) { if (duel.state.down !== null) figure.beaten = true; continue; }
       const anim = figure.beaten ? figure.group.userData.duelRig?.anim : null;
       if (!anim) continue;
       const slump = fallenPose(1);
@@ -921,6 +923,7 @@ export function createRoadView(canvas, { seed, spacing = 1, pulled = [], ruins: 
     }
     wordThrow.update(dt);
     wordSlash.update(dt);
+    clearSight(world.uniforms, { back: cine || fin ? 0 : director.back, foe: duel.foe, camera, heightAt: surface });
     boids.update(dt, camera);
     world.update(dt, camera);
     pipeline.render(world.scene, camera);

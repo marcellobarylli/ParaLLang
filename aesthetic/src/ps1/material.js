@@ -1,5 +1,5 @@
-import { DoubleSide, FrontSide, ShaderMaterial, Vector2, Vector3 } from 'three';
-import { ps1FragmentShader, ps1VertexShader } from './shaders.js';
+import { DoubleSide, FrontSide, ShaderMaterial, Vector2, Vector3, Vector4 } from 'three';
+import { CLEAR_ROOM, ps1FragmentShader, ps1VertexShader } from './shaders.js';
 import { hexToRgb } from '../palette.js';
 
 // Uniforms shared by every PS1 material in a scene. Materials reference the same uniform
@@ -19,10 +19,40 @@ export function createPS1Uniforms() {
     uFogNear: { value: 50 },
     uFogFar: { value: 230 },
     uTime: { value: 0 },
+    uClearWay: { value: new Vector4() }, // 2026-12-06: the clear view (setClearView)
+    uClearHeights: { value: new Vector4() },
     uCorruption: { value: 0 },
     uGlowColor: { value: new Vector3(...hexToRgb('#c08cff')) },
     uGlowHot: { value: new Vector3(...hexToRgb('#c08cff')) },
   };
+}
+
+// The materials the ground is made of, by name: the clear view leaves them under the eye.
+const GROUND = /^(ground|litter|kiln-floor|lava|sand|snow|rock|strata|cobble|road\d+|water|ice|void|far-land)$/;
+
+/**
+ * 2026-12-06 (the owner): the clear view. When the camera leaps back there may be a wall, a tree or a rise of the land
+ * between it and the character: while it is on, nothing of the world between `eye` and `feet` ([x, y, z] each) is drawn
+ * but the ground, whose height under the eye is `floor`. Null turns it off. It holds for every material of these
+ * uniforms but those of `keptInView`.
+ */
+export function setClearView(uniforms, view = null) {
+  const heights = uniforms.uClearHeights.value;
+  if (!view) { heights.set(0, 0, 0, 0); return; }
+  const { eye, feet, floor } = view;
+  const [dx, dz] = [feet[0] - eye[0], feet[2] - eye[2]];
+  const distance = Math.hypot(dx, dz);
+  if (!(distance > CLEAR_ROOM.radius)) { heights.set(0, 0, 0, 0); return; }
+  uniforms.uClearWay.value.set(eye[0], eye[2], dx / distance, dz / distance);
+  heights.set(distance, eye[1], floor, feet[1]);
+}
+
+/** `materials` with a plain one the clear view never takes: for what is fought with, which flies through it. */
+export function keptInView(materials) {
+  if (!materials.plain?.uniforms) return materials;
+  const plain = materials.plain.clone();
+  plain.uniforms = { ...materials.plain.uniforms, uClearAs: { value: 2 } };
+  return { ...materials, plain };
 }
 
 /**
@@ -82,6 +112,7 @@ export function createPS1Material(shared, options = {}) {
     uGlowDark: { value: new Vector2(...glowDark) },
     uGlowFade: { value: new Vector2(...glowFade) },
     uRise: { value: new Vector2(...rise) },
+    uClearAs: { value: GROUND.test(name) ? 1 : 0 },
   };
 
   const material = new ShaderMaterial({

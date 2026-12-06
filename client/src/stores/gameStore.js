@@ -75,7 +75,7 @@ function mergeDungeon(bundled, served) {
 // requests read them from this store, so a saved change applies to the next request (round 114).
 // Round 133: `dungeons` is every dungeon a place on the world map may open (`dungeon`, the first one, is always among
 // them). The store plays one at a time: `enterPlace` switches, and a reload opens the place last entered.
-export function createGameStore({ api: givenApi, storage: baseStorage = browserStorage(), dungeon: firstDungeon, dungeons = null, gates = [], atlas = null, sameOrigin = SAME_ORIGIN_API, reload = () => globalThis.location?.reload?.() } = {}) {
+export function createGameStore({ api: givenApi, storage: baseStorage = browserStorage(), dungeon: firstDungeon, dungeons = null, gates = [], atlas = null, sameOrigin = SAME_ORIGIN_API, veil = undefined, reload = () => globalThis.location?.reload?.() } = {}) {
   // Round 178: the save slot this page plays; every per-learner key the store reads or writes is the slot's own.
   const slot = currentSlot(baseStorage);
   const storage = slottedStorage(baseStorage, slot);
@@ -345,7 +345,7 @@ export function createGameStore({ api: givenApi, storage: baseStorage = browserS
     return {
       // Round 144: Journathan Returns (roadSlice.js).
       ...createRoadSlice({
-        set, get, api, quiet, withSpellbook, takeProgression, backup, storage,
+        set, get, api, quiet, withSpellbook, takeProgression, backup, storage, veil,
         guard: { epoch: () => requestEpoch, site: () => siteRequest, bumpSite: () => { siteRequest += 1; return siteRequest; } },
       }),
       savedAt: null, // when this browser's copy of the save was last written (the server's clock)

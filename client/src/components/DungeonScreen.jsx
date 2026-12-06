@@ -34,7 +34,7 @@ import { duelLength } from '../scene/duel.js';
 import Narration, { hasNarration } from './Narration.jsx';
 import { introAhead } from '../intros.js';
 import { chatKeyOf, siteStatesOf } from '../stores/gameStore.js';
-import { voidKey } from '../stores/roadSlice.js';
+import { VEIL, voidKey } from '../stores/roadSlice.js';
 import { withSpot } from '../dungeonModel.js';
 
 // Round 115: the web client's one screen, the dungeon. The level fills the screen; over it lie the top bar and the
@@ -1113,6 +1113,11 @@ export default function DungeonScreen({ useStore, speech = browserSpeech(), ambi
       sites: Object.fromEntries(bundle.sites.map((entry, index) => [entry.id, { state: index === startIndex ? 'current' : legacyFigure && index !== home ? 'hidden' : 'visited', cleared: false, reachable: false }])),
     };
   }, [legacyId, legacySite, legacyFigure, legacySpotKey, lookedAt, state.legacy]);
+  // 2026-12-06 (the owner): between the road and a legacy dungeon the screen is black (roadSlice.js roadVeil) until the
+  // view of the place the player is now in has been drawn.
+  const placeKey = legacy ? `dungeon:${legacyId}` : 'road';
+  const [drawnPlace, setDrawnPlace] = useState(null);
+  useEffect(() => { if (state.roadVeil === 'closed' && drawnPlace === placeKey) state.liftRoadVeil(); }, [state.roadVeil, drawnPlace, placeKey]);
   // The owner (2026-12-05): the gate's keeper stands at the gate's site as the road's characters do, a mannequin dressed
   // by its name (or cloaked, with the switch on); it had the beacon of a character without a model. A special character
   // (legacyFigure) keeps its own figure. The keeper stays after the conversation, until the player walks on.
@@ -1217,16 +1222,17 @@ export default function DungeonScreen({ useStore, speech = browserSpeech(), ambi
     <div className={`app-shell phase-${atTitle ? 'title' : shellPhase}${titleShown ? ' at-title' : ''}${onRoad ? ' on-road' : ''}${state.settingsOpen ? ' settings-open' : ''}${practising ? ' practising' : ''}`} style={{ '--panel-alpha': state.display?.panelOpacity ?? 0.45 }}>
       {onRoad && legacy
         ? <DungeonView dungeon={legacy.dungeon} phase={legacyPhase} siteIndex={legacy.startIndex} walkFrom={legacyFrom} sites={legacy.sites} insets={insets} onArrive={onLegacyArrive}
-          closed={state.closedObjectives} resolved={state.encounter?.state === 'resolved'} beat={state.beat} tilt={state.display?.tiltLook === true} glitch={state.display?.glitch === true} seed={skySeed} biome={legacyBiome} keeper={legacyKeeper} duel={duelView} onWound={onWound} onDuelSound={onDuelSound} throwRef={throwRef} slashRef={slashRef} practiceRef={practiceRef} onThunder={() => { if (audioWanted) ambience.thunder?.(); }} />
+          closed={state.closedObjectives} resolved={state.encounter?.state === 'resolved'} beat={state.beat} tilt={state.display?.tiltLook === true} glitch={state.display?.glitch === true} seed={skySeed} biome={legacyBiome} keeper={legacyKeeper} onReady={() => setDrawnPlace(placeKey)} duel={duelView} onWound={onWound} onDuelSound={onDuelSound} throwRef={throwRef} slashRef={slashRef} practiceRef={practiceRef} onThunder={() => { if (audioWanted) ambience.thunder?.(); }} />
         : onRoad || atTitle
         ? <RoadView road={state.road} seed={state.titleSeed} titlePulled={state.titlePulled} title={titleSite} shown={state.roadShown} arrival={state.roadArrival} from={state.roadFrom} talking={roadTalking || apparitionNow || (state.roadPhase === 'hub' && Boolean(state.road?.current))} insets={insets} onArrive={state.onRoadArrived} onThunder={() => { if (audioWanted) ambience.thunder?.(); }}
           closed={state.closedObjectives} resolved={state.encounter?.state === 'resolved'} beat={state.beat} tilt={state.display?.tiltLook === true}
           veiled={followerComing} apparition={apparitionNow ? state.roadApparition : null} onRisen={state.onRoadRisen}
           below={['descent', 'ascent'].includes(state.roadBelow) ? state.roadBelow : null} belowSkip={state.roadBelowSkip} onDescended={state.onRoadDescended} onAscended={state.onRoadAscended}
           finale={['flight', 'fading'].includes(state.roadFinale) ? state.roadFinale : state.roadFinale === 'ended' ? 'ended' : null} finaleSkip={state.roadFinaleSkip} finaleWalk={state.road?.finale?.walk ?? null}
-          onFinaleLine={state.onRoadFinaleLine} onFinaleLanded={state.onRoadFinaleLanded} onFinaleEnded={state.onRoadFinaleEnded} cloaks={state.display?.cloaks === true} duel={duelView} onWound={onWound} onDuelSound={onDuelSound} throwRef={throwRef} slashRef={slashRef} practiceRef={practiceRef} />
+          onFinaleLine={state.onRoadFinaleLine} onFinaleLanded={state.onRoadFinaleLanded} onFinaleEnded={state.onRoadFinaleEnded} onReady={() => setDrawnPlace(placeKey)} cloaks={state.display?.cloaks === true} duel={duelView} onWound={onWound} onDuelSound={onDuelSound} throwRef={throwRef} slashRef={slashRef} practiceRef={practiceRef} />
         : <DungeonView dungeon={dungeon} phase={phase} siteIndex={siteIndex} walkFrom={state.walkFrom} sites={sites} insets={insets} onArrive={state.onCameraArrived}
           closed={state.closedObjectives} resolved={state.encounter?.state === 'resolved'} beat={state.beat} tilt={state.display?.tiltLook === true} glitch={state.display?.glitch === true} seed={skySeed} duel={duelView} onWound={onWound} onDuelSound={onDuelSound} throwRef={throwRef} slashRef={slashRef} practiceRef={practiceRef} onThunder={() => { if (audioWanted) ambience.thunder?.(); }} />}
+      {onRoad && state.roadVeil && <div className={`place-veil ${state.roadVeil}`} style={{ '--veil-down': `${VEIL.down}ms`, '--veil-up': `${VEIL.up}ms` }} aria-hidden="true" />}
       {wounds > 0 && <div key={wounds} className="duel-wound" aria-hidden="true" />}
 
       <header className="hud" ref={hudRef}>

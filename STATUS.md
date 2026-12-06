@@ -34,6 +34,28 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-12-06: reviews while a gate waits, black into and out of the legacy dungeons, a clear view after the leap back (the owner, no round)
+
+- **Somebody at every review.** While a streamlined gate waits (Ta Prohm's, Angkor Wat's), the other sites offer a review.
+  `streamline` (`server/src/road/service.js`) dropped the conversation on arrival, and the site said "Nobody is waiting
+  here any more". A review now stands. A lesson or a unit left waiting when a gate comes due becomes a review.
+- **Through black.** A walk into a legacy dungeon, or out of one, fades to black, changes the place behind it and fades in
+  once the new view has drawn (`roadVeil` and `VEIL` in `client/src/stores/roadSlice.js`, `.place-veil`). Further in, from
+  one part of a gate to the next, the camera walks as before.
+- **Down from the sky.** Out of a dungeon the camera starts 46 m over the next site and flies down (`roadArrival: 'arrive'`).
+  After a pull that ends a gate it comes down at the gate's site, and the follower rises once it is there.
+- **The clear view.** While the Ninja is leapt back, nothing of the world between the eye and the character is drawn but
+  the ground (`client/src/scene/clearSight.js`, `setClearView` in `aesthetic/src/ps1/material.js`, `cleared` in the
+  shader). It holds on the road and in every legacy dungeon. What is fought with is kept (`keptInView`).
+- **The slump.** A beaten character keeps its slump while it sinks. The first fix (ef6ff52a) did not work: the sinking
+  figure is no longer among the view's `figures`.
+- **The answer panel and Word Pop.** The "Assessment" summary is shown only when no correction and no objective line says
+  it. Two words that share a meaning (ciao, salve) are never dealt in one turn.
+
+Checks: `client/scripts/place-veil-check.mjs` (the built client) and `client/scripts/clear-sight-check.mjs` (every site of
+every dungeon and 24 of the road, pictures with the clear view off and on), in Chrome; **not on a phone**.
+Open: at Angkor Wat's last site, The Top of the Bakan, the character stands under the roof and is not seen, leapt back or not.
+
 ## Addendum 2026-12-06: a follower of the void is a duel nobody is hurt in, lore only, one answer long (the owner, no round)
 
 - **The class's game.** A follower of the void is fought as any duel: the Knight plays Word Slash and the Ninja the 3D

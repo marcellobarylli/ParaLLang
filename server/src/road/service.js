@@ -198,8 +198,13 @@ export function streamline(curriculum, road) {
       ? current.activity.gateId === first.gateId && current.activity.part === first.part
       : current.activity.unitId === first.unitId);
     if (first?.kind === 'unit' && !same) current = { ...current, activity: commit(curriculum, progress, road.step, first, () => false) };
-    // Round 185: a gate is played in its dungeon, so a conversation waiting out here gives way to the walk there.
-    if (first?.kind === 'gate' && !same) current = null;
+    // Round 185: a gate is played in its dungeon, so a unit's conversation waiting out here gives way to it.
+    // 2026-12-06 (the owner): but somebody always waits at a site walked to: while the gate waits, the other sites offer
+    // a review (offersFor), and it stands; another conversation becomes one. An old part of a gate has nobody.
+    if (first?.kind === 'gate' && !same && current.activity.kind !== 'review') {
+      const review = current.activity.kind === 'gate' ? null : commit(curriculum, progress, road.step, { kind: 'review' }, () => false);
+      current = review?.picks.length ? { ...current, activity: review } : null;
+    }
   }
   return progress === road.progress && current === road.current ? road : { ...road, progress, current };
 }
