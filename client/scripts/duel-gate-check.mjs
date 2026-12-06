@@ -26,7 +26,7 @@ const game = await openGame({
 
 await game.run(async ({ page, check, shot, tap, say, runtime }) => {
   await game.open();
-  const journey = page.getByRole('button', { name: 'The Journey 2: Journathan Returns (again)' });
+  const journey = page.getByRole('button', { name: 'Journathan Returns' });
   await journey.waitFor({ timeout: 60000 });
   const level = page.locator('.title-level input[type=radio]').first();
   if (await level.count()) await level.check();

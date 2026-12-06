@@ -12,7 +12,7 @@ by the map, and a save of the whole game state that shows where the player is in
 Yes, as a playable backbone in the web client, with three things not checked: the Italian and Spanish (written, not
 read by a speaker), a live model (every conversation was scripted), and a phone.
 
-**The Long Way Home** is a new place on the world map. With a scripted grader and narrator it plays from the world
+**Journathan Returns** is a new place on the world map. With a scripted grader and narrator it plays from the world
 map through the curriculum: all 108 lessons and 36 gates of each language, and then on as review without end (`server/test/road-walk.test.js`).
 
 ## Method
@@ -62,7 +62,7 @@ Decisions Claude took without the owner (the request said "go"):
 
 1. **Its own place, not a replacement.** The road is a new place on the world map beside Ta Prohm, The Kiln and the
    mountain, which are untouched.
-2. **The name** The Long Way Home, the place names and the character pools are Claude's.
+2. **The name** Journathan Returns, the place names and the character pools are Claude's.
 3. **One landscape per learner** (a random seed, kept in the save). "A new landscape" in the curriculum panel draws
    another and keeps the curriculum's marks.
 4. **The curriculum has its own vocabulary**, apart from the market's, so a word taught by both has two Spellbook

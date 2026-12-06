@@ -1,4 +1,4 @@
-// Round 146: the time of day and the weather of The Journey 2. A day of 45 minutes, rain 15 % of the time, no
+// Round 146: the time of day and the weather of Journathan Returns. A day of 45 minutes, rain 15 % of the time, no
 // jumps, the same sky for the same clock and seed, and the narrator told what the sky is doing.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -85,7 +85,7 @@ test('the narrator is told the time of day and the weather of the road at the gr
   const started = await startHere(runtime, learnerId);
   const { sentence } = weatherAt(clock.getTime(), 4242);
   const greeting = runtime.provider.calls[0].messages.at(-1).content;
-  assert.ok(greeting.includes(`in The Journey 2: Journathan Returns (again). ${sentence}`), greeting);
+  assert.ok(greeting.includes(`in Journathan Returns. ${sentence}`), greeting);
   now = new Date(clock.getTime() + WEATHER.cycleMs / 3);
   assert.notEqual(weatherAt(now.getTime(), 4242).sentence, sentence, 'the day has turned since the greeting');
   await runtime.service.submitDialogue(learnerId, { encounterId: started.data.encounter.id, version: 1, attemptId: 'a1', message: 'Buongiorno!' });

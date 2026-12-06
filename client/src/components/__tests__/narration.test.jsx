@@ -26,7 +26,7 @@ test('nothing is drawn for no passage', () => {
 });
 
 const road = (extra = {}) => ({
-  id: 'the_long_way', name: 'The Journey 2', seed: 7, step: 0, at: '0,0', here: { id: '0,0', name: 'The Patient Meadow', cover: 'meadow', at: [0, 0] },
+  id: 'the_long_way', name: 'Journathan Returns', seed: 7, step: 0, at: '0,0', here: { id: '0,0', name: 'The Patient Meadow', cover: 'meadow', at: [0, 0] },
   current: null, trail: ['0,0'], cleared: [], frontier: [], rails: null, log: [], narration: null, ...extra,
 });
 // 2026-12-05: narrated mode (minimalist off); the last test below is minimalist's.

@@ -47,7 +47,7 @@ export default function AccessGate({ reload = reloadPage }) {
     return (
       <div className="sheet-backdrop access-gate">
         <form className="settings-sheet" role="dialog" aria-modal="true" aria-labelledby="access-title" onSubmit={submit}>
-          <h2 id="access-title">Welcome to Inkspore</h2>
+          <h2 id="access-title">Welcome to Journathan Returns</h2>
           <p className="access-contact">{CONTACT_LINE}</p>
           <label htmlFor="access-code">Friend code</label>
           <input id="access-code" type="password" autoComplete="current-password" spellCheck="false" autoFocus

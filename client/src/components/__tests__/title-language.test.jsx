@@ -7,7 +7,7 @@ import { useGameStore } from '../../stores/useGameStore.js';
 
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
-const JOURNEY = 'The Journey 2: Journathan Returns (again)';
+const JOURNEY = 'Journathan Returns';
 const LANGUAGES = [{ code: 'it', name: 'Italian', tag: 'it-IT' }, { code: 'es', name: 'Spanish', tag: 'es-ES' }];
 const speech = { speaker: { supported: false, speaking: false, prime: vi.fn() }, listener: { supported: false, listening: false } };
 const ambience = { supported: false, start: vi.fn(), stop: vi.fn(), setLevel: vi.fn(), setVolumes: vi.fn() };

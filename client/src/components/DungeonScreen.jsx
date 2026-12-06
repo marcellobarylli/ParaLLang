@@ -46,7 +46,7 @@ import { withSpot } from '../dungeonModel.js';
 // conversation or from the site's card, and a member can be talked to from the Party panel.
 // Round 119: the dungeon is a map. The player picks where to walk: on the temple map, on the site card, or after a
 // conversation. The server says which sites are out of the fog and which can be walked to (progress.sites).
-// Round 144: The Journey 2 is a mode of this same screen (`state.mode === 'road'`): the endless level in place of
+// Round 144: Journathan Returns is a mode of this same screen (`state.mode === 'road'`): the endless level in place of
 // the dungeon's, its own top bar chip and dock (Road.jsx), and the same dialogue sheet, Spellbook, reviews and Settings.
 const NO_INSETS = Object.freeze({ top: 0, right: 0, bottom: 0, left: 0 });
 const sameInsets = (a, b) => ['top', 'right', 'bottom', 'left'].every((side) => Math.abs(a[side] - b[side]) < 1);
@@ -143,7 +143,7 @@ const GATE_DELAY = 450; // ms
 const AMBIENCE_HANDOVER = 1.5; // seconds: the title music's fade when the music is switched off on the title
 
 // Round 175: the title screen. Behind it the road's landscape turns slowly, seen from above the clouds (RoadView's
-// `title`); its one way in is The Journey 2. The road is being read meanwhile (preloadRoad), so the start zooms down
+// `title`); its one way in is Journathan Returns. The road is being read meanwhile (preloadRoad), so the start zooms down
 // into a world that is already there.
 // With `gate` 'blocked' the browser wants a tap before any sound: the title shows only its name and "Tap to begin",
 // and the tap (anywhere) starts the music and brings in the rest. 'checking' shows only the name, for a moment.
@@ -158,15 +158,15 @@ function TitleScreen({ state, gate = 'open' }) {
   const label = journeyStarting ? (connection === 'ready' ? 'Setting out…' : 'Waking the server…') : ROAD_NAME;
   if (gate !== 'open') {
     return (
-      <section className={`title-screen title-gate ${gate}`} aria-label="Inkspore" data-connection={connection}>
-        <h1>Inkspore</h1>
+      <section className={`title-screen title-gate ${gate}`} aria-label="Journathan Returns" data-connection={connection}>
+        <h1>Journathan Returns</h1>
         {gate === 'blocked' && <button type="button" className="title-tap">Tap to begin</button>}
       </section>
     );
   }
   return (
-    <section className="title-screen title-open" aria-label="Inkspore" data-connection={connection}>
-      <h1>Inkspore</h1>
+    <section className="title-screen title-open" aria-label="Journathan Returns" data-connection={connection}>
+      <h1>Journathan Returns</h1>
       {askLanguage ? <TitleLanguageChoice state={state} /> : (
         <>
           {state.freshGame && <TitleLevel state={state} disabled={journeyStarting} />}
@@ -515,7 +515,7 @@ export const atBottom = (element) => element.scrollHeight - element.scrollTop - 
 // Round 126: the character's lines are read aloud in the voice of its sheet (`speech.speaker`): each new line when
 // it arrives, unless voices are off in Settings, and any line again from its 🔊. The voice stops when the player
 // sends, starts the microphone or leaves.
-// Round 144: with `road` ({ title, subtitle }) it is a conversation of The Journey 2: the same sheet, with the
+// Round 144: with `road` ({ title, subtitle }) it is a conversation of Journathan Returns: the same sheet, with the
 // road's way on under a finished conversation (RoadResolved).
 function EncounterSheet({ state, site, sites, party = false, road = null, speech, height = null, onHeight = () => {}, throwRef = null, slashRef = null, onWind = null }) {
   const { encounter, assessment, language, isLoading, encounterLoading } = state;
@@ -1115,7 +1115,8 @@ export default function DungeonScreen({ useStore, speech = browserSpeech(), ambi
       {wounds > 0 && <div key={wounds} className="duel-wound" aria-hidden="true" />}
 
       <header className="hud" ref={hudRef}>
-        {!atTitle && <div className="hud-title"><strong>Inkspore</strong><span>{onRoad ? ROAD_NAME : dungeon.name}</span></div>}
+        {/* 2026-12-06 (the owner): the game is Journathan Returns, as the road is; on the road the place's line would say it again. */}
+        {!atTitle && <div className="hud-title"><strong>Journathan Returns</strong>{!onRoad && <span>{dungeon.name}</span>}</div>}
         {!atTitle && <LevelChip progression={state.progression} />}
         {!onRoad && !atTitle && phase !== 'world' && (
           <ol className="pips" aria-label={`${cleared.length} of ${dungeon.sites.length} sites cleared`}>

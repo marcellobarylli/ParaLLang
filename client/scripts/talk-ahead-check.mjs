@@ -15,7 +15,7 @@ const game = await openGame({ out: process.argv[2] ?? 'docs/rounds/229/shots', p
 await game.run(async ({ page, check, shot, sent, arrived, tap }) => {
   await game.open();
   await page.locator('.title-level input[type=radio]').first().check({ timeout: 60000 }); // a new game asks the level first
-  await tap(page.getByRole('button', { name: 'The Journey 2: Journathan Returns (again)' }));
+  await tap(page.getByRole('button', { name: 'Journathan Returns' }));
   const talk = page.getByRole('button', { name: /^Talk to / });
   await talk.waitFor({ timeout: 60000 });
   await page.waitForTimeout(300);
@@ -42,7 +42,7 @@ await game.run(async ({ page, check, shot, sent, arrived, tap }) => {
   await page.waitForFunction(() => Boolean(window.__parallang?.store.getState().road?.current), null, { timeout: 60000 });
   await page.waitForTimeout(500);
   const before2 = starts();
-  await tap(page.getByRole('button', { name: 'The Journey 2: Journathan Returns (again)' }), { timeout: 60000 });
+  await tap(page.getByRole('button', { name: 'Journathan Returns' }), { timeout: 60000 });
   const talk2 = page.getByRole('button', { name: /^(Talk to |Back to the conversation)/ });
   await talk2.waitFor({ timeout: 60000 });
   const label = await talk2.textContent();

@@ -30,7 +30,7 @@ in a storm at night, and with the guide opened.
 | Rain | 30 % of the time in spells of three minutes, fading in and out over 25 seconds; a storm for about 7 % of the time; no jump from one second to the next over two hours |
 | The light | never from below the ground; the fog never beyond the built chunks; no jump through a whole day at one step a second |
 | Lightning | between 6 and 26 flashes in two minutes of storm, never two within three seconds, the sky lit for under 6 % of the time; none with reduced motion |
-| The narrator | the greeting's scene ends "... in The Long Way Home. It is dusk and a light rain is falling." and each turn carries the same; the market's prompts are unchanged |
+| The narrator | the greeting's scene ends "... in Journathan Returns. It is dusk and a light rain is falling." and each turn carries the same; the market's prompts are unchanged |
 | The guide | shows "on its own disk only" against a server without the settings, the reason when they are wrong, and the time of the last write when they are right |
 | Playthrough | passes at both sizes, 30 pictures |
 

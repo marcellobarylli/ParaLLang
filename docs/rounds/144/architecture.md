@@ -27,7 +27,7 @@ with the place in the curriculum on show.
 
 ## Design
 
-The feature is a new place on the world map, **The Long Way Home** (the name is Claude's; Journathan, "still
+The feature is a new place on the world map, **Journathan Returns** (the name is Claude's; Journathan, "still
 technically on his way home", is the owner's). It is a mode of the web client beside the dungeons.
 
 ### The landscape (`server/src/road/terrain.js`)

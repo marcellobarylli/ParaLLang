@@ -33,7 +33,7 @@ await game.run(async ({ page, check, shot, runtime }) => {
   for (const id of Object.keys(PROPS)) {
     forced = id;
     await page.reload();
-    await page.getByRole('button', { name: 'The Journey 2: Journathan Returns (again)' }).click({ timeout: 60000 });
+    await page.getByRole('button', { name: 'Journathan Returns' }).click({ timeout: 60000 });
     await page.waitForFunction((want) => window.__parallangRoad?.stats?.props?.some(([, prop]) => prop === want), id, { timeout: 60000 });
     await page.evaluate(() => { document.querySelector('.dock').style.visibility = 'hidden'; window.__parallangRoad.pinWeather({ phase: 0.3, rain: 0, cloud: 0.15, wind: 0.2 }); });
     // The camera comes down from above the land; wait until it stands at the site and the far land is put away.

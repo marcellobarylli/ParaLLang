@@ -343,7 +343,7 @@ export function createGameStore({ api: givenApi, storage: baseStorage = browserS
     };
 
     return {
-      // Round 144: The Journey 2 (roadSlice.js).
+      // Round 144: Journathan Returns (roadSlice.js).
       ...createRoadSlice({
         set, get, api, quiet, withSpellbook, takeProgression, backup, storage,
         guard: { epoch: () => requestEpoch, site: () => siteRequest, bumpSite: () => { siteRequest += 1; return siteRequest; } },
@@ -513,7 +513,7 @@ export function createGameStore({ api: givenApi, storage: baseStorage = browserS
             }
             takeView(view);
             if (api.getParty) refreshParty(identity.learnerId); // beside the map; the title does not wait for it
-            // Round 175: the title screen is The Journey 2's. While it is up the road is read (and, for a new player,
+            // Round 175: the title screen is Journathan Returns's. While it is up the road is read (and, for a new player,
             // made on the landscape the title shows), so that the world is loaded by the time the player starts.
             // A dungeon's run resumes when its place is entered from the world map.
             if (get().phase === 'attract' && get().mode !== 'road') get().preloadRoad();
@@ -871,7 +871,7 @@ export function createGameStore({ api: givenApi, storage: baseStorage = browserS
 
       // Round 173: streamlined mode: kept in this browser and told to the server's road.
       setStreamlined: (on) => { set({ display: persist({ ...get().display, streamlined: on !== false }) }); return get().syncRoadMode(); },
-      // Round 144: on The Journey 2, whether the way on is chosen for the player.
+      // Round 144: on Journathan Returns, whether the way on is chosen for the player.
       // Round 144: this browser's copy of the save as a file's text (a fresh copy when the server answers), and a
       // copy from a file put on the server in place of whatever it holds for that learner.
       exportCopy: async () => {
@@ -882,7 +882,7 @@ export function createGameStore({ api: givenApi, storage: baseStorage = browserS
       importCopy: async (text) => {
         let copy;
         try { copy = JSON.parse(text); } catch { copy = null; }
-        if (typeof copy?.save?.learnerId !== 'string') { set({ error: 'That file is not an Inkspore save.' }); return false; }
+        if (typeof copy?.save?.learnerId !== 'string') { set({ error: 'That file is not an Journathan Returns save.' }); return false; }
         if (!rawApi.restoreSave) return false;
         try {
           await rawApi.restoreSave({ ...copy, replace: true });

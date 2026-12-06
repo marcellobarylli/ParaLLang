@@ -12,6 +12,6 @@ Claude's reading, which the owner has not confirmed:
 - **The guide.** The steps to switch the GitHub save on are to be in the app itself, in Settings beside "Your save",
   opened from there, so they do not depend on this conversation.
 - **Weather.** A day and night that turn in 45 minutes of real time, and rain 30 % of the time, in the endless
-  landscape of The Long Way Home. Ta Prohm, The Kiln and Micromort Mountain keep the light they were built with.
+  landscape of Journathan Returns. Ta Prohm, The Kiln and Micromort Mountain keep the light they were built with.
 - **"Other cool stuff you can think of":** Claude's choice, reported in the findings.
 - **"Then re-deploy":** merge to `main` when it is built.

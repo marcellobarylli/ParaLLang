@@ -43,7 +43,7 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 
 .hud { position: absolute; top: 0; left: 0; right: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: .6rem; padding: max(.5rem, env(safe-area-inset-top)) max(.75rem, env(safe-area-inset-right)) .5rem max(.75rem, env(safe-area-inset-left)); background: linear-gradient(rgb(12 13 12 / .85), rgb(12 13 12 / 0)); text-shadow: 1px 1px 0 #000; }
 .hud-title { display: flex; flex-direction: column; min-width: 0; }
-.hud-title strong { color: var(--gold); letter-spacing: .12em; font-size: 1rem; text-transform: uppercase; } /* the name in capitals, INKSPORE (the owner, 2026-12-02) */
+.hud-title strong { color: var(--gold); letter-spacing: .12em; font-size: 1rem; text-transform: uppercase; } /* the name in capitals, JOURNATHAN RETURNS (the owner, 2026-12-06; INKSPORE from 2026-12-02) */
 .hud-title span { color: #cfd1ca; font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; }
 .hud nav { display: flex; gap: .5rem; align-items: center; flex: none; }
 .hud nav button { white-space: nowrap; }
@@ -372,7 +372,7 @@ textarea { font: inherit; font-size: 16px; resize: none; line-height: 1.35; over
 .sentence .word-plain { color: var(--ink); }
 .bilingual-text.revealing { cursor: pointer; }
 
-/* Round 144: The Journey 2. The hub card, the kind tags, the map and the curriculum panel, in the same PS1 menu
+/* Round 144: Journathan Returns. The hub card, the kind tags, the map and the curriculum panel, in the same PS1 menu
    look: hard corners, bevels, no rounding. */
 .road-backdrop { background: linear-gradient(180deg, #7fa5c8 0, #c5d6d4 46%, #62803a 46%, #3f5a2a 100%); }
 .road-card .who { color: var(--gold-hi); }
