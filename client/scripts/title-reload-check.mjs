@@ -37,7 +37,7 @@ await game.run(async ({ page, check, shot }) => {
   await page.evaluate(() => sessionStorage.setItem('slowScheduler', '1'));
   for (let time = 1; time <= times; time += 1) {
     await page.reload();
-    await page.getByRole('heading', { name: 'Journathan Returns' }).waitFor({ timeout: 20000 });
+    await page.getByRole('heading', { name: 'The Journey 2' }).waitFor({ timeout: 20000 });
     // The road is read behind the title; the view is made again at its spacing.
     await page.waitForFunction(() => window.__parallangRoad?.graph?.spacing > 1, null, { timeout: 60000 });
     await page.waitForTimeout(2500);

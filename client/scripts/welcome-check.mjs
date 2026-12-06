@@ -10,11 +10,11 @@ import { DESKTOP, PHONE, openGame } from './lib/play.mjs';
 const desktop = process.argv[3] === 'desktop';
 const tag = desktop ? 'desktop-' : '';
 const game = await openGame({ out: process.argv[2] ?? 'docs/rounds/180/shots', device: desktop ? DESKTOP : PHONE, provider: (content) => new RoadProvider(content), serviceOptions: { seedSource: () => 4242 }, welcomed: false });
-const JOURNEY = 'Journathan Returns';
+const JOURNEY = 'Journathan Returns (again)';
 
 await game.run(async ({ page, check, shot, tap }) => {
   await game.open();
-  await page.getByRole('heading', { name: 'Journathan Returns' }).waitFor({ timeout: 20000 });
+  await page.getByRole('heading', { name: 'The Journey 2' }).waitFor({ timeout: 20000 });
   await page.waitForFunction(() => window.__parallangRoad?.stats?.mode === 'title', null, { timeout: 120000 });
   await tap(page.getByLabel(/comfortable with basic/)); // round 216: a new game says its level first
   await tap(page.getByRole('button', { name: JOURNEY }));

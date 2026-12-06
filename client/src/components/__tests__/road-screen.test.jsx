@@ -37,7 +37,7 @@ async function mount({ storage = memoryStorage() } = {}) {
   render(<DungeonScreen useStore={useStore} speech={silent} ambience={noMusic} />);
   // Round 175: the title screen's one button sets out on the road.
   if (storage.getItem('parallang.welcomed') !== '1') await user.click(await screen.findByLabelText(/comfortable with basic/, {}, { timeout: 20_000 })); // a new game says its level
-  await user.click(await screen.findByRole('button', { name: 'Journathan Returns' }, { timeout: 20_000 }));
+  await user.click(await screen.findByRole('button', { name: 'Journathan Returns (again)' }, { timeout: 20_000 }));
   if (storage.getItem('parallang.welcomed') !== '1') await welcome(user);
   // The first road of a process loads the curriculum (about a second, more on a busy machine).
   await screen.findByRole('button', { name: /^Talk to / }, { timeout: 20_000 });
@@ -77,7 +77,7 @@ test('the journey opens on a message about learning by conversation; closed, it 
   const user = userEvent.setup();
   render(<DungeonScreen useStore={useStore} speech={silent} ambience={noMusic} />);
   await user.click(await screen.findByLabelText(/comfortable with basic/, {}, { timeout: 20_000 }));
-  await user.click(await screen.findByRole('button', { name: 'Journathan Returns' }, { timeout: 20_000 }));
+  await user.click(await screen.findByRole('button', { name: 'Journathan Returns (again)' }, { timeout: 20_000 }));
   const dialog = await screen.findByRole('dialog', { name: 'In the beginning was the Word' }, { timeout: 20_000 });
   expect(dialog.textContent).toContain('by living in it');
   expect(dialog.textContent).toContain('talking to the people of this world');
@@ -164,8 +164,8 @@ test('the title offers the journey alone; the map and the menu are at hand in a 
   expect(screen.queryByRole('button', { name: 'Map' })).toBeNull(); // nothing to map yet
   await vi.waitFor(() => expect(s().road).not.toBe(null), { timeout: 20_000 }); // the world is loaded behind the title
   // This server lists no languages, so a new game is not asked one (title-language.test.jsx has the question).
-  const title = screen.getByRole('region', { name: 'Journathan Returns' });
-  expect(within(title).getAllByRole('button').map((button) => button.textContent)).toEqual(['Journathan Returns']);
+  const title = screen.getByRole('region', { name: 'The Journey 2' });
+  expect(within(title).getAllByRole('button').map((button) => button.textContent)).toEqual(['Journathan Returns (again)']);
   expect(screen.queryByRole('button', { name: /^Enter / })).toBeNull();
   expect(s().mode).toBe('dungeon');
   // The menu on the title: the records, Settings and the other places; no way out of anything.
@@ -175,7 +175,7 @@ test('the title offers the journey alone; the map and the menu are at hand in a 
   await user.click(within(menu).getByRole('button', { name: 'Close' }));
 
   await user.click(await screen.findByLabelText(/comfortable with basic/, {}, { timeout: 20_000 }));
-  await user.click(screen.getByRole('button', { name: 'Journathan Returns' }));
+  await user.click(screen.getByRole('button', { name: 'Journathan Returns (again)' }));
   await welcome(user);
   await user.click(await screen.findByRole('button', { name: /^Talk to / }, { timeout: 20_000 }));
   const sheet = await screen.findByRole('region', { name: 'Saying hello' });
@@ -217,5 +217,5 @@ test('the title offers the journey alone; the map and the menu are at hand in a 
   await user.click(screen.getByRole('button', { name: /^Menu/ }));
   await user.click(within(screen.getByRole('navigation', { name: 'Game menu' })).getByRole('button', { name: 'Back to the title' }));
   expect([s().phase, s().mode]).toEqual(['attract', 'dungeon']);
-  expect(screen.getByRole('region', { name: 'Journathan Returns' })).toBeTruthy();
+  expect(screen.getByRole('region', { name: 'The Journey 2' })).toBeTruthy();
 });

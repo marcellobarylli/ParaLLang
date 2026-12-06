@@ -9,7 +9,7 @@ import { RoadProvider } from '../../server/test/road-helpers.js';
 import { openGame } from './lib/play.mjs';
 
 const game = await openGame({ out: process.argv[2] ?? 'docs/rounds/195/shots', provider: (content) => new RoadProvider(content), serviceOptions: { seedSource: () => 4242 } });
-const JOURNEY = 'Journathan Returns';
+const JOURNEY = 'Journathan Returns (again)';
 
 await game.run(async ({ page, check, shot, tap }) => {
   const asked = [];

@@ -10,13 +10,13 @@ import { DESKTOP, PHONE, openGame } from './lib/play.mjs';
 const desktop = process.argv[3] === 'desktop';
 const tag = desktop ? 'desktop-' : '';
 const game = await openGame({ out: process.argv[2] ?? 'docs/rounds/175/shots', device: desktop ? DESKTOP : PHONE, provider: (content) => new RoadProvider(content), serviceOptions: { seedSource: () => 4242 } });
-const JOURNEY = 'Journathan Returns';
+const JOURNEY = 'Journathan Returns (again)';
 const stats = (page) => page.evaluate(() => window.__parallangRoad?.stats ?? null);
 
 await game.run(async ({ page, check, shot, tap }) => {
   const opened = Date.now();
   await game.open();
-  await page.getByRole('heading', { name: 'Journathan Returns' }).waitFor({ timeout: 20000 });
+  await page.getByRole('heading', { name: 'The Journey 2' }).waitFor({ timeout: 20000 });
   check(Date.now() - opened < 5000, `the title is on the screen ${Date.now() - opened} ms after the page was asked for`);
   const buttons = await page.locator('.title-screen button').allTextContents();
   check(buttons.length === 1 && buttons[0] === JOURNEY, `the title's one button is "${buttons.join(' | ')}"`);

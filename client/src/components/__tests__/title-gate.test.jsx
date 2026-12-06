@@ -7,7 +7,7 @@ import { useGameStore } from '../../stores/useGameStore.js';
 
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.restoreAllMocks(); });
 
-const JOURNEY = 'Journathan Returns';
+const JOURNEY = 'Journathan Returns (again)';
 const speech = { speaker: { supported: false, speaking: false, prime: vi.fn() }, listener: { supported: false, listening: false } };
 const ambience = { supported: false, start: vi.fn(), stop: vi.fn(), setLevel: vi.fn(), setVolumes: vi.fn() };
 function fakeTitleMusic(allowed) {
@@ -28,7 +28,7 @@ test('blocked: "Tap to begin" alone, and the tap plays the music and then shows 
   vi.useFakeTimers({ shouldAdvanceTime: true });
   const titleMusic = fakeTitleMusic(false);
   await showTitle(titleMusic);
-  expect(screen.getByRole('heading', { name: 'Journathan Returns' })).toBeTruthy();
+  expect(screen.getByRole('heading', { name: 'The Journey 2' })).toBeTruthy();
   expect(screen.queryByRole('button', { name: JOURNEY })).toBeNull();
   const tap = screen.getByRole('button', { name: 'Tap to begin' });
   expect(titleMusic.play).toHaveBeenCalledOnce();

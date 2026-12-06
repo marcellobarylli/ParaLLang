@@ -30,7 +30,6 @@ import GameGuide from './GameGuide.jsx';
 import PartyPanel, { inParty } from './PartyPanel.jsx';
 import { dockInsets } from '../scene/insets.js';
 import { duelLength } from '../scene/duel.js';
-import { ROAD_NAME } from '../atlas.js';
 import Narration, { hasNarration } from './Narration.jsx';
 import { introAhead } from '../intros.js';
 import { chatKeyOf, siteStatesOf } from '../stores/gameStore.js';
@@ -149,6 +148,11 @@ const AMBIENCE_HANDOVER = 1.5; // seconds: the title music's fade when the music
 // into a world that is already there.
 // With `gate` 'blocked' the browser wants a tap before any sound: the title shows only its name and "Tap to begin",
 // and the tap (anywhere) starts the music and brings in the rest. 'checking' shows only the name, for a moment.
+// 2026-12-06 (the owner): the title reads "The Journey 2"; its play button "Journathan Returns (again)". The road keeps
+// its name (ROAD_NAME) elsewhere.
+const TITLE_NAME = 'The Journey 2';
+const TITLE_PLAY = 'Journathan Returns (again)';
+
 function TitleScreen({ state, gate = 'open' }) {
   const { connection, serverProblem, journeyStarting } = state;
   const needsLevel = state.freshGame && !state.display?.level;
@@ -157,18 +161,18 @@ function TitleScreen({ state, gate = 'open' }) {
   const languagesKnown = Array.isArray(state.languages);
   const askLanguage = state.freshGame && !state.languageSaid
     && (languagesKnown ? state.languages.length > 1 : ['idle', 'connecting'].includes(connection));
-  const label = journeyStarting ? (connection === 'ready' ? 'Setting out…' : 'Waking the server…') : ROAD_NAME;
+  const label = journeyStarting ? (connection === 'ready' ? 'Setting out…' : 'Waking the server…') : TITLE_PLAY;
   if (gate !== 'open') {
     return (
-      <section className={`title-screen title-gate ${gate}`} aria-label="Journathan Returns" data-connection={connection}>
-        <h1>Journathan Returns</h1>
+      <section className={`title-screen title-gate ${gate}`} aria-label={TITLE_NAME} data-connection={connection}>
+        <h1>{TITLE_NAME}</h1>
         {gate === 'blocked' && <button type="button" className="title-tap">Tap to begin</button>}
       </section>
     );
   }
   return (
-    <section className="title-screen title-open" aria-label="Journathan Returns" data-connection={connection}>
-      <h1>Journathan Returns</h1>
+    <section className="title-screen title-open" aria-label={TITLE_NAME} data-connection={connection}>
+      <h1>{TITLE_NAME}</h1>
       {askLanguage ? <TitleLanguageChoice state={state} /> : (
         <>
           {state.freshGame && <TitleLevel state={state} disabled={journeyStarting} />}

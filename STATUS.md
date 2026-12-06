@@ -34,6 +34,17 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-12-06: the title reads "The Journey 2" (the owner, no round)
+
+The title screen's heading reads "The Journey 2", and its play button "Journathan Returns (again)"
+(`client/src/components/DungeonScreen.jsx`, `TITLE_NAME` and `TITLE_PLAY`). The browser tab reads "The Journey 2"
+(`client/index.html`). The road keeps the name Journathan Returns everywhere else: the top bar, the world map and the
+road's card (`ROAD_NAME`).
+
+Tests pass (server 779, client 583, aesthetic 155, mobile 320). `welcome-check.mjs` and `title-reload-check.mjs` report
+no problems. `title-check.mjs` stops at the play button, before and after this change, because it does not pick a level
+for a new game. **Merged to `main` and deployed** on the owner's word.
+
 ## Addendum 2026-12-06: the minigames' new look: shields, the word in a grey box over the head (the owner, no round)
 
 The owner: the Knight's answers drawn as shields, the word in a grey box over the character for both classes, and the
