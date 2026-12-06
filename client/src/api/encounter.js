@@ -84,6 +84,8 @@ export function createLearningApi({ getSettings = () => loadSettings(), getGemin
     deleteLearner: (learnerId) => request('/api/learner', { learnerId, method: 'DELETE' }),
     // Round 146: the server's health check, which says where it keeps its saves (round 145). No token is needed.
     getHealth: () => request('/api/health'),
+    // The game guide (2026-12-06): the conversation so far, the question last ([{ role: 'user' | 'guide', text }]).
+    askGuide: (history, signal) => request('/api/guide', { method: 'POST', body: { history }, signal }),
     restoreSave: (copy) => request('/api/save/restore', { method: 'POST', body: copy }),
     // Device link codes (2026-12-02): a code for this run, and a code from another device traded for its run.
     createLink: (learnerId, slot = {}) => request('/api/link', { learnerId, method: 'POST', body: { slot } }),
