@@ -61,6 +61,15 @@ plays as a Ninja and passes; `duel-check.mjs` passes. `word-slash-check.mjs` fai
 `word-pop-check.mjs` is superseded: its runs played Word Pop in duels, which no longer happens. **Not seen on a phone.**
 **Merged to `main` and deployed** on the owner's word.
 
+
+## Addendum 2026-12-06: Word Slash's strike within 1 s (the owner, no round)
+
+The owner found Word Slash a bit too easy. A right tap now strikes within 1 s (it was 1.5 s); from 1 s to 2.5 s the
+blades clash, and at 2.5 s the character's blow lands, as before (`SLASH_WINDOWS` in `client/src/scene/wordSlash.js`).
+The border's step up is at two fifths of its swell (`word-slash-edge` and `word-slash-throb` in `index.css`), and the
+wind's step at 1 s by default (`ambience.windup`). Client tests pass (567). `word-slash-check.mjs`, set to the new
+window, passes but for "the text comes back once the exchange has been played" (755 ms), the headless timing step that
+fails on this machine before and after. **Not seen on a phone.** **Merged to `main` and deployed** on the owner's word.
 ## Addendum 2026-12-06: the game guide, a chat that reads the game's code (the owner, no round)
 
 The menu has a "Game guide" row. It opens a chat where a player asks about the game ("is there a setting for…", "can
