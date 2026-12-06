@@ -34,6 +34,28 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-12-06: the menu's Minigames (the owner, no round)
+
+The owner: every mini game in a Minigames tab of the menu, to play endlessly; a 3D game uses the current encounter
+character, and where there is none, a character is made where the player is. The menu's Minigames row
+(`DungeonScreen.jsx` `GameMenu`) opens a list (`client/src/components/Minigames.jsx`): Word Slash, Word Pop 3D, Word
+Hockey, Invaders and Breathing. The game chosen is played with `ready` never set, so it does not end by itself, and
+with nothing sent to the server: no hearts are won or lost. Stop ends it. A 2D game fills the screen under a bar with
+Stop. A 3D game is played in the view with the panels hidden (`.app-shell.practising`). The views have
+`setPractice({ on, weapon })` and `canPractise` (`roadView.js`, `levelView.js`). The opponent is the character at the
+player's site if one is shown there. Otherwise it is a mannequin dressed at random (`sparring`), made at the site the
+camera holds and dropped at Stop. Word Slash is played with the sword and Word Pop 3D with the shuriken, whatever the
+class; the class's weapon is back after Stop. The 3D games are offered only where the camera stands at a site (not
+over the title, in a cutscene or in a dungeon's overview). A lost Invaders starts again after 1.6 s
+(`PRACTICE_AGAIN_S`, `WaitGame.jsx` `practice`). WordPop, WordThrow and WaitGame take `practice` for their status
+line.
+
+Tests pass (client 581: `minigames.test.jsx` is new; the menu's rows in `road-screen.test.jsx` include Minigames). The
+new `client/scripts/minigames-check.mjs` passes. It covers a figure made at a site whose character is veiled, a dozen
+Word Slash taps with the game still on, Word Pop 3D with the shuriken at the site's character, the three 2D games,
+and Word Slash in a conversation with wrong taps that cost no heart and send no hit or wound. **Not seen on a phone.**
+**Merged to `main` and deployed** on the owner's word.
+
 ## Addendum 2026-12-06: the hearts pinned to the top; no fight after the reply (the owner, no round)
 
 The owner: the damage arriving after the wait game made it look as if the game had cost it. So the answer's exchange

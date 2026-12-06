@@ -19,6 +19,7 @@ import { browserAmbience } from '../ambience.js';
 import { TITLE_MUSIC, browserTitleMusic } from '../titleMusic.js';
 import { LEVELS, classEntry, volumesOf } from '../display.js';
 import ClassSheet, { ClassChoice } from './ClassSheet.jsx';
+import { MinigamesSheet, Practice } from './Minigames.jsx';
 import Spellbook from './Spellbook.jsx';
 import ReviewPanel from './ReviewPanel.jsx';
 import SettingsSheet from './SettingsSheet.jsx';
@@ -184,7 +185,7 @@ function TitleScreen({ state, gate = 'open' }) {
 
 // Round 175: the game menu, the same everywhere: the map and every record the player keeps, Settings, and the ways
 // out (of a conversation, to the other places, to the title). Each row closes the menu and opens what it names.
-function GameMenu({ state, onClose, onMap, mapLabel: mapName, leave, onLeave, onGuide = null }) {
+function GameMenu({ state, onClose, onMap, mapLabel: mapName, leave, onLeave, onGuide = null, onMinigames = null }) {
   const onRoad = state.mode === 'road';
   const atTitle = !onRoad && state.phase === 'attract';
   const unread = state.guideNote?.unread?.length ?? 0;
@@ -199,6 +200,8 @@ function GameMenu({ state, onClose, onMap, mapLabel: mapName, leave, onLeave, on
           {onRoad && state.curriculum && <li><button type="button" onClick={go(() => state.openRoadPanel('curriculum'))}>Curriculum <small>{positionLine(state.curriculum)}</small></button></li>}
           {/* 2026-12-06 (the owner): the class is its own row, not a setting. */}
           {state.openClasses && <li><button type="button" onClick={go(state.openClasses)}>Class <small>{classEntry(state.heroClass).label}</small></button></li>}
+          {/* 2026-12-06 (the owner): every mini game, to play for as long as you like. */}
+          {onMinigames && <li><button type="button" onClick={go(onMinigames)} disabled={state.isLoading || state.breathingNow}>Minigames <small>Play any of them</small></button></li>}
           <li><button type="button" onClick={go(state.openSpellbook)}>Spellbook {state.spellbook.dueCount > 0 && <span className="due-badge">{state.spellbook.dueCount} due</span>}</button></li>
           {!onRoad && !atTitle && <li><button type="button" onClick={go(state.openParty)}>Party <span className="due-badge" aria-label={`${state.party.length} in your party`}>{state.party.length}</span></button></li>}
           <li><button type="button" onClick={go(state.openGuidebook)}>Guidebook {unread > 0 && <span className="due-badge">{unread} new</span>}</button></li>
@@ -827,6 +830,9 @@ export default function DungeonScreen({ useStore, speech = browserSpeech(), ambi
   // Round 132: the conversation panel's height as the player dragged it, kept from one conversation to the next.
   const [sheetHeight, setSheetHeight] = useState(null);
   const [menuOpen, setMenuOpen] = useState(false); // round 175
+  // 2026-12-06 (the owner): the menu's Minigames: the list open, and the game being played (Minigames.jsx).
+  const [minigamesOpen, setMinigamesOpen] = useState(false);
+  const [practising, setPractising] = useState(null);
   const [guideOpen, setGuideOpen] = useState(false); // the game guide (2026-12-06)
   const musicWanted = state.display?.music !== false;
   // Round 172: the Audio volumes. The ambience runs while either the music or the effects (the rain, the thunder)
@@ -973,6 +979,7 @@ export default function DungeonScreen({ useStore, speech = browserSpeech(), ambi
   const onWound = () => setWounds((count) => count + 1);
   const throwRef = useRef(null); // 2026-12-05: the view's 3D Word Pop (scene/wordThrow.js), for the conversation's sheet
   const slashRef = useRef(null); // 2026-12-05: and its Word Slash (scene/wordSlash.js)
+  const practiceRef = useRef(null); // 2026-12-06: the view itself, for the menu's Minigames (setPractice, canPractise)
   const lookedAt = placeWalk && placeWalk.key === legacyKey ? placeWalk.siteId : null;
   const legacy = useMemo(() => {
     const bundle = legacyId ? state.legacy?.[legacyId] : null;
@@ -1095,19 +1102,19 @@ export default function DungeonScreen({ useStore, speech = browserSpeech(), ambi
   const panelBack = roadTalking ? `Back to ${state.encounter?.character?.name ?? 'the conversation'}` : 'Back to the road';
 
   return (
-    <div className={`app-shell phase-${atTitle ? 'title' : shellPhase}${titleShown ? ' at-title' : ''}${onRoad ? ' on-road' : ''}${state.settingsOpen ? ' settings-open' : ''}`} style={{ '--panel-alpha': state.display?.panelOpacity ?? 0.45 }}>
+    <div className={`app-shell phase-${atTitle ? 'title' : shellPhase}${titleShown ? ' at-title' : ''}${onRoad ? ' on-road' : ''}${state.settingsOpen ? ' settings-open' : ''}${practising ? ' practising' : ''}`} style={{ '--panel-alpha': state.display?.panelOpacity ?? 0.45 }}>
       {onRoad && legacy
         ? <DungeonView dungeon={legacy.dungeon} phase={legacyPhase} siteIndex={legacy.startIndex} walkFrom={legacyFrom} sites={legacy.sites} insets={insets} onArrive={onLegacyArrive}
-          closed={state.closedObjectives} resolved={state.encounter?.state === 'resolved'} beat={state.beat} tilt={state.display?.tiltLook === true} glitch={state.display?.glitch === true} seed={skySeed} biome={legacyBiome} keeper={legacyKeeper} duel={duelView} onWound={onWound} onDuelSound={onDuelSound} throwRef={throwRef} slashRef={slashRef} onThunder={() => { if (audioWanted) ambience.thunder?.(); }} />
+          closed={state.closedObjectives} resolved={state.encounter?.state === 'resolved'} beat={state.beat} tilt={state.display?.tiltLook === true} glitch={state.display?.glitch === true} seed={skySeed} biome={legacyBiome} keeper={legacyKeeper} duel={duelView} onWound={onWound} onDuelSound={onDuelSound} throwRef={throwRef} slashRef={slashRef} practiceRef={practiceRef} onThunder={() => { if (audioWanted) ambience.thunder?.(); }} />
         : onRoad || atTitle
         ? <RoadView road={state.road} seed={state.titleSeed} titlePulled={state.titlePulled} title={titleSite} shown={state.roadShown} arrival={state.roadArrival} from={state.roadFrom} talking={roadTalking || apparitionNow || (state.roadPhase === 'hub' && Boolean(state.road?.current))} insets={insets} onArrive={state.onRoadArrived} onThunder={() => { if (audioWanted) ambience.thunder?.(); }}
           closed={state.closedObjectives} resolved={state.encounter?.state === 'resolved'} beat={state.beat} tilt={state.display?.tiltLook === true}
           veiled={followerComing} apparition={apparitionNow ? state.roadApparition : null} onRisen={state.onRoadRisen}
           below={['descent', 'ascent'].includes(state.roadBelow) ? state.roadBelow : null} belowSkip={state.roadBelowSkip} onDescended={state.onRoadDescended} onAscended={state.onRoadAscended}
           finale={['flight', 'fading'].includes(state.roadFinale) ? state.roadFinale : state.roadFinale === 'ended' ? 'ended' : null} finaleSkip={state.roadFinaleSkip} finaleWalk={state.road?.finale?.walk ?? null}
-          onFinaleLine={state.onRoadFinaleLine} onFinaleLanded={state.onRoadFinaleLanded} onFinaleEnded={state.onRoadFinaleEnded} cloaks={state.display?.cloaks === true} duel={duelView} onWound={onWound} onDuelSound={onDuelSound} throwRef={throwRef} slashRef={slashRef} />
+          onFinaleLine={state.onRoadFinaleLine} onFinaleLanded={state.onRoadFinaleLanded} onFinaleEnded={state.onRoadFinaleEnded} cloaks={state.display?.cloaks === true} duel={duelView} onWound={onWound} onDuelSound={onDuelSound} throwRef={throwRef} slashRef={slashRef} practiceRef={practiceRef} />
         : <DungeonView dungeon={dungeon} phase={phase} siteIndex={siteIndex} walkFrom={state.walkFrom} sites={sites} insets={insets} onArrive={state.onCameraArrived}
-          closed={state.closedObjectives} resolved={state.encounter?.state === 'resolved'} beat={state.beat} tilt={state.display?.tiltLook === true} glitch={state.display?.glitch === true} seed={skySeed} duel={duelView} onWound={onWound} onDuelSound={onDuelSound} throwRef={throwRef} slashRef={slashRef} onThunder={() => { if (audioWanted) ambience.thunder?.(); }} />}
+          closed={state.closedObjectives} resolved={state.encounter?.state === 'resolved'} beat={state.beat} tilt={state.display?.tiltLook === true} glitch={state.display?.glitch === true} seed={skySeed} duel={duelView} onWound={onWound} onDuelSound={onDuelSound} throwRef={throwRef} slashRef={slashRef} practiceRef={practiceRef} onThunder={() => { if (audioWanted) ambience.thunder?.(); }} />}
       {wounds > 0 && <div key={wounds} className="duel-wound" aria-hidden="true" />}
 
       <header className="hud" ref={hudRef}>
@@ -1181,7 +1188,10 @@ export default function DungeonScreen({ useStore, speech = browserSpeech(), ambi
       {onRoad && state.roadEventOpen && state.road?.event && <PullEvent road={state.road} walk={state.roadEventWalk} onDone={state.endRoadEvent} />}
 
       {state.classesOpen && <ClassSheet picked={classEntry(state.heroClass).id} onPick={state.setHeroClass} onClose={state.closeClasses} />}
-      {menuOpen && <GameMenu state={state} onClose={() => setMenuOpen(false)} onMap={openMapNow} mapLabel={mapName} leave={leave[0]} onLeave={leave[1]} onGuide={() => setGuideOpen(true)} />}
+      {menuOpen && <GameMenu state={state} onClose={() => setMenuOpen(false)} onMap={openMapNow} mapLabel={mapName} leave={leave[0]} onLeave={leave[1]} onGuide={() => setGuideOpen(true)} onMinigames={() => setMinigamesOpen(true)} />}
+      {minigamesOpen && <MinigamesSheet can3D={Boolean(practiceRef.current?.canPractise)} onPick={(id) => { setMinigamesOpen(false); setPractising(id); }} onClose={() => setMinigamesOpen(false)} />}
+      {practising && <Practice id={practising} name={(roadTalking || inEncounter) && state.encounter?.character?.name ? state.encounter.character.name : 'your opponent'} view={practiceRef.current} slash={slashRef.current} thrown={throwRef.current}
+        load={state.loadWaitWords} seen={state.popSeen} onPop={state.markPopped} onWind={onWind} onStop={() => setPractising(null)} />}
       {guideOpen && <GameGuide onClose={() => setGuideOpen(false)} />}
 
       {state.slotsOpen && <SaveSlots slots={state.saveSlots} languages={state.languages} onSwitch={state.switchSlot} onDelete={state.deleteSlot} onClose={state.closeSlots} onJoin={state.joinRun} />}

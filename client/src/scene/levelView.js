@@ -224,7 +224,34 @@ export function createLevelView(canvas, { dungeon, onArrive = () => {}, onThunde
   const wordThrow = createWordThrow({ scene: world.scene, camera, materials: world.materials, duel, canvasRect: () => canvas.getBoundingClientRect() });
   // 2026-12-05 (the owner): Word Slash: a tap on the right word strikes the character, a wrong one lets its blow through.
   const wordSlash = createWordSlash({ materials: world.materials, duel });
-  const duelWanted = { on: false, active: false, beatId: null, down: false };
+  const duelWanted = { on: false, active: false, beatId: null, down: false, weapon: null };
+  // 2026-12-06 (the owner): the menu's Minigames (roadView.js setPractice): a 3D game practised at the site's character,
+  // or at a figure made for it where nobody stands (`sparring`), dropped after.
+  const practice = { on: false, weapon: null };
+  let sparring = null; // { group, site, x, z, ground, height }
+  const dropSparring = () => {
+    if (!sparring) return;
+    world.scene.remove(sparring.group);
+    sparring.group.traverse((object) => object.geometry?.dispose?.());
+    sparring = null;
+  };
+  const sparFigure = (index) => {
+    if (sparring?.site === index) return sparring;
+    dropSparring();
+    const site = dungeon.sites[index];
+    if (!site) return null;
+    const made = createMannequin(world.materials, { seed: 1 + Math.floor(Math.random() * 1e6) });
+    made.group.rotation.y = -Math.PI / 2; // the road's figures face +x; the level turns a figure's +z to the camera
+    const group = new Group();
+    group.name = 'sparring';
+    group.add(made.group);
+    const [x, z] = site.at;
+    const ground = level.heightAt(x, z);
+    group.position.set(x, ground, z);
+    world.scene.add(group);
+    sparring = { group, site: index, x, z, ground, height: made.height ?? 1.85 };
+    return sparring;
+  };
   // Which sites the fog hides, by id (setProgress). Before the first report nothing is hidden.
   let hidden = new Set();
   const siteAnchors = dungeon.sites.map((site) => new Vector3(site.at[0], level.heightAt(site.at[0], site.at[1]) + 1.2, site.at[1]));
@@ -280,7 +307,7 @@ export function createLevelView(canvas, { dungeon, onArrive = () => {}, onThunde
     applyView(dt);
     director.look(lookSource?.look);
     // 2026-12-06 (the owner): in a fight (Word Slash, the 3D Word Pop, an exchange played) the camera steps in.
-    director.fight(duelWanted.on && (wordSlash.playing || wordThrow.playing || Boolean(duel.state.exchange)));
+    director.fight((duelWanted.on || practice.on) && (wordSlash.playing || wordThrow.playing || Boolean(duel.state.exchange)));
     const pose = director.update(dt);
     camera.position.set(...pose.position);
     camera.lookAt(...pose.target);
@@ -356,9 +383,17 @@ export function createLevelView(canvas, { dungeon, onArrive = () => {}, onThunde
     });
 
     const atSite = (mode === 'approach' || mode === 'walk') && director.arrived;
-    const opponent = duelWanted.on && atSite ? figures[director.site] : null;
+    // 2026-12-06 (the owner): a 3D game practised from the menu: the site's character, or a figure made for it.
+    const standing = atSite ? figures[director.site] : null;
+    const shownThere = standing?.group.visible ? standing : null;
+    const opponent = (duelWanted.on || practice.on) && atSite ? (shownThere ?? (practice.on ? sparFigure(director.site) : null)) : null;
+    if (opponent !== sparring) dropSparring();
+    if (sparring) {
+      sparring.group.rotation.y = Math.atan2(pose.position[0] - sparring.x, pose.position[2] - sparring.z);
+      sparring.group.position.y = sparring.ground + (reducedMotion ? 0 : FIGURE.bob * Math.sin(clock * 1.3));
+    }
     duel.setOpponent(opponent?.group ?? null, { facing: 'z', height: opponent?.height ?? 1.85 });
-    duel.setActive(Boolean(opponent) && duelWanted.active);
+    duel.setActive(Boolean(opponent) && (duelWanted.active || practice.on));
     duel.setLowered(wordThrow.playing); // the player's sword lowered while words are thrown
     duel.setNear(director.close); // 2026-12-06: and held nearer the eye in a fight
     if (opponent && duelWanted.down && duel.state.down === null && !duel.state.exchange) duel.play({ down: true });
@@ -504,19 +539,30 @@ export function createLevelView(canvas, { dungeon, onArrive = () => {}, onThunde
     get effects() { return effects ? { ...effects.state } : null; },
     /** 2026-12-05 (the owner): the duel, as the road's view takes it (roadView.js setDuel). */
     setDuel({ on = false, active = false, beatId = null, deflected = true, struck = false, won = false, critical = false, primed = false, down = false, weapon = null } = {}) {
-      if (weapon) duel.setWeapon(weapon); // 2026-12-06 (the owner): the class's weapon, the sword or the shuriken
+      if (weapon) duelWanted.weapon = weapon;
+      if (weapon && !practice.on) duel.setWeapon(weapon); // 2026-12-06 (the owner): the class's weapon, the sword or the shuriken
       const fresh = beatId !== null && beatId !== duelWanted.beatId;
       Object.assign(duelWanted, { on: Boolean(on), active: Boolean(active), beatId, down: Boolean(down) });
       if (on && fresh) duel.play({ deflected, struck, won, critical });
       duel.setPrimed(on && primed);
     },
     get duel() { return duel.state; },
+    /** 2026-12-06 (the owner): a 3D game practised from the menu's Minigames (roadView.js setPractice). */
+    setPractice({ on = false, weapon = null } = {}) {
+      Object.assign(practice, { on: Boolean(on), weapon });
+      if (on && weapon) duel.setWeapon(weapon);
+      else if (!on && duelWanted.weapon) duel.setWeapon(duelWanted.weapon);
+    },
+    /** Whether a 3D game can be practised here now: the camera has come to a site. */
+    get canPractise() { return (director.mode === 'approach' || director.mode === 'walk') && director.arrived && Boolean(dungeon.sites[director.site]); },
+    get sparring() { return sparring ? { x: sparring.x, z: sparring.z, height: sparring.height } : null; },
     get wordThrow() { return wordThrow; },
     get wordSlash() { return wordSlash; },
     dispose() {
       disposed = true;
       wordThrow.dispose();
       wordSlash.dispose();
+      dropSparring();
       duel.dispose();
       unpin();
       cancelAnimationFrame(raf);

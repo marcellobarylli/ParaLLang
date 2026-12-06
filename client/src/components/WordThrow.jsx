@@ -8,7 +8,7 @@ import { createPortal } from 'react-dom';
 // called once it is over; `onFail()` when it cannot be played here (too few words, nobody to throw at).
 const LABEL_MS = 1300;
 
-export default function WordThrow({ game, ready, name = 'them', load, seen = {}, onPop = null, onDone, onFail }) {
+export default function WordThrow({ game, ready, name = 'them', load, seen = {}, onPop = null, onDone, onFail, practice = false }) {
   const layerRef = useRef(null);
   const doneRef = useRef(onDone);
   doneRef.current = onDone;
@@ -77,6 +77,7 @@ export default function WordThrow({ game, ready, name = 'them', load, seen = {},
     if (!finished.current) { finished.current = true; doneRef.current?.(score); }
   };
   const status = !started ? 'Opening the Spellbook…'
+    : practice ? `Flick the right word at the sign on ${name}'s chest. Circle your thumb first to curve it.` // 2026-12-06: the menu's Minigames
     : ready ? `${name} has answered. One last throw.` : `Waiting for ${name}. Flick the right word at the sign on ${name}'s chest. Circle your thumb first to curve it.`;
   // Over the whole page, outside the faded sheet (which takes no pointer and is see-through while the game runs).
   const layer = (

@@ -216,7 +216,7 @@ function draw(context, game) {
 
 // Round 257: with `goal`, Word Pop is the encounter itself (the demo's and the fallback's): it ends after that many pops;
 // `note` (why it is Word Pop) is its status line until the first pop.
-export default function WordPop({ ready, name = 'them', load, onDone, onEmpty, seen = {}, onPop = null, frames = null, random = Math.random, goal = null, note = null }) {
+export default function WordPop({ ready, name = 'them', load, onDone, onEmpty, seen = {}, onPop = null, frames = null, random = Math.random, goal = null, note = null, practice = false }) {
   const rootRef = useRef(null);
   const canvasRef = useRef(null);
   const gameRef = useRef(null);
@@ -342,6 +342,7 @@ export default function WordPop({ ready, name = 'them', load, onDone, onEmpty, s
     ? (!hud.started ? 'Gathering the words of this lesson…' : note && hud.popped === 0 ? note : `Pop ${goal} words with ${name} to move on: ${Math.min(hud.popped, goal)} of ${goal}.`)
     : !hud.started
     ? 'Opening the Spellbook…'
+    : practice ? 'Flick the right translation at the word.' // 2026-12-06: the menu's Minigames
     : ready ? `${name} has answered. Pop this one to read it.` : `Waiting for ${name}. Flick the right translation at the word.`;
   return (
     <div ref={rootRef} className={`wait-game word-pop${shown ? ' shown' : ''}`} role="group" aria-label="Word Pop">

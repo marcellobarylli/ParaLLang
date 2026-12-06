@@ -40,7 +40,10 @@ function draw(context, game) {
   sprite(context, SHIP, game.shipX, shipLine, WAIT_GAME.shipHalf, game.lost ? '#6c6e69' : '#e4b847');
 }
 
-export default function WaitGame({ ready, name = 'them', onDone, frames = null, random = Math.random }) {
+// 2026-12-06 (the owner): practised from the menu's Minigames (`practice`), a game lost starts again after a moment.
+export const PRACTICE_AGAIN_S = 1.6;
+
+export default function WaitGame({ ready, name = 'them', onDone, frames = null, random = Math.random, practice = false }) {
   const rootRef = useRef(null);
   const canvasRef = useRef(null);
   const readyRef = useRef(ready);
@@ -74,6 +77,7 @@ export default function WaitGame({ ready, name = 'them', onDone, frames = null, 
     let last = null;
     let frame = null;
     let leaving = null;
+    let lostFor = 0;
     const tick = (now) => {
       frame = null;
       measure();
@@ -81,6 +85,10 @@ export default function WaitGame({ ready, name = 'them', onDone, frames = null, 
       last = now;
       game = stepGame(game, { dt, shipX: thumb, ready: readyRef.current, random, width: size.width, height: size.height });
       thumb = null; // the figure stays where the thumb left it
+      if (practice && game.lost) {
+        lostFor += dt;
+        if (lostFor >= PRACTICE_AGAIN_S) { game = newGame(size); lostFor = 0; }
+      }
       if (context) draw(context, game);
       if (game.score !== shownHud.score || game.lost !== shownHud.lost) {
         shownHud = { score: game.score, lost: game.lost };
@@ -114,7 +122,8 @@ export default function WaitGame({ ready, name = 'them', onDone, frames = null, 
   }, []);
 
   const status = hud.lost
-    ? `One got through. Nothing for it but to wait for ${name}.`
+    ? (practice ? 'One got through. Again…' : `One got through. Nothing for it but to wait for ${name}.`)
+    : practice ? 'Drag left and right.'
     : ready ? `${name} has answered. See off the last of them.` : `Waiting for ${name}. Drag left and right.`;
   return (
     <div ref={rootRef} className={`wait-game${shown ? ' shown' : ''}${hud.lost ? ' lost' : ''}`} role="group" aria-label="Waiting game">

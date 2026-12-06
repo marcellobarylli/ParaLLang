@@ -778,3 +778,15 @@ textarea { font: inherit; font-size: 16px; resize: none; line-height: 1.35; over
 .guide-ask textarea { flex: 1; min-width: 0; resize: none; font: inherit; }
 .guide-error { margin: 0; color: #e0584f; }
 .guide-clear { justify-self: start; font-size: .85rem; }
+
+/* 2026-12-06 (the owner): the menu's Minigames (Minigames.jsx). A 2D game fills the screen under a bar with Stop; a 3D
+   game is played in the view, the panels hidden, with the same bar over it. */
+.practice { position: fixed; inset: 0; z-index: 30; background: rgb(18 19 18 / .94); }
+.practice.three { background: none; pointer-events: none; z-index: 41; }
+.practice-bar { position: absolute; top: max(.5rem, env(safe-area-inset-top)); left: max(.5rem, env(safe-area-inset-left)); right: max(.5rem, env(safe-area-inset-right)); z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: .6rem; pointer-events: auto; text-shadow: 1px 1px 0 #000; }
+.practice.three .practice-bar { left: auto; }
+.practice.three .practice-name { display: none; }
+.practice-name { color: var(--gold); font-weight: 700; }
+.practice-field { position: absolute; left: 0; right: 0; bottom: 0; top: calc(max(.5rem, env(safe-area-inset-top)) + 2.8rem); }
+.practice-note { position: absolute; left: 50%; top: 40%; transform: translateX(-50%); width: min(88vw, 24rem); margin: 0; padding: .7rem .9rem; text-align: center; background: rgb(20 18 14 / .8); pointer-events: auto; }
+.app-shell.practising .dock, .app-shell.practising > header, .app-shell.practising .error-banner { visibility: hidden; }

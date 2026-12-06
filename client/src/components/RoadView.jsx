@@ -20,7 +20,7 @@ const hasWebGL = () => typeof window !== 'undefined' && Boolean(window.WebGL2Ren
 // Round 256: `finale` plays the finale after the B2 test ('flight', `finaleSkip` for straight to the road; 'fading'
 // after the last words; null again sends the view home); `finaleWalk` is the journey to fly back over; `onFinaleLine`,
 // `onFinaleLanded` and `onFinaleEnded` as it goes (at once without WebGL).
-export default function RoadView({ road, seed: titleSeed = null, titlePulled = null, title = null, shown, arrival, from, talking, insets, onArrive, onThunder = null, closed = 0, resolved = false, beat = null, tilt = false, veiled = false, apparition = null, onRisen = null, below = null, belowSkip = false, onDescended = null, onAscended = null, finale = null, finaleSkip = false, finaleWalk = null, onFinaleLine = null, onFinaleLanded = null, onFinaleEnded = null, cloaks = false, duel = null, onWound = null, onDuelSound = null, throwRef = null, slashRef = null }) {
+export default function RoadView({ road, seed: titleSeed = null, titlePulled = null, title = null, shown, arrival, from, talking, insets, onArrive, onThunder = null, closed = 0, resolved = false, beat = null, tilt = false, veiled = false, apparition = null, onRisen = null, below = null, belowSkip = false, onDescended = null, onAscended = null, finale = null, finaleSkip = false, finaleWalk = null, onFinaleLine = null, onFinaleLanded = null, onFinaleEnded = null, cloaks = false, duel = null, onWound = null, onDuelSound = null, throwRef = null, slashRef = null, practiceRef = null }) {
   const canvasRef = useRef(null);
   const woundRef = useRef(onWound); // 2026-12-05: the duel's blow that got through
   woundRef.current = onWound;
@@ -75,6 +75,7 @@ export default function RoadView({ road, seed: titleSeed = null, titlePulled = n
       viewRef.current = view;
       if (throwRef) throwRef.current = view.wordThrow ?? null; // 2026-12-05: the 3D Word Pop
       if (slashRef) slashRef.current = view.wordSlash ?? null; // 2026-12-05: Word Slash
+      if (practiceRef) practiceRef.current = view; // 2026-12-06: the menu's Minigames (setPractice, canPractise)
       if (typeof window !== 'undefined') window.__parallangRoad = view; // for the screenshot script and the console
       setMade((count) => count + 1);
       setStatus('ready');
@@ -87,6 +88,7 @@ export default function RoadView({ road, seed: titleSeed = null, titlePulled = n
       viewRef.current = null;
       if (throwRef) throwRef.current = null;
       if (slashRef) slashRef.current = null;
+      if (practiceRef) practiceRef.current = null;
       view?.dispose();
     };
   }, [seed, land]);
