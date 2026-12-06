@@ -76,7 +76,7 @@ in the porch behind it looks out past them over the site. The Bakan's four porch
   (`buildRoadDefinition`), and nothing is recorded when it ends. The player's one answer ends the meeting
   (`lightTurn` with `voidFoe` in `server/src/learning-service.js`). The narrator is told this is the last reply and
   that the duel is fought against a cloud (`prompts/encounter/duel_void.txt`; `prompts/system/void.txt` no longer
-  speaks of an exercise). The panel says the follower asks nothing and that the answer ends the meeting.
+  speaks of an exercise). 2026-12-06 (the owner, later): the follower asks the player nothing at all (no name, no question; `prompts/system/void.txt`), and the panel says only "Ask Hub what is happening." (no advice line, no rules line).
 - **Above ground and in the Hollow.** The descent's follower is met twice, on the road and below, and both meetings are
   fought so. The Hollow's scene hands its follower to the view (`figure` in `aesthetic/src/scene/hollow.js`), and the
   duel and the 3D Word Pop move into the Hollow's scene while the conversation there is on (`duelBelow` in

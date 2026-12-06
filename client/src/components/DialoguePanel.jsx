@@ -22,7 +22,7 @@ function ObjectiveContent({ encounter, language, beginner, light, weapon = 'swor
       {!encounter.currentObjective && encounter.state !== 'ongoing' && <strong>Conversation complete</strong>}
       {/* Round 154: a light exchange goes on to its third turn even when everything asked for has been said. */}
       {/* 2026-12-06 (the owner): a follower of the void asks nothing; its meeting ends after one answer. */}
-      {!encounter.currentObjective && encounter.state === 'ongoing' && encounter.duel?.void && <><strong>A meeting</strong><p>{name} asks nothing of you. Say what you like, or ask {name} something: your answer ends the meeting.</p></>}
+      {!encounter.currentObjective && encounter.state === 'ongoing' && encounter.duel?.void && <p>Ask {name} what is happening.</p>}
       {!encounter.currentObjective && encounter.state === 'ongoing' && !encounter.duel?.void && <><strong>Keep talking</strong><p>You have said everything {name} needed. The conversation goes on a little: answer, or ask {name} something.</p></>}
       {encounter.currentObjective && !(open.length > 1) && <><strong>Current objective</strong><p>{encounter.currentObjective.prompt}</p></>}
       {encounter.currentObjective && open.length > 1 && (
@@ -32,7 +32,7 @@ function ObjectiveContent({ encounter, language, beginner, light, weapon = 'swor
         </>
       )}
       {/* The owner (2026-12-01): the one small line under the objectives. English is the game's own language. */}
-      {encounter.state === 'ongoing' && <small className="objective-advice">Try to answer as much as possible in {language?.name ?? 'the language you are learning'}. You can say the rest in English.</small>}
+      {encounter.state === 'ongoing' && !encounter.duel?.void && <small className="objective-advice">Try to answer as much as possible in {language?.name ?? 'the language you are learning'}. You can say the rest in English.</small>}
       {/* 2026-12-05 (the owner): the duel: both sides' hearts, and how a blow is parried and struck. */}
       {encounter.duel && <DuelHearts name={name} language={language} ongoing={encounter.state === 'ongoing'} weapon={weapon} voidFoe={encounter.duel.void === true} />}
       {!encounter.duel && beginner && !light && encounter.hearts && (
@@ -53,11 +53,7 @@ export function DuelHearts({ name, language, ongoing = true, weapon = 'sword', v
   const ninja = weapon === 'shuriken';
   // 2026-12-06 (the owner): a follower of the void holds a black cloud and takes no harm; one answer ends the meeting.
   if (voidFoe) {
-    return (
-      <div className="duel-hearts">
-        <small className="duel-rules">{ninja ? '✴' : '⚔'} {name} holds a black cloud and takes no harm: its hearts are black and stay whole, and so do yours.</small>
-      </div>
-    );
+    return null;
   }
   return (
     <div className="duel-hearts">
