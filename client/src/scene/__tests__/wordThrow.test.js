@@ -4,7 +4,7 @@
 import { describe, expect, test } from 'vitest';
 import { BoxGeometry, Group, Mesh, MeshBasicMaterial, PerspectiveCamera, Scene, Vector3 } from 'three';
 import { createDuel } from '../duel.js';
-import { WORD_THROW, aimPoint, createWordThrow, crossing, flightStep, launchVelocity, newThrow, reachOf, throwSpeed } from '../wordThrow.js';
+import { WORD_THROW, aimPoint, createWordThrow, crossing, flightStep, insideAny, launchVelocity, newThrow, reachOf, throwSpeed } from '../wordThrow.js';
 
 const WORDS = [
   { id: 'ciao', target: 'ciao', meaning: 'hello' },
@@ -46,11 +46,19 @@ describe('a throw', () => {
     expect(fly(-20).pos.x).toBeLessThan(-0.3);
   });
 
-  test('the crossing of a plane is found between two steps, from its front only', () => {
-    const centre = new Vector3(0, 0, -4);
-    const normal = new Vector3(0, 0, 1);
-    expect(crossing(new Vector3(0, 0, -3.5), new Vector3(0, 0, -4.5), centre, normal)).toBeCloseTo(0.5);
-    expect(crossing(new Vector3(0, 0, -4.5), new Vector3(0, 0, -3.5), centre, normal)).toBeNull();
+  test('the crossing of a plane is found between two steps, from its front only (signed distances)', () => {
+    expect(crossing(0.5, -0.5)).toBeCloseTo(0.5);
+    expect(crossing(0.3, -0.1)).toBeCloseTo(0.75);
+    expect(crossing(-0.5, 0.5)).toBeNull();
+    expect(crossing(-0.1, -0.5)).toBeNull();
+  });
+
+  test('a point is inside a flat triangle whichever way round it is wound', () => {
+    expect(insideAny([[0, 0, 1, 0, 0, 1]], 0.2, 0.2)).toBe(true);
+    expect(insideAny([[0, 0, 0, 1, 1, 0]], 0.2, 0.2)).toBe(true);
+    expect(insideAny([[0, 0, 1, 0, 0, 1]], 0.6, 0.6)).toBe(false);
+    expect(insideAny([[5, 5, 6, 5, 5, 6], [0, 0, 1, 0, 0, 1]], 0.1, 0.1)).toBe(true);
+    expect(insideAny([], 0, 0)).toBe(false);
   });
 
   test('a game needs three words', () => {
@@ -176,6 +184,22 @@ describe('a game in a scene', () => {
     run(1);
     expect(game.state.boards[wrong].state).toBe('rest');
     expect(game.state.hits).toBe(0);
+  });
+
+  // 2026-12-06 (the owner's playtest): a throw beside the character went on behind it, its seal drawn over the body.
+  test('a throw that passes beside the character fades out at once, and comes back whole', () => {
+    const { game, events, run } = setup();
+    game.start({ words: WORDS, onEvent: (event) => events.push(event), random: () => 0.3 });
+    const wrong = game.state.boards.findIndex((board) => !board.right);
+    game.throwAt(wrong, { offset: 300 });
+    for (let k = 0; k < 200 && !game.state.boards[wrong].crossed; k += 1) run(0.01);
+    expect(game.state.boards[wrong].crossed).toBe(true);
+    run(WORD_THROW.behind + 0.02);
+    expect(game.state.boards[wrong].scale).toBeLessThan(0.01);
+    run(2.5);
+    expect(events.filter((event) => event.kind === 'miss').at(-1)).toMatchObject({ how: 'wide' });
+    expect(game.state.boards[wrong]).toMatchObject({ state: 'rest', crossed: false });
+    expect(game.state.boards[wrong].scale).toBeGreaterThan(0.99);
   });
 
   test('once the reply has come, the next throw is the last, hit or miss', () => {

@@ -37,6 +37,9 @@ export const WORD_THROW = Object.freeze({
   curveMin: 0.12, // radians the spin has turned the path by: from this a hit is a curveball
   back: 0.45, // seconds a missed board takes back to the hand
   lie: 0.4, // seconds a missed board lies or tumbles before it comes back
+  // 2026-12-06 (the owner's playtest): in the default look a throw that passes beside the character fades out in
+  // this many seconds, so its seal (drawn over everything) does not drift over the character's body behind it.
+  behind: 0.06,
   between: 0.75, // seconds from a hit to the next words
   ending: 0.6,
   // At 1.85 m tall: width; height up the figure; out in front. Wide, so its word can be read from where the player
@@ -108,12 +111,20 @@ export function flightStep(board, dt, right, gravity = WORD_THROW.gravity) {
   return board;
 }
 
-/** The share of the way from `a` to `b` (Vector3s) where they cross the plane through `centre` facing `normal`, or null. */
-export function crossing(a, b, centre, normal) {
-  const da = new Vector3().subVectors(a, centre).dot(normal);
-  const db = new Vector3().subVectors(b, centre).dot(normal);
-  if (!(da > 0 && db <= 0)) return null;
-  return da / (da - db);
+/** Whether the point (x, y) lies inside any of the flat triangles [ax, ay, bx, by, cx, cy], either way round. */
+export function insideAny(triangles, x, y) {
+  for (const [ax, ay, bx, by, cx, cy] of triangles) {
+    const d1 = (x - bx) * (ay - by) - (ax - bx) * (y - by);
+    const d2 = (x - cx) * (by - cy) - (bx - cx) * (y - cy);
+    const d3 = (x - ax) * (cy - ay) - (cx - ax) * (y - ay);
+    if (!((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0))) return true;
+  }
+  return false;
+}
+
+/** The share of the way from a point `was` in front of a plane to one `side` behind it (signed distances), or null. */
+export function crossing(was, side) {
+  return was > 0 && side <= 0 ? was / (was - side) : null;
 }
 
 /** The placard with `text` hung on the chest of `foe` (the duel's: { anim, height }); its face towards the player. */
@@ -297,6 +308,32 @@ export function createWordThrow({ scene, camera, materials, duel, canvasRect }) 
     });
     return meshes;
   }
+  /** The figure's triangles on the screen (-1..1, flat [ax, ay, bx, by, cx, cy] each) that overlap the box given. */
+  function trianglesOnScreen(meshes, x0, x1, y0, y1) {
+    const near = [];
+    for (const mesh of meshes) {
+      const position = mesh.geometry?.attributes?.position;
+      if (!position) continue;
+      const flat = new Float32Array(position.count * 2);
+      const ahead = new Uint8Array(position.count);
+      for (let k = 0; k < position.count; k += 1) {
+        v.fromBufferAttribute(position, k).applyMatrix4(mesh.matrixWorld).project(camera);
+        flat[2 * k] = v.x; flat[2 * k + 1] = v.y; ahead[k] = v.z < 1 ? 1 : 0;
+      }
+      const index = mesh.geometry.index;
+      const count = index ? index.count : position.count;
+      for (let t = 0; t + 2 < count; t += 3) {
+        const a = index ? index.getX(t) : t;
+        const b = index ? index.getX(t + 1) : t + 1;
+        const c = index ? index.getX(t + 2) : t + 2;
+        if (!(ahead[a] && ahead[b] && ahead[c])) continue;
+        const ax = flat[2 * a]; const ay = flat[2 * a + 1]; const bx = flat[2 * b]; const by = flat[2 * b + 1]; const cx = flat[2 * c]; const cy = flat[2 * c + 1];
+        if (Math.max(ax, bx, cx) < x0 || Math.min(ax, bx, cx) > x1 || Math.max(ay, by, cy) < y0 || Math.min(ay, by, cy) > y1) continue;
+        near.push([ax, ay, bx, by, cx, cy]);
+      }
+    }
+    return near;
+  }
   function seenOn(board, at) {
     const keep = board.pos.clone();
     board.pos.copy(at);
@@ -315,6 +352,9 @@ export function createWordThrow({ scene, camera, materials, duel, canvasRect }) 
       x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y);
     }
     const n = WORD_THROW.seen.grid;
+    // 2026-12-06 (the owner's playtest: a hitch on a phone at the moment of impact): the figure's triangles are put on
+    // the screen once, those near the shuriken kept, and each point of the grid on the shuriken is tested against them.
+    const near = trianglesOnScreen(figure, x0, x1, y0, y1);
     let onStar = 0;
     let onBoth = 0;
     for (let i = 0; i < n; i += 1) {
@@ -323,7 +363,7 @@ export function createWordThrow({ scene, camera, materials, duel, canvasRect }) 
         caster.setFromCamera(ndc, camera);
         if (caster.intersectObjects(star, false).length === 0) continue;
         onStar += 1;
-        if (caster.intersectObjects(figure, false).length > 0) onBoth += 1;
+        if (insideAny(near, ndc.x, ndc.y)) onBoth += 1;
       }
     }
     // For the checks: the shuriken, the figure and the camera as they were at that moment.
@@ -352,6 +392,7 @@ export function createWordThrow({ scene, camera, materials, duel, canvasRect }) 
     board.vel.copy(launchVelocity(board.pos, target, throwSpeed(flickSpeed) * board.k, undefined, WORD_THROW.gravity * board.k));
     board.state = 'flying';
     board.crossed = false;
+    board.side = null;
     board.t = 0;
     board.curve = 0;
     game.throws += 1;
@@ -387,6 +428,7 @@ export function createWordThrow({ scene, camera, materials, duel, canvasRect }) 
 
   function stepBoard(board, dt) {
     board.t += dt;
+    if (board.crossed) board.behind = (board.behind ?? 0) + dt;
     board.enter = Math.min(1, board.enter + dt / 0.3);
     if (board.state === 'rest' || board.state === 'held') {
       if (board.state === 'rest') restOf(board.index, board.pos);
@@ -401,7 +443,12 @@ export function createWordThrow({ scene, camera, materials, duel, canvasRect }) 
       const centre = new Vector3();
       const normal = new Vector3();
       placardFrame(centre, normal);
-      const share = crossing(before, board.pos, centre, normal);
+      // 2026-12-06 (the owner's playtest): the side of the plane is kept from the frame before, so a character that
+      // lunges and moves its plane past the board in one frame is still crossed.
+      const side = new Vector3().subVectors(board.pos, centre).dot(normal);
+      const was = board.side ?? new Vector3().subVectors(before, centre).dot(normal);
+      board.side = side;
+      const share = crossing(was, side);
       const scale = placard.foe.height / 1.85;
       if (share !== null) {
         const at = before.clone().lerp(board.pos, share);
@@ -431,6 +478,7 @@ export function createWordThrow({ scene, camera, materials, duel, canvasRect }) 
           return;
         }
         board.crossed = true; // past the placard's plane, beside it: a landing after this is wide, not short (2026-12-06)
+        board.behind = 0;
       }
       const ground = placard ? centre.y - aimShare() * placard.foe.height : board.pos.y - 10;
       const eye = new Vector3().setFromMatrixPosition(camera.matrixWorld);
@@ -447,7 +495,7 @@ export function createWordThrow({ scene, camera, materials, duel, canvasRect }) 
         const ground = placard ? (() => { const c = new Vector3(); placardFrame(c, new Vector3()); return c.y - aimShare() * placard.foe.height; })() : -Infinity;
         if (board.pos.y < ground) { board.pos.y = ground; board.vel.set(0, 0, 0); }
       }
-      if (board.t >= WORD_THROW.lie && game.phase === 'play') { board.state = 'back'; board.t = 0; board.from.copy(board.pos); }
+      if (board.t >= WORD_THROW.lie && game.phase === 'play') { board.state = 'back'; board.t = 0; board.crossed = false; board.from.copy(board.pos); }
       return;
     }
     if (board.state === 'back') {
@@ -467,7 +515,8 @@ export function createWordThrow({ scene, camera, materials, duel, canvasRect }) 
     else group.rotateX(-0.35); // in flight a little on its back, as a thrown star is
     group.rotateZ(board.angle);
     const shrink = board.state === 'leaving' || board.state === 'gone' ? 1 - smooth(board.t / 0.3) : board.state === 'stuck' ? 1 - smooth((board.t - 0.35) / 0.25) : ending !== null ? 1 - smooth(ending / WORD_THROW.ending) : 1;
-    group.scale.setScalar(Math.max(0.001, (board.state === 'held' ? 1.12 : 1) * smooth(board.enter) * shrink));
+    const passed = !classic && board.crossed ? 1 - smooth((board.behind ?? 0) / WORD_THROW.behind) : 1; // gone behind the character
+    group.scale.setScalar(Math.max(0.001, (board.state === 'held' ? 1.12 : 1) * smooth(board.enter) * shrink * passed));
     group.visible = shrink > 0.002;
   }
 
@@ -606,7 +655,7 @@ export function createWordThrow({ scene, camera, materials, duel, canvasRect }) 
         look: classic ? 'classic' : 'screen',
         word: placard ? { ...project(placard.sign.group.getWorldPosition(new Vector3())), kind: placard.sign.kind } : null,
         landing, // 2026-12-06: the last throw that reached the character, and how much of it was seen on it
-        boards: boards.map((board) => ({ text: board.text, right: board.right, state: board.state, ...project(board.pos), world: board.pos.toArray() })),
+        boards: boards.map((board) => ({ text: board.text, right: board.right, state: board.state, crossed: board.crossed === true, scale: board.sign.group.scale.x, ...project(board.pos), world: board.pos.toArray() })),
       };
     },
     dispose() { api.stop(); scene.remove(root); },
