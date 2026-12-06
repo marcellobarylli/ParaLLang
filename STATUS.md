@@ -40,7 +40,9 @@ The owner: the damage arriving after the wait game made it look as if the game h
 is no longer played after the reply (the lunge, the parry or the blow, the strike, the fall, the red flash), and the
 banner of the exchange is gone (`DuelLine`, `fightPendingOf`, `.sheet.fighting` and the store's `fightBeat` and
 `foughtBeat` are removed; `duelView` in `DungeonScreen.jsx` keeps only the drawn swords and a primed critical). The
-wait games (Word Slash, the 3D Word Pop) play as before.
+wait games (Word Slash, the 3D Word Pop) play as before. The Ninja's dodge and thrown shuriken (the classes' addendum,
+below, merged the same day) were the answer's exchange too, so they are not played either; its shuriken stays in hand,
+and its game is Word Pop 3D as before. The rules under the objectives keep the Ninja's words (dodge, throw).
 
 - **Pinned hearts.** Both sides' hearts are in a bar at the top of the conversation's panel, under its header and
   outside the scrolling text (`PinnedHearts`, `DialoguePanel.jsx`; `.duel-bar`). The rules stay under the objectives.
@@ -53,7 +55,9 @@ Tests pass (client 566: the fight's two tests replaced by the hearts' test). `du
 turn blinks the right hearts (1 of yours for no answer; 1 of theirs for an English question; 1 of yours for a point
 left out; 2 of theirs for the critical), with no exchange, flash or banner. `word-slash-check.mjs` sees the game's
 wound and hit blink together (1 and 1) and now passes in full (its old step on the fight is gone).
-`word-throw-check.mjs` passes. **Not seen on a phone.** **Merged to `main` and deployed** on the owner's word.
+`word-throw-check.mjs` passes. `ninja-check.mjs` now checks that no dodge or throw follows the reply, and that the
+question's strike and the thrown word's hit blink together (2 hearts). After the merge with the classes: client 576,
+aesthetic 155. **Not seen on a phone.** **Merged to `main` and deployed** on the owner's word.
 
 ## Addendum 2026-12-06: classes, the Knight and the Ninja (the owner, no round)
 
