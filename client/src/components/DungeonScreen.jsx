@@ -641,11 +641,13 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
   useEffect(() => {
     if (!fightReady) return undefined;
     setFightPhase('results');
+    // 2026-12-07 (the owner): whether this turn's answer asked a question, counted once its exchange has been played.
+    const asked = assessment?.duel?.asked === true;
     let fightTimer = null;
     const resultsTimer = setTimeout(() => {
       setFightPhase('fight');
       state.startFight?.(fightBeat);
-      fightTimer = setTimeout(() => state.endFight?.(fightBeat), fightSeconds * 1000);
+      fightTimer = setTimeout(() => { state.endFight?.(fightBeat); state.noteTurnQuestion?.(asked); }, fightSeconds * 1000);
     }, TURN_RESULTS_MS);
     return () => { clearTimeout(resultsTimer); clearTimeout(fightTimer); setFightPhase(null); state.endFight?.(fightBeat); };
   }, [fightReady, fightBeat]);
@@ -855,6 +857,7 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
         onDone={(score) => { setBreath(null); settle(async () => { if (score?.wounds > 0) await state.duelWound?.(); if (score?.hits > 0) await state.duelHit?.('slash'); }); }} onFail={() => setBreath('pop')} />}
       {breath === 'pop' && <WordPop ready={!isLoading} name={name} load={state.loadWaitWords} seen={state.popSeen} onPop={state.markPopped} onDone={() => setBreath(null)} onEmpty={meditate} />}
       {fightPhase === 'results' && fighting && createPortal(<TurnResults />, document.body)}
+      {state.questionNudge && !fighting && createPortal(<QuestionNudge onDone={state.dismissQuestionNudge} />, document.body)}
     </section>
   );
 }
@@ -886,6 +889,19 @@ export function TurnResults() {
   return (
     <div className="turn-results" role="status" aria-live="polite">
       <strong>Turn Results</strong>
+    </div>
+  );
+}
+
+/** 2026-12-07 (the owner): after two duel turns in a row whose answers asked no question, once the second turn's
+ *  exchange has been played: the player strikes only by asking the character a question. */
+export function QuestionNudge({ onDone }) {
+  return (
+    <div className="breath-intro question-nudge" role="dialog" aria-label="Ask a question">
+      <div className="breath-intro-card">
+        <p>In order to strike, you must ask them a question back!</p>
+        <button type="button" className="primary-button big-button" onClick={onDone} autoFocus>OK</button>
+      </div>
     </div>
   );
 }

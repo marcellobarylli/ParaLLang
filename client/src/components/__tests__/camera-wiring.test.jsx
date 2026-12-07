@@ -829,6 +829,33 @@ test('a duel\'s reply: Turn Results, then the fight, then the hearts it cost bli
   expect(bar().querySelectorAll('.heart.blinking')).toHaveLength(0);
 }, 12000);
 
+// 2026-12-07 (the owner): two duel turns in a row without a question raise a nudge, once the second exchange is played.
+test('two duel turns without a question: "ask them a question back" shows after the second exchange, and a question resets the count', async () => {
+  const speech = fakeSpeech();
+  const { store, user } = await openConversation(speech);
+  const hearts = { hearts: { player: { left: 3, of: 3 }, foe: { left: 3, of: 3 } } };
+  act(() => store.setState({ encounter: { ...store.getState().encounter, duel: hearts } }));
+  const nudge = () => screen.queryByText('In order to strike, you must ask them a question back!');
+  const turn = async (id, asked) => {
+    act(() => store.setState({ isLoading: false, assessment: { objectiveResults: [], overallFeedback: '', duel: { deflected: true, struck: asked, asked } }, beat: { id, kind: 'pass' } }));
+    await waitFor(() => expect(document.querySelector('.turn-results')).toBeTruthy());
+    expect(nudge()).toBeNull(); // not over Turn Results
+    await waitFor(() => expect(store.getState().fightBeat).toBe(id), { timeout: 3000 });
+    expect(nudge()).toBeNull(); // nor over the exchange
+    await waitFor(() => expect(store.getState().foughtBeat).toBe(id), { timeout: 4000 });
+  };
+  await turn(51, false);
+  expect(nudge()).toBeNull();
+  await turn(52, true); // a question: the count starts again
+  await turn(53, false);
+  expect(nudge()).toBeNull();
+  await turn(54, false);
+  await waitFor(() => expect(nudge()).toBeTruthy());
+  await user.click(screen.getByRole('button', { name: 'OK' }));
+  expect(nudge()).toBeNull();
+  expect(store.getState().noQuestionTurns).toBe(0);
+}, 30000);
+
 // 2026-12-06 (the owner): hearts run out, the conversation is started again.
 test('a player out of hearts is beaten: no reply box, and a button starts the conversation again', async () => {
   const speech = fakeSpeech();

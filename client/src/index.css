@@ -711,6 +711,9 @@ textarea { font: inherit; font-size: 16px; resize: none; line-height: 1.35; over
 .turn-results { position: fixed; left: 50%; top: 34%; transform: translate(-50%, -50%); z-index: 45; pointer-events: none; display: flex; flex-direction: column; align-items: center; gap: .25rem; padding: .8rem 1.4rem; text-align: center; color: #f4efe0; background: rgb(20 18 14 / .72); border: 1px solid rgb(246 220 140 / .45); animation: turn-results 1.2s ease-out forwards; }
 .turn-results strong { font-size: 1.5rem; letter-spacing: .08em; text-transform: uppercase; color: #f6dc8c; }
 @keyframes turn-results { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.9); } 15% { opacity: 1; transform: translate(-50%, -50%) scale(1.04); } 25% { transform: translate(-50%, -50%) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; } }
+/* 2026-12-07 (the owner): the nudge to ask a question (QuestionNudge), over the whole view after the exchange. */
+.question-nudge { position: fixed; z-index: 50; }
+.question-nudge .breath-intro-card p { margin: 0; font-size: 1.05rem; color: #f4efe0; }
 .beaten-note { padding: .6rem .9rem calc(.6rem + env(safe-area-inset-bottom, 0px)); text-align: center; border-top: 1px solid rgb(255 255 255 / .12); }
 .beaten-note p { margin: 0 0 .5rem; color: #ffd6cf; }
 /* 2026-12-05 (the owner): the panel stays away while the answer's exchange of the duel is played, and comes back after. */

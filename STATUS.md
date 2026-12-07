@@ -34,6 +34,17 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-12-07: a nudge to ask a question (the owner, no round)
+
+After two duel turns in a row whose answers asked no question (the verdict's `duel.asked`), a popup reads "In order to
+strike, you must ask them a question back!" with an OK button. It shows once the second turn's "Turn Results" and
+exchange have played (`QuestionNudge` in `client/src/components/DungeonScreen.jsx`). A question resets the count, and
+so does the popup (`noteTurnQuestion` and `QUESTION_NUDGE_TURNS` in `client/src/stores/gameStore.js`). The count lives
+for the session and runs across conversations.
+
+Tests pass (client 604, with a new one in `camera-wiring.test.jsx`). Not seen on a phone. **Merged to `main` and
+deployed** on the owner's word.
+
 ## Addendum 2026-12-06: reviews while a gate waits, black into and out of the legacy dungeons, a clear view after the leap back (the owner, no round)
 
 - **Somebody at every review.** While a streamlined gate waits (Ta Prohm's, Angkor Wat's), the other sites offer a review.
