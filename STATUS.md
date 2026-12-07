@@ -34,31 +34,6 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
-## Addendum 2026-12-07: German as the player's own language, English as a language to learn (the owner, no round)
-
-A new game asks which language to learn, then "Which language do you already speak better?" with English and Deutsch.
-A pair of the same language twice (German from German, English from English) is a greyed-out button, with no line to
-say why (`TitleSourceChoice` in `client/src/components/DungeonScreen.jsx`, `chooseSource` in
-`client/src/stores/gameStore.js`). Italian, French, Spanish, Japanese and Chinese are played from English or German;
-German from English only; English from German only.
-
-- **Server.** One game per pair, keyed `it` (from English, the old key and saves) or `it_from_de`
-  (`server/src/source-language.js`). A request names its source in `X-ParaLLang-Source`; health and the learner list
-  each language's sources. `SOURCE_LANGUAGES` (default `en,de`) and `TARGET_LANGUAGES` now with `en` (Dockerfile,
-  `render.yaml`). Eleven games take 162 MB and 7.6 s to load.
-- **German lines.** Content stays written in English. For a German game the lines shown beside the target (meanings,
-  example translations, notes, objectives, lesson titles, lore translations, places, onboarding) are swapped from
-  `content/sources/de.json` (5,698 lines, complete; `tools/source_glossary.mjs de` checks it) as the YAML is read.
-  Prompts say `{{source}}` where they said English.
-- **English pack.** `content/languages/en/` (`glosses: de`): 20 encounters, 92 market entries, 36 units, 108 lessons,
-  482 curriculum entries (`node tools/check_pack.mjs en`).
-- **Checks.** Server, client and aesthetic tests pass; `client/scripts/source-check.mjs` plays the title and an English
-  game from German in the built client (screenshots in `docs/rounds/source-language/shots/`).
-- **Claim boundary.** The German and the English pack were written by Claude and not read by a native speaker. No game
-  was played with a model. The interface's own words (buttons, panels) stay English. The mobile app is unchanged.
-  Known items to review: names translated two ways in places ("Dead Branch"/"Toter Zweig", "the Rift"/"der Riss",
-  Spellbook/Zauberbuch), and English forms identical to German (salami, kilo, winter, hat).
-
 ## Addendum 2026-12-07: a nudge to ask a question (the owner, no round)
 
 After two duel turns in a row whose answers asked no question (the verdict's `duel.asked`), a popup reads "In order to

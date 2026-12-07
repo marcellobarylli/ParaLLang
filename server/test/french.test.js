@@ -14,7 +14,7 @@ import { FixtureProvider, fixedNow, makeTempDir } from './helpers.js';
 const french = loadGameContent({ language: 'fr' });
 
 test('the French pack loads whole, in French, with no form shared between two entries', () => {
-  assert.deepEqual(french.language, { code: 'fr', name: 'French', tag: 'fr-FR', source: { code: 'en', name: 'English', tag: 'en-GB' } });
+  assert.deepEqual(french.language, { code: 'fr', name: 'French', tag: 'fr-FR' });
   assert.deepEqual(vocabularyFormConflicts(french.vocabulary.entries), []);
   assert.ok(french.curriculum.units.length > 0);
   const italian = loadGameContent({ language: 'it' });

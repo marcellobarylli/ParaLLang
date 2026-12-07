@@ -57,24 +57,3 @@ test('one language, or a game under way: no language question', async () => {
   expect(screen.queryByText('Which language do you want to learn?')).toBeNull();
   expect(screen.getByText('Learning Spanish')).toBeTruthy();
 });
-
-// 2026-12-07 (the owner): after the language to learn, the language the player speaks better. The pair a pack cannot
-// be played as (German from German) is greyed out, with no word of why.
-const SOURCES = [{ code: 'en', name: 'English', tag: 'en-GB' }, { code: 'de', name: 'German', tag: 'de-DE' }];
-const OFFERED = [{ code: 'it', name: 'Italian', tag: 'it-IT', sources: ['en', 'de'] }, { code: 'de', name: 'German', tag: 'de-DE' }, { code: 'en', name: 'English', tag: 'en-GB', sources: ['de'] }];
-
-test('a new game asks the language the player speaks after the one to learn; the same language twice is greyed out', async () => {
-  const chooseLanguage = vi.fn(async (code) => { useGameStore.setState({ pendingLanguage: code }); return false; });
-  const chooseSource = vi.fn(async () => true);
-  await showTitle({ freshGame: true, languageSaid: false, pendingLanguage: null, languages: OFFERED, sourceLanguages: SOURCES, language: OFFERED[0], chooseLanguage, chooseSource });
-  await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'German' })); });
-  expect(screen.getByText('Which language do you already speak better?')).toBeTruthy();
-  expect(screen.getByRole('button', { name: 'Deutsch' }).disabled).toBe(true);
-  expect(screen.getByRole('button', { name: 'English' }).disabled).toBe(false);
-  expect(screen.queryByText(/same language/i)).toBeNull();
-  cleanup();
-  await showTitle({ freshGame: true, languageSaid: false, pendingLanguage: 'en', languages: OFFERED, sourceLanguages: SOURCES, language: OFFERED[0], chooseLanguage, chooseSource });
-  expect(screen.getByRole('button', { name: 'English' }).disabled).toBe(true);
-  await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Deutsch' })); });
-  expect(chooseSource).toHaveBeenCalledWith('de');
-});

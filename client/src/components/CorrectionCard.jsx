@@ -73,7 +73,7 @@ export default function CorrectionCard({ correction, language, speaker = null, l
         </p>
       )}
       {/* 2026-12-05 (the owner): in the duel a slip costs nothing, nor does English; only an answer that answers nothing costs a heart. */}
-      {correction.duel && <p className="correction-note">{correction.heartLost ? `${heartsShown(correction.heartsLeft)} ${correction.heartsLeft === 1 ? 'heart' : 'hearts'} left.` : correction.english ? `Blocked in ${language?.source?.name ?? 'English'}, so no heart is lost. Said in ${languageName}, it primes a critical.` : 'Only slips: what you meant got across, and no heart is lost.'}</p>}
+      {correction.duel && <p className="correction-note">{correction.heartLost ? `${heartsShown(correction.heartsLeft)} ${correction.heartsLeft === 1 ? 'heart' : 'hearts'} left.` : correction.english ? `Blocked in English, so no heart is lost. Said in ${languageName}, it primes a critical.` : 'Only slips: what you meant got across, and no heart is lost.'}</p>}
       {!correction.heartLost && !correction.light && !correction.gate && !correction.duel && (
         <p className="correction-note">
           No hearts left, so this one has to be said right to move on.

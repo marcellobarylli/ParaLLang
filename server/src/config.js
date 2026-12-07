@@ -121,13 +121,6 @@ export function resolveTargetLanguages(env = process.env) {
   return listed.includes(single) ? [single, ...listed.filter((code) => code !== single)] : listed;
 }
 
-// 2026-12-07 (the owner): the player's own languages the server offers (SOURCE_LANGUAGES, a comma list; English and
-// German by default). Each target is played from each of these its pack allows (source-language.js sourcesForPack).
-export function resolveSourceLanguages(env = process.env) {
-  const listed = [...new Set(String(env.SOURCE_LANGUAGES ?? '').split(',').map((code) => code.trim().toLowerCase()).filter(Boolean))];
-  return listed.length ? listed : ['en', 'de'];
-}
-
 // Spanish saves predate language packs and stay at the top of the save directory.
 export function saveDirForLanguage(saveDir, code) {
   return code === 'es' ? saveDir : resolve(saveDir, code);

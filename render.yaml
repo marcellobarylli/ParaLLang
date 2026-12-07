@@ -19,10 +19,7 @@ services:
         value: it
       # Round 181: the server plays all three; each game picks its own (TARGET_LANGUAGE is the default).
       - key: TARGET_LANGUAGES
-        value: it,fr,es,ja,zh,de,en
-      # 2026-12-07 (the owner): the player's own language, English or German; English is learned from German only.
-      - key: SOURCE_LANGUAGES
-        value: en,de
+        value: it,fr,es,ja,zh,de
       - key: CLAUDE_CODE_OAUTH_TOKEN
         sync: false
       - key: PARALLANG_TOKEN

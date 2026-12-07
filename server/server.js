@@ -1,9 +1,8 @@
 import { resolve } from 'node:path';
 import { createLLMAdapter } from './src/llm/index.js';
 import { FriendRouter } from './src/llm/friend-router.js';
-import { listenHostForProvider, loadRootEnv, productionTokenProblem, resolveSourceLanguages, resolveTargetLanguages, saveDirForLanguage } from './src/config.js';
-import { loadGameContent, readLanguage } from './src/content-loader.js';
-import { gameKey, sourcesForPack } from './src/source-language.js';
+import { listenHostForProvider, loadRootEnv, productionTokenProblem, resolveTargetLanguages, saveDirForLanguage } from './src/config.js';
+import { loadGameContent } from './src/content-loader.js';
 import { JsonLearningStorage } from './src/learning-storage.js';
 import { GitHubSaves, MirroredLearningStorage, githubSavesConfig } from './src/github-saves.js';
 import { saveSummary } from './src/road/service.js';
@@ -27,13 +26,7 @@ const port = Number(process.env.PORT || 3001);
 const selectedProvider = process.env.LLM_PROVIDER || 'openai';
 const host = listenHostForProvider(selectedProvider);
 // Round 181: every language the server plays is loaded now, default first (TARGET_LANGUAGES, or TARGET_LANGUAGE alone).
-// 2026-12-07 (the owner): and each from every source language it can be played from (English, German), the English
-// pack from German only. A target with no source the server offers is not played.
-const offeredSources = resolveSourceLanguages();
-const contents = resolveTargetLanguages().flatMap((language) => sourcesForPack(readLanguage({ language }))
-  .filter((source) => offeredSources.includes(source))
-  .map((source) => loadGameContent({ language, source })));
-const keyOf = (content) => gameKey(content.language.code, content.source.code);
+const contents = resolveTargetLanguages().map((language) => loadGameContent({ language }));
 // Round 144: the curriculum is read now (the loader reads it on first use), so its content errors stop the start.
 const curriculumLine = (content) => (content.curriculum
   ? `Curriculum (${content.language.code}): ${content.curriculum.stages.length} stages, ${content.curriculum.units.length} units, ${content.curriculum.lessonsById.size} lessons`
@@ -57,10 +50,10 @@ const remote = github ? new GitHubSaves(github) : null;
 // Each language keeps its saves apart: on the disk in its own folder, on GitHub under its own code (round 003).
 const storageFor = (content) => {
   const disk = new JsonLearningStorage({
-    saveDir: saveDirForLanguage(process.env.PARALLANG_SAVE_DIR || resolve(import.meta.dirname, 'data', 'saves'), keyOf(content)),
+    saveDir: saveDirForLanguage(process.env.PARALLANG_SAVE_DIR || resolve(import.meta.dirname, 'data', 'saves'), content.language.code),
   });
   return remote
-    ? new MirroredLearningStorage({ local: disk, remote, language: keyOf(content), describe: (envelope) => saveSummary(content, envelope) })
+    ? new MirroredLearningStorage({ local: disk, remote, language: content.language.code, describe: (envelope) => saveSummary(content, envelope) })
     : disk;
 };
 // Round 053: PARALLANG_ATMOSPHERE=on turns the map's LLM atmosphere line on (off by default: the CLI runner is serial).
@@ -74,7 +67,7 @@ const statsKey = (process.env.PARALLANG_STATS_SALT || '').trim() || null;
 const players = new PlayerLedger({ file: resolve(process.env.PARALLANG_SAVE_DIR || resolve(import.meta.dirname, 'data', 'saves'), 'players.json'), key: statsKey, remote, limits: demoLimits() });
 const spent = { owner: 0, guest: 0 };
 const down = { owner: 0, guest: 0 }; // round 257 (amendment): a model out of reach, one latch for every language
-const services = Object.fromEntries(contents.map((content) => [keyOf(content),
+const services = Object.fromEntries(contents.map((content) => [content.language.code,
   new LearningService({ provider, storage: storageFor(content), content, atmosphere: flag('PARALLANG_ATMOSPHERE'), prefetch: flag('PARALLANG_PREFETCH'), players, spent, down })]));
 const [defaultLanguage] = Object.keys(services);
 const service = services[defaultLanguage];
@@ -104,8 +97,8 @@ if (process.env.NODE_ENV !== 'test') {
     if (friendCode && process.env.CLAUDE_API_KEY) console.log(`Friends (PARALLANG_FRIEND_CODE): Claude (${process.env.FRIENDS_CLAUDE_MODEL || 'claude-sonnet-5-5'}) on CLAUDE_API_KEY${process.env.GEMINI_API_KEY ? ', Gemini when Claude fails' : ''}; Gemini when they add their own key`);
     else if (friendCode) console.log(`Friends (PARALLANG_FRIEND_CODE): Gemini, ${process.env.GEMINI_API_KEY ? 'on the server\'s GEMINI_API_KEY or their own key' : 'on their own key only (no GEMINI_API_KEY)'}`);
     for (const each of Object.values(services)) {
-      const { language, source } = each.content;
-      console.log(`Target language: ${language.name} (${language.code}) from ${source.name}${keyOf(each.content) === defaultLanguage ? ', the default' : ''}; saves: ${each.storage.saveDir}`);
+      const { language } = each.content;
+      console.log(`Target language: ${language.name} (${language.code})${language.code === defaultLanguage ? ', the default' : ''}; saves: ${each.storage.saveDir}`);
       console.log(curriculumLine(each.content));
     }
     if (githubSettings?.problem) console.error(`Saves are on the disk only: ${githubSettings.problem}`);

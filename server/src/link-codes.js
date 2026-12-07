@@ -50,15 +50,14 @@ export class LinkCodes {
   }
 
   /** A new code for the learner's run in `language`; the run's earlier code, if any, stops working. */
-  // 2026-12-07: `source` is the player's own language when it is not English (a German game names it).
-  create({ learnerId, language, source = null, slot = null }) {
+  create({ learnerId, language, slot = null }) {
     const now = this.clock();
     this.sweep(now);
-    for (const [code, entry] of this.codes) if (entry.learnerId === learnerId && entry.language === language && entry.source === source) this.codes.delete(code);
+    for (const [code, entry] of this.codes) if (entry.learnerId === learnerId && entry.language === language) this.codes.delete(code);
     let code;
     do { code = Array.from({ length: LINK_LENGTH }, () => LINK_ALPHABET[this.random(LINK_ALPHABET.length)]).join(''); } while (this.codes.has(code));
     const expiresAt = now + this.ttlMs;
-    this.codes.set(code, { learnerId, language, source, slot: slotSettings(slot), expiresAt });
+    this.codes.set(code, { learnerId, language, slot: slotSettings(slot), expiresAt });
     return { code: formatLinkCode(code), expiresAt: new Date(expiresAt).toISOString() };
   }
 
@@ -79,6 +78,6 @@ export class LinkCodes {
       return null;
     }
     this.codes.delete(code);
-    return { learnerId: entry.learnerId, language: entry.language, ...(entry.source ? { source: entry.source } : {}), slot: { ...entry.slot } };
+    return { learnerId: entry.learnerId, language: entry.language, slot: { ...entry.slot } };
   }
 }

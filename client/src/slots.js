@@ -20,12 +20,7 @@ export const NEW_GAME_KEY = 'parallang.newGame';
 // The mark of a new game whose language the player has chosen (on the title or in Save slots): the title asks the
 // language first and the level after it. LANGUAGE_KEY alone does not say it, since the server's default is stored too.
 export const LANGUAGE_SAID_KEY = 'parallang.languageSaid';
-// 2026-12-07 (the owner): the player's own language for the slot's game (`de`), when it is not English. A slot without
-// one is played from English, as every game before it was.
-export const SOURCE_KEY = 'parallang.source';
-// The mark of a new game whose player has said their own language (the title asks it after the language to learn).
-export const SOURCE_SAID_KEY = 'parallang.sourceSaid';
-export const SLOTTED_KEYS = Object.freeze([SOURCE_SAID_KEY, 'parallang.learnerId', 'parallang.save', 'parallang.placeId', 'parallang.title', 'parallang.welcomed', 'parallang.introsTold', LEVEL_KEY, CLASS_KEY, LANGUAGE_KEY, SHARE_KEY, NEW_GAME_KEY, LANGUAGE_SAID_KEY, SOURCE_KEY]);
+export const SLOTTED_KEYS = Object.freeze(['parallang.learnerId', 'parallang.save', 'parallang.placeId', 'parallang.title', 'parallang.welcomed', 'parallang.introsTold', LEVEL_KEY, CLASS_KEY, LANGUAGE_KEY, SHARE_KEY, NEW_GAME_KEY, LANGUAGE_SAID_KEY]);
 
 const read = (storage, key) => { try { return storage?.getItem?.(key) ?? null; } catch { return null; } };
 
@@ -86,16 +81,10 @@ export function clearSlot(storage, slot, { current = false } = {}) {
 }
 
 /** Round 181: sets the language of slot `slot`'s game (an empty slot's next game, or the game it holds). */
-// 2026-12-07: and the player's own language, when one is given (English or none: the key is removed). Given, it is
-// said, and the title does not ask it again.
-export function setSlotLanguage(storage, slot, code, source = undefined) {
+export function setSlotLanguage(storage, slot, code) {
   if (!Number.isInteger(slot) || slot < 1 || slot > SLOT_COUNT || typeof code !== 'string' || !code) return false;
   try {
     storage?.setItem?.(keyIn(LANGUAGE_KEY, slot), code);
-    if (source && source !== 'en') storage?.setItem?.(keyIn(SOURCE_KEY, slot), source);
-    else storage?.removeItem?.(keyIn(SOURCE_KEY, slot));
-    if (source !== undefined) storage?.setItem?.(keyIn(SOURCE_SAID_KEY, slot), '1');
-    else storage?.removeItem?.(keyIn(SOURCE_SAID_KEY, slot));
     storage?.setItem?.(keyIn(LANGUAGE_SAID_KEY, slot), '1'); // chosen: the title goes on to the level
     return true;
   } catch { return false; }

@@ -6,10 +6,8 @@ import { foldWords } from '../src/content-loader.js';
 // es "las" is the article in "son las"; it/es "una" the article in "È l'una" / "es la una" (the phrases stay caught
 // as pack forms); es "quien" shares its first four letters with "quieto" and "quiero" only.
 export const ALLOWED = Object.freeze({
-  // 2026-12-07: en "the", the article, which the English lore cannot do without (the phrases that hold it, "to the
-  // right", stay caught as pack forms).
-  inscriptions: Object.freeze({ it: [], es: ['las', 'quien'], en: ['the'] }),
-  fragments: Object.freeze({ it: ['una'], es: ['una', 'las', 'quien'], en: ['the'] }),
+  inscriptions: Object.freeze({ it: [], es: ['las', 'quien'] }),
+  fragments: Object.freeze({ it: ['una'], es: ['una', 'las', 'quien'] }),
 });
 
 const words = (inscription) => foldWords([inscription.text, ...inscription.glossary.map((g) => g.word)].join(' ')).trim().split(' ');

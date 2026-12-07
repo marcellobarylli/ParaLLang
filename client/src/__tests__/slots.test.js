@@ -145,26 +145,3 @@ test('the title of a new game changes its language: the empty learner goes and t
   expect(storage.values.has('parallang.learnerId')).toBe(false);
   expect(reload).toHaveBeenCalledTimes(1);
 });
-
-// 2026-12-07 (the owner): with the player's own language offered, the title takes the language to learn, then the one
-// the player speaks; the game is made once, in both, and the source is kept in the slot (and sent as a header).
-test('the title of a new game takes the language to learn and then the player\'s own; one reload makes the game', async () => {
-  const storage = memoryStorage({});
-  const deleteLearner = vi.fn(async () => ({}));
-  const reload = vi.fn();
-  const languages = [{ code: 'it', name: 'Italian', tag: 'it-IT', sources: ['en', 'de'] }, { code: 'en', name: 'English', tag: 'en-GB', sources: ['de'] }];
-  const store = createGameStore({
-    api: { createLearner: async () => ({ learnerId: 'new', recovered: false, language: languages[0], languages }), getDungeon: async () => { throw new Error('offline'); }, deleteLearner },
-    storage, dungeon: DUNGEON, atlas: ATLAS, reload,
-  });
-  const s = () => store.getState();
-  await s().initialize();
-  store.setState({ sourceLanguages: [{ code: 'en', name: 'English', tag: 'en-GB' }, { code: 'de', name: 'German', tag: 'de-DE' }] });
-  expect(await s().chooseLanguage('en')).toBe(false);
-  expect(s().pendingLanguage).toBe('en');
-  expect(reload).not.toHaveBeenCalled();
-  expect(await s().chooseSource('de')).toBe(true);
-  expect(storage.values.get('parallang.language')).toBe('en');
-  expect(storage.values.get('parallang.source')).toBe('de');
-  expect(reload).toHaveBeenCalledTimes(1);
-});

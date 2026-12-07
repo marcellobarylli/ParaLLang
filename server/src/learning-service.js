@@ -120,7 +120,7 @@ export function duelExchange({ answered, inLanguage, struck, critical, unmet = [
     ? unmet.length
       ? `your thrust got through: the player has still not done ${unmet.length === 1 ? 'one thing' : `${unmet.length} things`} this conversation asks of them (${unmet.map((prompt) => `"${prompt}"`).join('; ')}), and lost ${unmet.length === 1 ? 'a heart' : `${unmet.length} hearts`}. Lead them towards it in character, without saying what the answer is.`
       : stated ? 'your thrust got through, and the player lost a heart.' : 'your thrust got through: the player said nothing of their own, and lost a heart.'
-    : inLanguage ? 'the player blocked your thrust with an answer in the language.' : 'the player blocked your thrust, answering in {{source}}.';
+    : inLanguage ? 'the player blocked your thrust with an answer in the language.' : 'the player blocked your thrust, answering in English.';
   const blow = critical ? ' Then their question, in the language, struck you hard: a critical blow that cost you two hearts. Answer their question first, as one who has just been hit hard.'
     : struck ? ' Then their question struck you: answer it first, as one who has just been hit.'
       : !answered ? ' Ask them again in other words, kindly.' : ' They asked you nothing, so nothing struck you.';
@@ -167,7 +167,7 @@ export function mendsAccents(correction, answer) {
   return sameLetters(correction, answer) && marks(correction) !== marks(answer);
 }
 export const CORRECTION_MAX_LENGTH = 600; // round 131: an answer may be a paragraph (300 before)
-const CORRECTED_NOTE = 'An objective marked corrected was said with slips, or in {{source}}; the player was understood and has been shown the correct form. Treat it as met. Answer what the player meant. Do not mock the slips, do not remark on which language the player used, and do not repeat the correction.';
+const CORRECTED_NOTE = 'An objective marked corrected was said with slips, or in English; the player was understood and has been shown the correct form. Treat it as met. Answer what the player meant. Do not mock the slips, do not remark on which language the player used, and do not repeat the correction.';
 
 // Round 086: does the text hold an inflection of a single-word form (4+ letters) of the objectives' targets?
 // Round 088: split so kept lines can test one entry's forms (`inflectsForms` takes the surface forms as written).

@@ -7,13 +7,10 @@ import { LISTEN_PROBLEMS } from '../speech.js';
 // Round 129 (amendment): the browser listens in one language at a time, so a small button beside the microphone
 // switches between the target language and the player's own. Each stretch of speech is added to the box.
 const OWN_LANGUAGE = Object.freeze({ code: 'en', name: 'English', tag: 'en-US' });
-// 2026-12-07: a game played from another language (`language.source`, German) listens in that one instead.
-const ownOf = (language) => (language?.source && language.source.code !== 'en' ? language.source : OWN_LANGUAGE);
 
-export default function InputBar({ value, onChange, onSend, disabled, loading, name = 'them', listener = null, language = null, ownLanguage: givenOwn = null, onListen = () => {} }) {
+export default function InputBar({ value, onChange, onSend, disabled, loading, name = 'them', listener = null, language = null, ownLanguage = OWN_LANGUAGE, onListen = () => {} }) {
   const [own, setOwn] = useState(false); // listening in the player's own language
   const [listening, setListening] = useState(false); // the microphone is switched on
-  const ownLanguage = givenOwn ?? ownOf(language);
   const [problem, setProblem] = useState(null);
   const listenerRef = useRef(listener);
   listenerRef.current = listener;
