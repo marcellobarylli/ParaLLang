@@ -10,7 +10,7 @@ const german = loadGameContent({ language: 'de' });
 const italian = loadGameContent({ language: 'it' });
 
 test('the German pack loads whole, in German, with no form shared between two entries', () => {
-  assert.deepEqual(german.language, { code: 'de', name: 'German', tag: 'de-DE' });
+  assert.deepEqual(german.language, { code: 'de', name: 'German', tag: 'de-DE', source: { code: 'en', name: 'English', tag: 'en-GB' } });
   assert.deepEqual(vocabularyFormConflicts(german.vocabulary.entries), []);
   assert.deepEqual(vocabularyFormConflicts(german.curriculum.vocabulary.entries), []);
   assert.deepEqual([...german.encounters.keys()].sort(), [...italian.encounters.keys()].sort(), 'the same encounters as the other packs');

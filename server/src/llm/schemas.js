@@ -8,9 +8,9 @@ export const generatedWordSchema = z.object({
 }).strict();
 
 export const encounterResponseSchema = z.object({
-  narrative: z.string().min(1).describe('Brief scene narration, one or two short sentences (about 20 words): English prose with a few target-language words dropped in'),
+  narrative: z.string().min(1).describe('Brief scene narration, one or two short sentences (about 20 words): prose in the player\'s own language (the prompt names it) with a few target-language words dropped in'),
   // Round 130: the target-language words of the narrative with their meanings. The server keeps or drops each (keptNarrativeWords).
-  narrative_words: z.array(z.object({ word: z.string(), meaning: z.string() }).strict()).optional().describe('Every target-language word or phrase used in the narrative, exactly as written there, with its English meaning'),
+  narrative_words: z.array(z.object({ word: z.string(), meaning: z.string() }).strict()).optional().describe('Every target-language word or phrase used in the narrative, exactly as written there, with its meaning in the player\'s own language'),
   dialogue: z.object({
     speaker: z.string().min(1),
     native: z.string().min(1),
@@ -22,14 +22,14 @@ export const encounterResponseSchema = z.object({
   hints_available: z.boolean(),
   encounter_state: z.enum(['ongoing', 'resolved', 'failed']),
   // Round 081 (backlog B5): the narrator's footnote. The server keeps it or drops it (keptFootnote).
-  footnote: z.string().nullable().optional().describe('An optional English narrator footnote, one dry aside; null on most replies'),
+  footnote: z.string().nullable().optional().describe('An optional narrator footnote in the player\'s own language, one dry aside; null on most replies'),
 }).strict();
 
 // Round 153: light mode. One reply holds what the player meant and the character's answer to it: `player` beside the
 // narration's own fields. Nothing in it is checked against the answer; the server keeps only the ids it knows.
 export const lightTurnSchema = encounterResponseSchema.extend({
   player: z.object({
-    meant: z.string().min(1).describe('What the player meant, in plain English'),
+    meant: z.string().min(1).describe('What the player meant, plainly, in the player\'s own language'),
     target: z.string().min(1).describe('The same in correct, simple target language'),
     clean: z.boolean().describe('True only when the player\'s own answer was already correct target language throughout'),
     objectives_met: z.array(z.string()).describe('The ids of the open objectives that the player\'s meaning fulfils'),

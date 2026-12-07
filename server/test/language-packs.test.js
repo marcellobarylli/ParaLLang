@@ -73,7 +73,7 @@ test('both packs load, Italian is the default, and an unknown code lists the pac
   assert.equal(resolveTargetLanguage({ TARGET_LANGUAGE: ' es ' }), 'es');
   assert.equal(loadGameContent().language.code, 'it');
   assert.equal(loadGameContent({ language: 'es' }).language.name, 'Spanish');
-  assert.deepEqual(italian.language, { code: 'it', name: 'Italian', tag: 'it-IT' });
+  assert.deepEqual(italian.language, { code: 'it', name: 'Italian', tag: 'it-IT', source: { code: 'en', name: 'English', tag: 'en-GB' } });
   assert.equal(loadGameContent({ language: 'fr' }).language.name, 'French');
   assert.throws(() => loadGameContent({ language: 'pt' }), /Unknown target language: pt\. Available: de, es, fr, it/);
 });
@@ -155,7 +155,7 @@ test('each language keeps its own Spellbook; Spanish saves stay at the top of th
   t.after(italianRuntime.close);
   const identity = await api(italianRuntime, '/api/learner', { method: 'POST', body: { learnerId } });
   assert.equal(identity.data.recovered, false);
-  assert.deepEqual(identity.data.language, { code: 'it', name: 'Italian', tag: 'it-IT' });
+  assert.deepEqual(identity.data.language, { code: 'it', name: 'Italian', tag: 'it-IT', source: { code: 'en', name: 'English', tag: 'en-GB' } });
   assert.equal((await api(italianRuntime, '/api/spellbook', { learnerId })).data.cards.length, 0);
   await api(italianRuntime, '/api/encounter/start', { learnerId, method: 'POST', body: {} });
   await access(join(base, 'it', `${learnerId}.json`));

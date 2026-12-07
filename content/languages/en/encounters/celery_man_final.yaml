@@ -1,0 +1,83 @@
+# Round 253: Celery Man's second meeting, ten walks after the first (server/src/road/eggs.js): the end of the
+# demonstration. His suit is losing its shine and he says he is being switched off, politely. The player asks him to
+# stay, tells him the demonstration was wonderful, and says goodbye.
+# 2026-12-07: English adaptation of the Italian file, written by Claude, glossed in German; not read by a native
+# speaker.
+id: celery_man_final
+character: characters/enemies/demo_celery_man.yaml
+road_only: true
+place: A Spot by the Road, Less Clean Than Before
+type: dialogue
+initial_prompt_template: encounter/greeting.txt
+turn_prompt_template: encounter/dialogue_turn.txt
+defeat_condition:
+  type: comprehension_and_response
+  description: "Player asks Celery Man to stay, tells him the demonstration was wonderful and says goodbye, in English"
+max_turns: 20
+resolved_message: "Celery Man tanzt den Tanz ein letztes Mal, langsamer, und hält jeden Schritt, als wolle er ihn behalten. Bei der letzten Pose erlischt das Silber im Anzug, dann verschwindet der Anzug von der Straße, und dann ist da nur noch eine saubere Stelle und ein Geruch nach etwas Grünem, Knackigem."
+escalation:
+  target_ratio_increase_per_turn: 0.05
+objectives:
+  - id: ask_stay
+    prompt: "Celery Mans Anzug flackert. Er sagt, der Bediener schalte ihn ab, und er sei gekommen, um dir das zu sagen. Bitte ihn auf Englisch, zu bleiben."
+    intent: "Celery Man is back at the side of the road, but his silver suit flickers and freezes more often than before. He says, brightly and with only a small catch in it, that the operator is switching him off, that he wanted the player to be the last to see the demonstration, and that nobody has ever asked a demonstration not to go. He never says the English word for staying (\"stay\" or its forms), in dialogue or narration, before the player has. He does not tell the player what to say."
+    target_vocabulary_ids: [stay]
+    required_target_groups:
+      - [stay]
+    grammar_constraints:
+      - "The player asks Celery Man to stay, in their own words, with the English verb for staying (stay, please stay, can you stay?)."
+      - "Reject German-only requests, quotations, and talk about the word."
+    accepted_examples:
+      - "Stay, Celery Man!"
+      - "Can you stay with me?"
+    negative_examples:
+      - text: "Bitte bleib!"
+        reason: "German-only; it does not use the English word."
+      - text: "I'm staying here."
+        reason: "It says the player is staying instead of asking him to stay."
+    reference_meaning: "The player asks Celery Man to stay."
+    hint_limit: 2
+    next_objective: tell_wonderful
+    assessment_reference_ids: [cambridge-stay]
+  - id: tell_wonderful
+    prompt: "Celery Man dankt dir für deine Bitte, die noch nie jemand ausgesprochen hat, und fragt, ob die Vorführung etwas getaugt hat. Sag ihm auf Englisch, dass sie fantastisch war."
+    intent: "Touched, Celery Man thanks the player, says that a demonstration cannot remain but can be told how it went, and asks, with his hair perfectly still, whether the demonstration was any good at all. He never says the English word for fantastic (\"fantastic\"), in dialogue or narration, before the player has. He does not tell the player what to say."
+    target_vocabulary_ids: [fantastic]
+    required_target_groups:
+      - [fantastic]
+    grammar_constraints:
+      - "The player tells Celery Man the demonstration was wonderful, in their own words, with the English word fantastic."
+      - "Reject German-only praise, quotations, and talk about the word."
+    accepted_examples:
+      - "It was fantastic!"
+      - "You're fantastic, Celery Man."
+    negative_examples:
+      - text: "Es war fantastisch!"
+        reason: "German-only; it does not use the English word."
+      - text: "Fantastic means fantastisch."
+        reason: "It discusses the word rather than praising him."
+    reference_meaning: "The player tells Celery Man the demonstration was wonderful."
+    hint_limit: 2
+    next_objective: say_goodbye
+    assessment_reference_ids: [cambridge-fantastic]
+  - id: say_goodbye
+    prompt: "Celery Man ist jetzt fast durchsichtig und sehr zufrieden. Verabschiede dich auf Englisch von ihm."
+    intent: "Celery Man is delighted, saves the player's words as a feature, and says it is time; he is nearly see-through now and waits, still smiling, to be bidden farewell properly, as a demonstration should be. He never says the English goodbye (\"goodbye\" or \"bye\"), in dialogue or narration, before the player has. He does not tell the player what to say."
+    target_vocabulary_ids: [goodbye]
+    required_target_groups:
+      - [goodbye]
+    grammar_constraints:
+      - "The player says goodbye to Celery Man, in their own words, with the English goodbye (goodbye, bye, bye-bye)."
+      - "Reject German-only farewells, quotations, and talk about the word."
+    accepted_examples:
+      - "Goodbye, Celery Man!"
+      - "Goodbye, and thank you."
+    negative_examples:
+      - text: "Auf Wiedersehen, Celery Man."
+        reason: "German-only; it does not use the English word."
+      - text: "Goodbye means auf Wiedersehen."
+        reason: "It discusses the word rather than saying goodbye."
+    reference_meaning: "The player says goodbye to Celery Man."
+    hint_limit: 2
+    next_objective: null
+    assessment_reference_ids: [cambridge-goodbye]

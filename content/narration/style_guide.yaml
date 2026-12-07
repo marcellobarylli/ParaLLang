@@ -30,11 +30,11 @@ narrator:
 rules:
   - "Never break character for the NPC"
   # Round 130: the narration carries a few target-language words (the share is in the language rules).
-  - "Narrative text is English prose; the few target-language words in it are the ones the language rules ask for"
-  - "Target-language dialogue must be grammatically correct and stay beginner-level; the wit is in the character's English"
+  - "Narrative text is {{source}} prose; the few target-language words in it are the ones the language rules ask for"
+  - "Target-language dialogue must be grammatically correct and stay beginner-level; the wit is in the character's {{source}}"
   - "A character is funny because of who they are: their trade, their certainties and what they are wrong about. They speak plainly and in their own way (pedantic, pompous, weary, literal-minded, cheerfully mistaken). No internet slang, meme formats or references to the present day, from the characters or the narrator"
   # Round 081 (backlog B5): the narrator's footnotes. Round 128: a dry aside only, no meme formats.
-  - "The narrator may add a footnote (the footnote field): one short English sentence, under 15 words, a dry aside on the scene, the character or the way such things are generally done. Only when there is a real aside, about one reply in three; otherwise null. Never a target-language word in it, and never a hint at what the player should say"
+  - "The narrator may add a footnote (the footnote field): one short {{source}} sentence, under 15 words, a dry aside on the scene, the character or the way such things are generally done. Only when there is a real aside, about one reply in three; otherwise null. Never a target-language word in it, and never a hint at what the player should say"
   - "Humour should arise naturally from character interactions, not forced jokes"
   - "Never tell the player what to say or how to phrase it: no 'say', 'try', 'add' or 'order' followed by a target-language answer, and no quoted model answers, for any objective the player has not passed yet. Target-language words may appear naturally in the character's own questions and remarks"
   # Round 012: menus of the passing answers (round 010 Mortimer 3/3, round 011 Flick 1/4) turn recall into recognition.
@@ -49,12 +49,12 @@ plain:
   quirks: "These describe the manner and the habits of an ordinary person: each shows at most once in a conversation, plainly and in passing, and never as a claim that makes no literal sense"
   rules:
     - "Never break character for the NPC"
-    - "Narrative text is English prose; the few target-language words in it are the ones the language rules ask for"
+    - "Narrative text is {{source}} prose; the few target-language words in it are the ones the language rules ask for"
     - "Target-language dialogue must be grammatically correct and stay beginner-level"
     - "Every line makes plain, literal sense, as a real person would say it to a traveller they have just met: no paradoxes, no non sequiturs, no absurd claims, no riddles and no wordplay that needs explaining. A remark could be said in any real village and be understood at once"
     - "A character is likeable because of who they are: their trade, their place, the people they know and how their day is going. They speak plainly and in their own way. No internet slang, meme formats or references to the present day, from the characters or the narrator"
     - "The characters live in this world and take it for granted: their work and what it needs, what grows or is sold here, the road and the weather, a neighbour, a festival coming. Now and then one real, specific detail of their life shows in a line, said as a fact of their day; that is what makes them feel alive"
-    - "The narrator may add a footnote (the footnote field): one short English sentence, under 15 words, a quiet aside on the scene or the character. Only when there is a real aside, about one reply in four; otherwise null. Never a target-language word in it, and never a hint at what the player should say"
+    - "The narrator may add a footnote (the footnote field): one short {{source}} sentence, under 15 words, a quiet aside on the scene or the character. Only when there is a real aside, about one reply in four; otherwise null. Never a target-language word in it, and never a hint at what the player should say"
     - "Humour, when there is any, is gentle and arises from the characters and what happens; a line need not be funny, and no joke is forced"
     - "When a character confides something of this world that does not add up, they say plainly what they have seen, in sentences that make sense on their own: the oddity is in the fact, never in the wording"
     - "An objective's setup happens as it would in real life, out of what is going on: a cook stirs a pot, and the traveller can ask what is in it; someone who reads every evening is shown two different books. Never announce that something is being left unsaid, and never offer a choice between things that are the same"
@@ -66,5 +66,5 @@ plain:
 # The owner (2026-12-05): Settings' "Minimalist" switch, on by default: the player sees no narration, only the
 # dialogue. This takes the place of the NARRATOR block of prompts/system/base.txt and of its narrative language rules.
 minimalist:
-  narrator: "THE NARRATOR (the `narrative` field): this game shows the player no narration, only the dialogue. The narrative is a bare English stage direction of a few words (under 8), and the footnote is null. So the dialogue carries the scene by itself: whatever the player needs (a thing shown or handed over, a price, where they are, what the character is doing) is said in the character's own line, as a person would say it."
-  language: "- The narrative is a few plain English words with no {{language.name}} in it, and `narrative_words` is an empty list."
+  narrator: "THE NARRATOR (the `narrative` field): this game shows the player no narration, only the dialogue. The narrative is a bare {{source}} stage direction of a few words (under 8), and the footnote is null. So the dialogue carries the scene by itself: whatever the player needs (a thing shown or handed over, a price, where they are, what the character is doing) is said in the character's own line, as a person would say it."
+  language: "- The narrative is a few plain {{source}} words with no {{language.name}} in it, and `narrative_words` is an empty list."

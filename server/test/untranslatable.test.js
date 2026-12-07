@@ -34,7 +34,10 @@ test('both packs have the same texts, each in its own language only, and harder 
 
 test('no English of them is anywhere the server loads: the meanings are in the vault alone', () => {
   const files = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((entry) => (entry.isDirectory() ? files(join(dir, entry.name)) : [join(dir, entry.name)]));
-  const loaded = [...files(contentDir), ...files(resolve(contentDir, '..', 'prompts'))].map((file) => readFileSync(file, 'utf8')).join('\n');
+  // 2026-12-07: the English pack's truths are English because English is the language they are in (its own pack, the
+  // English learned from German); every other file still holds none of their English.
+  const ownEnglish = resolve(contentDir, 'languages', 'en', 'lore', 'truths.yaml');
+  const loaded = [...files(contentDir), ...files(resolve(contentDir, '..', 'prompts'))].filter((file) => file !== ownEnglish).map((file) => readFileSync(file, 'utf8')).join('\n');
   assert.doesNotMatch(loaded, /wake of a stitch|is not a road|walked on a web|were sewn|sewn to another|leaves a thread|sinking ship|was a mistake/i);
   const vault = readFileSync(resolve(contentDir, '..', 'parallang_obsidian', 'Understood Later.md'), 'utf8');
   for (const truth of it.truths.values()) assert.ok(vault.includes(truth.text), `the vault lists ${truth.id}`);

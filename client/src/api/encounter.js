@@ -9,14 +9,17 @@ export const CLIENT_CONTRACT = 121;
 
 // Round 181: the language of this game, sent as X-ParaLLang-Language (server/src/app.js). None: the server's default.
 export const LANGUAGE_HEADER = 'X-ParaLLang-Language';
+// 2026-12-07 (the owner): the player's own language, when it is not English (server/src/app.js SOURCE_HEADER).
+export const SOURCE_HEADER = 'X-ParaLLang-Source';
 // The owner (2026-12-05): the Minimalist and Absurdist switches of Settings, read by the server's prompts.
 export const STYLE_HEADER = 'X-ParaLLang-Style';
 
-export function createLearningApi({ getSettings = () => loadSettings(), getGeminiKey = () => loadGeminiKey(), getLanguage = () => null, getStyle = () => styleHeader(loadDisplay()), fetchImpl } = {}) {
+export function createLearningApi({ getSettings = () => loadSettings(), getGeminiKey = () => loadGeminiKey(), getLanguage = () => null, getSource = () => null, getStyle = () => styleHeader(loadDisplay()), fetchImpl } = {}) {
   async function request(path, { learnerId, method = 'GET', body, signal } = {}) {
     const { serverUrl, token, demo } = getSettings();
     const geminiKey = getGeminiKey();
     const language = getLanguage();
+    const source = getSource();
     const style = getStyle();
     const doFetch = fetchImpl ?? globalThis.fetch;
     let response;
@@ -29,6 +32,7 @@ export function createLearningApi({ getSettings = () => loadSettings(), getGemin
           ...(token ? { [TOKEN_HEADER]: token } : demo ? { [DEMO_HEADER]: '1' } : {}),
           ...(geminiKey ? { [GEMINI_KEY_HEADER]: geminiKey } : {}),
           ...(language ? { [LANGUAGE_HEADER]: language } : {}),
+          ...(source && source !== 'en' ? { [SOURCE_HEADER]: source } : {}),
           ...(style ? { [STYLE_HEADER]: style } : {}),
         },
         body: body ? JSON.stringify(body) : undefined,

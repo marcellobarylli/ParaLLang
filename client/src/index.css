@@ -606,6 +606,7 @@ textarea { font: inherit; font-size: 16px; resize: none; line-height: 1.35; over
 .title-languages { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem; }
 .title-languages .secondary-button { padding: .6rem .8rem; }
 .title-languages .secondary-button.chosen { border-color: var(--gold); color: var(--gold); }
+.title-languages .secondary-button:disabled { opacity: .35; }
 /* The title before the browser allows sound: only the name and "Tap to begin", which pulses; a tap brings in the rest. */
 .title-gate { min-height: 6rem; align-content: end; }
 .title-tap { background: none; border: 0; padding: .9rem 1.4rem; color: #f0f1ec; font: inherit; font-size: 1.05rem; letter-spacing: .2em; text-transform: uppercase; text-shadow: 2px 2px 0 #000; cursor: pointer; animation: title-tap 2.4s ease-in-out infinite; }

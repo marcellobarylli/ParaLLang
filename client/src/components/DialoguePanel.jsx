@@ -32,7 +32,7 @@ function ObjectiveContent({ encounter, language, beginner, light, weapon = 'swor
         </>
       )}
       {/* The owner (2026-12-01): the one small line under the objectives. English is the game's own language. */}
-      {encounter.state === 'ongoing' && !encounter.duel?.void && <small className="objective-advice">Try to answer as much as possible in {language?.name ?? 'the language you are learning'}. You can say the rest in English.</small>}
+      {encounter.state === 'ongoing' && !encounter.duel?.void && <small className="objective-advice">Try to answer as much as possible in {language?.name ?? 'the language you are learning'}. You can say the rest in {language?.source?.name ?? 'English'}.</small>}
       {/* 2026-12-05 (the owner): the duel: both sides' hearts, and how a blow is parried and struck. */}
       {encounter.duel && <DuelHearts name={name} language={language} ongoing={encounter.state === 'ongoing'} weapon={weapon} voidFoe={encounter.duel.void === true} />}
       {!encounter.duel && beginner && !light && encounter.hearts && (
@@ -57,7 +57,7 @@ export function DuelHearts({ name, language, ongoing = true, weapon = 'sword', v
   }
   return (
     <div className="duel-hearts">
-      <small className="duel-rules">{ninja ? '✴' : '⚔'} Do everything asked above to {ninja ? 'dodge' : 'block'}, in {language?.name ?? 'the language'} or in English; each one not done costs a heart. Once all of it is done, anything you say {ninja ? 'dodges' : 'blocks'}. What you say in {language?.name ?? 'the language'} primes a critical. Ask {name} a question to {ninja ? 'throw a shuriken' : 'strike'}; in {language?.name ?? 'the language'}, with a critical primed, it strikes twice. The game while you wait: half a heart a side.</small>
+      <small className="duel-rules">{ninja ? '✴' : '⚔'} Do everything asked above to {ninja ? 'dodge' : 'block'}, in {language?.name ?? 'the language'} or in {language?.source?.name ?? 'English'}; each one not done costs a heart. Once all of it is done, anything you say {ninja ? 'dodges' : 'blocks'}. What you say in {language?.name ?? 'the language'} primes a critical. Ask {name} a question to {ninja ? 'throw a shuriken' : 'strike'}; in {language?.name ?? 'the language'}, with a critical primed, it strikes twice. The game while you wait: half a heart a side.</small>
     </div>
   );
 }

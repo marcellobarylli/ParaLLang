@@ -1,0 +1,47 @@
+# The owner (2026-12-05): the names of the road's characters, after a player found the old ones (Barnaby
+# Puddingstone, Ottoline Cobbett) jarring. A character's first name is drawn from `female` or `male` (2026-12-05: the voice that reads
+# the character's lines is of the same sex), 100 common English
+# first names, and the second name is what its conversation is about: the unit's entry in `of` (server/src/road/
+# characters.js nameFor). Authored by Claude for the owner's review, not read by a native speaker.
+# 2026-12-07: the English adaptation, written by Claude from the Italian file: common British first names, old and
+# new, and the epithets in English ("of Hello", as the German "von Hallo"). First names that are also English words of the
+# curriculum (Bill, May, Will, Hope) are left out; the epithets, as in every pack, are words of their units.
+female: ["Olivia", "Amelia", "Emily", "Sophie", "Charlotte", "Lucy", "Hannah", "Jessica", "Grace", "Ella", "Chloe", "Isabella", "Alice", "Lily", "Ruby", "Evie", "Poppy", "Holly", "Megan", "Rebecca", "Sarah", "Laura", "Emma", "Rachel", "Helen", "Claire", "Katherine", "Elizabeth", "Margaret", "Susan", "Mary", "Anne", "Jane", "Patricia", "Joan", "Dorothy", "Barbara", "Janet", "Gillian", "Alison", "Fiona", "Harriet", "Eleanor", "Philippa", "Victoria", "Abigail", "Florence", "Matilda", "Edith", "Beatrice"]
+male: ["Oliver", "George", "Harry", "Jack", "Charlie", "Thomas", "James", "William", "Henry", "Oscar", "Alfie", "Arthur", "Freddie", "Edward", "Samuel", "Joseph", "Daniel", "Benjamin", "Matthew", "Luke", "Adam", "Joshua", "David", "Richard", "Michael", "Peter", "Paul", "John", "Robert", "Christopher", "Andrew", "Stephen", "Simon", "Mark", "Ian", "Gareth", "Neil", "Graham", "Nigel", "Colin", "Trevor", "Derek", "Keith", "Malcolm", "Alistair", "Hugh", "Rupert", "Archie", "Stanley", "Albert"]
+of:
+  greetings: "of Hello"
+  origins: "of Whence"
+  courtesy: "of Thanks"
+  numbers: "of Counting"
+  cafe: "of Coffee"
+  likes: "of Fondness"
+  family: "of the Family"
+  places: "of Here"
+  directions: "of the Way"
+  time: "of the Clock"
+  routine: "of Mornings"
+  shopping: "of the Market"
+  past_did: "of Yesterday"
+  past_went: "of the Return"
+  weather: "of the Rain"
+  restaurant: "of the Table"
+  health: "of Good Health"
+  plans: "of Tomorrow"
+  invitations: "of the Invitation"
+  comparisons: "of Better"
+  travel: "of the Journey"
+  used_to: "of Long Ago"
+  future: "of the Future"
+  work: "of Work"
+  opinions: "of Opinion"
+  advice: "of Good Counsel"
+  stories: "of the Tale"
+  problems: "of Bad Luck"
+  feelings: "of the Heart"
+  polite_requests: "of Please"
+  hopes: "of Hope"
+  hypotheses: "of If"
+  retelling: "of Hearsay"
+  customs: "of Custom"
+  persuading: "of Reason"
+  life_story: "of Life"

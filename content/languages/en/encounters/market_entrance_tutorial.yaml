@@ -1,0 +1,99 @@
+# Round 009: the Market Entrance tutorial (backlog A3). Portia the Archway asks for a greeting, the player's name
+# and her own name back (greetings, pronouns); the companion briefing introduces the mechanics.
+# 2026-12-07: English adaptation of the Italian file, written by Claude; the lines shown to the player (prompts,
+# briefing, resolved message) are in German; not read by a native speaker.
+id: market_entrance_tutorial
+character: characters/enemies/archway_portia.yaml
+location: market_entrance
+type: dialogue
+initial_prompt_template: encounter/greeting.txt
+turn_prompt_template: encounter/dialogue_turn.txt
+defeat_condition:
+  type: comprehension_and_response
+  description: "Player greets Portia, says who they are and asks her name back, in English"
+max_turns: 20
+resolved_message: "Portia seufzt erleichtert, schließt sich auf und lässt dich auf den Markt."
+escalation:
+  target_ratio_increase_per_turn: 0.05
+companion_briefing:
+  - "Portia lässt nur herein, wer sie ordentlich grüßt. Antworte auf Englisch; solange du lernst, darfst du ruhig Deutsch einstreuen."
+  - "Tippe auf ein Wort unter ihrer Zeile, um zu sehen, was es bedeutet, oder auf Translate sentence für die ganze Zeile. Bei ihrer neuesten Zeile kostet beides einen Hinweis aus meinem Vorrat."
+  - "Die Wörter und Wendungen unter ihren Zeilen kommen in dein Spellbook, wo du sie später wiederholen kannst."
+# Round 019: words Portia may use freely (not objective answers); they get chips and Spellbook cards.
+ambient_vocabulary_ids: [welcome, nice_to_meet_you, market]
+objectives:
+  - id: greet
+    prompt: "Begrüße Portia auf Englisch."
+    intent: "The player greets Portia."
+    target_vocabulary_ids: ["hello", "good_morning", "good_afternoon"]
+    required_target_groups:
+      - ["hello", "good_morning", "good_afternoon"]
+    grammar_constraints:
+      - "Use an authored English greeting addressed to Portia as the player's own greeting (hello, hi, good morning, good afternoon)."
+      - "A German-only greeting does not pass; reject quoted greetings and discussion of the word."
+    accepted_examples:
+      - "Hello!"
+      - "Good morning, Portia."
+      - "Good afternoon!"
+      - "Hi, freut mich."
+    negative_examples:
+      - text: "Hallo!"
+        reason: "German-only; it does not greet in English."
+      - text: "Portia said 'hello'."
+        reason: "A quotation is not the player's own greeting."
+      - text: "Hello means hallo."
+        reason: "It discusses the word rather than greeting Portia."
+    reference_meaning: "The player says hello to Portia."
+    hint_limit: 2
+    next_objective: introduce
+    assessment_reference_ids: ["cambridge-hello", "cambridge-good-morning", "cambridge-good-afternoon"]
+  - id: introduce
+    prompt: "Sag Portia auf Englisch, wer du bist."
+    intent: "The player tells Portia their own name or who they are."
+    target_vocabulary_ids: ["i", "i_am", "my_name_is"]
+    required_target_groups:
+      - ["i_am", "my_name_is"]
+    grammar_constraints:
+      - "Use a first-person statement of who the player is or what they are called (I am, I'm, my name is, I'm called); the name itself may be in any language."
+      - "Reject third-person, second-person, quoted or metalinguistic statements."
+    accepted_examples:
+      - "I am Sam."
+      - "I'm Alex."
+      - "My name is Robin."
+      - "Hallo, my name is Sam."
+    negative_examples:
+      - text: "Ich bin Sam."
+        reason: "German-only; it does not use the English first person."
+      - text: "She is Sam."
+        reason: "It says who someone else is (she is), not the player."
+      - text: "The words I am mean ich bin."
+        reason: "It discusses the words rather than saying who the player is."
+    reference_meaning: "The player introduces themself."
+    hint_limit: 2
+    next_objective: ask_back
+    assessment_reference_ids: ["cambridge-i", "cambridge-be", "cambridge-name"]
+  - id: ask_back
+    prompt: "Frag Portia im Gegenzug auf Englisch, wer sie ist."
+    intent: "The player asks Portia her name or who she is."
+    target_vocabulary_ids: ["and_you", "whats_your_name", "who_are_you"]
+    required_target_groups:
+      - ["and_you", "whats_your_name", "who_are_you"]
+    grammar_constraints:
+      - "Ask Portia who she is or what her name is (a short 'and you?' question, what's your name, or who are you); English has one you for du and Sie."
+      - "Reject questions about someone or something else, quotations and discussion of the words."
+    accepted_examples:
+      - "And you?"
+      - "What's your name?"
+      - "Who are you?"
+      - "Und du? What's your name?"
+    negative_examples:
+      - text: "Und du? Wie heißt du?"
+        reason: "German-only; it does not ask in English."
+      - text: "You is English for du."
+        reason: "It discusses the word rather than asking Portia."
+      - text: "What's the name of the coffee?"
+        reason: "It asks the name of something else, not Portia's."
+    reference_meaning: "The player asks Portia's name in return."
+    hint_limit: 2
+    next_objective: null
+    assessment_reference_ids: ["cambridge-you", "cambridge-name", "cambridge-who"]

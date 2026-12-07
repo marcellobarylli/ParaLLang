@@ -1,0 +1,21 @@
+# Round 253: Celery Man's demonstration (the greeting reuses the Market Entrance's hello, the request for another
+# dance the Marginalia's word for again: Mortimer's "more" asks for more food, not another dance). Reference URLs
+# follow the existing patterns and were not opened from the build session; listed for the owner's content review.
+# 2026-12-07: English adaptation of the Italian file, written by Claude, glossed in German; not read by a native
+# speaker.
+version: celery-man-demo-en-v1
+references:
+  - id: cambridge-dance
+    title: "Cambridge Dictionary: dance"
+    url: "https://dictionary.cambridge.org/dictionary/english/dance"
+entries:
+  - id: dance
+    kind: word
+    target: "dance"
+    part_of_speech: verb
+    accepted_translations: ["tanzen", "tanz"]
+    surface_variants: ["dance", "dances", "dancing"]
+    accent_insensitive: false
+    example: { target: "Can you dance for me?", english: "Kannst du für mich tanzen?" }
+    note: "Dance! bittet jemanden zu tanzen, Can you dance for me? fragt höflich. Dance ist auch das Nomen: a dance, ein Tanz."
+    reference_ids: [cambridge-dance]

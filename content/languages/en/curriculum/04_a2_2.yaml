@@ -1,0 +1,174 @@
+# Round 144: the words of curriculum stage A2.2 (the skeleton is content/curriculum/04_a2_2.yaml). The Italian
+# original was authored by Claude from the functions of the A2 syllabi read for the round; no source page was opened
+# for a single entry. For the owner's review. The vocabulary shares one namespace with the earlier stages: an id
+# defined in an earlier file is reused here, never redefined, and no new entry repeats an earlier entry's form.
+# 2026-12-07: the English adaptation, written by Claude from the Italian file (the German pack's file the model of
+# adaptation). It is glossed in German for a German-speaking player (`en`, the second example, `n` and `grammar` are
+# German) and has not been read by a native speaker of either language. English has no imperfect: how things used to
+# be is told with used to and the simple past (I used to play, I lived, there was); the future is will or going to.
+# Words of A2.1 are reused (went, i_was, i_cant, to_book, doctor); the few A1 words this stage asks for (because,
+# interesting) are defined here, as the stage is written alongside A1, and the merge with A1 keeps the earlier one.
+stage: a2_2
+version: curriculum-a2-2-en-v1
+grammar:
+  invitations: "Would you like to + Infinitiv (höflich), Do you want to ...? (direkt), Do you fancy + Nomen oder -ing (britisch und locker: Do you fancy a coffee?); Vorschläge mit Shall we ...?, Let's ..., How about oder What about + Nomen oder -ing; zusagen mit I'd love to, of course, good idea; absagen mit Unfortunately oder I'm afraid I can't, I'm busy, I've got plans; another time."
+  comparisons: "Kurze Adjektive mit -er + than (cheaper than; big – bigger, der Konsonant verdoppelt sich; happy – happier), lange mit more + than (more expensive than); 'als' ist than, nicht as. Unregelmäßig: good – better – the best, bad – worse – the worst. Superlativ mit the + -est oder the most (the biggest, the most beautiful). as ... as für Gleichheit (as tall as me), not as ... as; the same, different (from)."
+  travel: "I'd like a single room, a double room; for two nights; I have a booking in the name of ...; doesn't work oder isn't working, is broken; there's no hot water, it's too noisy; Fragen mit Hilfsverb vorn: Is breakfast included? What time is breakfast? What time do I have to check out? Is the train late?"
+  used_to: "used to + Infinitiv für Gewohnheiten und Zustände, die vorbei sind (I used to play football, there used to be a cinema here); das gibt es nur in der Vergangenheit, verneint didn't use to. Daneben das Simple Past: I lived, I had, it was, there was, there were. as a child, when I was little; now, no longer, not any more."
+  future: "will + Infinitiv (I'll, I will; won't = will not) für Vorhersagen, spontane Entschlüsse und Versprechen (it will rain, I'll call you, I won't forget); going to für Pläne und sichtbare Anzeichen (I'm going to travel, it's going to rain). Vorsicht: will heißt 'werden', 'ich will' ist I want. perhaps, maybe; probably steht nach will (I'll probably be late); next year; I promise."
+  work: "I'm a oder an + Beruf, immer mit Artikel (I'm a teacher, I'm an office worker); I work as a ...; I work in an office, at a school, in a shop, from home; das Simple Present für den Alltag (I start at nine, I finish at five); I'd like to be oder to become a doctor (become heißt werden, nicht bekommen); because + Satz; What did you want to be?"
+lessons:
+  invitations_invite:
+    invite: { say: [would_you_like_to, do_you_fancy], examples: ["Would you like to go to the cinema?", "Do you want to come to dinner at my place?", "Do you fancy a coffee?"] }
+    suggest: { say: [shall_we, what_about], examples: ["Shall we go to the cinema on Saturday?", "How about a pizza?"] }
+    where_meet: { say: [where_shall_we_meet], examples: ["Where shall we meet?", "What time shall we meet?"] }
+  invitations_accept:
+    accept: { say: [id_love_to, of_course], examples: ["I'd love to!", "Of course, with pleasure."] }
+    good_idea: { say: [good_idea], examples: ["Good idea!", "That's a great idea."] }
+    bring: { say: [shall_i_bring_something], examples: ["Shall I bring something?", "Should I bring anything?"] }
+  invitations_decline:
+    decline: { say: [unfortunately, i_cant], examples: ["Unfortunately I can't.", "I'm sorry, I can't make it on Saturday."] }
+    excuse: { say: [im_busy], examples: ["I'm busy.", "I've already got plans."] }
+    another_time: { say: [another_time], examples: ["Shall we do it another time?", "Maybe another day."] }
+  comparisons_more:
+    ask_which: { say: [which], examples: ["Which one is bigger?", "Which costs more?"] }
+    bigger_than: { say: [bigger_than, smaller_than], examples: ["London is bigger than Manchester.", "My house is smaller than yours."] }
+    cheaper: { say: [cheaper, more_expensive], examples: ["The train is cheaper than the plane.", "This one costs less.", "Fish is more expensive than meat."] }
+  comparisons_better:
+    better: { say: [better], examples: ["This one is better.", "Red wine is better than white wine."] }
+    worse: { say: [worse], examples: ["This is worse.", "The weather is worse today than yesterday."] }
+    the_best: { say: [the_best], examples: ["This pizza is the best.", "It's the best of all."] }
+  comparisons_same:
+    as_as: { say: [as_tall_as], examples: ["My brother is as tall as me.", "This room is as big as the other one."] }
+    same: { say: [the_same], examples: ["They're the same.", "It's the same."] }
+    different: { say: [different], examples: ["They're different.", "No, this one is different."] }
+  travel_room:
+    room: { say: [room], examples: ["I'd like a double room.", "Have you got a single room?"] }
+    nights: { say: [night], examples: ["For two nights.", "I'm staying three nights."] }
+    booking: { say: [in_the_name_of, to_book], examples: ["I have a booking in the name of Smith.", "I booked a room in the name of Sam."] }
+  travel_problem:
+    not_working: { say: [doesnt_work], examples: ["The shower doesn't work.", "The heating is broken."] }
+    no_water: { say: [hot_water, too_noisy], examples: ["There's no hot water.", "It's too noisy."] }
+    change_room: { say: [change_rooms], examples: ["Can I change rooms?", "I'd like another room."] }
+  travel_ask:
+    breakfast: { say: [breakfast], examples: ["Is breakfast included?", "What time is breakfast?"] }
+    checkout: { say: [check_out], examples: ["What time do I have to check out?", "When do I have to leave the room?"] }
+    delayed: { say: [late], examples: ["Is the train late?", "How many minutes late is it?", "Is the train delayed?"] }
+  used_to_child:
+    was_like: { say: [[as_a_child], [i_was, i_used_to]], examples: ["As a child I was shy.", "When I was little, I was very tall.", "As a child I used to be quiet."] }
+    lived: { say: [i_lived], examples: ["I lived in a small village.", "As a child I lived in London with my parents."] }
+    had: { say: [i_had], examples: ["I had a dog.", "I had a red bicycle."] }
+  used_to_habits:
+    used_to: { say: [i_used_to, played, went], examples: ["I often played football with my brother.", "I used to go to the seaside with my grandparents."] }
+    how_often: { say: [every_summer], examples: ["Every summer we went to the seaside.", "Every Sunday we had lunch at my grandparents'."] }
+    liked: { say: [i_liked], examples: ["I liked reading.", "I didn't like school."] }
+  used_to_place:
+    there_was: { say: [there_used_to_be], examples: ["There used to be a cinema here.", "There were lots of shops."] }
+    it_was: { say: [it_used_to_be], examples: ["It used to be smaller.", "The town was quieter."] }
+    now: { say: [now, no_longer], examples: ["Now there's a supermarket.", "The cinema isn't there any more."] }
+  future_next_year:
+    will_go: { say: [i_will, going_to], examples: ["Next year I'll go to Italy.", "I'm going to go to Rome."] }
+    will_do: { say: [[next_year], [i_will, going_to]], examples: ["Next year I'll learn to drive.", "Next year I'm going to travel a lot."] }
+    ask_will: { say: [what_will_you_do], examples: ["What will you do next year?", "What are you going to do next year?"] }
+  future_predict:
+    weather: { say: [it_will_rain], examples: ["It'll rain tomorrow.", "Tomorrow it'll be cold."] }
+    will_be: { say: [it_will_be], examples: ["It'll be difficult.", "It's going to be a lovely day."] }
+    perhaps: { say: [perhaps], examples: ["Perhaps it'll rain tomorrow.", "I'll probably be late."] }
+  future_promise:
+    promise: { say: [i_promise], examples: ["I promise I'll come back.", "I promise!"] }
+    will_return: { say: [i_will_come_back, i_will_write, i_will_call], examples: ["I'll be back soon.", "I'll write to you.", "I'll call you tomorrow."] }
+    not_forget: { say: [i_wont_forget], examples: ["I won't forget it.", "I'll never forget this."] }
+  work_job:
+    ask_job: { say: [what_do_you_do], examples: ["What do you do?", "What do you do for a living?"] }
+    my_job: { say: [i_work_as, im_a_student, teacher, office_worker, cook, nurse, doctor], examples: ["I'm a cook.", "I'm a teacher.", "I'm a student.", "I work as a nurse."] }
+    where_work: { say: [in_an_office, at_a_school, in_a_shop, from_home], examples: ["I work in an office.", "I work from home."] }
+  work_day:
+    start: { say: [i_start], examples: ["I start at nine.", "I start work at eight."] }
+    finish: { say: [i_finish], examples: ["I finish at five.", "I finish work at six."] }
+    like_job: { say: [my_job], examples: ["I like my job.", "My job is interesting."] }
+  work_become:
+    become: { say: [become], examples: ["I'd like to be a doctor.", "I'd like to become a teacher."] }
+    why: { say: [[because], [interesting, useful, well_paid]], examples: ["Because it's an interesting job.", "Because it's useful.", "Because it's well paid."] }
+    ask_dream: { say: [what_did_you_want_to_be], examples: ["What did you want to be when you were little?", "What did you want to be as a child?"] }
+vocabulary:
+  # invitations
+  would_you_like_to: { t: "would you like to", pos: phrase, en: ["möchtest du", "hast du Lust", "willst du"], forms: ["would you like to", "would you like", "do you want to", "do you wanna", "want to come"], ex: ["Would you like to come to the seaside with us?", "Möchtest du mit uns ans Meer kommen?"], n: "Would you like to ...? ist die höfliche Einladung; Do you want to ...? ist direkter, unter Freunden ganz normal." }
+  do_you_fancy: { t: "do you fancy", pos: phrase, en: ["hast du Lust auf", "hast du Lust"], forms: ["do you fancy", "fancy", "would you fancy"], ex: ["Do you fancy going out this evening?", "Hast du Lust, heute Abend auszugehen?"], n: "Britisch und locker, mit einem Nomen oder -ing: fancy a coffee? do you fancy going out?" }
+  shall_we: { t: "shall we", pos: phrase, en: ["wollen wir", "lass uns"], forms: ["shall we", "let's", "lets", "let us", "why don't we", "why dont we", "we could"], ex: ["Shall we go and eat a pizza?", "Wollen wir eine Pizza essen gehen?"], n: "'Lass uns ins Kino gehen' ist Let's go to the cinema." }
+  what_about: { t: "what about", pos: phrase, en: ["wie wäre es mit", "was hältst du von"], forms: ["what about", "how about", "what do you think of", "what do you say to"], ex: ["What about Saturday?", "Wie wäre es mit Samstag?"], n: "Danach ein Nomen oder -ing: how about going to the cinema?" }
+  where_shall_we_meet: { t: "where shall we meet", pos: phrase, en: ["wo treffen wir uns"], forms: ["where shall we meet", "when shall we meet", "what time shall we meet", "where should we meet", "where do we meet", "where are we meeting", "what time are we meeting", "shall we meet"], ex: ["Where shall we meet tomorrow?", "Wo treffen wir uns morgen?"], n: "Meet braucht kein 'uns': we meet at eight, wir treffen uns um acht." }
+  id_love_to: { t: "I'd love to", pos: phrase, en: ["gern", "sehr gern", "mit Vergnügen"], forms: ["I'd love to", "Id love to", "I would love to", "I'd love that", "love to", "with pleasure", "gladly"], ex: ["Yes, I'd love to!", "Ja, sehr gern!"], n: "Die übliche Zusage auf eine Einladung; 'gladly' klingt im Englischen eher steif." }
+  of_course: { t: "of course", pos: phrase, en: ["natürlich", "klar"], forms: ["of course", "certainly", "sure", "definitely"], ex: ["Of course I'm coming.", "Natürlich komme ich."], n: "'Sure' ist das lockere 'klar'." }
+  good_idea: { t: "good idea", pos: phrase, en: ["gute Idee"], forms: ["good idea", "great idea", "excellent idea", "lovely idea", "brilliant idea", "what a good idea", "what a great idea"], ex: ["That's a good idea.", "Das ist eine gute Idee."] }
+  shall_i_bring_something: { t: "shall I bring something", pos: phrase, en: ["soll ich etwas mitbringen"], forms: ["shall I bring something", "shall I bring anything", "should I bring something", "should I bring anything", "can I bring something", "can I bring anything", "what shall I bring", "what should I bring", "bring something", "bring anything"], ex: ["Shall I bring something to drink?", "Soll ich etwas zu trinken mitbringen?"], n: "Shall I ...? bietet etwas an: 'soll ich ...?'. In Fragen oft anything statt something." }
+  unfortunately: { t: "unfortunately", pos: adverb, en: ["leider"], forms: ["unfortunately", "I'm afraid", "Im afraid", "I am afraid", "sadly", "what a pity", "what a shame", "pity", "shame"], ex: ["Unfortunately I'm working.", "Leider arbeite ich."], n: "'I'm afraid I can't' ist ein höfliches 'leider kann ich nicht', keine Angst. 'What a shame!' ist 'wie schade!'." }
+  im_busy: { t: "I'm busy", pos: phrase, en: ["ich habe keine Zeit", "ich bin beschäftigt"], forms: ["I'm busy", "I am busy", "Im busy", "busy", "I've got plans", "I have plans", "already got plans", "already have plans", "I've got something on", "I have something on", "I'm not free", "I am not free", "I don't have time", "I dont have time", "I have no time", "no time"], ex: ["On Saturday I'm busy.", "Am Samstag habe ich keine Zeit."], n: "'I've got something on' ist 'ich habe schon etwas vor'." }
+  another_time: { t: "another time", pos: phrase, en: ["ein andermal"], forms: ["another time", "another day", "some other time", "next time"], ex: ["Let's do it another time.", "Machen wir es ein andermal."] }
+  # comparisons
+  which: { t: "which", pos: pronoun, en: ["welcher", "welche", "welches"], forms: ["which", "which one", "which ones"], ex: ["Which one will you take?", "Welchen nimmst du?"], n: "Which wählt aus einer kleinen Zahl; which one, wenn das Nomen fehlt." }
+  bigger_than: { t: "bigger than", pos: phrase, en: ["größer als"], forms: ["bigger than", "bigger", "much bigger than", "larger than", "larger", "taller than", "taller"], ex: ["Hamburg is bigger than Bremen.", "Hamburg ist größer als Bremen."], n: "'Als' ist than, nicht as. Bei kurzen Adjektiven mit einem Vokal verdoppelt sich der Konsonant: big – bigger. Von Menschen: taller, 'größer'." }
+  smaller_than: { t: "smaller than", pos: phrase, en: ["kleiner als"], forms: ["smaller than", "smaller", "much smaller than", "shorter than", "shorter"], ex: ["The bedroom is smaller than the kitchen.", "Das Schlafzimmer ist kleiner als die Küche."], n: "Von Menschen sagt man shorter: 'kleiner'." }
+  cheaper: { t: "cheaper", pos: adjective, en: ["billiger", "günstiger"], forms: ["cheaper", "cheaper than", "less expensive", "costs less", "it costs less"], ex: ["The bus is cheaper than the train.", "Der Bus ist billiger als der Zug."] }
+  more_expensive: { t: "more expensive", pos: phrase, en: ["teurer"], forms: ["more expensive", "more expensive than", "dearer", "costs more", "it costs more"], ex: ["Wine is more expensive than beer.", "Wein ist teurer als Bier."], n: "Lange Adjektive steigert man mit more: more expensive, nicht 'expensiver'. 'Dearer' ist britisch." }
+  better: { t: "better", pos: adjective, en: ["besser"], forms: ["better", "better than", "much better"], ex: ["I feel better today.", "Heute geht es mir besser."], n: "good – better – the best; well – better: das gleiche Wort für das Adjektiv und das Adverb." }
+  worse: { t: "worse", pos: adjective, en: ["schlechter", "schlimmer"], forms: ["worse", "worse than", "much worse"], ex: ["I feel worse today.", "Heute geht es mir schlechter."], n: "bad – worse – the worst." }
+  the_best: { t: "the best", pos: phrase, en: ["der beste", "am besten"], forms: ["the best", "the best of all", "the nicest", "the biggest", "the cheapest", "the most beautiful", "the tastiest"], ex: ["This ice cream is the best.", "Dieses Eis ist das beste."], n: "Der Superlativ mit the und -est (the nicest) oder the most (the most beautiful)." }
+  as_tall_as: { t: "as tall as", pos: phrase, en: ["so groß wie", "genauso ... wie"], forms: ["as tall as", "as big as", "as good as", "as old as", "as expensive as", "as nice as", "as cheap as", "as small as", "just as"], ex: ["I'm as tall as my mother.", "Ich bin so groß wie meine Mutter."], n: "as + Adjektiv + as, 'so ... wie'; just as, 'genauso'. Nach as steht im Alltag me, nicht I: as tall as me." }
+  the_same: { t: "the same", pos: phrase, en: ["das Gleiche", "derselbe", "gleich"], forms: ["the same", "the same thing", "exactly the same", "identical", "same"], ex: ["The price is the same.", "Der Preis ist gleich."], n: "Immer mit the: the same, the same as ... ('genauso wie')." }
+  different: { t: "different", pos: adjective, en: ["anders", "verschieden"], forms: ["different", "different from", "completely different", "not the same"], ex: ["The colour is different.", "Die Farbe ist anders."], n: "Britisch different from, amerikanisch auch different than." }
+  # travel
+  room: { t: "room", pos: noun, en: ["Zimmer"], forms: ["room", "rooms", "a room", "single room", "a single room", "double room", "a double room", "twin room", "a twin room"], ex: ["The room is on the first floor.", "Das Zimmer ist im ersten Stock."], n: "A single room für eine Person, a double room (ein großes Bett) oder a twin room (zwei Betten) für zwei. Britisch ist the first floor der erste Stock, der amerikanische second floor." }
+  night: { t: "night", pos: noun, en: ["Nacht"], forms: ["night", "nights", "one night", "a night"], ex: ["A room for one night.", "Ein Zimmer für eine Nacht."] }
+  in_the_name_of: { t: "in the name of", pos: phrase, en: ["auf den Namen"], forms: ["in the name of", "under the name", "under the name of", "in my name", "under my name", "the name is", "the name's"], ex: ["The room is in the name of Schneider.", "Das Zimmer ist auf den Namen Schneider reserviert."] }
+  doesnt_work: { t: "doesn't work", pos: phrase, en: ["funktioniert nicht", "geht nicht"], forms: ["doesn't work", "doesnt work", "does not work", "don't work", "dont work", "isn't working", "isnt working", "is not working", "aren't working", "not working", "is broken", "are broken", "broken"], ex: ["The light doesn't work.", "Das Licht funktioniert nicht."], n: "Verneinung im Simple Present mit doesn't + Infinitiv (ohne -s). 'Is broken' ist 'ist kaputt'." }
+  hot_water: { t: "hot water", pos: phrase, en: ["warmes Wasser", "heißes Wasser"], forms: ["hot water", "warm water"], ex: ["There's no hot water in the bathroom.", "Im Bad gibt es kein warmes Wasser."], n: "Aus dem Wasserhahn kommt im Englischen hot water, auch wenn es nur warm ist." }
+  too_noisy: { t: "too noisy", pos: phrase, en: ["zu laut", "zu viel Lärm"], forms: ["too noisy", "very noisy", "noisy", "too much noise", "noise", "too loud", "loud"], ex: ["At night it's too noisy.", "Nachts ist es zu laut."], n: "Ein Ort ist noisy, ein Geräusch ist loud." }
+  change_rooms: { t: "change rooms", pos: phrase, en: ["das Zimmer wechseln"], forms: ["change rooms", "change room", "change my room", "change the room", "move rooms", "another room", "a different room"], ex: ["I'd like to change rooms.", "Ich möchte das Zimmer wechseln."], n: "Man sagt change rooms, mit dem Plural." }
+  breakfast: { t: "breakfast", pos: noun, en: ["Frühstück"], forms: ["breakfast", "the breakfast", "for breakfast"], ex: ["Breakfast is at eight.", "Das Frühstück ist um acht."], n: "Meist ohne Artikel: breakfast is included, have breakfast, 'frühstücken'." }
+  check_out: { t: "check out", pos: phrase, en: ["auschecken", "das Zimmer räumen"], forms: ["check out", "check-out", "checkout", "leave the room", "vacate the room"], ex: ["I have to leave the room at ten.", "Ich muss das Zimmer um zehn räumen."], n: "Das Verb ist check out, getrennt geschrieben; das Nomen checkout. Check in ist 'einchecken'." }
+  late: { t: "late", pos: adjective, en: ["verspätet", "spät", "Verspätung"], forms: ["late", "is late", "delayed", "a delay", "delay", "running late"], ex: ["The bus is late.", "Der Bus hat Verspätung."], n: "'Der Zug hat zehn Minuten Verspätung' ist the train is ten minutes late." }
+  # used_to
+  as_a_child: { t: "as a child", pos: phrase, en: ["als Kind"], forms: ["as a child", "as a kid", "as a boy", "as a girl", "when I was little", "when I was a child", "when I was a kid", "when I was young", "when I was small", "when I was a boy", "when I was a girl", "in my childhood"], ex: ["As a child I lived in Bristol.", "Als Kind habe ich in Bristol gewohnt."], n: "'Als ich klein war' ist when I was little: when, nicht as, für eine Zeit in der Vergangenheit." }
+  i_used_to: { t: "I used to", pos: phrase, en: ["früher habe ich", "ich pflegte"], forms: ["I used to", "used to", "we used to", "I didn't use to", "I didnt use to"], ex: ["I used to walk to school.", "Früher bin ich zu Fuß zur Schule gegangen."], n: "used to + Infinitiv: was früher regelmäßig so war und heute nicht mehr. Die Verneinung ist didn't use to. Das Deutsche sagt es mit früher." }
+  i_lived: { t: "I lived", pos: phrase, en: ["ich habe gewohnt", "ich wohnte"], forms: ["I lived", "lived", "we lived", "I used to live", "we used to live"], ex: ["I used to live by the sea.", "Früher habe ich am Meer gewohnt."], n: "Live heißt wohnen und leben: I lived in London." }
+  i_had: { t: "I had", pos: phrase, en: ["ich hatte"], forms: ["I had", "had", "we had", "I used to have", "we used to have"], ex: ["I had a black cat.", "Ich hatte eine schwarze Katze."], n: "have – had, für alle Personen gleich." }
+  played: { t: "played", pos: verb, en: ["spielte", "habe gespielt"], forms: ["played", "I played", "we played", "used to play"], ex: ["I played in the square.", "Ich habe auf dem Platz gespielt."], n: "Sport ohne Artikel: play football; Instrumente mit the: play the piano." }
+  every_summer: { t: "every summer", pos: phrase, en: ["jeden Sommer"], forms: ["every summer", "every winter", "every Sunday", "every Saturday", "every weekend", "every week", "every year", "every holiday"], ex: ["Every summer we went to the mountains.", "Jeden Sommer sind wir in die Berge gefahren."], n: "every steht ohne Präposition und immer mit dem Singular: every year, every Sunday." }
+  i_liked: { t: "I liked", pos: phrase, en: ["ich mochte", "mir hat gefallen"], forms: ["I liked", "we liked", "I didn't like", "I didnt like", "I did not like", "I used to like", "I loved", "I hated"], ex: ["I liked playing football.", "Ich habe gern Fußball gespielt."], n: "like + -ing, um zu sagen, was man gern tat: I liked reading. 'I hated' ist 'ich habe ... gehasst'." }
+  there_used_to_be: { t: "there used to be", pos: phrase, en: ["früher gab es", "es gab"], forms: ["there used to be", "there was", "there were", "there was once"], ex: ["There was a café in the square.", "Auf dem Platz gab es ein Café."], n: "'Es gab' ist there was bei einem Ding, there were bei mehreren: there were lots of shops." }
+  it_used_to_be: { t: "it used to be", pos: phrase, en: ["es war früher", "es war"], forms: ["it used to be", "it was", "the town was", "the town used to be", "the city was", "the village was", "everything was"], ex: ["The town was very quiet.", "Die Stadt war sehr ruhig."], n: "Beschreibungen der Vergangenheit mit was oder used to be: the town was quiet." }
+  now: { t: "now", pos: adverb, en: ["jetzt", "heute", "inzwischen"], forms: ["now", "nowadays", "these days"], ex: ["Now I live in Berlin.", "Jetzt wohne ich in Berlin."], n: "'Nowadays' und 'these days' sind 'heutzutage'." }
+  no_longer: { t: "no longer", pos: phrase, en: ["nicht mehr"], forms: ["no longer", "not any more", "not anymore", "any more", "anymore"], ex: ["The bar is no longer there.", "Die Bar gibt es nicht mehr."], n: "Im Alltag meist not ... any more am Satzende: it isn't there any more. Amerikanisch zusammen: anymore." }
+  # future
+  i_will: { t: "I will", pos: phrase, en: ["ich werde"], forms: ["I will", "I'll", "we will", "we'll", "I shall", "we shall"], ex: ["Tomorrow I'll go to the doctor's.", "Morgen gehe ich zum Arzt."], n: "Falscher Freund: I will heißt 'ich werde', nicht 'ich will' (das ist I want). Gesprochen fast immer I'll." }
+  next_year: { t: "next year", pos: phrase, en: ["nächstes Jahr"], forms: ["next year", "the year after next", "in a year"], ex: ["Next year I'm changing jobs.", "Nächstes Jahr wechsle ich die Arbeit."], n: "Ohne Artikel und ohne Präposition: next year, nicht 'in the next year'." }
+  what_will_you_do: { t: "what will you do", pos: phrase, en: ["was wirst du machen"], forms: ["what will you do", "what'll you do", "what are you going to do", "what are you gonna do", "what will you be doing"], ex: ["What will you do tomorrow?", "Was machst du morgen?"] }
+  it_will_rain: { t: "it will rain", pos: phrase, en: ["es wird regnen"], forms: ["it will rain", "it'll rain", "itll rain", "it's going to rain", "it is going to rain", "its going to rain", "it will snow", "it'll snow", "it's going to snow", "it will be cold", "it'll be cold", "it will be hot", "it'll be hot", "it will be sunny", "it'll be sunny", "it's going to be cold", "it's going to be hot", "it's going to be sunny"], ex: ["It'll rain this evening.", "Heute Abend wird es regnen."], n: "Sieht man die Wolken schon, sagt man going to: look, it's going to rain." }
+  it_will_be: { t: "it will be", pos: phrase, en: ["es wird ... sein"], forms: ["it will be", "it'll be", "itll be", "it is going to be", "it's going to be", "its going to be", "will be"], ex: ["It'll be a lovely evening.", "Es wird ein schöner Abend."], n: "will be + Adjektiv oder Nomen: it'll be easy, it'll be a fine day." }
+  perhaps: { t: "perhaps", pos: adverb, en: ["vielleicht", "wahrscheinlich"], forms: ["perhaps", "maybe", "probably", "possibly"], ex: ["Perhaps I'll come too.", "Vielleicht komme ich auch."], n: "'Probably' ist 'wahrscheinlich' und steht nach will: I'll probably come, aber vor won't: I probably won't come." }
+  i_promise: { t: "I promise", pos: phrase, en: ["ich verspreche es", "versprochen"], forms: ["I promise", "I promise you", "promise", "promised"], ex: ["I promise you I'll come.", "Ich verspreche dir, dass ich komme."], n: "Danach steht oft will: I promise I'll write. Das that kann wegfallen." }
+  i_will_come_back: { t: "I'll come back", pos: phrase, en: ["ich komme zurück", "ich komme wieder"], forms: ["I'll come back", "I will come back", "Ill come back", "come back", "I'll be back", "I will be back", "Ill be back", "be back", "I'll return", "I will return"], ex: ["I'll come back next year.", "Ich komme nächstes Jahr wieder."], n: "'I'll be back' ist 'ich bin gleich wieder da' oder 'ich komme wieder'." }
+  i_will_write: { t: "I'll write", pos: phrase, en: ["ich schreibe dir", "ich werde schreiben"], forms: ["I'll write", "I will write", "Ill write", "write to you", "I'll text you", "I will text you", "I'll send you a message"], ex: ["I'll write to you from Berlin.", "Ich schreibe dir aus Berlin."], n: "write to someone: I'll write to you. 'Text' ist eine Nachricht aufs Handy schicken." }
+  i_will_call: { t: "I'll call", pos: phrase, en: ["ich rufe dich an"], forms: ["I'll call", "I will call", "Ill call", "I'll phone", "I will phone", "I'll ring", "I will ring", "I'll give you a ring", "I'll give you a call"], ex: ["I'll call you this evening.", "Ich rufe dich heute Abend an."], n: "Ohne Präposition: call you, nicht 'call to you'. 'Ring' ist britisch." }
+  i_wont_forget: { t: "I won't forget", pos: phrase, en: ["ich werde nicht vergessen", "ich vergesse nicht"], forms: ["I won't forget", "I wont forget", "I will not forget", "won't forget", "wont forget", "I'll never forget", "I will never forget", "Ill never forget", "never forget"], ex: ["I'll never forget this trip.", "Ich werde diese Reise nie vergessen."], n: "won't ist will not. 'Nie' ist never, vor dem Verb: I'll never forget." }
+  # work
+  what_do_you_do: { t: "what do you do", pos: phrase, en: ["was machst du beruflich", "was bist du von Beruf"], forms: ["what do you do", "what do you do for a living", "what's your job", "what is your job", "whats your job", "what job do you do", "what do you work as"], ex: ["And you, what do you do?", "Und du, was machst du beruflich?"], n: "Ohne weitere Angabe fragt what do you do? nach dem Beruf." }
+  i_work_as: { t: "I work as", pos: phrase, en: ["ich arbeite als"], forms: ["I work as", "work as", "I work as a", "I work as an"], ex: ["I work as a nurse.", "Ich arbeite als Krankenpflegerin."], n: "Nach as steht der Artikel: I work as a nurse, I work as an engineer." }
+  im_a_student: { t: "I'm a student", pos: phrase, en: ["ich bin Student", "ich bin Studentin"], forms: ["I'm a student", "I am a student", "Im a student", "a student", "a university student", "a pupil", "at university"], ex: ["I'm a student in Leipzig.", "Ich bin Studentin in Leipzig."], n: "Mit dem Artikel a, anders als im Deutschen. Ein Schüler ist britisch a pupil." }
+  teacher: { t: "teacher", pos: noun, en: ["Lehrer", "Lehrerin"], forms: ["teacher", "a teacher"], ex: ["My mother is a teacher.", "Meine Mutter ist Lehrerin."], n: "Ein Wort für Mann und Frau, und der Artikel a: she's a teacher." }
+  office_worker: { t: "office worker", pos: noun, en: ["Büroangestellter", "Büroangestellte", "Angestellter"], forms: ["office worker", "an office worker", "clerk", "a clerk", "employee", "an employee"], ex: ["I'm an office worker at a bank.", "Ich bin Angestellte bei einer Bank."], n: "Vor einem Vokal an: an office worker, an employee." }
+  cook: { t: "cook", pos: noun, en: ["Koch", "Köchin"], forms: ["cook", "a cook", "a chef", "the chef"], ex: ["My brother is a cook.", "Mein Bruder ist Koch."], n: "Falscher Freund: a chef ist ein Koch im Restaurant, nicht der Chef; der Chef ist the boss." }
+  nurse: { t: "nurse", pos: noun, en: ["Krankenpfleger", "Krankenpflegerin", "Krankenschwester"], forms: ["nurse", "a nurse"], ex: ["I've been a nurse for ten years.", "Ich bin seit zehn Jahren Krankenpfleger."], n: "Ein Wort für Mann und Frau." }
+  in_an_office: { t: "in an office", pos: phrase, en: ["in einem Büro", "im Büro"], forms: ["in an office", "in the office", "at the office", "office"], ex: ["Today I'm at the office.", "Heute bin ich im Büro."] }
+  at_a_school: { t: "at a school", pos: phrase, en: ["an einer Schule", "in einer Schule"], forms: ["at a school", "in a school", "at the school", "in the school", "at school"], ex: ["I work at a school.", "Ich arbeite an einer Schule."] }
+  in_a_shop: { t: "in a shop", pos: phrase, en: ["in einem Geschäft", "in einem Laden"], forms: ["in a shop", "in the shop", "at a shop", "in a store", "in a supermarket"], ex: ["I work in a shop in the centre.", "Ich arbeite in einem Geschäft im Zentrum."], n: "Britisch shop, amerikanisch store." }
+  from_home: { t: "from home", pos: phrase, en: ["von zu Hause", "im Homeoffice"], forms: ["from home", "at home", "work from home"], ex: ["On Fridays I work from home.", "Freitags arbeite ich von zu Hause."], n: "'Homeoffice' ist kein englisches Wort: man sagt I work from home." }
+  i_start: { t: "I start", pos: phrase, en: ["ich fange an", "ich beginne"], forms: ["I start", "I start work", "start work", "I begin", "I start at"], ex: ["I start at half past eight.", "Ich fange um halb neun an."], n: "Vorsicht: half past eight ist halb neun. Englisch zählt die halbe Stunde nach der vollen." }
+  i_finish: { t: "I finish", pos: phrase, en: ["ich höre auf", "ich habe Feierabend"], forms: ["I finish", "I finish work", "finish work", "I stop work", "I stop working", "I get off work", "I leave work"], ex: ["I finish at six.", "Ich höre um sechs auf."], n: "Ein Wort für Feierabend gibt es nicht: I finish work at five." }
+  my_job: { t: "my job", pos: phrase, en: ["meine Arbeit", "mein Beruf"], forms: ["my job", "my work"], ex: ["I like my job very much.", "Meine Arbeit gefällt mir sehr."], n: "Job ist zählbar (a job), work nicht: a lot of work." }
+  become: { t: "become", pos: verb, en: ["werden"], forms: ["become", "to become", "I'd like to be", "Id like to be", "I would like to be", "I want to be", "I'd love to be"], ex: ["I'd like to become a cook.", "Ich möchte Koch werden."], n: "Falscher Freund: become heißt werden, nicht bekommen (das ist get). Für einen Berufswunsch sagt man meist I'd like to be a doctor." }
+  because: { t: "because", pos: conjunction, en: ["weil", "denn"], forms: ["because", "cos", "'cause"], ex: ["I'm staying at home because I'm tired.", "Ich bleibe zu Hause, weil ich müde bin."], n: "Nach because bleibt die Wortstellung normal: because it is interesting (anders als nach weil)." }
+  interesting: { t: "interesting", pos: adjective, en: ["interessant"], forms: ["interesting", "very interesting"], ex: ["It's very interesting.", "Das ist sehr interessant."], n: "Die Betonung liegt vorn: IN-tres-ting." }
+  useful: { t: "useful", pos: adjective, en: ["nützlich", "sinnvoll"], forms: ["useful", "very useful", "worthwhile"], ex: ["It's a useful job.", "Das ist eine nützliche Arbeit."], n: "'Worthwhile' ist 'sinnvoll', 'lohnend'." }
+  well_paid: { t: "well paid", pos: phrase, en: ["gut bezahlt"], forms: ["well paid", "well-paid", "pays well", "it pays well", "good money", "good pay"], ex: ["The job isn't well paid.", "Die Arbeit ist nicht gut bezahlt."], n: "Vor einem Nomen mit Bindestrich: a well-paid job." }
+  what_did_you_want_to_be: { t: "what did you want to be", pos: phrase, en: ["was wolltest du werden"], forms: ["what did you want to be", "what did you want to become", "what did you want to do", "what did you wanna be"], ex: ["What did you want to be when you were little?", "Was wolltest du als Kind werden?"], n: "Frage im Simple Past mit did und dem Infinitiv want." }

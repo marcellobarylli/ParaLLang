@@ -90,7 +90,7 @@ function TitleLanguage({ state, disabled }) {
   const changeable = freshGame && Array.isArray(languages) && languages.length > 1;
   return (
     <p className="title-language">
-      Learning {language.name}
+      Learning {language.name}{language.source && language.source.code !== 'en' ? ` from ${language.source.name}` : ''}
       {changeable && <button type="button" className="secondary-button" disabled={disabled} onClick={state.changeLanguage}>Change</button>}
     </p>
   );
@@ -121,6 +121,32 @@ function TitleLanguageChoice({ state }) {
   );
 }
 
+// 2026-12-07 (the owner): after the language to learn, the language the player already speaks better, from those
+// the server offers (English, German). One the chosen language cannot be learned from (German from German, English
+// from English) is shown greyed out, with no word of why.
+const SOURCE_NAMES = Object.freeze({ en: 'English', de: 'Deutsch' });
+function TitleSourceChoice({ state }) {
+  const { languages, sourceLanguages, pendingLanguage } = state;
+  const [busy, setBusy] = useState(null);
+  const playable = languages?.find((entry) => entry.code === (pendingLanguage ?? state.language?.code))?.sources ?? ['en'];
+  const choose = async (code) => {
+    setBusy(code);
+    const moved = await state.chooseSource(code);
+    if (!moved) setBusy(null);
+  };
+  return (
+    <fieldset className="title-level title-language-choice" aria-label="Language you speak" disabled={busy !== null}>
+      <legend>Which language do you already speak better?</legend>
+      <div className="title-languages">
+        {sourceLanguages.map((entry) => (
+          <button key={entry.code} type="button" className={entry.code === busy ? 'secondary-button chosen' : 'secondary-button'} lang={entry.tag}
+            disabled={!playable.includes(entry.code)} onClick={() => choose(entry.code)}>{SOURCE_NAMES[entry.code] ?? entry.name}</button>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
 // Round 216: a new game asks the learner's level before the journey: it sets the share of the language the
 // characters speak (Settings can still move it).
 function TitleLevel({ state, disabled }) {
@@ -131,7 +157,7 @@ function TitleLevel({ state, disabled }) {
       {LEVELS.map((entry) => (
         <label key={entry.id} className={entry.id === picked ? 'chosen' : undefined}>
           <input type="radio" name="title-level" checked={entry.id === picked} onChange={() => state.setLevel(entry.id)} />
-          <span>{entry.label}<small>{entry.note}</small></span>
+          <span>{entry.label}<small>{entry.note.replace('English', state.language?.source?.name ?? 'English')}</small></span>
         </label>
       ))}
     </fieldset>
@@ -162,6 +188,10 @@ function TitleScreen({ state, gate = 'open' }) {
   const languagesKnown = Array.isArray(state.languages);
   const askLanguage = state.freshGame && !state.languageSaid
     && (languagesKnown ? state.languages.length > 1 : ['idle', 'connecting'].includes(connection));
+  // 2026-12-07: then the player's own language, when the server offers more than English and it is not yet said (a
+  // new game made in Save slots has its language but not this).
+  const askSource = state.freshGame && Boolean(state.sourceLanguages?.length) && !state.sourceSaid
+    && Boolean(state.pendingLanguage || (state.languageSaid && state.language));
   const label = journeyStarting ? (connection === 'ready' ? 'Setting out…' : 'Waking the server…') : TITLE_PLAY;
   if (gate !== 'open') {
     return (
@@ -174,7 +204,7 @@ function TitleScreen({ state, gate = 'open' }) {
   return (
     <section className="title-screen title-open" aria-label={TITLE_NAME} data-connection={connection}>
       <h1>{TITLE_NAME}</h1>
-      {askLanguage ? <TitleLanguageChoice state={state} /> : (
+      {askSource ? <TitleSourceChoice state={state} /> : askLanguage ? <TitleLanguageChoice state={state} /> : (
         <>
           {state.freshGame && <TitleLevel state={state} disabled={journeyStarting} />}
           {state.freshGame && !needsLevel && <ClassChoice picked={classEntry(state.heroClass).id} onPick={state.setHeroClass} disabled={journeyStarting} />}

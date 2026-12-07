@@ -1,0 +1,177 @@
+# Round 011: The Cracked Fountain (backlog A5). Flick the Letharger distracts the player with riddles; the player
+# takes control: tells it to stop, tells it which way to go, and insists on now rather than later.
+# Round 050 (backlog G5): a fourth objective between direction and now, telling Flick the time.
+# 2026-12-07: the English version, written by Claude from the Italian file and glossed in German (the player speaks
+# German); not read by a native speaker. The jingle is "Later, later, tomorrow!". The time objective names the words
+# of this pack's fountain file (o'clock, half past, quarter past and to, midday, midnight) and, as the German pack
+# does (round 240), the hours two to twelve of flick_party.yaml with the Butcher's three, so a bare hour (it's ten)
+# passes too; the Rift's Errata lists the hours of Flick's file as ambient vocabulary.
+id: cracked_fountain_letharger
+character: characters/enemies/letharger_flick.yaml
+location: cracked_fountain
+type: dialogue
+initial_prompt_template: encounter/greeting.txt
+turn_prompt_template: encounter/dialogue_turn.txt
+defeat_condition:
+  type: comprehension_and_response
+  description: "Player tells Flick to stop, tells it which way to go, tells it the time and insists on now, all in English"
+max_turns: 20
+resolved_message: "Flick hält fast eine ganze Sekunde lang still, zeigt in die Richtung, die du ihm genannt hast, und ist verschwunden, bevor du es richtig ansehen kannst. Am Brunnen ist es ruhiger geworden, und der Jingle hat deinen Kopf fast verlassen."
+# Round 025 (backlog B3): a containment notice for the Fountain's infohazard, Flick's jingle.
+companion_briefing:
+  - "Eindämmungshinweis, The Cracked Fountain: ein Brainrot-Stamm. Schaden: gering. Virulenz: sehr hoch."
+  - "Vektor: ein Jingle. Er wirkt nur bei denen, die ihn verstehen. Falls du ihn verstanden hast: Glückwunsch."
+  - "Eindämmungsverfahren: nicht mitsummen."
+escalation:
+  target_ratio_increase_per_turn: 0.05
+# Round 028 (backlog B4): the Spellbook's containment file for the Fountain's infohazard (LORE.md: properties
+# Virulence, Harm, Incubation, Vector, Containment, in the deadpan SCP voice). Shown once the Fountain is visited.
+# 2026-12-07: the file is in German; its name is the jingle itself, in English, as the Italian and German files name
+# it in their own language.
+containment_file:
+  designation: "CM-001"
+  name: "Later, later, tomorrow!"
+  class: "Brainrot (leicht)"
+  virulence: "Sehr hoch. Er springt schneller von Wirt zu Wirt, als man ihn zu den Akten legen kann."
+  harm: "Gering. Wirte schieben Dinge auf, angefangen mit dem Lesen dieser Akte."
+  incubation: "Sofort, sobald man ihn versteht. Zuhörer, die ihn nicht verstehen, bleiben verschont und sind darüber leicht selbstgefällig."
+  vector: "Gesang: ein Jingle aus drei Wörtern, den Flick der Letharger am Ende jedes Satzes summt."
+  containment: "Nicht mitsummen. Niemandem übersetzen, der nicht danach gefragt hat. Setzt das Summen ein: das erledigen, was man gerade aufschiebt."
+  notes:
+    - "Sichergestellt am Cracked Fountain, auf dessen Schild PLEASE DO NOT HUM steht: bitte nicht summen."
+    - "Muttersprachler der Sprache dieses Reiches sind immun. Der Verfasser dieser Akte ist es nicht."
+  # Round 111 (backlog B8): the companion's redaction (LORE.md, Infohazards, "Gameplay hooks"). Read anyway, it costs
+  # a hint per objective in the next conversation finished. The text holds no answer (server test). Authored, not
+  # generated; pending a native speaker's review.
+  # 2026-12-07: the English verse avoids the words of the pack's objective targets known when it was written (again,
+  # once more, still, stop, now, later, tomorrow, alone, here, help, top, the numbers) and the small words of their
+  # phrases (the, and, this): it comes back before dawn on a passer-by's lips (not that same night on a stranger's:
+  # stra- is straight's stem), and it only comes back.
+  annex:
+    id: "cm001_second_verse"
+    title: "Anhang A: die zweite Strophe"
+    redaction: "Deine Begleitung hat jede Zeile davon geschwärzt. „Vertrau mir. Wenn du das liest, brauche ich eine Weile, um darüber hinwegzukommen: ein Hinweis weniger für jedes Ziel des nächsten Gesprächs, das du beendest.“"
+    text: "Second verse, never to be sung. Whoever reads it hums it; whoever hums it teaches it; whoever teaches it forgets it, yet before dawn finds it on a passer-by's lips. No ending: it only comes back."
+    translation: "Zweite Strophe, niemals zu singen. Wer sie liest, summt sie; wer sie summt, bringt sie anderen bei; wer sie anderen beibringt, vergisst sie und findet sie doch vor dem Morgengrauen auf den Lippen eines Passanten. Kein Ende: Sie kommt bloß zurück."
+    glossary:
+      - { word: "verse", meaning: "Strophe" }
+      - { word: "never to be sung", meaning: "niemals zu singen" }
+      - { word: "whoever reads it", meaning: "wer sie liest" }
+      - { word: "hums it", meaning: "summt sie" }
+      - { word: "teaches it", meaning: "bringt sie (anderen) bei" }
+      - { word: "forgets it", meaning: "vergisst sie" }
+      - { word: "yet", meaning: "doch, dennoch" }
+      - { word: "before dawn", meaning: "vor dem Morgengrauen" }
+      - { word: "a passer-by's lips", meaning: "die Lippen eines Passanten" }
+      - { word: "comes back", meaning: "kommt zurück" }
+    exposure_note: "Expositionsprotokoll: vollständig gelesen vom Träger dieses Zauberbuchs, der in die Liste der Wirte aufgenommen wurde. Die Eindämmung des Lesers steht noch aus."
+objectives:
+  - id: stop
+    prompt: "Flick hält keinen Moment still. Sag ihm auf Englisch, es soll stehen bleiben."
+    intent: "The player tells Flick to stop or keep still, as a command in English."
+    target_vocabulary_ids: ["stop", "keep_still", "thats_enough"]
+    required_target_groups:
+      - ["stop", "keep_still", "thats_enough"]
+    grammar_constraints:
+      - "The player's own command to stop, keep still or that's enough, in English."
+      - "Other commands (look, listen) do not pass; reject quotations, remarks about Flick and German-only commands."
+    accepted_examples:
+      - "Stop!"
+      - "That's enough, Flick!"
+      - "Keep still, please."
+    negative_examples:
+      - text: "Look!"
+        reason: "A command, but it tells Flick to look, not to stop."
+      - text: "Hör auf, Flick!"
+        reason: "German-only; it does not use the English word."
+      - text: "Flick never says that's enough."
+        reason: "A remark about Flick is not the player's own command."
+    reference_meaning: "The player commands Flick to stop moving."
+    hint_limit: 2
+    next_objective: direction
+    assessment_reference_ids: ["cambridge-stop", "cambridge-keep-still", "cambridge-thats-enough"]
+  - id: direction
+    prompt: "Flick hat sich schon wieder verirrt. Sag ihm auf Englisch, in welche Richtung es gehen soll."
+    intent: "The player tells Flick a direction to go: left, right or straight on, in English."
+    target_vocabulary_ids: ["right", "left", "straight_on"]
+    required_target_groups:
+      - ["right", "left", "straight_on"]
+    grammar_constraints:
+      - "The player's own direction for Flick, in English; any of left, right or straight on (straight ahead) passes."
+      - "Reject a question back, quotations and German-only directions."
+    accepted_examples:
+      - "Left!"
+      - "Go right."
+      - "Straight on, Flick."
+    negative_examples:
+      - text: "Links."
+        reason: "German-only; it does not use the English word."
+      - text: "Left or right?"
+        reason: "A question back is not a direction for Flick."
+    reference_meaning: "The player gives Flick a direction."
+    hint_limit: 2
+    next_objective: time
+    assessment_reference_ids: ["cambridge-right", "cambridge-left", "cambridge-straight"]
+  - id: time
+    prompt: "Flick schwört, es sei noch viel zu früh, um irgendetwas zu tun. Sag ihm auf Englisch, wie spät es ist."
+    intent: "The fountain's clock stopped long ago, and Flick insists it is always far too early to do anything. The player tells Flick what time it is now, in English: an hour, or midday, or midnight. Flick may ask what time it is, but never says a time itself."
+    target_vocabulary_ids: ["o_clock", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "half_past", "quarter_past", "midday", "midnight"]
+    required_target_groups:
+      - ["o_clock", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "half_past", "quarter_past", "midday", "midnight"]
+    grammar_constraints:
+      - "The player's own statement of the current time, in English, with one of: an hour, with or without o'clock (it's three, it's three o'clock), half past an hour (half past three), quarter past or quarter to an hour, with or without a (a quarter to four), midday or noon, midnight. The hour is an English number word or digits; a clear hour with a slip (it three o'clock, it's three o'clocks, half past of three) passes, and the feedback may name the slip in English."
+      - "Fails: now without a time (that is the next objective), a question back, scheduling something for a time instead of saying what time it is, o'clock or half past without an hour, an impossible hour, a German number, quotations and German-only times."
+    accepted_examples:
+      - "It's three o'clock."
+      - "It's one o'clock, Flick."
+      - "It's midday!"
+      - "It's half past ten."
+      - "It's a quarter to four."
+      - "It's seven, Flick."
+    negative_examples:
+      - text: "Now!"
+        reason: "It says now, not what time it is."
+      - text: "What time is it?"
+        reason: "A question back is not the time."
+      - text: "Is it three o'clock?"
+        reason: "A question back, even with a time in it, is not telling Flick the time."
+      - text: "I'll do it at midday."
+        reason: "It schedules something for midday; it does not say what time it is now."
+      - text: "It's drei o'clock."
+        reason: "The hour is a German number."
+      - text: "It's o'clock."
+        reason: "o'clock alone gives no hour."
+      - text: "Es ist drei Uhr."
+        reason: "German-only; the time must be in English."
+    reference_meaning: "The player tells Flick what time it is."
+    hint_limit: 2
+    next_objective: now
+    assessment_reference_ids: ["cambridge-o-clock", "cambridge-half-past", "cambridge-quarter-past", "cambridge-midday", "cambridge-midnight"]
+  - id: now
+    prompt: "Flick meint, das hat Zeit bis später. Bestehe auf Englisch darauf, dass es jetzt passiert."
+    intent: "The player refuses to put it off and says now, in English. Flick keeps humming its jingle, \"Later, later, tomorrow!\", a mild brainrot infohazard that makes listeners put things off. Repeating the jingle or agreeing to later does not pass; a refusal that names later or tomorrow and insists on now passes."
+    target_vocabulary_ids: ["now", "immediately"]
+    required_target_groups:
+      - ["now", "immediately"]
+    grammar_constraints:
+      - "The player's own insistence on now, in English."
+      - "Agreeing to later or tomorrow does not pass; reject quotations and German-only answers."
+    accepted_examples:
+      - "No, now!"
+      - "Right now, Flick."
+      - "Now, not tomorrow."
+    negative_examples:
+      - text: "Tomorrow."
+        reason: "It agrees to put it off until tomorrow, which is what Flick wants."
+      - text: "Okay, later."
+        reason: "It agrees to later."
+      - text: "Jetzt!"
+        reason: "German-only; it does not use the English word."
+      - text: "Later, later, tomorrow!"
+        reason: "Humming Flick's jingle back puts it off; it does not insist on now."
+      - text: "What time is it now?"
+        reason: "It asks the time; here now does not insist on doing it now."
+    reference_meaning: "The player insists on doing it now."
+    hint_limit: 2
+    next_objective: null
+    assessment_reference_ids: ["cambridge-now", "cambridge-immediately"]

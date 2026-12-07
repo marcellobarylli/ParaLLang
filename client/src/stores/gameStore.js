@@ -2,7 +2,8 @@ import { create } from 'zustand';
 import { createLearningApi } from '../api/encounter.js';
 import { loadSettings, saveSettings as persistSettings, settingsProblem, SAME_ORIGIN_API } from '../api/settings.js';
 import { CLASSES, DEFAULT_CLASS, LEVELS, clampImmersion, clampVolume, VOLUME_DEFAULTS, immersionOf, loadDisplay, saveDisplay, styleHeader, volumesOf, waitModeOf } from '../display.js';
-import { CLASS_KEY, LANGUAGE_KEY, LANGUAGE_SAID_KEY, LEVEL_KEY, NEW_GAME_KEY, SHARE_KEY, SLOT_COUNT, chooseSlot, clearSlot, currentSlot, learnerOf, setSlotLanguage, slotSummaries, slottedStorage } from '../slots.js';
+import { setNarratorLanguage } from '../speech.js';
+import { CLASS_KEY, LANGUAGE_KEY, LANGUAGE_SAID_KEY, SOURCE_KEY, SOURCE_SAID_KEY, LEVEL_KEY, NEW_GAME_KEY, SHARE_KEY, SLOT_COUNT, chooseSlot, clearSlot, currentSlot, learnerOf, setSlotLanguage, slotSummaries, slottedStorage } from '../slots.js';
 import { unexploredSites } from '../dungeonModel.js';
 import { spellbookWords } from '../wordPop.js';
 export const POP_SEEN_KEY = 'parallang.popSeen'; // round 232: Word Pop's stack, per save slot
@@ -140,7 +141,7 @@ export function createGameStore({ api: givenApi, storage: baseStorage = browserS
     // cannot be had back, so the page says what happened and starts a new one, instead of leaving a dead conversation
     // on the screen. (The code is for a server that sends one; today's sends only the message.)
     const isLostLearner = (error) => error?.code === 'UNKNOWN_LEARNER' || /unknown learner id/i.test(error?.message ?? '');
-    const rawApi = givenApi ?? createLearningApi({ getSettings: () => get().settings, getLanguage: () => readSlot(LANGUAGE_KEY), getStyle: () => styleHeader(get().display) });
+    const rawApi = givenApi ?? createLearningApi({ getSettings: () => get().settings, getLanguage: () => readSlot(LANGUAGE_KEY), getSource: () => readSlot(SOURCE_KEY), getStyle: () => styleHeader(get().display) });
     const api = new Proxy(rawApi, {
       get(target, key) {
         const call = target[key];
@@ -174,11 +175,37 @@ export function createGameStore({ api: givenApi, storage: baseStorage = browserS
     };
     // Round 181: the languages the server plays, for the title of a new game and the Save slots' new games. A server
     // before round 181 lists none, and the choice is not offered.
+    // Round 181: a new game played in `code` (and, from 2026-12-07, from `source`, the player's own language; null
+    // keeps the slot's). The language and source the game already has are chosen in place: the title goes on to the
+    // level, with no reload. Otherwise the empty learner the page made on load is removed from the server (in its own
+    // language), and the page reloads into a new game in the language chosen.
+    const startIn = async (code, source) => {
+      if (!code) return false;
+      const sameSource = source === null || (source || 'en') === (readSlot(SOURCE_KEY) || 'en');
+      if (code === (get().language?.code ?? readSlot(LANGUAGE_KEY)) && sameSource) {
+        try { storage?.setItem?.(LANGUAGE_SAID_KEY, '1'); if (source !== null) storage?.setItem?.(SOURCE_SAID_KEY, '1'); } catch { /* private mode: asked again after a reload */ }
+        set({ languageSaid: true, pendingLanguage: null, ...(source !== null ? { sourceSaid: true } : {}) });
+        return false;
+      }
+      const id = readSlot(LEARNER_KEY);
+      if (id && rawApi.deleteLearner) { try { await rawApi.deleteLearner(id); } catch { /* an empty save left on the server */ } }
+      const said = [LEVEL_KEY, SHARE_KEY, CLASS_KEY].map((key) => [key, readSlot(key)]); // round 218: the level said stays (and the class)
+      const keptSource = source ?? undefined;
+      clearSlot(baseStorage, slot, { current: true });
+      setSlotLanguage(baseStorage, slot, code, keptSource);
+      for (const [key, value] of said) if (value) { try { storage?.setItem?.(key, value); } catch { /* private mode */ } }
+      reload();
+      return true;
+    };
     let languagesRead = null;
     const readLanguages = () => {
       if (languagesRead || !rawApi.getHealth) return languagesRead;
       languagesRead = rawApi.getHealth()
-        .then((health) => { if (Array.isArray(health?.languages)) set({ languages: health.languages }); })
+        .then((health) => {
+          if (!Array.isArray(health?.languages)) return;
+          // 2026-12-07: the player's own languages, when the server offers more than English.
+          set({ languages: health.languages, sourceLanguages: Array.isArray(health.sourceLanguages) && health.sourceLanguages.length ? health.sourceLanguages : null });
+        })
         .catch(() => {})
         .finally(() => { if (!get().languages) languagesRead = null; });
       return languagesRead;
@@ -357,6 +384,11 @@ export function createGameStore({ api: givenApi, storage: baseStorage = browserS
       language: null,
       // Round 181: the languages the server plays ({ code, name, tag }), from its health check; null until read.
       languages: null,
+      // 2026-12-07 (the owner): the player's own languages the server offers ({ code, name, tag }), or null for English
+      // alone; and the language a new game's title has just been told, while it asks the player's own language.
+      sourceLanguages: null,
+      pendingLanguage: null,
+      sourceSaid: !freshGame || readSlot(SOURCE_SAID_KEY) === '1',
       freshGame,
       // Whether a new game's language has been chosen: its title asks the language first, then the level.
       languageSaid: !freshGame || readSlot(LANGUAGE_SAID_KEY) === '1',
@@ -445,27 +477,23 @@ export function createGameStore({ api: givenApi, storage: baseStorage = browserS
       // Round 181: on the title of a new game, the language it is played in. The empty learner the page made on load
       // is removed from the server (in its own language), and the page reloads into a new game in the language chosen.
       // The language the game already has is chosen in place: the title goes on to the level, with no reload.
+      // 2026-12-07 (the owner): with more than one language of the player's own on offer, the title asks it next
+      // (chooseSource) and the game is made once both are said.
       chooseLanguage: async (code) => {
         if (!get().freshGame || !code) return false;
-        if (code === (get().language?.code ?? readSlot(LANGUAGE_KEY))) {
-          try { storage?.setItem?.(LANGUAGE_SAID_KEY, '1'); } catch { /* private mode: asked again after a reload */ }
-          set({ languageSaid: true });
-          return false;
-        }
-        const id = readSlot(LEARNER_KEY);
-        if (id && rawApi.deleteLearner) { try { await rawApi.deleteLearner(id); } catch { /* an empty save left on the server */ } }
-        const said = [LEVEL_KEY, SHARE_KEY, CLASS_KEY].map((key) => [key, readSlot(key)]); // round 218: the level said stays (and the class)
-        clearSlot(baseStorage, slot, { current: true });
-        setSlotLanguage(baseStorage, slot, code);
-        for (const [key, value] of said) if (value) { try { storage?.setItem?.(key, value); } catch { /* private mode */ } }
-        reload();
-        return true;
+        if (get().sourceLanguages?.length) { set({ pendingLanguage: code }); return false; }
+        return startIn(code, null);
+      },
+      chooseSource: async (source) => {
+        const { freshGame, pendingLanguage, language } = get();
+        if (!freshGame || !source) return false;
+        return startIn(pendingLanguage ?? language?.code ?? readSlot(LANGUAGE_KEY), source);
       },
       // Back from a new game's level to its language.
       changeLanguage: () => {
         if (!get().freshGame) return;
-        try { storage?.removeItem?.(LANGUAGE_SAID_KEY); } catch { /* private mode */ }
-        set({ languageSaid: false });
+        try { storage?.removeItem?.(LANGUAGE_SAID_KEY); storage?.removeItem?.(SOURCE_SAID_KEY); } catch { /* private mode */ }
+        set({ languageSaid: false, sourceSaid: false, pendingLanguage: null });
       },
       setDraft: (draft) => set({ draft }),
       clearError: () => set({ error: null }),
@@ -492,6 +520,7 @@ export function createGameStore({ api: givenApi, storage: baseStorage = browserS
             // Round 181: the slot remembers the language its game is in, so a change of the server's default leaves it.
             if (identity.language?.code && !readSlot(LANGUAGE_KEY)) { try { storage?.setItem?.(LANGUAGE_KEY, identity.language.code); } catch { /* private mode */ } }
             if (Array.isArray(identity.languages)) set({ languages: identity.languages });
+            setNarratorLanguage(identity.language?.source?.code ?? 'en'); // 2026-12-07: German narration, a German storyteller
             // Round 144: the server did not know this learner and has made an empty save for the id. If this browser
             // keeps a copy of that learner's save, it goes back in its place.
             const copy = readBackup();
@@ -933,7 +962,7 @@ export function createGameStore({ api: givenApi, storage: baseStorage = browserS
         if (unused && rawApi.deleteLearner) { try { await rawApi.deleteLearner(unused); } catch { /* an empty save left on the server */ } }
         clearSlot(baseStorage, target, { current: true });
         const into = slottedStorage(baseStorage, target);
-        const kept = { [LEARNER_KEY]: run.learnerId, [LANGUAGE_KEY]: run.language, [LANGUAGE_SAID_KEY]: '1', [LEVEL_KEY]: run.slot?.level, [CLASS_KEY]: run.slot?.heroClass, [SHARE_KEY]: run.slot?.share, [PLACE_KEY]: run.slot?.placeId, [BACKUP_KEY]: run.copy ? JSON.stringify(run.copy) : null };
+        const kept = { [LEARNER_KEY]: run.learnerId, [LANGUAGE_KEY]: run.language, [SOURCE_KEY]: run.source ?? null, [LANGUAGE_SAID_KEY]: '1', [SOURCE_SAID_KEY]: '1', [LEVEL_KEY]: run.slot?.level, [CLASS_KEY]: run.slot?.heroClass, [SHARE_KEY]: run.slot?.share, [PLACE_KEY]: run.slot?.placeId, [BACKUP_KEY]: run.copy ? JSON.stringify(run.copy) : null };
         for (const [key, value] of Object.entries(kept)) if (value) { try { into?.setItem?.(key, value); } catch { /* private mode, or no room for the copy */ } }
         chooseSlot(baseStorage, target);
         reload();

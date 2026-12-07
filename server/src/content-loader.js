@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { normalizeAnswer } from './language-engine.js';
 import { loadCurriculum } from './road/curriculum.js';
 import { truthIds } from './narration.js';
+import { loadGlossary, rulesFor, sourceLanguage, sourcesForPack, swapDocument } from './source-language.js';
 
 const defaultContentDir = resolve(import.meta.dirname, '..', '..', 'content');
 export const DEFAULT_LANGUAGE = 'it';
@@ -16,6 +17,9 @@ const languageSchema = z.object({
   // Round 223: how the language is written in the game when that is not its own script (Japanese in rōmaji, Chinese
   // in pinyin). Every prompt that writes or grades the language carries it as a rule.
   writing: z.string().min(1).optional(),
+  // 2026-12-07 (the owner): the language the pack's glosses and the lines shown beside the target are written in. A
+  // pack without one is glossed in English; the English pack is glossed in German, and is played from German only.
+  glosses: z.enum(['en', 'de']).optional(),
   default_encounter: z.string().min(1),
   // Round 255: the follower of the void's authored closing lines at the A2 to B1 stitching, in this language with an
   // English translation: `follow` ends the conversation on the surface, `stitching` the one under the ground.
@@ -353,13 +357,19 @@ const connectionsSchema = z.object({
   paths: z.array(z.tuple([locationIdSchema, locationIdSchema])).min(1),
 }).strict();
 
+// 2026-12-07: while a game in another source language than English is loaded, the lines shown beside the target are
+// swapped for that language's as each file is read (source-language.js). loadGameContent is synchronous, so the swap
+// in force is kept here for the length of one load.
+let swap = null;
 function parseYaml(contentDir, relativePath) {
   const fullPath = resolve(contentDir, relativePath);
+  let document;
   try {
-    return yaml.load(readFileSync(fullPath, 'utf8'));
+    document = yaml.load(readFileSync(fullPath, 'utf8'));
   } catch (error) {
     throw new Error(`Unable to load content/${relativePath}: ${error.message}`);
   }
+  return swap ? swapDocument(document, rulesFor(relativePath, swap), swap.glossary) : document;
 }
 
 function unique(values, label) {
@@ -375,14 +385,39 @@ export function availableLanguages(contentDir = defaultContentDir) {
     .sort();
 }
 
-export function loadGameContent({ contentDir = defaultContentDir, language: code = DEFAULT_LANGUAGE } = {}) {
+// A pack's language.yaml alone (its code, name, tag and `glosses`), without loading the pack.
+export function readLanguage({ contentDir = defaultContentDir, language: code = DEFAULT_LANGUAGE } = {}) {
+  return languageSchema.parse(parseYaml(contentDir, `languages/${code}/language.yaml`));
+}
+
+// 2026-12-07 (the owner): `source` is the player's own language (source-language.js): English by default, or the
+// pack's own glossing language for a pack glossed in another (the English pack, in German). A source the pack cannot
+// be played from is refused.
+export function loadGameContent({ contentDir = defaultContentDir, language: code = DEFAULT_LANGUAGE, source: sourceCode = null } = {}) {
   const available = availableLanguages(contentDir);
   if (!available.includes(code)) {
     throw new Error(`Unknown target language: ${code}. Available: ${available.join(', ')}`);
   }
   const pack = `languages/${code}`;
-  const { default_encounter: defaultEncounterId, follower_lines: followerLines = null, ...language } = languageSchema.parse(parseYaml(contentDir, `${pack}/language.yaml`)); // round 255: `followerLines` apart
-  if (language.code !== code) throw new Error(`content/${pack}/language.yaml must declare code ${code}`);
+  const declared = languageSchema.parse(parseYaml(contentDir, `${pack}/language.yaml`));
+  const sources = sourcesForPack(declared);
+  const chosen = sourceCode ?? sources[0];
+  if (!sources.includes(chosen)) throw new Error(`The ${declared.name} pack cannot be played from ${sourceLanguage(chosen)?.name ?? chosen}. It is played from: ${sources.join(', ')}`);
+  const glossary = loadGlossary(contentDir, chosen);
+  const outer = swap;
+  swap = glossary ? { source: chosen, glosses: declared.glosses ?? 'en', glossary } : null;
+  try {
+    return loadGameContentIn({ contentDir, code, pack, source: Object.freeze({ ...sourceLanguage(chosen) }), swapping: swap });
+  } finally {
+    swap = outer;
+  }
+}
+
+function loadGameContentIn({ contentDir, code, pack, source, swapping }) {
+  const { default_encounter: defaultEncounterId, follower_lines: followerLines = null, ...declared } = languageSchema.parse(parseYaml(contentDir, `${pack}/language.yaml`)); // round 255: `followerLines` apart
+  if (declared.code !== code) throw new Error(`content/${pack}/language.yaml must declare code ${code}`);
+  // The language object every prompt is given carries the player's own language (`source`) with it.
+  const language = { ...declared, source };
   const styleGuide = styleGuideSchema.parse(parseYaml(contentDir, 'narration/style_guide.yaml'));
   const allPassages = existsSync(resolve(contentDir, 'narration/passages.yaml'))
     ? passagesSchema.parse(parseYaml(contentDir, 'narration/passages.yaml')).passages.map((passage) => Object.freeze(passage)) : [];
@@ -484,10 +519,11 @@ export function loadGameContent({ contentDir = defaultContentDir, language: code
     // on the road (most of the tests) need not spend. server.js reads it at start, so a content error stops the
     // server there, as every other content error does.
     get curriculum() {
-      if (curriculum === undefined) curriculum = loadCurriculum({ contentDir, language });
+      if (curriculum === undefined) curriculum = loadCurriculum({ contentDir, language, swapping });
       return curriculum;
     },
     defaultEncounterId,
+    source, // 2026-12-07: the player's own language ({ code, name, tag })
     followerLines: followerLines ? Object.freeze(followerLines) : null, // round 255
     // The default encounter, for callers that know only one (the web client's start, verify:cli).
     encounter, character,

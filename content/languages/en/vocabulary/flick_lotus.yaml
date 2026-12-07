@@ -1,0 +1,32 @@
+# 2026-12-07: the English version, written by Claude from the Italian file and glossed in German (the player speaks
+# German); not read by a native speaker. Courage takes be brave and chin up as forms, the usual English
+# encouragements; no bare brave (also a German word, brave Kinder).
+version: flick-lotus-en-v1
+references:
+  - id: cambridge-wake-up
+    title: "Cambridge Dictionary: wake up"
+    url: "https://dictionary.cambridge.org/dictionary/english/wake-up"
+  - id: cambridge-courage
+    title: "Cambridge Dictionary: courage"
+    url: "https://dictionary.cambridge.org/dictionary/english/courage"
+entries:
+  - id: wake_up
+    kind: phrase
+    target: "wake up"
+    part_of_speech: verb_phrase
+    accepted_translations: ["wach auf", "aufwachen"]
+    surface_variants: ["wake up", "wakey wakey", "rise and shine"]
+    accent_insensitive: false
+    example: { target: "Wake up, Flick!", english: "Wach auf, Flick!" }
+    note: "Der Imperativ von 'to wake up' (aufwachen), für du und Sie gleich. 'Wakey wakey!' und 'rise and shine!' sind scherzhafte Weckrufe."
+    reference_ids: [cambridge-wake-up]
+  - id: courage
+    kind: word
+    target: "courage"
+    part_of_speech: noun
+    accepted_translations: ["Mut", "nur Mut", "Kopf hoch", "sei mutig"]
+    surface_variants: ["courage", "be brave", "chin up"]
+    accent_insensitive: false
+    example: { target: "Courage, Flick! You can do it.", english: "Nur Mut, Flick! Du schaffst das." }
+    note: "'Courage' [ˈkʌrɪdʒ] ist der Mut. Als Zuruf sagt man meist 'be brave!' (sei mutig!) oder 'chin up!' (Kopf hoch!)."
+    reference_ids: [cambridge-courage]

@@ -142,7 +142,7 @@ export function WelcomeCard({ onClose, language }) {
         <p className="eyebrow">Before you set out</p>
         <h2 id="welcome-title">In the beginning was the Word</h2>
         <p>A language is learned best by living in it, so here you learn it by talking to the people of this world.</p>
-        <p className="welcome-how">They will speak with you. Answer in as much {target} as you can; where a word escapes you, use English. You will be shown your answer in {target}, since you are still learning.</p>
+        <p className="welcome-how">They will speak with you. Answer in as much {target} as you can; where a word escapes you, use {language?.source?.name ?? 'English'}. You will be shown your answer in {target}, since you are still learning.</p>
         <p className="welcome-teaser">Listen closely: lately the words here mean more than they should, and something is pulling at the seams from your side.</p>
         <button type="button" className="primary-button big-button" onClick={onClose} autoFocus>Set out</button>
       </section>

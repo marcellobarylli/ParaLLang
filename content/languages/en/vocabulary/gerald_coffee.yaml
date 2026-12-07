@@ -1,0 +1,117 @@
+# 2026-12-07: English adaptation of the Italian file, written by Claude, glossed in German (translations, examples'
+# translations and notes); not read by a native speaker. Reference URLs follow the dictionaries' URL patterns and were
+# not opened from the build container.
+version: gerald-coffee-en-v1
+references:
+  - id: cambridge-coffee
+    title: "Cambridge Dictionary: coffee"
+    url: "https://dictionary.cambridge.org/dictionary/english/coffee"
+  - id: cambridge-like
+    title: "Cambridge Dictionary: like"
+    url: "https://dictionary.cambridge.org/dictionary/english/like"
+  - id: cambridge-without
+    title: "Cambridge Dictionary: without"
+    url: "https://dictionary.cambridge.org/dictionary/english/without"
+  - id: cambridge-milk
+    title: "Cambridge Dictionary: milk"
+    url: "https://dictionary.cambridge.org/dictionary/english/milk"
+  - id: cambridge-espresso
+    title: "Cambridge Dictionary: espresso"
+    url: "https://dictionary.cambridge.org/dictionary/english/espresso"
+  - id: cambridge-black
+    title: "Cambridge Dictionary: black"
+    url: "https://dictionary.cambridge.org/dictionary/english/black"
+  - id: cambridge-white-coffee
+    title: "Cambridge Dictionary: white coffee"
+    url: "https://dictionary.cambridge.org/dictionary/english/white-coffee"
+  - id: oxford-coffee
+    title: "Oxford Learner's Dictionaries: coffee"
+    url: "https://www.oxfordlearnersdictionaries.com/definition/english/coffee"
+  - id: wiktionary-coffee
+    title: "Wiktionary: coffee (English)"
+    url: "https://en.wiktionary.org/wiki/coffee"
+  - id: wiktionary-would-like
+    title: "Wiktionary: would like (English)"
+    url: "https://en.wiktionary.org/wiki/would_like"
+  - id: wiktionary-without
+    title: "Wiktionary: without (English)"
+    url: "https://en.wiktionary.org/wiki/without"
+  - id: wiktionary-milk
+    title: "Wiktionary: milk (English)"
+    url: "https://en.wiktionary.org/wiki/milk"
+  - id: wiktionary-black-coffee
+    title: "Wiktionary: black coffee (English)"
+    url: "https://en.wiktionary.org/wiki/black_coffee"
+entries:
+  - id: coffee
+    kind: word
+    target: "coffee"
+    part_of_speech: noun
+    accepted_translations: ["Kaffee", "ein Kaffee", "einen Kaffee"]
+    surface_variants: ["coffee", "coffees"]
+    accent_insensitive: false
+    example:
+      target: "A coffee, please."
+      english: "Einen Kaffee, bitte."
+    note: "Mit C und o: coffee. Bestellt man eine Tasse, sagt man a coffee; zwei sind two coffees."
+    reference_ids: [cambridge-coffee, oxford-coffee, wiktionary-coffee]
+  - id: i_would_like
+    kind: phrase
+    target: "I would like"
+    part_of_speech: verb_phrase
+    accepted_translations: ["ich möchte", "ich hätte gern", "ich hätte gerne"]
+    surface_variants: ["I would like", "I'd like", "Id like", "could I have", "can I have"]
+    accent_insensitive: false
+    example:
+      target: "I'd like a coffee, please."
+      english: "Ich hätte gern einen Kaffee, bitte."
+    note: "Die höfliche Bitte am Tresen; I'd like ist die übliche Kurzform, could I have …? (könnte ich … haben?) ist ebenso höflich. I want klingt fordernd. Wiederholt wird I would like, nicht like allein: I like coffee heißt ich mag Kaffee."
+    reference_ids: [cambridge-like, wiktionary-would-like]
+  - id: without_milk
+    kind: phrase
+    target: "without milk"
+    part_of_speech: prepositional_phrase
+    accepted_translations: ["ohne Milch", "keine Milch"]
+    surface_variants: ["without milk", "no milk"]
+    accent_insensitive: false
+    example:
+      target: "I'd like a coffee without milk."
+      english: "Ich hätte gern einen Kaffee ohne Milch."
+    note: "Am Tresen auch kurz: no milk, please (keine Milch, bitte)."
+    reference_ids: [cambridge-without, cambridge-milk, wiktionary-without, wiktionary-milk]
+  - id: espresso
+    kind: phrase
+    target: "an espresso"
+    part_of_speech: noun_phrase
+    accepted_translations: ["ein Espresso", "einen Espresso", "Espresso"]
+    surface_variants: ["an espresso", "one espresso", "double espresso", "single espresso"]
+    accent_insensitive: false
+    example:
+      target: "Could I have an espresso?"
+      english: "Könnte ich einen Espresso haben?"
+    note: "Klein, stark, frisch aus der Maschine. Das Wort ist im Deutschen dasselbe; auf Englisch bestellt man an espresso (an vor einem Vokal statt a), einen doppelten als a double espresso."
+    reference_ids: [cambridge-espresso]
+  - id: black_coffee
+    kind: phrase
+    target: "black coffee"
+    part_of_speech: noun_phrase
+    accepted_translations: ["schwarzer Kaffee", "Kaffee schwarz", "Kaffee ohne Milch"]
+    surface_variants: ["black coffee", "black"]
+    accent_insensitive: false
+    example:
+      target: "I take my coffee black."
+      english: "Ich trinke meinen Kaffee schwarz."
+    note: "Schwarz heißt hier nur: ohne Milch (Zucker darf hinein). Auf how do you take it? (wie trinkst du ihn?) antwortet man einfach black."
+    reference_ids: [cambridge-coffee, cambridge-black, wiktionary-black-coffee]
+  - id: with_milk
+    kind: phrase
+    target: "with milk"
+    part_of_speech: prepositional_phrase
+    accepted_translations: ["mit Milch"]
+    surface_variants: ["with milk", "white coffee"]
+    accent_insensitive: false
+    example:
+      target: "I don't want coffee with milk."
+      english: "Ich will keinen Kaffee mit Milch."
+    note: "In Großbritannien heißt Kaffee mit Milch auch a white coffee. A latte ist ein Milchkaffee aus Espresso; das Wort kommt aus dem Italienischen (latte, Milch)."
+    reference_ids: [cambridge-milk, cambridge-white-coffee, wiktionary-milk]

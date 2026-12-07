@@ -1,0 +1,71 @@
+# Round 010: The Butcher's Stall (backlog A4). Mortimer the Charcutier calls everything ham; the player names the
+# real cut and says how much they want.
+# 2026-12-07: English adaptation of the Italian file, written by Claude, glossed in German; not read by a native
+# speaker. Salami and kilo are spelled the same in German, so the constraints ask for English around them.
+id: butchers_stall_charcutier
+character: characters/enemies/charcutier_mortimer.yaml
+location: butchers_stall
+type: dialogue
+initial_prompt_template: encounter/greeting.txt
+turn_prompt_template: encounter/dialogue_turn.txt
+defeat_condition:
+  type: comprehension_and_response
+  description: "Player asks for a meat that is not ham by its English name and says how much they want"
+max_turns: 20
+resolved_message: "Mortimer wiegt deine Bestellung zweimal, wickelt sie in Papier, auf dem das falsche Wort steht, und lässt dich gehen."
+escalation:
+  target_ratio_increase_per_turn: 0.05
+objectives:
+  - id: name_meat
+    prompt: "Mortimer behauptet, alles sei Schinken. Verlang ein anderes Fleisch von ihm und nenne es beim englischen Namen."
+    intent: "The player asks Mortimer for a meat other than ham, naming it in English."
+    target_vocabulary_ids: ["salami", "sausage", "chicken"]
+    required_target_groups:
+      - ["salami", "sausage", "chicken"]
+    grammar_constraints:
+      - "The player's own request for a meat that is not ham, with the meat named in English."
+      - "Asking for ham does not pass; reject quotations, remarks about what Mortimer says, and German-only requests."
+      - "Salami is spelled the same in German: it passes in an English request (some salami, please) or on its own, but not in a wholly German sentence (Ich hätte gern Salami)."
+    accepted_examples:
+      - "I'd like some salami, please."
+      - "Two sausages, please."
+      - "Ich hätte gern chicken, bitte."
+    negative_examples:
+      - text: "I'd like some ham."
+        reason: "It asks for ham, which Mortimer insists everything is; the objective is to name a different cut."
+      - text: "Ich möchte Wurst, bitte."
+        reason: "German-only; the meat must be named in English."
+      - text: "Mortimer says it's all salami."
+        reason: "A remark about what he says is not the player's own request."
+    reference_meaning: "The player asks for a specific meat other than ham."
+    hint_limit: 2
+    next_objective: quantity
+    assessment_reference_ids: ["cambridge-salami", "cambridge-sausage", "cambridge-chicken"]
+  - id: quantity
+    prompt: "Sag Mortimer auf Englisch, wie viel du davon möchtest."
+    intent: "The player says how much of the meat they want: a number or a half, with a unit of weight."
+    target_vocabulary_ids: ["pound", "kilo", "gram", "three", "hundred", "half"]
+    required_target_groups:
+      - ["pound", "kilo", "gram"]
+    grammar_constraints:
+      - "A quantity in English: a number, a/one or half a, together with a unit of weight; a bare unit does not pass."
+      - "Kilo is spelled the same in German: the number with it must be English (a kilo, one kilo, half a kilo, two kilos), not ein Kilo."
+      - "The player's own order; reject price questions, quotations and German-only quantities."
+    accepted_examples:
+      - "Two hundred grams, please."
+      - "A kilo."
+      - "Half a pound of sausages, please."
+      - "Three hundred grams, bitte."
+    negative_examples:
+      - text: "Grams."
+        reason: "A bare unit is not a quantity."
+      - text: "Zweihundert Gramm."
+        reason: "German-only; the quantity must be in English."
+      - text: "Ein Kilo, bitte."
+        reason: "German-only; Kilo is also a German word, but the rest of the order is not English."
+      - text: "How much is a kilo?"
+        reason: "It asks about a price rather than saying how much the player wants."
+    reference_meaning: "The player states the amount they want to buy."
+    hint_limit: 2
+    next_objective: null
+    assessment_reference_ids: ["oxford-pound", "cambridge-kilo", "cambridge-gram"]

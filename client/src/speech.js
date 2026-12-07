@@ -31,6 +31,14 @@ const PLAIN = Object.freeze({ kind: null, pitch: 1, rate: 1, names: [] });
 // Round 196: the narrator. British voices first (Apple's Daniel and Arthur, Google's and Microsoft's UK men), then
 // any English voice; a little slower and lower than a character, as someone reading a story aloud.
 export const NARRATOR = Object.freeze({ tag: 'en-GB', kind: null, pitch: 0.9, rate: 0.88, names: Object.freeze(['Daniel', 'Arthur', 'Oliver', 'Malcolm', 'Google UK English Male', 'Ryan', 'George', 'Gordon', 'Lee', 'Aaron', 'Fred']) });
+// 2026-12-07 (the owner): a game played from German has its narration in German, read by a German storyteller.
+export const NARRATORS = Object.freeze({
+  en: NARRATOR,
+  de: Object.freeze({ tag: 'de-DE', kind: null, pitch: 0.9, rate: 0.88, names: Object.freeze(['Markus', 'Yannick', 'Hans', 'Stefan', 'Martin', 'Viktor', 'Google Deutsch']) }),
+});
+let narratorProfile = NARRATOR;
+/** The narrator of the game's own language (`en`, `de`); English for any other. */
+export function setNarratorLanguage(code) { narratorProfile = NARRATORS[code] ?? NARRATOR; }
 const clamp = (value, lo, hi, fallback) => (typeof value === 'number' && Number.isFinite(value) ? Math.min(hi, Math.max(lo, value)) : fallback);
 
 // Round 222 (the owner): the fast talking did not suit the game's calm. A character speaks at the normal rate or
@@ -120,8 +128,8 @@ export function createSpeaker(scope = typeof window !== 'undefined' ? window : {
   const utter = ({ text, tag, voice, narrator = false } = {}) => {
     const line = spokenText(text);
     if (!line || !/[\p{L}\p{N}]/u.test(line)) return null;
-    const profile = narrator ? NARRATOR : voiceProfile(voice);
-    const lang = narrator ? NARRATOR.tag : tag;
+    const profile = narrator ? narratorProfile : voiceProfile(voice);
+    const lang = narrator ? narratorProfile.tag : tag;
     const chosen = pickVoice(voices(), lang, profile);
     const utterance = new Utterance(line);
     // With no voice of the language the browser still gets the tag and may find one itself.

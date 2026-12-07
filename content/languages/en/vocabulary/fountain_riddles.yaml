@@ -1,0 +1,370 @@
+# Round 011: The Cracked Fountain (commands, directions, time). Reference URLs follow the existing patterns and
+# were not opened from the build container; listed for the owner's content review.
+# Round 050 (backlog G5): telling the time and Flick's question.
+# 2026-12-07: the English version, written by Claude from the Italian file and glossed in German (the player speaks
+# German); not read by a native speaker. The time is an hour with o'clock, half past, quarter past and quarter to,
+# midday (noon) and midnight; the hour numbers belong to flick_party.yaml and butcher_meats.yaml and are not defined
+# here. No bare still (a German word): keep still, hold still and stand still instead.
+version: fountain-riddles-en-v1
+references:
+  - id: cambridge-stop
+    title: 'Cambridge Dictionary: stop'
+    url: https://dictionary.cambridge.org/dictionary/english/stop
+  - id: cambridge-keep-still
+    title: 'Cambridge Dictionary: still'
+    url: https://dictionary.cambridge.org/dictionary/english/still
+  - id: cambridge-thats-enough
+    title: 'Cambridge Dictionary: enough'
+    url: https://dictionary.cambridge.org/dictionary/english/enough
+  - id: cambridge-look
+    title: 'Cambridge Dictionary: look'
+    url: https://dictionary.cambridge.org/dictionary/english/look
+  - id: cambridge-right
+    title: 'Cambridge Dictionary: right'
+    url: https://dictionary.cambridge.org/dictionary/english/right
+  - id: cambridge-left
+    title: 'Cambridge Dictionary: left'
+    url: https://dictionary.cambridge.org/dictionary/english/left
+  - id: cambridge-straight
+    title: 'Cambridge Dictionary: straight'
+    url: https://dictionary.cambridge.org/dictionary/english/straight
+  - id: cambridge-now
+    title: 'Cambridge Dictionary: now'
+    url: https://dictionary.cambridge.org/dictionary/english/now
+  - id: cambridge-immediately
+    title: 'Cambridge Dictionary: immediately'
+    url: https://dictionary.cambridge.org/dictionary/english/immediately
+  - id: cambridge-later
+    title: 'Cambridge Dictionary: later'
+    url: https://dictionary.cambridge.org/dictionary/english/later
+  - id: cambridge-tomorrow
+    title: 'Cambridge Dictionary: tomorrow'
+    url: https://dictionary.cambridge.org/dictionary/english/tomorrow
+  - id: cambridge-o-clock
+    title: "Cambridge Dictionary: o'clock"
+    url: https://dictionary.cambridge.org/dictionary/english/o-clock
+  - id: cambridge-half-past
+    title: 'Cambridge Dictionary: past'
+    url: https://dictionary.cambridge.org/dictionary/english/past
+  - id: cambridge-quarter-past
+    title: 'Cambridge Dictionary: quarter'
+    url: https://dictionary.cambridge.org/dictionary/english/quarter
+  - id: cambridge-midday
+    title: 'Cambridge Dictionary: midday'
+    url: https://dictionary.cambridge.org/dictionary/english/midday
+  - id: cambridge-midnight
+    title: 'Cambridge Dictionary: midnight'
+    url: https://dictionary.cambridge.org/dictionary/english/midnight
+  - id: cambridge-what-time
+    title: 'Cambridge Dictionary: time'
+    url: https://dictionary.cambridge.org/dictionary/english/time
+entries:
+  - id: stop
+    kind: word
+    target: stop
+    part_of_speech: verb
+    accepted_translations:
+      - stopp
+      - hör auf
+      - halt an
+      - bleib stehen
+    surface_variants:
+      - stop
+      - stop it
+      - stop moving
+    accent_insensitive: false
+    example:
+      target: Stop, Flick!
+      english: Stopp, Flick!
+    note: 'Der Imperativ ist einfach die Grundform des Verbs, für du und Sie gleich: stop! Stop it! heißt hör auf damit, stop moving! beweg dich nicht mehr.'
+    reference_ids:
+      - cambridge-stop
+  - id: keep_still
+    kind: phrase
+    target: keep still
+    part_of_speech: verb_phrase
+    accepted_translations:
+      - halt still
+      - bleib stehen
+      - beweg dich nicht
+    surface_variants:
+      - keep still
+      - hold still
+      - stand still
+      - don't move
+      - do not move
+      - dont move
+    accent_insensitive: false
+    example:
+      target: Keep still!
+      english: Halt still!
+    note: "Still heißt hier reglos, nicht leise. Hold still und stand still sagen dasselbe; don't move! (do not move) heißt beweg dich nicht."
+    reference_ids:
+      - cambridge-keep-still
+  - id: thats_enough
+    kind: phrase
+    target: that's enough
+    part_of_speech: interjection
+    accepted_translations:
+      - es reicht
+      - das reicht
+      - genug
+      - Schluss
+    surface_variants:
+      - that's enough
+      - that is enough
+      - thats enough
+      - enough
+    accent_insensitive: false
+    example:
+      target: That's enough, please!
+      english: Es reicht, bitte!
+    note: "Enough spricht man [ɪˈnʌf]: das gh klingt wie f. Enough! allein heißt genug!"
+    reference_ids:
+      - cambridge-thats-enough
+  - id: look
+    kind: word
+    target: look
+    part_of_speech: verb
+    accepted_translations:
+      - schau
+      - sieh mal
+      - guck mal
+    surface_variants:
+      - look
+      - look at
+    accent_insensitive: false
+    example:
+      target: Look at the fountain!
+      english: Schau dir den Brunnen an!
+    note: 'Look! allein heißt schau mal!; etwas ansehen ist look at: look at me, sieh mich an.'
+    reference_ids:
+      - cambridge-look
+  - id: right
+    kind: word
+    target: right
+    part_of_speech: adverb
+    accepted_translations:
+      - rechts
+      - nach rechts
+    surface_variants:
+      - right
+      - to the right
+      - on the right
+      - turn right
+    accent_insensitive: false
+    example:
+      target: Turn right.
+      english: Bieg rechts ab.
+    note: 'Ohne Präposition: go right, turn right. On the right ist auf der rechten Seite. Right heißt auch richtig: that''s right, das stimmt.'
+    reference_ids:
+      - cambridge-right
+  - id: left
+    kind: word
+    target: left
+    part_of_speech: adverb
+    accepted_translations:
+      - links
+      - nach links
+    surface_variants:
+      - left
+      - to the left
+      - on the left
+      - turn left
+    accent_insensitive: false
+    example:
+      target: Go left.
+      english: Geh nach links.
+    note: 'Ohne Präposition: go left, turn left. Left ist auch die Vergangenheit von leave: she left, sie ging weg.'
+    reference_ids:
+      - cambridge-left
+  - id: straight_on
+    kind: phrase
+    target: straight on
+    part_of_speech: adverb
+    accepted_translations:
+      - geradeaus
+      - immer geradeaus
+    surface_variants:
+      - straight on
+      - straight ahead
+      - straight
+    accent_insensitive: false
+    example:
+      target: Go straight on.
+      english: Geh geradeaus.
+    note: Straight on ist britisch, straight ahead überall üblich. Straight allein heißt auch gerade.
+    reference_ids:
+      - cambridge-straight
+  - id: now
+    kind: word
+    target: now
+    part_of_speech: adverb
+    accepted_translations:
+      - jetzt
+      - jetzt sofort
+    surface_variants:
+      - now
+      - right now
+    accent_insensitive: false
+    example:
+      target: Now, not tomorrow.
+      english: Jetzt, nicht morgen.
+    note: Right now verstärkt es, wie jetzt sofort oder genau jetzt.
+    reference_ids:
+      - cambridge-now
+  - id: immediately
+    kind: word
+    target: immediately
+    part_of_speech: adverb
+    accepted_translations:
+      - sofort
+      - auf der Stelle
+      - unverzüglich
+    surface_variants:
+      - immediately
+      - at once
+      - right away
+      - straight away
+    accent_insensitive: false
+    example:
+      target: Immediately, Flick!
+      english: Sofort, Flick!
+    note: Straight away ist britisch, right away eher amerikanisch, at once etwas förmlicher; alle heißen sofort.
+    reference_ids:
+      - cambridge-immediately
+  - id: later
+    kind: word
+    target: later
+    part_of_speech: adverb
+    accepted_translations:
+      - später
+      - nachher
+    surface_variants:
+      - later
+      - afterwards
+      - afterward
+    accent_insensitive: false
+    example:
+      target: I'll do it later.
+      english: Ich mach's später.
+    note: 'Later ist der Komparativ von late (spät). See you later! heißt bis später!; afterwards (amerikanisch afterward) heißt danach.'
+    reference_ids:
+      - cambridge-later
+  - id: tomorrow
+    kind: word
+    target: tomorrow
+    part_of_speech: adverb
+    accepted_translations:
+      - morgen
+    surface_variants:
+      - tomorrow
+    accent_insensitive: false
+    example:
+      target: See you tomorrow!
+      english: Bis morgen!
+    note: Tomorrow ist morgen (der nächste Tag); der Morgen ist the morning, morgen früh tomorrow morning.
+    reference_ids:
+      - cambridge-tomorrow
+  - id: o_clock
+    kind: word
+    target: o'clock
+    part_of_speech: adverb
+    accepted_translations:
+      - Uhr
+    surface_variants:
+      - o'clock
+      - oclock
+      - o clock
+    accent_insensitive: false
+    example:
+      target: It's three o'clock.
+      english: Es ist drei Uhr.
+    note: "O'clock (aus of the clock) steht nur bei vollen Stunden: it's three o'clock, aber it's ten past three ohne o'clock. Die Uhrzeit beginnt mit it's (it is)."
+    reference_ids:
+      - cambridge-o-clock
+  - id: half_past
+    kind: phrase
+    target: half past
+    part_of_speech: adverb
+    accepted_translations:
+      - halb
+      - dreißig nach
+    surface_variants:
+      - half past
+    accent_insensitive: false
+    example:
+      target: It's half past ten.
+      english: Es ist halb elf.
+    note: "Vorsicht: half past ten ist halb elf. Das Englische zählt von der vollen Stunde aus (eine halbe Stunde nach zehn), das Deutsche auf die nächste zu."
+    reference_ids:
+      - cambridge-half-past
+  - id: quarter_past
+    kind: phrase
+    target: quarter past
+    part_of_speech: adverb
+    accepted_translations:
+      - Viertel nach
+      - Viertel vor
+    surface_variants:
+      - quarter past
+      - quarter to
+      - quarter after
+    accent_insensitive: false
+    example:
+      target: It's quarter to four.
+      english: Es ist Viertel vor vier.
+    note: "Quarter past three ist Viertel nach drei, quarter to four Viertel vor vier; auch mit a: a quarter past three. Amerikanisch auch quarter after three."
+    reference_ids:
+      - cambridge-quarter-past
+  - id: midday
+    kind: word
+    target: midday
+    part_of_speech: noun
+    accepted_translations:
+      - Mittag
+      - zwölf Uhr mittags
+    surface_variants:
+      - midday
+      - noon
+    accent_insensitive: false
+    example:
+      target: It's midday.
+      english: Es ist Mittag.
+    note: Noon sagt dasselbe. At midday heißt mittags; die Mittagspause ist the lunch break.
+    reference_ids:
+      - cambridge-midday
+  - id: midnight
+    kind: word
+    target: midnight
+    part_of_speech: noun
+    accepted_translations:
+      - Mitternacht
+    surface_variants:
+      - midnight
+    accent_insensitive: false
+    example:
+      target: It's midnight.
+      english: Es ist Mitternacht.
+    note: Ohne Artikel, wie im Deutschen; at midnight heißt um Mitternacht.
+    reference_ids:
+      - cambridge-midnight
+  - id: what_time_is_it
+    kind: phrase
+    target: what time is it
+    part_of_speech: question
+    accepted_translations:
+      - wie spät ist es
+      - wie viel Uhr ist es
+    surface_variants:
+      - what time is it
+      - what's the time
+      - whats the time
+      - what is the time
+    accent_insensitive: false
+    example:
+      target: What time is it, Flick?
+      english: Wie spät ist es, Flick?
+    note: "Britisch auch what's the time? Die Antwort beginnt mit it's: it's three o'clock."
+    reference_ids:
+      - cambridge-what-time

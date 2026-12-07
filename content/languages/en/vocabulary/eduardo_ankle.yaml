@@ -1,0 +1,50 @@
+# Micromort Mountain, Eduardo's ankle. Reference URLs follow the existing patterns and were not opened from the build
+# container; listed for the owner's content review.
+# 2026-12-07: the English version, written by Claude from the Italian file and glossed in German (the player speaks
+# German); not read by a native speaker. Festival and party are German words too; they are the lesson's words, so
+# both are forms.
+version: eduardo-ankle-en-v1
+references:
+  - id: cambridge-help
+    title: "Cambridge Dictionary: help"
+    url: "https://dictionary.cambridge.org/dictionary/english/help"
+  - id: cambridge-top
+    title: "Cambridge Dictionary: top"
+    url: "https://dictionary.cambridge.org/dictionary/english/top"
+  - id: cambridge-summit
+    title: "Cambridge Dictionary: summit"
+    url: "https://dictionary.cambridge.org/dictionary/english/summit"
+  - id: cambridge-festival
+    title: "Cambridge Dictionary: festival"
+    url: "https://dictionary.cambridge.org/dictionary/english/festival"
+entries:
+  - id: help
+    kind: word
+    target: "help"
+    part_of_speech: verb
+    accepted_translations: ["helfen", "Hilfe", "ich helfe"]
+    surface_variants: ["help", "helps", "helping", "helped"]
+    accent_insensitive: false
+    example: { target: "I'll help you.", english: "Ich helfe dir." }
+    note: "'Help' ist Verb und Nomen: 'I'll help you' (ich helfe dir), 'do you need help?' (brauchst du Hilfe?). 'Can I help you?' ist die übliche Frage, für du und Sie gleich."
+    reference_ids: [cambridge-help]
+  - id: top
+    kind: word
+    target: "top"
+    part_of_speech: noun
+    accepted_translations: ["Gipfel", "Spitze", "oben"]
+    surface_variants: ["top", "summit", "summits", "peak", "peaks"]
+    accent_insensitive: false
+    example: { target: "The top is covered in snow.", english: "Der Gipfel ist voller Schnee." }
+    note: "'The top of the mountain' ist der Gipfel, 'to the top' nach oben; 'summit' und 'peak' sagen dasselbe, etwas gehobener. 'How far is it to the top?': Wie weit ist es bis zum Gipfel?"
+    reference_ids: [cambridge-top, cambridge-summit]
+  - id: festival
+    kind: word
+    target: "festival"
+    part_of_speech: noun
+    accepted_translations: ["Fest", "Festival", "Feier", "Party"]
+    surface_variants: ["festival", "festivals", "party", "parties"]
+    accent_insensitive: false
+    example: { target: "What a lovely festival!", english: "Was für ein schönes Fest!" }
+    note: "'Festival' wird im Englischen auf der ersten Silbe betont: [ˈfestɪvl]. Ein Weinfest ist 'a wine festival'; eine Feier unter Freunden ist 'a party', Plural 'parties'."
+    reference_ids: [cambridge-festival]

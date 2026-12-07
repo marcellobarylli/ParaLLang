@@ -1,0 +1,63 @@
+# 2026-12-07: the English version, written by Claude from the Italian file and glossed in German (the player speaks
+# German); not read by a native speaker.
+id: flick_lotus
+character: characters/enemies/letharger_flick.yaml
+party_of: cracked_fountain_letharger
+# Round 048 (backlog G6): offered instead of the slow walk once Flick has finished three conversations, after it has
+# recited the lotus passage.
+after_conversations: 3
+type: dialogue
+initial_prompt_template: encounter/greeting.txt
+turn_prompt_template: encounter/dialogue_turn.txt
+defeat_condition:
+  type: comprehension_and_response
+  description: "Player wakes Flick up and gives it courage, in English"
+max_turns: 20
+resolved_message: "Flick steht auf. Nicht in fünf Minuten: jetzt. Es sieht genauso überrascht aus wie du."
+escalation:
+  target_ratio_increase_per_turn: 0.05
+objectives:
+  - id: wake_up
+    prompt: "Flick liegt im trockenen Sand des Brunnenbeckens, und ihm fallen die Augen zu. Sag ihm auf Englisch, es soll aufwachen."
+    intent: "Flick has travelled with the player for several slow walks, so in its greeting it does not introduce itself or describe the place: it greets the player as an old companion. Tonight it has lain down in the dry sand of the fountain's basin, eyes half closed: in its greeting, in a line or two, it murmurs five more minutes, like the sailors in an old story who ate a flower on a warm beach and forgot the way home, and admits it is afraid it will forget the way too. The player may not know the story. Flick never says \"wake up\", \"courage\", \"brave\" or \"chin up\" (in dialogue or narration) before the player has, and it does not tell the player what to say."
+    target_vocabulary_ids: [wake_up]
+    required_target_groups:
+      - [wake_up]
+    grammar_constraints:
+      - "The player tells Flick, in their own words, to wake up, with the English imperative (wake up)."
+      - "Reject German-only lines, quotations, definitions of the word, and lines that only describe Flick sleeping."
+    accepted_examples:
+      - "Wake up!"
+      - "Wake up, Flick!"
+      - "Wake up, nicht noch fünf Minuten."
+    negative_examples:
+      - text: "Wach auf, Flick!"
+        reason: "German-only; it does not use the English word."
+      - text: "Wake up heißt aufwachen."
+        reason: "It discusses the word rather than waking Flick."
+    reference_meaning: "The player tells Flick to wake up."
+    hint_limit: 2
+    next_objective: courage
+    assessment_reference_ids: [cambridge-wake-up]
+  - id: courage
+    prompt: "Flick ist wach, sagt aber, es schafft das nicht, nicht heute. Mach ihm auf Englisch Mut."
+    intent: "Flick is awake now, sitting up, but it says it cannot do it, not today, maybe tomorrow, and the jingle is calling. It waits, without asking, for the player to give it courage. It never says \"courage\", \"brave\" or \"chin up\" (in dialogue or narration) before the player has."
+    target_vocabulary_ids: [courage]
+    required_target_groups:
+      - [courage]
+    grammar_constraints:
+      - "The player encourages Flick, in their own words, with the English word (courage, or be brave, or chin up), as an encouragement to Flick."
+      - "Reject German-only lines, quotations, talk about the word, and lines that say Flick has no courage."
+    accepted_examples:
+      - "Courage!"
+      - "Be brave, Flick, let's go."
+      - "Chin up, du schaffst das."
+    negative_examples:
+      - text: "Nur Mut, du schaffst das!"
+        reason: "German-only; it does not use the English word."
+      - text: "You have no courage."
+        reason: "It says Flick has no courage instead of giving it some."
+    reference_meaning: "The player encourages Flick."
+    hint_limit: 2
+    next_objective: null
+    assessment_reference_ids: [cambridge-courage]

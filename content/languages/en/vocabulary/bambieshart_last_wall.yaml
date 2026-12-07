@@ -1,0 +1,35 @@
+# Round 249: The Last Wall, Bambieshart found again, dying (friendship reuses Gerald's word). Reference URLs follow the
+# dictionaries' URL patterns and were not opened from the build session; listed for the owner's content review.
+# 2026-12-07: English adaptation of the Italian file, written by Claude, glossed in German; not read by a native speaker.
+version: bambieshart-last-wall-en-v1
+references:
+  - id: cambridge-water
+    title: "Cambridge Dictionary: water"
+    url: "https://dictionary.cambridge.org/dictionary/english/water"
+  - id: cambridge-farewell
+    title: "Cambridge Dictionary: farewell"
+    url: "https://dictionary.cambridge.org/dictionary/english/farewell"
+  - id: wiktionary-fare-thee-well
+    title: "Wiktionary: fare thee well (English)"
+    url: "https://en.wiktionary.org/wiki/fare_thee_well"
+entries:
+  - id: water
+    kind: word
+    target: "water"
+    part_of_speech: noun
+    accepted_translations: ["Wasser"]
+    surface_variants: ["water"]
+    accent_insensitive: false
+    example: { target: "Would you like some water?", english: "Möchtest du etwas Wasser?" }
+    note: "Wie Wasser ohne unbestimmten Artikel: some water (etwas Wasser), a glass of water (ein Glas Wasser)."
+    reference_ids: [cambridge-water]
+  - id: farewell
+    kind: word
+    target: "farewell"
+    part_of_speech: interjection
+    accepted_translations: ["leb wohl", "lebe wohl", "Lebewohl"]
+    surface_variants: ["farewell", "fare thee well", "fare you well", "fare well"]
+    accent_insensitive: false
+    example: { target: "Farewell, my friend.", english: "Leb wohl, mein Freund." }
+    note: "Ein Abschied für immer oder für sehr lange; goodbye und see you (bis bald) rechnen mit einem Wiedersehen. Fare thee well ist altertümlich und feierlich."
+    reference_ids: [cambridge-farewell, wiktionary-fare-thee-well]

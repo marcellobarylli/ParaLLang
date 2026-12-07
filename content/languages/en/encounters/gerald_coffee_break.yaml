@@ -1,0 +1,69 @@
+# 2026-12-07: English adaptation of the Italian file, written by Claude; the lines shown to the player (prompts,
+# resolved message) are in German; not read by a native speaker.
+id: gerald_coffee_break
+character: characters/enemies/imp_coffee.yaml
+party_of: imp_coffee_greeting
+type: dialogue
+initial_prompt_template: encounter/greeting.txt
+turn_prompt_template: encounter/dialogue_turn.txt
+defeat_condition:
+  type: comprehension_and_response
+  description: "Player praises Gerald's coffee and thanks him, in English"
+max_turns: 20
+resolved_message: "Gerald tut so, als freue er sich nicht. Er freut sich ungemein."
+escalation:
+  target_ratio_increase_per_turn: 0.05
+objectives:
+  - id: praise_coffee
+    prompt: "Gerald hat dir unterwegs einen Kaffee gemacht. Sag ihm auf Englisch, dass der Kaffee gut ist."
+    intent: "Gerald, now travelling in the player's party, has brewed the player a coffee and waits for the player's own verdict on it."
+    target_vocabulary_ids: [good, excellent, delicious]
+    required_target_groups:
+      - [good, excellent, delicious]
+    grammar_constraints:
+      - "The player gives their own positive verdict on the coffee Gerald made, with an English word for good or tasty (good, very good, excellent, delicious, tasty)."
+      - "English adjectives take no endings (a good coffee, the coffee is good); the verdict needs the adjective, not the adverb well (the coffee is well does not praise it)."
+      - "Reject German-only praise, negated verdicts (not good, it isn't good), quotations, and praise of anything other than the coffee."
+    accepted_examples:
+      - "It's good!"
+      - "The coffee is very good."
+      - "Excellent, Gerald."
+      - "Der ist delicious."
+      - "A good coffee!"
+    negative_examples:
+      - text: "Der ist gut."
+        reason: "German-only; it does not use an English word for good."
+      - text: "Your coffee is well."
+        reason: "Well is the adverb (or means healthy); the verdict needs the adjective good."
+      - text: "It's not good."
+        reason: "A negated verdict is not praise."
+      - text: "Gerald says it is good."
+        reason: "It reports someone else's words rather than giving the player's verdict."
+      - text: "Your cart is good."
+        reason: "It praises the cart, not the coffee."
+    reference_meaning: "The player's own verdict that the coffee is good."
+    hint_limit: 2
+    next_objective: thank_gerald
+    assessment_reference_ids: [cambridge-good, cambridge-excellent, cambridge-delicious]
+  - id: thank_gerald
+    prompt: "Bedank dich auf Englisch bei Gerald für den Kaffee."
+    intent: "The player thanks Gerald for the coffee he made."
+    target_vocabulary_ids: [thank_you]
+    required_target_groups:
+      - [thank_you]
+    grammar_constraints:
+      - "The player thanks Gerald in English, in their own words (thank you, thanks)."
+      - "Reject German-only thanks, quotations, and thanks addressed to someone else."
+    accepted_examples:
+      - "Thank you!"
+      - "Thanks a lot, Gerald."
+      - "Thanks für den Kaffee."
+    negative_examples:
+      - text: "Danke!"
+        reason: "German-only; it does not use the English thanks."
+      - text: "Thank you is how you say danke."
+        reason: "It discusses the word rather than thanking Gerald."
+    reference_meaning: "The player thanks Gerald."
+    hint_limit: 2
+    next_objective: null
+    assessment_reference_ids: [cambridge-thank-you]

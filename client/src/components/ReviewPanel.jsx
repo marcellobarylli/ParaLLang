@@ -19,10 +19,10 @@ export default function ReviewPanel({ challenge, result, language, isLoading, on
   if (!challenge) return <main className="review-panel"><p>No due review is available.</p><button type="button" className="secondary-button" onClick={onReturn}>{returnLabel}</button></main>;
   return (
     <main className="review-panel" aria-label={`${language?.name ?? 'Target-language'} vocabulary review`}>
-      <p>{challenge.practice ? 'Optional practice (schedule will not change)' : `Due ${language?.name ?? 'target-language'}-to-English recall`}</p>
+      <p>{challenge.practice ? 'Optional practice (schedule will not change)' : `Due ${language?.name ?? 'target-language'}-to-${language?.source?.name ?? 'English'} recall`}</p>
       <div className="review-prompt"><h2 lang={language?.tag}>{challenge.target}</h2><PronounceButton text={challenge.target} language={language} /></div>
       <form onSubmit={(event) => { event.preventDefault(); onSubmit(answer); }}>
-        <label htmlFor="review-answer">English meaning</label>
+        <label htmlFor="review-answer">{language?.source?.name ?? 'English'} meaning</label>
         <input id="review-answer" value={answer} onChange={(event) => setAnswer(event.target.value)} disabled={isLoading} autoComplete="off" />
         <div className="button-row">
           <button type="submit" className="primary-button" disabled={isLoading || !answer.trim()}>Check answer</button>

@@ -1,0 +1,122 @@
+# 2026-12-07: English adaptation of the Italian file, written by Claude, glossed in German; not read by a native
+# speaker. Flick asks for its five more minutes in German, the player's own language, so as not to say an English
+# number first.
+id: flick_slow_walk
+character: characters/enemies/letharger_flick.yaml
+party_of: cracked_fountain_letharger
+type: dialogue
+initial_prompt_template: encounter/greeting.txt
+turn_prompt_template: encounter/dialogue_turn.txt
+defeat_condition:
+  type: comprehension_and_response
+  description: Player gets Flick moving and keeps it beside them, in English
+max_turns: 20
+resolved_message: Flick bewegt sich. Jetzt. Zusammen mit dir. Historiker werden es bezweifeln.
+escalation:
+  target_ratio_increase_per_turn: 0.05
+objectives:
+  - id: minutes
+    prompt: 'Flick, jetzt in deiner Gruppe, hat sich hingesetzt und will noch fünf Minuten. Verhandle: Sag mit einer englischen Zahl, wie viele Minuten Flick bekommt.'
+    intent: Flick, now travelling in the player's party, has sat down and asks, in one German sentence (the player's own language), for "noch fünf Minuten", five more minutes. In its greeting it does not introduce itself. The player answers with how many minutes Flick gets, as an English number. Before the player names a number, Flick says no English number itself, neither five nor any other; once the player has named one, Flick may haggle back with a different English number of minutes. Flick does not say "let's go" or "together" itself before the player has.
+    target_vocabulary_ids:
+      - two
+      - three
+      - four
+      - five
+      - six
+      - seven
+      - eight
+      - nine
+      - ten
+      - eleven
+      - twelve
+    required_target_groups:
+      - - two
+        - three
+        - four
+        - five
+        - six
+        - seven
+        - eight
+        - nine
+        - ten
+        - eleven
+        - twelve
+    grammar_constraints:
+      - The player's own offer of a number of minutes from two to twelve, with the number as an English word, alone or with the word for minutes; a tentative question or a correction (not five, two) is an offer too.
+      - Agreeing to five passes; an agreement slip in the word for minutes (two minute) passes, and feedback may correct it.
+      - Reject German-only numbers, digits, numbers outside two to twelve, a number that is not an offer of minutes, refusals, quotations and talk about the word.
+    accepted_examples:
+      - Two minutes!
+      - Ten minutes, that's all.
+      - Three.
+      - Three minutes?
+      - Not five, two minutes!
+    negative_examples:
+      - text: Zwei Minuten.
+        reason: German-only; it does not use an English number.
+      - text: 2 minutes.
+        reason: A digit, not the English word.
+      - text: Flick says five.
+        reason: It reports what Flick says rather than making an offer.
+      - text: It's ten o'clock.
+        reason: It tells the time; it is not an offer of minutes.
+      - text: A hundred minutes.
+        reason: A hundred is outside two to twelve.
+    reference_meaning: The player tells Flick how many minutes it gets.
+    hint_limit: 2
+    next_objective: lets_go
+    assessment_reference_ids:
+      - wiktionary-six
+  - id: lets_go
+    prompt: 'Flick, jetzt in deiner Gruppe, hatte seine Minuten. Bring Flick in Bewegung: Sag „Los geht''s!“, auf Englisch.'
+    intent: Flick, now travelling in the player's party, has had its minutes, and they are up. The player must get it moving. Flick does not say "let's go" or "together" itself before the player has.
+    target_vocabulary_ids:
+      - lets_go
+    required_target_groups:
+      - - lets_go
+    grammar_constraints:
+      - The player tells Flick in English that they are going now (let's go, off we go).
+      - Reject German-only answers, refusals, and quotations.
+    accepted_examples:
+      - Let's go!
+      - Let's go, Flick!
+      - Come on, let's go now.
+    negative_examples:
+      - text: Los geht's!
+        reason: German-only; it does not use the English phrase.
+      - text: Let's not go.
+        reason: It refuses to go.
+      - text: Flick says let's go.
+        reason: It reports someone else's words.
+    reference_meaning: The player says let's go.
+    hint_limit: 2
+    next_objective: together
+    assessment_reference_ids:
+      - cambridge-lets
+  - id: together
+    prompt: Flick wandert schon wieder davon. Sag Flick auf Englisch, dass ihr zusammen geht.
+    intent: Flick keeps drifting away; the player says they go together.
+    target_vocabulary_ids:
+      - together
+    required_target_groups:
+      - - together
+    grammar_constraints:
+      - The player says in English that they go together.
+      - Reject German-only answers, refusals, and talk about the word.
+    accepted_examples:
+      - Together.
+      - Let's go together!
+      - Together, Flick.
+    negative_examples:
+      - text: Zusammen.
+        reason: German-only; it does not use the English word.
+      - text: Not together.
+        reason: It refuses to go together.
+      - text: Together means zusammen.
+        reason: It discusses the word rather than saying it to Flick.
+    reference_meaning: The player says they go together.
+    hint_limit: 2
+    next_objective: null
+    assessment_reference_ids:
+      - cambridge-together

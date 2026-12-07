@@ -8,6 +8,7 @@ import { clientAddress } from './players.js';
 import { LinkCodes } from './link-codes.js';
 import { STYLE_HEADER, parseStyle } from './style.js';
 import { GuideError } from './guide/agent.js';
+import { DEFAULT_SOURCE, SOURCE_LANGUAGES, gameKey } from './source-language.js';
 
 const digest = (value) => createHash('sha256').update(String(value)).digest();
 
@@ -41,19 +42,43 @@ export const GEMINI_KEY_HEADER = 'X-Gemini-Key';
 // request names its game's language in X-ParaLLang-Language; a request without it plays the server's default, as
 // every client before round 181 did. A language the server does not play is refused, not swapped for another.
 export const LANGUAGE_HEADER = 'X-ParaLLang-Language';
+// 2026-12-07 (the owner): the player's own language (source-language.js) in X-ParaLLang-Source. A game played from
+// English sends none, as before; a German game sends `de`. Each pair of target and source has its own service, under
+// the key `gameKey` gives it.
+export const SOURCE_HEADER = 'X-ParaLLang-Source';
 
 export function createApp({ service, services: given = null, defaultLanguage = null, logger = console, token = null, friendCode = null, saves = null, narratorVoice = null, demo = false, players = null, cloudflare = false, links = new LinkCodes(), guide = null, guideLimit = 3 }) {
   // A service without content (a test's stub) plays under its own key and lists no language.
   const services = new Map(given ? Object.entries(given) : [[service.content?.language?.code ?? 'default', service]]);
+  const targetOf = (key) => services.get(key)?.content?.language?.code ?? key;
+  const sourceOf = (key) => services.get(key)?.content?.source?.code ?? DEFAULT_SOURCE;
   const fallback = defaultLanguage && services.has(defaultLanguage) ? defaultLanguage : services.keys().next().value;
-  const languages = [...services.values()].filter((each) => each.content?.language)
-    .map(({ content: { language: { code, name, tag } } }) => ({ code, name, tag }));
+  // The languages to learn, each once, with the sources it is played from when that is not English alone.
+  const sourcesOfTarget = new Map();
+  for (const key of services.keys()) sourcesOfTarget.set(targetOf(key), [...(sourcesOfTarget.get(targetOf(key)) ?? []), sourceOf(key)]);
+  const languages = [];
+  for (const each of services.values()) {
+    const language = each.content?.language;
+    if (!language || languages.some((entry) => entry.code === language.code)) continue;
+    const sources = sourcesOfTarget.get(language.code);
+    languages.push({ code: language.code, name: language.name, tag: language.tag, ...(sources.length === 1 && sources[0] === DEFAULT_SOURCE ? {} : { sources }) });
+  }
+  const sourceCodes = [...new Set([...services.keys()].map(sourceOf))];
+  const sourceLanguages = sourceCodes.length > 1 || sourceCodes[0] !== DEFAULT_SOURCE ? sourceCodes.map((code) => SOURCE_LANGUAGES[code]).filter(Boolean) : null;
+  // The service a request plays: its language and source; with no source, English, or else the first the language has.
+  const keyOf = (req) => {
+    const target = req.get(LANGUAGE_HEADER)?.trim().toLowerCase() || targetOf(fallback);
+    const source = req.get(SOURCE_HEADER)?.trim().toLowerCase();
+    if (source) return gameKey(target, source);
+    if (services.has(target)) return target;
+    return [...services.keys()].find((key) => targetOf(key) === target) ?? target;
+  };
   const app = express();
   app.use(cors());
   // Round 145: with `saves` (where the saves are kept, and whether the last copy to GitHub went through) the health
   // check says so, so the owner can see from outside that the store is the one they set up.
   // Round 181: the languages are public, as the health check is, so a page can offer them before it has a token.
-  app.get('/api/health', (req, res) => res.json({ status: 'ok', languages, defaultLanguage: fallback, ...(saves ? { saves: saves() } : {}), ...(narratorVoice?.status ? { narrator: narratorVoice.status() } : {}), ...(guide ? { guide: { model: guide.model, commit: guide.commit } } : {}) })); // round 202: whether the narrator has a hosted voice, and how its last call went
+  app.get('/api/health', (req, res) => res.json({ status: 'ok', languages, defaultLanguage: targetOf(fallback), ...(sourceLanguages ? { sourceLanguages } : {}), ...(saves ? { saves: saves() } : {}), ...(narratorVoice?.status ? { narrator: narratorVoice.status() } : {}), ...(guide ? { guide: { model: guide.model, commit: guide.commit } } : {}) })); // round 202: whether the narrator has a hosted voice, and how its last call went
   if (token) app.use(requireToken(token, friendCode, demo));
   else app.use((req, res, next) => requestContext.run({ access: 'owner' }, next));
   // The owner (2026-12-05): the player's Minimalist and Absurdist switches (style.js), for the prompts of this request.
@@ -76,12 +101,13 @@ export function createApp({ service, services: given = null, defaultLanguage = n
   };
   app.post('/api/link', express.json({ limit: '4kb' }), async (req, res, next) => {
     try {
-      const language = req.get(LANGUAGE_HEADER)?.trim().toLowerCase() || fallback;
-      const service = services.get(language);
-      if (!service) throw new AppError(`This server does not play the language "${language}".`, { status: 400, code: 'LANGUAGE_UNAVAILABLE' });
+      const key = keyOf(req);
+      const service = services.get(key);
+      if (!service) throw new AppError(`This server does not play the language "${key}".`, { status: 400, code: 'LANGUAGE_UNAVAILABLE' });
       const learnerId = req.get('X-Learner-Id');
       await service.exportSave(learnerId); // a learner the server does not hold is refused, as on every other route
-      res.json(links.create({ learnerId, language, slot: req.body?.slot }));
+      const source = sourceOf(key);
+      res.json(links.create({ learnerId, language: targetOf(key), ...(source !== DEFAULT_SOURCE ? { source } : {}), slot: req.body?.slot }));
     } catch (error) { next(error); }
   });
   app.post('/api/link/redeem', express.json({ limit: '4kb' }), async (req, res, next) => {
@@ -91,7 +117,7 @@ export function createApp({ service, services: given = null, defaultLanguage = n
       const run = links.redeem(req.body?.code, who);
       if (!run) throw new AppError('That code is not in use. A code works once, for ten minutes: make a new one on the other device.', { status: 404, code: 'LINK_UNKNOWN' });
       let copy;
-      try { copy = await services.get(run.language).exportSave(run.learnerId); }
+      try { copy = await services.get(gameKey(run.language, run.source ?? DEFAULT_SOURCE)).exportSave(run.learnerId); }
       catch { throw new AppError('The server no longer holds that run. Open it on the other device first, then make a new code.', { status: 404, code: 'LINK_RUN_LOST' }); }
       res.json({ ...run, copy });
     } catch (error) { next(error); }
@@ -130,11 +156,12 @@ export function createApp({ service, services: given = null, defaultLanguage = n
   });
   const routers = new Map([...services].map(([code, each]) => [code, gameRoutes(each, languages)]));
   app.use((req, res, next) => {
-    const asked = req.get(LANGUAGE_HEADER)?.trim().toLowerCase() || fallback;
+    const asked = keyOf(req);
     const router = routers.get(asked);
     if (!router) {
+      const playable = [...new Set([...services.keys()].map(targetOf))];
       return next(new AppError(`This server does not play the language "${asked}". It plays: ${[...services.keys()].join(', ')}.`, {
-        status: 400, code: 'LANGUAGE_UNAVAILABLE', details: { languages: [...services.keys()] },
+        status: 400, code: 'LANGUAGE_UNAVAILABLE', details: { languages: playable },
       }));
     }
     return router(req, res, next);

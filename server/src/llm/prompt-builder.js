@@ -15,6 +15,18 @@ export function writingRule(language) {
   return language?.writing ? `\n- WRITING: ${language.writing}` : '';
 }
 
+// 2026-12-07 (the owner): `{{source}}` in a prompt (and in the style guide) is the player's own language, the one the
+// narration, translations and feedback are written in: English unless the game is played from another
+// (source-language.js). It is filled last, in the built messages, so it can sit inside any text a template carries.
+export function sourceName(language) {
+  return language?.source?.name ?? 'English';
+}
+function withSource(messages, language) {
+  const name = sourceName(language);
+  return messages.map((message) => (typeof message.content === 'string' && message.content.includes('{{source}}')
+    ? { ...message, content: message.content.replaceAll('{{source}}', name) } : message));
+}
+
 export function fillTemplate(template, variables) {
   return template.replace(/\{\{([\w.]+)\}\}/g, (placeholder, path) => {
     const value = path.split('.').reduce((current, key) => current?.[key], variables);
@@ -205,20 +217,20 @@ export function buildNarrationMessages({
   if (postscript && playerInput !== null) turnData.world_postscript = fillTemplate(loadTemplate('encounter/world_postscript.txt'), { enemy: { name: character.name } }).trim();
   const turnTemplate = playerInput === null ? (continuation ? 'encounter/continuation.txt' : opening ? 'encounter/first_greeting.txt' : 'encounter/greeting.txt') : light ? 'encounter/light_turn.txt' : 'encounter/dialogue_turn.txt';
 
-  return [
+  return withSource([
     { role: 'system', content: system },
     ...conversationHistory,
     { role: 'user', content: fillTemplate(loadTemplate(turnTemplate), {
       language, enemy: { name: character.name }, location: { name: locationName }, turnData: JSON.stringify(turnData),
     }) },
-  ];
+  ], language);
 }
 
 // Round 051 (backlog H1): in an ordered encounter only the leading run of passes closes. With more than one ordered
 // objective the grader is told so; otherwise the prompt is byte-identical to before (critique 1.5).
 function orderLine(language, objectives, ordered) {
   if (!ordered || objectives.length < 2) return '';
-  return `\n- ORDER: these objectives count only in the order given. An objective after one that does not pass stays open whatever its verdict: its feedback must not call it a success or say it will count later; say in English that the player must say it again once the earlier objective is met. Treat it as not passed for every rule above, in \`feedback\` and \`overall_feedback\`: never write an expression in ${language.name} that would satisfy it.`;
+  return `\n- ORDER: these objectives count only in the order given. An objective after one that does not pass stays open whatever its verdict: its feedback must not call it a success or say it will count later; say in {{source}} that the player must say it again once the earlier objective is met. Treat it as not passed for every rule above, in \`feedback\` and \`overall_feedback\`: never write an expression in ${language.name} that would satisfy it.`;
 }
 
 // Round 129: in beginner mode an objective the learner tried also counts, so only one neither passed nor tried holds
@@ -246,10 +258,10 @@ export function buildGradingMessages({ language, objectives, vocabularyById, con
     : beginner
     ? fillTemplate(loadTemplate('language/grading_beginner.txt'), { language: { ...language, writingRule: writingRule(language) }, rubric: JSON.stringify(rubric), order: beginnerOrderLine(objectives, ordered) })
     : fillTemplate(loadTemplate('language/grading.txt'), { language: { ...language, writingRule: writingRule(language) }, rubric: JSON.stringify(rubric), order: orderLine(language, objectives, ordered) });
-  return [
+  return withSource([
     { role: 'system', content: system },
     { role: 'user', content: JSON.stringify({ conversation_context: conversationContext, player_answer: playerInput }) },
-  ];
+  ], language);
 }
 
 // Round 053 (backlog A10): one passing line of atmosphere for the current location, in English, from its static
@@ -264,8 +276,8 @@ export function buildAtmosphereMessages({ language, styleGuide, location, state,
     party: partyNames.length ? partyNames.join(', ') : 'nobody; the player walks alone',
     detail,
   });
-  return [
+  return withSource([
     { role: 'system', content: system },
     { role: 'user', content: JSON.stringify({ task: 'location_atmosphere', location_id: location.id }) },
-  ];
+  ], language);
 }

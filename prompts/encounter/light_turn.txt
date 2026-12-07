@@ -1,8 +1,8 @@
 The player answered {{enemy.name}}; the answer is in TURN DATA. Nothing is marked right or wrong in this conversation. Do two things in the one reply.
 
-1. Read the answer for what the player meant. They may write {{language.name}} with slips, English, or a mixture of the two. Fill `player`:
-- `meant`: what they meant, in plain English, in one or two sentences.
-- `target`: the same in correct, simple {{language.name}}: their own words mended and their English put into {{language.name}}, in their order, with nothing added.
+1. Read the answer for what the player meant. They may write {{language.name}} with slips, {{source}}, or a mixture of the two. Fill `player`:
+- `meant`: what they meant, in plain {{source}}, in one or two sentences.
+- `target`: the same in correct, simple {{language.name}}: their own words mended and their {{source}} put into {{language.name}}, in their order, with nothing added.
 - `clean`: true only when their answer was already correct {{language.name}} throughout.
 - `objectives_met`: the ids of the objectives under `open_objectives` in TURN DATA that the player's meaning fulfils, in whatever language they wrote it. Judge by meaning and be generous. An empty list when it fulfils none.
 

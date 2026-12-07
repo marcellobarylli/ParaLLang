@@ -12,8 +12,9 @@
 // for the character, who is generated per site (characters.js) and filled in by encounters.js.
 
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { relative, resolve, sep } from 'node:path';
 import yaml from 'js-yaml';
+import { rulesFor, swapDocument } from '../source-language.js';
 import { z } from 'zod';
 import { matchCanonicalVocabulary } from '../language-engine.js';
 
@@ -84,8 +85,10 @@ const packStageSchema = z.object({
 // A form as the matcher compares it: without accents, in lower case, œ and æ (round 181) and ß (round 240) as two letters, apostrophes
 // alike, white space as one space.
 const foldForm = (form) => String(form).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/œ/gu, 'oe').replace(/æ/gu, 'ae').replace(/ß/gu, 'ss').replace(/[\u2019\u2018\u02BC\u0060\u00B4\u2032]/gu, "'").replace(/\s+/gu, ' ').trim();
+// The player's own language by name (English unless the game is played from another).
+const sourceName = (language) => language.source?.name ?? 'English';
 const yamlFiles = (dir) => (existsSync(dir) ? readdirSync(dir).filter((name) => name.endsWith('.yaml')).sort() : []);
-function parse(path) {
+function parseFile(path) {
   try { return yaml.load(readFileSync(path, 'utf8')); }
   catch (error) { throw new Error(`Unable to load ${path}: ${error.message}`); }
 }
@@ -110,7 +113,12 @@ const splitRole = (text) => {
   return { title: role.slice(0, at), premise: role.slice(at + 2), ...(prop ? { prop: prop.trim() } : {}) };
 };
 
-export function loadCurriculum({ contentDir, language }) {
+export function loadCurriculum({ contentDir, language, swapping = null }) {
+  // 2026-12-07: a game in another source language reads the lines shown beside the target in that language.
+  const parse = (path) => {
+    const document = parseFile(path);
+    return swapping ? swapDocument(document, rulesFor(relative(contentDir, path).split(sep).join('/'), swapping), swapping.glossary) : document;
+  };
   const skeletonDir = resolve(contentDir, 'curriculum');
   const packDir = resolve(contentDir, 'languages', language.code, 'curriculum');
   const packFiles = yamlFiles(packDir);
@@ -250,11 +258,11 @@ function compileObjective({ language, lesson, objective, data, byId, entries }) 
     required_target_groups: groups,
     grammar_constraints: [
       `The player does this in their own words, in ${language.name}: ${ask}. The answer holds ${groups.length > 1 ? 'one form from each group of' : 'one of'}: ${forms}.`,
-      'Reject English-only answers, quotations, definitions of a word, and lines that report someone else\'s words.',
+      `Reject ${sourceName(language)}-only answers, quotations, definitions of a word, and lines that report someone else's words.`,
     ],
     accepted_examples: data.examples,
     negative_examples: [
-      { text: first.example.english, reason: `English-only; it does not use ${language.name}.` },
+      { text: first.example.english, reason: `${sourceName(language)}-only; it does not use ${language.name}.` },
       { text: `"${first.target}" means ${first.accepted_translations[0]}.`, reason: 'It discusses the word instead of using it.' },
     ],
     reference_meaning: `The player does this: ${ask}.`,
