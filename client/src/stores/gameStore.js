@@ -53,6 +53,8 @@ export const OLD_SERVER = 'The server is being updated. Try again in a few minut
 
 /** Each site's fog state and reachability, by id: the server's, or the unexplored map before it has answered. */
 // Round 174: which conversation the player chose to keep chatting in, after it was complete (its id and first line).
+// 2026-12-07 (the owner): duel turns in a row without a question before the nudge to ask one (noteTurnQuestion).
+export const QUESTION_NUDGE_TURNS = 2;
 export const chatKeyOf = (encounter) => (encounter ? `${encounter.id}:${encounter.transcript?.[0]?.id ?? ''}` : null);
 export const siteStatesOf = (state) => state.progress?.sites ?? unexploredSites(state.dungeon);
 
@@ -400,6 +402,10 @@ export function createGameStore({ api: givenApi, storage: baseStorage = browserS
       beat: null,
       fightBeat: null, // 2026-12-06 (the owner): the beat whose exchange of the duel is being watched now
       foughtBeat: null, // and the last one watched to its end
+      // 2026-12-07 (the owner): duel turns in a row whose answer asked no question, and whether the nudge to ask one is
+      // up (QuestionNudge in DungeonScreen.jsx). Two in a row raise it, once the turn's exchange has been played.
+      noQuestionTurns: 0,
+      questionNudge: false,
       draft: '',
       pendingInput: null,
       isLoading: false,
@@ -823,6 +829,12 @@ export function createGameStore({ api: givenApi, storage: baseStorage = browserS
       // Round 214: the breathing while a reply is on its way.
       // 2026-12-06 (the owner): the panel stays away while an answer's exchange of the duel is played (EncounterSheet).
       startFight: (id) => { if (get().fightBeat !== id) set({ fightBeat: id }); },
+      noteTurnQuestion: (asked) => {
+        if (asked) { set({ noQuestionTurns: 0 }); return; }
+        const turns = get().noQuestionTurns + 1;
+        set(turns >= QUESTION_NUDGE_TURNS ? { noQuestionTurns: 0, questionNudge: true } : { noQuestionTurns: turns });
+      },
+      dismissQuestionNudge: () => set({ questionNudge: false }),
       endFight: (id) => { if (get().fightBeat === id || get().foughtBeat !== id) set({ fightBeat: get().fightBeat === id ? null : get().fightBeat, foughtBeat: id }); },
       setBreathingNow: (on) => { if (get().breathingNow !== (on === true)) set({ breathingNow: on === true }); }, // while it is drawn: nothing is written over it
       setBreathing: (on) => {
