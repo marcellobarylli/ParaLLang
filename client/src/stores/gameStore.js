@@ -519,7 +519,7 @@ export function createGameStore({ api: givenApi, storage: baseStorage = browserS
             try { storage?.setItem?.(LEARNER_KEY, identity.learnerId); } catch { /* private mode: a new learner next time */ }
             // Round 181: the slot remembers the language its game is in, so a change of the server's default leaves it.
             if (identity.language?.code && !readSlot(LANGUAGE_KEY)) { try { storage?.setItem?.(LANGUAGE_KEY, identity.language.code); } catch { /* private mode */ } }
-            if (Array.isArray(identity.languages)) set({ languages: identity.languages });
+            if (Array.isArray(identity.languages)) set({ languages: identity.languages, sourceLanguages: Array.isArray(identity.sourceLanguages) && identity.sourceLanguages.length ? identity.sourceLanguages : null });
             setNarratorLanguage(identity.language?.source?.code ?? 'en'); // 2026-12-07: German narration, a German storyteller
             // Round 144: the server did not know this learner and has made an empty save for the id. If this browser
             // keeps a copy of that learner's save, it goes back in its place.

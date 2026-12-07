@@ -154,7 +154,7 @@ export function createApp({ service, services: given = null, defaultLanguage = n
       if (counted) guideRuns -= 1;
     }
   });
-  const routers = new Map([...services].map(([code, each]) => [code, gameRoutes(each, languages)]));
+  const routers = new Map([...services].map(([code, each]) => [code, gameRoutes(each, languages, sourceLanguages)]));
   app.use((req, res, next) => {
     const asked = keyOf(req);
     const router = routers.get(asked);
@@ -181,7 +181,7 @@ export function createApp({ service, services: given = null, defaultLanguage = n
 }
 
 // The game's routes for one language's service.
-function gameRoutes(service, languages) {
+function gameRoutes(service, languages, sourceLanguages = null) {
   const app = express.Router();
   // Round 144: a save put back from the player's own copy. A save is larger than any other request (about 150 kB
   // after long play), so this one route reads its body with its own limit, before the small one below.
@@ -193,7 +193,7 @@ function gameRoutes(service, languages) {
 
   app.post('/api/learner', async (req, res, next) => {
     // Round 181: with the languages the server plays, so a new game's title can offer them without another request.
-    try { res.status(req.body?.learnerId ? 200 : 201).json({ ...(await service.createOrRecoverLearner(req.body?.learnerId)), languages }); }
+    try { res.status(req.body?.learnerId ? 200 : 201).json({ ...(await service.createOrRecoverLearner(req.body?.learnerId)), languages, ...(sourceLanguages ? { sourceLanguages } : {}) }); }
     catch (error) { next(error); }
   });
   // Round 039: deletes the learner named by X-Learner-Id (the app's "Remove" on the Saves screen).
