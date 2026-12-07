@@ -53,13 +53,13 @@ containment_file:
   # Round 112: an annex in Errata's own voice (LORE.md, Infohazards: the root language; the branches' collision), as
   # round 111's on CM-001. The text holds no answer (server test). Authored, not generated; pending a native review.
   # 2026-12-07: the English minutes avoid every form and every word or 4-letter stem of the pack's objective targets,
-  # as the fountain's verse does: no the, and, this, once (once more is Marginalia's again), minutes (Flick's
-  # minutes; hence "record") or three (hence "a tree's root"); "boughs" for the branches.
+  # as the fountain's verse does: no the, and, this, what (hence "a tongue's remains"), once (once more is Marginalia's
+  # again), minutes (Flick's minutes; hence "record") or three (hence "a tree's root"); "boughs" for the branches.
   annex:
     id: "cm002_seam_minutes"
     title: "Anhang A: Protokoll der Naht"
     redaction: "Deine Begleitung hat jede Zeile davon geschwärzt. „Den hier nicht. Hier spricht das Ding selbst und keine Akte darüber. Wenn du ihn liest, brauche ich eine Weile, um darüber hinwegzukommen: ein Hinweis weniger für jedes Ziel des nächsten Gesprächs, das du beendest.“"
-    text: "Record of a seam. As boughs draw near, words lose their sense wherever they touch. An error? No. Whatever remains of a tongue, when everyone misunderstands it, wears such a shape. Beneath lies an ancient voice, near a tree's root. It never errs. It waits."
+    text: "Record of a seam. As boughs draw near, words lose their sense wherever they touch. An error? No. A tongue's remains, when everyone misunderstands it, wear such a shape. Beneath lies an ancient voice, near a tree's root. It never errs. It waits."
     translation: "Protokoll der Naht. Wenn die Äste einander näherkommen, verlieren die Wörter ihren Sinn, wo sie sich berühren. Ein Fehler? Nein. Was von einer Zunge übrig bleibt, wenn alle sie falsch verstehen, hat diese Gestalt. Darunter liegt eine uralte Stimme, nahe der Wurzel des Baumes. Sie irrt nie. Sie wartet."
     glossary:
       - { word: "record", meaning: "Protokoll, Niederschrift" }
@@ -67,7 +67,7 @@ containment_file:
       - { word: "boughs", meaning: "Äste" }
       - { word: "lose their sense", meaning: "verlieren ihren Sinn" }
       - { word: "never errs", meaning: "irrt nie" }
-      - { word: "whatever remains", meaning: "was übrig bleibt" }
+      - { word: "remains", meaning: "Überreste, was übrig bleibt" }
       - { word: "tongue", meaning: "Zunge (alte Dichtung: Sprache)" }
       - { word: "misunderstands it", meaning: "versteht sie falsch" }
       - { word: "root", meaning: "Wurzel" }
