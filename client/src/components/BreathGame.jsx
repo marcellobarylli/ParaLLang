@@ -245,11 +245,12 @@ export default function BreathGame({ ready, onDone, frames = null }) {
 
 /**
  * The few words before the first breathing (or Word Pop) of a game: its card (`entry` is { id, title, segments },
- * intros.js), shown once. `onBegin` starts the game.
+ * intros.js), shown once. `onBegin` starts the game. 2026-12-10: `fixed` covers the whole screen (the class games'
+ * cards, which are portalled to the page's body).
  */
-export function BreathIntro({ entry, onBegin }) {
+export function BreathIntro({ entry, onBegin, fixed = false }) {
   return (
-    <div className="breath-intro" role="dialog" aria-label={entry.title}>
+    <div className={`breath-intro${fixed ? ' first-card' : ''}`} role="dialog" aria-label={entry.title}>
       <div className="breath-intro-card">
         <strong>{entry.title}</strong>
         <Narration narration={entry} />

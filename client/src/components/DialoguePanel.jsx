@@ -13,7 +13,7 @@ import NarrativeText from './NarrativeText.jsx';
 // What the box and the unfolded bar both show: the objectives open now.
 // The owner (2026-12-01): under them only one small line (answer in the language as far as you can) and, in beginner
 // mode, the hearts; the advice, the target and hints, light mode, the count of replies and the gate's rules are gone.
-function ObjectiveContent({ encounter, language, beginner, light, weapon = 'sword' }) {
+function ObjectiveContent({ encounter, beginner, light }) {
   const open = encounter.openObjectives ?? [];
   const name = encounter.character?.name?.split(' ')[0] ?? 'them';
   return (
@@ -27,38 +27,19 @@ function ObjectiveContent({ encounter, language, beginner, light, weapon = 'swor
       {encounter.currentObjective && !(open.length > 1) && <><strong>Current objective</strong><p>{encounter.currentObjective.prompt}</p></>}
       {encounter.currentObjective && open.length > 1 && (
         <>
-          <strong>In your answer</strong>
+          <strong>Objective</strong>
           <ol className="objective-list">{open.map((objective) => <li key={objective.id}>{objective.prompt}</li>)}</ol>
         </>
       )}
-      {/* The owner (2026-12-01): the one small line under the objectives. English is the game's own language. */}
-      {encounter.state === 'ongoing' && !encounter.duel?.void && <small className="objective-advice">Try to answer as much as possible in {language?.name ?? 'the language you are learning'}. You can say the rest in English.</small>}
-      {/* 2026-12-05 (the owner): the duel: both sides' hearts, and how a blow is parried and struck. */}
-      {encounter.duel && <DuelHearts name={name} language={language} ongoing={encounter.state === 'ongoing'} weapon={weapon} voidFoe={encounter.duel.void === true} />}
+      {/* 2026-12-10 (the owner): the small grey lines that stood here (answer in the language as far as you can; how a
+          blow is blocked and struck) are a card shown once, at the first conversation and the first duel (rulesCard in
+          intros.js, RulesCard in DungeonScreen.jsx). */}
       {!encounter.duel && beginner && !light && encounter.hearts && (
         <small className="hearts" aria-label={`${encounter.hearts.limit - encounter.hearts.used} of ${encounter.hearts.limit} hearts left`}>
           {'♥'.repeat(Math.max(0, encounter.hearts.limit - encounter.hearts.used))}{'♡'.repeat(Math.min(encounter.hearts.limit, encounter.hearts.used))}
         </small>
       )}
     </>
-  );
-}
-
-// 2026-12-05 (the owner): how a blow is parried and struck, under the objectives. 2026-12-06 (the owner): the block is
-// the three objectives shown, then any statement. 2026-12-06 (the owner): the hearts
-// themselves are pinned to the top of the panel (PinnedHearts); the Ninja dodges and throws where the Knight blocks and
-// strikes.
-export function DuelHearts({ name, language, ongoing = true, weapon = 'sword', voidFoe = false }) {
-  if (!ongoing) return null;
-  const ninja = weapon === 'shuriken';
-  // 2026-12-06 (the owner): a follower of the void holds a black cloud and takes no harm; one answer ends the meeting.
-  if (voidFoe) {
-    return null;
-  }
-  return (
-    <div className="duel-hearts">
-      <small className="duel-rules">{ninja ? '✴' : '⚔'} Do everything asked above to {ninja ? 'dodge' : 'block'}, in {language?.name ?? 'the language'} or in English; each one not done costs a heart. Once all of it is done, anything you say {ninja ? 'dodges' : 'blocks'}. What you say in {language?.name ?? 'the language'} primes a critical. Ask {name} a question to {ninja ? 'throw a shuriken' : 'strike'}; in {language?.name ?? 'the language'}, with a critical primed, it strikes twice. The game while you wait: half a heart a side.</small>
-    </div>
   );
 }
 
@@ -165,7 +146,7 @@ export function narratedLine(encounter, message, display = { minimalist: false }
 // that answer, so the character's reply to it is the last thing before the box the player writes in.
 // The owner (2026-12-01): `wordReveal`, the character's newest line and its translation appear one word at a time, in
 // both languages together (BilingualText.jsx).
-export default function DialoguePanel({ encounter, language, minimalist = false, isLoading, onHelp, onSpeak = null, onSayWord = null, beginner = false, light = false, afterAnswer = null, wordReveal = false, weapon = 'sword' }) {
+export default function DialoguePanel({ encounter, language, minimalist = false, isLoading, onHelp, onSpeak = null, onSayWord = null, beginner = false, light = false, afterAnswer = null, wordReveal = false }) {
   const [box, setBox] = useState(null);
   const past = useScrolledPast(box, `${encounter?.id}:${encounter?.version}:${encounter?.transcript?.length}:${isLoading}`);
   const [unfolded, setUnfolded] = useState(false);
@@ -203,13 +184,13 @@ export default function DialoguePanel({ encounter, language, minimalist = false,
               <small>{todo === 0 ? (encounter.state === 'ongoing' ? 'keep talking' : 'complete') : `${todo} to do`}</small>
               <span aria-hidden="true">{unfolded ? '▴' : '▾'}</span>
             </button>
-            {unfolded && <div className="objective-card objective-unfolded"><ObjectiveContent encounter={encounter} language={language} beginner={beginner} light={light} weapon={weapon} /></div>}
+            {unfolded && <div className="objective-card objective-unfolded"><ObjectiveContent encounter={encounter} beginner={beginner} light={light} /></div>}
           </div>
         )}
       </div>
       {opening && line(opening)}
       <section className="objective-card" aria-live="polite" ref={setBox}>
-        <ObjectiveContent encounter={encounter} language={language} beginner={beginner} light={light} weapon={weapon} />
+        <ObjectiveContent encounter={encounter} beginner={beginner} light={light} />
       </section>
       {briefing.length > 0 && encounter.committedPlayerTurns === 0 && (
         <aside className="briefing-card" aria-label="Your companion's briefing">

@@ -7,6 +7,7 @@ import { ROAD_NAME } from '../atlas.js';
 import Narration, { hasNarration } from './Narration.jsx';
 import { minimalistOn, narratorOn, useReadPassage } from '../narratorVoice.js';
 import OdysseyChart from './OdysseyChart.jsx';
+import LoadingHint from './LoadingHint.jsx';
 
 // Round 144: what the dock and the overlays show on Journathan Returns. The server's view of the road (`state.road`)
 // says where the player is, who waits there and what each site ahead offers; the curriculum with the player's marks
@@ -160,6 +161,7 @@ export function HubCard({ state }) {
       <section className="card road-card" aria-label={ROAD_NAME}>
         <p className="eyebrow">{ROAD_NAME}</p>
         <h2>{roadLoading ? 'Finding the road…' : 'The road is not here'}</h2>
+        {roadLoading && <LoadingHint />}
         {roadError && <div className="problem" role="alert"><p>{roadError}</p><button type="button" className="secondary-button" onClick={state.openSettings}>Open Settings</button></div>}
         <div className="button-row"><button type="button" className="text-button" onClick={state.toTitle}>Back to the title</button></div>
       </section>
@@ -192,6 +194,7 @@ export function HubCard({ state }) {
           {/* The owner (2026-12-01): the unit's title only where the exercise's title does not already say it. */}
           <p className="what"><span className={`kind-tag kind-${waiting.kind}`}>{KIND[waiting.kind]?.label ?? waiting.kind}</span> {waiting.title}{waiting.unitTitle && waiting.kind !== 'void' && waiting.kind !== 'boids' && !waiting.title?.includes(waiting.unitTitle) && <small> · {waiting.unitTitle}</small>}</p>
           <button type="button" className="primary-button big-button" onClick={() => state.roadTalk()} disabled={loading || state.roadTravelling}>{talkLabel}</button>
+          {loading && <LoadingHint />}
         </>
       ) : (
         <>
@@ -217,7 +220,8 @@ export function RoadCaption({ state }) {
   if (roadError) return <section className="caption caption-problem" role="alert"><span>{roadError}</span></section>;
   if (roadBreathing) return null;
   const text = roadArrived && encounterLoading ? `${firstName(road?.current?.character)} is getting ready to talk…` : road?.here?.dungeon ? `Entering ${road.here.dungeon.name}…` : state.roadArrival === 'arrive' ? `Coming down to ${road?.here?.name ?? 'the next site'}…` : `On the way to ${road?.here?.name ?? 'the next site'}…`;
-  return <section className="caption" role="status">{hasNarration(narration) ? <Narration narration={narration} after={text} /> : <span>{text}</span>}</section>;
+  // 2026-12-10 (the owner): a hint under the line, outside what is announced.
+  return <section className="caption"><div className="caption-line" role="status">{hasNarration(narration) ? <Narration narration={narration} after={text} /> : <span>{text}</span>}</div><LoadingHint /></section>;
 }
 
 /**

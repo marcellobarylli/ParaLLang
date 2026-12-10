@@ -210,7 +210,7 @@ if (RUN === 'road') {
     check(await breathing(page).count() === 0 && await page.getByRole('dialog', { name: 'A breath while you wait' }).count() === 0, 'road: no meditation over the walk (Word Pop is the setting)');
     check(await pop(page).count() === 0, 'road: no Word Pop over the walk');
     // Round 234 (the owner): with nothing over the walk, the narrator tells it, ending on what the game is doing.
-    const caption = page.locator('section.caption[role=status]');
+    const caption = page.locator('section.caption [role=status]');
     await caption.waitFor({ timeout: 5000 });
     const told = (await caption.textContent()).trim();
     check(/(On the way to|Entering) .+…$|is getting ready to talk…$/.test(told) && await caption.locator('p.narration').count() === 1, `road: the walk is told ("${told}")`);

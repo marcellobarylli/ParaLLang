@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { BreathIntro } from './BreathGame.jsx';
 import WordSlash from './WordSlash.jsx';
 import WordThrow from './WordThrow.jsx';
 
@@ -44,9 +45,12 @@ export function NewWords({ words, name, gameLabel, goal, onPlay }) {
   );
 }
 
-export default function DemoRound({ pop, game, weapon, name, cards = [], view, slash, thrown, loadMore, seen, onPop, onWind = null, classic = false, onFinish, onFallback }) {
+// 2026-12-10 (the owner): `intro` is the class game's card (intros.js) when it has not been told yet: it is shown once
+// before the first game, after the new words; `onTold` marks it told.
+export default function DemoRound({ pop, game, weapon, name, cards = [], view, slash, thrown, loadMore, seen, onPop, onWind = null, classic = false, onFinish, onFallback, intro = null, onTold = null }) {
   const fresh = newWordsOf(pop.words, cards);
-  const [phase, setPhase] = useState(fresh.length ? 'words' : 'game');
+  const [told] = useState(intro); // the card as it was when the round began: telling it does not take it away
+  const [phase, setPhase] = useState(fresh.length ? 'words' : told ? 'intro' : 'game');
   const [round, setRound] = useState(0); // a game stopped short of the goal starts again
   const [foe, setFoe] = useState(false);
   const viewRef = useRef(view);
@@ -74,8 +78,12 @@ export default function DemoRound({ pop, game, weapon, name, cards = [], view, s
   };
   const common = { ready: false, name, load, seen, onPop, classic, goal: pop.goal, onDone: done, onFail: () => fallbackRef.current?.() };
   if (phase === 'words') {
-    const screen = <div className="new-words-layer"><NewWords words={fresh} name={name} gameLabel={label} goal={pop.goal} onPlay={() => setPhase('game')} /></div>;
+    const screen = <div className="new-words-layer"><NewWords words={fresh} name={name} gameLabel={label} goal={pop.goal} onPlay={() => setPhase(told ? 'intro' : 'game')} /></div>;
     return typeof document !== 'undefined' && document.body ? createPortal(screen, document.body) : screen;
+  }
+  if (phase === 'intro') {
+    const card = <BreathIntro entry={told} fixed onBegin={() => { onTold?.(); setPhase('game'); }} />;
+    return typeof document !== 'undefined' && document.body ? createPortal(card, document.body) : card;
   }
   if (!foe) return null;
   if (game === 'slash' && slash) return <WordSlash key={round} game={slash} onWind={onWind} {...common} />;

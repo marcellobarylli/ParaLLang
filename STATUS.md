@@ -34,6 +34,27 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-12-10: cards shown once, "Objective", hints while loading (the owner, no round)
+
+- **The class games' cards.** The first Word Slash (the Knight) and the first Word Pop 3D (the Ninja) of a game are told
+  first, by a card over the whole view with a Begin button (`slash_wait` and `throw_wait` in `client/src/intros.js`;
+  `tellOr` in `client/src/components/DungeonScreen.jsx`). The demo's class rounds show the same card after their new
+  words (`DemoRound.jsx`).
+- **The rules card.** The grey lines under the objectives (answer in the language as far as you can; how a blow is
+  blocked or dodged, primed and struck) are gone from the box. They are a card shown once: at the first conversation
+  ("How to answer"), at the first duel ("How the duel works"), or both at once ("How a conversation works")
+  (`rulesCard` in `intros.js`, `RulesCard` in `DungeonScreen.jsx`). The slot remembers both with the other cards.
+- **"Objective".** The heading over several open objectives read "In your answer".
+- **Hints.** A hint stands under the line while something loads: the travel captions (road and dungeon), "… is getting
+  ready to talk…" on the road's card and a site's, and "Finding the road…" (`client/src/hints.js`,
+  `LoadingHint.jsx`). The first hint of a page is the Game guide, the second the critical; after them one is drawn
+  from the pool of 16, never the one just shown.
+
+Tests pass (client 610). `client/scripts/first-cards-check.mjs` (built client, phone size, `knight` and `ninja`) sees
+the hint, the rules card, the game's card and Begin starting the game; the other browser checks count the new cards as
+read (`TOLD` in `client/scripts/lib/play.mjs`). Not seen on a phone. **Merged to `main` and deployed** on the owner's
+word.
+
 ## Addendum 2026-12-07: a nudge to ask a question (the owner, no round)
 
 After two duel turns in a row whose answers asked no question (the verdict's `duel.asked`), a popup reads "In order to

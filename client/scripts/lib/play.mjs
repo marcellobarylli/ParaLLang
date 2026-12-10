@@ -22,7 +22,10 @@ export const DESKTOP = { viewport: { width: 1440, height: 900 }, deviceScaleFact
 
 // Round 228: `delays` holds an API path's answer back for that many milliseconds, as a model's would be; `arrived`
 // counts the answers each such path has had.
-export async function openGame({ provider, out, language = 'it', display = {}, device = PHONE, serviceOptions = {}, appOptions = {}, settings = null, before = null, welcomed = true, delays = {}, launch = null }) {
+// 2026-12-10: `told` lists the cards shown once (intros.js) that count as read, so they do not cover the conversation:
+// the rules of answering and of the duel, and the class games'. A check about them passes [].
+export const TOLD = Object.freeze(['answer_rules', 'duel_rules', 'slash_wait', 'throw_wait']);
+export async function openGame({ provider, out, language = 'it', display = {}, device = PHONE, serviceOptions = {}, appOptions = {}, settings = null, before = null, welcomed = true, delays = {}, launch = null, told = TOLD }) {
   const problems = [];
   const check = (ok, text) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${text}`); if (!ok) problems.push(text); };
   const content = loadGameContent({ language });
@@ -56,12 +59,13 @@ export async function openGame({ provider, out, language = 'it', display = {}, d
   // The server's address and token; no music and no voices unless the check asks for them. Round 215: nor the
   // breathing while a reply is awaited (round 214), whose first card would cover the conversation.
   // Round 180: the opening message counts as read, unless the check is about it (`welcomed: false`).
-  await page.addInitScript(([settings, shown, learner, welcomed]) => {
+  await page.addInitScript(([settings, shown, learner, welcomed, cards]) => {
     localStorage.setItem('parallang.settings', settings);
+    if (cards.length && !localStorage.getItem('parallang.introsTold')) localStorage.setItem('parallang.introsTold', JSON.stringify(cards));
     if (welcomed && !localStorage.getItem('parallang.welcomed')) localStorage.setItem('parallang.welcomed', '1');
     if (!localStorage.getItem('parallang.display')) localStorage.setItem('parallang.display', shown);
     if (learner && !localStorage.getItem('parallang.learnerId')) localStorage.setItem('parallang.learnerId', learner);
-  }, [JSON.stringify(settings ?? { serverUrl: ORIGIN, token: runtime.token }), JSON.stringify({ music: false, voices: false, breathing: false, ...display }), learnerId, welcomed]);
+  }, [JSON.stringify(settings ?? { serverUrl: ORIGIN, token: runtime.token }), JSON.stringify({ music: false, voices: false, breathing: false, ...display }), learnerId, welcomed, told]);
   const tap = (locator, options) => (device.hasTouch ? locator.tap(options) : locator.click(options));
   const game = {
     page, runtime, content, sent, arrived, check, problems, tap,

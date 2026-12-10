@@ -62,6 +62,8 @@ test('with nothing over the walk the travel caption tells the way taken until th
   expect(caption.textContent).toBe('You wade the ford. Erasmus is getting ready to talk…');
   expect(caption.querySelectorAll('p.narration')).toHaveLength(1);
   expect(caption.querySelector('p.narration').dataset.passage).toBe('ford_thread');
+  // 2026-12-10 (the owner): a hint stands under the line, outside what is announced.
+  expect(document.querySelector('.caption .loading-hint').textContent).toMatch(/^Hint: /);
 });
 
 test('with no passage to tell, the travel caption is the plain line; a dungeon on the road is entered', () => {

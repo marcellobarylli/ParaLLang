@@ -14,15 +14,63 @@ export const INTROS = Object.freeze({
     title: 'Word Hockey',
     segments: [{ text: 'Play this while the reply is loading. Shoot the word using its matching translation. Hold to pick up, release to throw. Try bank shots and adding spin for extra points. Once the reply is ready, the next pop shows it.' }],
   }),
+  // 2026-12-10 (the owner): the class games get a card too, shown just before the first one is played.
+  slash_wait: Object.freeze({
+    id: 'word_slash',
+    title: 'Word Slash',
+    segments: [{ text: 'The Knight plays this while the reply is on its way. A word hangs in front of your opponent, and three answers wait at the bottom of the screen. Tap the right translation fast: within a second your sword strikes first, within two seconds the blades clash and nobody is hurt. A wrong tap, or none in time, lets their blow through. The border of the screen swells as they wind up. In a duel the game takes at most half a heart from each side a turn. Once the reply is ready, the next tap is the last.' }],
+  }),
+  throw_wait: Object.freeze({
+    id: 'word_pop_3d',
+    title: 'Word Pop 3D',
+    segments: [{ text: 'The Ninja plays this while the reply is on its way. A word hangs over your opponent, and three shurikens at the bottom of the screen carry translations. Hold the right one and flick it at them: a slow flick falls short, a fast one flies straight. Circle your thumb while you hold it to spin it, and it curves in flight. A wrong word or a miss lets their blow through. In a duel the game takes at most half a heart from each side a turn. Once the reply is ready, the next throw is the last.' }],
+  }),
 });
+
+// 2026-12-10 (the owner): the rules that stood in small grey type under the objectives, shown once as a card at the
+// first conversation (how to answer) and the first duel (how a blow is blocked and struck). Their text names the
+// language, the character and the class's weapon, so it is built when shown (rulesCard).
+export const RULES_EVENTS = Object.freeze(['answer_rules', 'duel_rules']);
+
+/**
+ * The rules card still to show for this conversation, or null: `answer` and `duel` say which parts are due. Returns
+ * { title, events, sections: [{ heading, lines }] }, `events` being what to mark told once it is read.
+ */
+export function rulesCard({ answer = false, duel = false, ninja = false, languageName = 'the language', name = 'them' }) {
+  if (!answer && !duel) return null;
+  const sections = [];
+  if (answer) {
+    sections.push({ heading: 'Answering', lines: [
+      'The Objective box says what your answer should do.',
+      `Try to answer as much as possible in ${languageName}. You can say the rest in English.`,
+    ] });
+  }
+  if (duel) {
+    const block = ninja ? 'dodge' : 'block';
+    sections.push({ heading: 'The duel', lines: [
+      `${ninja ? 'Dodge' : 'Block'}: do everything the Objective asks, in ${languageName} or in English. Each thing not done costs you a heart. Once all of it is done, anything you say ${block}s.`,
+      `Critical: what you say in ${languageName} primes a critical (✦ Critical primed).`,
+      `${ninja ? 'Throw' : 'Strike'}: ask ${name} a question to ${ninja ? 'throw a shuriken' : 'strike'}. Asked in ${languageName} with a critical primed, it hits twice.`,
+      'While you wait for the reply, the mini game takes at most half a heart from each side.',
+    ] });
+  }
+  return {
+    title: answer && duel ? 'How a conversation works' : answer ? 'How to answer' : 'How the duel works',
+    events: [...(answer ? ['answer_rules'] : []), ...(duel ? ['duel_rules'] : [])],
+    sections,
+  };
+}
 
 /** The events whose card this slot has shown. */
 export function introsToldIn(storage) {
   try {
     const value = JSON.parse(storage?.getItem?.(INTROS_KEY) ?? '[]');
-    return Array.isArray(value) ? value.filter((event) => Object.hasOwn(INTROS, event)) : [];
+    return Array.isArray(value) ? value.filter((event) => Object.hasOwn(INTROS, event) || RULES_EVENTS.includes(event)) : [];
   } catch { return []; }
 }
+
+/** Whether the game has shown the card for `event`. */
+export const introTold = (state, event) => state.introsTold?.includes(event) === true;
 
 /** The card for `event` if the game has not shown it yet, else null. */
 export const introAhead = (state, event) => (state.introsTold?.includes(event) ? null : INTROS[event] ?? null);

@@ -4,6 +4,7 @@ import { describe, expect, test, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import DemoRound, { NewWords, demoDeck, newWordsOf } from '../DemoRound.jsx';
+import { INTROS } from '../../intros.js';
 
 const WORDS = [
   { id: 'c_ciao', target: 'ciao', meaning: 'hello', meanings: ['hello', 'hi'], pos: 'interjection', example: { target: 'Ciao, Marta!', english: 'Hi, Marta!' }, note: 'Informal.' },
@@ -48,5 +49,21 @@ describe('the demo round', () => {
     unmount();
     expect(view.setPractice).toHaveBeenLastCalledWith({ on: false });
     vi.useRealTimers();
+  });
+
+  // 2026-12-10 (the owner): the class game's card is shown once, just before its first game.
+  test('the class game\'s card comes before the first game, after the new words', async () => {
+    const view = { setPractice: vi.fn(), duel: { opponent: false } };
+    const onTold = vi.fn();
+    const pop = { reason: 'demo', goal: 5, words: WORDS };
+    render(<DemoRound pop={pop} game="slash" weapon="sword" name="Marta" cards={[]} view={view} slash={null} thrown={null} loadMore={() => []} onFinish={() => {}} onFallback={() => {}} intro={INTROS.slash_wait} onTold={onTold} />);
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: 'Play' }));
+    expect(screen.getByRole('dialog', { name: 'Word Slash' })).toBeTruthy();
+    expect(view.setPractice).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: 'Begin' }));
+    expect(onTold).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('dialog', { name: 'Word Slash' })).toBeNull();
+    expect(view.setPractice).toHaveBeenCalledWith({ on: true, weapon: 'sword' });
   });
 });

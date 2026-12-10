@@ -28,11 +28,12 @@ import SettingsSheet from './SettingsSheet.jsx';
 import PullEvent from './PullEvent.jsx';
 import SaveSlots from './SaveSlots.jsx';
 import GameGuide from './GameGuide.jsx';
+import LoadingHint from './LoadingHint.jsx';
 import PartyPanel, { inParty } from './PartyPanel.jsx';
 import { dockInsets } from '../scene/insets.js';
 import { duelLength } from '../scene/duel.js';
 import Narration, { hasNarration } from './Narration.jsx';
-import { introAhead } from '../intros.js';
+import { introAhead, introTold, rulesCard } from '../intros.js';
 import { chatKeyOf, siteStatesOf } from '../stores/gameStore.js';
 import { VEIL, voidKey } from '../stores/roadSlice.js';
 import { withSpot } from '../dungeonModel.js';
@@ -472,6 +473,7 @@ function SiteCard({ state, sites, site }) {
       <div className="button-row">
         <button type="button" className={status.cleared ? 'secondary-button' : 'primary-button big-button'} onClick={state.talk} disabled={state.encounterLoading || state.travelling}>{talkLabel}</button>
       </div>
+      {state.encounterLoading && <LoadingHint />}
     </section>
   );
 }
@@ -493,7 +495,8 @@ function TravelCaption({ state, site }) {
   // Round 156: on the way to a site, the narrator tells what is there. Round 166: the passage stays until the
   // character is ready to talk, and what the game is doing is its last sentence (as on the road, Road.jsx).
   const narration = minimalistOn(state.display) ? null : state.narration; // 2026-12-05: minimalist mode shows no narration
-  return <section className="caption" role="status">{hasNarration(narration) ? <Narration narration={narration} after={text} /> : <span>{text}</span>}</section>;
+  // 2026-12-10 (the owner): a hint under the line, outside what is announced.
+  return <section className="caption"><div className="caption-line" role="status">{hasNarration(narration) ? <Narration narration={narration} after={text} /> : <span>{text}</span>}</div><LoadingHint /></section>;
 }
 
 // Round 120: after a saveable character lets the player pass, they may be saved to the party (the app's SAVE / LEAVE
@@ -560,7 +563,7 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
   // Settings, played in a duel at the character itself; where it cannot be (too few words, nobody to throw at), Word Pop.
   // 2026-12-05 (the owner): and Word Slash ('slash': WordSlash.jsx, scene/wordSlash.js), a choice of "While you wait",
   // played in a duel; without one, or where it cannot be, Word Pop.
-  const [breath, setBreath] = useState(null); // null | 'telling' | 'breathing' | 'invaders' | 'pop-telling' | 'pop' | 'throw' | 'slash'
+  const [breath, setBreath] = useState(null); // null | 'telling' | 'breathing' | 'invaders' | 'pop-telling' | 'pop' | 'throw-telling' | 'throw' | 'slash-telling' | 'slash'
   useEffect(() => { setBreath(null); }, [encounter?.id]);
   // Round 218: switched off in Settings while it runs, it ends at once and the reply is shown.
   // 2026-12-06 (the owner): the games are the class's; nothing in Settings switches them off or picks another. The
@@ -574,14 +577,22 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
   const breathEntry = introAhead(state, 'breath_wait');
   const popEntry = introAhead(state, 'pop_wait');
   const toldRef = useRef(null); // the card while it is shown (the store stops offering it once it is told)
+  const tellOr = (event, game) => {
+    const entry = introAhead(state, event);
+    if (!entry) { setBreath(game); return; }
+    toldRef.current = entry;
+    setBreath(`${game}-telling`);
+    state.tellIntro?.(event);
+  };
   const startBreath = () => {
     if (!breathingWanted) return;
     // 2026-12-06 (the owner): the mini games are the class's, and there is no other choice: in a duel the Knight plays
     // Word Slash and the Ninja Word Pop 3D; without a duel (or where it cannot be played) Word Pop. A follower of the
     // void is a duel too, whose hearts never change.
     const mode = classEntry(state.heroClass).game;
-    if (mode === 'throw' && encounter?.duel && throwRef?.current) { setBreath('throw'); return; }
-    if (mode === 'slash' && encounter?.duel && slashRef?.current) { setBreath('slash'); return; }
+    // 2026-12-10 (the owner): the first Word Slash and the first Word Pop 3D of a game are told first, by their cards.
+    if (mode === 'throw' && encounter?.duel && throwRef?.current) { tellOr('throw_wait', 'throw'); return; }
+    if (mode === 'slash' && encounter?.duel && slashRef?.current) { tellOr('slash_wait', 'slash'); return; }
     // Word Pop: its first game is told first, by its card ("Word Hockey").
     if (popEntry) { toldRef.current = popEntry; setBreath('pop-telling'); state.tellIntro?.('pop_wait'); return; }
     setBreath('pop');
@@ -667,6 +678,17 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
   const chatting = resolved && state.chatKey !== null && state.chatKey === chatKeyOf(encounter); // round 174
   const name = encounter?.character?.name ?? (party || road ? null : site?.characterName) ?? 'them';
   const atGoal = !party && !road && site?.id === state.dungeon.goal;
+  // 2026-12-10 (the owner): the rules once stood under the objectives in small grey type. They are a card now, shown
+  // once at the first conversation (how to answer) and once at the first duel (how a blow is blocked and struck).
+  const rules = encounter?.state === 'ongoing' && !pop && !encounter.duel?.void && !isLoading
+    ? rulesCard({
+      answer: !introTold(state, 'answer_rules'),
+      duel: Boolean(encounter.duel) && !introTold(state, 'duel_rules'),
+      ninja: classEntry(state.heroClass).weapon === 'shuriken',
+      languageName: language?.name ?? 'the language you are learning',
+      name: name.split(' ')[0],
+    })
+    : null;
   // The ways on wait for the server's word that the site is cleared (the run is read again after the last answer).
   const cleared = Boolean(sites[site?.id]?.cleared);
   // A conversation opens at its top (the objective, the briefing, the first line), or at its end when it is resumed
@@ -764,7 +786,7 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
       {encounter?.duel && !pop && <PinnedHearts duel={encounter.duel} name={name} encounterId={encounter.id} ongoing={encounter.state === 'ongoing'} hold={Boolean(breath) || isLoading || settling || fighting || fightBeat !== null} />}
       <div className="sheet-scroll" ref={scrollRef}>
         {encounter?.demo && !pop && <p className="demo-note">Demo: {encounter.demo.left} of {encounter.demo.limit} spoken conversations left after this one.</p>}
-        {pop ? <PopNote pop={demoClass ? { ...pop, reason: 'demoGame' } : pop} name={name} resolved={resolved} failed={Boolean(state.error) && !isLoading} onRetry={() => state.finishPop({ popped: pop.goal })} /> : <DialoguePanel encounter={encounter} language={language} weapon={classEntry(state.heroClass).weapon} minimalist={minimalistOn(state.display)} isLoading={isLoading} onHelp={state.revealHelp} onSpeak={speaker.supported ? speakLine : null} onSayWord={voicesOn && speaker.supported ? sayWord : null} beginner={gate || state.display?.beginner !== false} light={!gate && state.display?.light === true}
+        {pop ? <PopNote pop={demoClass ? { ...pop, reason: 'demoGame' } : pop} name={name} resolved={resolved} failed={Boolean(state.error) && !isLoading} onRetry={() => state.finishPop({ popped: pop.goal })} /> : <DialoguePanel encounter={encounter} language={language} minimalist={minimalistOn(state.display)} isLoading={isLoading} onHelp={state.revealHelp} onSpeak={speaker.supported ? speakLine : null} onSayWord={voicesOn && speaker.supported ? sayWord : null} beginner={gate || state.display?.beginner !== false} light={!gate && state.display?.light === true}
           wordReveal={state.display?.wordReveal !== false} afterAnswer={assessment && (
             <section className="assessment-banner" aria-live="polite">
               {/* Round 153: a light turn is not an assessment: what was understood, and what of the objectives it covered. */}
@@ -816,10 +838,13 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
       )}
       {breath === 'telling' && toldRef.current && <BreathIntro entry={toldRef.current} onBegin={() => setBreath('breathing')} />}
       {breath === 'pop-telling' && toldRef.current && <BreathIntro entry={toldRef.current} onBegin={() => setBreath('pop')} />}
+      {breath === 'throw-telling' && toldRef.current && createPortal(<BreathIntro entry={toldRef.current} onBegin={() => setBreath('throw')} fixed />, document.body)}
+      {breath === 'slash-telling' && toldRef.current && createPortal(<BreathIntro entry={toldRef.current} onBegin={() => setBreath('slash')} fixed />, document.body)}
       {breath === 'breathing' && <BreathGame ready={!isLoading} onDone={() => setBreath(null)} />}
       {breath === 'invaders' && <WaitGame ready={!isLoading} name={name} onDone={() => setBreath(null)} />}
       {demoGame && <DemoRound key={encounter.id} pop={pop} game={classGame} weapon={classEntry(state.heroClass).weapon} name={name} cards={state.spellbook?.cards ?? []} view={practiceRef.current} slash={slashRef.current} thrown={throwRef.current}
-        loadMore={state.loadWaitWords} seen={state.popSeen} onPop={state.markPopped} onWind={onWind} classic={state.display?.classicGames === true} onFinish={(score) => state.finishPop(score)} onFallback={() => setPopFallback(encounter.id)} />}
+        loadMore={state.loadWaitWords} seen={state.popSeen} onPop={state.markPopped} onWind={onWind} classic={state.display?.classicGames === true} onFinish={(score) => state.finishPop(score)} onFallback={() => setPopFallback(encounter.id)}
+        intro={introAhead(state, classGame === 'slash' ? 'slash_wait' : 'throw_wait')} onTold={() => state.tellIntro?.(classGame === 'slash' ? 'slash_wait' : 'throw_wait')} />}
       {pop && !resolved && !demoGame && <WordPop key={encounter.id} goal={pop.goal} note={(POP_NOTES[pop.reason] ?? POP_NOTES.offline)(name)} ready={false} name={name} load={() => pop.words} seen={state.popSeen} onPop={state.markPopped} onDone={(score) => state.finishPop(score)} onEmpty={() => state.finishPop({ popped: pop.goal })} />}
       {breath === 'throw' && <WordThrow game={throwRef?.current} classic={state.display?.classicGames === true} ready={!isLoading} name={name} load={state.loadWaitWords} seen={state.popSeen} onPop={state.markPopped}
         onDone={(score) => { setBreath(null); settle(async () => { if (score?.wounds > 0) await state.duelWound?.(); if (score?.hits > 0) await state.duelHit?.(); }); }} onFail={() => setBreath('pop')} />}
@@ -828,6 +853,7 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
       {breath === 'pop' && <WordPop ready={!isLoading} name={name} load={state.loadWaitWords} seen={state.popSeen} onPop={state.markPopped} onDone={() => setBreath(null)} onEmpty={meditate} />}
       {fightPhase === 'results' && fighting && createPortal(<TurnResults />, document.body)}
       {state.questionNudge && !fighting && createPortal(<QuestionNudge onDone={state.dismissQuestionNudge} />, document.body)}
+      {rules && !breath && !fighting && fightBeat === null && createPortal(<RulesCard card={rules} onDone={() => { for (const event of rules.events) state.tellIntro?.(event); }} />, document.body)}
     </section>
   );
 }
@@ -871,6 +897,24 @@ export function QuestionNudge({ onDone }) {
       <div className="breath-intro-card">
         <p>In order to strike, you must ask them a question back!</p>
         <button type="button" className="primary-button big-button" onClick={onDone} autoFocus>OK</button>
+      </div>
+    </div>
+  );
+}
+
+/** 2026-12-10 (the owner): the rules of answering and of the duel, shown once (rulesCard in intros.js). */
+export function RulesCard({ card, onDone }) {
+  return (
+    <div className="breath-intro first-card rules-card" role="dialog" aria-label={card.title}>
+      <div className="breath-intro-card">
+        <strong>{card.title}</strong>
+        {card.sections.map((section) => (
+          <section key={section.heading}>
+            <h3>{section.heading}</h3>
+            {section.lines.map((line) => <p key={line}>{line}</p>)}
+          </section>
+        ))}
+        <button type="button" className="primary-button big-button" onClick={onDone} autoFocus>Got it</button>
       </div>
     </div>
   );

@@ -4,7 +4,7 @@
 // Round 119: the dungeon is a map. The view also gets the fog, a walk in either direction, and the site card's phase.
 import React from 'react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import DungeonScreen from '../DungeonScreen.jsx';
 import { createGameStore } from '../../stores/gameStore.js';
@@ -621,7 +621,14 @@ test('the answer is sent as an exchange of the duel; the box shows both sides\' 
   act(() => store.setState({ encounter: { ...store.getState().encounter, duel: { hearts: { player: { left: 2, of: 3 }, foe: { left: 1, of: 3 } } } } }));
   expect(screen.getAllByLabelText('You: 2 of 3 hearts').length).toBeGreaterThan(0);
   expect(screen.getAllByLabelText(/: 1 of 3 hearts$/).length).toBeGreaterThan(0);
-  expect(screen.getAllByText(/Ask .* a question to strike/).length).toBeGreaterThan(0);
+  // 2026-12-10 (the owner): the rules are a card shown once, not small grey type under the objectives.
+  const card = screen.getByRole('dialog', { name: 'How a conversation works' });
+  expect(within(card).getByText('Strike: ask Portia a question to strike. Asked in Italian with a critical primed, it hits twice.')).toBeTruthy();
+  expect(within(card).getByText('Try to answer as much as possible in Italian. You can say the rest in English.')).toBeTruthy();
+  expect(document.querySelector('.objective-card .duel-rules')).toBeNull();
+  await user.click(within(card).getByRole('button', { name: 'Got it' }));
+  expect(screen.queryByRole('dialog', { name: 'How a conversation works' })).toBeNull();
+  expect(store.getState().introsTold).toEqual(expect.arrayContaining(['answer_rules', 'duel_rules']));
   await user.type(screen.getByLabelText('Your response'), 'wrong');
   await user.click(screen.getByRole('button', { name: 'Send' }));
   await waitFor(() => expect(dialogueCalls()).toHaveLength(1));
@@ -761,15 +768,17 @@ test('the objective card lists every open objective; one alone reads as before',
   expect(screen.getByText('Current objective')).toBeTruthy(); // a server that sends no list
   const open = [{ id: 'greet', prompt: 'Greet Portia in Italian.' }, { id: 'introduce', prompt: 'Tell Portia who you are, in Italian.' }, { id: 'ask_back', prompt: 'Ask Portia who she is in return, in Italian.' }];
   act(() => store.setState({ encounter: { ...store.getState().encounter, currentObjective: open[0], openObjectives: open } }));
-  expect(screen.getByText('In your answer')).toBeTruthy();
+  expect(screen.getByText('Objective')).toBeTruthy(); // 2026-12-10 (the owner): it read "In your answer"
   expect([...document.querySelectorAll('.objective-list li')].map((item) => item.textContent)).toEqual(open.map((objective) => objective.prompt));
   expect(screen.queryByText(/Answer in a few sentences/)).toBeNull(); // the owner (2026-12-01): no grey advice
-  expect(screen.getByText('Try to answer as much as possible in Italian. You can say the rest in English.')).toBeTruthy();
+  // 2026-12-10 (the owner): the advice is on the card shown once, no more under the objectives.
+  expect(document.querySelector('.objective-advice')).toBeNull();
+  expect(within(screen.getByRole('dialog', { name: 'How to answer' })).getByText('Try to answer as much as possible in Italian. You can say the rest in English.')).toBeTruthy();
   expect(screen.queryByText('Current objective')).toBeNull();
   act(() => store.setState({ encounter: { ...store.getState().encounter, currentObjective: open[2], openObjectives: [open[2]] } }));
   expect(screen.getByText('Current objective')).toBeTruthy();
   expect(screen.getByText(open[2].prompt)).toBeTruthy();
-  expect(screen.queryByText('In your answer')).toBeNull();
+  expect(screen.queryByText('Objective')).toBeNull();
 });
 
 test('the reply box takes a paragraph: several lines, Shift+Enter for a new line, Enter to send', async () => {

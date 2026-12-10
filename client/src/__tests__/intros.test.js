@@ -1,7 +1,7 @@
 // The waiting games' cards (intros.js): shown once per save slot. Their text was a guidebook entry until the guidebook
 // was removed (the owner, 2026-12-06).
 import { expect, test } from 'vitest';
-import { INTROS, INTROS_KEY, introAhead, introsToldIn } from '../intros.js';
+import { INTROS, INTROS_KEY, introAhead, introTold, introsToldIn, rulesCard } from '../intros.js';
 import { createGameStore } from '../stores/gameStore.js';
 import { DUNGEON } from '../dungeon.js';
 import { ATLAS } from '../atlas.js';
@@ -30,4 +30,34 @@ test('an unreadable or unknown record is read as nothing told', () => {
   expect(introsToldIn(memoryStorage({ [INTROS_KEY]: 'not json' }))).toEqual([]);
   expect(introsToldIn(memoryStorage({ [INTROS_KEY]: '["pop_wait","the_road"]' }))).toEqual(['pop_wait']);
   expect(introAhead({ introsTold: [] }, 'road_enter')).toBe(null);
+});
+
+// 2026-12-10 (the owner): the class games' cards, and the rules once under the objectives, shown once each.
+test('the Knight\'s and the Ninja\'s games have cards of their own', () => {
+  expect(introAhead({ introsTold: [] }, 'slash_wait').title).toBe('Word Slash');
+  expect(introAhead({ introsTold: [] }, 'throw_wait').title).toBe('Word Pop 3D');
+  expect(introAhead({ introsTold: ['throw_wait'] }, 'throw_wait')).toBe(null);
+});
+
+test('the rules card: answering at the first conversation, the duel at the first duel, in the class\'s words', () => {
+  expect(rulesCard({})).toBe(null);
+  const both = rulesCard({ answer: true, duel: true, languageName: 'Italian', name: 'Portia' });
+  expect(both.title).toBe('How a conversation works');
+  expect(both.events).toEqual(['answer_rules', 'duel_rules']);
+  expect(both.sections.map((section) => section.heading)).toEqual(['Answering', 'The duel']);
+  expect(both.sections[1].lines[0]).toMatch(/^Block: /);
+  const ninja = rulesCard({ duel: true, ninja: true, languageName: 'Italian', name: 'Portia' });
+  expect(ninja.title).toBe('How the duel works');
+  expect(ninja.events).toEqual(['duel_rules']);
+  expect(ninja.sections[0].lines.join(' ')).toMatch(/Dodge: .*Throw: ask Portia a question to throw a shuriken/);
+  expect(rulesCard({ answer: true }).title).toBe('How to answer');
+});
+
+test('the rules told are remembered with the cards', () => {
+  const storage = memoryStorage();
+  const store = createGameStore({ api: {}, storage, dungeon: DUNGEON, atlas: ATLAS });
+  expect(introTold(store.getState(), 'answer_rules')).toBe(false);
+  store.getState().tellIntro('answer_rules');
+  store.getState().tellIntro('duel_rules');
+  expect(createGameStore({ api: {}, storage, dungeon: DUNGEON, atlas: ATLAS }).getState().introsTold).toEqual(['answer_rules', 'duel_rules']);
 });
