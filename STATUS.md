@@ -34,6 +34,13 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-12-11: the classes in a few words (the owner, no round)
+
+The class choice's lines are short: the Knight "Speed-based sword fighting.", the Ninja "Precision shuriken throwing."
+(the owner gave the Knight's and asked for one as short for the Ninja), the Monk "Choose Peace." (`CLASSES` in
+`client/src/display.js`). Tests pass (client 612); seen on the built title. **Merged to `main` and deployed** on the
+owner's word.
+
 ## Addendum 2026-12-11: the class choice: the Monk in the middle, and a note that it can be changed (the owner, no round)
 
 A class alone on the last row of the choice (the Monk) stands in the middle, as wide as the others (`.class-options` in

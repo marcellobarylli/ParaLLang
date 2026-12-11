@@ -111,8 +111,8 @@ export const levelOf = (id) => (LEVELS.some((entry) => entry.id === id) ? id : n
 // Knight's. The mini games are the class's: Settings'
 // "While you wait" is gone, so `waitMode` and `breathing` below are no longer read by the game.
 export const CLASSES = Object.freeze([
-  Object.freeze({ id: 'knight', label: 'Knight', weapon: 'sword', game: 'slash', note: 'Fights with the sword: strikes, and parries the blow. Plays Word Slash in a duel.' }),
-  Object.freeze({ id: 'ninja', label: 'Ninja', weapon: 'shuriken', game: 'throw', note: 'Throws shurikens and dodges the blow. Plays Word Pop 3D, with shurikens for answers.' }),
+  Object.freeze({ id: 'knight', label: 'Knight', weapon: 'sword', game: 'slash', note: 'Speed-based sword fighting.' }), // 2026-12-11 (the owner)
+  Object.freeze({ id: 'ninja', label: 'Ninja', weapon: 'shuriken', game: 'throw', note: 'Precision shuriken throwing.' }), // 2026-12-11 (the owner)
   // 2026-12-11 (the owner): the Monk fights nobody. Its meetings are in harmony: nobody loses a heart, and both sides'
   // fill with a turmeric glow (the server's `harmony`). It breathes while it waits (BreathGame), and a perfect breath
   // fills half a heart.
