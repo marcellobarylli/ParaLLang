@@ -15,7 +15,7 @@ const game = await openGame({ device: reduced ? { ...PHONE, reducedMotion: 'redu
 await game.run(async ({ page, check, shot, tap, say }) => {
   // Round 218: a new game says its level before it sets out.
   await game.open();
-  await tap(page.getByLabel(/comfortable with basic/), { timeout: 60000 });
+  await tap(page.getByLabel(/spoken it before/), { timeout: 60000 });
   await tap(page.getByRole('button', { name: 'Journathan Returns' }), { timeout: 60000 });
   await page.getByRole('button', { name: /^Talk to / }).waitFor({ timeout: 60000 });
   if (reduced) check(await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches), 'the browser asks for reduced motion');

@@ -97,12 +97,13 @@ export const immersionOf = (state) => (state?.display?.immersionAuto !== false ?
 // Round 216: the learner's own account of their level, asked on a new game's title. Three tiers after the CEFR's
 // beginner bands (nothing yet; A1, a few phrases; A2 and up, basic sentences). Each sets the characters' share of the
 // language: low but not zero, half, all of it (with the translation under each line, as at 100%).
+// 2026-12-11 (the owner): two levels. Never spoken it: half of each line in the language; anything else: every line.
+// A game that said "I can say a couple of things" ('some', half) counts as having spoken it (`levelOf`).
 export const LEVELS = Object.freeze([
-  { id: 'new', share: 0.3, label: "I've never spoken it", note: 'Mostly English, with some words in the language.' },
-  { id: 'some', share: 0.5, label: 'I can say a couple of things', note: 'Half of each line in the language.' },
-  { id: 'basic', share: 1, label: "I'm comfortable with basic sentences", note: 'Every line in the language, translation under it.' },
+  { id: 'new', share: 0.5, label: "I've never spoken it", note: 'Half of each line in the language.' },
+  { id: 'basic', share: 1, label: "I've spoken it before", note: 'Every line in the language, translation under it.' },
 ]);
-export const levelOf = (id) => (LEVELS.some((entry) => entry.id === id) ? id : null);
+export const levelOf = (id) => (id === 'some' ? 'basic' : LEVELS.some((entry) => entry.id === id) ? id : null);
 
 // 2026-12-06 (the owner): the player's class, asked on a new game's title after the level and changed from the menu's
 // Class. Each is a weapon in the duel and the game played while a reply is awaited there: the Knight (the game as it

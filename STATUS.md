@@ -34,6 +34,14 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-12-11: two levels, half or all of each line (the owner, no round)
+
+The title asks the level with two choices (`LEVELS` in `client/src/display.js`): "I've never spoken it", half of each
+line in the language (it was 30 %), and "I've spoken it before", every line (it was "I'm comfortable with basic
+sentences"). "I can say a couple of things" (half) is gone; a slot that said it plays as one that has spoken it
+(`levelOf`). Tests pass (client 613); seen on the built title, where "never spoken it" sets the slot's share to 50 %.
+**Merged to `main` and deployed** on the owner's word.
+
 ## Addendum 2026-12-11: the three classes side by side (the owner, no round)
 
 The class choice shows the Knight, the Ninja and the Monk in one row of three boxes of one size (`.class-options` in

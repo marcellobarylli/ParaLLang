@@ -3,15 +3,17 @@ import { LEVELS, immersionOf, levelOf, loadDisplay, saveDisplay } from '../displ
 
 const memory = () => { const values = new Map(); return { values, getItem: (k) => values.get(k) ?? null, setItem: (k, v) => values.set(k, v) }; };
 
-test('three tiers: low but not zero, half, and all of it', () => {
-  expect(LEVELS.map((entry) => [entry.id, entry.share])).toEqual([['new', 0.3], ['some', 0.5], ['basic', 1]]);
+// 2026-12-11 (the owner): two levels, half and all of it; an old game's 'some' reads as having spoken it.
+test('two levels: half for one who has never spoken it, all of it otherwise', () => {
+  expect(LEVELS.map((entry) => [entry.id, entry.share])).toEqual([['new', 0.5], ['basic', 1]]);
+  expect(levelOf('some')).toBe('basic');
 });
 
 test('a level is stored with its share and is sent in place of the stage\'s', () => {
   const storage = memory();
-  const some = LEVELS[1];
-  const display = saveDisplay({ ...loadDisplay(storage), level: some.id, immersion: some.share, immersionAuto: false }, storage);
-  expect(loadDisplay(storage).level).toBe('some');
+  const fresh = LEVELS[0];
+  const display = saveDisplay({ ...loadDisplay(storage), level: fresh.id, immersion: fresh.share, immersionAuto: false }, storage);
+  expect(loadDisplay(storage).level).toBe('new');
   expect(immersionOf({ display })).toBe(0.5);
   expect(levelOf('expert')).toBeNull();
   expect(loadDisplay(memory()).level).toBeNull();
@@ -24,9 +26,9 @@ const LEARNER = 'parallang.learnerId';
 test('a level belongs to its slot: a new slot is asked again and does not inherit the share', () => {
   const storage = memory();
   const first = createGameStore({ api: {}, storage, dungeon: { id: 'd', sites: [], start: null } });
-  first.getState().setLevel('some');
-  expect(storage.values.get(LEVEL_KEY)).toBe('some');
-  expect(first.getState().display.level).toBe('some');
+  first.getState().setLevel('new');
+  expect(storage.values.get(LEVEL_KEY)).toBe('new');
+  expect(first.getState().display.level).toBe('new');
   storage.setItem(SLOT_KEY, '2');
   const second = createGameStore({ api: {}, storage, dungeon: { id: 'd', sites: [], start: null } });
   expect(second.getState().display.level).toBeNull();
@@ -95,4 +97,10 @@ test('a new game\'s language is asked first, and once chosen a reload goes on to
   const begun = memory();
   begun.setItem(LEARNER, 'learner-one');
   expect(store(begun).getState()).toMatchObject({ freshGame: false, languageSaid: true });
+});
+
+test('a slot that said "a couple of things" plays as one that has spoken it', () => {
+  const storage = memory();
+  storage.setItem(LEVEL_KEY, 'some');
+  expect(store(storage).getState().display).toMatchObject({ level: 'basic', immersion: 1 });
 });

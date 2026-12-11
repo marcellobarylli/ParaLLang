@@ -15,7 +15,7 @@ await game.run(async ({ page, check, shot, tap, content }) => {
   await page.getByRole('button', { name: 'Journathan Returns' }).waitFor({ timeout: 60000 });
   check(await page.getByText('Learning German').count() > 0 || await page.getByText('How much German do you speak?').count() > 0, 'the title names German');
   await shot('01-title');
-  await tap(page.getByText("I'm comfortable with basic sentences"));
+  await tap(page.getByText("I've spoken it before"));
   await tap(page.getByRole('button', { name: 'Journathan Returns' }));
   await page.getByRole('button', { name: /^Talk to / }).waitFor({ timeout: 60000 });
   await shot('02-hub');

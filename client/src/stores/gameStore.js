@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { createLearningApi } from '../api/encounter.js';
 import { loadSettings, saveSettings as persistSettings, settingsProblem, SAME_ORIGIN_API } from '../api/settings.js';
-import { CLASSES, DEFAULT_CLASS, classEntry, LEVELS, clampImmersion, clampVolume, VOLUME_DEFAULTS, immersionOf, loadDisplay, saveDisplay, styleHeader, volumesOf, waitModeOf } from '../display.js';
+import { CLASSES, DEFAULT_CLASS, classEntry, LEVELS, levelOf, clampImmersion, clampVolume, VOLUME_DEFAULTS, immersionOf, loadDisplay, saveDisplay, styleHeader, volumesOf, waitModeOf } from '../display.js';
 import { CLASS_KEY, LANGUAGE_KEY, LANGUAGE_SAID_KEY, LEVEL_KEY, NEW_GAME_KEY, SHARE_KEY, SLOT_COUNT, chooseSlot, clearSlot, currentSlot, learnerOf, setSlotLanguage, slotSummaries, slottedStorage } from '../slots.js';
 import { unexploredSites } from '../dungeonModel.js';
 import { spellbookWords } from '../wordPop.js';
@@ -100,7 +100,7 @@ export function createGameStore({ api: givenApi, storage: baseStorage = browserS
   const classNow = () => CLASSES.find((entry) => entry.id === readSlot(CLASS_KEY))?.id ?? DEFAULT_CLASS;
   const displayOf = () => {
     const display = loadDisplay(storage);
-    const level = LEVELS.find((entry) => entry.id === readSlot(LEVEL_KEY));
+    const level = LEVELS.find((entry) => entry.id === levelOf(readSlot(LEVEL_KEY))); // 2026-12-11: 'some' reads as 'basic'
     if (level) {
       const share = readShare();
       return { ...display, level: level.id, immersion: share ? clampImmersion(share.immersion) : level.share, immersionAuto: share ? share.immersionAuto === true : false };
