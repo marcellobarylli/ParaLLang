@@ -34,6 +34,14 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-12-11: the class games' cards cut short (the owner, no round)
+
+The owner found the Word Slash card too long. Both cards are now one or two lines (`slash_wait` and `throw_wait` in
+`client/src/intros.js`). Word Slash: "Tap the right translation fast to strike. Too slow or wrong, and you get hit."
+Word Pop 3D: "Flick the shuriken with the right translation at your opponent. Circle your thumb to curve it. Miss, and
+you get hit." Tests pass (client 610); `first-cards-check.mjs` passes for both classes. **Merged to `main` and
+deployed** on the owner's word.
+
 ## Addendum 2026-12-11: the rules card waits for the text to be read (the owner, no round)
 
 The rules card came up as the conversation opened, while the character began to talk. It now waits until the player

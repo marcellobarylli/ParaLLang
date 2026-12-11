@@ -18,12 +18,12 @@ export const INTROS = Object.freeze({
   slash_wait: Object.freeze({
     id: 'word_slash',
     title: 'Word Slash',
-    segments: [{ text: 'The Knight plays this while the reply is on its way. A word hangs in front of your opponent, and three answers wait at the bottom of the screen. Tap the right translation fast: within a second your sword strikes first, within two seconds the blades clash and nobody is hurt. A wrong tap, or none in time, lets their blow through. The border of the screen swells as they wind up. In a duel the game takes at most half a heart from each side a turn. Once the reply is ready, the next tap is the last.' }],
+    segments: [{ text: 'Tap the right translation fast to strike. Too slow or wrong, and you get hit.' }],
   }),
   throw_wait: Object.freeze({
     id: 'word_pop_3d',
     title: 'Word Pop 3D',
-    segments: [{ text: 'The Ninja plays this while the reply is on its way. A word hangs over your opponent, and three shurikens at the bottom of the screen carry translations. Hold the right one and flick it at them: a slow flick falls short, a fast one flies straight. Circle your thumb while you hold it to spin it, and it curves in flight. A wrong word or a miss lets their blow through. In a duel the game takes at most half a heart from each side a turn. Once the reply is ready, the next throw is the last.' }],
+    segments: [{ text: 'Flick the shuriken with the right translation at your opponent. Circle your thumb to curve it. Miss, and you get hit.' }],
   }),
 });
 
