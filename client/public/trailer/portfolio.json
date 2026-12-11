@@ -1,32 +1,32 @@
 {
-  "title": "Inkspore",
-  "lede": "Inkspore is a world written in words. Learn a new language by talking to those who live there, and pull at the threads of the Stitching.",
+  "title": "Journathan Returns",
+  "lede": "Journathan Returns is a world written in words. Learn a new language by talking to those who live there, and pull at the threads of the Stitching.",
   "gif": {
-    "src": "https://marcellobarylli.github.io/ParaLLang/trailer/inkspore-trailer.gif",
+    "src": "https://marcellobarylli.github.io/ParaLLang/trailer/journathan-returns-trailer.gif",
     "width": 640,
     "height": 360,
     "fps": 10,
-    "bytes": 14067228,
+    "bytes": 8663172,
     "seconds": 43.9,
     "loops": "forever",
     "use": "fallback only"
   },
   "mp4": {
-    "src": "https://marcellobarylli.github.io/ParaLLang/trailer/inkspore-trailer.mp4",
+    "src": "https://marcellobarylli.github.io/ParaLLang/trailer/journathan-returns-trailer.mp4",
     "width": 960,
     "height": 540,
     "fps": 30,
-    "bytes": 3930115,
+    "bytes": 3926133,
     "seconds": 43.9,
     "use": "play this: <video autoplay loop muted playsinline>"
   },
-  "poster": "https://marcellobarylli.github.io/ParaLLang/trailer/inkspore-trailer-poster.jpg",
-  "alt": "The Inkspore trailer: the sun sets over a jungle canopy; from the ground, a flock of 25 boids crosses the sunset sky with a red tetrahedron, a hunter, closing in on it; a follower of the void greets you in Spanish, its English translation appearing word by word as each Spanish sentence takes the matching colour; the camera arcs round Angkor Wat's west front and moat at golden hour; on the map a web of paths appears, the journey is traced and the land under it sinks into a lake ringed by mushrooms; a black hole opens on the road and a follower climbs out; its line appears one word at a time in Spanish and English together, ending \"Sígueme\" (follow me); it goes down its hole, the camera follows it into the dark, and the name INKSPORE comes up among the falling spores.",
+  "poster": "https://marcellobarylli.github.io/ParaLLang/trailer/journathan-returns-trailer-poster.jpg",
+  "alt": "The Journathan Returns trailer: the sun sets over a jungle canopy; from the ground, a flock of 25 boids crosses the sunset sky with a red tetrahedron, a hunter, closing in on it; a follower of the void greets you in Spanish, its English translation appearing word by word as each Spanish sentence takes the matching colour; the camera arcs round Angkor Wat's west front and moat at golden hour; on the map a web of paths appears, the journey is traced and the land under it sinks into a lake ringed by mushrooms; a black hole opens on the road and a follower climbs out; its line appears one word at a time in Spanish and English together, ending \"Sígueme\" (follow me); it goes down its hole, the camera follows it into the dark, and the name JOURNATHAN RETURNS comes up among the falling spores.",
   "links": [
     {
       "label": "Play the game",
       "href": "https://marcellobarylli.github.io/ParaLLang/"
     }
   ],
-  "notice": "© 2026 Marcello Barylli. All rights reserved. You are welcome to play Inkspore and share it; it may not be copied, modified or used commercially."
+  "notice": "© 2026 Marcello Barylli. All rights reserved. You are welcome to play Journathan Returns and share it; it may not be copied, modified or used commercially."
 }

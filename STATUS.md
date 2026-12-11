@@ -34,6 +34,19 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-12-11: the trailer says Journathan Returns (the owner, no round)
+
+The owner asked for the trailer and its page on the portfolio to carry the game's name, Journathan Returns (the game
+itself was renamed on 2026-12-06). The trailer's last card now reads **JOURNATHAN RETURNS** on two lines, JOURNATHAN over
+RETURNS, in the same lettering and at the same size as INKSPORE had; the two white lines part further (162 px from the
+middle at 1280 x 720, 92 for one line) to frame both (`title.mjs`). Its files are `client/public/trailer/journathan-returns-trailer.*`
+(`portfolio.json` and `assemble.sh` follow). As with the Inkspore card, the trailer is the previous one up to its
+keyframe at 36.8 s, joined without re-encoding to a newly filmed ending: the spores in the shaft, filmed with
+`descent.mjs` at commit 1d0687c1 (the game has changed since and the script no longer reaches the shaft on `main`),
+in headless Chrome on software WebGL in a Linux container, with the card laid over them. It is 43.9 s, 1316 frames, as
+before. The poster (a frame at 3 s) is unchanged. The portfolio's trailer page moved to
+`marcellobarylli.github.io/journathan-returns-trailer/`; `/inkspore-trailer/` and `/parallang-trailer/` forward there.
+
 ## Addendum 2026-12-11: every road starts in the redwood forest (the owner, no round)
 
 The owner: "the redwood forest is by far the nicest". `startBiome` (`server/src/road/terrain.js`) returns the redwood
