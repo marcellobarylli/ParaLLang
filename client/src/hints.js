@@ -16,7 +16,7 @@ export const HINTS = Object.freeze([
   'Every mini game can be played on its own from the menu, under Minigames.',
   'In Word Slash, speed decides it: the right answer within a second strikes; within two seconds the blades only clash.',
   'In Word Pop 3D, circle your thumb while you hold a shuriken. A spun shuriken curves in flight.',
-  'Your class sets your weapon and your mini game. Change it from the menu, under Class.',
+  'You can change classes whenever you like, in the menu under Class.', // 2026-12-11 (the owner)
   'The Monk fights nobody: your answers fill your hearts, your questions fill theirs. The meeting ends when both are full.',
   'As the Monk, breathe with the ring while you wait. A perfect breath fills half a heart.',
   'With no hearts left you are beaten, and the conversation starts again from the top.',

@@ -34,6 +34,12 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-12-11: a hint that the class can be changed (the owner, no round)
+
+The hint about classes reads "You can change classes whenever you like, in the menu under Class." (`client/src/hints.js`).
+It replaces "Your class sets your weapon and your mini game." The owner asked for "in the settings"; the class is changed
+in the menu's Class, so the hint names that. **Merged to `main` and deployed** on the owner's word.
+
 ## Addendum 2026-12-11: a third class, the Monk, whose meetings are in harmony (the owner, no round)
 
 - **The class.** The Monk is the third of `CLASSES` (`client/src/display.js`: weapon `none`, game `breath`,
