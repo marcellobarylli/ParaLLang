@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import DungeonView, { preloadLevel } from './DungeonView.jsx';
 import RoadView from './RoadView.jsx';
 import { CurriculumChip, CurriculumPanel, FinaleCaption, HubCard, WelcomeCard, RoadCaption, RoadMap, RoadResolved, positionLine, useWeather } from './Road.jsx';
-import DialoguePanel, { BAR_ROOM, PinnedHearts, narratedLine } from './DialoguePanel.jsx';
+import DialoguePanel, { BAR_ROOM, HarmonyHearts, PinnedHearts, narratedLine } from './DialoguePanel.jsx';
 import InputBar from './InputBar.jsx';
 import CorrectionCard from './CorrectionCard.jsx';
 import SheetHandle, { sheetLimits } from './SheetHandle.jsx';
@@ -563,7 +563,7 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
   // Settings, played in a duel at the character itself; where it cannot be (too few words, nobody to throw at), Word Pop.
   // 2026-12-05 (the owner): and Word Slash ('slash': WordSlash.jsx, scene/wordSlash.js), a choice of "While you wait",
   // played in a duel; without one, or where it cannot be, Word Pop.
-  const [breath, setBreath] = useState(null); // null | 'telling' | 'breathing' | 'invaders' | 'pop-telling' | 'pop' | 'throw-telling' | 'throw' | 'slash-telling' | 'slash'
+  const [breath, setBreath] = useState(null); // null | 'telling' | 'breathing' | 'invaders' | 'pop-telling' | 'pop' | 'throw-telling' | 'throw' | 'slash-telling' | 'slash' | 'monk-telling' | 'monk'
   useEffect(() => { setBreath(null); }, [encounter?.id]);
   // Round 218: switched off in Settings while it runs, it ends at once and the reply is shown.
   // 2026-12-06 (the owner): the games are the class's; nothing in Settings switches them off or picks another. The
@@ -590,6 +590,8 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
     // Word Slash and the Ninja Word Pop 3D; without a duel (or where it cannot be played) Word Pop. A follower of the
     // void is a duel too, whose hearts never change.
     const mode = classEntry(state.heroClass).game;
+    // 2026-12-11 (the owner): the Monk breathes (BreathGame), told first by its card; a perfect breath fills half a heart.
+    if (mode === 'breath') { tellOr('monk_wait', 'monk'); return; }
     // 2026-12-10 (the owner): the first Word Slash and the first Word Pop 3D of a game are told first, by their cards.
     if (mode === 'throw' && encounter?.duel && throwRef?.current) { tellOr('throw_wait', 'throw'); return; }
     if (mode === 'slash' && encounter?.duel && slashRef?.current) { tellOr('slash_wait', 'slash'); return; }
@@ -632,16 +634,27 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
     }, TURN_RESULTS_MS);
     return () => { clearTimeout(resultsTimer); clearTimeout(fightTimer); setFightPhase(null); state.endFight?.(fightBeat); };
   }, [fightReady, fightBeat]);
+  // 2026-12-11 (the owner): the Monk's turns have no exchange of blows; whether one asked a question is counted once its
+  // breathing is over and its reply shown (the nudge to ask one, QuestionNudge).
+  const notedRef = useRef(null);
+  useEffect(() => {
+    const id = state.beat?.id ?? null;
+    if (id === null || notedRef.current === id || !assessment?.duel?.harmony || breath || isLoading || settling) return;
+    notedRef.current = id;
+    state.noteTurnQuestion?.(assessment.duel.asked === true);
+  }, [state.beat?.id, assessment, breath, isLoading, settling]);
   // 2026-12-06 (the owner): the panel stays away from the game's end: while the game's hits and wounds are with the
   // server (`settling`) too, so it does not show for a moment before "Turn Results".
   const fighting = !breath && fightBeat !== null; // from the game's end to the exchange's
-  const breathingNow = breath === 'breathing' || breath === 'invaders' || breath === 'pop' || breath === 'throw' || breath === 'slash' || fighting;
+  const breathingNow = breath === 'breathing' || breath === 'monk' || breath === 'invaders' || breath === 'pop' || breath === 'throw' || breath === 'slash' || fighting;
   useEffect(() => { state.setBreathingNow?.(breathingNow); return () => state.setBreathingNow?.(false); }, [breathingNow]);
   const shownKeyRef = useRef(lineKey);
   if (!breath && !fighting) shownKeyRef.current = lineKey;
   const shownKey = shownKeyRef.current;
   useEffect(() => () => speaker.stop(), [speaker]);
   const resolved = encounter?.state === 'resolved';
+  // 2026-12-11 (the owner): the Monk's meeting in harmony: hearts that fill, nobody beaten, no exchange of blows.
+  const harmonyOn = classEntry(state.heroClass).harmony === true && Boolean(encounter?.duel) && !encounter.duel.void;
   // Round 257: an encounter played as Word Pop (the demo's spoken conversations used up, or the model unavailable).
   const pop = encounter?.pop ?? null;
   // 2026-12-06 (the owner): in the demo the encounter is the class's game (DemoRound), after a screen of its new words;
@@ -652,7 +665,7 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
     && Boolean(practiceRef?.current) && ((classGame === 'slash' && slashRef?.current) || (classGame === 'throw' && throwRef?.current));
   const demoGame = demoClass && encounter.state === 'ongoing';
   // 2026-12-06 (the owner): a duel with no hearts left on the player's side is lost; it is started again (BeatenNote).
-  const beaten = Boolean(encounter?.duel) && !pop && encounter.state === 'ongoing' && encounter.duel.hearts.player.left === 0;
+  const beaten = Boolean(encounter?.duel) && !pop && !harmonyOn && encounter.state === 'ongoing' && encounter.duel.hearts.player.left === 0;
   // Round 242: a gate of the curriculum is always strict, with its own hearts (none left, it goes on all the same).
   const gate = encounter?.gate === true;
   const chatting = resolved && state.chatKey !== null && state.chatKey === chatKeyOf(encounter); // round 174
@@ -663,8 +676,9 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
   const rules = encounter?.state === 'ongoing' && !pop && !encounter.duel?.void && !isLoading
     ? rulesCard({
       answer: !introTold(state, 'answer_rules'),
-      duel: Boolean(encounter.duel) && !introTold(state, 'duel_rules'),
+      duel: Boolean(encounter.duel) && !introTold(state, harmonyOn ? 'harmony_rules' : 'duel_rules'),
       ninja: classEntry(state.heroClass).weapon === 'shuriken',
+      monk: harmonyOn,
       languageName: language?.name ?? 'the language you are learning',
       name: name.split(' ')[0],
     })
@@ -772,7 +786,7 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
     pin.current.size = pinSize(element);
   }, [shownKey, encounter?.id, follow]);
   return (
-    <section className={`sheet${breath === 'breathing' ? ' breathing' : ''}${breath === 'pop' || (pop && !resolved && !demoGame) ? ' popping' : ''}${breath === 'throw' || breath === 'slash' || demoGame ? ' throwing' : ''}${fighting ? ' fighting' : ''}`} aria-label={party ? `${name}, your party` : road ? road.title : site?.name ?? 'Conversation'} style={height === null ? undefined : { '--sheet-h': `${height}px` }}>
+    <section className={`sheet${breath === 'breathing' || breath === 'monk' ? ' breathing' : ''}${breath === 'pop' || (pop && !resolved && !demoGame) ? ' popping' : ''}${breath === 'throw' || breath === 'slash' || demoGame ? ' throwing' : ''}${fighting ? ' fighting' : ''}`} aria-label={party ? `${name}, your party` : road ? road.title : site?.name ?? 'Conversation'} style={height === null ? undefined : { '--sheet-h': `${height}px` }}>
       {/* Round 132: the panel drags from the top bar's edge down to this strip alone. */}
       <SheetHandle height={height} onHeight={onHeight} />
       <header className="sheet-header">
@@ -786,7 +800,8 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
         )}
       </header>
       {/* 2026-12-06 (the owner): both sides' hearts, pinned to the top of the panel; a turn's losses blink, then show. */}
-      {encounter?.duel && !pop && <PinnedHearts duel={encounter.duel} name={name} encounterId={encounter.id} ongoing={encounter.state === 'ongoing'} hold={Boolean(breath) || isLoading || settling || fighting || fightBeat !== null} />}
+      {harmonyOn && !pop && <HarmonyHearts duel={encounter.duel} name={name} encounterId={encounter.id} ongoing={encounter.state === 'ongoing'} hold={Boolean(breath) || isLoading || settling} />}
+      {encounter?.duel && !pop && !harmonyOn && <PinnedHearts duel={encounter.duel} name={name} encounterId={encounter.id} ongoing={encounter.state === 'ongoing'} hold={Boolean(breath) || isLoading || settling || fighting || fightBeat !== null} />}
       <div className="sheet-scroll" ref={scrollRef}>
         {encounter?.demo && !pop && <p className="demo-note">Demo: {encounter.demo.left} of {encounter.demo.limit} spoken conversations left after this one.</p>}
         {pop ? <PopNote pop={demoClass ? { ...pop, reason: 'demoGame' } : pop} name={name} resolved={resolved} failed={Boolean(state.error) && !isLoading} onRetry={() => state.finishPop({ popped: pop.goal })} /> : <DialoguePanel encounter={encounter} language={language} minimalist={minimalistOn(state.display)} isLoading={isLoading} onHelp={state.revealHelp} onSpeak={speaker.supported ? speakLine : null} onSayWord={voicesOn && speaker.supported ? sayWord : null} beginner={gate || state.display?.beginner !== false} light={!gate && state.display?.light === true}
@@ -844,6 +859,8 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
       {breath === 'throw-telling' && toldRef.current && createPortal(<BreathIntro entry={toldRef.current} onBegin={() => setBreath('throw')} fixed />, document.body)}
       {breath === 'slash-telling' && toldRef.current && createPortal(<BreathIntro entry={toldRef.current} onBegin={() => setBreath('slash')} fixed />, document.body)}
       {breath === 'breathing' && <BreathGame ready={!isLoading} onDone={() => setBreath(null)} />}
+      {breath === 'monk-telling' && toldRef.current && createPortal(<BreathIntro entry={toldRef.current} onBegin={() => setBreath('monk')} fixed />, document.body)}
+      {breath === 'monk' && <BreathGame ready={!isLoading} onDone={(score) => { setBreath(null); if (score?.perfect > 0 && harmonyOn) settle(async () => { await state.duelHit?.('breath'); }); }} />}
       {breath === 'invaders' && <WaitGame ready={!isLoading} name={name} onDone={() => setBreath(null)} />}
       {demoGame && <DemoRound key={encounter.id} pop={pop} game={classGame} weapon={classEntry(state.heroClass).weapon} name={name} cards={state.spellbook?.cards ?? []} view={practiceRef.current} slash={slashRef.current} thrown={throwRef.current}
         loadMore={state.loadWaitWords} seen={state.popSeen} onPop={state.markPopped} onWind={onWind} classic={state.display?.classicGames === true} onFinish={(score) => state.finishPop(score)} onFallback={() => setPopFallback(encounter.id)}
@@ -855,7 +872,7 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
         onDone={(score) => { setBreath(null); settle(async () => { if (score?.wounds > 0) await state.duelWound?.(); if (score?.hits > 0) await state.duelHit?.('slash'); }); }} onFail={() => setBreath('pop')} />}
       {breath === 'pop' && <WordPop ready={!isLoading} name={name} load={state.loadWaitWords} seen={state.popSeen} onPop={state.markPopped} onDone={() => setBreath(null)} onEmpty={meditate} />}
       {fightPhase === 'results' && fighting && createPortal(<TurnResults />, document.body)}
-      {state.questionNudge && !fighting && createPortal(<QuestionNudge onDone={state.dismissQuestionNudge} />, document.body)}
+      {state.questionNudge && !fighting && !breath && createPortal(<QuestionNudge monk={classEntry(state.heroClass).harmony === true} onDone={state.dismissQuestionNudge} />, document.body)}
       {rulesOpen && createPortal(<RulesCard card={rules} onDone={() => { for (const event of rules.events) state.tellIntro?.(event); }} />, document.body)}
     </section>
   );
@@ -876,6 +893,7 @@ export function fightPendingOf(state) {
   const id = state.beat?.id ?? null;
   if (id === null || id === state.foughtBeat) return null;
   if (!state.encounter?.duel || state.encounter.pop || !state.assessment?.duel) return null;
+  if (state.assessment.duel.harmony) return null; // 2026-12-11 (the owner): the Monk's meeting has no exchange of blows
   return id;
 }
 
@@ -894,11 +912,11 @@ export function TurnResults() {
 
 /** 2026-12-07 (the owner): after two duel turns in a row whose answers asked no question, once the second turn's
  *  exchange has been played: the player strikes only by asking the character a question. */
-export function QuestionNudge({ onDone }) {
+export function QuestionNudge({ onDone, monk = false }) {
   return (
     <div className="breath-intro question-nudge" role="dialog" aria-label="Ask a question">
       <div className="breath-intro-card">
-        <p>In order to strike, you must ask them a question back!</p>
+        <p>{monk ? 'To fill their hearts, you must ask them a question back!' : 'In order to strike, you must ask them a question back!'}</p>
         <button type="button" className="primary-button big-button" onClick={onDone} autoFocus>OK</button>
       </div>
     </div>
@@ -1136,7 +1154,8 @@ export default function DungeonScreen({ useStore, speech = browserSpeech(), ambi
   // on, each answer's exchange played once (by the verdict's beat), the character beaten once the duel is won. A blow
   // that gets through flashes the screen red once (`wounds` counts them).
   const [wounds, setWounds] = useState(0);
-  const duelEncounter = state.encounter && !state.encounter.pop && state.encounter.duel ? state.encounter : null;
+  // 2026-12-11 (the owner): the Monk draws no weapon, and the character none: the view shows no duel.
+  const duelEncounter = state.encounter && !state.encounter.pop && state.encounter.duel && classEntry(state.heroClass).harmony !== true ? state.encounter : null;
   // 2026-12-06 (the owner), later: the answer's exchange is played again, after the wait game and "Turn Results" (the
   // sheet's fight, fightPendingOf): the lunge, the block or the dodge or the blow that gets through, the strike or the
   // throw, the fall. While it waits the character neither strikes nor falls; while it is fought the weapons stay

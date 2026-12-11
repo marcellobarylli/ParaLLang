@@ -34,6 +34,36 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-12-11: a third class, the Monk, whose meetings are in harmony (the owner, no round)
+
+- **The class.** The Monk is the third of `CLASSES` (`client/src/display.js`: weapon `none`, game `breath`,
+  `harmony: true`), offered on a new game's title and in the menu's Class, with an ensō for its mark
+  (`ClassSheet.jsx`). It draws no weapon: the 3D view shows no duel for it (`duelEncounter` in `DungeonScreen.jsx`),
+  and its turns play no exchange of blows (`fightPendingOf`).
+- **Hearts that fill.** Each answer asks for `harmony: true` with `duel: true`. Nobody loses a heart; the same exchange
+  fills them (`harmonyOf`, `duelTurn` in `server/src/learning-service.js`): each of the first three objectives met, in
+  the language or in English, fills one of the player's; a question fills one of the character's, two with a critical
+  primed. A perfect breath in the wait game fills half a heart, once an answer, on the emptier side (the character's on
+  a tie; `duelHit` with `harmony`). The meeting is complete when both sides are full. The hearts filled are kept apart
+  from the sword duel's (`harmonyPlayer`, `harmonyFoe`), and nobody is beaten.
+- **The look.** Both rows of hearts stand whole as at a duel's start, and a turmeric glow fills them over the top, in
+  halves, glowing in when a turn has been shown (`HarmonyHearts` in `DialoguePanel.jsx`, `.harmony-glow`).
+- **The game.** The Monk breathes while it waits (BreathGame, as it is). Its first breathing is told by a card as short
+  as the other classes' (`monk_wait` in `client/src/intros.js`).
+- **Told once.** The rules card's Monk version is "The meeting" (`rulesCard` with `monk`, event `harmony_rules`), shown
+  as the first such conversation opens. The question nudge reads "To fill their hearts, you must ask them a question
+  back!". The correction card says English fills a heart all the same. Two hints and the Minigames' Breathing name it.
+- **Zen.** Where a duel's character says "a good hit", the Monk's says something of Zen: the narrator gets the meeting's
+  template (`prompts/encounter/duel_harmony.txt`) and two notes drawn each turn from `ZEN` (`server/src/zen.js`: Yunmen's
+  "every day is a good day", ichi-go ichi-e, wabi-sabi, Suzuki's beginner's mind, Nan-in's cup, Bashō's frog, Dōgen,
+  Hakuin's one hand, Joshu's Mu, the kyōsaku and others).
+- **Not done.** The demo's class rounds have no Monk version: a Monk in the demo plays Word Hockey there.
+
+Tests pass (server 786, with `server/test/harmony.test.js`; aesthetic 155; client 612). `client/scripts/monk-check.mjs`
+played three times (seeds 4242, 77, 9 to the end, 21): the rules card comes up with the conversation, the breathing's
+card after the first answer, a release at the breath's turn fills half a heart, the meeting completes with both sides
+full, and no stray popup shows. Not seen on a phone. **Merged to `main` and deployed** on the owner's word.
+
 ## Addendum 2026-12-11: the rules card up front again, the voice held for it, the critical aglow (the owner, no round)
 
 - **Up front.** Waiting for the text to be read (the addendum below on the rules card) held the card back until after

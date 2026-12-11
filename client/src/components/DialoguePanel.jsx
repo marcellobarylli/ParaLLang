@@ -43,6 +43,40 @@ function ObjectiveContent({ encounter, beginner, light }) {
   );
 }
 
+/**
+ * 2026-12-11 (the owner): the Monk's hearts, pinned where the duel's are. Both sides' hearts stand whole, as at a duel's
+ * start, and a turmeric glow fills them over the top (`duel.fill`, in halves; none before the first answer). What a
+ * turn filled is shown once the turn is all known (`hold` false), and glows in.
+ */
+export function HarmonyHearts({ duel, name, encounterId, ongoing = true, hold = false }) {
+  const of = duel.fill?.of ?? duel.hearts.player.of;
+  const actual = { player: duel.fill?.player ?? 0, foe: duel.fill?.foe ?? 0 };
+  const [shown, setShown] = useState({ id: encounterId, ...actual, from: null });
+  const current = shown.id === encounterId ? shown : { id: encounterId, ...actual, from: null };
+  useEffect(() => {
+    if (shown.id !== encounterId) { setShown({ id: encounterId, ...actual, from: null }); return; }
+    if (hold || (shown.player === actual.player && shown.foe === actual.foe)) return;
+    setShown({ id: encounterId, ...actual, from: { player: shown.player, foe: shown.foe } });
+  }, [encounterId, hold, actual.player, actual.foe]); // eslint-disable-line react-hooks/exhaustive-deps
+  const fillOf = (value, index) => Math.max(0, Math.min(1, value - index));
+  const row = (side) => Array.from({ length: of }, (_, index) => {
+    const glow = fillOf(current[side], index);
+    const rising = current.from !== null && glow > fillOf(current.from[side], index);
+    return (
+      <span key={`${index}:${glow}`} className={`heart harmony-heart${rising ? ' rising' : ''}`}>
+        ♥{glow > 0 && <span className="harmony-glow" style={{ '--fill': glow }} aria-hidden="true">♥</span>}
+      </span>
+    );
+  });
+  return (
+    <div className="duel-bar harmony-bar" role="group" aria-label="Hearts filled">
+      <span className="duel-side" aria-label={`You: ${heartCount(current.player)} of ${of} hearts filled`}><span>You</span> <span className="hearts">{row('player')}</span></span>
+      {ongoing && duel.primed && <span className="duel-primed" aria-label="A critical is primed">✦ Critical primed</span>}
+      <span className="duel-side foe" aria-label={`${name}: ${heartCount(current.foe)} of ${of} hearts filled`}><span>{name}</span> <span className="hearts">{row('foe')}</span></span>
+    </div>
+  );
+}
+
 // 2026-12-06 (the owner): a count of hearts in halves, as read: 2, 2.5, 0.5.
 export const heartCount = (value) => (Number.isInteger(value) ? String(value) : value.toFixed(1));
 // A count to show: 1, 1½, ½.

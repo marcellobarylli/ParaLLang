@@ -62,3 +62,14 @@ test('the rules told are remembered with the cards', () => {
   store.getState().tellIntro('duel_rules');
   expect(createGameStore({ api: {}, storage, dungeon: DUNGEON, atlas: ATLAS }).getState().introsTold).toEqual(['answer_rules', 'duel_rules']);
 });
+
+// 2026-12-11 (the owner): the Monk: its breathing's card, and its meeting's rules under their own event.
+test('the Monk\'s breathing has a short card, and its rules are the meeting\'s', () => {
+  expect(introAhead({ introsTold: [] }, 'monk_wait').segments[0].text).toMatch(/perfect breath fills half a heart/);
+  const card = rulesCard({ duel: true, monk: true, languageName: 'Italian', name: 'Portia' });
+  expect(card.title).toBe('How the meeting works');
+  expect(card.events).toEqual(['harmony_rules']);
+  expect(card.sections[0].heading).toBe('The meeting');
+  expect(card.sections[0].lines.join(' ')).toMatch(/Nobody loses a heart.*ask Portia a question to fill one.*fills two.*both sides are full/);
+  expect(introsToldIn({ getItem: () => '["harmony_rules"]' })).toEqual(['harmony_rules']);
+});

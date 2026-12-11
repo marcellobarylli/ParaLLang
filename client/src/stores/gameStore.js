@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { createLearningApi } from '../api/encounter.js';
 import { loadSettings, saveSettings as persistSettings, settingsProblem, SAME_ORIGIN_API } from '../api/settings.js';
-import { CLASSES, DEFAULT_CLASS, LEVELS, clampImmersion, clampVolume, VOLUME_DEFAULTS, immersionOf, loadDisplay, saveDisplay, styleHeader, volumesOf, waitModeOf } from '../display.js';
+import { CLASSES, DEFAULT_CLASS, classEntry, LEVELS, clampImmersion, clampVolume, VOLUME_DEFAULTS, immersionOf, loadDisplay, saveDisplay, styleHeader, volumesOf, waitModeOf } from '../display.js';
 import { CLASS_KEY, LANGUAGE_KEY, LANGUAGE_SAID_KEY, LEVEL_KEY, NEW_GAME_KEY, SHARE_KEY, SLOT_COUNT, chooseSlot, clearSlot, currentSlot, learnerOf, setSlotLanguage, slotSummaries, slottedStorage } from '../slots.js';
 import { unexploredSites } from '../dungeonModel.js';
 import { spellbookWords } from '../wordPop.js';
@@ -969,7 +969,7 @@ export function createGameStore({ api: givenApi, storage: baseStorage = browserS
         try {
           // Round 129: beginner mode travels with the answer (the server grades strictly without it).
           // Round 153: so does light mode, in which the server checks nothing; it takes the place of beginner mode.
-          const result = await api.sendDialogue(learnerId, { encounterId, version, attemptId: attemptId(), message: text, ...(chat ? { chat: true } : { duel: true, ...(state.encounter.gate !== true && state.display?.light === true ? { light: true } : {}) }), /* 2026-12-05: every answer is an exchange of the duel; round 242: a gate is always strict */ ...(immersionOf(state) !== null ? { immersion: immersionOf(state) } : {}) });
+          const result = await api.sendDialogue(learnerId, { encounterId, version, attemptId: attemptId(), message: text, ...(chat ? { chat: true } : { duel: true, ...(classEntry(state.heroClass).harmony ? { harmony: true } : {}), ...(state.encounter.gate !== true && state.display?.light === true ? { light: true } : {}) }), /* 2026-12-05: every answer is an exchange of the duel; round 242: a gate is always strict */ ...(immersionOf(state) !== null ? { immersion: immersionOf(state) } : {}) });
           if (epoch !== requestEpoch || get().learnerId !== learnerId || get().encounter?.version !== version) return;
           // A chat after the end: only the conversation grows.
           if (chat) { set({ encounter: result.encounter, spellbook: withSpellbook(result.spellbook), assessment: null, isLoading: false, pendingInput: null, draft: '' }); return; }
@@ -1025,13 +1025,15 @@ export function createGameStore({ api: givenApi, storage: baseStorage = browserS
       // 2026-12-05 (the owner): a word thrown home in the 3D Word Pop costs the character one more heart. It is sent
       // once the game is over, after the answer's reply has been taken, so it names the conversation as it now is.
       // The turn's verdict stays on the screen, its duel marked with the hit; a hit on the last heart wins.
+      // 2026-12-11 (the owner): 'breath', the Monk's perfect breath: half a heart filled where it is needed most.
       duelHit: async (via = 'throw') => { // 'throw' (the 3D Word Pop) or 'slash' (Word Slash)
         const { learnerId, encounter, isLoading } = get();
-        if (!learnerId || !encounter?.duel || encounter.duel.void || encounter.state !== 'ongoing' || isLoading || !(encounter.duel.hearts.foe.left > 0)) return; // 2026-12-06: a follower of the void takes no harm
+        const harmony = via === 'breath';
+        if (!learnerId || !encounter?.duel || encounter.duel.void || encounter.state !== 'ongoing' || isLoading || !(harmony || encounter.duel.hearts.foe.left > 0)) return; // 2026-12-06: a follower of the void takes no harm
         const epoch = requestEpoch;
         const version = encounter.version;
         try {
-          const result = await api.duelHit(learnerId, { encounterId: encounter.id, version, attemptId: attemptId() });
+          const result = await api.duelHit(learnerId, { encounterId: encounter.id, version, attemptId: attemptId(), ...(harmony ? { harmony: true } : {}) });
           if (epoch !== requestEpoch || get().learnerId !== learnerId || get().encounter?.version !== version) return;
           const levelUp = takeProgression(result.progression);
           const before = get().assessment;

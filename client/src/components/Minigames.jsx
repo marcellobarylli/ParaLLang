@@ -15,7 +15,7 @@ export const MINIGAMES = [
   { id: 'throw', label: 'Word Pop 3D', note: "The Ninja's game: flick the right word at the character, its word over its head.", three: true, weapon: 'shuriken' },
   { id: 'pop', label: 'Word Hockey', note: 'Flick the right translation at the word.' },
   { id: 'invaders', label: 'Invaders', note: 'Drag left and right. One life, and again.' },
-  { id: 'breathing', label: 'Breathing', note: 'Hold to breathe in, let go to breathe out.' },
+  { id: 'breathing', label: 'Breathing', note: "The Monk's game: hold to breathe in, let go to breathe out." },
 ];
 
 export function minigame(id) {

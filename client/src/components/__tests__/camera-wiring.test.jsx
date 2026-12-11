@@ -646,6 +646,31 @@ test('the answer is sent as an exchange of the duel; the box shows both sides\' 
   expect('light' in body()).toBe(false);
 });
 
+// 2026-12-11 (the owner): the Monk. The answer asks for a meeting in harmony; the hearts pinned at the top fill with a
+// turmeric glow; the rules card is the meeting's; nobody is beaten.
+test('the Monk\'s answer asks for harmony; its hearts fill, and its rules are the meeting\'s', async () => {
+  const speech = fakeSpeech();
+  const { user, store } = await openConversation(speech, memoryStorage());
+  act(() => store.setState({ heroClass: 'monk', encounter: { ...store.getState().encounter, duel: { hearts: { player: { left: 3, of: 3 }, foe: { left: 3, of: 3 } }, primed: false } } }));
+  const card = screen.getByRole('dialog', { name: 'How a conversation works' });
+  expect(within(card).getByText('The meeting')).toBeTruthy();
+  expect(within(card).queryByText('The duel')).toBeNull();
+  await user.click(within(card).getByRole('button', { name: 'Got it' }));
+  expect(store.getState().introsTold).toEqual(expect.arrayContaining(['answer_rules', 'harmony_rules']));
+  expect(screen.getByLabelText('You: 0 of 3 hearts filled')).toBeTruthy();
+  expect(document.querySelectorAll('.harmony-glow')).toHaveLength(0);
+  act(() => store.setState({ encounter: { ...store.getState().encounter, duel: { hearts: { player: { left: 3, of: 3 }, foe: { left: 3, of: 3 } }, primed: true, harmony: true, fill: { player: 1.5, foe: 1, of: 3 } } } }));
+  expect(screen.getByLabelText('You: 1.5 of 3 hearts filled')).toBeTruthy();
+  expect([...document.querySelectorAll('.harmony-glow')].map((glow) => glow.style.getPropertyValue('--fill'))).toEqual(['1', '0.5', '1']);
+  expect(screen.queryByText(/no hearts left/)).toBeNull();
+  await user.type(screen.getByLabelText('Your response'), 'Ciao');
+  await user.click(screen.getByRole('button', { name: 'Send' }));
+  await waitFor(() => expect(dialogueCalls()).toHaveLength(1));
+  const body = JSON.parse(dialogueCalls().at(-1)[1].body);
+  expect([body.duel, body.harmony]).toEqual([true, true]);
+  expect(screen.getByRole('dialog', { name: 'Breathing' })).toBeTruthy(); // the Monk's game, told first
+});
+
 // Round 153 (issue #1): light mode. Nothing is marked: the answer goes out as `light`, and what comes back is shown as
 // what was understood, with the sentence in the language under it.
 test('light mode: the answer is sent as light and not as a beginner\'s; the reply shows what was understood, without hearts', async () => {

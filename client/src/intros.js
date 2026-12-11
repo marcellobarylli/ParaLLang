@@ -25,18 +25,26 @@ export const INTROS = Object.freeze({
     title: 'Word Pop 3D',
     segments: [{ text: 'A word appears above your opponent. Flick the shuriken with its translation at them. Circle your thumb to curve it. Miss, and you get hit.' }],
   }),
+  // 2026-12-11 (the owner): the Monk's breathing, told as briefly as the other classes' games.
+  monk_wait: Object.freeze({
+    id: 'monk_breath',
+    title: 'Breathing',
+    segments: [{ text: 'Hold the screen to breathe in, let go to breathe out, each as the ring glows. A perfect breath fills half a heart.' }],
+  }),
 });
 
 // 2026-12-10 (the owner): the rules that stood in small grey type under the objectives, shown once as a card at the
 // first conversation (how to answer) and the first duel (how a blow is blocked and struck). Their text names the
 // language, the character and the class's weapon, so it is built when shown (rulesCard).
-export const RULES_EVENTS = Object.freeze(['answer_rules', 'duel_rules']);
+export const RULES_EVENTS = Object.freeze(['answer_rules', 'duel_rules', 'harmony_rules']);
 
 /**
  * The rules card still to show for this conversation, or null: `answer` and `duel` say which parts are due. Returns
  * { title, events, sections: [{ heading, lines }] }, `events` being what to mark told once it is read.
  */
-export function rulesCard({ answer = false, duel = false, ninja = false, languageName = 'the language', name = 'them' }) {
+// 2026-12-11 (the owner): `monk`, the Monk's meeting in harmony, told by its own event (harmony_rules) in place of the
+// duel's.
+export function rulesCard({ answer = false, duel = false, ninja = false, monk = false, languageName = 'the language', name = 'them' }) {
   if (!answer && !duel) return null;
   const sections = [];
   if (answer) {
@@ -45,7 +53,15 @@ export function rulesCard({ answer = false, duel = false, ninja = false, languag
       `Try to answer as much as possible in ${languageName}. You can say the rest in English.`,
     ] });
   }
-  if (duel) {
+  if (duel && monk) {
+    sections.push({ heading: 'The meeting', lines: [
+      'Nobody loses a heart. Both sides\' hearts fill with a golden glow.',
+      `Your hearts: each thing the Objective asks, done in ${languageName} or in English, fills one.`,
+      `Critical: what you say in ${languageName} primes a critical (✦ Critical primed).`,
+      `Their hearts: ask ${name} a question to fill one. Asked in ${languageName} with a critical primed, it fills two.`,
+      'A perfect breath while you wait fills half a heart. The meeting is complete when both sides are full.',
+    ] });
+  } else if (duel) {
     sections.push({ heading: 'The duel', lines: [
       `${ninja ? 'Dodge' : 'Block'}: do everything the Objective asks, in ${languageName} or in English. Each thing not done costs you a heart.`,
       `Critical: what you say in ${languageName} primes a critical (✦ Critical primed).`,
@@ -54,8 +70,8 @@ export function rulesCard({ answer = false, duel = false, ninja = false, languag
     ] });
   }
   return {
-    title: answer && duel ? 'How a conversation works' : answer ? 'How to answer' : 'How the duel works',
-    events: [...(answer ? ['answer_rules'] : []), ...(duel ? ['duel_rules'] : [])],
+    title: answer && duel ? 'How a conversation works' : answer ? 'How to answer' : monk ? 'How the meeting works' : 'How the duel works',
+    events: [...(answer ? ['answer_rules'] : []), ...(duel ? [monk ? 'harmony_rules' : 'duel_rules'] : [])],
     sections,
   };
 }

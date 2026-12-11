@@ -24,8 +24,9 @@ async function showTitle(state) {
   render(<DungeonScreen useStore={useGameStore} speech={speech} ambience={ambience} titleMusic={titleMusic} />);
 }
 
-test('two classes: the Knight with the sword and Word Slash, the Ninja with the shuriken and Word Pop 3D', () => {
-  expect(CLASSES.map((entry) => [entry.id, entry.weapon, entry.game])).toEqual([['knight', 'sword', 'slash'], ['ninja', 'shuriken', 'throw']]);
+test('three classes: the Knight with the sword and Word Slash, the Ninja with the shuriken and Word Pop 3D, the Monk breathing', () => {
+  expect(CLASSES.map((entry) => [entry.id, entry.weapon, entry.game])).toEqual([['knight', 'sword', 'slash'], ['ninja', 'shuriken', 'throw'], ['monk', 'none', 'breath']]);
+  expect(CLASSES.filter((entry) => entry.harmony).map((entry) => entry.id)).toEqual(['monk']); // 2026-12-11 (the owner)
   expect(classEntry('nobody').id).toBe('knight');
   expect(SLOTTED_KEYS).toContain(CLASS_KEY); // each game its own
 });
@@ -52,6 +53,10 @@ test('the menu\'s Class opens its own sheet, where the class is changed at any t
   const sheet = screen.getByRole('region', { name: 'Class' });
   act(() => { fireEvent.click(within(sheet).getByRole('radio', { name: /Ninja/ })); });
   expect(useGameStore.getState().heroClass).toBe('ninja');
+  // 2026-12-11 (the owner): and the Monk, with its ensō.
+  act(() => { fireEvent.click(within(sheet).getByRole('radio', { name: /Monk/ })); });
+  expect(useGameStore.getState().heroClass).toBe('monk');
+  expect(sheet.querySelector('.class-mark-enso')).toBeTruthy();
   act(() => { fireEvent.click(within(sheet).getByRole('button', { name: 'Close' })); });
   expect(screen.queryByRole('region', { name: 'Class' })).toBeNull();
 });
