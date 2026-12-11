@@ -18,12 +18,12 @@ export const INTROS = Object.freeze({
   slash_wait: Object.freeze({
     id: 'word_slash',
     title: 'Word Slash',
-    segments: [{ text: 'Tap the right translation fast to strike. Too slow or wrong, and you get hit.' }],
+    segments: [{ text: 'Translate the word above your opponent by tapping the correct answer at the bottom. Be fast to strike. Too slow or wrong, and you get hit.' }],
   }),
   throw_wait: Object.freeze({
     id: 'word_pop_3d',
     title: 'Word Pop 3D',
-    segments: [{ text: 'Flick the shuriken with the right translation at your opponent. Circle your thumb to curve it. Miss, and you get hit.' }],
+    segments: [{ text: 'A word appears above your opponent. Flick the shuriken with its translation at them. Circle your thumb to curve it. Miss, and you get hit.' }],
   }),
 });
 

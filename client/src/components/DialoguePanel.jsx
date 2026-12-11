@@ -158,11 +158,15 @@ export default function DialoguePanel({ encounter, language, minimalist = false,
   const line = (message) => (message.role === 'npc' ? (
     <article className="npc-message" key={message.id}>
       {told(message) && <NarrativeText narrative={message.narrative} words={message.narrativeWords} language={language} onSay={onSayWord} />}
-      <div className="speaker-row">
-        <strong className="speaker">{message.dialogue.speaker}</strong>
-        {onSpeak && <button type="button" className="icon-button speak-button" onClick={() => onSpeak(message)} aria-label={`Hear ${message.dialogue.speaker} say this line`} title="Hear this line">🔊</button>}
+      {/* 2026-12-11 (the owner): the character's words stand in a box of their own, a game's speech box: a gold frame,
+          the name on a tab at its top edge. The narrator's paragraph stays outside it. */}
+      <div className="npc-box">
+        <div className="speaker-row">
+          <strong className="speaker">{message.dialogue.speaker}</strong>
+          {onSpeak && <button type="button" className="icon-button speak-button" onClick={() => onSpeak(message)} aria-label={`Hear ${message.dialogue.speaker} say this line`} title="Hear this line">🔊</button>}
+        </div>
+        <BilingualText message={message} language={language} onHelp={onHelp} disabled={isLoading || (message.protected && !encounter.hints_available)} reveal={wordReveal && message.id === newest} />
       </div>
-      <BilingualText message={message} language={language} onHelp={onHelp} disabled={isLoading || (message.protected && !encounter.hints_available)} reveal={wordReveal && message.id === newest} />
     </article>
   ) : (
     <p className="player-message" key={message.id}>{message.text}</p>

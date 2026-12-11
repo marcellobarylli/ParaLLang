@@ -34,6 +34,19 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-12-11: the character's speech box; the games' cards say where the word is (the owner, no round)
+
+- **Speech box.** A character's line and its translation stand in a box of their own: dark, a bevelled gold frame, the
+  name on a gold tab over its top edge and the 🔊 on the frame at the right (`.npc-box` in
+  `client/src/components/DialoguePanel.jsx` and `client/src/index.css`). The narrator's paragraph stays outside it.
+- **Where the word is.** Word Slash's card: "Translate the word above your opponent by tapping the correct answer at the
+  bottom. Be fast to strike. Too slow or wrong, and you get hit." (the owner's wording). Word Pop 3D's: "A word appears
+  above your opponent. Flick the shuriken with its translation at them. Circle your thumb to curve it. Miss, and you
+  get hit."
+
+Tests pass (client 610); `first-cards-check.mjs` passes and takes a picture of the speech box (`02b-speech-box`). Not
+seen on a phone. **Merged to `main` and deployed** on the owner's word.
+
 ## Addendum 2026-12-11: the class games' cards cut short (the owner, no round)
 
 The owner found the Word Slash card too long. Both cards are now one or two lines (`slash_wait` and `throw_wait` in

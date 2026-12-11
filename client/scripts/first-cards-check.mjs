@@ -50,6 +50,10 @@ const short = process.argv[4] === 'short';
     await shot('02-rules-card');
     await tap(rules.getByRole('button', { name: 'Got it' }));
     check(await rules.count() === 0, 'Got it closes the rules card');
+    // 2026-12-11 (the owner): the character's words in their speech box.
+    check(await page.locator('.npc-message .npc-box .speaker').count() > 0, 'the character\'s line stands in its speech box, the name on its tab');
+    await page.waitForTimeout(400);
+    await shot('02b-speech-box');
     await page.waitForFunction(() => window.__parallangRoad?.duel?.opponent && window.__parallangRoad.duel.shown >= 1, null, { timeout: 30000 });
     await say('Yes, I am fine');
     const title = heroClass === 'ninja' ? 'Word Pop 3D' : 'Word Slash';

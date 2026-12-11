@@ -219,6 +219,11 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .briefing-card p { font-size: .9rem; }
 .objective-card small, .protected-note, small { color: var(--dim); }
 .npc-message { margin: 1rem 0 1.5rem; }
+/* 2026-12-11 (the owner): the character's words in a speech box: dark, a bevelled gold frame, the name on a gold tab
+   over its top edge, the 🔊 on the frame at the right. */
+.npc-box { position: relative; margin-top: 1.4rem; padding: 0 .9rem .75rem; background: rgb(20 18 12 / .9); border: 2px solid; border-color: var(--gold-hi) var(--gold-lo) var(--gold-lo) var(--gold-hi); box-shadow: 0 0 0 1px #000, inset 0 0 0 2px rgb(0 0 0 / .55), 0 3px 0 rgb(0 0 0 / .45); }
+.npc-box .speaker-row { align-items: flex-start; margin: -1rem 0 .55rem; }
+.npc-box .speaker { margin: 0; padding: .2rem .55rem; background: var(--gold); color: #17140a; font-weight: 700; text-shadow: none; border: 2px solid; border-color: var(--gold-hi) var(--gold-lo) var(--gold-lo) var(--gold-hi); box-shadow: 0 0 0 1px #000; }
 .narrative { color: #b9bbb4; font-style: italic; line-height: 1.55; }
 /* Round 158 (issue #4): untranslatable text. Turmeric, upright in the italic narration, and not selectable into a
    translator by a slip of the thumb. */
