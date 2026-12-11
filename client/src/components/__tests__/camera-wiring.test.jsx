@@ -622,7 +622,10 @@ test('the answer is sent as an exchange of the duel; the box shows both sides\' 
   expect(screen.getAllByLabelText('You: 2 of 3 hearts').length).toBeGreaterThan(0);
   expect(screen.getAllByLabelText(/: 1 of 3 hearts$/).length).toBeGreaterThan(0);
   // 2026-12-10 (the owner): the rules are a card shown once, not small grey type under the objectives.
-  const card = screen.getByRole('dialog', { name: 'How a conversation works' });
+  // 2026-12-11 (the owner): it waits until the text has been read to its bottom.
+  expect(screen.queryByRole('dialog', { name: 'How a conversation works' })).toBeNull();
+  fireEvent.scroll(document.querySelector('.sheet-scroll'));
+  const card = await screen.findByRole('dialog', { name: 'How a conversation works' }, { timeout: 3000 });
   expect(within(card).getByText('Strike: ask Portia a question to strike. Asked in Italian with a critical primed, it hits twice.')).toBeTruthy();
   expect(within(card).getByText('Try to answer as much as possible in Italian. You can say the rest in English.')).toBeTruthy();
   expect(document.querySelector('.objective-card .duel-rules')).toBeNull();
@@ -773,7 +776,9 @@ test('the objective card lists every open objective; one alone reads as before',
   expect(screen.queryByText(/Answer in a few sentences/)).toBeNull(); // the owner (2026-12-01): no grey advice
   // 2026-12-10 (the owner): the advice is on the card shown once, no more under the objectives.
   expect(document.querySelector('.objective-advice')).toBeNull();
-  expect(within(screen.getByRole('dialog', { name: 'How to answer' })).getByText('Try to answer as much as possible in Italian. You can say the rest in English.')).toBeTruthy();
+  expect(screen.queryByRole('dialog', { name: 'How to answer' })).toBeNull();
+  // Nothing to scroll here: the text is all read once the voice has been quiet a moment.
+  expect(within(await screen.findByRole('dialog', { name: 'How to answer' }, { timeout: 3000 })).getByText('Try to answer as much as possible in Italian. You can say the rest in English.')).toBeTruthy();
   expect(screen.queryByText('Current objective')).toBeNull();
   act(() => store.setState({ encounter: { ...store.getState().encounter, currentObjective: open[2], openObjectives: [open[2]] } }));
   expect(screen.getByText('Current objective')).toBeTruthy();

@@ -34,6 +34,18 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-12-11: the rules card waits for the text to be read (the owner, no round)
+
+The rules card came up as the conversation opened, while the character began to talk. It now waits until the player
+has read the text to its bottom: a scroll that ends there, or a tap while there; a text that fits the panel counts as
+read. It also waits for the character to finish: every word of the line has appeared and the voice has been quiet for
+`RULES_QUIET_MS` (1.5 s) (`rulesAt` in `EncounterSheet`, `client/src/components/DungeonScreen.jsx`). Its Got it button
+no longer takes the focus, so typing that has begun stays in the reply box.
+
+Tests pass (client 610). `client/scripts/first-cards-check.mjs` passes for the Knight and the Ninja, and with `short`
+(the panel dragged low, the text scrolled to its bottom). Not seen on a phone. **Merged to `main` and deployed** on the
+owner's word.
+
 ## Addendum 2026-12-10: cards shown once, "Objective", hints while loading (the owner, no round)
 
 - **The class games' cards.** The first Word Slash (the Knight) and the first Word Pop 3D (the Ninja) of a game are told

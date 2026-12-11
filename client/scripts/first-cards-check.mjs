@@ -4,12 +4,14 @@
 // While the character gets ready to talk, a hint stands under the line.
 //
 //   npm run build -w client
-//   node client/scripts/first-cards-check.mjs [outDir] [knight|ninja]
+//   node client/scripts/first-cards-check.mjs [outDir] [knight|ninja] [short]
+// `short` drags the panel low, so the text has to be scrolled to its bottom.
 import { RoadProvider } from '../../server/test/road-helpers.js';
 import { openGame } from './lib/play.mjs';
 
 const out = process.argv[2] ?? 'docs/shots/first-cards';
 const heroClass = process.argv[3] === 'ninja' ? 'ninja' : 'knight';
+const short = process.argv[4] === 'short';
 {
   const game = await openGame({
     out: `${out}/${heroClass}`,
@@ -28,7 +30,19 @@ const heroClass = process.argv[3] === 'ninja' ? 'ninja' : 'knight';
     check(/^Hint: /.test(await hint.textContent()), `a hint while the character gets ready: ${await hint.textContent()}`);
     await shot('01-loading-hint');
     const rules = page.getByRole('dialog', { name: 'How a conversation works' });
-    await rules.waitFor({ timeout: 90000 });
+    // 2026-12-11 (the owner): the card waits until the text has been read to its bottom.
+    await page.locator('.dialogue-panel article.npc-message').first().waitFor({ timeout: 90000 });
+    if (short) await page.locator('.sheet').evaluate((element) => element.style.setProperty('--sheet-h', '320px'));
+    check(await rules.count() === 0, 'no rules card while the character\'s line comes in');
+    const fits = await page.locator('.sheet-scroll').evaluate((element) => element.scrollHeight - element.clientHeight <= 12);
+    if (!fits) {
+      await page.waitForTimeout(4000);
+      check(await rules.count() === 0, 'no rules card while the text is still above the bottom');
+      await page.locator('.sheet-scroll').evaluate((element) => { element.dispatchEvent(new Event('wheel')); element.scrollTop = element.scrollHeight; });
+    }
+    const opened = Date.now();
+    await rules.waitFor({ timeout: 15000 });
+    check(true, `the rules card comes up ${fits ? 'once the line has come in (the text fits)' : 'once the text is read to its bottom'}, ${Date.now() - opened} ms later`);
     check(await page.locator('.objective-advice, .duel-rules').count() === 0, 'the objective box carries no grey rules');
     const text = await rules.textContent();
     check(heroClass === 'ninja' ? /Dodge: .*throw a shuriken/.test(text) : /Block: .*Strike: /.test(text), `the rules are the ${heroClass}'s`);
