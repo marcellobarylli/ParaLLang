@@ -29,7 +29,8 @@ export const TERRAIN = Object.freeze({
 // the grass is. Within a biome a point still has its `cover` (water, shore, meadow, forest, highland, snow), which
 // comes from its height and its moisture as before. Around the origin the biome is always the road's starting biome,
 // out to BIOME.home metres, and beyond that a very low noise chooses. 2026-12-05 (the owner): the starting biome is
-// the seed's (startBiome), any of the eight of BIOME.table; it had been the jungle for every road.
+// the seed's (startBiome), any of the eight of BIOME.table; it had been the jungle for every road. 2026-12-11 (the
+// owner): the redwood forest for every road.
 //
 //   name      what the player is shown
 //   wet       the moisture above which the ground is forest
@@ -271,10 +272,12 @@ export function ridged(x, y, seed, octaves = 4) {
  */
 // 2026-12-05 (the owner): the biome a road starts in, a pure function of its seed: one of the eight biomes of
 // BIOME.table (never the high peaks or the plateau's desert, which need ground the start does not have).
-export const START_BIOMES = Object.freeze([...new Set(BIOME.table.flat())]);
-export function startBiome(seed = 1) {
-  const s = (Number(seed) | 0) || 1;
-  return START_BIOMES[Math.floor(hash2(s, 0, 977) * START_BIOMES.length)];
+// 2026-12-11 (the owner: "the redwood forest is by far the nicest"): every road starts in the redwood forest. The seed
+// still shapes everything else.
+export const START_BIOME = 'redwood';
+export const START_BIOMES = Object.freeze([START_BIOME]);
+export function startBiome() {
+  return START_BIOME;
 }
 // Its cell of BIOME.table: [row (wet, middling, dry), column (cool, mild, hot)].
 function startCell(seed) {

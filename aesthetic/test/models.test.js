@@ -12,6 +12,7 @@ const FILE = resolve(import.meta.dirname, '..', '..', 'client', 'public', 'model
 const bytes = readFileSync(FILE);
 const models = await loadModels(null, { bytes: bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) });
 // 2026-12-05: seed 3, a road that starts in the jungle (startBiome); 4242's now starts in the desert.
+// 2026-12-11: every road now starts in the redwood forest.
 const terrain = createTerrain(3);
 const meshes = (object) => { const out = []; object.traverse((o) => o.isMesh && out.push(o)); return out; };
 const trianglesOf = (object) => meshes(object).reduce((sum, mesh) => sum + mesh.geometry.attributes.position.count / 3, 0);
@@ -77,12 +78,14 @@ describe('the endless level with models', () => {
   const settle = (x, z) => { while (world.streamTo(x, z, 12) > 0); };
 
   test('a chunk built with models has its trees in one plain mesh, and none of the level\'s own', () => {
-    const plain = buildChunk(terrain, world.materials, 0, 0, { detail: true });
-    const modelled = buildChunk(terrain, world.materials, 0, 0, { detail: true, models });
+    // 2026-12-11: every road starts among the redwoods, which have no model; a jungle chunk of seed 3, away from the start.
+    const [cx, cz] = [-16, 17];
+    const plain = buildChunk(terrain, world.materials, cx, cz, { detail: true });
+    const modelled = buildChunk(terrain, world.materials, cx, cz, { detail: true, models });
     const names = (group) => meshes(group).map((mesh) => mesh.material.name).sort();
     assert.ok(names(plain).includes('leaves') && !names(plain).includes('plain'));
     assert.ok(names(modelled).includes('plain') && !names(modelled).includes('leaves') && !names(modelled).includes('bark'));
-    assert.ok(terrain.treesIn(0, 0).length > 5);
+    assert.ok(terrain.treesIn(cx, cz).length > 5);
     for (const mesh of meshes(modelled)) for (const name of ['position', 'normal', 'uv', 'color']) assert.ok(mesh.geometry.getAttribute(name), `${mesh.material.name} has ${name}`);
   });
 

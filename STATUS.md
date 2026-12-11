@@ -34,6 +34,15 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-12-11: every road starts in the redwood forest (the owner, no round)
+
+The owner: "the redwood forest is by far the nicest". `startBiome` (`server/src/road/terrain.js`) returns the redwood
+forest for every seed; it had picked one of the eight lowland biomes from the seed (2026-12-05). The seed still shapes
+everything else. A road already under way also changes round its start, since the land there is a function of the
+seed and the starting biome. The models test uses a jungle chunk away from the start (the redwoods have no model).
+
+Tests pass (server 782, aesthetic 155, client 610). The start seen in the built client: "Redwood Forest".
+
 ## Addendum 2026-12-11: the character's speech box; the games' cards say where the word is (the owner, no round)
 
 - **Speech box.** A character's line and its translation stand in a box of their own: dark, a bevelled gold frame, the

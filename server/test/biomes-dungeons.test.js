@@ -44,12 +44,11 @@ test('a biome says how wooded the country is, which trees grow and what colour i
   assert.equal(PULL.depth, 26);
 });
 
-test('every road starts in its seed\'s biome, any of the eight lowland ones, and far enough off the others are found', () => {
-  // 2026-12-05 (the owner): the start is the seed's (startBiome); it had been the jungle for every road.
-  assert.deepEqual([...START_BIOMES].sort(), BIOME.table.flat().filter((key, k, all) => all.indexOf(key) === k).sort());
-  const starts = new Set();
-  for (let seed = 1; seed <= 200; seed += 1) starts.add(startBiome(seed));
-  assert.deepEqual([...starts].sort(), [...START_BIOMES].sort(), 'every starting biome is some seed\'s');
+test('every road starts in the redwood forest, and far enough off the others are found', () => {
+  // 2026-12-05 (the owner): the start was the seed's (startBiome); it had been the jungle for every road.
+  // 2026-12-11 (the owner): the redwood forest for every road.
+  assert.deepEqual([...START_BIOMES], ['redwood']);
+  for (let seed = 1; seed <= 200; seed += 1) assert.equal(startBiome(seed), 'redwood');
   for (const seed of [1, 7, 42, 4242, 123456, 2 ** 31 - 2]) {
     const terrain = createTerrain(seed);
     const start = startBiome(seed);
