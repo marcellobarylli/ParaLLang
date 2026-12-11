@@ -127,8 +127,12 @@ export const BIOME = Object.freeze({
   // The first is the starting biome. The first three are round 160's; a point's biome is read from two very low
   // noises, how wet the country is and how warm (round 246), and a third that raises the high peaks.
   order: Object.freeze(['jungle', 'woodland', 'steppe', 'redwood', 'emberwood', 'blossom', 'savanna', 'desert', 'peaks', 'mesa']),
-  home: 620, // metres round the origin that are always the starting biome (startBiome)
-  edge: 380, // and the width of the margin over which the noise takes over
+  // 2026-12-11 (the owner: "it just draws a big circle"): a smaller core, and an edge pushed out in lobes by a noise
+  // (`reach`, over `lobe` metres), so the starting country has the outline of a forest, not of a compass.
+  home: 400, // metres round the origin that are always the starting biome (startBiome); it was 620
+  edge: 300, // and the width of the margin over which the noise takes over; it was 380
+  reach: 380, // metres the edge reaches further out at most, where the lobe noise is high
+  lobe: 460, // metres: the size of the lobes
   scale: 2400, // metres: the size of the noises that choose a biome
   cuts: Object.freeze([0.56, 0.44]), // wetness: above the first the country is wet, under the second dry
   heat: Object.freeze([0.43, 0.57]), // warmth: under the first the country is cool, above the second hot
@@ -292,7 +296,13 @@ export function createTerrain(seed = 1) {
 
   // Round 246: the three very low noises a biome is read from. Round the origin the country is the starting biome:
   // `home` is 1 there and nothing beyond the margin.
-  const homeOf = (x, z) => 1 - smoothstep(BIOME.home, BIOME.home + BIOME.edge, Math.hypot(x, z));
+  // 2026-12-11 (the owner): the edge is pushed out by a lobe noise, never in: within BIOME.home it is always home.
+  const lobeOf = (x, z) => BIOME.reach * smoothstep(0.32, 0.68, fbm(x / BIOME.lobe + 21.3, z / BIOME.lobe - 9.7, s + 151, 2));
+  const homeOf = (x, z) => {
+    const r = Math.hypot(x, z);
+    if (r <= BIOME.home) return 1;
+    return 1 - smoothstep(BIOME.home, BIOME.home + BIOME.edge, r - lobeOf(x, z));
+  };
   // 2026-12-05: round the origin the two noises are pushed into the starting biome's cell of BIOME.table: a wet row
   // up by `home`, a dry row down by it, a middle row (or column) to 0.5. The jungle's push is the one it always had.
   const [startRow, startColumn] = startCell(s);

@@ -34,6 +34,15 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-12-11: the starting redwoods, smaller and with a forest's outline (the owner, no round)
+
+The owner: the starting biome "looks like it just draws a big circle". The home region (`homeOf` in
+`server/src/road/terrain.js`) is a core of `BIOME.home` 400 m (it was 620), and its edge is pushed further out, never
+in, by a lobe noise (`BIOME.reach` 380 m at most, lobes `BIOME.lobe` 460 m across) over a margin of `BIOME.edge` 300 m
+(it was 380). Seen from above for seeds 4242, 77 and 9, the redwoods are a lobed patch, smaller than the old disc.
+Roads already under way change round their start again. Tests pass (server 786, aesthetic 155, client 612); two new
+roads in the built client start in the Redwood Forest. **Merged to `main` and deployed** on the owner's word.
+
 ## Addendum 2026-12-11: a hint that the class can be changed (the owner, no round)
 
 The hint about classes reads "You can change classes whenever you like, in the menu under Class." (`client/src/hints.js`).

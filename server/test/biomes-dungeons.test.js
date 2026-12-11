@@ -54,7 +54,7 @@ test('every road starts in the redwood forest, and far enough off the others are
     const start = startBiome(seed);
     assert.equal(startBiome(seed), start, 'the start is a pure function of the seed');
     for (let angle = 0; angle < 6.28; angle += 0.4) {
-      for (const far of [0, 200, 450, BIOME.home]) assert.equal(terrain.biomeAt(Math.cos(angle) * far, Math.sin(angle) * far), start, `seed ${seed}, ${far} m out`);
+      for (const far of [0, 200, BIOME.home]) assert.equal(terrain.biomeAt(Math.cos(angle) * far, Math.sin(angle) * far), start, `seed ${seed}, ${far} m out`);
       // Round 246: and no high peaks rise within BIOME.peaks.clear of the origin.
       assert.notEqual(terrain.biomeAt(Math.cos(angle) * BIOME.peaks.clear, Math.sin(angle) * BIOME.peaks.clear), 'peaks');
     }
