@@ -41,7 +41,8 @@ forest for every seed; it had picked one of the eight lowland biomes from the se
 everything else. A road already under way also changes round its start, since the land there is a function of the
 seed and the starting biome. The models test uses a jungle chunk away from the start (the redwoods have no model).
 
-Tests pass (server 782, aesthetic 155, client 610). The start seen in the built client: "Redwood Forest".
+Tests pass (server 782, aesthetic 155, client 610). The start seen in the built client: "Redwood Forest". **Merged to
+`main` and deployed** on the owner's word.
 
 ## Addendum 2026-12-11: the character's speech box; the games' cards say where the word is (the owner, no round)
 
