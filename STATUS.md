@@ -34,6 +34,12 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-12-11: the redwood start undone (the owner, no round)
+
+The owner: the redwood rule is too complicated. `server/src/road/terrain.js` and its tests are as they were before the
+two addenda below on the redwoods: a road starts in its seed's biome (`startBiome`), in the home disc of 2026-12-05.
+Tests pass (server 786, aesthetic 155, client 612); two new roads in the built client start in Blossom Groves.
+
 ## Addendum 2026-12-11: the Monk's line on the class choice (the owner, no round)
 
 The Monk's description on the title and in the menu's Class reads "Choose Peace." (`CLASSES` in `client/src/display.js`).
