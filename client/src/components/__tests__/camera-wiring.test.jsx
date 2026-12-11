@@ -33,6 +33,9 @@ const response = (data) => ({ ok: true, status: 200, json: async () => data });
 // Round 198: these are strict checking's tests. 2026-12-05: and narrated mode's, unless a test gives its own display.
 const memoryStorage = (display = '{"strict":true,"minimalist":false}') => { const values = new Map([['parallang.display', display]]);
   return { getItem: (key) => values.get(key) ?? null, setItem: (key, value) => { values.set(key, value); } }; };
+// 2026-12-11: the rules card (read once) counted as read, so it does not hold the voice back; its own tests pass a
+// storage without it.
+const toldStorage = (display) => { const storage = memoryStorage(display); storage.setItem('parallang.introsTold', '["answer_rules","duel_rules"]'); return storage; };
 const index = (siteId) => DUNGEON.sites.findIndex((site) => site.id === siteId);
 const encounterOf = (siteId) => DUNGEON.sites[index(siteId)].encounterId;
 
@@ -282,7 +285,7 @@ function fakeSpeech() {
   };
   return speech;
 }
-async function openConversation(speech, storage = memoryStorage()) {
+async function openConversation(speech, storage = toldStorage()) {
   const user = userEvent.setup();
   fakeServer();
   const store = createGameStore({ dungeon: DUNGEON, atlas: ATLAS, storage });
@@ -345,7 +348,7 @@ test('sending stops the voice, and so does leaving the conversation', async () =
 
 test('with voices off nothing is read on its own, the 🔊 still reads, and switching off stops the voice', async () => {
   const speech = fakeSpeech();
-  const storage = memoryStorage();
+  const storage = toldStorage();
   storage.setItem('parallang.display', '{"voices":false,"strict":true}');
   const { user, store } = await openConversation(speech, storage);
   expect(speech.spoken).toEqual([]);
@@ -453,7 +456,7 @@ test('by default a new line of the character comes to the top of the panel; with
 // read, and the character's line is a told part in the dialogue's style, for the hosted voice that read the narration.
 test('in minimalist mode a line is read by the hosted voice and its narrative is neither shown nor read', async () => {
   const speech = fakeSpeech();
-  const { user } = await openConversation(speech, memoryStorage('{"strict":true}'));
+  const { user } = await openConversation(speech, toldStorage('{"strict":true}'));
   expect(speech.spoken).toEqual([{ text: 'Allora?', tag: 'it-IT', voice: PORTIA, told: true, style: 'dialogue', gender: 'female', character: 'Portia' }]);
   expect(speech.told).toEqual([]);
   expect(screen.queryByText('A pause.')).toBeNull();
@@ -616,22 +619,25 @@ test('beginner mode: with no heart left the correction says so and can be put in
 // shows both sides' hearts.
 test('the answer is sent as an exchange of the duel; the box shows both sides\' hearts', async () => {
   const speech = fakeSpeech();
-  const { user, store } = await openConversation(speech);
+  const { user, store } = await openConversation(speech, memoryStorage());
   const body = () => JSON.parse(dialogueCalls().at(-1)[1].body);
   act(() => store.setState({ encounter: { ...store.getState().encounter, duel: { hearts: { player: { left: 2, of: 3 }, foe: { left: 1, of: 3 } } } } }));
   expect(screen.getAllByLabelText('You: 2 of 3 hearts').length).toBeGreaterThan(0);
   expect(screen.getAllByLabelText(/: 1 of 3 hearts$/).length).toBeGreaterThan(0);
   // 2026-12-10 (the owner): the rules are a card shown once, not small grey type under the objectives.
-  // 2026-12-11 (the owner): it waits until the text has been read to its bottom.
-  expect(screen.queryByRole('dialog', { name: 'How a conversation works' })).toBeNull();
-  fireEvent.scroll(document.querySelector('.sheet-scroll'));
-  const card = await screen.findByRole('dialog', { name: 'How a conversation works' }, { timeout: 3000 });
-  expect(within(card).getByText('Strike: ask Portia a question to strike. Asked in Italian with a critical primed, it hits twice.')).toBeTruthy();
+  // 2026-12-11 (the owner): it is up as the conversation opens, and the character is not heard until it is closed.
+  const card = screen.getByRole('dialog', { name: 'How a conversation works' });
+  expect(speech.spoken).toEqual([]);
+  const lines = [...card.querySelectorAll('p')].map((p) => p.textContent);
+  expect(lines).toContain('Strike: ask Portia a question to strike. Asked in Italian with a critical primed, it hits twice.');
+  expect(lines).toContain('Block: do everything the Objective asks, in Italian or in English. Each thing not done costs you a heart.');
+  expect([...card.querySelectorAll('.rules-critical')].map((span) => span.textContent)).toEqual(['Critical', 'critical', '✦ Critical primed', 'critical']);
   expect(within(card).getByText('Try to answer as much as possible in Italian. You can say the rest in English.')).toBeTruthy();
   expect(document.querySelector('.objective-card .duel-rules')).toBeNull();
   await user.click(within(card).getByRole('button', { name: 'Got it' }));
   expect(screen.queryByRole('dialog', { name: 'How a conversation works' })).toBeNull();
   expect(store.getState().introsTold).toEqual(expect.arrayContaining(['answer_rules', 'duel_rules']));
+  await waitFor(() => expect(speech.spoken.length).toBeGreaterThan(0)); // the line is read once the card is closed
   await user.type(screen.getByLabelText('Your response'), 'wrong');
   await user.click(screen.getByRole('button', { name: 'Send' }));
   await waitFor(() => expect(dialogueCalls()).toHaveLength(1));
@@ -767,7 +773,7 @@ test('a server that has forgotten the learner: the page says so, drops the dead 
 // Round 131: a turn asks for a paragraph. The card lists every open objective, and the reply box takes several lines.
 test('the objective card lists every open objective; one alone reads as before', async () => {
   const speech = fakeSpeech();
-  const { store } = await openConversation(speech);
+  const { store } = await openConversation(speech, memoryStorage());
   expect(screen.getByText('Current objective')).toBeTruthy(); // a server that sends no list
   const open = [{ id: 'greet', prompt: 'Greet Portia in Italian.' }, { id: 'introduce', prompt: 'Tell Portia who you are, in Italian.' }, { id: 'ask_back', prompt: 'Ask Portia who she is in return, in Italian.' }];
   act(() => store.setState({ encounter: { ...store.getState().encounter, currentObjective: open[0], openObjectives: open } }));
@@ -776,9 +782,7 @@ test('the objective card lists every open objective; one alone reads as before',
   expect(screen.queryByText(/Answer in a few sentences/)).toBeNull(); // the owner (2026-12-01): no grey advice
   // 2026-12-10 (the owner): the advice is on the card shown once, no more under the objectives.
   expect(document.querySelector('.objective-advice')).toBeNull();
-  expect(screen.queryByRole('dialog', { name: 'How to answer' })).toBeNull();
-  // Nothing to scroll here: the text is all read once the voice has been quiet a moment.
-  expect(within(await screen.findByRole('dialog', { name: 'How to answer' }, { timeout: 3000 })).getByText('Try to answer as much as possible in Italian. You can say the rest in English.')).toBeTruthy();
+  expect(within(screen.getByRole('dialog', { name: 'How to answer' })).getByText('Try to answer as much as possible in Italian. You can say the rest in English.')).toBeTruthy();
   expect(screen.queryByText('Current objective')).toBeNull();
   act(() => store.setState({ encounter: { ...store.getState().encounter, currentObjective: open[2], openObjectives: [open[2]] } }));
   expect(screen.getByText('Current objective')).toBeTruthy();

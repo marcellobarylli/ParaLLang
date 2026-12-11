@@ -50,6 +50,7 @@ test('the rules card: answering at the first conversation, the duel at the first
   expect(ninja.title).toBe('How the duel works');
   expect(ninja.events).toEqual(['duel_rules']);
   expect(ninja.sections[0].lines.join(' ')).toMatch(/Dodge: .*Throw: ask Portia a question to throw a shuriken/);
+  expect(ninja.sections[0].lines.join(' ')).not.toMatch(/Once all of it is done/); // 2026-12-11 (the owner)
   expect(rulesCard({ answer: true }).title).toBe('How to answer');
 });
 

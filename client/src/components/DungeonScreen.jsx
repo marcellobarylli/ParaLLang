@@ -519,8 +519,6 @@ function PartyOffer({ state, encounter }) {
 
 // Round 235: whether a scrolling text shows its bottom (within a few pixels, for a fractional scroll position).
 export const BOTTOM_ROOM = 12;
-// 2026-12-11 (the owner): how long the character's voice must have been quiet before the rules card comes up, in ms.
-export const RULES_QUIET_MS = 1500;
 export const atBottom = (element) => element.scrollHeight - element.scrollTop - element.clientHeight <= BOTTOM_ROOM;
 
 // 2026-12-06: the conversation's scroll pin (EncounterSheet). The text is at rest when no finger is on it (or the last
@@ -642,26 +640,6 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
   const shownKeyRef = useRef(lineKey);
   if (!breath && !fighting) shownKeyRef.current = lineKey;
   const shownKey = shownKeyRef.current;
-  // Round 235 (the owner): a reply in an open conversation is read aloud only once the player has scrolled the text
-  // to its bottom. After an answer the panel brings the correction to its top (below), and a voice starting then
-  // talks over the box being read. A line that opens a conversation, or a text with nothing below the view, is read
-  // at once.
-  const voicedRef = useRef({ id: null, line: null }); // the line read last, and its conversation
-  useEffect(() => {
-    if (!voicesOn) { speaker.stop(); return undefined; }
-    if (!lastLine || !speaker.supported) return undefined;
-    const read = () => {
-      voicedRef.current = { id: encounter?.id, line: shownKey };
-      const told = narrating && narratedLine(encounter, lastLine, state.display) ? narrativeParts(lastLine.narrative, lastLine.narrativeWords, language?.tag) : [];
-      speaker.say([...told, linePart(lastLine.dialogue.native, language?.tag, encounter?.character?.voice, state.display, encounter?.character?.name)], { after: true });
-    };
-    const element = scrollRef.current;
-    const reply = voicedRef.current.id === encounter?.id && voicedRef.current.line !== shownKey;
-    if (!reply || !element || atBottom(element)) { read(); return undefined; }
-    const check = () => { if (atBottom(element)) { element.removeEventListener('scroll', check); read(); } };
-    element.addEventListener('scroll', check, { passive: true });
-    return () => element.removeEventListener('scroll', check);
-  }, [voicesOn, shownKey, language?.tag]);
   useEffect(() => () => speaker.stop(), [speaker]);
   const resolved = encounter?.state === 'resolved';
   // Round 257: an encounter played as Word Pop (the demo's spoken conversations used up, or the model unavailable).
@@ -691,30 +669,29 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
       name: name.split(' ')[0],
     })
     : null;
-  // 2026-12-11 (the owner: it came up as the character began to talk): the card waits until the player has read down to
-  // the bottom of the conversation's text (a scroll that ends there, or a tap while there; a text that fits without
-  // scrolling is all read), and until the character has finished: the line's words have all appeared and the voice has
-  // been quiet for RULES_QUIET_MS.
-  const [rulesAt, setRulesAt] = useState(null); // the conversation whose text has been read to its bottom
-  const rulesDue = Boolean(rules) && encounter?.id != null;
+  // 2026-12-11 (the owner): the card is up as the conversation opens, before the character is heard.
+  const rulesOpen = Boolean(rules) && !breath && !fighting && fightBeat === null;
+  // Round 235 (the owner): a reply in an open conversation is read aloud only once the player has scrolled the text
+  // to its bottom. After an answer the panel brings the correction to its top (below), and a voice starting then
+  // talks over the box being read. A line that opens a conversation, or a text with nothing below the view, is read
+  // at once.
+  // 2026-12-11 (the owner): nothing is read while the rules card is up; the line is read once it is closed.
+  const voicedRef = useRef({ id: null, line: null }); // the line read last, and its conversation
   useEffect(() => {
+    if (!voicesOn) { speaker.stop(); return undefined; }
+    if (!lastLine || !speaker.supported || rulesOpen) return undefined;
+    const read = () => {
+      voicedRef.current = { id: encounter?.id, line: shownKey };
+      const told = narrating && narratedLine(encounter, lastLine, state.display) ? narrativeParts(lastLine.narrative, lastLine.narrativeWords, language?.tag) : [];
+      speaker.say([...told, linePart(lastLine.dialogue.native, language?.tag, encounter?.character?.voice, state.display, encounter?.character?.name)], { after: true });
+    };
     const element = scrollRef.current;
-    if (!rulesDue || rulesAt === encounter.id || !element) return undefined;
-    const id = encounter.id;
-    let reached = false;
-    let quietSince = null;
-    const read = () => { if (atBottom(element)) reached = true; };
-    element.addEventListener('scroll', read, { passive: true });
-    element.addEventListener('pointerdown', read, { passive: true });
-    const timer = setInterval(() => {
-      const fits = element.scrollHeight - element.clientHeight <= BOTTOM_ROOM;
-      const quiet = !speaker.speaking && !element.querySelector('.revealing');
-      if (!quiet) { quietSince = null; return; }
-      quietSince ??= Date.now();
-      if ((reached || fits) && Date.now() - quietSince >= RULES_QUIET_MS) setRulesAt(id);
-    }, 250);
-    return () => { clearInterval(timer); element.removeEventListener('scroll', read); element.removeEventListener('pointerdown', read); };
-  }, [rulesDue, encounter?.id, rulesAt]);
+    const reply = voicedRef.current.id === encounter?.id && voicedRef.current.line !== shownKey;
+    if (!reply || !element || atBottom(element)) { read(); return undefined; }
+    const check = () => { if (atBottom(element)) { element.removeEventListener('scroll', check); read(); } };
+    element.addEventListener('scroll', check, { passive: true });
+    return () => element.removeEventListener('scroll', check);
+  }, [voicesOn, shownKey, language?.tag, rulesOpen]);
   // The ways on wait for the server's word that the site is cleared (the run is read again after the last answer).
   const cleared = Boolean(sites[site?.id]?.cleared);
   // A conversation opens at its top (the objective, the briefing, the first line), or at its end when it is resumed
@@ -879,7 +856,7 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
       {breath === 'pop' && <WordPop ready={!isLoading} name={name} load={state.loadWaitWords} seen={state.popSeen} onPop={state.markPopped} onDone={() => setBreath(null)} onEmpty={meditate} />}
       {fightPhase === 'results' && fighting && createPortal(<TurnResults />, document.body)}
       {state.questionNudge && !fighting && createPortal(<QuestionNudge onDone={state.dismissQuestionNudge} />, document.body)}
-      {rules && rulesAt === encounter?.id && !breath && !fighting && fightBeat === null && createPortal(<RulesCard card={rules} onDone={() => { for (const event of rules.events) state.tellIntro?.(event); }} />, document.body)}
+      {rulesOpen && createPortal(<RulesCard card={rules} onDone={() => { for (const event of rules.events) state.tellIntro?.(event); }} />, document.body)}
     </section>
   );
 }
@@ -928,6 +905,12 @@ export function QuestionNudge({ onDone }) {
   );
 }
 
+// 2026-12-11 (the owner): "critical" in the rules card glows yellow, as the primed critical does in the game.
+const glowCritical = (line) => line.split(/(✦ Critical primed|[Cc]ritical)/).map((part, index) => (index % 2
+  // eslint-disable-next-line react/no-array-index-key
+  ? <span key={index} className="duel-primed rules-critical">{part}</span>
+  : part));
+
 /** 2026-12-10 (the owner): the rules of answering and of the duel, shown once (rulesCard in intros.js). */
 export function RulesCard({ card, onDone }) {
   return (
@@ -937,7 +920,7 @@ export function RulesCard({ card, onDone }) {
         {card.sections.map((section) => (
           <section key={section.heading}>
             <h3>{section.heading}</h3>
-            {section.lines.map((line) => <p key={line}>{line}</p>)}
+            {section.lines.map((line) => <p key={line}>{glowCritical(line)}</p>)}
           </section>
         ))}
         {/* No autoFocus: the card can come up while the player types, and the typing stays in the reply box. */}

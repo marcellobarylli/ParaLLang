@@ -34,6 +34,20 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-12-11: the rules card up front again, the voice held for it, the critical aglow (the owner, no round)
+
+- **Up front.** Waiting for the text to be read (the addendum below on the rules card) held the card back until after
+  the first answer on the owner's phone. It is up again as the conversation opens. The character's line is not read
+  aloud while it is up; it is read once Got it closes it (`rulesOpen` in `EncounterSheet`,
+  `client/src/components/DungeonScreen.jsx`).
+- **Shorter.** The block (or dodge) line ends at "Each thing not done costs you a heart."; "Once all of it is done,
+  anything you say blocks." is gone (`rulesCard` in `client/src/intros.js`).
+- **Aglow.** Every "critical" on the card glows yellow and pulses as the primed critical does in the game
+  (`glowCritical`, the `duel-primed` style).
+
+Tests pass (client 610, with a test that nothing is read while the card is up). `first-cards-check.mjs` passes for the
+Knight and the Ninja. Not seen on a phone. **Merged to `main` and deployed** on the owner's word.
+
 ## Addendum 2026-12-11: every road starts in the redwood forest (the owner, no round)
 
 The owner: "the redwood forest is by far the nicest". `startBiome` (`server/src/road/terrain.js`) returns the redwood

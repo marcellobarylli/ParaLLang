@@ -46,9 +46,8 @@ export function rulesCard({ answer = false, duel = false, ninja = false, languag
     ] });
   }
   if (duel) {
-    const block = ninja ? 'dodge' : 'block';
     sections.push({ heading: 'The duel', lines: [
-      `${ninja ? 'Dodge' : 'Block'}: do everything the Objective asks, in ${languageName} or in English. Each thing not done costs you a heart. Once all of it is done, anything you say ${block}s.`,
+      `${ninja ? 'Dodge' : 'Block'}: do everything the Objective asks, in ${languageName} or in English. Each thing not done costs you a heart.`,
       `Critical: what you say in ${languageName} primes a critical (✦ Critical primed).`,
       `${ninja ? 'Throw' : 'Strike'}: ask ${name} a question to ${ninja ? 'throw a shuriken' : 'strike'}. Asked in ${languageName} with a critical primed, it hits twice.`,
       'While you wait for the reply, the mini game takes at most half a heart from each side.',
