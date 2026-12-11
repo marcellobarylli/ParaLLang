@@ -788,6 +788,9 @@ textarea { font: inherit; font-size: 16px; resize: none; line-height: 1.35; over
 
 /* 2026-12-06 (the owner): the player's class, on the title after the level and in the menu's Class (ClassSheet.jsx). */
 .class-options { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; }
+/* 2026-12-11 (the owner): a class alone on the last row (the Monk) stands in the middle, as wide as the others. */
+.class-options > label:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc((100% - .4rem) / 2); }
+.class-note { margin: .5rem 0 0; font-size: .85rem; color: var(--dim); text-align: center; }
 .title-class label, .class-choice label { flex-direction: column; align-items: stretch; text-align: left; gap: .3rem; }
 .title-class label > input, .class-choice label > input { position: absolute; opacity: 0; pointer-events: none; }
 .title-class label span, .class-choice label span { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: .15rem .5rem; }

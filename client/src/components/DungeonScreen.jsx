@@ -178,7 +178,7 @@ function TitleScreen({ state, gate = 'open' }) {
       {askLanguage ? <TitleLanguageChoice state={state} /> : (
         <>
           {state.freshGame && <TitleLevel state={state} disabled={journeyStarting} />}
-          {state.freshGame && !needsLevel && <ClassChoice picked={classEntry(state.heroClass).id} onPick={state.setHeroClass} disabled={journeyStarting} />}
+          {state.freshGame && !needsLevel && <ClassChoice picked={classEntry(state.heroClass).id} onPick={state.setHeroClass} disabled={journeyStarting} note="You can change your class at any time, in the menu under Class." />}
           <button type="button" className="primary-button big-button title-start" onClick={state.startJourney} disabled={journeyStarting || needsLevel}>{label}</button>
           <TitleLanguage state={state} disabled={journeyStarting} />
         </>

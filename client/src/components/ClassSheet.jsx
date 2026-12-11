@@ -27,7 +27,8 @@ export function ClassMark({ id }) {
 }
 
 /** The classes as a choice: `picked` is the class now (or null), `onPick(id)` chooses one. */
-export function ClassChoice({ picked = null, onPick, disabled = false, legend = 'Choose your class', className = 'title-level title-class' }) {
+// 2026-12-11 (the owner): `note`, a line under the choices (the title's says the class can be changed later).
+export function ClassChoice({ picked = null, onPick, disabled = false, legend = 'Choose your class', className = 'title-level title-class', note = null }) {
   return (
     <fieldset className={className} aria-label="Your class" disabled={disabled}>
       <legend>{legend}</legend>
@@ -39,6 +40,7 @@ export function ClassChoice({ picked = null, onPick, disabled = false, legend = 
           </label>
         ))}
       </div>
+      {note && <p className="class-note">{note}</p>}
     </fieldset>
   );
 }

@@ -34,11 +34,20 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-12-11: the class choice: the Monk in the middle, and a note that it can be changed (the owner, no round)
+
+A class alone on the last row of the choice (the Monk) stands in the middle, as wide as the others (`.class-options` in
+`client/src/index.css`), on the title and in the menu's Class. Under the title's choice: "You can change your class at
+any time, in the menu under Class." (`note` of `ClassChoice`; the owner said "in the game settings", and the class is
+changed in the menu). Tests pass (client 612); seen on the built title. **Merged to `main` and deployed** on the
+owner's word.
+
 ## Addendum 2026-12-11: the redwood start undone (the owner, no round)
 
 The owner: the redwood rule is too complicated. `server/src/road/terrain.js` and its tests are as they were before the
 two addenda below on the redwoods: a road starts in its seed's biome (`startBiome`), in the home disc of 2026-12-05.
 Tests pass (server 786, aesthetic 155, client 612); two new roads in the built client start in Blossom Groves.
+**Merged to `main` and deployed** with the addendum above.
 
 ## Addendum 2026-12-11: the Monk's line on the class choice (the owner, no round)
 

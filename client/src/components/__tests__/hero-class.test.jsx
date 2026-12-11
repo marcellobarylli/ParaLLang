@@ -38,6 +38,7 @@ test('a new game asks the class once the level is said, the Knight picked; a pic
   act(() => { useGameStore.getState().setLevel('new'); });
   const choice = screen.getByRole('group', { name: 'Your class' });
   expect(within(choice).getByRole('radio', { name: /Knight/ }).checked).toBe(true);
+  expect(within(choice).getByText('You can change your class at any time, in the menu under Class.')).toBeTruthy(); // 2026-12-11
   expect(screen.getByRole('button', { name: JOURNEY }).disabled).toBe(false);
   act(() => { fireEvent.click(within(choice).getByRole('radio', { name: /Ninja/ })); });
   expect(useGameStore.getState().heroClass).toBe('ninja');
