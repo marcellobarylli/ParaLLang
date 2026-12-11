@@ -34,6 +34,11 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-12-11: the Monk's line on the class choice (the owner, no round)
+
+The Monk's description on the title and in the menu's Class reads "Choose Peace." (`CLASSES` in `client/src/display.js`).
+Tests pass (client 612). **Merged to `main` and deployed** on the owner's word.
+
 ## Addendum 2026-12-11: the starting redwoods, smaller and with a forest's outline (the owner, no round)
 
 The owner: the starting biome "looks like it just draws a big circle". The home region (`homeOf` in

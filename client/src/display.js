@@ -116,7 +116,7 @@ export const CLASSES = Object.freeze([
   // 2026-12-11 (the owner): the Monk fights nobody. Its meetings are in harmony: nobody loses a heart, and both sides'
   // fill with a turmeric glow (the server's `harmony`). It breathes while it waits (BreathGame), and a perfect breath
   // fills half a heart.
-  Object.freeze({ id: 'monk', label: 'Monk', weapon: 'none', game: 'breath', harmony: true, note: 'Fights nobody: fills both sides\' hearts instead. Breathes while it waits.' }),
+  Object.freeze({ id: 'monk', label: 'Monk', weapon: 'none', game: 'breath', harmony: true, note: 'Choose Peace.' }), // 2026-12-11 (the owner)
 ]);
 export const DEFAULT_CLASS = 'knight';
 export const classOf = (id) => (CLASSES.some((entry) => entry.id === id) ? id : null);
