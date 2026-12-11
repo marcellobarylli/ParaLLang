@@ -34,6 +34,12 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-12-11: the three classes side by side (the owner, no round)
+
+The class choice shows the Knight, the Ninja and the Monk in one row of three boxes of one size (`.class-options` in
+`client/src/index.css`), on the title and in the menu's Class; the Monk no longer stands alone below. Tests pass
+(client 612); seen on the built title at phone size. **Merged to `main` and deployed** on the owner's word.
+
 ## Addendum 2026-12-11: the classes in a few words (the owner, no round)
 
 The class choice's lines are short: the Knight "Speed-based sword fighting.", the Ninja "Precision shuriken throwing."
