@@ -1,7 +1,8 @@
 // 2026-12-05 (the owner): the sword of the duels. The encounters are fought: the player holds one in first person and
 // the character they talk to holds the same one. A one-handed arming sword: a steel blade of diamond section with a
 // darker fuller down its middle, a brass crossguard with turned-down ends, a leather grip bound in three bands, and a
-// brass pommel. Hand-built in flat-shaded triangles, as the mannequins are (endless.js FIGURE_KIT), one mesh in the
+// brass pommel. 2026-12-12 (the owner): the blade is broader, and runes are inlaid in brass down its fuller on both
+// faces, ᛈᚨᚱᛟᛚᚨ, "parola" (word) in the Elder Futhark: the player strikes with words. Hand-built in flat-shaded triangles, as the mannequins are (endless.js FIGURE_KIT), one mesh in the
 // plain material (or `material`).
 //
 // The grip's middle is the group's origin, where the hand closes; the blade points up +y and its flat faces ±z, so the
@@ -15,17 +16,54 @@ const { bucket, tri: oneSide, geometryFrom } = FIGURE_KIT;
 const tri = (out, a, b, c, colour) => { oneSide(out, a, b, c, colour); oneSide(out, a, c, b, colour); };
 
 export const SWORD = Object.freeze({
-  blade: Object.freeze({ from: 0.1, to: 0.86, tip: 0.98, width: 0.052, thick: 0.014 }),
+  blade: Object.freeze({ from: 0.1, to: 0.86, tip: 0.98, width: 0.084, thick: 0.016, fuller: 0.5 }),
   guard: Object.freeze({ at: 0.085, span: 0.13, drop: 0.03, thick: 0.022 }),
   grip: Object.freeze({ from: -0.075, to: 0.075, radius: 0.017 }),
   pommel: Object.freeze({ at: -0.1, radius: 0.03 }),
   colours: Object.freeze({
     steel: [0.8, 0.83, 0.87], edge: [0.95, 0.96, 0.98], fuller: [0.55, 0.58, 0.63],
-    brass: [0.82, 0.66, 0.34], brassDark: [0.6, 0.46, 0.22], leather: [0.34, 0.22, 0.15], band: [0.5, 0.36, 0.22],
+    rune: [1, 0.8, 0.38], brass: [0.82, 0.66, 0.34], brassDark: [0.6, 0.46, 0.22], leather: [0.34, 0.22, 0.15], band: [0.5, 0.36, 0.22],
   }),
 });
 
 const shade = (colour, by) => colour.map((v) => Math.min(1, v * by));
+
+// The runes, each as straight strokes in a box one high, from x -0.5 to 0.5 (the Elder Futhark is all straight lines,
+// made to be cut). A stroke is a run of points.
+export const RUNES = Object.freeze({
+  p: [[[-0.35, 0], [-0.35, 1]], [[-0.35, 1], [0.08, 0.74], [0.4, 0.94]], [[-0.35, 0], [0.08, 0.26], [0.4, 0.06]]], // ᛈ
+  a: [[[-0.3, 0], [-0.3, 1]], [[-0.3, 1], [0.35, 0.68]], [[-0.3, 0.7], [0.35, 0.38]]], // ᚨ
+  r: [[[-0.3, 0], [-0.3, 1]], [[-0.3, 1], [0.3, 0.78], [-0.3, 0.52]], [[-0.3, 0.52], [0.35, 0]]], // ᚱ
+  o: [[[0, 1], [0.36, 0.64], [-0.36, 0]], [[0, 1], [-0.36, 0.64], [0.36, 0]]], // ᛟ
+  l: [[[-0.25, 0], [-0.25, 1]], [[-0.25, 1], [0.3, 0.66]]], // ᛚ
+});
+export const INSCRIPTION = Object.freeze({ text: 'parola', from: 0.16, height: 0.056, width: 0.04, gap: 0.016, stroke: 0.0058 });
+
+// The inscription on one face (`face` ±1), its strokes as thin quads lying just over the fuller, read from the tip
+// down; on the far face mirrored, so that it reads rightly from that side too.
+function inscribe(out, face, z, colour) {
+  const { text, from, height, width, gap, stroke } = INSCRIPTION;
+  const top = from + text.length * height + (text.length - 1) * gap;
+  [...text].forEach((letter, index) => {
+    const base = top - (index + 1) * height - index * gap;
+    for (const line of RUNES[letter]) {
+      for (let k = 1; k < line.length; k += 1) {
+        const [ax, ay] = [line[k - 1][0] * width * face, base + line[k - 1][1] * height];
+        const [bx, by] = [line[k][0] * width * face, base + line[k][1] * height];
+        const length = Math.hypot(bx - ax, by - ay);
+        // Across the stroke, half its width; along it, out by the same at each end, so the joints close.
+        const [ux, uy] = [(bx - ax) / length * stroke / 2, (by - ay) / length * stroke / 2];
+        const [nx, ny] = [-uy, ux];
+        const a = [ax - ux + nx, ay - uy + ny, z];
+        const b = [ax - ux - nx, ay - uy - ny, z];
+        const c = [bx + ux - nx, by + uy - ny, z];
+        const d = [bx + ux + nx, by + uy + ny, z];
+        tri(out, a, b, c, colour);
+        tri(out, a, c, d, colour);
+      }
+    }
+  });
+}
 
 // A box from `a` to `b` (opposite corners), every face lit a little differently so it reads without a texture.
 function box(out, [x0, y0, z0], [x1, y1, z1], colour) {
@@ -63,7 +101,7 @@ export function createSword(materials, { scale = 1, material = null } = {}) {
   // split along the fuller, which is darker, so the blade catches the light in stripes.
   const w = blade.width / 2;
   const h = blade.thick / 2;
-  const f = w * 0.28; // the fuller's half width
+  const f = w * blade.fuller; // the fuller's half width
   const rows = [[blade.from, w], [blade.to, w * 0.82], [blade.tip, 0]];
   for (let n = 1; n < rows.length; n += 1) {
     const [[y0, w0], [y1, w1]] = [rows[n - 1], rows[n]];
@@ -86,6 +124,8 @@ export function createSword(materials, { scale = 1, material = null } = {}) {
       }
     }
   }
+  // The runes, on both faces, just proud of the fuller's edges (its highest point).
+  for (const face of [-1, 1]) inscribe(data, face, face * (h * 0.85 + 0.0005), shade(colours.rune, face > 0 ? 1 : 0.85));
   // The ricasso: a short square shoulder between the guard and the blade.
   box(data, [-w * 0.9, guard.at + guard.thick / 2, -h], [w * 0.9, blade.from, h], colours.steel);
   // The crossguard: a bar across, its ends turned down towards the hand.

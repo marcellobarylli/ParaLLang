@@ -34,6 +34,25 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-12-12: words in the breathing, runes on the sword (the owner, no round)
+
+- **The breathing's words.** A Spellbook word pulses in the middle of the circle at each turn: the word in the
+  language at the best moment of the breath in (pale blue), its meaning at the best moment of the breath out (gold).
+  Each comes up in a quarter of a second, a little large, and fades before the next turn (`wordPulse`, `BREATH_WORD`
+  in `client/src/components/BreathGame.jsx`). One word a breath, from Word Pop's stack (never seen first, then the one
+  seen longest ago); a word counts as seen once its meaning has shown (`markPopped`). The words are those of the wait
+  games (`loadWaitWords`), in the Monk's meeting, the "While you wait" breathing, the road's breathing and the
+  Minigames' Breathing. A soft dark shade under each word keeps it legible over a bright sky.
+- **The sword.** The blade is broader (84 mm, it was 52) with a wider fuller, and runes are inlaid in brass down the
+  fuller on both faces: ᛈᚨᚱᛟᛚᚨ, "parola" (word) in the Elder Futhark, mirrored on the far face so that it reads
+  rightly from either side (`RUNES`, `INSCRIPTION` in `aesthetic/src/scene/sword.js`). They are straight strokes in
+  the sword's one mesh. The characters' swords carry them too.
+
+Tests pass (client 616, aesthetic 156, with the words' pulse and the runes). Seen in the built client at phone size:
+the runes read as runes on the held sword by day and at dusk; in the Minigames' Breathing "ciao" pulses at the breath
+in, "hello" at the turn, "buongiorno" at the next breath in; `monk-check.mjs` passes with the words over the
+conversation. Not seen on a phone. **Merged to `main` and deployed** on the owner's word.
+
 ## Addendum 2026-12-11: two levels, half or all of each line (the owner, no round)
 
 The title asks the level with two choices (`LEVELS` in `client/src/display.js`): "I've never spoken it", half of each

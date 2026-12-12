@@ -858,9 +858,9 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
       {breath === 'pop-telling' && toldRef.current && <BreathIntro entry={toldRef.current} onBegin={() => setBreath('pop')} />}
       {breath === 'throw-telling' && toldRef.current && createPortal(<BreathIntro entry={toldRef.current} onBegin={() => setBreath('throw')} fixed />, document.body)}
       {breath === 'slash-telling' && toldRef.current && createPortal(<BreathIntro entry={toldRef.current} onBegin={() => setBreath('slash')} fixed />, document.body)}
-      {breath === 'breathing' && <BreathGame ready={!isLoading} onDone={() => setBreath(null)} />}
+      {breath === 'breathing' && <BreathGame ready={!isLoading} load={state.loadWaitWords} seen={state.popSeen} onPop={state.markPopped} onDone={() => setBreath(null)} />}
       {breath === 'monk-telling' && toldRef.current && createPortal(<BreathIntro entry={toldRef.current} onBegin={() => setBreath('monk')} fixed />, document.body)}
-      {breath === 'monk' && <BreathGame ready={!isLoading} onDone={(score) => { setBreath(null); if (score?.perfect > 0 && harmonyOn) settle(async () => { await state.duelHit?.('breath'); }); }} />}
+      {breath === 'monk' && <BreathGame ready={!isLoading} load={state.loadWaitWords} seen={state.popSeen} onPop={state.markPopped} onDone={(score) => { setBreath(null); if (score?.perfect > 0 && harmonyOn) settle(async () => { await state.duelHit?.('breath'); }); }} />}
       {breath === 'invaders' && <WaitGame ready={!isLoading} name={name} onDone={() => setBreath(null)} />}
       {demoGame && <DemoRound key={encounter.id} pop={pop} game={classGame} weapon={classEntry(state.heroClass).weapon} name={name} cards={state.spellbook?.cards ?? []} view={practiceRef.current} slash={slashRef.current} thrown={throwRef.current}
         loadMore={state.loadWaitWords} seen={state.popSeen} onPop={state.markPopped} onWind={onWind} classic={state.display?.classicGames === true} onFinish={(score) => state.finishPop(score)} onFallback={() => setPopFallback(encounter.id)}
@@ -1009,7 +1009,7 @@ function RoadBreath({ state }) {
       {stage === 'telling' && toldRef.current && <BreathIntro entry={toldRef.current} onBegin={() => setStage('breathing')} />}
       {stage === 'breathing' && (invaders
         ? <WaitGame ready={ready} onDone={() => state.roadBreathed?.()} />
-        : <BreathGame ready={ready} onDone={() => state.roadBreathed?.()} />)}
+        : <BreathGame ready={ready} load={state.loadWaitWords} seen={state.popSeen} onPop={state.markPopped} onDone={() => state.roadBreathed?.()} />)}
     </div>
   );
 }

@@ -90,7 +90,7 @@ export function Practice({ id, name, view, slash, thrown, load, seen, onPop, onW
         <div className="practice-field">
           {id === 'pop' && <WordPop key={round} ready={false} name={name} practice {...words} onDone={again} onEmpty={fail(few)} />}
           {id === 'invaders' && <WaitGame key={round} ready={false} name={name} practice onDone={again} />}
-          {id === 'breathing' && <BreathGame key={round} ready={false} onDone={again} />}
+          {id === 'breathing' && <BreathGame key={round} ready={false} {...words} onDone={again} />}
         </div>
       )}
     </div>

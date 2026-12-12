@@ -2,7 +2,7 @@
 import React from 'react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import BreathGame, { BREATH_START, BreathIntro, angleOf } from '../BreathGame.jsx';
+import BreathGame, { BREATH_START, BREATH_WORD, BreathIntro, angleOf, wordPulse } from '../BreathGame.jsx';
 import SettingsSheet from '../SettingsSheet.jsx';
 import { createGameStore } from '../../stores/gameStore.js';
 import { loadDisplay } from '../../display.js';
@@ -147,4 +147,73 @@ test('the breath\'s light is blue for the breath in and turns gold for the breat
   expect(inShare({ phase: 'out', t: 0.6 })).toBeCloseTo(0.5);
   expect(inShare({ phase: 'out', t: BREATH.exhale / 2 })).toBe(0);
   expect(inShare({ phase: 'out', t: BREATH.exhale })).toBeCloseTo(1);
+});
+
+// 2026-12-12 (the owner): a word pulses in the middle of the circle: in the language at the breath in, its meaning at
+// the breath out, each at the turn's best moment.
+function writingContext() {
+  const written = [];
+  const context = new Proxy({}, {
+    get(target, key) {
+      if (key === 'written') return written;
+      if (key === 'fillText') return (text) => written.push(text);
+      if (key === 'measureText') return (text) => ({ width: text.length * 18 });
+      if (key === 'createRadialGradient') return () => ({ addColorStop() {} });
+      if (key in target) return target[key];
+      return () => {};
+    },
+    set(target, key, value) { target[key] = value; return true; },
+  });
+  return context;
+}
+
+test('the pulse: the word at the breath in\'s moment, the meaning at the turn, each fading before the next', () => {
+  const at = (time) => wordPulse({ time });
+  expect(at(-1).alpha).toBe(0); // the lead-in: nothing yet
+  expect(at(0)).toMatchObject({ cycle: 0, side: 'target' });
+  expect(at(0).alpha).toBeCloseTo(0.5, 5); // half way up at its moment, whole just after
+  expect(at(BREATH_WORD.rise / 2).alpha).toBeCloseTo(1, 5);
+  expect(at(2).alpha).toBeGreaterThan(0);
+  expect(at(3.8).alpha).toBe(0); // gone before the turn
+  expect(at(4)).toMatchObject({ cycle: 0, side: 'meaning' });
+  expect(at(4 + BREATH_WORD.rise / 2).alpha).toBeCloseTo(1, 5);
+  expect(at(9.9).alpha).toBe(0);
+  expect(at(10)).toMatchObject({ cycle: 1, side: 'target' });
+});
+
+test('the words come from the Spellbook, one a breath, never seen first; each is marked seen once its meaning shows', async () => {
+  const context = writingContext();
+  HTMLCanvasElement.prototype.getContext.mockReturnValue(context);
+  const frames = handFrames();
+  const onPop = vi.fn();
+  const words = [
+    { id: 'w1', target: 'ciao', meaning: 'hello' },
+    { id: 'w2', target: 'grazie', meaning: 'thank you' },
+    { id: 'w3', target: 'acqua', meaning: 'water' },
+  ];
+  render(<BreathGame ready={false} onDone={() => {}} frames={frames} load={async () => words} seen={{ w1: 5 }} onPop={onPop} />);
+  const game = screen.getByRole('group', { name: 'Breathing' });
+  await waitFor(() => expect(game.dataset.words).toBe('yes'));
+  const lead = 70 / 360 * 10;
+  const after = (seconds) => { context.written.length = 0; act(() => frames.run(seconds)); return [...context.written]; };
+  expect(after(lead - 0.3)).not.toContain('grazie'); // nothing in the lead-in
+  expect(after(0.6)).toContain('grazie'); // w1 was seen: the never-seen come first
+  expect(onPop).not.toHaveBeenCalled();
+  expect(after(3.3)).not.toContain('thank you');
+  expect(after(0.6)).toContain('thank you');
+  expect(onPop).toHaveBeenCalledWith('w2');
+  expect(after(6)).toContain('acqua');
+  expect(after(10)).toContain('ciao'); // round the stack again
+  expect(after(4.2)).toContain('hello');
+  expect(onPop.mock.calls.map(([id]) => id)).toEqual(['w2', 'w3', 'w1']);
+});
+
+test('without words the breathing has none', () => {
+  const context = writingContext();
+  HTMLCanvasElement.prototype.getContext.mockReturnValue(context);
+  const frames = handFrames();
+  render(<BreathGame ready={false} onDone={() => {}} frames={frames} />);
+  act(() => frames.run(12));
+  expect(screen.getByRole('group', { name: 'Breathing' }).dataset.words).toBe('none');
+  expect(context.written.filter((text) => text !== 'in' && text !== 'out')).toEqual([]);
 });

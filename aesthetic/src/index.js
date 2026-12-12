@@ -16,7 +16,7 @@ export { EFFECTS, ENDLESS, buildChunk, chunkHeightAt, createCairn, createEndless
 // The owner (2026-12-05): the road's characters as dressed mannequins, drawn from a wardrobe of handmade pieces.
 export { HATS, LOWER_GARMENTS, SKIN_TONES, UPPER_GARMENTS, createMannequin, outfitFor, wardrobeSeed } from './scene/wardrobe.js';
 // 2026-12-05 (the owner): the sword of the duels, held in first person and by the character.
-export { SWORD, createSword } from './scene/sword.js';
+export { INSCRIPTION, RUNES, SWORD, createSword } from './scene/sword.js';
 // 2026-12-06 (the owner): the Ninja's shuriken, held in first person and thrown.
 export { SHURIKEN, createShuriken, shurikenInto } from './scene/shuriken.js';
 // 2026-12-05 (the owner): the painted signs of the 3D Word Pop.
