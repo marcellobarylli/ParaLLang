@@ -137,28 +137,40 @@ export function PinnedHearts({ duel, name, encounterId, ongoing = true, hold = f
 // scroll and after every change of the conversation: an observer of crossings misses the jump to the end of the text
 // that follows each turn, which takes the box from below the view to above it without its ever being in view. The
 // element is passed itself, not a ref: the box is not there while the conversation is still being prepared.
+// 2026-12-12 (the owner): `onReach` is called when the box has come into view at least as far as its heading
+// (REACH_ROOM pixels of it above the bottom of the text), or is above the view. It is not called from the measure made
+// as the conversation changes: the sheet has not yet scrolled a new conversation to its top then (its effect runs
+// after this one), and the box may seem in view at the old conversation's place.
 export const BAR_ROOM = 44; // pixels at the top of the text where the bar goes: a box with only that much showing is past
-function useScrolledPast(element, changes) {
+export const REACH_ROOM = 32; // pixels of the box that show its heading ("Objective")
+function useScrolledPast(element, changes, onReach) {
   const [past, setPast] = useState(false);
+  const reach = useRef(onReach);
+  reach.current = onReach;
   const measure = useRef(() => {});
   useEffect(() => {
     const root = element?.closest?.('.sheet-scroll');
     if (!element || !root) { measure.current = () => {}; setPast(false); return undefined; }
-    measure.current = () => {
-      // A text with no height has no layout to measure (a hidden panel, a test without a browser).
-      if (!(root.clientHeight > 0)) { setPast(false); return; }
-      setPast(element.getBoundingClientRect().bottom <= root.getBoundingClientRect().top + BAR_ROOM);
+    measure.current = (settled = true) => {
+      // A text with no height has no layout to measure (a hidden panel, a test without a browser): the box counts as
+      // reached, so nothing waits on it.
+      if (!(root.clientHeight > 0)) { setPast(false); reach.current?.(); return; }
+      const box = element.getBoundingClientRect();
+      const view = root.getBoundingClientRect();
+      setPast(box.bottom <= view.top + BAR_ROOM);
+      if (settled && box.top + REACH_ROOM <= view.bottom) reach.current?.();
     };
-    measure.current();
-    root.addEventListener('scroll', measure.current, { passive: true });
+    const onScroll = () => measure.current();
+    measure.current(false);
+    root.addEventListener('scroll', onScroll, { passive: true });
     const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(() => measure.current()) : null;
     observer?.observe(root);
-    return () => { root.removeEventListener('scroll', measure.current); observer?.disconnect(); };
+    return () => { root.removeEventListener('scroll', onScroll); observer?.disconnect(); };
   }, [element]);
   // After the sheet has scrolled for the change (the sheet's own effect runs after this one), measure again.
   useEffect(() => {
     const frame = typeof requestAnimationFrame === 'function' ? requestAnimationFrame(() => measure.current()) : null;
-    measure.current();
+    measure.current(false);
     return () => { if (frame !== null) cancelAnimationFrame(frame); };
   }, [changes]);
   return past;
@@ -180,9 +192,11 @@ export function narratedLine(encounter, message, display = { minimalist: false }
 // that answer, so the character's reply to it is the last thing before the box the player writes in.
 // The owner (2026-12-01): `wordReveal`, the character's newest line and its translation appear one word at a time, in
 // both languages together (BilingualText.jsx).
-export default function DialoguePanel({ encounter, language, minimalist = false, isLoading, onHelp, onSpeak = null, onSayWord = null, beginner = false, light = false, afterAnswer = null, wordReveal = false }) {
+// 2026-12-12 (the owner): `onObjectiveSeen(encounterId)` is called once the objective box has come into view (or is
+// above it); the screen shows the box the player writes in only then (DungeonScreen.jsx).
+export default function DialoguePanel({ encounter, language, minimalist = false, isLoading, onHelp, onSpeak = null, onSayWord = null, beginner = false, light = false, afterAnswer = null, wordReveal = false, onObjectiveSeen = null }) {
   const [box, setBox] = useState(null);
-  const past = useScrolledPast(box, `${encounter?.id}:${encounter?.version}:${encounter?.transcript?.length}:${isLoading}`);
+  const past = useScrolledPast(box, `${encounter?.id}:${encounter?.version}:${encounter?.transcript?.length}:${isLoading}`, () => { if (encounter?.id) onObjectiveSeen?.(encounter.id); });
   const [unfolded, setUnfolded] = useState(false);
   useEffect(() => { if (!past) setUnfolded(false); }, [past]); // it starts folded each time it appears
   if (!encounter) return <main className="dialogue-panel"><p>Preparing the conversation…</p></main>;

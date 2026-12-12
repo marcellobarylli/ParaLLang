@@ -106,6 +106,8 @@ export async function openGame({ provider, out, language = 'it', display = {}, d
       await page.waitForTimeout(150);
     },
     async say(text) {
+      // 2026-12-12 (the owner): the box the player writes in shows only once the objective box has been in view.
+      if (await page.locator('.input-bar.waiting').count()) await game.reveal(page.locator('section.objective-card'));
       await page.getByRole('textbox', { name: 'Your response' }).fill(text);
       await tap(page.getByRole('button', { name: 'Send' }));
     },

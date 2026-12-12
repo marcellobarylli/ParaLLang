@@ -34,6 +34,21 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-12-12: the reply box waits for the objective (the owner, no round)
+
+Some players did not scroll down to the Objective box and did not know what to answer. The box the player writes in
+keeps its room but stays hidden until the Objective box has come into view as far as its heading (`REACH_ROOM`, 32 px,
+in `client/src/components/DialoguePanel.jsx`), or is above the view; then it fades in and stays for that conversation.
+Reaching the bottom of the text is not needed. After 15 s without it (`OBJECTIVE_NUDGE_MS` in `DungeonScreen.jsx`,
+counted once the rules card is closed), a gold arrow bobs in the bottom right corner, pointing down; a tap on it scrolls
+to the Objective (`.objective-nudge` in `client/src/index.css`). A text with no layout to measure counts the box as
+seen. The browser checks' `say` scrolls to the Objective first (`client/scripts/lib/play.mjs`).
+
+Tests pass (client 618, with the box's reach). Seen in the built client at 390 × 560
+(`client/scripts/objective-reach-check.mjs`): the reply box hidden with the Objective below the view, the arrow at
+15 s, the box shown after a tap on the arrow and kept when scrolled back up. At 390 × 844 the Objective is in view at
+once and nothing waits. Not seen on a phone. **Merged to `main` and deployed** on the owner's word.
+
 ## Addendum 2026-12-12: words in the breathing, runes on the sword (the owner, no round)
 
 - **The breathing's words.** A Spellbook word pulses in the middle of the circle at each turn: the word in the

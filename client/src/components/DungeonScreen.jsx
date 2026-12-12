@@ -517,6 +517,9 @@ function PartyOffer({ state, encounter }) {
   );
 }
 
+// 2026-12-12 (the owner): how long a conversation waits for its objective box to be seen before an arrow points down.
+export const OBJECTIVE_NUDGE_MS = 15000;
+
 // Round 235: whether a scrolling text shows its bottom (within a few pixels, for a fractional scroll position).
 export const BOTTOM_ROOM = 12;
 export const atBottom = (element) => element.scrollHeight - element.scrollTop - element.clientHeight <= BOTTOM_ROOM;
@@ -685,6 +688,26 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
     : null;
   // 2026-12-11 (the owner): the card is up as the conversation opens, before the character is heard.
   const rulesOpen = Boolean(rules) && !breath && !fighting && fightBeat === null;
+  // 2026-12-12 (the owner): some players did not scroll down to the objective box and did not know what to answer. The
+  // box the player writes in keeps its room but shows only once the objective box has come into view (its heading on
+  // screen, not the bottom of the text), in each conversation. After OBJECTIVE_NUDGE_MS without it (the rules card
+  // closed), an arrow bobs in the bottom right corner, pointing down; a tap on it scrolls to the box.
+  const [objectiveSeen, setObjectiveSeen] = useState(null); // the conversation whose objective box has been in view
+  const awaitingObjective = Boolean(encounter) && !pop && objectiveSeen !== encounter.id;
+  const [nudgeDown, setNudgeDown] = useState(false);
+  useEffect(() => {
+    setNudgeDown(false);
+    if (!awaitingObjective || rulesOpen) return undefined;
+    const timer = setTimeout(() => setNudgeDown(true), OBJECTIVE_NUDGE_MS);
+    return () => clearTimeout(timer);
+  }, [awaitingObjective, rulesOpen, encounter?.id]);
+  const toObjective = () => {
+    const element = scrollRef.current;
+    const card = element?.querySelector('section.objective-card');
+    if (!card) return;
+    const top = card.getBoundingClientRect().top - element.getBoundingClientRect().top + element.scrollTop - 8;
+    element.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+  };
   // Round 235 (the owner): a reply in an open conversation is read aloud only once the player has scrolled the text
   // to its bottom. After an answer the panel brings the correction to its top (below), and a voice starting then
   // talks over the box being read. A line that opens a conversation, or a text with nothing below the view, is read
@@ -804,7 +827,7 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
       {encounter?.duel && !pop && !harmonyOn && <PinnedHearts duel={encounter.duel} name={name} encounterId={encounter.id} ongoing={encounter.state === 'ongoing'} hold={Boolean(breath) || isLoading || settling || fighting || fightBeat !== null} />}
       <div className="sheet-scroll" ref={scrollRef}>
         {encounter?.demo && !pop && <p className="demo-note">Demo: {encounter.demo.left} of {encounter.demo.limit} spoken conversations left after this one.</p>}
-        {pop ? <PopNote pop={demoClass ? { ...pop, reason: 'demoGame' } : pop} name={name} resolved={resolved} failed={Boolean(state.error) && !isLoading} onRetry={() => state.finishPop({ popped: pop.goal })} /> : <DialoguePanel encounter={encounter} language={language} minimalist={minimalistOn(state.display)} isLoading={isLoading} onHelp={state.revealHelp} onSpeak={speaker.supported ? speakLine : null} onSayWord={voicesOn && speaker.supported ? sayWord : null} beginner={gate || state.display?.beginner !== false} light={!gate && state.display?.light === true}
+        {pop ? <PopNote pop={demoClass ? { ...pop, reason: 'demoGame' } : pop} name={name} resolved={resolved} failed={Boolean(state.error) && !isLoading} onRetry={() => state.finishPop({ popped: pop.goal })} /> : <DialoguePanel encounter={encounter} language={language} minimalist={minimalistOn(state.display)} isLoading={isLoading} onHelp={state.revealHelp} onSpeak={speaker.supported ? speakLine : null} onSayWord={voicesOn && speaker.supported ? sayWord : null} beginner={gate || state.display?.beginner !== false} light={!gate && state.display?.light === true} onObjectiveSeen={setObjectiveSeen}
           wordReveal={state.display?.wordReveal !== false} afterAnswer={assessment && (
             <section className="assessment-banner" aria-live="polite">
               {/* Round 153: a light turn is not an assessment: what was understood, and what of the objectives it covered. */}
@@ -852,7 +875,10 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
       {beaten && !fighting && fightBeat === null && <BeatenNote name={name} weapon={classEntry(state.heroClass).weapon} disabled={isLoading || encounterLoading} onRestart={party ? state.restartParty : road ? state.restartRoadConversation : state.restartSite} />}
       {(!resolved || chatting) && !pop && !beaten && (
         <InputBar value={state.draft} onChange={state.setDraft} onSend={(text) => { speaker.stop(); if (String(text ?? '').trim()) startBreath(); state.sendMessage(text); }} name={name} loading={isLoading} disabled={isLoading || encounterLoading || !encounter}
-          listener={listener} language={language} onListen={() => speaker.stop()} />
+          listener={listener} language={language} onListen={() => speaker.stop()} waiting={awaitingObjective} />
+      )}
+      {awaitingObjective && nudgeDown && (
+        <button type="button" className="objective-nudge" onClick={toObjective} aria-label="Scroll down to the objective" title="Scroll down to the objective">↓</button>
       )}
       {breath === 'telling' && toldRef.current && <BreathIntro entry={toldRef.current} onBegin={() => setBreath('breathing')} />}
       {breath === 'pop-telling' && toldRef.current && <BreathIntro entry={toldRef.current} onBegin={() => setBreath('pop')} />}

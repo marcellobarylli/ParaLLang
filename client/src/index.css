@@ -274,6 +274,12 @@ input::placeholder, textarea::placeholder { color: #8a8c86; }
 input, textarea, select { font-size: 16px; min-height: 44px; }
 textarea { font: inherit; font-size: 16px; resize: none; line-height: 1.35; overflow-y: auto; }
 .input-bar { align-items: flex-end; }
+/* 2026-12-12 (the owner): the box the player writes in keeps its room but waits, unseen, until the objective box has
+   been in view; then it fades in. An arrow bobs in its room's bottom right corner after 15 s without it. */
+.input-bar.waiting { visibility: hidden; opacity: 0; pointer-events: none; }
+.objective-nudge { position: absolute; z-index: 3; right: .9rem; bottom: calc(var(--bottom-gap, 0px) + max(.75rem, env(safe-area-inset-bottom))); width: 52px; height: 52px; padding: 0; display: flex; align-items: center; justify-content: center; font-size: 1.9rem; font-weight: bold; line-height: 1; color: #1b1608; background: var(--gold); border: 2px solid; border-color: var(--gold-hi) var(--gold-lo) var(--gold-lo) var(--gold-hi); box-shadow: 0 0 0 1px #000, 0 4px 10px rgb(0 0 0 / .45); animation: objective-nudge-in .6s ease both, objective-nudge-bob 1.8s ease-in-out .6s infinite; }
+@keyframes objective-nudge-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes objective-nudge-bob { 0%, 100% { transform: translateY(-5px); } 50% { transform: translateY(5px); } }
 .objective-list { margin: .35rem 0 .2rem; padding-left: 1.3rem; }
 .objective-list li { margin: .15rem 0; line-height: 1.4; }
 .objective-advice { display: block; margin-bottom: .2rem; }

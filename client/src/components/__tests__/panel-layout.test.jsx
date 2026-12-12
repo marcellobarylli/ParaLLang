@@ -4,7 +4,7 @@ import React from 'react';
 import { afterEach, expect, test, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import DialoguePanel, { BAR_ROOM } from '../DialoguePanel.jsx';
+import DialoguePanel, { BAR_ROOM, REACH_ROOM } from '../DialoguePanel.jsx';
 import SheetHandle, { SHEET_SNAP, SHEET_STEP, settleHeight, sheetLimits } from '../SheetHandle.jsx';
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
@@ -101,6 +101,38 @@ test('the bar counts what is left and says when the conversation is complete; a 
   cleanup();
   render(<div className="sheet-scroll"><DialoguePanel encounter={encounter()} language={italian} isLoading={false} onHelp={() => {}} /></div>);
   expect(screen.queryByRole('button', { name: /Objective/ })).toBeNull(); // jsdom: every rectangle is zero
+});
+
+// 2026-12-12 (the owner): the reply box waits until the objective box has come into view as far as its heading.
+test('the objective box counts as seen once its heading scrolls into view or it is above the view, not from the measure made as the text changes', () => {
+  const seen = vi.fn();
+  const { root, container, rerender } = mountPanel({ onObjectiveSeen: seen });
+  const card = () => container.querySelector('section.objective-card');
+  const at = (top) => { card().getBoundingClientRect = () => ({ top, bottom: top + 120, height: 120 }); };
+  seen.mockClear(); // mounted before the text had a height: no layout, so it counted
+  at(700); // below the visible text (its bottom is at 500)
+  act(() => { fireEvent.scroll(root); });
+  expect(seen).not.toHaveBeenCalled();
+  at(500 - REACH_ROOM + 1); // the box's edge shows, its heading not yet
+  act(() => { fireEvent.scroll(root); });
+  expect(seen).not.toHaveBeenCalled();
+  // A change of the conversation measures at once, before the sheet has scrolled it: that measure does not count.
+  at(200);
+  rerender(<div className="sheet-scroll"><DialoguePanel encounter={encounter({ version: 2 })} language={italian} isLoading={false} onHelp={() => {}} beginner onObjectiveSeen={seen} /></div>);
+  expect(seen).not.toHaveBeenCalled();
+  at(500 - REACH_ROOM); // the heading shows
+  act(() => { fireEvent.scroll(root); });
+  expect(seen).toHaveBeenLastCalledWith('e1');
+  seen.mockClear();
+  at(-900); // far above the view (a conversation resumed at its end)
+  act(() => { fireEvent.scroll(root); });
+  expect(seen).toHaveBeenLastCalledWith('e1');
+});
+
+test('a text with no layout to measure counts the objective box as seen, so the reply box never waits on it', () => {
+  const seen = vi.fn();
+  render(<div className="sheet-scroll"><DialoguePanel encounter={encounter()} language={italian} isLoading={false} onHelp={() => {}} onObjectiveSeen={seen} /></div>);
+  expect(seen).toHaveBeenCalledWith('e1');
 });
 
 test('a dragged height stays inside its limits and goes to an end when it is near one', () => {

@@ -8,7 +8,8 @@ import { LISTEN_PROBLEMS } from '../speech.js';
 // switches between the target language and the player's own. Each stretch of speech is added to the box.
 const OWN_LANGUAGE = Object.freeze({ code: 'en', name: 'English', tag: 'en-US' });
 
-export default function InputBar({ value, onChange, onSend, disabled, loading, name = 'them', listener = null, language = null, ownLanguage = OWN_LANGUAGE, onListen = () => {} }) {
+// 2026-12-12 (the owner): `waiting`, the bar keeps its room but is not shown (it waits for the objective box to be seen).
+export default function InputBar({ value, onChange, onSend, disabled, loading, name = 'them', listener = null, language = null, ownLanguage = OWN_LANGUAGE, onListen = () => {}, waiting = false }) {
   const [own, setOwn] = useState(false); // listening in the player's own language
   const [listening, setListening] = useState(false); // the microphone is switched on
   const [problem, setProblem] = useState(null);
@@ -101,7 +102,7 @@ export default function InputBar({ value, onChange, onSend, disabled, loading, n
   return (
     <>
       {problem && <p className="listen-note" role="status">{LISTEN_PROBLEMS[problem] ?? LISTEN_PROBLEMS.failed}</p>}
-      <form className="input-bar" onSubmit={submit}>
+      <form className={`input-bar${waiting ? ' waiting' : ''}`} onSubmit={submit} aria-hidden={waiting || undefined}>
         <label className="sr-only" htmlFor="player-response">Your response</label>
         {/* Round 131: a box for a paragraph. It grows with the text; Enter sends and Shift+Enter makes a new line. */}
         <textarea
