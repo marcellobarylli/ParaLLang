@@ -104,19 +104,27 @@ export function duelOf(session) {
 // primed (as the duel's strike and critical take them). A perfect breath in the wait game fills half a heart, where it
 // is needed most (duelHit). The meeting is complete when both sides are full. The hearts filled are kept apart from
 // the sword duel's (`harmonyPlayer`, `harmonyFoe`).
+// 2026-12-12 (the owner: "your hearts and their hearts are filled in synchrony"): the two sides fill together, by one
+// count (`harmonyShared`). Each objective done fills a heart on both sides; a question in the language with a critical
+// primed fills one more (HARMONY_CRITICAL); a perfect breath fills half a heart on both. A question alone fills nothing.
+// A meeting begun before this keeps the fuller of its two sides.
+export const HARMONY_CRITICAL = 1;
+const harmonyShared = (session) => { const fill = harmonyOf(session); return Math.max(fill.player, fill.foe); };
+const harmonyTo = (value) => { const shared = Math.min(DUEL_HEARTS, value); return { harmonyPlayer: shared, harmonyFoe: shared }; };
 const harmonyFull = (session) => { const fill = harmonyOf(session); return fill.player >= DUEL_HEARTS && fill.foe >= DUEL_HEARTS; };
 export function harmonyOf(session) {
   return { player: Math.min(DUEL_HEARTS, session?.harmonyPlayer ?? 0), foe: Math.min(DUEL_HEARTS, session?.harmonyFoe ?? 0), of: DUEL_HEARTS };
 }
 /** What the narrator is told of a meeting in harmony's exchange. */
+// 2026-12-12: both sides fill together; `filled` is the objectives' share, a critical one more.
 export function harmonyExchange({ filled, inLanguage, asked, critical, unmet = [] }) {
   const answer = filled > 0
-    ? `the player answered ${inLanguage ? 'in the language' : 'in English'}, and their hearts filled by ${filled === 1 ? 'one' : filled}.`
+    ? `the player answered ${inLanguage ? 'in the language' : 'in English'}, and both sides' hearts filled by ${filled === 1 ? 'one' : filled}.`
     : unmet.length ? `the player has still to do ${unmet.length === 1 ? 'one thing' : `${unmet.length} things`} this conversation asks of them (${unmet.map((prompt) => `"${prompt}"`).join('; ')}); nothing is lost. Lead them towards it in character, without saying what the answer is.`
-      : 'the player spoke; their hearts are already full.';
-  const question = critical ? ' Then their question, in the language, moved you deeply: two of your hearts filled. Answer their question first, as one moved by a fine question.'
-    : asked ? ' Then their question filled one of your hearts: answer it first, as one touched by a good question.'
-      : ' They asked you nothing, so your hearts stayed as they were.';
+      : 'the player spoke; the hearts are already full.';
+  const question = critical ? ' Then their question, in the language, moved you deeply: one more heart filled on both sides. Answer their question first, as one moved by a fine question.'
+    : asked ? ' They asked you a question: answer it first.'
+      : '';
   return answer + question;
 }
 const HARMONY_ENDING = Object.freeze({
@@ -1866,15 +1874,13 @@ export class LearningService {
       if (current.state !== 'ongoing') throw validationError('This encounter is already complete. Restart to play again.');
       if (!(current.committedPlayerTurns > 0)) throw validationError('A hit counts only after an answer.');
       if (current.duelHitTurn === current.committedPlayerTurns) throw conflictError('This answer has had its hit.', 'DUEL_HIT_SPENT');
-      // 2026-12-11 (the owner): the Monk's perfect breath fills half a heart, where it is needed most (the emptier side,
-      // the character's on a tie), once an answer; nobody loses one.
+      // 2026-12-11 (the owner): the Monk's perfect breath fills half a heart, once an answer; nobody loses one.
+      // 2026-12-12 (the owner): on both sides together.
       const harmony = request.harmony === true;
       if (!harmony && duelOf(current).hearts.player.left === 0) throw conflictError('You have no hearts left. Start the conversation again.', 'DUEL_LOST');
       const definition = this.definition(current);
       const before = duelOf(current).hearts;
-      const fill = harmonyOf(current);
-      const toPlayer = harmony && fill.player < fill.foe;
-      const filled = harmony ? (toPlayer ? { harmonyPlayer: Math.min(DUEL_HEARTS, fill.player + DUEL_GAME_HEART) } : { harmonyFoe: Math.min(DUEL_HEARTS, fill.foe + DUEL_GAME_HEART) }) : {};
+      const filled = harmony ? harmonyTo(harmonyShared(current) + DUEL_GAME_HEART) : {};
       const foeLeft = harmony ? before.foe.left : Math.max(0, before.foe.left - DUEL_GAME_HEART); // 2026-12-06 (the owner): half a heart
       const resolved = harmony ? harmonyFull({ ...current, ...filled }) : foeLeft === 0; // 2026-12-06 (the owner): in a gate too
       const timestamp = nowIso(this.clock);
@@ -1885,7 +1891,7 @@ export class LearningService {
       const heartBonus = resolved && isGateSession(current) ? { hearts: playerLeft, of: DUEL_HEARTS, xp: gateBonusOf(Math.floor(playerLeft)), full: playerLeft === DUEL_HEARTS } : null;
       const xpGained = resolved ? XP.resolve + (heartBonus?.xp ?? 0) : 0;
       stagedEnvelope.progression = { xp: (stagedEnvelope.progression?.xp ?? 0) + xpGained };
-      const duel = { hit: true, won: resolved, ...(harmony ? { filledTo: toPlayer ? 'player' : 'foe' } : {}), ...duelOf(stagedEncounter) };
+      const duel = { hit: true, won: resolved, ...(harmony ? { filledTo: 'both' } : {}), ...duelOf(stagedEncounter) };
       const response = {
         encounter: this.serializeEncounter(stagedEncounter), assessment: { duel, ...(heartBonus ? { heartBonus } : {}) },
         spellbook: this.spellbookSnapshot(stagedEnvelope, stagedEncounter), xpGained, progression: this.progression(stagedEnvelope),
@@ -2070,13 +2076,18 @@ export class LearningService {
     const asked = assessment.asked_question === true;
     const askedInLanguage = asked && assessment.question_in_language === true;
     // 2026-12-11 (the owner): in harmony the same exchange fills hearts. Each objective of the first DUEL_OBJECTIVES met
-    // fills a share of the player's (one each when there are three); with none to judge, a statement fills one.
+    // fills a share (one each when there are three); with none to judge, a statement fills one.
+    // 2026-12-12 (the owner): both sides together (harmonyShared); a question in the language with a critical primed
+    // fills one more; a question alone fills nothing.
     const fillBefore = harmonyOf(current);
+    const sharedBefore = harmonyShared(current);
     const judged = Math.min(DUEL_OBJECTIVES, definition.encounter.objectives.length);
-    const playerFilled = harmony ? Math.min(DUEL_HEARTS, fillBefore.player + (judged > 0 ? closing.length * (DUEL_HEARTS / judged) : stated ? 1 : 0)) : 0;
-    const struck = asked && (harmony ? fillBefore.foe < DUEL_HEARTS : before.hearts.foe.left > 0);
+    const objectivesFill = judged > 0 ? closing.length * (DUEL_HEARTS / judged) : stated ? 1 : 0;
+    const struck = asked && (harmony ? sharedBefore < DUEL_HEARTS : before.hearts.foe.left > 0);
     const critical = struck && askedInLanguage && primedNow;
-    const foeFilled = harmony ? Math.min(DUEL_HEARTS, fillBefore.foe + (critical ? DUEL_CRITICAL : struck ? 1 : 0)) : 0;
+    const shared = harmony ? Math.min(DUEL_HEARTS, sharedBefore + objectivesFill + (critical ? HARMONY_CRITICAL : 0)) : 0;
+    const playerFilled = shared;
+    const foeFilled = shared;
     const foeLeft = harmony ? before.hearts.foe.left : Math.max(0, before.hearts.foe.left - (critical ? DUEL_CRITICAL : struck ? 1 : 0));
     const primedAfter = primedNow && !critical;
     const playerLeft = before.hearts.player.left - heartsLost;
@@ -2119,7 +2130,7 @@ export class LearningService {
         ? { role: 'user', content: item.text }
         : { role: 'assistant', content: item.dialogue.native });
       const exchange = harmony
-        ? harmonyExchange({ filled: playerFilled - fillBefore.player, inLanguage, asked: struck, critical, unmet: unmet.map((objective) => objective.prompt) })
+        ? harmonyExchange({ filled: Math.min(objectivesFill, DUEL_HEARTS - sharedBefore), inLanguage, asked, critical, unmet: unmet.map((objective) => objective.prompt) })
         : duelExchange({ answered, inLanguage, struck, critical, unmet: unmet.map((objective) => objective.prompt), stated });
       const generated = await this.narrate(buildNarrationMessages({
         language: this.content.language,

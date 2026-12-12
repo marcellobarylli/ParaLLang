@@ -54,12 +54,11 @@ export function rulesCard({ answer = false, duel = false, ninja = false, monk = 
     ] });
   }
   if (duel && monk) {
+    // 2026-12-12 (the owner): a new player knows nothing of hearts; both sides fill together, so it is not told apart.
     sections.push({ heading: 'The meeting', lines: [
-      'Nobody loses a heart. Both sides\' hearts fill with a golden glow.',
-      `Your hearts: each thing the Objective asks, done in ${languageName} or in English, fills one.`,
-      `Critical: what you say in ${languageName} primes a critical (✦ Critical primed).`,
-      `Their hearts: ask ${name} a question to fill one. Asked in ${languageName} with a critical primed, it fills two.`,
-      'A perfect breath while you wait fills half a heart. The meeting is complete when both sides are full.',
+      'Fill your hearts by completing the objective.',
+      `Critical: what you say in ${languageName} primes a critical (✦ Critical primed). A question to ${name} in ${languageName} then fills an extra heart.`,
+      'A perfect breath while you wait fills half a heart.',
     ] });
   } else if (duel) {
     sections.push({ heading: 'The duel', lines: [

@@ -637,15 +637,8 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
     }, TURN_RESULTS_MS);
     return () => { clearTimeout(resultsTimer); clearTimeout(fightTimer); setFightPhase(null); state.endFight?.(fightBeat); };
   }, [fightReady, fightBeat]);
-  // 2026-12-11 (the owner): the Monk's turns have no exchange of blows; whether one asked a question is counted once its
-  // breathing is over and its reply shown (the nudge to ask one, QuestionNudge).
-  const notedRef = useRef(null);
-  useEffect(() => {
-    const id = state.beat?.id ?? null;
-    if (id === null || notedRef.current === id || !assessment?.duel?.harmony || breath || isLoading || settling) return;
-    notedRef.current = id;
-    state.noteTurnQuestion?.(assessment.duel.asked === true);
-  }, [state.beat?.id, assessment, breath, isLoading, settling]);
+  // 2026-12-12 (the owner): the Monk's hearts fill together with the objectives; a question fills no side of its own,
+  // so the Monk is not nudged to ask one (the nudge of 2026-12-11 is gone).
   // 2026-12-06 (the owner): the panel stays away from the game's end: while the game's hits and wounds are with the
   // server (`settling`) too, so it does not show for a moment before "Turn Results".
   const fighting = !breath && fightBeat !== null; // from the game's end to the exchange's
@@ -898,7 +891,7 @@ function EncounterSheet({ state, site, sites, party = false, road = null, speech
         onDone={(score) => { setBreath(null); settle(async () => { if (score?.wounds > 0) await state.duelWound?.(); if (score?.hits > 0) await state.duelHit?.('slash'); }); }} onFail={() => setBreath('pop')} />}
       {breath === 'pop' && <WordPop ready={!isLoading} name={name} load={state.loadWaitWords} seen={state.popSeen} onPop={state.markPopped} onDone={() => setBreath(null)} onEmpty={meditate} />}
       {fightPhase === 'results' && fighting && createPortal(<TurnResults />, document.body)}
-      {state.questionNudge && !fighting && !breath && createPortal(<QuestionNudge monk={classEntry(state.heroClass).harmony === true} onDone={state.dismissQuestionNudge} />, document.body)}
+      {state.questionNudge && !harmonyOn && !fighting && !breath && createPortal(<QuestionNudge onDone={state.dismissQuestionNudge} />, document.body)}
       {rulesOpen && createPortal(<RulesCard card={rules} onDone={() => { for (const event of rules.events) state.tellIntro?.(event); }} />, document.body)}
     </section>
   );
@@ -938,11 +931,11 @@ export function TurnResults() {
 
 /** 2026-12-07 (the owner): after two duel turns in a row whose answers asked no question, once the second turn's
  *  exchange has been played: the player strikes only by asking the character a question. */
-export function QuestionNudge({ onDone, monk = false }) {
+export function QuestionNudge({ onDone }) {
   return (
     <div className="breath-intro question-nudge" role="dialog" aria-label="Ask a question">
       <div className="breath-intro-card">
-        <p>{monk ? 'To fill their hearts, you must ask them a question back!' : 'In order to strike, you must ask them a question back!'}</p>
+        <p>In order to strike, you must ask them a question back!</p>
         <button type="button" className="primary-button big-button" onClick={onDone} autoFocus>OK</button>
       </div>
     </div>

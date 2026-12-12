@@ -1,4 +1,4 @@
-THE MEETING: this conversation is a meeting in harmony, not a fight. The player is a Zen monk. Nobody holds a weapon and nobody is hurt. Each side has three hearts, and they fill with a warm turmeric glow: the player's fill as they answer what {{enemy.name}} asks, {{enemy.name}}'s fill as the player asks good questions back. The meeting is complete when both are full.
+THE MEETING: this conversation is a meeting in harmony, not a fight. The player is a Zen monk. Nobody holds a weapon and nobody is hurt. Each side has three hearts, and they fill together with a warm turmeric glow as the player answers what {{enemy.name}} asks. The meeting is complete when they are full.
 In this exchange: {{exchange}}
 Hearts filled now: {{enemy.name}} {{foe}} of 3, the player {{player}} of 3.
 Where a duel's character would say "a good hit", {{enemy.name}} says something of Zen, in their own manner and in character, briefly. Draw on one of these, never as a lecture and never word for word: {{zen}}

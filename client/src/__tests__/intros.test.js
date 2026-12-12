@@ -70,6 +70,11 @@ test('the Monk\'s breathing has a short card, and its rules are the meeting\'s',
   expect(card.title).toBe('How the meeting works');
   expect(card.events).toEqual(['harmony_rules']);
   expect(card.sections[0].heading).toBe('The meeting');
-  expect(card.sections[0].lines.join(' ')).toMatch(/Nobody loses a heart.*ask Portia a question to fill one.*fills two.*both sides are full/);
+  // 2026-12-12 (the owner): three lines; nothing of "your hearts" and "their hearts", which fill together.
+  expect(card.sections[0].lines).toEqual([
+    'Fill your hearts by completing the objective.',
+    'Critical: what you say in Italian primes a critical (✦ Critical primed). A question to Portia in Italian then fills an extra heart.',
+    'A perfect breath while you wait fills half a heart.',
+  ]);
   expect(introsToldIn({ getItem: () => '["harmony_rules"]' })).toEqual(['harmony_rules']);
 });

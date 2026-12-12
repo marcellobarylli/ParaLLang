@@ -34,6 +34,27 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-12-12: the Monk's hearts fill together, and a shorter card (the owner, no round)
+
+The owner: a new player does not know about hearts, and "your hearts and their hearts are filled in synchrony". The two
+rows of the Monk's meeting now fill together, from one shared count (`harmonyShared`, `harmonyTo` in
+`server/src/learning-service.js`):
+- Each objective done, in the language or in English, fills one heart on both sides.
+- A question in the language with a critical primed fills one more on both (`HARMONY_CRITICAL`). A question alone fills
+  nothing.
+- A perfect breath fills half a heart on both.
+- The meeting is complete when the hearts are full. A meeting begun before this goes on from its fuller side.
+
+The narrator's prompt says the hearts fill together (`prompts/encounter/duel_harmony.txt`). The Monk is no longer
+nudged to ask a question ("To fill their hearts…").
+
+The meeting's rules card has three lines (`rulesCard` in `client/src/intros.js`): "Fill your hearts by completing the
+objective."; the critical line, with what a primed critical does; "A perfect breath while you wait fills half a heart."
+
+Tests pass (client 621, server 786). Seen in the built client at phone size (`monk-check.mjs`): the card with its three
+lines, and one answer that met all three objectives filled both rows to 3 and completed the meeting. The check's
+`finish` step (a second answer) no longer applies. **Merged to `main` and deployed** on the owner's word.
+
 ## Addendum 2026-12-12: recorded sword clashes (the owner, no round)
 
 The owner: "the ding sounds get a bit annoying". Blades meeting were a synthesized ring (sine partials); they are
