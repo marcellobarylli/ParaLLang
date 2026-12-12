@@ -34,6 +34,25 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-12-12: recorded sword clashes (the owner, no round)
+
+The owner: "the ding sounds get a bit annoying". Blades meeting were a synthesized ring (sine partials); they are
+recordings now. Six CC0 sword clashes from freesound.org (Bird_man, JohnBuhr, loudernoises, Christopherderp ×3), each
+cut to its first blow, faded, matched in loudness and saved as mono MP3 (7 to 10 KB each), are in
+`client/public/sfx/sword/` with their credits in its `CREDITS.md`. They were taken from copies in public GitHub
+repositories, because freesound.org is not reachable from the cloud session. The ambience fetches them when it starts
+(`AMBIENCE.clashes`, `loadClashes` in `client/src/ambience.js`). A parry plays one at random, never the same one twice in
+a row, at 0.92 to 1.08 of its rate. The critical's ring and the fall's two clinks are recordings too. Before the
+recordings are in, or where they cannot be fetched, the old clang stands in at 0.6 of its gain.
+
+Quieter: measured in Chromium with a K-weighting filter over the first 300 ms, the old clang is about −16.5 dB and the
+recordings at `gain` 0.55 are −20 to −25 dB (3.5 to 8.5 dB quieter).
+
+Tests pass (client 621, with the recordings' loading, pick, rate and gain). Checked in the built client at phone size with
+the music on (`client/scripts/sword-sound-check.mjs`): the six files are fetched (200) and decoded, a parried blow
+starts one of them at rate 0.94 and no synthesized ring. Not heard: the cloud session has no speakers. **Merged to
+`main` and deployed** on the owner's word.
+
 ## Addendum 2026-12-12: the reply box waits for the objective (the owner, no round)
 
 Some players did not scroll down to the Objective box and did not know what to answer. The box the player writes in

@@ -61,6 +61,16 @@ export const AMBIENCE = Object.freeze({
   // 2026-12-06 (the owner): the clang of blades meeting comes in ten pitches, one picked at random each time: the
   // ring's `pitch` and the hiss's `band` and `sweep` are scaled by it. Later the same day: the whole range an octave up.
   clangPitches: Object.freeze([0.8, 0.84, 0.88, 0.92, 0.96, 1, 1.04, 1.09, 1.14, 1.2].map((scale) => scale * 2)),
+  // 2026-12-12 (the owner: "the ding sounds get a bit annoying"): blades meeting are recordings now, six CC0 clashes
+  // (public/sfx/sword/, credited in its CREDITS.md), fetched when the ambience starts. A clang plays one picked at
+  // random, never the one before, at a rate between `rates` (a little lower or higher), at `gain`: quieter than the
+  // synthesized ring was. The critical's ring and the fall's clinks are recordings too (a `sample` part: its `gain` is
+  // a share of `clashes.gain`, `rate` its own rate). Until the recordings are in, or where they cannot be fetched, the
+  // synthesized clang (`sword.clang`) stands in at `fallback` times its gain, and the other sample parts are silent.
+  clashes: Object.freeze({
+    files: Object.freeze(['clash-1.mp3', 'clash-2.mp3', 'clash-3.mp3', 'clash-4.mp3', 'clash-5.mp3', 'clash-6.mp3'].map((file) => `sfx/sword/${file}`)),
+    gain: 0.55, rates: Object.freeze([0.92, 1.08]), fallback: 0.6,
+  }),
   sword: Object.freeze({
     whoosh: [{ hiss: true, band: 700, sweep: 2600, gain: 0.32, rise: 0.09, lasts: 0.26, q: 1.4 }],
     clang: [
@@ -74,7 +84,7 @@ export const AMBIENCE = Object.freeze({
     critical: [
       { thud: true, from: 180, to: 50, gain: 0.6, lasts: 0.3 },
       { hiss: true, band: 2200, sweep: 900, gain: 0.36, rise: 0.005, lasts: 0.16, q: 1.1 },
-      { ring: [1, 2.01, 3.02, 4.2], pitch: 880, gain: 0.12, lasts: 1.4, at: 0.03 },
+      { sample: true, gain: 0.8, at: 0.03 },
     ],
     wound: [
       { thud: true, from: 110, to: 38, gain: 0.6, lasts: 0.35 },
@@ -89,8 +99,7 @@ export const AMBIENCE = Object.freeze({
     ],
     fall: [
       { thud: true, from: 85, to: 32, gain: 0.55, lasts: 0.4 },
-      { ring: [1, 2.76, 5.4], pitch: 760, gain: 0.08, lasts: 0.5, at: 0.18 },
-      { ring: [1, 2.76, 5.4], pitch: 700, gain: 0.05, lasts: 0.4, at: 0.34 },
+      { sample: true, gain: 0.3, rate: 0.8, at: 0.18 },
     ],
   }),
   // The effects bus by level: it drops a little under a spoken line and is silent while the microphone listens.
@@ -116,7 +125,7 @@ const volumeOf = (value) => (typeof value === 'number' && Number.isFinite(value)
  *   setVolumes({ master, music, effects }, { ease })   0 to 1 each (round 172). The chain is
  *                        chords → level → music → out ← effects ← rain, thunder; out (the master volume) → speakers.
  */
-export function createAmbience({ scope = typeof window !== 'undefined' ? window : {}, random = Math.random } = {}) {
+export function createAmbience({ scope = typeof window !== 'undefined' ? window : {}, random = Math.random, base = import.meta.env?.BASE_URL ?? '/' } = {}) {
   const Context = scope.AudioContext ?? scope.webkitAudioContext;
   const supported = typeof Context === 'function';
   const later = (fn, ms) => (scope.setTimeout ?? setTimeout)(fn, ms);
@@ -146,14 +155,58 @@ export function createAmbience({ scope = typeof window !== 'undefined' ? window 
     node.connect(gain);
     return node;
   }
-  /** A part of a clang at `scale` times its pitch. */
-  function clangAt(part, scale) {
-    if (scale === 1) return part;
-    if (part.ring) return { ...part, pitch: part.pitch * scale };
-    if (part.hiss) return { ...part, band: part.band * scale, sweep: part.sweep * scale };
-    return part;
+  /** A part of a clang at `scale` times its pitch and `loud` times its gain. */
+  function clangAt(part, scale, loud = 1) {
+    if (scale === 1 && loud === 1) return part;
+    if (part.ring) return { ...part, pitch: part.pitch * scale, gain: part.gain * loud };
+    if (part.hiss) return { ...part, band: part.band * scale, sweep: part.sweep * scale, gain: part.gain * loud };
+    return { ...part, gain: part.gain * loud };
+  }
+  // 2026-12-12: the recorded clashes, fetched and decoded into `session.clashes` as each arrives. A failure is silent:
+  // the synthesized clang stands in.
+  function decode(context, data) {
+    return new Promise((resolve, reject) => {
+      const promise = context.decodeAudioData(data, resolve, reject); // older Safari answers only by the callbacks
+      promise?.then?.(resolve, reject);
+    });
+  }
+  function loadClashes(session) {
+    session.clashes = [];
+    session.lastClash = null;
+    const fetcher = scope.fetch;
+    if (typeof fetcher !== 'function' || typeof session.context.decodeAudioData !== 'function') return;
+    for (const file of AMBIENCE.clashes.files) {
+      Promise.resolve()
+        .then(() => fetcher.call(scope, `${base}${file}`))
+        .then((response) => { if (!response?.ok) throw new Error(`${file}: ${response?.status}`); return response.arrayBuffer(); })
+        .then((data) => decode(session.context, data))
+        .then((buffer) => { if (buffer) session.clashes.push(buffer); })
+        .catch(() => {});
+    }
+  }
+  /** A recorded clash, one picked at random and never the one before. */
+  function pickClash() {
+    const { clashes } = live;
+    let index = Math.min(clashes.length - 1, Math.floor(random() * clashes.length));
+    if (clashes.length > 1 && clashes[index] === live.lastClash) index = (index + 1) % clashes.length;
+    live.lastClash = clashes[index];
+    return clashes[index];
   }
   function swordPart(context, effects, part, at) {
+    if (part.sample) {
+      if (!live.clashes?.length || !context.createBufferSource) return;
+      const source = context.createBufferSource();
+      source.buffer = pickClash();
+      const [low, high] = AMBIENCE.clashes.rates;
+      const rate = (part.rate ?? 1) * (low + random() * (high - low));
+      if (source.playbackRate) source.playbackRate.value = rate;
+      const gain = context.createGain();
+      gain.gain.value = AMBIENCE.clashes.gain * part.gain;
+      source.connect(gain);
+      gain.connect(effects);
+      source.start(at);
+      return;
+    }
     if (part.hiss) {
       if (!context.createBufferSource || !context.createBiquadFilter) return;
       live.noise ??= live.rain?.buffer ?? noise(context);
@@ -309,6 +362,7 @@ export function createAmbience({ scope = typeof window !== 'undefined' ? window 
       dry.connect(master);
       wet.connect(master);
       live = { context, master, out, music, effects, input: filter, timer: null, chord: null, rain: rainChain(context, effects) };
+      loadClashes(live);
       live.rain?.gain.gain.setTargetAtTime?.(rain * AMBIENCE.rain.gain, context.currentTime, AMBIENCE.rain.ease);
       scope.document?.addEventListener?.('visibilitychange', onVisibility);
       tick(live);
@@ -333,6 +387,7 @@ export function createAmbience({ scope = typeof window !== 'undefined' ? window 
       later(() => quietly(context, 'close'), AMBIENCE.fadeOut * 1000 + 100);
     },
     get rain() { return rain; },
+    get clashesLoaded() { return live?.clashes?.length ?? 0; }, // 2026-12-12: the recorded clashes decoded so far
     setRain(amount) {
       const next = Math.min(1, Math.max(0, Number(amount) || 0));
       if (Math.abs(next - rain) < 0.01) return;
@@ -412,9 +467,12 @@ export function createAmbience({ scope = typeof window !== 'undefined' ? window 
       const { context, effects } = live;
       try {
         const start = context.currentTime + Math.max(0, Number(delay) || 0);
+        // 2026-12-12: a clang is a recording once one is in.
+        if (kind === 'clang' && live.clashes?.length) { swordPart(context, effects, { sample: true, gain: 1 }, start); return true; }
         const pitches = AMBIENCE.clangPitches;
         const scale = kind === 'clang' ? pitches[Math.min(pitches.length - 1, Math.floor(random() * pitches.length))] : 1;
-        for (const part of parts) swordPart(context, effects, clangAt(part, scale), start + (part.at ?? 0));
+        const loud = kind === 'clang' ? AMBIENCE.clashes.fallback : 1;
+        for (const part of parts) swordPart(context, effects, clangAt(part, scale, loud), start + (part.at ?? 0));
         return true;
       } catch { return false; }
     },

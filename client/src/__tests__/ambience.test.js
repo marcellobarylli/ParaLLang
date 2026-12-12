@@ -313,12 +313,96 @@ describe('rain and thunder', () => {
       pitches.push(ring.frequency.events[0][1]);
       const band = made.find((n) => n.kind === 'source').to[0];
       expect(band.frequency.events[0][1]).toBeCloseTo(AMBIENCE.sword.clang[1].band * AMBIENCE.clangPitches[i]);
-      const hitBefore = context.made.length;
-      ambience.clash('critical');
-      const critical = context.made.slice(hitBefore).find((n) => n.kind === 'oscillator' && n.frequency.events[0][1] === AMBIENCE.sword.critical[2].pitch);
-      expect(critical).toBeTruthy();
+      // 2026-12-12: with no recordings in, the clang is the synthesized one at its fallback gain.
+      const envelope = made.find((n) => n.kind === 'oscillator').to[0];
+      expect(envelope.gain.events[1][1]).toBeCloseTo(AMBIENCE.sword.clang[0].gain * AMBIENCE.clashes.fallback);
     }
     expect(pitches).toEqual(AMBIENCE.clangPitches.map((scale) => AMBIENCE.sword.clang[0].pitch * scale));
+  });
+
+  // 2026-12-12 (the owner: "the ding sounds get a bit annoying"): blades meeting are recordings, at least five, quieter.
+  // A fetch that answers with the file's name and a decoder that turns it into a buffer named the same.
+  function withRecordings({ fail = [] } = {}) {
+    const scope = withNoise();
+    scope.fetched = [];
+    scope.fetch = async (url) => { scope.fetched.push(url); return fail.some((name) => url.endsWith(name)) ? { ok: false, status: 404 } : { ok: true, arrayBuffer: async () => url }; };
+    const Base = scope.AudioContext;
+    scope.AudioContext = function AudioContext() {
+      Base.call(this);
+      this.decodeAudioData = (data, resolve) => { resolve({ name: data.split('/').at(-1) }); }; // the callbacks alone, as older Safari
+      const source = this.createBufferSource;
+      this.createBufferSource = () => Object.assign(source(), { playbackRate: { value: 1 } });
+    };
+    return scope;
+  }
+  const settle = () => new Promise((resolve) => { setTimeout(resolve, 0); });
+
+  test('the clashes are at least five recordings, fetched from the site\'s base when the ambience starts', async () => {
+    expect(AMBIENCE.clashes.files.length).toBeGreaterThanOrEqual(5);
+    expect(new Set(AMBIENCE.clashes.files).size).toBe(AMBIENCE.clashes.files.length);
+    const scope = withRecordings({ fail: ['clash-6.mp3'] });
+    const ambience = createAmbience({ scope, base: '/ParaLLang/' });
+    expect(ambience.clashesLoaded).toBe(0);
+    ambience.start();
+    await settle();
+    expect(scope.fetched).toEqual(AMBIENCE.clashes.files.map((file) => `/ParaLLang/${file}`));
+    expect(ambience.clashesLoaded).toBe(AMBIENCE.clashes.files.length - 1); // one that cannot be fetched is left out
+  });
+
+  test('a clang plays one recording picked at random, never the one before, at a rate a little either side of its own, quieter than the ring', async () => {
+    const scope = withRecordings();
+    const picks = []; // each clang: its pick, then its rate (the noise made at the start takes 0.5s)
+    const ambience = createAmbience({ scope, random: () => (picks.length ? picks.shift() : 0.5) });
+    ambience.start();
+    await settle();
+    picks.push(0.1, 0, 0.1, 1 - 1e-9, 0.5, 0.5);
+    const context = scope.contexts[0];
+    context.currentTime = 3;
+    const play = () => {
+      const before = context.made.length;
+      expect(ambience.clash('clang', 0.2)).toBe(true);
+      const made = context.made.slice(before);
+      expect(made.filter((node) => node.kind === 'oscillator')).toHaveLength(0); // no synthesized ring
+      const source = made.find((node) => node.kind === 'source');
+      const gain = source.to[0];
+      expect(gain.to).toEqual([effectsBus(context)]);
+      expect(source.started).toBeCloseTo(3.2);
+      return { name: source.buffer.name, rate: source.playbackRate.value, gain: gain.gain.value };
+    };
+    const first = play(); // 0.1: the first, at the lowest rate
+    const second = play(); // 0.1 again: the first is not played twice running, so the next
+    expect(second.name).not.toBe(first.name);
+    expect(first.rate).toBeCloseTo(AMBIENCE.clashes.rates[0]);
+    expect(second.rate).toBeCloseTo(AMBIENCE.clashes.rates[1]);
+    const third = play(); // 0.5
+    expect(third.rate).toBeCloseTo((AMBIENCE.clashes.rates[0] + AMBIENCE.clashes.rates[1]) / 2);
+    expect(first.gain).toBe(AMBIENCE.clashes.gain);
+    expect(AMBIENCE.clashes.gain * 1).toBeLessThan(1);
+    expect(AMBIENCE.clashes.fallback).toBeLessThan(1); // the synthesized clang, before the recordings are in, is quieter too
+    for (const kind of Object.keys(AMBIENCE.sword)) for (const part of AMBIENCE.sword[kind]) expect(part.ring && part.pitch > 300 && kind !== 'clang').toBeFalsy(); // no ding left but the stand-in
+  });
+
+  test('the critical and the fall ring with a recording too, and without one only their blow sounds', async () => {
+    const recorded = withRecordings();
+    const ambience = createAmbience({ scope: recorded, random: () => 0.5 });
+    ambience.start();
+    await settle();
+    const context = recorded.contexts[0];
+    for (const kind of ['critical', 'fall']) {
+      const before = context.made.length;
+      ambience.clash(kind);
+      const sources = context.made.slice(before).filter((node) => node.kind === 'source' && node.buffer?.name);
+      expect(sources, kind).toHaveLength(1);
+      const part = AMBIENCE.sword[kind].find((p) => p.sample);
+      expect(sources[0].to[0].gain.value).toBeCloseTo(AMBIENCE.clashes.gain * part.gain);
+      expect(sources[0].started).toBeCloseTo(part.at);
+    }
+    const bare = withNoise();
+    const quiet = createAmbience({ scope: bare, random: () => 0.5 });
+    quiet.start();
+    const before = bare.contexts[0].made.length;
+    expect(quiet.clash('critical')).toBe(true);
+    expect(bare.contexts[0].made.slice(before).filter((node) => node.kind === 'source' && !node.to[0]?.type)).toHaveLength(0);
   });
 
   // 2026-12-06 (the owner): Word Slash's race, heard: a wind that rises to the character's blow, with a step up where
