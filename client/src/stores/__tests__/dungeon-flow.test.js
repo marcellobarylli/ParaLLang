@@ -5,7 +5,7 @@
 // Round 119: the dungeon is a map under a world map: attract → world → overview → approach → encounter or site →
 // walk → … → victory. The fake server keeps its run by the server's own rules (src/__tests__/fakeRun.js).
 import { expect, test, vi } from 'vitest';
-import { OLD_SERVER, createGameStore, siteStatesOf } from '../gameStore.js';
+import { OLD_SERVER, WAKE, createGameStore, siteStatesOf } from '../gameStore.js';
 import { DUNGEON } from '../../dungeon.js';
 import { ATLAS } from '../../atlas.js';
 import { NAMES, TOUR, apiError, createFakeParty, createFakeRun } from '../../__tests__/fakeRun.js';
@@ -83,7 +83,7 @@ function fakeServer({ steps = 0, stored, xp, ...overrides } = {}) {
 
 function makeStore(options = {}) {
   const { server, api } = fakeServer(options);
-  const store = createGameStore({ api, storage: options.storage ?? memoryStorage(), dungeon: DUNGEON, atlas: ATLAS });
+  const store = createGameStore({ api, storage: options.storage ?? memoryStorage(), dungeon: DUNGEON, atlas: ATLAS, ...(options.wait ? { wait: options.wait, now: options.now } : {}) });
   return { server, api, store, s: () => store.getState() };
 }
 
@@ -526,17 +526,52 @@ test('with no server the title and the maps still work, and Start says what is m
   expect(api.createLearner).not.toHaveBeenCalled();
 });
 
-test('a server that does not answer is explained, and Start tries again', async () => {
-  const { api, s } = makeStore();
-  api.createLearner.mockImplementationOnce(async () => { throw Object.assign(new Error('The server did not answer at https://parallang.example.com.'), { code: 'UNREACHABLE' }); });
+// 2026-12-18 (the owner): a sleeping server on Render answers at once with an error the page cannot read while it starts.
+// A clock the test moves: each wait moves it on.
+const wakeClock = () => { let t = 0; const waits = []; return { now: () => t, wait: async (ms) => { waits.push(ms); t += ms; }, waits }; };
+const unreachable = () => Object.assign(new Error('The server did not answer at https://parallang.example.com.'), { code: 'UNREACHABLE' });
+
+test('a server that is waking up is tried again every few seconds, the title still waking it, until it answers', async () => {
+  const clock = wakeClock();
+  const { api, s } = makeStore(clock);
+  const seen = [];
+  api.createLearner.mockImplementationOnce(async () => { throw unreachable(); })
+    .mockImplementationOnce(async () => { seen.push(s().connection); throw Object.assign(new Error('Service unavailable'), { status: 503 }); })
+    .mockImplementationOnce(async () => { seen.push(s().connection); throw unreachable(); });
   await s().initialize();
+  expect(seen).toEqual(['connecting', 'connecting']); // "Waking the server…" all the while
+  expect(clock.waits).toEqual([WAKE.every, WAKE.every, WAKE.every]);
+  expect(api.createLearner).toHaveBeenCalledTimes(4);
+  expect(s()).toMatchObject({ connection: 'ready', serverProblem: null });
+});
+
+test('a server that is still not answering after the wake\'s limit is explained; another error is at once', async () => {
+  const clock = wakeClock();
+  const { api, s } = makeStore(clock);
+  api.createLearner.mockImplementation(async () => { throw unreachable(); });
+  await s().initialize();
+  expect(clock.waits).toHaveLength(WAKE.within / WAKE.every); // tried for the whole of WAKE.within
+  expect(s()).toMatchObject({ connection: 'offline', learnerId: null });
+  expect(s().serverProblem).toMatch(/did not answer/);
+  const refused = makeStore(wakeClock());
+  refused.api.createLearner.mockImplementation(async () => { throw Object.assign(new Error('The server refused the access token. Check it in Settings.'), { status: 401 }); });
+  await refused.s().initialize();
+  expect(refused.api.createLearner).toHaveBeenCalledOnce();
+  expect(refused.s().serverProblem).toMatch(/refused the access token/);
+});
+
+test('a server that does not answer is explained, and Start tries again', async () => {
+  const { api, s } = makeStore(wakeClock());
+  const answering = api.createLearner.getMockImplementation();
+  api.createLearner.mockImplementation(async () => { throw unreachable(); });
+  await s().initialize();
+  api.createLearner.mockImplementation(answering);
   expect(s()).toMatchObject({ connection: 'offline', learnerId: null });
   expect(s().serverProblem).toMatch(/did not answer/);
   s().enter();
   s().enterPlace('ta_prohm');
   await s().start(); // the server has woken
   expect(s()).toMatchObject({ connection: 'ready', serverProblem: null, phase: 'approach' });
-  expect(api.createLearner).toHaveBeenCalledTimes(2);
 });
 
 test('a failed send keeps the answer for a retry', async () => {

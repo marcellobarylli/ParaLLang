@@ -77,7 +77,12 @@ function mergeDungeon(bundled, served) {
 // requests read them from this store, so a saved change applies to the next request (round 114).
 // Round 133: `dungeons` is every dungeon a place on the world map may open (`dungeon`, the first one, is always among
 // them). The store plays one at a time: `enterPlace` switches, and a reload opens the place last entered.
-export function createGameStore({ api: givenApi, storage: baseStorage = browserStorage(), dungeon: firstDungeon, dungeons = null, gates = [], atlas = null, sameOrigin = SAME_ORIGIN_API, veil = undefined, reload = () => globalThis.location?.reload?.() } = {}) {
+// 2026-12-18 (the owner): how long the first call waits for a server that is waking up, and how often it tries again.
+export const WAKE = Object.freeze({ within: 150000, every: 5000 });
+/** Whether `error` is what a server still starting gives: no readable answer at all, or a 502, 503 or 504. */
+export const wakingError = (error) => error?.code === 'UNREACHABLE' || [502, 503, 504].includes(error?.status);
+
+export function createGameStore({ api: givenApi, storage: baseStorage = browserStorage(), dungeon: firstDungeon, dungeons = null, gates = [], atlas = null, sameOrigin = SAME_ORIGIN_API, veil = undefined, reload = () => globalThis.location?.reload?.(), wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); }), now = () => Date.now() } = {}) {
   // Round 178: the save slot this page plays; every per-learner key the store reads or writes is the slot's own.
   const slot = currentSlot(baseStorage);
   const storage = slottedStorage(baseStorage, slot);
@@ -492,7 +497,19 @@ export function createGameStore({ api: givenApi, storage: baseStorage = browserS
           set({ connection: 'connecting', serverProblem: null });
           try {
             const storedId = storage?.getItem?.(LEARNER_KEY) || null;
-            const identity = await api.createLearner(storedId);
+            // 2026-12-18 (the owner): a sleeping free server on Render answers its first requests at once with an error
+            // the page cannot read ("did not answer") while it starts. The first call is tried again every WAKE.every ms
+            // for WAKE.within ms, the title saying "Waking the server…" all the while.
+            const started = now();
+            let identity;
+            for (;;) {
+              try { identity = await api.createLearner(storedId); break; }
+              catch (error) {
+                if (!wakingError(error) || now() - started + WAKE.every > WAKE.within) throw error;
+                await wait(WAKE.every);
+                if (epoch !== requestEpoch) return;
+              }
+            }
             if (epoch !== requestEpoch) return;
             try { storage?.setItem?.(LEARNER_KEY, identity.learnerId); } catch { /* private mode: a new learner next time */ }
             // Round 181: the slot remembers the language its game is in, so a change of the server's default leaves it.
