@@ -26,7 +26,9 @@ const port = Number(process.env.PORT || 3001);
 const selectedProvider = process.env.LLM_PROVIDER || 'openai';
 const host = listenHostForProvider(selectedProvider);
 // Round 181: every language the server plays is loaded now, default first (TARGET_LANGUAGES, or TARGET_LANGUAGE alone).
-const contents = resolveTargetLanguages().map((language) => loadGameContent({ language }));
+// 2026-12-18: in production the curriculum's examples are not checked again at each start (curriculum.js): the tests
+// have checked them, and a free instance waking up must listen quickly.
+const contents = resolveTargetLanguages().map((language) => loadGameContent({ language, checkExamples: process.env.NODE_ENV !== 'production' }));
 // Round 144: the curriculum is read now (the loader reads it on first use), so its content errors stop the start.
 const curriculumLine = (content) => (content.curriculum
   ? `Curriculum (${content.language.code}): ${content.curriculum.stages.length} stages, ${content.curriculum.units.length} units, ${content.curriculum.lessonsById.size} lessons`

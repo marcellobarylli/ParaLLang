@@ -34,6 +34,25 @@ The entry point for agents: the current state, how the project is logged, and th
   ([round 004 open items](docs/rounds/004/findings.md#open-items),
   [round 003 open items](docs/rounds/003/findings.md#open-items)).
 
+## Addendum 2026-12-18: the hosted server answers again after a sleep (the owner, no round)
+
+The title said "The server did not answer at https://parallang.onrender.com" at once and on every reload, while Render
+showed the service Live. Render's log showed the cause: on its free instance each language's curriculum took about 18 s
+to load (six languages, about two minutes). The server opens its port first and reads the curricula in the same
+start-up code, so for those two minutes a woken server took the request and could not answer it. Render's proxy then
+answered with an error the page cannot read, which the page reports as "did not answer".
+
+- **The start.** Most of a curriculum's load was checking every authored example against the vocabulary's patterns
+  (`compileObjective` in `server/src/road/curriculum.js`). The production server skips that check (`checkExamples`,
+  set false in `server/server.js` when `NODE_ENV` is production); the tests still run it for every language. Here the
+  six curricula load in 0.43 s, where they took about 10 s, and a production start listens and answers health after
+  about 1 s.
+- **The retry.** The title's first call (`initialize` in `client/src/stores/gameStore.js`) tries again every 5 s for up
+  to 2.5 minutes when the server gives no readable answer or a 502, 503 or 504 (`WAKE`, `wakingError`), the title
+  saying "Waking the server…" all the while. Other errors show at once, as before.
+
+Tests pass (client 623, server 786). Not seen on Render.
+
 ## Addendum 2026-12-12: the Monk's hearts fill together, and a shorter card (the owner, no round)
 
 The owner: a new player does not know about hearts, and "your hearts and their hearts are filled in synchrony". The two

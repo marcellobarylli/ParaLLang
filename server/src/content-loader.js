@@ -375,7 +375,8 @@ export function availableLanguages(contentDir = defaultContentDir) {
     .sort();
 }
 
-export function loadGameContent({ contentDir = defaultContentDir, language: code = DEFAULT_LANGUAGE } = {}) {
+// 2026-12-18: `checkExamples` false skips the curriculum's check of its authored examples (see loadCurriculum).
+export function loadGameContent({ contentDir = defaultContentDir, language: code = DEFAULT_LANGUAGE, checkExamples = true } = {}) {
   const available = availableLanguages(contentDir);
   if (!available.includes(code)) {
     throw new Error(`Unknown target language: ${code}. Available: ${available.join(', ')}`);
@@ -484,7 +485,7 @@ export function loadGameContent({ contentDir = defaultContentDir, language: code
     // on the road (most of the tests) need not spend. server.js reads it at start, so a content error stops the
     // server there, as every other content error does.
     get curriculum() {
-      if (curriculum === undefined) curriculum = loadCurriculum({ contentDir, language });
+      if (curriculum === undefined) curriculum = loadCurriculum({ contentDir, language, checkExamples });
       return curriculum;
     },
     defaultEncounterId,

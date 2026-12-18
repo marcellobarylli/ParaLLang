@@ -110,7 +110,12 @@ const splitRole = (text) => {
   return { title: role.slice(0, at), premise: role.slice(at + 2), ...(prop ? { prop: prop.trim() } : {}) };
 };
 
-export function loadCurriculum({ contentDir, language }) {
+// 2026-12-18 (the owner: the hosted server "did not answer"): checking every authored example against the vocabulary's
+// patterns (compileObjective) is most of a curriculum's load, about 1.3 s a language here and about 18 s on Render's
+// free instance, so six languages kept a waking server from listening for some two minutes. The tests load every
+// language with the check (road-names.test.js, among others); the production server skips it (`checkExamples` false,
+// server.js).
+export function loadCurriculum({ contentDir, language, checkExamples = true }) {
   const skeletonDir = resolve(contentDir, 'curriculum');
   const packDir = resolve(contentDir, 'languages', language.code, 'curriculum');
   const packFiles = yamlFiles(packDir);
@@ -188,7 +193,7 @@ export function loadCurriculum({ contentDir, language }) {
         for (const objective of lesson.objectives) {
           const data = words[objective.id];
           if (!data) throw new Error(`Curriculum (${language.code}): objective ${lesson.id}.${objective.id} has no words`);
-          lessonOut.objectives.push(compileObjective({ language, lesson, objective, data, byId, entries: allEntries }));
+          lessonOut.objectives.push(compileObjective({ language, lesson, objective, data, byId, entries: allEntries, checkExamples }));
         }
         unitOut.lessons.push(lessonOut);
         lessonsById.set(lesson.id, { lesson: lessonOut, unit: unitOut, stage: stageOut });
@@ -218,7 +223,7 @@ export function loadCurriculum({ contentDir, language }) {
 }
 
 // One skeleton objective with a pack's words, in the engine's shape. `{name}` is left in the texts.
-function compileObjective({ language, lesson, objective, data, byId, entries }) {
+function compileObjective({ language, lesson, objective, data, byId, entries, checkExamples = true }) {
   const where = `${lesson.id}.${objective.id}`;
   const groups = (Array.isArray(data.say[0]) ? data.say : [data.say]).map((group) => group.map((bare) => {
     const id = `${CURRICULUM_PREFIX}${bare}`;
@@ -228,7 +233,7 @@ function compileObjective({ language, lesson, objective, data, byId, entries }) 
   const targetIds = [...new Set(groups.flat())];
   // The engine passes an objective only on evidence it can find in the answer. Every authored example must hold a
   // form from each group, read by the same matcher (so a longer phrase of another entry cannot hide it).
-  for (const example of data.examples) {
+  for (const example of checkExamples ? data.examples : []) {
     const found = new Set(matchCanonicalVocabulary(example, entries).map((match) => match.id));
     const missing = groups.find((group) => !group.some((id) => found.has(id)));
     if (missing) throw new Error(`Curriculum (${language.code}): the example "${example}" of ${where} holds none of ${missing.map((id) => id.slice(CURRICULUM_PREFIX.length)).join(', ')} (it reads as: ${[...found].join(', ') || 'nothing'})`);
